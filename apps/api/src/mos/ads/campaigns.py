@@ -8,7 +8,9 @@ and the outcome it expects, or the draft is refused (422). Data refs are checked
 in the organization; nothing here asks a model anything.
 
 The draft's policy checks are deterministic and stored with it: the ad account is active,
-the creative is approved and its newest QA passed, the first day is not past. They run
+the creative is approved and its newest QA passed, its ad can be made from it (text, a
+destination and stored images, where the platform's ads are built: ``groups``), the first
+day is not past. They run
 again on demand and before launch (7.4.2), which also needs every check passing and the
 Action Gateway's budget hold. Spend limits stay the budget ledger's: ``most_minor`` is
 what the campaign could cost by the platform's own rules (``mos.connectors.ads.exposure``),
@@ -26,6 +28,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.ads import groups
 from mos.ads.models import MAX_BUDGET_MINOR, MAX_DATA_REFS, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.budget import spend as spend_ledger
@@ -52,11 +55,32 @@ LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 TARGET = r"^-?\d{1,12}(\.\d{1,6})?$"
 
 
+class InterestIn(BaseModel):
+    id: str = Field(pattern=r"^\d{1,20}$", description="The platform's own id (Meta's).")
+    name: str = Field(default="", max_length=200)
+
+
 class AudienceIn(BaseModel):
+    """Who the campaign's ad group reaches, in the product's own words; each platform takes
+    what its docs offer (Google: ages in its ranges, no languages or interests) and the
+    rest is refused (422 ``audience_not_offered``), never dropped."""
+
     locations: list[str] = Field(min_length=1, max_length=50, description="ISO 3166-1 alpha-2.")
     age_min: int = Field(default=18, ge=13, le=65)
     age_max: int = Field(default=65, ge=13, le=65, description="65 means 65 and over.")
+    genders: list[Literal["female", "male"]] = Field(
+        default_factory=list, max_length=2, description="None: everyone."
+    )
     languages: list[str] = Field(default_factory=list, max_length=20, description="ISO 639.")
+    interests: list[InterestIn] = Field(
+        default_factory=list, max_length=25, description="Meta only: ids from its Targeting Search."
+    )
+
+    @field_validator("genders")
+    @classmethod
+    def _genders(cls, v: list[Literal["female", "male"]]) -> list[Literal["female", "male"]]:
+        out = sorted(set(v))
+        return [] if len(out) == 2 else out  # both is everyone
 
     @field_validator("locations")
     @classmethod
@@ -140,6 +164,9 @@ class CampaignIn(BaseModel):
     hypothesis: str = Field(min_length=10, max_length=1000)
     kpi_key: str = Field(min_length=1, max_length=80)
     audience: AudienceIn
+    destination_url: str | None = Field(
+        default=None, max_length=2000, pattern=r"^https://\S+$", description="Where its ads link."
+    )
     budget_kind: Literal["daily", "lifetime"]
     budget_minor: int = Field(gt=0, le=MAX_BUDGET_MINOR)
     currency: str = Field(pattern=r"^[A-Z]{3}$", description="The ad account's currency.")
@@ -154,6 +181,7 @@ class CampaignChangeIn(BaseModel):
     objective: str | None = Field(default=None, max_length=60)
     hypothesis: str | None = Field(default=None, min_length=10, max_length=1000)
     audience: AudienceIn | None = None
+    destination_url: str | None = Field(default=None, max_length=2000, pattern=r"^https://\S+$")
     budget_kind: Literal["daily", "lifetime"] | None = None
     budget_minor: int | None = Field(default=None, gt=0, le=MAX_BUDGET_MINOR)
     first_day: date | None = None
@@ -294,6 +322,8 @@ async def run_checks(
             "the creative's newest QA passed" if qa else "the creative's newest QA has not passed",
         )
     )
+    ready = await groups.ad_readiness(session, c, rules_of(account))
+    out.append(Check("ad_ready", ready.ready, ready.message))
     today = now.astimezone(ZoneInfo(c.time_zone)).date()
     ahead = c.first_day >= today
     out.append(
@@ -319,7 +349,7 @@ async def draft(
     """A draft campaign and its proposed launch. 404 for an account, content or planning
     campaign not of this brand; 409 ``integration_not_connected``; 422 ``not_an_ad_account``,
     ``currency_mismatch``, ``unknown_objective``, ``budget_kind_not_offered``,
-    ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``."""
+    ``audience_not_offered``, ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``."""
     if ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person drafts a paid campaign")
     now = datetime.now(UTC)
@@ -328,6 +358,7 @@ async def draft(
     objective = _objective(rules, new.objective)
     _budget_kind(rules, new.budget_kind)
     _schedule(new.first_day, new.last_day)
+    groups.check_audience(rules, new.audience.model_dump())
     known_kpi(new.kpi_key)
     known_kpi(new.launch.expected_outcome.kpi_key)
     await check_refs(session, brand_id, new.launch.data_refs)
@@ -355,6 +386,7 @@ async def draft(
         hypothesis=new.hypothesis.strip(),
         kpi_key=new.kpi_key,
         audience=new.audience.model_dump(),
+        destination_url=new.destination_url,
         budget_kind=new.budget_kind,
         budget_minor=new.budget_minor,
         currency=read.currency,
@@ -492,7 +524,10 @@ async def change(
     if body.hypothesis is not None:
         c.hypothesis = body.hypothesis.strip()
     if body.audience is not None:
+        groups.check_audience(rules, body.audience.model_dump())
         c.audience = body.audience.model_dump()
+    if body.destination_url is not None:
+        c.destination_url = body.destination_url
     if body.budget_minor is not None:
         c.budget_minor = body.budget_minor
     c.version += 1

@@ -54,7 +54,8 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
  * The short path to an approved adaptation: the writer starts the brief and the master
  * content and adapts it; the owner approves each step. Leaves both pages on the adaptation.
  */
-export async function approvedAdaptation(owner: Page, writer: Page, text: string): Promise<string> {
+/** ``media``: the titles of stored, licensed image assets the adaptation shows. */
+export async function approvedAdaptation(owner: Page, writer: Page, text: string, media: string[] = []): Promise<string> {
   await openPage(writer, "Studio");
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
@@ -83,7 +84,13 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.reload();
   await writer.getByRole("link", { name: "Make a channel version" }).click();
   await writer.getByRole("button", { name: "Continue" }).click();
-  await writer.getByLabel("Text", { exact: true }).fill(text);
+  // Wait for the editor to finish loading: typing before then can leave the old text in the field.
+  const copy = writer.getByLabel("Text", { exact: true });
+  await expect(async () => {
+    await copy.fill(text);
+    await expect(copy).toHaveValue(text, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  for (const title of media) await writer.getByLabel(`Use ${title}`).check();
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
   await writer.getByRole("button", { name: "Send for checks" }).click();

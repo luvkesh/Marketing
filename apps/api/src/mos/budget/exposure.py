@@ -1,7 +1,7 @@
 """The most a spending action could cost, as its request states it (backlog 7.1.2).
 
-A spending action (``ads.create_campaign``, ``ads.budget_change``, ``experiment.start``,
-``whatsapp.broadcast``) carries ``payload["spend"]``, written by the code that builds the
+A spending action (``ads.create_campaign``, ``ads.budget_change``, ``whatsapp.broadcast``)
+carries ``payload["spend"]``, written by the code that builds the
 platform request from the platform's own rules (for Google, up to twice an average daily
 budget on a day and 30.4 times it in a month; a total budget is its total), never by a
 model::

@@ -255,8 +255,18 @@ export default async function BudgetDetail({
                 const status = RESERVATION_STATUS[r.status];
                 return (
                   <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-2 last:border-0">
-                    <span className="tabular-nums font-medium">{formatMinor(r.amount_minor, r.currency)}</span>
+                    {r.settled_minor != null && r.status !== "released" ? (
+                      <span className="tabular-nums font-medium" title={`Held ${formatMinor(r.amount_minor, r.currency)} at first`}>
+                        {formatMinor(r.settled_minor, r.currency)}{" "}
+                        <s className="font-normal text-fg-muted">{formatMinor(r.amount_minor, r.currency)}</s>
+                      </span>
+                    ) : (
+                      <span className="tabular-nums font-medium">{formatMinor(r.amount_minor, r.currency)}</span>
+                    )}
                     <Badge tone={status.tone}>{status.label}</Badge>
+                    {r.settled_minor != null && r.status !== "released" ? (
+                      <Badge tone="info">Lowered to what can still be charged</Badge>
+                    ) : null}
                     <span>{r.action_type ? actionLabel(r.action_type) : "A request in another brand"}</span>
                     {r.over_soft ? <Badge tone="warning">Over a soft limit</Badge> : null}
                     <span className="text-[13px] text-fg-muted">

@@ -58,7 +58,9 @@ def system(t: Team) -> OrgContext:
     return OrgContext(UUID(t.org), "system", None)
 
 
-async def read(t: Team, account: dict[str, Any], days: int = 0) -> dict[str, Any]:
+async def read(t: Team, account: dict[str, Any], days: int = 1) -> dict[str, Any]:
+    # From yesterday: the twin's sample messages are an hour and half an hour old, so in
+    # the first hour after midnight UTC they fall on the day before.
     today = datetime.now(UTC).date()
     body = {
         "resource": "messages",

@@ -1,0 +1,17 @@
+key: ad_spend
+version: 1
+name: Ad spend
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: ad_spend
+inputs:
+  ad_spend: currency
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 2
+notes: >-
+  What the brand's ad accounts reported spending (the budget ledger's spend_record), confirmed
+  once the platform stops restating a day, an estimate until then. Money actually charged, so
+  it adds across platforms in one currency; never across currencies.

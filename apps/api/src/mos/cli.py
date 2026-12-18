@@ -17,6 +17,8 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -223,6 +225,40 @@ async def _audit_verify(url: str) -> tuple[bool, str]:
     return not broken, json.dumps(report, indent=2)
 
 
+async def _restore_drill(
+    owner_url: str,
+    auditor_url: str,
+    before: dict[str, Any] | None,
+    restore_started_at: datetime | None,
+) -> tuple[bool, dict[str, Any]]:
+    """Backup and restore drill (backlog 9.5.2): with no snapshot, take one of the database;
+    with one, verify the database (a restored copy) against it. Reads only."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from mos.audit import restore_drill as drill
+
+    owner_engine, auditor_engine = create_async_engine(owner_url), create_async_engine(auditor_url)
+    try:
+        async with (
+            AsyncSession(owner_engine) as owner,
+            owner.begin(),
+            AsyncSession(auditor_engine) as auditor,
+            auditor.begin(),
+        ):
+            if before is None:
+                return True, (await drill.snapshot(owner, auditor, datetime.now(UTC))).as_json()
+            result = await drill.verify(
+                owner,
+                auditor,
+                drill.Snapshot.from_json(before),
+                restore_started_at=restore_started_at,
+            )
+            return result.ok, result.as_json()
+    finally:
+        await owner_engine.dispose()
+        await auditor_engine.dispose()
+
+
 async def _schedules_bootstrap(settings: Settings) -> str:
     from mos.orchestration import client as temporal
     from mos.orchestration.schedules import ensure_schedules
@@ -254,6 +290,19 @@ def main() -> None:
     sub.add_parser("outbox-relay", help="deliver outbox events to streams and workflows")
     sub.add_parser("audit-verify", help="check every organization's audit chain (exit 1 if broken)")
     sub.add_parser("schedules-bootstrap", help="create or update the Temporal schedules")
+    snap = sub.add_parser(
+        "restore-snapshot", help="record what a restore drill must find (9.5.2; read only)"
+    )
+    snap.add_argument("--out", required=True, help="file to write the snapshot to")
+    check = sub.add_parser(
+        "restore-verify", help="check a restored copy against a snapshot (exit 1 if not)"
+    )
+    check.add_argument("--snapshot", required=True)
+    check.add_argument("--restore-started-at", help="ISO time the restore began, for the RTO")
+    new_connector = sub.add_parser(
+        "connector-new", help="copy the connector template for a new platform (dev only)"
+    )
+    new_connector.add_argument("platform", help="platform key, e.g. acme_ads")
     for name, help_text in (
         ("pause-global", "pause every organization's actions (operator emergency stop)"),
         ("resume-global", "release the global pause"),
@@ -310,6 +359,38 @@ def main() -> None:
         from mos.orchestration import worker  # imported here so other commands skip Temporal
 
         asyncio.run(worker.run(get_settings(), args.pool))
+    if args.command in ("restore-snapshot", "restore-verify"):
+        settings = get_settings()
+        verifying = args.command == "restore-verify"
+        before = json.loads(Path(args.snapshot).read_text()) if verifying else None
+        started = (
+            datetime.fromisoformat(args.restore_started_at)
+            if verifying and args.restore_started_at
+            else None
+        )
+        ok, out = asyncio.run(
+            _restore_drill(
+                str(settings.migration_database_url),
+                str(settings.auditor_database_url),
+                before,
+                started,
+            )
+        )
+        if verifying:
+            sys.stdout.write(json.dumps(out, indent=2) + "\n")
+        else:
+            Path(args.out).write_text(json.dumps(out, indent=2) + "\n")
+            sys.stdout.write(f"snapshot of {len(out['rows'])} organizations: {args.out}\n")
+        if not ok:
+            sys.exit(1)
+    if args.command == "connector-new":
+        from mos.connectors.scaffold import scaffold
+
+        try:
+            made = scaffold(args.platform, Path.cwd())
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        sys.stdout.write(f"wrote {made.package} and {made.test}; see docs/CONNECTOR_SDK.md\n")
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

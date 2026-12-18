@@ -74,6 +74,16 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType("content.edit_published", _OWNED, _PUBLISH, public_facing=True),
         ActionType("content.delete", _OWNED, _PUBLISH, public_facing=True),
         ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
+        # A reply in a community beyond the brand's own accounts (backlog 6.8.4): an agent's
+        # runs alone only when routine (the community rule its module checks), at L5 too; the
+        # module refuses it where the community allows no AI-written replies.
+        ActionType(
+            "community.external_reply",
+            frozenset({"community"}),
+            _PUBLISH,
+            public_facing=True,
+            routine_only=True,
+        ),
         ActionType(
             "community.hide_comment", frozenset({"community"}), _PUBLISH, public_facing=True
         ),
@@ -141,12 +151,17 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             public_facing=True,
             financial=True,
         ),
+        # Starts a designed experiment and locks its design (backlog 8.1.2). Content
+        # experiments only so far: their arms are posts, each published by its own
+        # content.publish, so the start itself spends nothing and touches no platform.
+        # Paid experiments (refused until 7.4.2 part 2) will reserve their spend through
+        # each arm's ads.create_campaign.
         ActionType(
             "experiment.start",
             frozenset({"experimentation", "paid_media"}),
-            _ADS,
-            financial=True,
-            spends=True,
+            "planning.write",
+            needs_integration=False,
+            never_routine=True,
         ),
         ActionType(
             "strategy.revise",

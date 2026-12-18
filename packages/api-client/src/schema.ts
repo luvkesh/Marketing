@@ -294,9 +294,9 @@ export interface paths {
          * @description A draft campaign from approved creative, with its proposed launch decision. 404 for
          *     an account, content or planning campaign not of this brand; 409
          *     ``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,
-         *     ``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,
-         *     ``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data
-         *     refs or expected outcome.
+         *     ``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,
+         *     ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its
+         *     rationale, data refs or expected outcome.
          */
         post: operations["draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post"];
         delete?: never;
@@ -325,6 +325,27 @@ export interface paths {
          *     ``version_conflict``; 422 as for a draft.
          */
         patch: operations["change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Groups
+         * @description The campaign's ad groups and their ads, as the platform read them back after its
+         *     launch or a later change (none before it launched).
+         */
+        get: operations["list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
@@ -384,15 +405,19 @@ export interface paths {
         /**
          * Decide Ad Campaign
          * @description Decide to pause an active campaign, resume a paused one or change a running one's
-         *     budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+         *     budget (``budget_minor``, of the campaign's kind), its ad's creative (``adaptation_id``,
+         *     approved: a new ad replaces the old) or its ad group's audience (``audience``); none but
+         *     a pause or a resume while the platform learns. With
          *     why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
          *     now, as you, and a budget change holds the most the new budget can spend in place of
          *     what the launch held for the days left; the platform's campaign is then changed and read
          *     back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
          *     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
          *     ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
-         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
-         *     ``budget_unchanged``.
+         *     ``integration_not_connected``, ``no_ad_group``, ``no_ad``, ``ads_not_built``,
+         *     ``creative_not_approved``, ``creative_not_usable``; 422 ``unknown_kpi``,
+         *     ``unknown_data_ref``, ``budget_unchanged``, ``creative_unchanged``,
+         *     ``audience_unchanged``, ``audience_not_offered``.
          */
         post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
@@ -419,6 +444,28 @@ export interface paths {
          *     ``integration_not_connected``, ``checks_failed``.
          */
         post: operations["launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Ad Campaign
+         * @description Evaluate the campaign now and store the decision. It only proposes (nothing is
+         *     asked of the gateway): ``insufficient_data`` when the gate fails, otherwise ``hold`` or
+         *     ``change`` with the candidates' scores. 409 ``campaign_not_running``.
+         */
+        post: operations["evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -477,6 +524,95 @@ export interface paths {
         };
         /** Get Ad Decision */
         get: operations["get_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Ad Decision
+         * @description Approve a decision the paid media agent proposed: it is asked of the Action Gateway
+         *     at once as you, like your own decision (``requested``, or ``rejected`` with the
+         *     gateway's reason). 403 ``people_only``; 409 ``not_a_proposal``, ``already_decided``,
+         *     ``version_conflict``, ``proposal_outdated`` (the campaign changed since it was
+         *     proposed), and the refusals of a decision (``learning_period``,
+         *     ``decision_in_flight``, ``budget_reached``, ...).
+         */
+        post: operations["approve_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Ad Decision
+         * @description Reject a decision the paid media agent proposed: nothing is asked. 403
+         *     ``people_only``; 409 ``not_a_proposal``, ``already_decided``.
+         */
+        post: operations["reject_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Reviews
+         * @description Newest first.
+         */
+        get: operations["list_ad_reviews_api_v1_orgs__org_id__brands__brand_id__ad_reviews_get"];
+        put?: never;
+        /**
+         * Ask Ad Review
+         * @description Ask the paid media agent to look at the brand's running campaigns; its proposals
+         *     follow (the AdReview workflow). 403 ``people_only``; 409 ``too_many_requests`` (one at a
+         *     time per brand); 422 ``nothing_running``, ``campaign_not_running``.
+         */
+        post: operations["ask_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Review */
+        get: operations["get_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews__review_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -660,6 +796,88 @@ export interface paths {
         get: operations["execution_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__executions__execution_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Anomalies
+         * @description Newest day first. Demo anomalies carry ``data_realm='demo'``.
+         */
+        get: operations["list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Anomaly
+         * @description Score one day of one series without storing anything; ``unavailable`` with the
+         *     reason when the day has no value or the history is too thin.
+         */
+        get: operations["check_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Anomaly
+         * @description A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,
+         *     ``already_dismissed``.
+         */
+        post: operations["acknowledge_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Anomaly
+         * @description A person saw it and it needs no attention, with why. Same errors as acknowledge.
+         */
+        post: operations["dismiss_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__dismiss_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1052,6 +1270,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attribution Report
+         * @description First-party revenue in the window per channel and per our campaign under one model,
+         *     with its window, coverage and limitations. Never adds platform-reported conversions.
+         */
+        get: operations["attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Attribution Settings */
+        get: operations["read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get"];
+        /**
+         * Change Attribution Settings
+         * @description The share of orders that must come with a touchpoint before an even split is shown.
+         */
+        put: operations["change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Platform Reported
+         * @description Each platform's own count of the conversions it claims, per platform. There is no
+         *     total: platforms count the same order by their own rules, so they are never added up.
+         */
+        get: operations["platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -1083,6 +1364,101 @@ export interface paths {
         post?: never;
         /** Delete Audience */
         delete: operations["delete_audience_api_v1_orgs__org_id__brands__brand_id__audiences__audience_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Mentions
+         * @description Newest first (at most 200).
+         */
+        get: operations["list_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Mentions
+         * @description Read the found threads for the brand's name and sites' domains. A thread that names
+         *     the brand without a link to its sites becomes a mention with a draft, once.
+         */
+        post: operations["find_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mention */
+        get: operations["get_mention_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Mention Draft */
+        put: operations["edit_mention_draft_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Mention Status
+         * @description Say what became of it. "contacted" means a person sent the draft themselves.
+         */
+        post: operations["set_mention_status_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__status_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1575,6 +1951,343 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commercial Summary
+         * @description Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
+         *     after ad spend, each a MetricValue naming its model and window; unavailable with the
+         *     reason when it cannot be said. Per currency, with no exchange rates.
+         */
+        get: operations["commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drafts */
+        get: operations["list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["get_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Draft */
+        patch: operations["change_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Draft
+         * @description A person other than its writer approves a draft that passed QA, for posting. The same
+         *     key returns the same reply.
+         */
+        post: operations["approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Community Platforms
+         * @description Where a community can be watched, in each realm, or what is missing first.
+         */
+        get: operations["community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get"];
+        put?: never;
+        /** Add Source */
+        post: operations["add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Source */
+        patch: operations["change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discover
+         * @description Read the source now. Threads are kept once; web pages are read only where their
+         *     robots.txt allows.
+         */
+        post: operations["discover_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__discover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Threads
+         * @description Most relevant first, then newest (at most 200).
+         */
+        get: operations["list_threads_api_v1_orgs__org_id__brands__brand_id__community_threads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Thread */
+        get: operations["get_thread_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Draft
+         * @description A person's draft reply; the QA checks run as it is saved.
+         */
+        post: operations["write_draft_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Thread Status */
+        post: operations["set_thread_status_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Changes */
+        get: operations["list_changes_api_v1_orgs__org_id__brands__brand_id__competitor_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes/{change_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Change */
+        post: operations["decide_change_api_v1_orgs__org_id__brands__brand_id__competitor_changes__change_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Watches */
+        get: operations["list_watches_api_v1_orgs__org_id__brands__brand_id__competitor_watches_get"];
+        put?: never;
+        /** Add Watch */
+        post: operations["add_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Watch */
+        get: operations["get_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Watch */
+        patch: operations["change_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Watch
+         * @description Reads it now: a twin at once; a live page is asked for and finished by the next
+         *     check once it was read (robots.txt first).
+         */
+        post: operations["check_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Snapshots */
+        get: operations["list_snapshots_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__snapshots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -1974,6 +2687,255 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Experiments
+         * @description Newest first.
+         */
+        get: operations["list_experiments_api_v1_orgs__org_id__brands__brand_id__experiments_get"];
+        put?: never;
+        /**
+         * Create Experiment
+         * @description Draft an experiment; the sample each arm needs is computed and stored with it.
+         *     422 ``not_available_yet`` for a paid experiment, ``unknown_kpi``,
+         *     ``unknown_evidence_ref``, ``unknown_adaptation``, ``baseline_sd_required`` or
+         *     ``effect_out_of_range``.
+         */
+        post: operations["create_experiment_api_v1_orgs__org_id__brands__brand_id__experiments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Experiment */
+        get: operations["get_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__get"];
+        /**
+         * Update Experiment
+         * @description Replace a draft's design and arms; the sample size is computed again. 409
+         *     ``design_locked`` once the experiment started.
+         */
+        put: operations["update_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Experiment Analyses
+         * @description Newest first.
+         */
+        get: operations["list_experiment_analyses_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_get"];
+        put?: never;
+        /**
+         * Analyse Experiment
+         * @description Analyse a started experiment from its arms' posts now and propose a conclusion (it
+         *     supersedes an earlier proposed one). 409 ``not_started`` or ``concluded``.
+         */
+        post: operations["analyse_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses/{analysis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Experiment Analysis */
+        get: operations["get_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses/{analysis_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Experiment Analysis
+         * @description Accept or reject a proposed conclusion; accepting concludes the experiment. 403
+         *     ``creator_cannot_review`` for the experiment's creator; 409 ``not_proposed`` or
+         *     ``nothing_to_accept`` (inconclusive); a rejection needs a note.
+         */
+        post: operations["review_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Experiment
+         * @description Ask the Action Gateway for ``experiment.start``. Allowed: the design is locked and
+         *     the experiment runs. Needs approval: it stays a draft; start again once a person (not
+         *     you) approved. Refused: it stays a draft, with the gateway's reasons. 409
+         *     ``design_locked`` once started, ``not_ready`` without two arms of approved
+         *     adaptations and one control.
+         */
+        post: operations["start_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Experiment
+         * @description Stop a running experiment, with a reason. 409 ``not_running`` otherwise.
+         */
+        post: operations["stop_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List External Replies */
+        get: operations["list_external_replies_api_v1_orgs__org_id__brands__brand_id__external_replies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get External Reply */
+        get: operations["get_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** External Reply Numbers */
+        get: operations["external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post External Reply
+         * @description Post an approved reply now through the Action Gateway (where the platform's API
+         *     allows it), or say why it waits.
+         */
+        post: operations["post_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__post_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/posted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Posted
+         * @description A person posted it themselves: the link they paste is recorded.
+         */
+        post: operations["record_posted_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__posted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/facts": {
         parameters: {
             query?: never;
@@ -2054,6 +3016,88 @@ export interface paths {
         put?: never;
         /** Propose Fact */
         post: operations["propose_fact_api_v1_orgs__org_id__brands__brand_id__facts__key__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fatigue
+         * @description Newest last day first. Demo notes carry ``data_realm='demo'``.
+         */
+        get: operations["list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Fatigue
+         * @description Judge one post without storing anything; ``unavailable`` with the reason when it
+         *     cannot be judged.
+         */
+        get: operations["check_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Fatigue
+         * @description A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,
+         *     ``already_dismissed``.
+         */
+        post: operations["acknowledge_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Fatigue
+         * @description A person saw it and it needs no attention, with why. Same errors as acknowledge.
+         */
+        post: operations["dismiss_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__dismiss_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2143,6 +3187,46 @@ export interface paths {
         get: operations["guideline_history_api_v1_orgs__org_id__brands__brand_id__guidelines__section__history_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hero Posts
+         * @description Each verified post's newest hero score: candidates first, then by score.
+         */
+        get: operations["list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Hero Posts
+         * @description Scores every verified post of the last 90 days again, as of today (UTC).
+         */
+        post: operations["refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3113,6 +4197,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Optimization Decisions
+         * @description The brand's optimization decisions, newest first.
+         */
+        get: operations["list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Optimization Decision */
+        get: operations["get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Optimization Decision
+         * @description Ask the Action Gateway for the decision's pause or budget change as the optimization
+         *     engine (an agent of paid media): the brand's autonomy level decides, with the routine
+         *     rule computed in code (L4 runs only routine changes). 409 ``already_decided``,
+         *     ``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,
+         *     ``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision.
+         */
+        post: operations["request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/orders": {
         parameters: {
             query?: never;
@@ -3127,6 +4272,144 @@ export interface paths {
         get: operations["list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seed Demo Orders
+         * @description Sample orders and leads for the days before today, in the demo realm only (badged,
+         *     never added to live numbers). Seeding again makes the same ones and changes nothing.
+         */
+        post: operations["seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Orders
+         * @description Orders or conversions from a CSV file, each once by its id: the same file twice
+         *     changes nothing. Rows that cannot be read are listed by line.
+         */
+        post: operations["import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Page Refreshes
+         * @description Newest window first, then the pages that lost most clicks.
+         */
+        get: operations["list_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detect Page Refreshes
+         * @description Compares each Search Console account's newest 28 days of page numbers with the 28
+         *     before (409 ``no_page_data`` without any). Kept once per page and window.
+         */
+        post: operations["detect_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page Refresh */
+        get: operations["get_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Page Refresh */
+        post: operations["dismiss_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/opportunity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity From Page Refresh
+         * @description Cites the page's before and after numbers as research (a source and a finding) and
+         *     makes a ``refresh`` opportunity linked to that finding; the proposal becomes ``used``.
+         */
+        post: operations["opportunity_from_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__opportunity_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5999,6 +7282,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_api_v1_orgs__org_id__usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/usage/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Statements */
+        get: operations["list_statements_api_v1_orgs__org_id__usage_statements_get"];
+        put?: never;
+        /** Close Month */
+        post: operations["close_month_api_v1_orgs__org_id__usage_statements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/unsubscribe/{token}": {
         parameters: {
             query?: never;
@@ -6175,11 +7493,11 @@ export interface components {
              * Policy Dry Run
              * @description What dry-run policy rules would have done; never applied.
              */
-            policy_dry_run: components["schemas"]["ReasonOut"][];
+            policy_dry_run: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Policy Version */
             policy_version: string;
             /** Reasons */
-            reasons: components["schemas"]["ReasonOut"][];
+            reasons: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Requester Ref */
             requester_ref: string;
             /** Requester Type */
@@ -6287,6 +7605,11 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /**
+             * Destination Url
+             * @description Where its ads link to.
+             */
+            destination_url: string | null;
+            /**
              * First Day
              * Format: date
              */
@@ -6370,6 +7693,13 @@ export interface components {
              * Format: uuid
              */
             ad_campaign_id: string;
+            /**
+             * Agent Notes
+             * @description A proposal of the paid media agent: its confidence, the checks' warnings and the campaign's version when proposed; who decided, when, and their note.
+             */
+            agent_notes?: {
+                [key: string]: unknown;
+            } | null;
             /** Attempts */
             attempts: number;
             /** Change */
@@ -6416,8 +7746,166 @@ export interface components {
             requested_by: string | null;
             /** Requests */
             requests: number;
+            /**
+             * Review Id
+             * @description The paid media agent's review that proposed it.
+             */
+            review_id?: string | null;
             /** Status */
             status: string;
+        };
+        /**
+         * AdGroupOut
+         * @description An ad group (Meta: ad set) as the platform last read it back.
+         */
+        AdGroupOut: {
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /**
+             * Ads
+             * @description Oldest first.
+             */
+            ads: components["schemas"]["AdvertisementOut"][];
+            /**
+             * Audience
+             * @description As the platform reads it back.
+             */
+            audience: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
+            /** Version */
+            version: number;
+        };
+        /** AdMediaOut */
+        AdMediaOut: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Platform Ref
+             * @description The uploaded image's id on the platform (Meta: hash; Google: asset).
+             */
+            platform_ref: string | null;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** AdProposalApproveIn */
+        AdProposalApproveIn: {
+            /**
+             * Version
+             * @description The campaign's version read.
+             */
+            version: number;
+        };
+        /** AdProposalRejectIn */
+        AdProposalRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** AdReviewDroppedOut */
+        AdReviewDroppedOut: {
+            /** Budget Minor */
+            budget_minor: number | null;
+            /** Campaign Ref */
+            campaign_ref: string;
+            /**
+             * Issues
+             * @description Why it was not kept as a proposal.
+             */
+            issues: string[];
+            /** Kind */
+            kind: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /** AdReviewIn */
+        AdReviewIn: {
+            /**
+             * Campaign Ids
+             * @description The running campaigns to look at; by default all of them (at most 10).
+             */
+            campaign_ids?: string[] | null;
+        };
+        /** AdReviewOut */
+        AdReviewOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Campaigns */
+            campaigns: number;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Dropped */
+            dropped: components["schemas"]["AdReviewDroppedOut"][];
+            /** Finished At */
+            finished_at: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposals
+             * @description The decisions it proposed, each waiting for a person (or decided).
+             */
+            proposals: components["schemas"]["AdDecisionOut"][];
+            /**
+             * Reason
+             * @description Why it failed.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
         };
         /** AdSpendOut */
         AdSpendOut: {
@@ -6642,6 +8130,63 @@ export interface components {
             /** Workflow Instance Id */
             workflow_instance_id: string | null;
         };
+        /** AdvertisementOut */
+        AdvertisementOut: {
+            /**
+             * Ad Group Id
+             * Format: uuid
+             */
+            ad_group_id: string;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description The approved creative it shows.
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creative Ref */
+            creative_ref: string | null;
+            /**
+             * Decision Id
+             * @description The decision that made it.
+             */
+            decision_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media */
+            media: components["schemas"]["AdMediaOut"][];
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Platform Status
+             * @description The platform's own word on it.
+             */
+            platform_status: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Replaced By Id
+             * @description The ad a creative swap put in its place.
+             */
+            replaced_by_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
+        };
         /** AgentDetailOut */
         AgentDetailOut: {
             activity: components["schemas"]["ActivityOut"];
@@ -6740,6 +8285,82 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AnomalyOut */
+        AnomalyOut: {
+            /** Acted At */
+            acted_at: string | null;
+            /** Acted By */
+            acted_by: string | null;
+            /**
+             * Baseline
+             * @description mode (weekday or trailing), days, values, median, spread, threshold.
+             */
+            baseline: {
+                [key: string]: unknown;
+            };
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /** @description Classified estimated. */
+            expected_high: components["schemas"]["MetricValue"];
+            /** @description Classified estimated. */
+            expected_low: components["schemas"]["MetricValue"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Score
+             * @description Robust z-score, a decimal string.
+             */
+            score: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "acknowledged" | "dismissed";
+            /** Summary */
+            summary: string;
+            /** Sync Run Id */
+            sync_run_id: string | null;
+            value: components["schemas"]["MetricValue"];
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -6807,7 +8428,7 @@ export interface components {
                 [key: string]: unknown;
             };
             /** Reasons */
-            reasons: components["schemas"]["ReasonOut"][];
+            reasons: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Requester Ref */
             requester_ref: string;
             /** Requester Type */
@@ -6820,6 +8441,38 @@ export interface components {
             task_id: string | null;
             /** Workflow Id */
             workflow_id: string | null;
+        };
+        /** ArmIn */
+        ArmIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description The channel adaptation whose posts are this arm.
+             */
+            adaptation_id: string;
+            /**
+             * Is Control
+             * @default false
+             */
+            is_control: boolean;
+            /** Name */
+            name: string;
+        };
+        /** ArmOut */
+        ArmOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Control */
+            is_control: boolean;
+            /** Name */
+            name: string;
+            /** Position */
+            position: number;
         };
         /** AspectRatio */
         AspectRatio: {
@@ -7154,6 +8807,71 @@ export interface components {
             upload: components["schemas"]["UploadTicket"];
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** AttributionOut */
+        AttributionOut: {
+            /** By Campaign */
+            by_campaign: components["schemas"]["CreditOut"][];
+            /** By Channel */
+            by_channel: components["schemas"]["CreditOut"][];
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /**
+             * Coverage Percent
+             * @description Share of orders with a touchpoint.
+             */
+            coverage_percent: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Limitations */
+            limitations: string[];
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+            /** Lookback Days */
+            lookback_days: number;
+            /** Method */
+            method: string;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "first_touch" | "last_touch" | "linear";
+            /** Orders */
+            orders: number;
+            /** Orders With Touchpoints */
+            orders_with_touchpoints: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Unattributed */
+            unattributed: components["schemas"]["CreditOut"][];
+        };
+        /** AttributionSettingIn */
+        AttributionSettingIn: {
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+        };
+        /** AttributionSettingOut */
+        AttributionSettingOut: {
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+        };
         /** AudienceOut */
         AudienceOut: {
             /** Definition */
@@ -7417,6 +9135,61 @@ export interface components {
             /** Suggestion */
             suggestion: string;
         };
+        /** BrandMentionOut */
+        BrandMentionOut: {
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Draft
+             * @description For a person to send themselves; never sent by us.
+             */
+            draft: string;
+            /** Edited By */
+            edited_by: string | null;
+            /**
+             * Excerpt
+             * @description The words around it.
+             */
+            excerpt: string;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Link Url
+             * @description The page the draft asks for a link to.
+             */
+            link_url: string | null;
+            /**
+             * Matched
+             * @description What named the brand: name:… or domain:….
+             */
+            matched: string;
+            /** Note */
+            note: string | null;
+            /** Rule */
+            rule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "contacted" | "linked" | "dismissed";
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+        };
         /** BrandOut */
         BrandOut: {
             /** Default Language */
@@ -7618,6 +9391,35 @@ export interface components {
              */
             topic: string;
         };
+        /**
+         * BroadcastCostOut
+         * @description What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when
+         *     the send was asked; what Meta charged so far by its confirmed rates; and what the
+         *     budgets count now, which settles to what was charged once no message is open.
+         */
+        BroadcastCostOut: {
+            /** @description Charged so far: delivered messages priced. */
+            charged: components["schemas"]["CostValue"];
+            /** @description What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost. */
+            counted: components["schemas"]["CostValue"];
+            /**
+             * Final
+             * @description No message can still be charged.
+             */
+            final: boolean;
+            /** @description The most it can cost: every message delivered. */
+            held: components["schemas"]["CostValue"];
+            /**
+             * Open
+             * @description Messages that may still be delivered and charged.
+             */
+            open: number;
+            /**
+             * Unpriced
+             * @description Delivered without a confirmed rate: counted at most.
+             */
+            unpriced: number;
+        };
         /** BroadcastCountsOut */
         BroadcastCountsOut: {
             /** Failed */
@@ -7666,6 +9468,12 @@ export interface components {
              * @description Delivered free (inside a customer service window).
              */
             free: number;
+            /**
+             * Opted Out
+             * @description Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.
+             * @default 0
+             */
+            opted_out: number;
             /** Read */
             read: number;
             /**
@@ -8356,6 +10164,8 @@ export interface components {
             budget_kind?: ("daily" | "lifetime") | null;
             /** Budget Minor */
             budget_minor?: number | null;
+            /** Destination Url */
+            destination_url?: string | null;
             /** First Day */
             first_day?: string | null;
             /** Hypothesis */
@@ -8562,6 +10372,48 @@ export interface components {
              */
             reserved_minor: number;
         };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Floors
+             * @default []
+             */
+            floors: components["schemas"]["FloorOut"][];
+            /**
+             * Kpis
+             * @default []
+             */
+            kpis: components["schemas"]["KpiScoreOut"][];
+            /** Multiplier */
+            multiplier?: string | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "keep" | "scale_down" | "scale_up" | "pause" | "swap";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Score
+             * @description Weighted standard errors; keep is 0.
+             */
+            score: string | null;
+            /** Spend Per Day Minor */
+            spend_per_day_minor?: number | null;
+            /**
+             * Status
+             * @description excluded: past a floor; skipped: not possible (a swap without ad sets).
+             * @enum {string}
+             */
+            status: "scored" | "excluded" | "skipped";
+            /**
+             * Weight Covered
+             * @description The share of the objective weights it could be scored on.
+             */
+            weight_covered?: string | null;
+        };
         /** ChainReportOut */
         ChainReportOut: {
             /** Events Checked */
@@ -8657,6 +10509,33 @@ export interface components {
             /** @description The newer approved version an edit would send. */
             edit_version: components["schemas"]["VersionRef"] | null;
         };
+        /** ChannelRoasOut */
+        ChannelRoasOut: {
+            /** Channel */
+            channel: string;
+            value: components["schemas"]["MetricValue"];
+        };
+        /** ChannelSpendOut */
+        ChannelSpendOut: {
+            /** Channel */
+            channel: string;
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Days
+             * @description Days with spend recorded.
+             */
+            days: number;
+            /**
+             * Estimated Days
+             * @description Of them, days still the platform's estimate.
+             */
+            estimated_days: number;
+            /** Estimated Minor */
+            estimated_minor: number;
+        };
         /** ChannelStateOut */
         ChannelStateOut: {
             /** @description The newest consent event, which decides. */
@@ -8673,6 +10552,18 @@ export interface components {
              * @description Why the contact cannot be reached on this channel now.
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
+        };
+        /** CheckDay */
+        CheckDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Frequency */
+            frequency: string;
+            /** Rate */
+            rate: string;
         };
         /** ChecksOut */
         ChecksOut: {
@@ -8777,6 +10668,14 @@ export interface components {
             valid_from?: string | null;
             /** Valid To */
             valid_to?: string | null;
+        };
+        /** CloseIn */
+        CloseIn: {
+            /**
+             * Month
+             * @description YYYY-MM, a month that has ended.
+             */
+            month: string;
         };
         /**
          * CmsOut
@@ -8941,6 +10840,534 @@ export interface components {
             escalated: number;
             /** New */
             new: number;
+        };
+        /** CommercialOut */
+        CommercialOut: {
+            cac: components["schemas"]["MetricValue"];
+            contribution: components["schemas"]["MetricValue"];
+            /**
+             * Cost Scope
+             * @description What marketing cost counts for MER, CAC and contribution (OD-11 default).
+             * @constant
+             */
+            cost_scope: "ad_spend";
+            /** Cost Scope Note */
+            cost_scope_note: string;
+            /** Currencies */
+            currencies: string[];
+            customers: components["schemas"]["CustomersOut"];
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /** Days */
+            days: number;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             * @description Included.
+             */
+            last_day: string;
+            /** Limitations */
+            limitations: string[];
+            mer: components["schemas"]["MetricValue"];
+            /**
+             * Revenue
+             * @description Per currency, net of refunds.
+             */
+            revenue: components["schemas"]["RevenueLineOut"][];
+            /**
+             * Roas
+             * @description One per attribution model.
+             */
+            roas: components["schemas"]["RoasOut"][];
+            /**
+             * Spend
+             * @description Per currency, never added across them.
+             */
+            spend: components["schemas"]["SpendLineOut"][];
+            /** Time Zone */
+            time_zone: string;
+        };
+        /** CommunityApproveIn */
+        CommunityApproveIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** CommunityDiscoverIn */
+        CommunityDiscoverIn: {
+            /**
+             * Days
+             * @description How far back to read.
+             * @default 7
+             */
+            days: number;
+        };
+        /** CommunityDraftChangeIn */
+        CommunityDraftChangeIn: {
+            /** Claim Ids */
+            claim_ids?: string[] | null;
+            /** Status */
+            status?: ("draft" | "discarded") | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** CommunityDraftIn */
+        CommunityDraftIn: {
+            /** Claim Ids */
+            claim_ids?: string[];
+            /** Text */
+            text: string;
+        };
+        /** CommunityDraftOut */
+        CommunityDraftOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Claim Ids */
+            claim_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Edited By */
+            edited_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            qa: components["schemas"]["CommunityQaOut"];
+            /**
+             * Qa At
+             * Format: date-time
+             */
+            qa_at: string;
+            /** Qa Passed */
+            qa_passed: boolean;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "discarded" | "used";
+            /** Text */
+            text: string;
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /**
+             * Written By
+             * @enum {string}
+             */
+            written_by: "person" | "agent";
+        };
+        /** CommunityExternalReplyOut */
+        CommunityExternalReplyOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Draft Id
+             * Format: uuid
+             */
+            draft_id: string;
+            /** External Id */
+            external_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Mode
+             * @description api: posted through the Action Gateway; person: a person posts it and pastes the link.
+             * @enum {string}
+             */
+            mode: "api" | "person";
+            /** Posted At */
+            posted_at: string | null;
+            /** Posted By */
+            posted_by: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /**
+             * Requester Type
+             * @enum {string}
+             */
+            requester_type: "user" | "agent";
+            /** Routine */
+            routine: boolean;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "awaiting_person" | "posted" | "unknown" | "failed";
+            /** Text */
+            text: string;
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /** Url */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
+            /**
+             * Written By
+             * @enum {string}
+             */
+            written_by: "person" | "agent";
+        };
+        /** CommunityFoundOut */
+        CommunityFoundOut: {
+            /**
+             * Known
+             * @description Threads read again: their engagement was updated.
+             */
+            known: number;
+            /** New */
+            new: number;
+            /** Pages Read */
+            pages_read: number;
+            /**
+             * Pages Refused
+             * @description Pages robots.txt does not allow us to read.
+             */
+            pages_refused: number;
+        };
+        /** CommunityPlaceOut */
+        CommunityPlaceOut: {
+            /** Example */
+            example: string;
+            /** Label */
+            label: string;
+            /** Pattern */
+            pattern: string;
+            /** Required */
+            required: boolean;
+        };
+        /** CommunityPlatformOut */
+        CommunityPlatformOut: {
+            /**
+             * Ai Replies
+             * @description False where AI-written answers are banned.
+             */
+            ai_replies: boolean | null;
+            /** Available */
+            available: boolean;
+            /**
+             * Missing
+             * @description What the owner must supply first, if anything.
+             */
+            missing: string | null;
+            /** Name */
+            name: string | null;
+            place: components["schemas"]["CommunityPlaceOut"] | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Posting
+             * @description api: replies go through the platform's API once approved; person: a person posts the draft and pastes the link.
+             */
+            posting: ("api" | "person") | null;
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** CommunityPostedIn */
+        CommunityPostedIn: {
+            /**
+             * Url
+             * @description Where you posted it.
+             */
+            url: string;
+        };
+        /** CommunityQaFinding */
+        CommunityQaFinding: {
+            /** Check */
+            check: string;
+            /** Detail */
+            detail: string;
+        };
+        /** CommunityQaOut */
+        CommunityQaOut: {
+            /** Checks */
+            checks: string[];
+            /** Findings */
+            findings: components["schemas"]["CommunityQaFinding"][];
+            /** Passed */
+            passed: boolean;
+        };
+        /**
+         * CommunityReplyNumbersOut
+         * @description A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,
+         *     with the observations it used, the stored platform responses and the data source.
+         */
+        CommunityReplyNumbersOut: {
+            /**
+             * As Of
+             * @description The day the platform's numbers are as of.
+             */
+            as_of: string | null;
+            /** Observations */
+            observations: components["schemas"]["ObservationOut"][];
+            /**
+             * Runs
+             * @description The platform responses, stored unchanged.
+             */
+            runs: components["schemas"]["SyncRunOut"][];
+            source: components["schemas"]["SourceOut"] | null;
+            /** Values */
+            values: components["schemas"]["MetricValue"][];
+        };
+        /** CommunityRulesIn */
+        CommunityRulesIn: {
+            /**
+             * Ai Replies Allowed
+             * @description The community allows AI-written replies.
+             */
+            ai_replies_allowed: boolean;
+            /**
+             * Daily Reply Cap
+             * @default 3
+             */
+            daily_reply_cap: number;
+            /**
+             * Links Allowed
+             * @description The community allows links in replies.
+             */
+            links_allowed: boolean;
+            /**
+             * Note
+             * @description The rules as written there.
+             */
+            note?: string | null;
+            /**
+             * Replies Welcome
+             * @description The community welcomes replies from brands.
+             */
+            replies_welcome: boolean;
+        };
+        /** CommunitySourceChangeIn */
+        CommunitySourceChangeIn: {
+            rules?: components["schemas"]["CommunityRulesIn"] | null;
+            /** Status */
+            status?: ("active" | "paused") | null;
+            /** Terms */
+            terms?: string[] | null;
+        };
+        /** CommunitySourceIn */
+        CommunitySourceIn: {
+            /** Name */
+            name: string;
+            /** Place */
+            place?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            rules: components["schemas"]["CommunityRulesIn"];
+            /** Terms */
+            terms?: string[];
+        };
+        /** CommunitySourceOut */
+        CommunitySourceOut: {
+            /** Ai Replies Allowed */
+            ai_replies_allowed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Daily Reply Cap */
+            daily_reply_cap: number;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Links Allowed */
+            links_allowed: boolean;
+            /** Name */
+            name: string;
+            /** Place */
+            place: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Reader
+             * @description The read connector it is read with.
+             */
+            reader: string;
+            /** Replies Welcome */
+            replies_welcome: boolean;
+            /** Rules Note */
+            rules_note: string | null;
+            /**
+             * Rules Set At
+             * Format: date-time
+             */
+            rules_set_at: string;
+            /**
+             * Rules Set By
+             * Format: uuid
+             */
+            rules_set_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Terms */
+            terms: string[];
+        };
+        /** CommunityThreadOut */
+        CommunityThreadOut: {
+            /** Author Handle */
+            author_handle: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Engagement
+             * @description What the platform reported at the last read; missing is left out.
+             */
+            engagement: {
+                [key: string]: number;
+            };
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Intent
+             * @enum {string}
+             */
+            intent: "asking" | "discussing" | "unrelated";
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Matched
+             * @description The topics it names (term:, product:, category:).
+             */
+            matched: string[];
+            /** Page Note */
+            page_note: string | null;
+            /**
+             * Page Read
+             * @description The text is the page's own, read where allowed.
+             */
+            page_read: boolean;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Relevance
+             * @description 0 to 100, scored in code from the brand's topics.
+             */
+            relevance: number;
+            /** Score Rule */
+            score_rule: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** CommunityThreadStatusIn */
+        CommunityThreadStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed";
         };
         /**
          * CompanyProfileContent
@@ -9541,6 +11968,46 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /**
+         * CostValue
+         * @description An amount of money with how it is known.
+         */
+        CostValue: {
+            /**
+             * Amount Minor
+             * @description Minor units; None when unavailable.
+             */
+            amount_minor: number | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+            /** Currency */
+            currency: string;
+            /**
+             * Reason
+             * @description Why it is unavailable.
+             */
+            reason?: string | null;
+        };
+        /** CreditOut */
+        CreditOut: {
+            /** Credited Minor */
+            credited_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Key
+             * @description The channel, or our campaign's id.
+             */
+            key: string | null;
+            /**
+             * Orders
+             * @description Orders this channel or campaign had a share of.
+             */
+            orders: number;
+        };
         /** CriterionOut */
         CriterionOut: {
             /**
@@ -9602,6 +12069,18 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** CustomersOut */
+        CustomersOut: {
+            /**
+             * New
+             * @description Customers whose first order we have is in the window.
+             */
+            new: number;
+            /** Orders Without Customer */
+            orders_without_customer: number;
+            /** Returning */
+            returning: number;
+        };
         /** DataExportOut */
         DataExportOut: {
             /**
@@ -9639,6 +12118,13 @@ export interface components {
         /** DecisionChangeIn */
         DecisionChangeIn: {
             /**
+             * Adaptation Id
+             * @description A creative swap: the approved creative its new ad shows.
+             */
+            adaptation_id?: string | null;
+            /** @description An audience change: the ad group's whole new audience. */
+            audience?: components["schemas"]["mos__ads__campaigns__AudienceIn"] | null;
+            /**
              * Budget Minor
              * @description A budget change: the new budget, of the campaign's kind (daily or total).
              */
@@ -9650,7 +12136,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pause" | "resume" | "budget_change";
+            kind: "pause" | "resume" | "budget_change" | "creative_swap" | "audience_change";
             /** Rationale */
             rationale: string;
             /**
@@ -9658,6 +12144,22 @@ export interface components {
              * @description The campaign's version read.
              */
             version: number;
+        };
+        /** DecisionRequestedOut */
+        DecisionRequestedOut: {
+            /**
+             * Ad Decision Id
+             * Format: uuid
+             */
+            ad_decision_id: string;
+            /**
+             * Ad Decision Status
+             * @description requested (allowed or waiting for an approval) or rejected by the gateway.
+             */
+            ad_decision_status: string;
+            decision: components["schemas"]["OptimizationDecisionOut"];
+            /** Gateway Decision */
+            gateway_decision: ("allow" | "needs_approval" | "deny") | null;
         };
         /** DeletionIn */
         DeletionIn: {
@@ -9766,80 +12268,6 @@ export interface components {
             } | null;
             /** Record Id */
             record_id: string | null;
-        };
-        /** DetectIn */
-        DetectIn: {
-            /**
-             * Data Source Id
-             * @description Use one source when several report the brand's queries.
-             */
-            data_source_id?: string | null;
-            /**
-             * Realm
-             * @default live
-             * @enum {string}
-             */
-            realm: "live" | "demo" | "test";
-        };
-        /** DetectOut */
-        DetectOut: {
-            /**
-             * Considered
-             * @description Queries listed every day of the newer window with enough impressions.
-             */
-            considered: number;
-            /** Created */
-            created: components["schemas"]["TrendOut"][];
-            /**
-             * Current End
-             * Format: date
-             */
-            current_end: string;
-            /**
-             * Current Start
-             * Format: date
-             */
-            current_start: string;
-            /**
-             * Data Source Id
-             * Format: uuid
-             */
-            data_source_id: string;
-            /** Methodology */
-            methodology: string;
-            /** Min Growth */
-            min_growth: string;
-            /** Min Impressions */
-            min_impressions: number;
-            /** Notes */
-            notes: string[];
-            /**
-             * Partial
-             * @description Of those, listed on only some days of the week before.
-             */
-            partial: number;
-            /**
-             * Previous End
-             * Format: date
-             */
-            previous_end: string;
-            /**
-             * Previous Start
-             * Format: date
-             */
-            previous_start: string;
-            /** Provisional */
-            provisional: boolean;
-            /**
-             * Unchanged
-             * @description Trends of this window already kept.
-             */
-            unchanged: number;
-        };
-        /** DismissIn */
-        DismissIn: {
-            /** Reason */
-            reason: string;
         };
         /** DocumentLimits */
         DocumentLimits: {
@@ -10310,6 +12738,339 @@ export interface components {
             /** Tool Calls */
             tool_calls: number;
         };
+        /** ExperimentAnalysisOut */
+        ExperimentAnalysisOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "experimental" | "observational";
+            /** Classification Reason */
+            classification_reason: string | null;
+            /**
+             * Conclusion
+             * @enum {string}
+             */
+            conclusion: "winner" | "no_difference" | "inconclusive" | "stopped_early";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Design Hash */
+            design_hash: string;
+            /**
+             * Experiment Id
+             * Format: uuid
+             */
+            experiment_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Information
+             * @description The smallest arm's share of the planned sample.
+             */
+            information: string;
+            /**
+             * Look
+             * @description The O'Brien-Fleming look reached, if any.
+             */
+            look: number | null;
+            /** Method */
+            method: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Results */
+            results: components["schemas"]["ExperimentResultOut"][];
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected" | "superseded";
+            /** Winner Arm Id */
+            winner_arm_id: string | null;
+        };
+        /** ExperimentIn */
+        ExperimentIn: {
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: string;
+            /** Arms */
+            arms?: components["schemas"]["ArmIn"][];
+            /**
+             * Baseline
+             * @description The control's expected value in the KPI's unit (percent for a share).
+             */
+            baseline: string;
+            /**
+             * Baseline Sd
+             * @description Standard deviation per post; only for a KPI compared as a mean.
+             */
+            baseline_sd?: string | null;
+            /**
+             * Evidence Refs
+             * @description kpi:, calculation:, observation:, finding: or opportunity: and its key or id, or an https address.
+             */
+            evidence_refs: string[];
+            /** Hypothesis */
+            hypothesis: string;
+            /** Interim Looks */
+            interim_looks?: number | null;
+            /**
+             * Kind
+             * @default content
+             * @enum {string}
+             */
+            kind: "content" | "paid";
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Kpi Version
+             * @description Default: the newest.
+             */
+            kpi_version?: number | null;
+            /**
+             * Minimum Detectable Effect
+             * @description The smallest absolute change worth detecting, in the KPI's unit (percentage points for a share), in the KPI's better direction.
+             */
+            minimum_detectable_effect: string;
+            /** Name */
+            name: string;
+            /**
+             * Planned End
+             * Format: date
+             */
+            planned_end: string;
+            /**
+             * Planned Start
+             * Format: date
+             */
+            planned_start: string;
+            /**
+             * Power
+             * @default 0.8
+             */
+            power: string;
+            /**
+             * Stopping Rule
+             * @default fixed_horizon
+             * @enum {string}
+             */
+            stopping_rule: "fixed_horizon" | "obrien_fleming";
+        };
+        /** ExperimentOut */
+        ExperimentOut: {
+            /** Alpha */
+            alpha: string;
+            /** Arms */
+            arms: components["schemas"]["ArmOut"][];
+            /** Baseline */
+            baseline: string;
+            /** Baseline Sd */
+            baseline_sd: string | null;
+            /**
+             * Boundaries
+             * @description O'Brien-Fleming looks, if any.
+             */
+            boundaries: components["schemas"]["LookOut"][] | null;
+            /** Boundaries Method */
+            boundaries_method: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Design Hash
+             * @description Set at start: the locked design's hash.
+             */
+            design_hash: string | null;
+            /** Evidence Refs */
+            evidence_refs: string[];
+            /** Hypothesis */
+            hypothesis: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Interim Looks */
+            interim_looks: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "content" | "paid";
+            /** Kpi Key */
+            kpi_key: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Minimum Detectable Effect */
+            minimum_detectable_effect: string;
+            /** Name */
+            name: string;
+            /**
+             * Planned End
+             * Format: date
+             */
+            planned_end: string;
+            /**
+             * Planned Start
+             * Format: date
+             */
+            planned_start: string;
+            /** Power */
+            power: string;
+            sample_size: components["schemas"]["SampleSizeOut"];
+            /**
+             * Start Request Id
+             * @description The newest experiment.start request.
+             */
+            start_request_id: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Started By */
+            started_by: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "running" | "stopped" | "concluded";
+            /** Stop Reason */
+            stop_reason: string | null;
+            /** Stopped At */
+            stopped_at: string | null;
+            /** Stopped By */
+            stopped_by: string | null;
+            /**
+             * Stopping Rule
+             * @enum {string}
+             */
+            stopping_rule: "fixed_horizon" | "obrien_fleming";
+        };
+        /** ExperimentResultOut */
+        ExperimentResultOut: {
+            /**
+             * Arm Id
+             * Format: uuid
+             */
+            arm_id: string;
+            /** Ci High */
+            ci_high: string | null;
+            /** Ci Low */
+            ci_low: string | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Effect
+             * @description Arm minus control, in the KPI's unit.
+             */
+            effect: string | null;
+            /** Is Control */
+            is_control: boolean;
+            /** Method */
+            method: string | null;
+            /**
+             * Observation Ids
+             * @description The measurement rows used.
+             */
+            observation_ids: string[];
+            /**
+             * P Adjusted
+             * @description Holm-adjusted across the arms.
+             */
+            p_adjusted: string | null;
+            /** P Value */
+            p_value: string | null;
+            /**
+             * Posts
+             * @description Verified published posts of the arm counted.
+             */
+            posts: number;
+            /**
+             * Probability Beats Control
+             * @description Beta-binomial chance the arm is better than the control (shares).
+             */
+            probability_beats_control: string | null;
+            /**
+             * Reason
+             * @description Why the arm has no usable numbers.
+             */
+            reason: string | null;
+            /**
+             * Sample
+             * @description Units of sample: trials summed, or posts.
+             */
+            sample: number | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /** Sd */
+            sd: string | null;
+            /**
+             * Statistic
+             * @description z for shares, Welch's t for means.
+             */
+            statistic: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Successes */
+            successes: number | null;
+            /**
+             * Value
+             * @description The arm's KPI (percent for a share, else mean).
+             */
+            value: string | null;
+        };
+        /** ExperimentReviewIn */
+        ExperimentReviewIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "reject";
+            /** Note */
+            note?: string | null;
+        };
         /**
          * ExplainOut
          * @description Where a number came from: the formula version, every observation it used, the
@@ -10429,6 +13190,104 @@ export interface components {
             /** Proposals */
             proposals: components["schemas"]["FactOut"][];
         };
+        /** FatigueOut */
+        FatigueOut: {
+            /** Acted At */
+            acted_at: string | null;
+            /** Acted By */
+            acted_by: string | null;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Days Used */
+            days_used: number;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            frequency_end: components["schemas"]["MetricValue"];
+            /** Frequency P Value */
+            frequency_p_value: string;
+            /** Frequency Slope */
+            frequency_slope: string;
+            /** @description Impressions per person reached, first day. */
+            frequency_start: components["schemas"]["MetricValue"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Method */
+            method: string;
+            /** Note */
+            note: string | null;
+            /** @description Fitted rate on the last day judged. */
+            rate_end: components["schemas"]["MetricValue"];
+            /**
+             * Rate P Value
+             * @description Mann-Kendall two-sided p-value.
+             */
+            rate_p_value: string;
+            /**
+             * Rate Slope
+             * @description Theil-Sen slope per day, a decimal string.
+             */
+            rate_slope: string;
+            /** @description Fitted rate on the first day judged. */
+            rate_start: components["schemas"]["MetricValue"];
+            /**
+             * Series
+             * @description days, daily rates, frequencies, observation ids, S statistics.
+             */
+            series: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "acknowledged" | "dismissed";
+            /** Summary */
+            summary: string;
+            /** Sync Run Id */
+            sync_run_id: string | null;
+        };
         /** FindingOut */
         FindingOut: {
             /** Excerpt */
@@ -10437,6 +13296,24 @@ export interface components {
             field: string;
             /** Rule */
             rule: string;
+        };
+        /** FloorOut */
+        FloorOut: {
+            /** Expected */
+            expected: string | null;
+            /** Floor */
+            floor: string | null;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Objective Id */
+            objective_id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "kept" | "breached" | "not_applicable" | "not_checked";
         };
         /** FollowUpOut */
         FollowUpOut: {
@@ -10658,6 +13535,99 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HeroComponentOut */
+        HeroComponentOut: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @description Plain words for the component.
+             */
+            label: string;
+            /**
+             * Reason
+             * @description Why it has no value (missing is never zero).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Term
+             * @description The statistics or platform term behind it.
+             */
+            term: string;
+            /**
+             * Value
+             * @description 0 to 100, a decimal string.
+             */
+            value: string | null;
+            /**
+             * Weight
+             * @description Its weight in hero_score@1, of 100.
+             */
+            weight: number;
+        };
+        /** HeroPostOut */
+        HeroPostOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Candidate */
+            candidate: boolean;
+            /** Channel */
+            channel: string;
+            /** Components */
+            components: components["schemas"]["HeroComponentOut"][];
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Coverage
+             * @description Share of the weights whose component had a value.
+             */
+            coverage: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /** Numbers As Of */
+            numbers_as_of: string | null;
+            percentile: components["schemas"]["MetricValue"] | null;
+            /** @description Its engagement rate by impressions. */
+            performance: components["schemas"]["MetricValue"] | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Published At */
+            published_at: string | null;
+            robust_z: components["schemas"]["MetricValue"] | null;
+            score: components["schemas"]["MetricValue"];
+            /** Url */
+            url: string | null;
+            /** Why */
+            why: components["schemas"]["HeroReasonOut"][];
+        };
+        /** HeroReasonOut */
+        HeroReasonOut: {
+            /** Term */
+            term: string;
+            /** Text */
+            text: string;
+        };
         /** HoldIn */
         HoldIn: {
             /**
@@ -10833,6 +13803,19 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** InterestIn */
+        InterestIn: {
+            /**
+             * Id
+             * @description The platform's own id (Meta's).
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+        };
         /** InvitationCreate */
         InvitationCreate: {
             /** Brand Ids */
@@ -11005,6 +13988,35 @@ export interface components {
              */
             version: number;
         };
+        /** KpiScoreOut */
+        KpiScoreOut: {
+            /**
+             * Change
+             * @description Expected change from keeping it as it is.
+             */
+            change: string | null;
+            /** @description Per day: calculated for keep (the campaign's own average), forecast for the others; money in minor units. */
+            expected: components["schemas"]["MetricValue"];
+            /** Kpi Key */
+            kpi_key: string;
+            /** Objective Id */
+            objective_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Relative Error */
+            relative_error?: string | null;
+            /**
+             * Status
+             * @description not_applicable: a rate when nothing would be delivered (a pause).
+             * @enum {string}
+             */
+            status: "scored" | "unavailable" | "not_applicable";
+            /**
+             * Z
+             * @description The change in standard errors, better positive.
+             */
+            z: string | null;
+        };
         /** LabRunIn */
         LabRunIn: {
             /**
@@ -11036,6 +14048,19 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /** LedgerOut */
+        LedgerOut: {
+            /**
+             * Ids Sha256
+             * @description sha256 of those rows' ids, in order.
+             */
+            ids_sha256: string;
+            /**
+             * Rows
+             * @description Ledger rows the month's figures were computed from.
+             */
+            rows: number;
         };
         /** LinkDismissIn */
         LinkDismissIn: {
@@ -11146,6 +14171,25 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** LookOut */
+        LookOut: {
+            /** Alpha Spent */
+            alpha_spent: number;
+            /** Cumulative Alpha */
+            cumulative_alpha: number;
+            /**
+             * Information
+             * @description Fraction of the planned sample at this look.
+             */
+            information: number;
+            /** Nominal P */
+            nominal_p: number;
+            /**
+             * Z Boundary
+             * @description Stop at this look if |z| reaches this.
+             */
+            z_boundary: number;
         };
         /** MarginOut */
         MarginOut: {
@@ -11394,6 +14438,42 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+        };
+        /** MentionDraftIn */
+        MentionDraftIn: {
+            /** Draft */
+            draft: string;
+        };
+        /** MentionStatusIn */
+        MentionStatusIn: {
+            /**
+             * Note
+             * @description Where it was sent, or why not.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "contacted" | "linked" | "dismissed";
+        };
+        /** MentionsFoundOut */
+        MentionsFoundOut: {
+            /**
+             * Linked
+             * @description Threads that name the brand and already link to it.
+             */
+            linked: number;
+            /**
+             * New
+             * @description Mentions found now, each with a draft.
+             */
+            new: number;
+            /**
+             * Scanned
+             * @description Found threads read for the brand this time.
+             */
+            scanned: number;
         };
         /** MessageIn */
         MessageIn: {
@@ -12012,9 +15092,14 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "topic" | "trend";
+            kind: "topic" | "trend" | "refresh";
             /** Objective Ids */
             objective_ids: string[];
+            /**
+             * Page Refresh Signal Id
+             * @description The page refresh proposal it was made from (kind refresh).
+             */
+            page_refresh_signal_id: string | null;
             /**
              * Proposed By Execution Id
              * @description The opportunity analyst's run, when a person accepted its candidate.
@@ -12267,6 +15352,72 @@ export interface components {
              */
             version: number;
         };
+        /** OptimizationDecisionOut */
+        OptimizationDecisionOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /**
+             * Challenger
+             * @description The candidate that beat keep by the margin this time.
+             */
+            challenger: ("keep" | "scale_down" | "scale_up" | "pause" | "swap") | null;
+            /** Chosen */
+            chosen: ("keep" | "scale_down" | "scale_up" | "pause" | "swap") | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Data Refs */
+            data_refs: string[];
+            /**
+             * Evaluated At
+             * Format: date-time
+             */
+            evaluated_at: string;
+            /** Evaluated By */
+            evaluated_by: string | null;
+            /** Expected Outcome */
+            expected_outcome: {
+                [key: string]: unknown;
+            } | null;
+            gate: components["schemas"]["GateOut"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "insufficient_data" | "hold" | "change";
+            /** Method Versions */
+            method_versions: {
+                [key: string]: unknown;
+            };
+            /** Observed Outcome */
+            observed_outcome: {
+                [key: string]: unknown;
+            } | null;
+            /** Rationale */
+            rationale: string;
+            /** Reasons */
+            reasons: components["schemas"]["mos__api__optimization_routes__ReasonOut"][];
+            /** Status */
+            status: string;
+            /**
+             * Streak
+             * @description Evaluations in a row the challenger has won.
+             */
+            streak: number;
+            /** Weights Version */
+            weights_version: number | null;
+        };
         /** OrderBody */
         OrderBody: {
             /**
@@ -12289,6 +15440,11 @@ export interface components {
             ordered_at: string;
             /** Refunds */
             refunds?: components["schemas"]["RefundBody"][];
+            /**
+             * Touchpoints
+             * @description Kept with the order the first time it is received.
+             */
+            touchpoints?: components["schemas"]["TouchpointBody"][];
             /**
              * Value Minor
              * @description What the customer paid, in minor units (paise).
@@ -12575,6 +15731,90 @@ export interface components {
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
         };
+        /** PageRefreshOut */
+        PageRefreshOut: {
+            /**
+             * After
+             * @description The same over the newer window.
+             */
+            after: components["schemas"]["MetricValue"][];
+            /**
+             * Before
+             * @description The page's clicks, impressions, click-through rate and average position over the previous window, as measurement gave them.
+             */
+            before: components["schemas"]["MetricValue"][];
+            /** @description (after - before) / before; -0.5 is -50%. */
+            click_change: components["schemas"]["mos__api__page_refresh_routes__ChangeOut"];
+            /** Clicks Lost */
+            clicks_lost: boolean;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Evidence
+             * @description The before and after numbers, in words.
+             */
+            evidence: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Methodology */
+            methodology: string;
+            /** @description After minus before, in places; positive is lower on the page. */
+            position_change: components["schemas"]["mos__api__page_refresh_routes__ChangeOut"];
+            /** Position Lost */
+            position_lost: boolean;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /**
+             * Provisional
+             * @description The source may still revise these numbers.
+             */
+            provisional: boolean;
+            /**
+             * Source
+             * @constant
+             */
+            source: "search_console";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed" | "used";
+            /** Status Reason */
+            status_reason: string | null;
+            /** Url */
+            url: string;
+        };
         /** PageWindowOut */
         PageWindowOut: {
             /**
@@ -12774,6 +16014,20 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** PlatformFiguresOut */
+        PlatformFiguresOut: {
+            /** Channel */
+            channel: string;
+            conversions: components["schemas"]["MetricValue"];
+            /**
+             * Label
+             * @constant
+             */
+            label: "platform_reported";
+            /** Provisional */
+            provisional: boolean;
+            revenue: components["schemas"]["MetricValue"];
+        };
         /** PlatformPublishingOut */
         PlatformPublishingOut: {
             /** Actions */
@@ -12791,6 +16045,25 @@ export interface components {
             simulated: boolean;
             /** Version */
             version: string;
+        };
+        /** PlatformReportedOut */
+        PlatformReportedOut: {
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Note */
+            note: string;
+            /** Platforms */
+            platforms: components["schemas"]["PlatformFiguresOut"][];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** PoliciesOut */
         PoliciesOut: {
@@ -12901,6 +16174,21 @@ export interface components {
             message: components["schemas"]["MessageOut"];
             /** @description Pending; poll the conversation for the answer. */
             reply: components["schemas"]["MessageOut"];
+        };
+        /** PriceOut */
+        PriceOut: {
+            /**
+             * Amount Minor
+             * @description Integer minor units (paise, cents).
+             */
+            amount_minor: number;
+            /**
+             * Context
+             * @description The words before the price on the page.
+             */
+            context: string;
+            /** Currency */
+            currency: string;
         };
         /** ProductIn */
         ProductIn: {
@@ -13610,15 +16898,6 @@ export interface components {
              */
             status: "ready" | "not_ready";
         };
-        /** ReasonOut */
-        ReasonOut: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
-            /** Step */
-            step: string;
-        };
         /** ReceivedOut */
         ReceivedOut: {
             /** Created */
@@ -13633,6 +16912,24 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** RefreshOpportunityIn */
+        RefreshOpportunityIn: {
+            /** Audience Fit */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[];
+            /** Effort */
+            effort?: number | null;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Relevance
+             * @description A person's judgment of how much the page matters to the brand, 0 to 1.
+             */
+            relevance: number | string;
+            /** Risk Level */
+            risk_level?: number | null;
         };
         /** RefundBody */
         RefundBody: {
@@ -14678,6 +17975,13 @@ export interface components {
              * @description A budget change: from this day the campaign's earlier reservations stop counting.
              */
             replaces_from: string | null;
+            /** Settled At */
+            settled_at?: string | null;
+            /**
+             * Settled Minor
+             * @description Settled: what the action is now known to cost at most in this window, counted instead of amount_minor (a WhatsApp broadcast once Meta reported on it).
+             */
+            settled_minor?: number | null;
             /**
              * Status
              * @enum {string}
@@ -14800,6 +18104,27 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** RevenueLineOut */
+        RevenueLineOut: {
+            /** Currency */
+            currency: string;
+            /** Gross Minor */
+            gross_minor: number;
+            /**
+             * Margin Minor
+             * @description Null unless every order has a margin.
+             */
+            margin_minor: number | null;
+            /** Net Minor */
+            net_minor: number;
+            /** Orders */
+            orders: number;
+            /** Orders With Margin */
+            orders_with_margin: number;
+            /** Refunded Minor */
+            refunded_minor: number;
+            value: components["schemas"]["MetricValue"];
+        };
         /** RevenueOut */
         RevenueOut: {
             /** Currency */
@@ -14890,6 +18215,27 @@ export interface components {
         RevokeIn: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+        };
+        /** RoasOut */
+        RoasOut: {
+            /** By Channel */
+            by_channel: components["schemas"]["ChannelRoasOut"][];
+            /**
+             * Coverage Percent
+             * @description Share of orders with a touchpoint.
+             */
+            coverage_percent: string | null;
+            /** Lookback Days */
+            lookback_days: number;
+            /** Method */
+            method: string;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "first_touch" | "last_touch" | "linear";
+            /** @description Over every ad channel that spent. */
+            value: components["schemas"]["MetricValue"];
         };
         /** RowProblemOut */
         RowProblemOut: {
@@ -15064,6 +18410,127 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** SalesImportIn */
+        SalesImportIn: {
+            /** Csv */
+            csv: string;
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "orders" | "conversions";
+            /**
+             * Time Zone
+             * @description For times without a zone; the brand's time zone when not given.
+             */
+            time_zone?: string | null;
+        };
+        /** SalesImportOut */
+        SalesImportOut: {
+            /** Created */
+            created: number;
+            /**
+             * Duplicate
+             * @description Already received: nothing changed.
+             */
+            duplicate: number;
+            /** Ignored Columns */
+            ignored_columns: string[];
+            /**
+             * Invalid
+             * @description The first 100 rows refused, by line.
+             */
+            invalid: components["schemas"]["SalesRowProblemOut"][];
+            /** Invalid Count */
+            invalid_count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "orders" | "conversions";
+            /** Refunds Added */
+            refunds_added: number;
+            /** Rows */
+            rows: number;
+            /**
+             * Updated
+             * @description Orders that gained refunds.
+             */
+            updated: number;
+        };
+        /** SalesRowProblemOut */
+        SalesRowProblemOut: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+        };
+        /** SampleOrdersIn */
+        SampleOrdersIn: {
+            /**
+             * Days
+             * @default 90
+             */
+            days: number;
+        };
+        /** SampleOrdersOut */
+        SampleOrdersOut: {
+            /** Already There */
+            already_there: number;
+            /** Conversions Created */
+            conversions_created: number;
+            /**
+             * Data Realm
+             * @default demo
+             * @constant
+             */
+            data_realm: "demo";
+            /** Orders Created */
+            orders_created: number;
+        };
+        /** SampleSizeOut */
+        SampleSizeOut: {
+            /** Alpha Per Comparison */
+            alpha_per_comparison: string;
+            /**
+             * Classification
+             * @default calculated
+             * @constant
+             */
+            classification: "calculated";
+            /**
+             * Comparisons
+             * @description Arms compared with the control.
+             */
+            comparisons: number;
+            /**
+             * Exact Per Arm
+             * @description Before rounding, as a decimal string.
+             */
+            exact_per_arm: string;
+            /** Method */
+            method: string;
+            /**
+             * Per Arm
+             * @description Units of sample each arm needs, rounded up.
+             */
+            per_arm: number;
+            /**
+             * Test
+             * @enum {string}
+             */
+            test: "two_proportions" | "two_means";
+            /**
+             * Unit
+             * @description One unit of sample: the KPI's trials input, or a post.
+             */
+            unit: string;
         };
         /** ScheduledTaskDetailOut */
         ScheduledTaskDetailOut: {
@@ -16349,10 +19816,45 @@ export interface components {
              */
             site_id: string;
         };
-        /** SnapshotOut */
-        SnapshotOut: {
-            /** Url */
-            url: string;
+        /** SourceComparisonOut */
+        SourceComparisonOut: {
+            /**
+             * Considered
+             * @description Pages whose clicks are known for both windows.
+             */
+            considered: number;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Incomplete
+             * @description Pages with a day of either window not read yet.
+             */
+            incomplete: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
         };
         /** SourceIn */
         SourceIn: {
@@ -16516,8 +20018,72 @@ export interface components {
              */
             revisions: number;
         };
+        /** SpendLineOut */
+        SpendLineOut: {
+            /** By Channel */
+            by_channel: components["schemas"]["ChannelSpendOut"][];
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /** Currency */
+            currency: string;
+            /** Estimated Minor */
+            estimated_minor: number;
+            value: components["schemas"]["MetricValue"];
+        };
+        /** StartOut */
+        StartOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Decision
+             * @description allow: running now; needs_approval: start again once approved; deny: refused, see reasons.
+             * @enum {string}
+             */
+            decision: "allow" | "needs_approval" | "deny";
+            experiment: components["schemas"]["ExperimentOut"];
+            /** Reasons */
+            reasons: components["schemas"]["mos__api__experiment_routes__ReasonOut"][];
+        };
+        /** StatementOut */
+        StatementOut: {
+            /**
+             * Closed At
+             * Format: date-time
+             */
+            closed_at: string;
+            /**
+             * Closed By
+             * Format: uuid
+             */
+            closed_by: string;
+            /** Figures */
+            figures: components["schemas"]["MetricValue"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inputs Sha256 */
+            inputs_sha256: string;
+            /** Ledgers */
+            ledgers: {
+                [key: string]: components["schemas"]["LedgerOut"];
+            };
+            /** Meter */
+            meter: string;
+            /**
+             * Month
+             * @description YYYY-MM, UTC.
+             */
+            month: string;
+        };
         /** StatusChange */
         StatusChange: {
+            /** Reason */
+            reason: string;
+        };
+        /** StopIn */
+        StopIn: {
             /** Reason */
             reason: string;
         };
@@ -17056,6 +20622,40 @@ export interface components {
             /** Min Impressions */
             min_impressions: number;
         };
+        /**
+         * TouchpointBody
+         * @description Where the customer came from before the order: the landing page's address (its UTM
+         *     values and click ids are read from it) or the values themselves.
+         */
+        TouchpointBody: {
+            /**
+             * Fbclid
+             * @description Meta click id.
+             */
+            fbclid?: string | null;
+            /**
+             * Gclid
+             * @description Google Ads click id.
+             */
+            gclid?: string | null;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Url */
+            url?: string | null;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Content */
+            utm_content?: string | null;
+            /** Utm Medium */
+            utm_medium?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
+            /** Utm Term */
+            utm_term?: string | null;
+        };
         /** TrackIn */
         TrackIn: {
             /**
@@ -17467,6 +21067,54 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** UsageOut */
+        UsageOut: {
+            /**
+             * Billable Realm
+             * @description Figures with a data realm are given per realm; only live is billable.
+             * @default live
+             * @constant
+             */
+            billable_realm: "live";
+            /** Figures */
+            figures: components["schemas"]["MetricValue"][];
+            /** Inputs Sha256 */
+            inputs_sha256: string;
+            /** Ledgers */
+            ledgers: {
+                [key: string]: components["schemas"]["LedgerOut"];
+            };
+            /**
+             * Matches Statement
+             * @description The ledgers still give the closed statement (None: not closed).
+             */
+            matches_statement: boolean | null;
+            /**
+             * Meter
+             * @description The meter and its version, e.g. usage_meter@1.
+             */
+            meter: string;
+            /** Month */
+            month: string;
+            /**
+             * Open
+             * @description True until the month has ended and settled; only then can it be closed.
+             * @enum {boolean}
+             */
+            open: true | false;
+            /**
+             * Period End
+             * Format: date-time
+             * @description Excluded.
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            statement: components["schemas"]["StatementOut"] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -17624,6 +21272,82 @@ export interface components {
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
+        /** WatchChangeIn */
+        WatchChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** WatchIn */
+        WatchIn: {
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /**
+             * Kind
+             * @description page: a public page on the competitor's site; instagram: its Instagram professional account; ad_link: an ad from Meta's Ad Library or Google's Ads Transparency Center, pasted by a person.
+             * @enum {string}
+             */
+            kind: "page" | "instagram" | "ad_link";
+            /** Label */
+            label?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            /**
+             * Target
+             * @description The URL or username.
+             */
+            target: string;
+        };
+        /** WatchOut */
+        WatchOut: {
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "page" | "instagram" | "ad_link";
+            /** Label */
+            label: string | null;
+            /** Last Read At */
+            last_read_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Target */
+            target: string;
+        };
         /** WeightItem */
         WeightItem: {
             /** Display Percent */
@@ -17690,6 +21414,8 @@ export interface components {
             brand_id: string;
             /** Category */
             category: string;
+            /** @description Once asked to send: held, charged so far and counted. */
+            cost?: components["schemas"]["BroadcastCostOut"] | null;
             counts?: components["schemas"]["BroadcastCountsOut"] | null;
             /**
              * Created At
@@ -18025,7 +21751,12 @@ export interface components {
              */
             source: "default" | "platform" | "brand";
         };
-        /** AudienceIn */
+        /**
+         * AudienceIn
+         * @description Who the campaign's ad group reaches, in the product's own words; each platform takes
+         *     what its docs offer (Google: ages in its ranges, no languages or interests) and the
+         *     rest is refused (422 ``audience_not_offered``), never dropped.
+         */
         mos__ads__campaigns__AudienceIn: {
             /**
              * Age Max
@@ -18038,6 +21769,16 @@ export interface components {
              * @default 18
              */
             age_min: number;
+            /**
+             * Genders
+             * @description None: everyone.
+             */
+            genders?: ("female" | "male")[];
+            /**
+             * Interests
+             * @description Meta only: ids from its Targeting Search.
+             */
+            interests?: components["schemas"]["InterestIn"][];
             /**
              * Languages
              * @description ISO 639.
@@ -18074,6 +21815,11 @@ export interface components {
              * @description The ad account's currency.
              */
             currency: string;
+            /**
+             * Destination Url
+             * @description Where its ads link.
+             */
+            destination_url?: string | null;
             /**
              * First Day
              * Format: date
@@ -18162,6 +21908,66 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
+        /** CheckOut */
+        mos__api__anomaly_routes__CheckOut: {
+            /** Anomaly */
+            anomaly: boolean;
+            /** Baseline Days */
+            baseline_days: number;
+            /** Baseline Mode */
+            baseline_mode: ("weekday" | "trailing") | null;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Direction */
+            direction: ("up" | "down") | null;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            expected_high: components["schemas"]["MetricValue"] | null;
+            expected_low: components["schemas"]["MetricValue"] | null;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /**
+             * Reason
+             * @description Why no score exists (thin history, no value).
+             */
+            reason: string | null;
+            /** Score */
+            score: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            value: components["schemas"]["MetricValue"] | null;
+        };
+        /** DecisionIn */
+        mos__api__anomaly_routes__DecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** DismissIn */
+        mos__api__anomaly_routes__DismissIn: {
+            /**
+             * Note
+             * @description Why it needs no attention.
+             */
+            note: string;
+        };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
             /**
@@ -18228,6 +22034,115 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** ChangeOut */
+        mos__api__competitor_routes__ChangeOut: {
+            /**
+             * After Snapshot Id
+             * Format: uuid
+             */
+            after_snapshot_id: string;
+            /** Before Snapshot Id */
+            before_snapshot_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "price_up" | "price_down" | "price_new" | "price_gone" | "text_changed" | "new_ad" | "followers_moved" | "new_posts";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+            /** Summary */
+            summary: string;
+            /**
+             * Watch Id
+             * Format: uuid
+             */
+            watch_id: string;
+        };
+        /** CheckOut */
+        mos__api__competitor_routes__CheckOut: {
+            /** Changes */
+            changes: components["schemas"]["mos__api__competitor_routes__ChangeOut"][];
+            snapshot: components["schemas"]["mos__api__competitor_routes__SnapshotOut"];
+        };
+        /** DecisionIn */
+        mos__api__competitor_routes__DecisionIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "kept" | "dismissed";
+        };
+        /** SnapshotOut */
+        mos__api__competitor_routes__SnapshotOut: {
+            /** Capture Id */
+            capture_id: string | null;
+            /** Content Hash */
+            content_hash: string | null;
+            /**
+             * Counts
+             * @description Counts the platform gave; missing ones left out.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Prices */
+            prices: components["schemas"]["PriceOut"][];
+            /** Read At */
+            read_at: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reading" | "read" | "failed";
+            /** Title */
+            title: string | null;
+            /**
+             * Watch Id
+             * Format: uuid
+             */
+            watch_id: string;
+        };
         /** ImportOut */
         mos__api__contacts_routes__ImportOut: {
             /**
@@ -18270,6 +22185,78 @@ export interface components {
              */
             without_evidence: number;
         };
+        /** ReasonOut */
+        mos__api__experiment_routes__ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step: string;
+        };
+        /** CheckOut */
+        mos__api__fatigue_routes__CheckOut: {
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Days */
+            days: components["schemas"]["CheckDay"][];
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /** Fatigued */
+            fatigued: boolean;
+            /** Frequency P Value */
+            frequency_p_value: string | null;
+            /** Frequency Slope */
+            frequency_slope: string | null;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /** Rate P Value */
+            rate_p_value: string | null;
+            /** Rate Slope */
+            rate_slope: string | null;
+            /**
+             * Reason
+             * @description Why it cannot be judged (thin history, no reach).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Summary */
+            summary: string | null;
+        };
+        /** DecisionIn */
+        mos__api__fatigue_routes__DecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** DismissIn */
+        mos__api__fatigue_routes__DismissIn: {
+            /**
+             * Note
+             * @description Why it needs no attention.
+             */
+            note: string;
+        };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
             /**
@@ -18282,6 +22269,15 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
+        };
+        /** ReasonOut */
+        mos__api__governance_routes__ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step: string;
         };
         /** DecisionIn */
         mos__api__knowledge_routes__DecisionIn: {
@@ -18354,6 +22350,13 @@ export interface components {
             /** Target Value */
             target_value: string;
         };
+        /** ReasonOut */
+        mos__api__optimization_routes__ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
         /** ThresholdsOut */
         mos__api__optimization_routes__ThresholdsOut: {
             /**
@@ -18371,6 +22374,86 @@ export interface components {
             /** Updated By */
             updated_by: string | null;
         };
+        /**
+         * ChangeOut
+         * @description A change computed in code from the two windows' values.
+         */
+        mos__api__page_refresh_routes__ChangeOut: {
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /** Methodology */
+            methodology: string;
+            /**
+             * Reason
+             * @description Why the change is unavailable.
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "ratio" | "places";
+            /** Value */
+            value: string | null;
+        };
+        /** DetectIn */
+        mos__api__page_refresh_routes__DetectIn: {
+            /**
+             * Data Source Id
+             * @description Only this source's pages.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        mos__api__page_refresh_routes__DetectOut: {
+            /** Created */
+            created: components["schemas"]["PageRefreshOut"][];
+            /** Max Click Change */
+            max_click_change: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Clicks */
+            min_clicks: number;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Notes */
+            notes: string[];
+            /** Position Drop */
+            position_drop: string;
+            /** Sources */
+            sources: components["schemas"]["SourceComparisonOut"][];
+            /**
+             * Unchanged
+             * @description Proposals of these windows already kept.
+             */
+            unchanged: number;
+            /** Window Days */
+            window_days: number;
+        };
+        /** DismissIn */
+        mos__api__page_refresh_routes__DismissIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** SnapshotOut */
+        mos__api__research_routes__SnapshotOut: {
+            /** Url */
+            url: string;
+        };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
             /** Query */
@@ -18387,6 +22470,80 @@ export interface components {
             default: string;
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
+        };
+        /** DetectIn */
+        mos__api__trend_routes__DetectIn: {
+            /**
+             * Data Source Id
+             * @description Use one source when several report the brand's queries.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        mos__api__trend_routes__DetectOut: {
+            /**
+             * Considered
+             * @description Queries listed every day of the newer window with enough impressions.
+             */
+            considered: number;
+            /** Created */
+            created: components["schemas"]["TrendOut"][];
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Growth */
+            min_growth: string;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Notes */
+            notes: string[];
+            /**
+             * Partial
+             * @description Of those, listed on only some days of the week before.
+             */
+            partial: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /**
+             * Unchanged
+             * @description Trends of this window already kept.
+             */
+            unchanged: number;
+        };
+        /** DismissIn */
+        mos__api__trend_routes__DismissIn: {
+            /** Reason */
+            reason: string;
         };
         /** CheckOut */
         mos__api__website_routes__CheckOut: {
@@ -19121,6 +23278,39 @@ export interface operations {
             };
         };
     };
+    list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdGroupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cancel_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__cancel_post: {
         parameters: {
             query?: never;
@@ -19298,6 +23488,39 @@ export interface operations {
             };
         };
     };
+    evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     check_ad_campaign_gate_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_gate_get: {
         parameters: {
             query?: {
@@ -19387,6 +23610,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdProposalApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdProposalRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_reviews_api_v1_orgs__org_id__brands__brand_id__ad_reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -19775,6 +24173,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "acknowledged" | "dismissed") | null;
+                realm?: ("live" | "demo" | "test") | null;
+                kpi?: string | null;
+                channel?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies_check_get: {
+        parameters: {
+            query: {
+                kpi: string;
+                channel: string;
+                day: string;
+                realm?: "live" | "demo" | "test";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__anomaly_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__anomaly_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__anomaly_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
                 };
             };
             /** @description Validation Error */
@@ -20566,6 +25114,151 @@ export interface operations {
             };
         };
     };
+    attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get: {
+        parameters: {
+            query?: {
+                model?: "first_touch" | "last_touch" | "linear";
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributionSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get: {
+        parameters: {
+            query?: {
+                /** @description First day; 30 days before end by default. */
+                start?: string | null;
+                /** @description Last day, included; today by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformReportedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_audiences_api_v1_orgs__org_id__brands__brand_id__audiences_get: {
         parameters: {
             query?: never;
@@ -20690,6 +25383,179 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "contacted" | "linked" | "dismissed") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MentionsFoundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mention_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_mention_draft_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentionDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_mention_status_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentionStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -21870,6 +26736,817 @@ export interface operations {
             };
         };
     };
+    commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in the window: 7, 30 or 90. */
+                days?: number;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get: {
+        parameters: {
+            query?: {
+                thread_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDraftChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityPlatformOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunitySourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunitySourceChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__discover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDiscoverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityFoundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_threads_api_v1_orgs__org_id__brands__brand_id__community_threads_get: {
+        parameters: {
+            query?: {
+                source_id?: string | null;
+                intent?: ("asking" | "discussing" | "unrelated") | null;
+                status?: ("new" | "dismissed") | null;
+                min_relevance?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_thread_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_draft_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_thread_status_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityThreadStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_changes_api_v1_orgs__org_id__brands__brand_id__competitor_changes_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "kept" | "dismissed") | null;
+                watch_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__ChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_change_api_v1_orgs__org_id__brands__brand_id__competitor_changes__change_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__competitor_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_watches_api_v1_orgs__org_id__brands__brand_id__competitor_watches_get: {
+        parameters: {
+            query?: {
+                competitor_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_snapshots_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__snapshots_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__SnapshotOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_competitors_api_v1_orgs__org_id__brands__brand_id__competitors_get: {
         parameters: {
             query?: never;
@@ -22747,6 +28424,525 @@ export interface operations {
             };
         };
     };
+    list_experiments_api_v1_orgs__org_id__brands__brand_id__experiments_get: {
+        parameters: {
+            query?: {
+                /** @description Only this status. */
+                status?: ("draft" | "running" | "stopped" | "concluded") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_experiment_api_v1_orgs__org_id__brands__brand_id__experiments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_experiment_analyses_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyse_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                analysis_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                analysis_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_external_replies_api_v1_orgs__org_id__brands__brand_id__external_replies_get: {
+        parameters: {
+            query?: {
+                thread_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityReplyNumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__post_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_posted_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__posted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityPostedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_facts_api_v1_orgs__org_id__brands__brand_id__facts_get: {
         parameters: {
             query?: never;
@@ -22956,6 +29152,154 @@ export interface operations {
             };
         };
     };
+    list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "acknowledged" | "dismissed") | null;
+                realm?: ("live" | "demo" | "test") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_check_get: {
+        parameters: {
+            query: {
+                data_source_id: string;
+                entity_id: string;
+                kpi?: "ctr" | "er_impressions";
+                entity_type?: string;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__fatigue_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fatigue_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fatigue_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fatigue_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fatigue_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     format_limits_api_v1_orgs__org_id__brands__brand_id__format_limits_get: {
         parameters: {
             query?: never;
@@ -23114,6 +29458,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuidelineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get: {
+        parameters: {
+            query?: {
+                candidates_only?: boolean;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
                 };
             };
             /** @description Validation Error */
@@ -25565,6 +31975,107 @@ export interface operations {
             };
         };
     };
+    list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get: {
+        parameters: {
+            query?: {
+                ad_campaign_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRequestedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get: {
         parameters: {
             query?: {
@@ -25591,6 +32102,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleOrdersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOrdersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "dismissed" | "used") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__page_refresh_routes__DetectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__page_refresh_routes__DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__page_refresh_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opportunity_from_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__opportunity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshOpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
                 };
             };
             /** @description Validation Error */
@@ -27201,7 +33962,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SnapshotOut"];
+                    "application/json": components["schemas"]["mos__api__research_routes__SnapshotOut"];
                 };
             };
             /** @description Validation Error */
@@ -29403,7 +36164,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DetectIn"];
+                "application/json": components["schemas"]["mos__api__trend_routes__DetectIn"];
             };
         };
         responses: {
@@ -29413,7 +36174,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DetectOut"];
+                    "application/json": components["schemas"]["mos__api__trend_routes__DetectOut"];
                 };
             };
             /** @description Validation Error */
@@ -29473,7 +36234,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DismissIn"];
+                "application/json": components["schemas"]["mos__api__trend_routes__DismissIn"];
             };
         };
         responses: {
@@ -31823,6 +38584,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrencyThresholdOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_api_v1_orgs__org_id__usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; this month. */
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_statements_api_v1_orgs__org_id__usage_statements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_month_api_v1_orgs__org_id__usage_statements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"];
                 };
             };
             /** @description Validation Error */

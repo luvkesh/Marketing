@@ -5,15 +5,19 @@ from mos.agents import models as agents_models
 from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
 from mos.audit import models as audit_models
+from mos.billing import models as billing_models
 from mos.brand import models as brand_models
 from mos.budget import models as budget_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
+from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
+from mos.competitors import models as competitors_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
+from mos.experiments import models as experiments_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
@@ -41,15 +45,19 @@ __all__ = [
     "assistant_models",
     "audience_models",
     "audit_models",
+    "billing_models",
     "brand_models",
     "budget_models",
     "catalog_models",
     "commerce_models",
+    "community_mention_models",
     "community_models",
+    "competitors_models",
     "contacts_models",
     "creative_models",
     "data_rights_models",
     "email_models",
+    "experiments_models",
     "governance_models",
     "iam_models",
     "integrations_models",

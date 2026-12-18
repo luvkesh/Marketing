@@ -108,6 +108,7 @@ async def test_statuses_show_what_became_of_each_message_and_what_it_cost(
         "unpriced": 0,
         # Three marketing messages to India, rounded up once.
         "cost_minor": -(-3 * MARKETING // 1_000),
+        "opted_out": 0,
     }
     listed = await recipients(t, row)
     shape = {

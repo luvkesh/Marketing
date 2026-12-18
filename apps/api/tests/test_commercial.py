@@ -1,0 +1,301 @@
+"""A brand's money in one window (backlog 7.7.1): ad spend, first-party sales, MER, ROAS per
+attribution model, CAC and what is left after ad spend. Every number is a MetricValue that
+names its model and window (the backlog's acceptance); missing or zero inputs are
+unavailable with the reason; currencies are never mixed; demo and live never mix; another
+organization's orders and spend are never counted."""
+
+from collections.abc import AsyncIterator
+from datetime import date
+from typing import Any
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+
+from mos.budget import spend as budget_spend
+from mos.core.db import tenant_session
+from mos.core.storage import S3ObjectStore
+from mos.measurement.engine import InputRow, calculate
+from mos.measurement.registry import registry
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client
+from tests.test_api_governance import Org
+from tests.test_budget_spend import AdAccount, connect, read
+from tests.test_commerce_ingest import Shop, order, shop
+
+LAST = "2026-12-12"
+# Platform today far enough ahead that every day of the window is confirmed.
+SETTLED = date(2026, 12, 20)
+
+
+@pytest.fixture
+async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db, store=s3_store):
+        yield c
+
+
+async def as_org(client: AsyncClient, s: Shop) -> Org:
+    from tests.helpers import user_id_of
+
+    return Org(s.owner, UUID(s.org), UUID(s.brand), await user_id_of(client, s.owner))
+
+
+async def spend(
+    test_db: DbHandles,
+    o: Org,
+    acct: AdAccount,
+    *days: tuple[str, date, int],
+    today: date = SETTLED,
+    realm: str = "live",
+    currency: str = "INR",
+) -> None:
+    ctx = o.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        await budget_spend.record(
+            session,
+            ctx,
+            brand_id=o.brand_id,
+            integration_account_id=acct.id,
+            channel=acct.channel,
+            realm=realm,
+            sync_run_id=acct.run_id,
+            settlement_days=3,
+            read=read(today, *days, currency=currency),
+        )
+
+
+async def money(s: Shop, extra: str = "", who: str | None = None) -> Any:
+    return await s.get(f"/commercial?days=7&last_day={LAST}{extra}", who)
+
+
+def values(found: Any) -> list[dict[str, Any]]:
+    out = [found["mer"], found["cac"], found["contribution"]]
+    out += [line["value"] for line in found["spend"] + found["revenue"]]
+    for r in found["roas"]:
+        out += [r["value"], *(c["value"] for c in r["by_channel"])]
+    return out
+
+
+def assert_named(found: Any) -> None:
+    """Every number names its model and window, and carries a classification."""
+    for v in values(found):
+        assert v["context"]["window"] == "2026-12-06..2026-12-12 (Asia/Kolkata)", v
+        assert v["context"]["model"], v
+        assert v["period"] == ["2026-12-06", "2026-12-12"], v
+        assert v["classification"] in ("measured", "calculated", "unavailable"), v
+        assert (v["status"] == "ok") == (v["value"] is not None), v
+        if v["status"] != "ok":
+            assert v["reason"], v
+
+
+# --- the registry ------------------------------------------------------------------------------
+
+
+def test_the_commercial_kpis_are_versioned_and_never_divide_by_zero() -> None:
+    reg = registry()
+    for ref in ("ad_spend", "first_party_revenue", "mer", "cac", "first_party_roas"):
+        assert reg.get(ref, 1) is not None, ref
+    roas = reg.get("first_party_roas", 1)
+    assert roas is not None
+    assert set(roas.requires_context) == {"attribution_model", "attribution_window"}
+    row = InputRow({"first_party_attributed_revenue": 500, "ad_spend": 0}, currency="INR")
+    context = {"attribution_model": "last_touch", "attribution_window": "30 days"}
+    assert calculate(roas, [row], context).status == "unavailable"
+    # Without its model and window ROAS is not given at all.
+    ok = InputRow({"first_party_attributed_revenue": 500, "ad_spend": 200}, currency="INR")
+    assert calculate(roas, [ok], {}).reason == (
+        "required context missing: attribution_model, attribution_window"
+    )
+    assert calculate(roas, [ok], context).value == "2.50"
+    left = reg.get("contribution_after_ad_spend", 1)
+    assert left is not None
+    row = InputRow({"order_margin": 1000, "ad_spend": 1500}, currency="INR")
+    assert calculate(left, [row]).value == "-5.00"
+
+
+# --- over the API ------------------------------------------------------------------------------
+
+
+@pytest.mark.integration
+async def test_every_number_names_its_model_and_window(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    key = await s.issue()
+    refund = {"external_id": "R-1", "amount_minor": 10_000, "refunded_at": "2026-12-11T10:00:00Z"}
+    body = {
+        "orders": [
+            order(
+                "M-1",
+                ordered_at="2026-12-10T10:00:00Z",
+                value_minor=60_000,
+                margin_minor=12_000,
+                customer={"id": "c-1"},
+                refunds=[refund],
+                touchpoints=[
+                    {"occurred_at": "2026-12-01T10:00:00Z", "gclid": "g-1"},
+                    {"occurred_at": "2026-12-10T09:00:00Z", "fbclid": "f-1"},
+                ],
+            ),
+            order(
+                "M-2",
+                ordered_at="2026-12-11T10:00:00Z",
+                value_minor=40_000,
+                margin_minor=8_000,
+                customer={"id": "c-2"},
+                touchpoints=[{"occurred_at": "2026-12-11T09:00:00Z", "fbclid": "f-2"}],
+            ),
+            # An earlier order makes c-2 a returning customer.
+            order(
+                "M-0", ordered_at="2026-11-01T10:00:00Z", value_minor=100, customer={"id": "c-2"}
+            ),
+            # Outside the window: not counted.
+            order("M-9", ordered_at="2026-12-13T10:00:00Z", value_minor=99_999),
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 4
+    meta = await connect(client, o, "simulated_meta_ads")
+    google = await connect(client, o, "simulated_google_ads")
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 10), 20_000), ("m1", date(2026, 12, 5), 7))
+    await spend(test_db, o, google, ("g1", date(2026, 12, 9), 10_000))
+    # The last day is still the platform's estimate.
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 12), 10_000), today=date(2026, 12, 13))
+
+    found = await money(s)
+    assert_named(found)
+    assert (found["first_day"], found["last_day"], found["days"]) == ("2026-12-06", LAST, 7)
+    assert (found["data_realm"], found["cost_scope"], found["currencies"]) == (
+        "live",
+        "ad_spend",
+        ["INR"],
+    )
+    [spent] = found["spend"]
+    assert (spent["confirmed_minor"], spent["estimated_minor"]) == (30_000, 10_000)
+    assert spent["value"] | {"notes": None} == spent["value"] | {
+        "kpi": "ad_spend",
+        "version": 1,
+        "value": "400.00",
+        "currency": "INR",
+        "classification": "measured",
+        "provisional": True,
+        "data_realm": "live",
+        "notes": None,
+    }
+    assert [
+        (c["channel"], c["confirmed_minor"], c["estimated_minor"]) for c in spent["by_channel"]
+    ] == [
+        ("google_ads", 10_000, 0),
+        ("meta_ads", 20_000, 10_000),
+    ]
+    [sales] = found["revenue"]
+    assert (sales["orders"], sales["net_minor"], sales["margin_minor"]) == (2, 90_000, 20_000)
+    assert (sales["value"]["kpi"], sales["value"]["value"]) == ("first_party_revenue", "900.00")
+    assert sales["value"]["context"]["model"] == "none (all first-party sales)"
+
+    assert (found["mer"]["kpi"], found["mer"]["value"]) == ("mer", "2.25")
+    assert found["mer"]["context"]["cost_scope"] == "ad_spend"
+    assert found["mer"]["provisional"] is True
+    assert found["customers"] == {"new": 1, "returning": 1, "orders_without_customer": 0}
+    assert (found["cac"]["kpi"], found["cac"]["value"]) == ("cac", "400.00")
+    assert found["contribution"]["value"] == "-200.00"
+
+    roas = {r["model"]: r for r in found["roas"]}
+    assert list(roas) == ["first_touch", "last_touch", "linear"]
+    last = roas["last_touch"]
+    assert last["value"]["context"]["attribution_model"] == "last_touch"
+    assert last["value"]["context"]["attribution_window"] == "30 days before each order"
+    assert last["value"]["context"]["method"] == "attribution@1"
+    # Last touch: both orders (net 900) go to Meta, which spent 300; Google spent 100.
+    assert (last["value"]["kpi"], last["value"]["value"]) == ("first_party_roas", "2.25")
+    assert {c["channel"]: c["value"]["value"] for c in last["by_channel"]} == {
+        "google_ads": "0.00",
+        "meta_ads": "3.00",
+    }
+    first = roas["first_touch"]
+    assert {c["channel"]: c["value"]["value"] for c in first["by_channel"]} == {
+        "google_ads": "5.00",
+        "meta_ads": "1.33",
+    }
+    assert roas["linear"]["value"]["value"] == "2.25"
+    assert any("ad spend only" in line for line in found["limitations"])
+
+    # Demo never mixes in: the same window in the demo realm has nothing.
+    demo = await money(s, "&data_realm=demo")
+    assert (demo["spend"], demo["revenue"]) == ([], [])
+    assert demo["mer"]["status"] == "unavailable"
+
+
+@pytest.mark.integration
+async def test_missing_or_zero_inputs_are_unavailable_with_the_reason(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    empty = await money(s)
+    assert_named(empty)
+    assert (empty["spend"], empty["revenue"]) == ([], [])
+    for v in (empty["mer"], empty["cac"], empty["contribution"]):
+        assert (v["status"], v["reason"]) == (
+            "unavailable",
+            "No ad spend was recorded for these days.",
+        )
+    assert all(r["value"]["status"] == "unavailable" for r in empty["roas"])
+
+    # Spend of nothing is not a denominator.
+    meta = await connect(client, o, "simulated_meta_ads")
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 10), 0))
+    zero = await money(s)
+    assert zero["spend"][0]["value"]["value"] == "0.00"
+    assert zero["mer"]["reason"] == (
+        "The ads spent nothing on these days, so there is nothing to divide by."
+    )
+
+    # Orders without customers or margins: CAC and contribution say why.
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 11), 5_000))
+    key = await s.issue()
+    body = {"orders": [order("U-1", ordered_at="2026-12-10T10:00:00Z", value_minor=20_000)]}
+    assert (await s.send(key, "orders", body)).json()["created"] == 1
+    found = await money(s)
+    assert_named(found)
+    assert found["mer"]["value"] == "4.00"
+    assert found["cac"]["reason"] == (
+        "No order in these days names its customer, so new customers cannot be counted."
+    )
+    assert (
+        found["contribution"]["reason"]
+        == "A margin is not given for every order (0 of 1 have one)."
+    )
+    roas = {r["model"]: r["value"] for r in found["roas"]}
+    assert roas["last_touch"]["reason"] == "No order in this window came with a touchpoint."
+
+    # A second currency: amounts side by side, and no ratio across them.
+    google = await connect(client, o, "simulated_google_ads")
+    await spend(test_db, o, google, ("g1", date(2026, 12, 10), 900), currency="USD")
+    mixed = await money(s)
+    assert mixed["currencies"] == ["INR", "USD"]
+    assert [line["currency"] for line in mixed["spend"]] == ["INR", "USD"]
+    assert "more than one currency (INR, USD)" in (mixed["mer"]["reason"] or "")
+    assert "more than one currency" in (mixed["roas"][0]["value"]["reason"] or "")
+
+
+@pytest.mark.integration
+async def test_another_organization_s_orders_and_spend_are_never_counted(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    other = await shop(client, test_db)
+    theirs = await as_org(client, other)
+    key = await other.issue()
+    body = {"orders": [order("X-1", ordered_at="2026-12-10T10:00:00Z", customer={"id": "c"})]}
+    assert (await other.send(key, "orders", body)).json()["created"] == 1
+    acct = await connect(client, theirs, "simulated_meta_ads")
+    await spend(test_db, theirs, acct, ("m1", date(2026, 12, 10), 5_000))
+    assert (await money(other))["mer"]["status"] == "ok"
+
+    mine = await money(s)
+    assert (mine["spend"], mine["revenue"]) == ([], [])
+    r = await client.get(f"{other.base}/commercial?days=7&last_day={LAST}", headers=auth(s.owner))
+    assert r.status_code in (403, 404)
+    r = await client.get(f"{s.base}/commercial?days=14", headers=auth(s.owner))
+    assert r.status_code == 422

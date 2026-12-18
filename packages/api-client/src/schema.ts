@@ -1507,6 +1507,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-safety/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rules
+         * @description The latest version, ``null`` before the first.
+         */
+        get: operations["get_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_get"];
+        put?: never;
+        /**
+         * Save Rules
+         * @description A new version of the rules; the latest applies.
+         */
+        post: operations["save_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-safety/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan
+         * @description Look for accounts like the brand's among the last 90 days' thread and comment
+         *     authors. 409 ``no_rules``.
+         */
+        post: operations["scan_api_v1_orgs__org_id__brands__brand_id__brand_safety_scans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
         parameters: {
             query?: never;
@@ -5677,6 +5722,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alerts */
+        get: operations["list_alerts_api_v1_orgs__org_id__brands__brand_id__safety_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Alert */
+        get: operations["get_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts/{alert_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Alert
+         * @description ``dismissed`` (not a problem) or ``reported`` (a person reported it). 409
+         *     ``already_decided``.
+         */
+        post: operations["decide_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds": {
         parameters: {
             query?: never;
@@ -8864,6 +8964,54 @@ export interface components {
              */
             currency: string;
             value: components["schemas"]["MetricValue"];
+        };
+        /** AlertOut */
+        AlertOut: {
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Looks Like */
+            looks_like: string;
+            /** Note */
+            note: string | null;
+            /** Platform */
+            platform: string;
+            /** Reason */
+            reason: string;
+            /** Report Page */
+            report_page: string | null;
+            /** Rule */
+            rule: string;
+            /** Rules Version */
+            rules_version: number;
+            /** Sources */
+            sources: {
+                [key: string]: unknown;
+            }[];
+            /** Status */
+            status: string;
+            /** Subject */
+            subject: string;
         };
         /** AllocationIn */
         AllocationIn: {
@@ -19425,6 +19573,40 @@ export interface components {
              */
             status: "active" | "paused";
         };
+        /** RulesIn */
+        RulesIn: {
+            /** Avoid Domains */
+            avoid_domains?: string[];
+            /** Avoid Topics */
+            avoid_topics?: string[];
+            /** Names */
+            names: string[];
+            /** Own Handles */
+            own_handles?: string[];
+        };
+        /** RulesOut */
+        RulesOut: {
+            /** Avoid Domains */
+            avoid_domains: string[];
+            /** Avoid Topics */
+            avoid_topics: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Names */
+            names: string[];
+            /** Own Handles */
+            own_handles: string[];
+            /** Version */
+            version: number;
+        };
         /** RunDetailOut */
         RunDetailOut: {
             /** Can Pause */
@@ -19646,6 +19828,17 @@ export interface components {
              * @description One unit of sample: the KPI's trials input, or a post.
              */
             unit: string;
+        };
+        /** ScanOut */
+        ScanOut: {
+            /** Authors */
+            authors: number;
+            /** New Alerts */
+            new_alerts: number;
+            /** Rules Version */
+            rules_version: number;
+            /** Seen Again */
+            seen_again: number;
         };
         /** ScenarioIn */
         ScenarioIn: {
@@ -24023,6 +24216,16 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** DecisionIn */
+        mos__brand_safety__service__DecisionIn: {
+            /** Note */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "dismissed" | "reported";
+        };
         /** CustomerBody */
         mos__customers__referrals__CustomerBody: {
             /**
@@ -27138,6 +27341,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandMentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scan_api_v1_orgs__org_id__brands__brand_id__brand_safety_scans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanOut"];
                 };
             };
             /** @description Validation Error */
@@ -36765,6 +37068,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevenueReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alerts_api_v1_orgs__org_id__brands__brand_id__safety_alerts_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "dismissed" | "reported" | "blocked") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__brand_safety__service__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
                 };
             };
             /** @description Validation Error */

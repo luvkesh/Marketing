@@ -18,6 +18,7 @@ from mos.api.agent_routes import router as agent_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
+from mos.api.brand_safety_routes import router as brand_safety_router
 from mos.api.brief_routes import router as brief_router
 from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
@@ -201,6 +202,7 @@ def create_app(
     app.include_router(budget_planner_router)
     app.include_router(marketing_review_router)
     app.include_router(language_router)
+    app.include_router(brand_safety_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

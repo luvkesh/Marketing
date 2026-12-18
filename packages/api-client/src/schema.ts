@@ -276,6 +276,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ad Account Details */
+        get: operations["list_ad_account_details_api_v1_orgs__org_id__brands__brand_id__ad_account_details_get"];
+        put?: never;
+        /** Create Ad Account Detail */
+        post: operations["create_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details/{detail_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Ad Account Detail */
+        put: operations["put_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details__detail_id__put"];
+        post?: never;
+        /** Delete Ad Account Detail */
+        delete: operations["delete_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details__detail_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns": {
         parameters: {
             query?: never;
@@ -7475,6 +7511,54 @@ export interface components {
             executions: number;
             /** Last Run At */
             last_run_at: string | null;
+        };
+        /**
+         * AdAccountDetailIn
+         * @description A brand's ad account as the company gives it: identifiers only, never a credential.
+         *
+         *     Meta: the ad account ID (``act_`` and spaces are dropped) and, if known, the business
+         *     portfolio ID. Google Ads: the 10-digit customer ID (dashes dropped) and, if the account
+         *     sits under one, the manager account ID.
+         */
+        AdAccountDetailIn: {
+            /** Account Ref */
+            account_ref: string;
+            /** Currency */
+            currency?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Manager Ref */
+            manager_ref?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "meta_ads" | "google_ads";
+        };
+        /** AdAccountDetailOut */
+        AdAccountDetailOut: {
+            /** Account Ref */
+            account_ref: string;
+            /** Currency */
+            currency?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Manager Ref */
+            manager_ref?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "meta_ads" | "google_ads";
         };
         /** AdCampaignOut */
         AdCampaignOut: {
@@ -22844,6 +22928,142 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_account_details_api_v1_orgs__org_id__brands__brand_id__ad_account_details_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountDetailOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAccountDetailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details__detail_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                detail_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAccountDetailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ad_account_detail_api_v1_orgs__org_id__brands__brand_id__ad_account_details__detail_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                detail_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

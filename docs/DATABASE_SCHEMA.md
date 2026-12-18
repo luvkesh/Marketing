@@ -46,6 +46,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | audience_segment | brand, name, definition jsonb (schema-limited), journey_stage, source, status |
 | audience_insight | segment, statement, evidence_grade, sources[] |
 | competitor | brand, name, domains[], social_handles jsonb |
+| ad_account_detail | Built in 1.4.6 (migration 0200): the brand's Meta and Google Ads accounts as the company gives them in the guided setup: platform (meta_ads/google_ads), account_ref (digits: Meta ad account ID without `act_`, or the 10-digit Google Ads customer ID; UNIQUE per brand and platform), manager_ref (Meta business portfolio ID or Google Ads manager account ID), display_name, currency, notes. Identifiers only, never a credential; the live connection is made later through the platform's sign-in. RLS |
 | guideline_section_version | brand, section (17 fixed), version, status (confirmed/ai_proposed/rejected), is_current, content jsonb, rationale, source_refs, decided_by/at. Partial unique index: one current confirmed row per section |
 | company_profile_version | brand, version, is_current, content jsonb (validated schema), created_by. Partial unique index: one current per brand |
 | approved_claim | brand, claim_text, disclosure? (≤500, migration 0058: text that must appear wherever the claim is used; QA `disclosures_present`), evidence_refs[], valid_from/to, markets[], status |

@@ -70,6 +70,10 @@ jobs:
           echo "MIGRATE_TD=$(register migrate api)" >> "$GITHUB_ENV"
           echo "API_TD=$(register api api)" >> "$GITHUB_ENV"
           echo "WEB_TD=$(register web web)" >> "$GITHUB_ENV"
+          # Background workers and the outbox relay run the API image (ADR-019).
+          for worker in orchestration connectors agents relay; do
+            echo "${worker^^}_TD=$(register "$worker" api)" >> "$GITHUB_ENV"
+          done
       - name: Migrate the database
         run: |
           subnets=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=$NAME-private-*" \
@@ -83,10 +87,14 @@ jobs:
           code=$(aws ecs describe-tasks --cluster "$NAME" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
           echo "migrate exit code: $code"
           test "$code" = "0"
-      - name: Roll out API, then web
+      - name: Roll out API and workers, then web
         run: |
           aws ecs update-service --cluster "$NAME" --service api --task-definition "$API_TD" > /dev/null
-          aws ecs wait services-stable --cluster "$NAME" --services api
+          aws ecs update-service --cluster "$NAME" --service orchestration --task-definition "$ORCHESTRATION_TD" > /dev/null
+          aws ecs update-service --cluster "$NAME" --service connectors --task-definition "$CONNECTORS_TD" > /dev/null
+          aws ecs update-service --cluster "$NAME" --service agents --task-definition "$AGENTS_TD" > /dev/null
+          aws ecs update-service --cluster "$NAME" --service relay --task-definition "$RELAY_TD" > /dev/null
+          aws ecs wait services-stable --cluster "$NAME" --services api orchestration connectors agents relay
           aws ecs update-service --cluster "$NAME" --service web --task-definition "$WEB_TD" > /dev/null
           aws ecs wait services-stable --cluster "$NAME" --services web
       - name: Smoke test

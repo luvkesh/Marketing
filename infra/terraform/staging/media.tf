@@ -7,7 +7,14 @@
 # end user licence (AWS docs, "Access Amazon Bedrock foundation models", read 2026-12-18),
 # so an account administrator makes that first call once after reading the licence.
 # Turn generation on with MOS_MEDIA_PROVIDER=bedrock (MOS_MEDIA_BEDROCK_REGION defaults to
-# us-west-2) in the API and worker environments.
+# us-west-2) in the API and worker environments, and video with
+# MOS_MEDIA_VIDEO_OUTPUT_URI=s3://<media_videos bucket>/videos (output below).
+#
+# Video: Luma Ray2 (luma.ray-v2:0), us-west-2 in-Region only, through StartAsyncInvoke,
+# which needs bedrock:InvokeModel and writes the MP4 to an S3 location in the request (AWS
+# model card and boto3 start_async_invoke reference, read 2026-12-18). The agents worker
+# copies each video into the uploads bucket and deletes it here; a lifecycle rule removes
+# anything left after 7 days.
 
 locals {
   media_region = "us-west-2"
@@ -15,6 +22,53 @@ locals {
     "stability.sd3-5-large-v1:0",
     "stability.stable-image-core-v1:1",
   ]
+  media_video_models = ["luma.ray-v2:0"]
+}
+
+provider "aws" {
+  alias  = "media"
+  region = local.media_region
+  default_tags {
+    tags = { project = "mos", environment = "staging", managed_by = "terraform" }
+  }
+}
+
+resource "aws_s3_bucket" "media_videos" {
+  provider      = aws.media
+  bucket_prefix = "${var.name}-videos-"
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_public_access_block" "media_videos" {
+  provider                = aws.media
+  bucket                  = aws_s3_bucket.media_videos.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "media_videos" {
+  provider = aws.media
+  bucket   = aws_s3_bucket.media_videos.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "media_videos" {
+  provider = aws.media
+  bucket   = aws_s3_bucket.media_videos.id
+  rule {
+    id     = "expire-leftovers"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 7
+    }
+  }
 }
 
 data "aws_iam_policy_document" "media" {
@@ -24,10 +78,39 @@ data "aws_iam_policy_document" "media" {
     actions   = ["bedrock:InvokeModel"]
     resources = [for m in local.media_image_models : "arn:aws:bedrock:${local.media_region}::foundation-model/${m}"]
   }
+  statement {
+    sid       = "LumaVideo"
+    effect    = "Allow"
+    actions   = ["bedrock:InvokeModel"]
+    resources = [for m in local.media_video_models : "arn:aws:bedrock:${local.media_region}::foundation-model/${m}"]
+  }
+  statement {
+    sid       = "LumaVideoJobs"
+    effect    = "Allow"
+    actions   = ["bedrock:GetAsyncInvoke"]
+    resources = ["arn:aws:bedrock:${local.media_region}:${data.aws_caller_identity.current.account_id}:async-invoke/*"]
+  }
+  statement {
+    sid       = "VideoOutput"
+    effect    = "Allow"
+    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.media_videos.arn}/*"]
+  }
+  statement {
+    sid       = "VideoOutputList"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.media_videos.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "api_media" {
   name   = "media"
   role   = aws_iam_role.api.id
   policy = data.aws_iam_policy_document.media.json
+}
+
+output "media_video_output_uri" {
+  description = "MOS_MEDIA_VIDEO_OUTPUT_URI for the API and the agents worker."
+  value       = "s3://${aws_s3_bucket.media_videos.bucket}/videos"
 }

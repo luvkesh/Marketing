@@ -6,6 +6,7 @@ import base64
 import io
 import json
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any
 
 import boto3
@@ -14,9 +15,10 @@ from botocore.response import StreamingBody
 from botocore.stub import Stubber
 from PIL import Image
 
-from mos.model_gateway.media import ImageRequest, MediaRoute
+from mos.model_gateway.media import ImageRequest, Keyframe, MediaRoute, VideoRequest
 from mos.model_gateway.providers.bedrock_media import (
     IMAGE_CORE,
+    RAY2,
     SD35_LARGE,
     BedrockMediaProvider,
 )
@@ -187,3 +189,135 @@ async def test_other_models_are_refused_before_calling(
         await provider.image(
             MediaRoute("bedrock", "stability.stable-image-ultra-v1:1"), ImageRequest("A")
         )
+
+
+# --- video: Luma Ray2 ----------------------------------------------------------------------
+
+RAY2_ROUTE = MediaRoute("bedrock", RAY2)
+ARN = "arn:aws:bedrock:us-west-2:123456789012:async-invoke/abc123"
+
+
+@pytest.fixture
+def video() -> Iterator[tuple[BedrockMediaProvider, Stubber, Stubber]]:
+    runtime = boto3.client(
+        "bedrock-runtime",
+        region_name="us-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",  # noqa: S106 (a stubbed client)
+    )
+    s3 = boto3.client(
+        "s3",
+        region_name="us-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",  # noqa: S106 (a stubbed client)
+    )
+    with Stubber(runtime) as bedrock, Stubber(s3) as storage:
+        yield (
+            BedrockMediaProvider(runtime, s3=s3, video_output_uri="s3://mos-videos/out/"),
+            bedrock,
+            storage,
+        )
+        bedrock.assert_no_pending_responses()
+        storage.assert_no_pending_responses()
+
+
+async def test_a_video_is_started_as_the_docs_say(
+    video: tuple[BedrockMediaProvider, Stubber, Stubber],
+) -> None:
+    provider, bedrock, _ = video
+    frame = png(1024, 1024)
+    bedrock.add_response(
+        "start_async_invoke",
+        {"invocationArn": ARN},
+        {
+            "clientRequestToken": "job-1",
+            "modelId": RAY2,
+            "modelInput": {
+                "prompt": PRIVATE_PROMPT,
+                "aspect_ratio": "9:16",
+                "loop": True,
+                "duration": "9s",
+                "resolution": "540p",
+                "keyframes": {
+                    "frame0": {
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "image/png",
+                            "data": base64.b64encode(frame).decode(),
+                        },
+                    }
+                },
+            },
+            "outputDataConfig": {"s3OutputDataConfig": {"s3Uri": "s3://mos-videos/out/job-1"}},
+        },
+    )
+    request = VideoRequest(
+        PRIVATE_PROMPT, "9:16", 9, "540p", True, Keyframe(frame, "image/png", 1024, 1024)
+    )
+    assert await provider.start_video(RAY2_ROUTE, request, "job-1") == f"{ARN} job-1"
+
+
+@pytest.mark.parametrize(
+    ("status", "state"),
+    [("InProgress", "running"), ("Completed", "succeeded"), ("Failed", "failed")],
+)
+async def test_a_jobs_state_is_read_without_its_message(
+    video: tuple[BedrockMediaProvider, Stubber, Stubber], status: str, state: str
+) -> None:
+    provider, bedrock, _ = video
+    now = datetime.now(UTC)
+    bedrock.add_response(
+        "get_async_invoke",
+        {
+            "invocationArn": ARN,
+            "modelArn": f"arn:aws:bedrock:us-west-2::foundation-model/{RAY2}",
+            "status": status,
+            "failureMessage": f"Bad prompt: {PRIVATE_PROMPT}",
+            "submitTime": now,
+            "outputDataConfig": {"s3OutputDataConfig": {"s3Uri": "s3://mos-videos/out/job-1"}},
+        },
+        {"invocationArn": ARN},
+    )
+    found = await provider.video_state(RAY2_ROUTE, f"{ARN} job-1")
+    assert found.state == state
+    assert "private" not in (found.detail or "")
+
+
+async def test_the_made_video_is_fetched_and_then_deleted(
+    video: tuple[BedrockMediaProvider, Stubber, Stubber],
+) -> None:
+    provider, _, storage = video
+    clip = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 100
+    listing = {
+        "Contents": [
+            {"Key": "out/job-1/manifest.json", "Size": 10},
+            {"Key": "out/job-1/output.mp4", "Size": len(clip)},
+        ]
+    }
+    prefix = {"Bucket": "mos-videos", "Prefix": "out/job-1/", "MaxKeys": 50}
+    storage.add_response("list_objects_v2", listing, prefix)
+    storage.add_response(
+        "get_object",
+        {"Body": StreamingBody(io.BytesIO(clip), len(clip))},
+        {"Bucket": "mos-videos", "Key": "out/job-1/output.mp4"},
+    )
+    made = await provider.fetch_video(RAY2_ROUTE, f"{ARN} job-1", 10_000)
+    assert (made.content, made.mime, made.provider_request_id) == (clip, "video/mp4", "abc123")
+
+    storage.add_response("list_objects_v2", listing, prefix)
+    with pytest.raises(ProviderRejectedError, match="too_large"):
+        await provider.fetch_video(RAY2_ROUTE, f"{ARN} job-1", 10)
+
+    storage.add_response("list_objects_v2", listing, prefix)
+    for key in ("out/job-1/manifest.json", "out/job-1/output.mp4"):
+        storage.add_response("delete_object", {}, {"Bucket": "mos-videos", "Key": key})
+    await provider.discard_video(RAY2_ROUTE, f"{ARN} job-1")
+
+
+async def test_video_needs_an_output_location() -> None:
+    client = boto3.client("bedrock-runtime", region_name="us-west-2")
+    with pytest.raises(ProviderUnavailableError, match="not_configured"):
+        await BedrockMediaProvider(client).start_video(RAY2_ROUTE, VideoRequest("A"), "t")
+    with pytest.raises(ValueError, match="s3://"):
+        BedrockMediaProvider(client, video_output_uri="https://example.com")

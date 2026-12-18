@@ -36,6 +36,7 @@ from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
+from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
@@ -168,6 +169,7 @@ def create_app(
     app.include_router(objective_router)
     app.include_router(knowledge_router)
     app.include_router(creative_router)
+    app.include_router(generated_video_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(production_router)

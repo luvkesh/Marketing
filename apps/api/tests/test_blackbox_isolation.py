@@ -96,6 +96,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
     "scheduled-tasks/": "scheduled_task",
+    "video-jobs/": "video_job",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
@@ -760,6 +761,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     # Last week's marketing review.
     reviewed = await t.call("viewer", "POST", "/weekly-reviews", {})
     assert reviewed.status_code == 201, reviewed.text
+    # A requested video, queued until a worker makes it.
+    video = await t.call("owner", "POST", "/assets/videos", {"title": "b-video", "prompt": MARKER})
+    assert video.status_code == 202, video.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

@@ -14,6 +14,7 @@ import {
   VERSION_TONE,
   VIEWABLE,
   dimensions,
+  isVideo,
   provenance,
 } from "@/lib/assets";
 import { placement } from "@/lib/calendar";
@@ -30,12 +31,18 @@ import {
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
-export default async function AssetDetail({ params }: { params: Promise<{ org: string; brand: string; asset: string }> }) {
+export default async function AssetDetail({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string; asset: string }>;
+}) {
   const { org, brand, asset: assetId } = await params;
   const base = `/o/${org}/b/${brand}/assets`;
   const client = await api(`${base}/${assetId}`);
   const path = { org_id: org, brand_id: brand, asset_id: assetId };
-  const asset = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }));
+  const asset = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }),
+  );
   const licences = data(
     await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } }),
   );
@@ -47,7 +54,9 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
       shown.map(async (v) =>
         data(
           await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/qa-history", {
-            params: { path: { org_id: org, brand_id: brand, version_id: v.id } },
+            params: {
+              path: { org_id: org, brand_id: brand, version_id: v.id },
+            },
           }),
         ).map((h) => ({ ...h, assetVersion: v.version })),
       ),
@@ -71,14 +80,25 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
         <div className="flex flex-col gap-6">
           {current && VIEWABLE.has(current.status) && asset.kind !== "template" ? (
             <Card className="relative aspect-[16/9] overflow-hidden bg-surface-muted p-0">
-              <Image
-                src={`${base}/versions/${current.id}/file`}
-                alt={asset.title}
-                fill
-                unoptimized
-                sizes="60vw"
-                className="object-contain"
-              />
+              {isVideo(current) ? (
+                <video
+                  src={`${base}/versions/${current.id}/file`}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={asset.title}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <Image
+                  src={`${base}/versions/${current.id}/file`}
+                  alt={asset.title}
+                  fill
+                  unoptimized
+                  sizes="60vw"
+                  className="object-contain"
+                />
+              )}
             </Card>
           ) : null}
           <Card className="overflow-x-auto p-0">
@@ -98,7 +118,11 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
                   <tr key={v.id} data-testid="asset-version">
                     <td className="px-4 py-2 align-top">
                       <p className="font-medium">v{v.version}</p>
-                      <p className="text-[12px] text-fg-muted">{new Date(v.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+                      <p className="text-[12px] text-fg-muted">
+                        {new Date(v.created_at).toLocaleString("en-IN", {
+                          timeZone: "Asia/Kolkata",
+                        })}
+                      </p>
                     </td>
                     <td className="px-4 py-2 align-top">
                       <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{v.origin}</Badge>
@@ -121,12 +145,16 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
                     </td>
                     <td className="px-4 py-2 align-top">
                       <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{v.status.replaceAll("_", " ")}</Badge>
-                      {v.status_reason ? <p className="mt-0.5 text-[12px] text-fg-muted">{v.status_reason.replaceAll("_", " ")}</p> : null}
+                      {v.status_reason ? (
+                        <p className="mt-0.5 text-[12px] text-fg-muted">{v.status_reason.replaceAll("_", " ")}</p>
+                      ) : null}
                       <p className="mt-0.5 text-[12px] text-fg-muted">
                         {v.scan_status === "not_scanned" ? "not scanned" : `scan ${v.scan_status}`}
                       </p>
                       {v.similar_to.length ? (
-                        <p className="mt-0.5 text-[12px] text-warning">looks like {v.similar_to.length} other version(s)</p>
+                        <p className="mt-0.5 text-[12px] text-warning">
+                          looks like {v.similar_to.length} other version(s)
+                        </p>
                       ) : null}
                     </td>
                     <td className="px-4 py-2 text-right align-top">
@@ -228,7 +256,8 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
               </dl>
             ) : (
               <p className="text-[13px] text-fg-muted">
-                No right to use is recorded, so the checks stop content that shows this file. Record who holds the rights.
+                No right to use is recorded, so the checks stop content that shows this file. Record who holds the
+                rights.
               </p>
             )}
             {licences.length > 1 ? (
@@ -249,7 +278,11 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
             <details>
               <summary className="cursor-pointer text-[13px] text-accent">Record the right to use</summary>
               <div className="mt-3">
-                <ActionForm action={recordLicence.bind(null, org, brand, asset.id)} submitLabel="Save right to use" resetOnSuccess>
+                <ActionForm
+                  action={recordLicence.bind(null, org, brand, asset.id)}
+                  submitLabel="Save right to use"
+                  resetOnSuccess
+                >
                   <Field id="lic-basis" label="How you have the right">
                     <Select id="lic-basis" name="basis" defaultValue="owned">
                       {LICENCE_BASES.map((b) => (
@@ -259,24 +292,32 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
                       ))}
                     </Select>
                   </Field>
-                  <Field id="lic-licensor" label="Who gave the right" hint="Needed when it is licensed or made with AI, e.g. the stock site or AI provider.">
+                  <Field
+                    id="lic-licensor"
+                    label="Who gave the right"
+                    hint="Needed when it is licensed or made with AI, e.g. the stock site or AI provider."
+                  >
                     <Input id="lic-licensor" name="licensor" maxLength={200} />
                   </Field>
                   <Field id="lic-terms" label="Terms" hint="Needed when it is licensed.">
                     <Textarea id="lic-terms" name="terms" maxLength={4000} rows={3} />
                   </Field>
-                  <Disclosure label="Where it may be used, source and reference" openLabel="Hide extra details" keepMounted>
-                  <div className="mt-3 flex flex-col gap-4">
-                  <Field id="lic-scope" label="Where it may be used (optional)">
-                    <Input id="lic-scope" name="scope" maxLength={1000} placeholder="e.g. social and web, India" />
-                  </Field>
-                  <Field id="lic-source" label="Source link (optional)">
-                    <Input id="lic-source" name="source_url" type="url" maxLength={2000} />
-                  </Field>
-                  <Field id="lic-reference" label="Reference (optional)">
-                    <Input id="lic-reference" name="reference" maxLength={200} />
-                  </Field>
-                  </div>
+                  <Disclosure
+                    label="Where it may be used, source and reference"
+                    openLabel="Hide extra details"
+                    keepMounted
+                  >
+                    <div className="mt-3 flex flex-col gap-4">
+                      <Field id="lic-scope" label="Where it may be used (optional)">
+                        <Input id="lic-scope" name="scope" maxLength={1000} placeholder="e.g. social and web, India" />
+                      </Field>
+                      <Field id="lic-source" label="Source link (optional)">
+                        <Input id="lic-source" name="source_url" type="url" maxLength={2000} />
+                      </Field>
+                      <Field id="lic-reference" label="Reference (optional)">
+                        <Input id="lic-reference" name="reference" maxLength={200} />
+                      </Field>
+                    </div>
                   </Disclosure>
                   <div className="grid grid-cols-2 gap-3">
                     <Field id="lic-starts" label="Starts on">

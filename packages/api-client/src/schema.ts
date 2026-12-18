@@ -1188,6 +1188,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Video
+         * @description Asks for a video (202): follow ``job`` until it ends; a made video becomes a version
+         *     of the asset that goes through the upload checks. 503 ``no_video_provider`` where
+         *     video is not turned on; 422 ``start_frame_unusable``, ``title_required``,
+         *     ``kind_not_generated``; 409 ``asset_archived``. Quotas and the spend limit are checked
+         *     when the job starts (it then ends ``over_budget``).
+         */
+        post: operations["generate_video_api_v1_orgs__org_id__brands__brand_id__assets_videos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}": {
         parameters: {
             query?: never;
@@ -6949,6 +6973,43 @@ export interface paths {
          *     rate first.
          */
         get: operations["candidates_api_v1_orgs__org_id__brands__brand_id__video_ads_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Video Jobs
+         * @description Newest first.
+         */
+        get: operations["list_video_jobs_api_v1_orgs__org_id__brands__brand_id__video_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Video Job */
+        get: operations["get_video_job_api_v1_orgs__org_id__brands__brand_id__video_jobs__job_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -22907,6 +22968,122 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * VideoGenerationIn
+         * @description A new version of the video asset ``asset_id``, or the first of a new asset named
+         *     ``title``. The same request on the same model returns the version already made (or
+         *     the job already making it), at no extra cost.
+         */
+        VideoGenerationIn: {
+            /**
+             * Aspect Ratio
+             * @default 16:9
+             * @enum {string}
+             */
+            aspect_ratio: "1:1" | "16:9" | "9:16" | "4:3" | "3:4" | "21:9" | "9:21";
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Loop
+             * @default false
+             */
+            loop: boolean;
+            /**
+             * Max Cost Minor
+             * @description The most this video may cost, in US cents.
+             */
+            max_cost_minor?: number | null;
+            /** Prompt */
+            prompt: string;
+            /**
+             * Resolution
+             * @default 720p
+             * @enum {string}
+             */
+            resolution: "540p" | "720p";
+            /**
+             * Seconds
+             * @default 5
+             * @enum {integer}
+             */
+            seconds: 5 | 9;
+            /**
+             * Start Version Id
+             * @description A stored JPEG or PNG version of the brand (512 to 4096 pixels a side) to start the video from.
+             */
+            start_version_id?: string | null;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** VideoGenerationOut */
+        VideoGenerationOut: {
+            asset: components["schemas"]["AssetOut"];
+            /** @description The job making the video; none when reused. */
+            job: components["schemas"]["VideoJobOut"] | null;
+            /**
+             * Reused
+             * @description An earlier version, or a job still running, for the same request.
+             */
+            reused: boolean;
+            /** @description The version kept, when reused. */
+            version: components["schemas"]["AssetVersionOut"] | null;
+        };
+        /** VideoJobOut */
+        VideoJobOut: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Asset Version Id */
+            asset_version_id: string | null;
+            /**
+             * Cost Nanos
+             * @description What the video costs once made; billed only when it is made.
+             */
+            cost_nanos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string | null;
+            /** Price Version */
+            price_version: number | null;
+            /** Provider */
+            provider: string | null;
+            /** Request */
+            request: {
+                [key: string]: unknown;
+            };
+            /** Requested By Id */
+            requested_by_id: string | null;
+            /** Requested By Type */
+            requested_by_type: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "rejected" | "unavailable" | "over_budget";
+        };
         /** VideoLimits */
         VideoLimits: {
             /** Max Bytes */
@@ -26885,6 +27062,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_video_api_v1_orgs__org_id__brands__brand_id__assets_videos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoGenerationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoGenerationOut"];
                 };
             };
             /** @description Validation Error */
@@ -39846,6 +40059,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_video_jobs_api_v1_orgs__org_id__brands__brand_id__video_jobs_get: {
+        parameters: {
+            query?: {
+                status?: ("queued" | "running" | "succeeded" | "failed" | "rejected" | "unavailable" | "over_budget") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoJobOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_video_job_api_v1_orgs__org_id__brands__brand_id__video_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoJobOut"];
                 };
             };
             /** @description Validation Error */

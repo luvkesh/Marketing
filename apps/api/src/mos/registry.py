@@ -38,6 +38,7 @@ from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
 from mos.recovery import models as recovery_models
+from mos.reports import models as reports_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
@@ -86,6 +87,7 @@ __all__ = [
     "planning_models",
     "publishing_models",
     "recovery_models",
+    "reports_models",
     "research_models",
     "scheduled_tasks_models",
     "tenancy_models",

@@ -590,7 +590,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test) |
-| 9.1.2 | Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
+| 9.1.2 | **Built (PR #263, migration 0192): `custom_role` and `custom_role_version`, rules in `mos/iam/roles.py`; the role matrix tests run each built-in role's custom copy.** Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
 
 ### E9.2 Billing and usage
 | ID | Task | Size | → | AC |
@@ -602,7 +602,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.3 Report builder
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.3.1 | Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
+| 9.3.1 | **Built (PR #260, migration 0191): `mos.reports`, run and CSV export; no scheduled email delivery yet, breakdown by channel and period only.** Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
 
 ### E9.4 Localization
 | ID | Task | Size | → | AC |

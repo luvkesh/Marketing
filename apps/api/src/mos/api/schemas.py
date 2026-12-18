@@ -5,6 +5,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 RoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer"]
+# A member's role: a built-in one, or "custom" with the organization's own role (9.1.2).
+MemberRoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer", "custom"]
 
 
 class OrmModel(BaseModel):
@@ -52,7 +54,7 @@ class BrandCreate(BaseModel):
 class MembershipSummary(BaseModel):
     organization_id: UUID
     organization_name: str
-    role: RoleName
+    role: MemberRoleName
 
 
 class MyMembership(MembershipSummary):
@@ -71,13 +73,18 @@ class MemberOut(BaseModel):
     user_id: UUID
     email: str
     name: str | None
-    role: RoleName
+    role: MemberRoleName
     status: str
     brand_ids: list[UUID] | None
+    # Set when role is "custom".
+    custom_role_id: UUID | None = None
+    custom_role_name: str | None = None
 
 
 class MemberUpdate(BaseModel):
+    # A built-in role, or custom_role_id for one of the organization's roles; not both.
     role: RoleName | None = None
+    custom_role_id: UUID | None = None
     status: Literal["active", "revoked"] | None = None
     brand_ids: list[UUID] | None = None
 
@@ -145,3 +152,55 @@ class ChainReportOut(BaseModel):
     ok: bool
     events_checked: int
     first_broken_seq: int | None
+
+
+# --- custom roles (backlog 9.1.2) ----------------------------------------------------------
+
+
+class BuiltInRoleOut(BaseModel):
+    name: RoleName
+    permissions: list[str]
+    # Granting it needs a recent sign-in with a second factor.
+    privileged: bool
+
+
+class CustomRoleOut(BaseModel):
+    id: UUID
+    name: str
+    version: int
+    permissions: list[str]
+    status: Literal["active", "archived"]
+    privileged: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class CustomRoleVersionOut(BaseModel):
+    version: int
+    change: Literal["created", "updated", "archived"]
+    name: str
+    permissions: list[str]
+    status: Literal["active", "archived"]
+    created_by: UUID
+    created_at: datetime
+
+
+class CustomRoleDetail(CustomRoleOut):
+    versions: list[CustomRoleVersionOut]
+
+
+class RolesOut(BaseModel):
+    built_in: list[BuiltInRoleOut]
+    custom: list[CustomRoleOut]
+    # Every permission a custom role may hold (never the owner-only ones).
+    grantable_permissions: list[str]
+
+
+class CustomRoleCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    permissions: list[str] = Field(min_length=1, max_length=100)
+
+
+class CustomRoleUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    permissions: list[str] | None = Field(default=None, min_length=1, max_length=100)

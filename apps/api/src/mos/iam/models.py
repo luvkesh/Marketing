@@ -5,7 +5,9 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     UniqueConstraint,
     Uuid,
@@ -15,7 +17,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin
-from mos.iam.permissions import ROLES
+from mos.iam.permissions import MEMBER_ROLES, OWNER_ONLY_PERMISSIONS, ROLES
 
 
 class AppUser(IdMixin, TimestampMixin, Base):
@@ -31,11 +33,82 @@ class AppUser(IdMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(20), default="active")
 
 
+_OWNER_ONLY = ", ".join(f"'{p}'" for p in sorted(OWNER_ONLY_PERMISSIONS))
+
+
+class CustomRole(IdMixin, TimestampMixin, Base):
+    """An organization's own named role (backlog 9.1.2): a subset of the built-in
+    permissions, never an owner-only one. The row holds the current version; every change
+    adds a ``custom_role_version`` row. Archived, never deleted (members' audit trail)."""
+
+    __tablename__ = "custom_role"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("status IN ('active', 'archived')", name="status"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("cardinality(permissions) >= 1", name="permissions_given"),
+        CheckConstraint(
+            f"NOT (permissions && ARRAY[{_OWNER_ONLY}]::varchar[])", name="no_owner_only"
+        ),
+        Index(
+            "uq_custom_role_active_name",
+            "organization_id",
+            text("lower(name)"),
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organization.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(80))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    permissions: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    updated_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+
+
+class CustomRoleVersion(IdMixin, Base):
+    """One version of a custom role, as it was saved. Append-only."""
+
+    __tablename__ = "custom_role_version"
+    __table_args__ = (
+        UniqueConstraint("role_id", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "role_id"],
+            ["custom_role.organization_id", "custom_role.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("change IN ('created', 'updated', 'archived')", name="change"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organization.id", ondelete="CASCADE"), index=True
+    )
+    role_id: Mapped[UUID] = mapped_column(Uuid)
+    version: Mapped[int] = mapped_column(Integer)
+    change: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(80))
+    permissions: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
+    status: Mapped[str] = mapped_column(String(20))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+
+
 class Membership(IdMixin, TimestampMixin, Base):
     __tablename__ = "membership"
     __table_args__ = (
         UniqueConstraint("organization_id", "user_id"),
-        CheckConstraint(f"role IN {tuple(ROLES)}", name="role"),
+        CheckConstraint(f"role IN {tuple(MEMBER_ROLES)}", name="role"),
+        CheckConstraint("(role = 'custom') = (custom_role_id IS NOT NULL)", name="custom_role"),
+        ForeignKeyConstraint(
+            ["organization_id", "custom_role_id"],
+            ["custom_role.organization_id", "custom_role.id"],
+        ),
         CheckConstraint("status IN ('invited', 'active', 'revoked')", name="status"),
     )
 
@@ -44,6 +117,9 @@ class Membership(IdMixin, TimestampMixin, Base):
     )
     user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"), index=True)
     role: Mapped[str] = mapped_column(String(20))
+    # Set exactly when ``role`` is ``custom``: the organization's role that gives the
+    # member's permissions (its current version).
+    custom_role_id: Mapped[UUID | None] = mapped_column(Uuid)
     # NULL = all brands; otherwise the brands this member may act on.
     brand_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
     status: Mapped[str] = mapped_column(String(20), default="active")

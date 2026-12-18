@@ -196,6 +196,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
+        _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",

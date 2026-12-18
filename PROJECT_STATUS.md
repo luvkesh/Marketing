@@ -1552,6 +1552,14 @@ Last updated: 2026-12-17 · Current phase: **P8 Optimization (planned 2026-12-17
   - Verified: `tests/test_page_tests.py` (3: KPI rules; the full run with refusals, results and ending; isolation), black-box isolation (seeded), site publishing, changes, numbers and audit suites pass.
   - Not done: the split itself is the CMS's or the ad's final URL (the product never redirects visitors); interim looks; picking a GA4 account when a site links several (the first that reads sessions is used).
 
+- Growth PR "Influencer finder" (backlog EG.4: G.4.1, G.4.2, G.4.4; the ASCI label check for G.4.3). Asked by the owner on 2026-12-17 ("Incorp all 8").
+  - `mos.creators` (tables `creator`, `creator_outreach`, migration 0143): a person adds a creator by public handle or searches the platform's creator directory with keywords. Counts are read from the platform (`mos.connectors.creators`: Instagram Business Discovery, Creator Marketplace after Meta's app review, YouTube `channels.list`); a live brand gets 422 `no_read_connector` until it connects that access, and the demo realm reads the twin. Nothing is scraped.
+  - Engagement is computed in code (likes and comments per post over followers); a missing count makes it unavailable with the reason, never 0. The fit (`creator-fit@1`) adds topic overlap (50), engagement (30) and an audience in the brand's markets (20), leaving out unknown parts from both the score and its maximum.
+  - Outreach is drafted in code (`creator-outreach@1`) for a person to send from their own account. It names the ASCI label the post must carry. The person marks it sent; the product never sends it. `mos.creators.labels.label_in` finds an ASCI label at the start of a post (`asci-label@1`; `#ad` alone is not on the list).
+  - Page "Creators" (Reach customers).
+  - Verified: `tests/test_creators.py` (4: labels, engagement and fit, the full flow, isolation) and black-box isolation pass.
+  - Not done: deals and their results (G.4.3: fee, dates, UTM link, discount code, results from measurement), live readers (need the brand's Instagram professional account with Business Discovery, Meta's Creator Marketplace app review, a YouTube Data API key), "tagged the brand" discovery from mentions.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

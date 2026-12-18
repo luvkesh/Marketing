@@ -129,6 +129,9 @@ cases:
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
+    - key: creators
+      description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
@@ -629,6 +632,9 @@ cases:
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
+      record: false
+    - key: creators
+      description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

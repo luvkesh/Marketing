@@ -6,8 +6,11 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { api, data } from "@/lib/api";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
+import { translator } from "@/lib/i18n";
+import { localizeNav } from "@/lib/i18n/nav";
 import { NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { pauseStatus } from "@/lib/pauses";
+import { preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
 const WAITING_LIMIT = 100;
@@ -45,6 +48,9 @@ export default async function BrandShell({
   if (!current || !membership) notFound();
   // Control is always visible (UI_UX_DESIGN_SYSTEM.md): whether agents can act, on every page.
   const status = pauseStatus(pauses, brand);
+  const { theme, locale } = await preferences();
+  const t = translator(locale);
+  const menu = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
 
   return (
     <AppShell
@@ -53,12 +59,22 @@ export default async function BrandShell({
       demo={organization.data_realm === "demo"}
       brand={{ id: current.id, name: current.name }}
       brands={brands.map((b) => ({ id: b.id, name: b.name }))}
-      items={visibleNav(membership.role)}
-      groups={NAV_GROUPS}
+      items={menu.items}
+      groups={menu.groups}
       pause={status}
       waiting={waiting}
       email={me.email}
       role={membership.role}
+      theme={theme}
+      labels={{
+        theme: {
+          label: t("theme.label"),
+          auto: t("theme.auto"),
+          light: t("theme.light"),
+          dark: t("theme.dark"),
+        },
+        preferences: t("shell.preferences"),
+      }}
     >
       {deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">

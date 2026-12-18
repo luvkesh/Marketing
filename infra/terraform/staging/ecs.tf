@@ -15,7 +15,7 @@ resource "aws_service_discovery_http_namespace" "main" {
 }
 
 resource "aws_cloudwatch_log_group" "service" {
-  for_each          = toset(["api", "web", "clamav", "migrate"])
+  for_each          = toset(["api", "web", "clamav", "migrate", "orchestration", "connectors", "agents", "relay"])
   name              = "/${var.name}/${each.key}"
   retention_in_days = 30
   kms_key_id        = aws_kms_key.main.arn
@@ -64,8 +64,12 @@ locals {
 }
 
 resource "aws_iam_role_policy" "api" {
-  role = aws_iam_role.api.id
-  policy = jsonencode({
+  role   = aws_iam_role.api.id
+  policy = local.app_task_policy
+}
+
+locals {
+  app_task_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
@@ -120,6 +124,18 @@ resource "aws_iam_role_policy" "api" {
   })
 }
 
+# The connector worker: the API's permissions, and it alone may unwrap stored platform
+# sign-ins (granted in the vault key's policy, security.tf).
+resource "aws_iam_role" "connectors" {
+  name               = "${var.name}-connectors"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+}
+
+resource "aws_iam_role_policy" "connectors" {
+  role   = aws_iam_role.connectors.id
+  policy = local.app_task_policy
+}
+
 resource "aws_iam_role" "web" {
   name               = "${var.name}-web"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
@@ -153,7 +169,63 @@ locals {
     { name = "MOS_OAUTH_REDIRECT_URL", value = "https://${var.domain_name}/integrations/callback" },
     # Every email links to the web app's unsubscribe page (RFC 8058 one-click as well).
     { name = "MOS_UNSUBSCRIBE_URL", value = "https://${var.domain_name}/unsubscribe" },
+    # Temporal Cloud (OD-09): TLS with the namespace's API key.
+    { name = "MOS_TEMPORAL_ADDRESS", value = var.temporal_address },
+    { name = "MOS_TEMPORAL_NAMESPACE", value = var.temporal_namespace },
+    { name = "MOS_TEMPORAL_TASK_QUEUE_PREFIX", value = var.name },
+    # Images (Stability AI) and video (Luma Ray2) on Bedrock in us-west-2 (media.tf, OD-16).
+    # An AWS administrator calls each model once in that Region's Bedrock console first, to
+    # accept its Marketplace terms; until then generation answers with the provider's refusal.
+    { name = "MOS_MEDIA_PROVIDER", value = "bedrock" },
+    { name = "MOS_MEDIA_VIDEO_OUTPUT_URI", value = "s3://${aws_s3_bucket.media_videos.bucket}/videos" },
   ]
+  app_secrets = [
+    { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
+    { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
+    { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
+    { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
+  ]
+  temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
+
+  # Background processes, all from the API image (ADR-019): three Temporal worker pools and
+  # the outbox relay. Each gets only the extra database login and secrets its job needs.
+  workers = {
+    orchestration = {
+      command = ["python", "-m", "mos.cli", "worker", "--pool", "orchestration"]
+      role    = aws_iam_role.api.arn
+      cpu     = 512
+      memory  = 1024
+      env     = []
+      secrets = [
+        { name = "MOS_PURGE_DATABASE_URL", valueFrom = local.secret["purge-database-url"] },
+        { name = "MOS_AUDITOR_DATABASE_URL", valueFrom = local.secret["auditor-database-url"] },
+      ]
+    }
+    connectors = {
+      command = ["python", "-m", "mos.cli", "worker", "--pool", "connectors"]
+      role    = aws_iam_role.connectors.arn
+      cpu     = 512
+      memory  = 1024
+      env     = []
+      secrets = []
+    }
+    agents = {
+      command = ["python", "-m", "mos.cli", "worker", "--pool", "agents"]
+      role    = aws_iam_role.api.arn
+      cpu     = 512
+      memory  = 1024
+      env     = [{ name = "MOS_MODEL_GATEWAY", value = "anthropic" }]
+      secrets = [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }]
+    }
+    relay = {
+      command = ["python", "-m", "mos.cli", "outbox-relay"]
+      role    = aws_iam_role.api.arn
+      cpu     = 256
+      memory  = 512
+      env     = []
+      secrets = [{ name = "MOS_RELAY_DATABASE_URL", valueFrom = local.secret["relay-database-url"] }]
+    }
+  }
 }
 
 resource "aws_ecs_task_definition" "api" {
@@ -174,12 +246,10 @@ resource "aws_ecs_task_definition" "api" {
     essential    = true
     portMappings = [{ name = "api", containerPort = 8000, protocol = "tcp" }]
     environment  = local.api_environment
-    secrets = [
-      { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
-      { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
-      { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
-      { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
-    ]
+    secrets = concat(local.app_secrets, [
+      { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
+      { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
+    ])
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30
@@ -191,7 +261,8 @@ resource "aws_ecs_task_definition" "api" {
   }])
 }
 
-# One-off: migrate the schema, then create or update the app's database login role.
+# One-off at each deploy: migrate the schema, create or update every database login role, then
+# create or update the Temporal schedules (audit chain check, retention, scheduled tasks).
 resource "aws_ecs_task_definition" "migrate" {
   family                   = "${var.name}-migrate"
   requires_compatibilities = ["FARGATE"]
@@ -204,14 +275,28 @@ resource "aws_ecs_task_definition" "migrate" {
     name      = "migrate"
     image     = local.api_image
     essential = true
-    command   = ["sh", "-c", "alembic upgrade head && python -m mos.cli db-bootstrap"]
+    command = ["sh", "-c", join(" && ", [
+      "alembic upgrade head",
+      "python -m mos.cli db-bootstrap",
+      "python -m mos.cli db-bootstrap --role relay",
+      "python -m mos.cli db-bootstrap --role purge",
+      "python -m mos.cli db-bootstrap --role platform",
+      "python -m mos.cli db-bootstrap --role auditor",
+      "python -m mos.cli schedules-bootstrap",
+    ])]
     # Same settings as the API: hosted settings validation runs in every process.
     environment = local.api_environment
-    secrets = [
-      { name = "MOS_MIGRATION_DATABASE_URL", valueFrom = local.secret["migration-database-url"] },
-      { name = "MOS_APP_DB_PASSWORD", valueFrom = local.secret["app-db-password"] },
-      { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
-    ]
+    secrets = concat(
+      [
+        { name = "MOS_MIGRATION_DATABASE_URL", valueFrom = local.secret["migration-database-url"] },
+        { name = "MOS_APP_DB_PASSWORD", valueFrom = local.secret["app-db-password"] },
+        { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
+        { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
+      ],
+      [for r in ["relay", "purge", "platform", "auditor"] :
+      { name = "MOS_${upper(r)}_DB_PASSWORD", valueFrom = local.secret["${r}-db-password"] }],
+      local.temporal_secret,
+    )
     logConfiguration = local.logs["migrate"]
   }])
 }
@@ -257,6 +342,32 @@ resource "aws_ecs_task_definition" "clamav" {
     essential        = true
     portMappings     = [{ name = "clamav", containerPort = 3310, protocol = "tcp" }]
     logConfiguration = local.logs["clamav"]
+  }])
+}
+
+resource "aws_ecs_task_definition" "worker" {
+  for_each                 = local.workers
+  family                   = "${var.name}-${each.key}"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = each.value.cpu
+  memory                   = each.value.memory
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = each.value.role
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "X86_64"
+  }
+  container_definitions = jsonencode([{
+    name        = each.key
+    image       = local.api_image
+    essential   = true
+    command     = each.value.command
+    environment = concat(local.api_environment, each.value.env)
+    secrets     = concat(local.app_secrets, local.temporal_secret, each.value.secrets)
+    # Workers drain in-flight work on SIGTERM (mos.orchestration.worker).
+    stopTimeout      = 120
+    logConfiguration = local.logs[each.key]
   }])
 }
 
@@ -339,4 +450,26 @@ resource "aws_ecs_service" "web" {
   service_connect_configuration { enabled = true }
   lifecycle { ignore_changes = [task_definition] }
   depends_on = [aws_lb_listener.https]
+}
+
+resource "aws_ecs_service" "worker" {
+  for_each        = local.workers
+  name            = each.key
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.worker[each.key].arn
+  desired_count   = var.worker_desired_count
+  launch_type     = "FARGATE"
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+  network_configuration {
+    subnets          = local.private_network.subnets
+    assign_public_ip = false
+    # Same reach as the API: database, cache, ClamAV, HTTPS out, and Temporal Cloud.
+    security_groups = [aws_security_group.api.id]
+  }
+  # Calls clamav by name; offers nothing itself.
+  service_connect_configuration { enabled = true }
+  lifecycle { ignore_changes = [task_definition] }
 }

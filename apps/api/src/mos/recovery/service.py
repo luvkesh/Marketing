@@ -35,6 +35,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative.models import ChannelAdaptation
 from mos.customers.groups import brand_zone
+from mos.email import campaigns
 from mos.email.models import FORMATS as EMAIL_FORMATS
 from mos.recovery.models import MAX_STEPS, RecoveryMessage, RecoveryRule
 from mos.tenancy.models import Brand
@@ -51,13 +52,23 @@ class StepIn(BaseModel):
     channel: Literal["whatsapp", "email"]
     template_id: UUID | None = Field(default=None, description="WhatsApp: the template.")
     adaptation_id: UUID | None = Field(default=None, description="Email: the adaptation.")
+    account_id: UUID | None = Field(default=None, description="Email: the provider account.")
+    from_local: str | None = Field(
+        default=None,
+        pattern=r"^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$",
+        description="Email: the sender, before the @ of the account's sending domain.",
+    )
+    from_name: str | None = Field(default=None, min_length=1, max_length=100)
 
     @model_validator(mode="after")
     def _source(self) -> "StepIn":
-        if self.channel == "whatsapp" and (self.template_id is None or self.adaptation_id):
+        email = (self.adaptation_id, self.account_id, self.from_local)
+        if self.channel == "whatsapp" and (
+            self.template_id is None or any(v is not None for v in (*email, self.from_name))
+        ):
             raise ValueError("a WhatsApp step names a template_id only")
-        if self.channel == "email" and (self.adaptation_id is None or self.template_id):
-            raise ValueError("an email step names an adaptation_id only")
+        if self.channel == "email" and (any(v is None for v in email) or self.template_id):
+            raise ValueError("an email step names an adaptation_id, account_id and from_local")
         return self
 
 
@@ -126,6 +137,8 @@ async def _check_sources(session: AsyncSession, brand_id: UUID, steps: list[Step
                 raise ProblemError(
                     422, "adaptation_not_approved", f"step {i + 1}: the email is not approved"
                 )
+            assert step.account_id is not None  # noqa: S101 (an email step names it)
+            await campaigns.provider(session, brand_id, step.account_id)
 
 
 async def rule_of(session: AsyncSession, brand_id: UUID) -> RecoveryRule | None:
@@ -157,6 +170,7 @@ async def save(
         row.version += 1
     # Any change needs turning on again by a person who may run actions.
     row.status, row.activated_by, row.activated_at = "draft", None, None
+    row.paused_reason = None
     row.steps = [s.model_dump(mode="json") for s in body.steps]
     row.quiet_start, row.quiet_end = body.quiet_start, body.quiet_end
     row.follow_up_hours = body.follow_up_hours
@@ -189,6 +203,7 @@ async def set_status(
         await _check_sources(session, brand_id, [StepIn.model_validate(s) for s in row.steps])
         row.activated_by, row.activated_at = ctx.user_id, datetime.now(UTC)
     before, row.status = row.status, status
+    row.paused_reason = None
     await session.flush()
     await audit.record(
         session,

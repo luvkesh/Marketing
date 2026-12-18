@@ -18,7 +18,7 @@ import {
   SheetTrigger,
   Textarea,
 } from "@mos/ui";
-import { ArrowLeft, ChartColumn, MessageCircleQuestion, Plus, TrendingUp, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CalendarCheck, ChartColumn, MessageCircleQuestion, Plus, TrendingUp, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { FormState } from "@/lib/form";
@@ -41,6 +41,7 @@ const ICON: Record<KindKey, LucideIcon> = {
   results_report: ChartColumn,
   trend_check: TrendingUp,
   research_question: MessageCircleQuestion,
+  weekly_review: CalendarCheck,
 };
 
 const CADENCE_LABEL: Record<Cadence, string> = { daily: "Every day", weekly: "Every week", monthly: "Every month" };

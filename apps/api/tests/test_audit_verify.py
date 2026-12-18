@@ -38,6 +38,7 @@ from mos.orchestration.schedules import ensure_schedules, schedule_id
 from mos.orchestration.types import (
     AUDIT_RETENTION_SCHEDULE_ID,
     AUDIT_VERIFY_SCHEDULE_ID,
+    RECOVERY_SCHEDULE_ID,
     SCHEDULED_TASKS_SCHEDULE_ID,
     AuditVerifyReport,
 )
@@ -256,14 +257,21 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
     sid = schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID)
     retention = schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID)
     tasks = schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID)
+    recovery = schedule_id(settings, RECOVERY_SCHEDULE_ID)
+    every = sorted([sid, retention, tasks, recovery])
     handle = temporal_client.get_schedule_handle(sid)
     try:
-        assert await ensure_schedules(temporal_client, settings) == sorted([sid, retention, tasks])
+        assert await ensure_schedules(temporal_client, settings) == every
         runner = (await temporal_client.get_schedule_handle(tasks).describe()).schedule
         assert runner.spec.intervals == [ScheduleIntervalSpec(every=timedelta(minutes=5))]
         assert isinstance(runner.action, ScheduleActionStartWorkflow)
         assert runner.action.workflow == "ScheduledTasks"
         assert runner.action.task_queue == task_queue(settings, "orchestration")
+        sender = (await temporal_client.get_schedule_handle(recovery).describe()).schedule
+        assert sender.spec.intervals == [ScheduleIntervalSpec(every=timedelta(minutes=15))]
+        assert isinstance(sender.action, ScheduleActionStartWorkflow)
+        assert sender.action.workflow == "BookingRecovery"
+        assert sender.action.task_queue == task_queue(settings, "orchestration")
         daily = (await temporal_client.get_schedule_handle(retention).describe()).schedule
         assert daily.spec.intervals == [ScheduleIntervalSpec(every=timedelta(days=1))]
         assert isinstance(daily.action, ScheduleActionStartWorkflow)
@@ -278,10 +286,11 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
 
         # Run again (every deploy does), with a new interval: updated, not duplicated.
         hourly = settings.model_copy(update={"audit_verify_interval_hours": 1})
-        assert await ensure_schedules(temporal_client, hourly) == sorted([sid, retention, tasks])
+        assert await ensure_schedules(temporal_client, hourly) == every
         second = await handle.describe()
         assert second.schedule.spec.intervals == [ScheduleIntervalSpec(every=timedelta(hours=1))]
     finally:
         await handle.delete()
         await temporal_client.get_schedule_handle(retention).delete()
         await temporal_client.get_schedule_handle(tasks).delete()
+        await temporal_client.get_schedule_handle(recovery).delete()

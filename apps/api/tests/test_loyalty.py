@@ -1,0 +1,135 @@
+"""Loyalty points (backlog H.2.3)."""
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+
+from mos.core.db import OrgContext, tenant_session
+from mos.customers import loyalty
+from mos.customers.models import LoyaltyEntry
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client
+from tests.test_commerce_ingest import order, shop
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+NOW = datetime.now(UTC)
+
+
+def ago(days: int) -> str:
+    return (NOW - timedelta(days=days)).isoformat()
+
+
+def terms(**fields: Any) -> dict[str, Any]:
+    return {
+        "name": "Points",
+        "starts_on": (NOW - timedelta(days=500)).date().isoformat(),
+        "currency": "INR",
+        "unit_minor": 10_000,
+        "points_per_unit": 1,
+        "tiers": [{"name": "Silver", "min_points": 0}, {"name": "Gold", "min_points": 100}],
+        "expiry_days": 365,
+        **fields,
+    }
+
+
+def test_points_and_tiers_are_whole_and_from_the_bottom() -> None:
+    assert loyalty.earned(1, 10_000, 99_999) == 9
+    assert loyalty.earned(3, 10_000, -5) == 0
+    tiers = [{"name": "Silver", "min_points": 0}, {"name": "Gold", "min_points": 100}]
+    assert (loyalty.tier_of(tiers, 99), loyalty.tier_of(tiers, 100)) == ("Silver", "Gold")
+    assert loyalty.tier_of([], 5) is None
+    with pytest.raises(ValueError, match="first tier"):
+        loyalty.TermsIn.model_validate(terms(tiers=[{"name": "Gold", "min_points": 5}]))
+    with pytest.raises(ValueError, match="more points"):
+        loyalty.TermsIn.model_validate(
+            terms(tiers=[{"name": "A", "min_points": 0}, {"name": "B", "min_points": 0}])
+        )
+
+
+async def test_orders_earn_once_refunds_take_back_and_lapsed_points_expire(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    url = f"{s.base}/loyalty-programme"
+    r = await client.put(url, json=terms(), headers=auth(s.owner))
+    assert (r.status_code, r.json()["status"]) == (201, "draft")
+    r = await client.put(url, json=terms(), headers=auth(s.owner))
+    assert (r.status_code, r.json()["version"]) == (200, 2)
+
+    def guest(n: str) -> dict[str, str]:
+        return {"email": f"{n}@example.test"}
+
+    key = await s.issue()
+    batch = [
+        order("A-1", ordered_at=ago(5), customer=guest("a")),
+        order("B-1", ordered_at=ago(5), customer=guest("b"), value_minor=99_900),
+        order("USD-1", ordered_at=ago(5), customer=guest("a"), currency="USD"),
+        order("C-OLD", ordered_at=ago(400), customer=guest("c")),
+        order("NO-ONE", ordered_at=ago(5)),
+    ]
+    assert (await s.send(key, "orders", {"orders": batch})).status_code == 200
+    assert await s.get("/loyalty-programme/balances") == []  # a draft earns nothing
+
+    r = await client.post(f"{url}/status", json={"status": "active"}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text
+    balances = {b["points"]: b["tier"] for b in await s.get("/loyalty-programme/balances")}
+    assert balances == {125: "Gold", 9: "Silver"}  # c's 125 points lapsed after 365 days
+
+    refund = {"external_id": "R-1", "amount_minor": 625_000, "refunded_at": ago(1)}
+    again = [*batch[1:], order("A-1", ordered_at=ago(5), customer=guest("a"), refunds=[refund])]
+    assert (await s.send(key, "orders", {"orders": again})).status_code == 200
+    assert (await s.send(key, "orders", {"orders": again})).status_code == 200
+    balances = {b["points"]: b["tier"] for b in await s.get("/loyalty-programme/balances")}
+    assert balances == {62: "Silver", 9: "Silver"}
+
+    adjust = f"{url}/adjustments"
+    redeem = {"customer": guest("b"), "points": -10, "note": "redeemed at the counter"}
+    r = await client.post(adjust, json=redeem, headers=auth(s.owner))
+    assert (r.status_code, r.json()["code"]) == (409, "not_enough_points")
+    r = await client.post(adjust, json={**redeem, "points": -9}, headers=auth(s.owner))
+    assert (r.status_code, r.json()["points"]) == (201, 0)
+
+    summary = await s.get("/loyalty-programme/summary")
+    assert summary["members"]["value"] == "1"
+    assert summary["points_outstanding"]["value"] == "62"
+    assert summary["by_tier"] == {"Silver": 1, "Gold": 0}
+
+    ctx = OrgContext(UUID(s.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        kinds = [
+            (e.kind, e.points)
+            for e in await session.scalars(
+                select(LoyaltyEntry).order_by(LoyaltyEntry.created_at, LoyaltyEntry.points)
+            )
+        ]
+    assert sorted(kinds) == sorted(
+        [
+            ("earn", 125),
+            ("earn", 9),
+            ("earn", 125),
+            ("expire", -125),
+            ("reverse", -63),
+            ("adjust", -9),
+        ]
+    )
+
+
+async def test_without_a_programme_there_is_nothing_to_read(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    r = await client.get(f"{s.base}/loyalty-programme", headers=auth(s.owner))
+    assert r.status_code == 404
+    r = await client.put(f"{s.base}/loyalty-programme", json=terms(), headers=auth(s.admin))
+    assert r.status_code == 201, r.text

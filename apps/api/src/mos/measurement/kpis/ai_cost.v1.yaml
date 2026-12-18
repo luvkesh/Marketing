@@ -1,0 +1,17 @@
+key: ai_cost
+version: 1
+name: AI cost
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: ai_cost
+inputs:
+  ai_cost: currency
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  What the brand's AI calls cost (the model gateway's model_usage ledger): the tokens and
+  images each provider reported, priced from the versioned price table. Calls made for the
+  whole organization, without a brand, are not in it. Never added across currencies.

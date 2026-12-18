@@ -28,6 +28,7 @@ from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
+from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
@@ -38,6 +39,7 @@ from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.loyalty_routes import router as loyalty_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
@@ -50,6 +52,8 @@ from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
+from mos.api.recovery_routes import router as recovery_router
+from mos.api.referral_routes import router as referral_router
 from mos.api.research_routes import router as research_router
 from mos.api.routes import router as api_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
@@ -187,6 +191,10 @@ def create_app(
     app.include_router(ingest_router)
     app.include_router(optimization_router)
     app.include_router(experiment_router)
+    app.include_router(customer_group_router)
+    app.include_router(referral_router)
+    app.include_router(loyalty_router)
+    app.include_router(recovery_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

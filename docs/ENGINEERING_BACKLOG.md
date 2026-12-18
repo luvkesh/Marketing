@@ -563,7 +563,7 @@ Planned 2026-12-17 by the owner's standing instruction to continue straight into
 ### E8.5 Learning records
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 8.5.1 | `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
+| 8.5.1 | **Built (PR #319, migration 0190): `mos.learnings`; promoted learnings become `confirmed` facts keyed `learning.<id>`.** `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
 
 ### E8.6 Workflow builder
 | ID | Task | Size | → | AC |

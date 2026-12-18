@@ -83,11 +83,20 @@ async def t(client: AsyncClient, test_db: DbHandles) -> Team:
 
 
 async def running(
-    t: Team, test_db: DbHandles, store: S3ObjectStore, **budget_fields: Any
+    t: Team,
+    test_db: DbHandles,
+    store: S3ObjectStore,
+    *,
+    first_day: date | None = None,
+    **budget_fields: Any,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """A launched campaign on the Meta Ads twin, past its learning period."""
     await budget(t, test_db, **budget_fields)
-    account, c = await drafted(t, test_db)
+    days: dict[str, str] = {}
+    if first_day is not None:
+        last_day = first_day + timedelta(days=13)
+        days = {"first_day": first_day.isoformat(), "last_day": last_day.isoformat()}
+    account, c = await drafted(t, test_db, **days)
     assert (await launched(t, c)).status_code == 200
     assert await attempt(t, test_db, store, c) == "active"
     return account, await learned(t, test_db, await shown(t, c))
@@ -101,7 +110,10 @@ async def test_p8_exit_a_small_sample_proposes_nothing_until_the_data_is_there(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await weighted(t)
-    account, c = await running(t, test_db, s3_store)
+    # The launch (now) is a change the 72 hour cooling-off counts. Starting the day after
+    # tomorrow puts noon of the evaluation day ("soon") more than 72 hours after any launch
+    # time today, so only the data requirements can be short, whatever the clock says.
+    account, c = await running(t, test_db, s3_store, first_day=today() + timedelta(days=2))
     first = date.fromisoformat(c["first_day"])
     raised = {
         "min_impressions": 30_000,

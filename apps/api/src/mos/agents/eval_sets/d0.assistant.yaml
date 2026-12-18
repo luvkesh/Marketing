@@ -132,6 +132,9 @@ cases:
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: page-tests
+      description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
+      record: false
     - key: website/seo
       description: 'Search suggestions for one site: better page titles and descriptions for Google (SEO,
         search engine optimisation).'
@@ -630,6 +633,9 @@ cases:
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: page-tests
+      description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
+      record: false
     - key: website/seo
       description: 'Search suggestions for one site: better page titles and descriptions for Google (SEO,
         search engine optimisation).'

@@ -4056,6 +4056,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Page Tests */
+        get: operations["list_page_tests_api_v1_orgs__org_id__brands__brand_id__page_tests_get"];
+        put?: never;
+        /**
+         * Create Page Test
+         * @description A test of one live page of the site. 422 ``kpi_required`` without a KPI,
+         *     ``not_a_conversion_kpi`` for one that is not a share of a page's sessions.
+         */
+        post: operations["create_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page Test */
+        get: operations["get_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End Page Test
+         * @description Ends a running test: its variants are taken off the site through the gateway. A
+         *     winner is accepted only when the results name it, by a person who did not create the
+         *     test (403 ``creator_cannot_accept``, 409 ``not_the_winner``).
+         */
+        post: operations["end_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page Test Results */
+        get: operations["page_test_results_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Page Test
+         * @description 409 ``variant_not_live`` until every variant is published, ``variant_not_canonical``
+         *     for a variant whose canonical address is not the original.
+         */
+        post: operations["start_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Page Test Variant
+         * @description Drafts a variant as a new page with the original as its canonical address; review
+         *     and publish it on the Website page as any change.
+         */
+        post: operations["add_page_test_variant_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__variants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -11912,6 +12032,14 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** EndIn */
+        EndIn: {
+            /**
+             * Accept Variant Id
+             * @description The variant the results name as better, to copy it.
+             */
+            accept_variant_id?: string | null;
+        };
         /** EscalationOut */
         EscalationOut: {
             /** On Invalid Output */
@@ -14803,6 +14931,108 @@ export interface components {
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
         };
+        /** PageResultOut */
+        PageResultOut: {
+            /**
+             * Adjusted P Value
+             * @description Holm-adjusted over the variants.
+             */
+            adjusted_p_value: number | null;
+            /**
+             * Difference
+             * @description Percentage points against the original.
+             */
+            difference: number | null;
+            key_events: components["schemas"]["MetricValue"];
+            /** Name */
+            name: string;
+            /** P Value */
+            p_value: number | null;
+            rate: components["schemas"]["MetricValue"];
+            sessions: components["schemas"]["MetricValue"];
+            /** Url */
+            url: string | null;
+            /**
+             * Variant Id
+             * @description None for the original.
+             */
+            variant_id: string | null;
+        };
+        /** PageTestOut */
+        PageTestOut: {
+            /** Alpha */
+            alpha: string;
+            /** Baseline */
+            baseline: string;
+            /** Conclusion */
+            conclusion: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Hypothesis */
+            hypothesis: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Max Days */
+            max_days: number;
+            /** Minimum Detectable Effect */
+            minimum_detectable_effect: string;
+            /** Name */
+            name: string;
+            /** Original Path */
+            original_path: string;
+            /** Original Ref */
+            original_ref: string;
+            /** Original Url */
+            original_url: string;
+            /** Power */
+            power: string;
+            /**
+             * Required Sessions
+             * @description Sessions each page needs; set at start.
+             */
+            required_sessions: number | null;
+            /** Sample Size Method */
+            sample_size_method: string | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "running" | "ended";
+            /** Variants */
+            variants: components["schemas"]["VariantOut"][];
+            /** Winner Change Id */
+            winner_change_id: string | null;
+            /** Winner Variant Id */
+            winner_variant_id: string | null;
+        };
         /** PageWindowOut */
         PageWindowOut: {
             /**
@@ -16805,6 +17035,30 @@ export interface components {
              * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
              */
             path: string | null;
+        };
+        /** ResultsOut */
+        ResultsOut: {
+            /** Account Id */
+            account_id: string | null;
+            /**
+             * Conclusion
+             * @enum {string}
+             */
+            conclusion: "not_started" | "unavailable" | "inconclusive" | "variant_better" | "no_difference";
+            /** Method */
+            method: string;
+            /** Pages */
+            pages: components["schemas"]["PageResultOut"][];
+            /** Reason */
+            reason: string | null;
+            /** Required Sessions */
+            required_sessions: number | null;
+            /** Window End */
+            window_end: string | null;
+            /** Window Start */
+            window_start: string | null;
+            /** Winner Variant Id */
+            winner_variant_id: string | null;
         };
         /** ResultsReportOut */
         ResultsReportOut: {
@@ -19259,6 +19513,50 @@ export interface components {
              */
             status: "active" | "suspended" | "deleted";
         };
+        /** TestIn */
+        TestIn: {
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number | string;
+            /**
+             * Baseline
+             * @description Key events per 100 sessions now, in percent.
+             */
+            baseline: number | string;
+            /** Hypothesis */
+            hypothesis: string;
+            /** Kpi Key */
+            kpi_key?: string | null;
+            /**
+             * Max Days
+             * @default 28
+             */
+            max_days: number;
+            /**
+             * Minimum Detectable Effect
+             * @description In percentage points.
+             */
+            minimum_detectable_effect: number | string;
+            /** Name */
+            name: string;
+            /**
+             * Page Ref
+             * @description The CMS's page to test.
+             */
+            page_ref: string;
+            /**
+             * Power
+             * @default 0.8
+             */
+            power: number | string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+        };
         /**
          * TextLimit
          * @description A text field's limit. ``each`` limits every item of a list field (a thread's posts,
@@ -19839,6 +20137,44 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VariantIn */
+        VariantIn: {
+            /** Fields */
+            fields?: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** VariantOut */
+        VariantOut: {
+            /** Canonical */
+            canonical: string | null;
+            /** Change Status */
+            change_status: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Position */
+            position: number;
+            /** Removal Change Id */
+            removal_change_id: string | null;
+            /**
+             * Site Change Id
+             * Format: uuid
+             */
+            site_change_id: string;
+            /** Url */
+            url: string | null;
         };
         /** VersionIn */
         VersionIn: {
@@ -30196,6 +30532,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SalesImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_page_tests_api_v1_orgs__org_id__brands__brand_id__page_tests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_test_results_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_page_test_variant_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__variants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTestOut"];
                 };
             };
             /** @description Validation Error */

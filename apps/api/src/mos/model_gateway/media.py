@@ -9,10 +9,11 @@ route whose price per image is more than what is left is not tried, and the call
 ``over_budget``. Prices per image come from a versioned table (``media_prices.v*.yaml``);
 every usage row stores the version it was priced with.
 
-The provider that makes images for customers is open decision OD-16. Until it is chosen,
-staging and production run with no media provider (``build_media_gateway`` returns None and
-callers say generation is unavailable); local and CI use the deterministic fake.
-Asynchronous video generation comes with the chosen provider.
+The provider that makes images for customers is Stability AI on Amazon Bedrock (OD-16,
+decided 2026-12-18; ``providers/bedrock_media.py``), turned on with
+``MOS_MEDIA_PROVIDER=bedrock``. Without it, staging and production run with no media
+provider (``build_media_gateway`` returns None and callers say generation is unavailable);
+local and CI use the deterministic fake.
 """
 
 import time
@@ -23,7 +24,7 @@ from typing import Final, Literal, Protocol
 from uuid import UUID
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
@@ -41,7 +42,7 @@ from mos.model_gateway.types import (
 )
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v1.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v2.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -97,8 +98,20 @@ class _PriceIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     provider: str
     model: str
-    per_image: Decimal = Field(ge=0)
+    # An image model is priced per image; a video model per second of video at a
+    # resolution.
+    per_image: Decimal | None = Field(default=None, ge=0)
+    per_second: Decimal | None = Field(default=None, ge=0)
+    resolution: str | None = None
     source: str | None = None
+
+    @model_validator(mode="after")
+    def _one_unit(self) -> "_PriceIn":
+        if (self.per_image is None) == (self.per_second is None):
+            raise ValueError(f"{self.provider}/{self.model}: give per_image or per_second")
+        if (self.per_second is None) != (self.resolution is None):
+            raise ValueError(f"{self.provider}/{self.model}: per_second needs a resolution")
+        return self
 
 
 class _PricesIn(BaseModel):
@@ -114,21 +127,35 @@ class MediaPrices:
     version: int
     currency: str
     per_image: dict[tuple[str, str], int]
+    # (provider, model, resolution) -> nanos per second of video.
+    per_second: dict[tuple[str, str, str], int] = field(default_factory=dict)
 
     def price(self, route: MediaRoute) -> int | None:
         """Nanos per image."""
         return self.per_image.get((route.provider, route.model))
 
+    def video_price(self, route: MediaRoute, resolution: str) -> int | None:
+        """Nanos per second of video at the resolution."""
+        return self.per_second.get((route.provider, route.model, resolution))
+
+
+def _nanos(m: _PriceIn, value: Decimal) -> int:
+    nanos = value * NANOS_PER_MAJOR
+    if nanos != nanos.to_integral_value():
+        raise ValueError(f"{m.provider}/{m.model}: price is not whole nanos")
+    return int(nanos)
+
 
 def parse_prices(data: object) -> MediaPrices:
     table = _PricesIn.model_validate(data)
     per_image: dict[tuple[str, str], int] = {}
+    per_second: dict[tuple[str, str, str], int] = {}
     for m in table.models:
-        nanos = m.per_image * NANOS_PER_MAJOR
-        if nanos != nanos.to_integral_value():
-            raise ValueError(f"{m.provider}/{m.model}: price is not whole nanos")
-        per_image[(m.provider, m.model)] = int(nanos)
-    return MediaPrices(table.version, table.currency, per_image)
+        if m.per_image is not None:
+            per_image[(m.provider, m.model)] = _nanos(m, m.per_image)
+        elif m.per_second is not None and m.resolution is not None:
+            per_second[(m.provider, m.model, m.resolution)] = _nanos(m, m.per_second)
+    return MediaPrices(table.version, table.currency, per_image, per_second)
 
 
 def standard_media_prices() -> MediaPrices:
@@ -349,12 +376,37 @@ class MediaGateway:
 def build_media_gateway(
     settings: Settings, ledger: async_sessionmaker[AsyncSession] | None = None
 ) -> MediaGateway | None:
-    """The media gateway for this process, or None while no provider is chosen (OD-16).
-    The fake provider is for local and CI only."""
+    """The media gateway for this process, or None when no provider is set. Bedrock
+    (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
+    unavailable. The fake provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
     if chosen == "none":
         return None
+    quotas = quota.QuotaDefaults(
+        settings.model_daily_quota_minor, settings.model_monthly_quota_minor
+    )
+    if chosen == "bedrock":
+        import boto3
+        from botocore.config import Config
+
+        from mos.model_gateway.providers import bedrock_media
+
+        client = boto3.client(
+            "bedrock-runtime",
+            region_name=settings.media_bedrock_region,
+            config=Config(
+                read_timeout=settings.model_timeout_seconds,
+                retries={"max_attempts": settings.model_max_retries + 1, "mode": "standard"},
+            ),
+        )
+        return MediaGateway(
+            {"bedrock": bedrock_media.BedrockMediaProvider(client)},
+            [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS],
+            standard_media_prices(),
+            quotas=quotas,
+            ledger=ledger,
+        )
     if live:
         raise ValueError("the fake media provider is for local and CI only")
     from mos.model_gateway.providers.fake_media import FakeMediaProvider
@@ -363,8 +415,6 @@ def build_media_gateway(
         {"fake": FakeMediaProvider()},
         [MediaRoute("fake", "fake-image-1")],
         standard_media_prices(),
-        quotas=quota.QuotaDefaults(
-            settings.model_daily_quota_minor, settings.model_monthly_quota_minor
-        ),
+        quotas=quotas,
         ledger=ledger,
     )

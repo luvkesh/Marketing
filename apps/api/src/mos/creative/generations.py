@@ -154,7 +154,7 @@ async def generate_image(
         raise ProblemError(
             503,
             "no_media_provider",
-            "image generation is not set up yet: the provider is still to be chosen (OD-16)",
+            "image generation is not turned on here (MOS_MEDIA_PROVIDER)",
         )
     keys = [inputs_hash(route, request) for route in media.routes]
     kept = await _kept(session, brand_id, keys)

@@ -118,6 +118,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "external-replies/": "community_external_reply",
     "competitors/": "competitor",
     "contacts/": "contact",
+    "customer-groups/snapshots/": "customer_group_snapshot",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",

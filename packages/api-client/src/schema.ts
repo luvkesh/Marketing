@@ -2516,6 +2516,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-groups/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Snapshots
+         * @description Newest first.
+         */
+        get: operations["list_snapshots_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots_get"];
+        put?: never;
+        /**
+         * Make Snapshot
+         * @description Sort the brand's customers into groups from the orders in the window. With no
+         *     orders, or too few customers, the snapshot is ``unavailable`` with the reason. 422
+         *     ``invalid_timezone`` when the brand's time zone is not known.
+         */
+        post: operations["make_snapshot_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-groups/snapshots/{snapshot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Snapshot */
+        get: operations["get_snapshot_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots__snapshot_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-groups/snapshots/{snapshot_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Members
+         * @description Highest value first.
+         */
+        get: operations["list_members_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots__snapshot_id__members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
         parameters: {
             query?: never;
@@ -12031,6 +12094,120 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** CustomerGroupMemberOut */
+        CustomerGroupMemberOut: {
+            /**
+             * Customer Ref
+             * @description The customer's keyed reference, never an address.
+             */
+            customer_ref: string;
+            /** F Score */
+            f_score: number;
+            /** Frequency */
+            frequency: number;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "champions" | "loyal" | "new" | "promising" | "cant_lose" | "at_risk" | "hibernating" | "need_attention";
+            /** M Score */
+            m_score: number;
+            /** R Score */
+            r_score: number;
+            /** Recency Days */
+            recency_days: number;
+            /** Value Minor */
+            value_minor: number;
+        };
+        /** CustomerGroupMembersOut */
+        CustomerGroupMembersOut: {
+            /** Members */
+            members: components["schemas"]["CustomerGroupMemberOut"][];
+            /** Total */
+            total: number;
+        };
+        /** CustomerGroupOut */
+        CustomerGroupOut: {
+            customers: components["schemas"]["MetricValue"];
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "champions" | "loyal" | "new" | "promising" | "cant_lose" | "at_risk" | "hibernating" | "need_attention";
+            /**
+             * Label
+             * @description The group's name in plain words.
+             */
+            label: string;
+            /** Meaning */
+            meaning: string;
+            orders: components["schemas"]["MetricValue"];
+            /**
+             * Rule
+             * @description Score ranges: r, f and m, 1 to 5.
+             */
+            rule: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+            /** @description Orders' value after refunds, in minor units. */
+            value: components["schemas"]["MetricValue"];
+        };
+        /** CustomerGroupSnapshotOut */
+        CustomerGroupSnapshotOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Currency */
+            currency: string;
+            /** Customers */
+            customers: number;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Groups
+             * @description Empty when the snapshot is unavailable.
+             */
+            groups: components["schemas"]["CustomerGroupOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Left Out
+             * @description Orders not counted, by reason: no_customer, other_currency, refunded.
+             */
+            left_out: {
+                [key: string]: number;
+            };
+            /** Left Out Orders */
+            left_out_orders: number;
+            /** Orders */
+            orders: number;
+            /** Reason */
+            reason: string | null;
+            /** Rule Version */
+            rule_version: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "unavailable";
+            /** Window Days */
+            window_days: number;
+        };
         /** CustomersOut */
         CustomersOut: {
             /**
@@ -19576,6 +19753,30 @@ export interface components {
              * Format: uuid
              */
             site_id: string;
+        };
+        /** SnapshotIn */
+        SnapshotIn: {
+            /**
+             * As Of
+             * @description The last day counted; yesterday in the brand's time zone.
+             */
+            as_of?: string | null;
+            /**
+             * Currency
+             * @description The organization's default if left out.
+             */
+            currency?: string | null;
+            /**
+             * Data Realm
+             * @default live
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
+             * Window Days
+             * @default 365
+             */
+            window_days: number;
         };
         /** SourceComparisonOut */
         SourceComparisonOut: {
@@ -27862,6 +28063,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConversionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_snapshots_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerGroupSnapshotOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_snapshot_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnapshotIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerGroupSnapshotOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_snapshot_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots__snapshot_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerGroupSnapshotOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_members_api_v1_orgs__org_id__brands__brand_id__customer_groups_snapshots__snapshot_id__members_get: {
+        parameters: {
+            query?: {
+                /** @description Only this group. */
+                group?: ("champions" | "loyal" | "new" | "promising" | "cant_lose" | "at_risk" | "hibernating" | "need_attention") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                snapshot_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerGroupMembersOut"];
                 };
             };
             /** @description Validation Error */

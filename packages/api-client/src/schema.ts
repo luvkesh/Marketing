@@ -2146,9 +2146,10 @@ export interface paths {
         };
         /**
          * Commercial Summary
-         * @description Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
-         *     after ad spend, each a MetricValue naming its model and window; unavailable with the
-         *     reason when it cannot be said. Per currency, with no exchange rates.
+         * @description Ad spend, AI cost, first-party sales, MER, ROAS per attribution model, the cost of
+         *     winning a customer (ad spend plus AI) and what is left after ad spend, each a MetricValue
+         *     naming its model and window; unavailable with the reason when it cannot be said. Per
+         *     currency, with no exchange rates.
          */
         get: operations["commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get"];
         put?: never;
@@ -8940,6 +8941,30 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AiCostLineOut */
+        AiCostLineOut: {
+            /**
+             * Calls
+             * @description AI calls (retries and fallbacks count once).
+             */
+            calls: number;
+            /**
+             * Cost Minor
+             * @description Rounded half up to minor units.
+             */
+            cost_minor: number;
+            /**
+             * Cost Nanos
+             * @description Exact, in 10^-9 of the currency's major unit.
+             */
+            cost_nanos: number;
+            /**
+             * Currency
+             * @description The price table's currency (US dollars today).
+             */
+            currency: string;
+            value: components["schemas"]["MetricValue"];
+        };
         /** AlertOut */
         AlertOut: {
             /** Data Realm */
@@ -11699,11 +11724,27 @@ export interface components {
         };
         /** CommercialOut */
         CommercialOut: {
+            /**
+             * Ai Cost
+             * @description The brand's AI calls, per currency; empty for sample data.
+             */
+            ai_cost: components["schemas"]["AiCostLineOut"][];
+            /** @description Ad spend plus AI cost per new customer when both are in one currency, else ad spend per new customer (the AI part is cac_ai). */
             cac: components["schemas"]["MetricValue"];
+            /** @description AI cost per new customer, when AI is billed in another currency than the ads; never converted. */
+            cac_ai: components["schemas"]["MetricValue"] | null;
+            /** Cac Cost Note */
+            cac_cost_note: string;
+            /**
+             * Cac Cost Scope
+             * @description What the cost of winning a customer counts (OD-11, decided 2026-12-18).
+             * @constant
+             */
+            cac_cost_scope: "ad_spend_and_ai";
             contribution: components["schemas"]["MetricValue"];
             /**
              * Cost Scope
-             * @description What marketing cost counts for MER, CAC and contribution (OD-11 default).
+             * @description What marketing cost counts for MER and contribution.
              * @constant
              */
             cost_scope: "ad_spend";

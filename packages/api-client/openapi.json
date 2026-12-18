@@ -2248,6 +2248,42 @@
         "title": "AgentVersionOut",
         "type": "object"
       },
+      "AiCostLineOut": {
+        "properties": {
+          "calls": {
+            "description": "AI calls (retries and fallbacks count once).",
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_minor": {
+            "description": "Rounded half up to minor units.",
+            "title": "Cost Minor",
+            "type": "integer"
+          },
+          "cost_nanos": {
+            "description": "Exact, in 10^-9 of the currency's major unit.",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "currency": {
+            "description": "The price table's currency (US dollars today).",
+            "title": "Currency",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "currency",
+          "value",
+          "cost_nanos",
+          "cost_minor",
+          "calls"
+        ],
+        "title": "AiCostLineOut",
+        "type": "object"
+      },
       "AlertOut": {
         "properties": {
           "data_realm": {
@@ -9783,15 +9819,45 @@
       },
       "CommercialOut": {
         "properties": {
+          "ai_cost": {
+            "description": "The brand's AI calls, per currency; empty for sample data.",
+            "items": {
+              "$ref": "#/components/schemas/AiCostLineOut"
+            },
+            "title": "Ai Cost",
+            "type": "array"
+          },
           "cac": {
-            "$ref": "#/components/schemas/MetricValue"
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Ad spend plus AI cost per new customer when both are in one currency, else ad spend per new customer (the AI part is cac_ai)."
+          },
+          "cac_ai": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI cost per new customer, when AI is billed in another currency than the ads; never converted."
+          },
+          "cac_cost_note": {
+            "title": "Cac Cost Note",
+            "type": "string"
+          },
+          "cac_cost_scope": {
+            "const": "ad_spend_and_ai",
+            "description": "What the cost of winning a customer counts (OD-11, decided 2026-12-18).",
+            "title": "Cac Cost Scope",
+            "type": "string"
           },
           "contribution": {
             "$ref": "#/components/schemas/MetricValue"
           },
           "cost_scope": {
             "const": "ad_spend",
-            "description": "What marketing cost counts for MER, CAC and contribution (OD-11 default).",
+            "description": "What marketing cost counts for MER and contribution.",
             "title": "Cost Scope",
             "type": "string"
           },
@@ -9879,11 +9945,15 @@
           "data_realm",
           "cost_scope",
           "cost_scope_note",
+          "cac_cost_scope",
+          "cac_cost_note",
           "currencies",
           "spend",
           "revenue",
           "mer",
           "cac",
+          "cac_ai",
+          "ai_cost",
           "customers",
           "contribution",
           "roas",
@@ -51302,7 +51372,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial": {
       "get": {
-        "description": "Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left\nafter ad spend, each a MetricValue naming its model and window; unavailable with the\nreason when it cannot be said. Per currency, with no exchange rates.",
+        "description": "Ad spend, AI cost, first-party sales, MER, ROAS per attribution model, the cost of\nwinning a customer (ad spend plus AI) and what is left after ad spend, each a MetricValue\nnaming its model and window; unavailable with the reason when it cannot be said. Per\ncurrency, with no exchange rates.",
         "operationId": "commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get",
         "parameters": [
           {

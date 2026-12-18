@@ -28,7 +28,7 @@ from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
 from mos.core.storage import ObjectStore, PresignedUpload
 from mos.creative import inspect as images
-from mos.creative import licences
+from mos.creative import licences, video_inspect
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.knowledge.documents import UploadLimits
 
@@ -320,6 +320,7 @@ class _Outcome:
     sha256: str | None = None
     facts: images.ImageFacts | None = None
     scan: ScanResult | None = None
+    video: video_inspect.VideoFacts | None = None
 
 
 async def _check(
@@ -333,6 +334,8 @@ async def _check(
     if info.size != version.size_bytes:
         return _Outcome("rejected", "size_mismatch")
     data = await store.read(version.storage_key, limits.max_bytes)
+    if version.declared_type == video_inspect.MP4:
+        return await _check_video(scanner, data)
     try:
         detected = images.resolve(version.declared_type, data)
     except images.InspectError as exc:
@@ -349,6 +352,27 @@ async def _check(
         return _Outcome("rejected", exc.code, scan=scan)
     digest = hashlib.sha256(data).hexdigest()
     return _Outcome("stored", None, detected, digest, facts, scan)
+
+
+async def _check_video(scanner: Scanner, data: bytes) -> _Outcome:
+    """Generated videos only (uploads take images): MP4 from the bytes, malware scan,
+    size and length from the file's boxes."""
+    try:
+        video_inspect.detect(data)
+    except images.InspectError as exc:
+        return _Outcome("rejected", "type_mismatch" if exc.code == "unsupported_type" else exc.code)
+    try:
+        scan = await scanner.scan(data)
+    except ScanError:
+        return _Outcome("failed", "scan_unavailable")
+    if scan.verdict == "infected":
+        return _Outcome("quarantined", "malware_detected", scan=scan)
+    try:
+        facts = video_inspect.inspect(data)
+    except images.InspectError as exc:
+        return _Outcome("rejected", exc.code, scan=scan)
+    digest = hashlib.sha256(data).hexdigest()
+    return _Outcome("stored", None, video_inspect.MP4, digest, scan=scan, video=facts)
 
 
 async def _similar(
@@ -423,6 +447,11 @@ async def verify(
             version.width, version.height = outcome.facts.width, outcome.facts.height
             version.phash = outcome.facts.phash
             version.similar_to = await _similar(session, brand_id, version.id, outcome.facts.phash)
+            version.verified_at = datetime.now(UTC)
+        if status == "stored" and outcome.video is not None:
+            version.detected_type, version.sha256 = outcome.detected_type, outcome.sha256
+            version.width, version.height = outcome.video.width, outcome.video.height
+            version.duration_ms = outcome.video.duration_ms
             version.verified_at = datetime.now(UTC)
         await session.flush()
         await audit.record(

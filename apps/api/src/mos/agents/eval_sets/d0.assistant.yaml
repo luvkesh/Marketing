@@ -248,6 +248,19 @@ cases:
           to 28 (1 if not said); daily: leave it out'
       - name: timezone
         takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.weekly_review
+      description: 'Set up the weekly marketing review on a schedule: last week against the week before, and
+        the top three things to do next.'
+      arguments:
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
     - key: schedule.research_question
       description: Ask the research agent the same question on a schedule; each answer waits for you to accept
         its findings.

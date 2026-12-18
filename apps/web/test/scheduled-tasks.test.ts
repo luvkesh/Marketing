@@ -75,6 +75,8 @@ describe("taskPayload", () => {
       body: { kind: "trend_check", params: { data_source_id: id } },
     });
     expect(taskPayload(form({ ...weekly, kind: "trend_check" }))).toMatchObject({ body: { params: {} } });
+    // Scheduled from the chat only until its page exists.
+    expect(taskPayload(form({ ...weekly, kind: "weekly_review" }))).toEqual({ error: "Choose what to schedule." });
     expect(
       taskPayload(form({ ...weekly, kind: "research_question", question: "  What do   families\nask about Goa? " })),
     ).toMatchObject({ body: { kind: "research_question", params: { question: "What do families ask about Goa?" } } });
@@ -183,6 +185,9 @@ describe("reports and runs", () => {
     ]);
     expect(taskSettings({ kind: "research_question", cadence: "weekly", params: { question: "Why?" } }, names)).toEqual([
       ["Question", "Why?"],
+    ]);
+    expect(taskSettings({ kind: "weekly_review", cadence: "weekly", params: {} }, names)).toEqual([
+      ["Covers", "The last whole week, Monday to Sunday"],
     ]);
   });
 });

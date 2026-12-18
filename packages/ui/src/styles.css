@@ -33,8 +33,37 @@
   --mos-shadow-lg: 0 16px 40px -8px rgb(16 17 26 / 0.18), 0 6px 12px -6px rgb(16 17 26 / 0.1);
 }
 
+/*
+ * Dark tokens. The person picks light, dark or auto (apps/web lib/preferences.ts): the app sets
+ * data-theme="light" or "dark" on <html>, and leaves it off for auto, which follows the device.
+ * The two blocks below must stay identical (test/theme.test.ts in apps/web checks it).
+ */
+:root[data-theme="dark"] {
+  --mos-surface: #0d0e12;
+  --mos-surface-muted: #131419;
+  --mos-surface-raised: #1a1b22;
+  --mos-border: #2a2c35;
+  --mos-text: #ececf1;
+  --mos-text-muted: #a1a3b1;
+  --mos-accent: #8d95ff;
+  --mos-accent-strong: #b0b5ff;
+  --mos-accent-fg: #0d0e12;
+  --mos-accent-soft: #1f2040;
+  --mos-success: #4cc88a;
+  --mos-warning: #e6a23c;
+  --mos-danger: #ff7c7c;
+  --mos-danger-fg: #0d0e12;
+  --mos-info: #6eb2f4;
+  --mos-focus: #a5abff;
+  --mos-chart-1: #6b8cff;
+  --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.65), 0 6px 12px -6px rgb(0 0 0 / 0.5);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --mos-surface: #0d0e12;
     --mos-surface-muted: #131419;
     --mos-surface-raised: #1a1b22;
@@ -94,6 +123,12 @@
 @layer base {
   html {
     color-scheme: light dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
   body {
     background: var(--mos-surface-muted);

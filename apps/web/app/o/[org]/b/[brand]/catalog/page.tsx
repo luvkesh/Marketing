@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { formatMinor } from "@/lib/money";
 import { human } from "@/lib/objectives";
 
@@ -24,6 +25,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
       params: { path: { org_id: org, brand_id: brand } },
     }),
   );
+  const currency = await defaultCurrency(client, org);
   const active = products.filter((p) => p.status === "active");
   const archived = products.filter((p) => p.status !== "active");
   return (
@@ -128,7 +130,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
               </Field>
               <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
                 <Field id="currency" label="Currency">
-                  <Input id="currency" name="currency" defaultValue="INR" required pattern="[A-Za-z]{3}" maxLength={3} />
+                  <Input id="currency" name="currency" defaultValue={currency} required pattern="[A-Za-z]{3}" maxLength={3} />
                 </Field>
                 <Field id="price" label="Price">
                   <Input id="price" name="price" inputMode="decimal" placeholder="1299.00" />

@@ -607,7 +607,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.4 Localization
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.4.1 | UI strings in message catalogues (English first, Hindi next), number, currency and date formatting by the organization's locale (Indian grouping for INR) | M | new navigation | no hard-coded strings in new pages (lint) |
+| 9.4.1 | UI strings in message catalogues (English first, Hindi next), number, currency and date formatting by the organization's locale (Indian grouping for INR). Built in part: catalogues and the unsubscribe page (#299); a per-person language on Preferences with the menu in Hindi (preview), light/dark/auto theme and the organization's default currency (2026-12-18) | M | new navigation | no hard-coded strings in new pages (lint) |
 
 ### E9.5 Scale and disaster recovery
 | ID | Task | Size | → | AC |

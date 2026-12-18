@@ -45,7 +45,7 @@ function Stepper({ base, current, progress }: { base: string; current: StepKey; 
                 <span
                   aria-hidden="true"
                   className={`flex size-5 items-center justify-center rounded-full text-[11px] ${
-                    done ? "bg-success text-white" : "bg-fg/8"
+                    done ? "bg-success text-surface" : "bg-fg/8"
                   }`}
                 >
                   {done ? <Check className="size-3" /> : i + 1}

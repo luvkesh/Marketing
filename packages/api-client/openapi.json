@@ -12092,6 +12092,322 @@
         "title": "CriterionOut",
         "type": "object"
       },
+      "CrmRecordOut": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "string"
+          },
+          "contact_id": {
+            "format": "uuid",
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "crm_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crm Ref"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "synced",
+              "failed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact_id",
+          "score",
+          "band",
+          "status",
+          "crm_ref",
+          "error"
+        ],
+        "title": "CrmRecordOut",
+        "type": "object"
+      },
+      "CrmSyncDetailOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/CrmRecordOut"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "min_score": {
+            "title": "Min Score",
+            "type": "integer"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "done",
+              "partial",
+              "unknown",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "synced": {
+            "title": "Synced",
+            "type": "integer"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "integration_account_id",
+          "platform",
+          "rule",
+          "min_score",
+          "records",
+          "synced",
+          "failed",
+          "status",
+          "attempts",
+          "reason",
+          "verified_at",
+          "data_realm",
+          "requested_by",
+          "created_at",
+          "contacts"
+        ],
+        "title": "CrmSyncDetailOut",
+        "type": "object"
+      },
+      "CrmSyncIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "min_score": {
+            "default": 30,
+            "description": "Send contacts with this score or more.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "idempotency_key"
+        ],
+        "title": "CrmSyncIn",
+        "type": "object"
+      },
+      "CrmSyncOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "min_score": {
+            "title": "Min Score",
+            "type": "integer"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "done",
+              "partial",
+              "unknown",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "synced": {
+            "title": "Synced",
+            "type": "integer"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "integration_account_id",
+          "platform",
+          "rule",
+          "min_score",
+          "records",
+          "synced",
+          "failed",
+          "status",
+          "attempts",
+          "reason",
+          "verified_at",
+          "data_realm",
+          "requested_by",
+          "created_at"
+        ],
+        "title": "CrmSyncOut",
+        "type": "object"
+      },
       "CurrencyThresholdOut": {
         "properties": {
           "amount_minor": {
@@ -50573,6 +50889,203 @@
         "summary": "List Conversions",
         "tags": [
           "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs": {
+      "get": {
+        "operationId": "list_crm_syncs_api_v1_orgs__org_id__brands__brand_id__crm_syncs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CrmSyncOut"
+                  },
+                  "title": "Response List Crm Syncs Api V1 Orgs  Org Id  Brands  Brand Id  Crm Syncs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Crm Syncs",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "description": "Send the highest-scored leads (at most 100) who agreed to email to the brand's CRM,\nas ``integration.crm_sync`` through the Action Gateway. 409 ``no_leads_to_sync``,\n``sync_in_progress``, ``integration_not_connected``, ``idempotency_conflict``; 422\n``not_a_crm``. The same key again returns the first sync (200).",
+        "operationId": "create_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmSyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmSyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Crm Sync",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs/{sync_id}": {
+      "get": {
+        "operationId": "get_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs__sync_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sync_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sync Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmSyncDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Crm Sync",
+        "tags": [
+          "leads"
         ]
       }
     },

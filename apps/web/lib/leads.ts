@@ -17,3 +17,19 @@ export function pointsText(points: string): string {
   const n = Math.round(Number(points) * 10) / 10;
   return `${n.toLocaleString("en-IN")} ${n === 1 ? "point" : "points"}`;
 }
+
+/** Platforms that take ``integration.crm_sync`` (the CRM twins until HubSpot or Zoho is connected for real). */
+export const CRM_PLATFORMS: readonly string[] = ["simulated_hubspot", "simulated_zoho_crm"];
+
+const SYNC: Readonly<Record<string, { label: string; tone: Tone }>> = {
+  queued: { label: "On its way", tone: "info" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
+  done: { label: "Sent", tone: "success" },
+  partial: { label: "Partly sent", tone: "warning" },
+  unknown: { label: "Not sure yet", tone: "warning" },
+  failed: { label: "Not sent", tone: "danger" },
+};
+
+export function syncStatus(status: string): { label: string; tone: Tone } {
+  return SYNC[status] ?? { label: status, tone: "neutral" };
+}

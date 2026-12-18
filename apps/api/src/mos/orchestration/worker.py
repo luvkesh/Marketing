@@ -46,6 +46,8 @@ from mos.orchestration.activities import (
     ChangeCheckActivities,
     CommunityTriageActivities,
     ContentProductionActivities,
+    CrmSyncActivities,
+    CrmSyncCheckActivities,
     DeletionActivities,
     EmailCampaignActivities,
     EmailCampaignCheckActivities,
@@ -94,6 +96,7 @@ from mos.orchestration.workflows import (
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
+    CrmSyncWorkflow,
     DataExportWorkflow,
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
@@ -173,6 +176,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
+        crm_sync_checks = CrmSyncCheckActivities(deps.maker)
         review_reply_checks = ReviewReplyCheckActivities(deps.maker)
         change_checks = ChangeCheckActivities(deps.maker)
         site_change_checks = SiteChangeCheckActivities(deps.maker)
@@ -211,6 +215,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ProfileDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
+            CrmSyncWorkflow,
             ReviewReplyWorkflow,
             PublicationChangeWorkflow,
             SiteChangeWorkflow,
@@ -281,6 +286,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.fail,
             publish_checks.check,
             reply_checks.check,
+            crm_sync_checks.check,
             review_reply_checks.check,
             change_checks.check,
             site_change_checks.check,
@@ -312,6 +318,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     review_reply = ReviewReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     site_change = SiteChangeActivities(
@@ -337,6 +344,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         sites.discover,
         publish.attempt,
         reply.attempt,
+        crm_sync.attempt,
         review_reply.attempt,
         change.attempt,
         site_change.attempt,

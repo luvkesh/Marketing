@@ -49,6 +49,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated App Store reviews",
     "Simulated Reddit",
     "Simulated Discord",
+    "Simulated HubSpot",
+    "Simulated Zoho CRM",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");

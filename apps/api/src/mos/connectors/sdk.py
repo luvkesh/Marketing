@@ -739,6 +739,20 @@ class EmailMessage:
 
 
 @dataclass(frozen=True)
+class CrmRecord:
+    """One contact to create or update in the brand's CRM (growth backlog EG.5), matched by
+    email address. ``key`` is the contact's id; the address reaches the connector only here,
+    for the one call, never in the request or the audit log."""
+
+    key: str
+    email: str
+    name: str | None
+    phone: str | None
+    lead_score: int
+    band: str
+
+
+@dataclass(frozen=True)
 class MessageResult:
     key: str
     # "unknown": it may have gone; never sent again (provider events settle it). "unsent":
@@ -901,6 +915,18 @@ class EmailSender(Connector, Protocol):
     ) -> tuple[MessageResult, ...]:
         """Sends one batch of an allowed ``email.send``: a result for each message, in order.
         Raises ``RateLimitedError`` or ``AuthExpiredError`` before sending anything."""
+        ...
+
+
+class CrmWriter(Connector, Protocol):
+    """A CRM (``integration.crm_sync`` in ``profile.actions``): HubSpot or Zoho CRM."""
+
+    async def upsert_contacts(
+        self, account: Account, action: ApprovedAction, records: tuple[CrmRecord, ...]
+    ) -> tuple[MessageResult, ...]:
+        """Creates or updates each record, matched by email: a result for each, in order,
+        ``provider_ref`` the CRM's id for the contact. Raises ``RateLimitedError`` or
+        ``AuthExpiredError`` before writing anything."""
         ...
 
 

@@ -1,0 +1,124 @@
+name: Live agent evals
+
+# Runs agent versions' eval sets against the real Claude API (CLAUDE.md: an active version
+# needs a record in mos/agents/eval_results.json scoring at least 80% and no lower than the
+# previous version). Started by hand only. Uses the ANTHROPIC_API_KEY repository secret, so
+# the calls come from GitHub's runners, not from a developer's machine.
+#
+# With record=true the updated eval_results.json is pushed to a new branch
+# evals/<run id>, for a pull request that activates the versions that passed.
+on:
+  workflow_dispatch:
+    inputs:
+      agents:
+        description: "Agent versions, space separated, e.g. 'd0.assistant@2 d8.media_buyer@1'"
+        required: true
+        type: string
+      record:
+        description: "Push the results to a branch evals/<run id>"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agent-evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    name: Evals ${{ inputs.agents }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mos
+          POSTGRES_PASSWORD: mos
+          POSTGRES_DB: mos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mos -d mos" --health-interval 5s --health-retries 10
+    env:
+      MOS_ENVIRONMENT: ci
+      MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
+      MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
+      MOS_MODEL_GATEWAY: anthropic
+      MOS_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AGENTS: ${{ inputs.agents }}
+      # Eval costs are recorded under this throwaway organization and brand.
+      EVAL_ORG: 00000000-0000-7000-8000-0000000e0a01
+      EVAL_BRAND: 00000000-0000-7000-8000-0000000e0b01
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the key and the agent list
+        run: |
+          test -n "$MOS_ANTHROPIC_API_KEY" || { echo "::error::Add the ANTHROPIC_API_KEY repository secret."; exit 1; }
+          for ref in $AGENTS; do
+            [[ "$ref" =~ ^[a-z0-9_.]+@[0-9]+$ ]] || { echo "::error::'$ref' is not <agent id>@<version>"; exit 1; }
+          done
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --frozen
+      - name: Database
+        run: |
+          uv run alembic upgrade head
+          uv run python -m mos.cli db-bootstrap
+          psql "postgresql://mos:mos@localhost:5432/mos" -v ON_ERROR_STOP=1 -q <<SQL
+          INSERT INTO organization (id, name, default_currency, region, status, data_realm)
+          VALUES ('$EVAL_ORG', 'Eval runs', 'INR', 'ap-south-1', 'active', 'test');
+          INSERT INTO brand (id, organization_id, name, timezone, default_language, status)
+          VALUES ('$EVAL_BRAND', '$EVAL_ORG', 'Eval brand', 'Asia/Kolkata', 'en-IN', 'active');
+          SQL
+      - name: Run the evals
+        run: |
+          write=""
+          [ "${{ inputs.record }}" = "true" ] && write="--write"
+          status=0
+          for ref in $AGENTS; do
+            agent="${ref%@*}"; version="${ref#*@}"
+            echo "::group::$ref"
+            if uv run python -m mos.cli agents-eval "$agent" --version "$version" \
+                --org "$EVAL_ORG" --brand "$EVAL_BRAND" $write > "/tmp/$ref.json"; then
+              cat "/tmp/$ref.json"
+              jq -r --arg ref "$ref" '"| \($ref) | \(.record.score) (\(.record.cases) cases) | \(.record.baseline_score // "-") | \(.record.cost_nanos / 1e9) USD |"' \
+                "/tmp/$ref.json" >> /tmp/rows.md
+            else
+              echo "::error::$ref failed to run"; status=1
+              echo "| $ref | did not run | - | - |" >> /tmp/rows.md
+            fi
+            echo "::endgroup::"
+          done
+          {
+            echo "| Agent | Score | Previous version | Cost |"
+            echo "|---|---|---|---|"
+            cat /tmp/rows.md
+            echo
+            echo "Pass: at least 0.8 and no lower than the previous version."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-evals
+          path: /tmp/*@*.json
+          if-no-files-found: ignore
+      - name: Push the results to a branch
+        if: inputs.record
+        run: |
+          git diff --quiet -- src/mos/agents/eval_results.json && { echo "No change."; exit 0; }
+          branch="evals/${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add src/mos/agents/eval_results.json
+          git commit -m "chore(agents): live eval results for $AGENTS"
+          git push origin "$branch"
+          echo "Results pushed to branch \`$branch\`." >> "$GITHUB_STEP_SUMMARY"

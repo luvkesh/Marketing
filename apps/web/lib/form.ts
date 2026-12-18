@@ -28,7 +28,7 @@ const MESSAGES: Record<string, string> = {
   licensor_required: "Name who licenses the asset.",
   terms_required: "Write the licence's terms.",
   dates_out_of_order: "The licence ends before it starts.",
-  no_media_provider: "Image generation is not set up yet: the provider is still to be chosen.",
+  no_media_provider: "Image generation is not turned on for this workspace yet.",
   generation_rejected: "The image provider refused this request. Change the description.",
   generation_unavailable: "No image provider could answer. Try again later.",
   over_budget: "The image costs more than the limit for this request.",

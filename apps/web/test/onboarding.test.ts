@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "@/lib/objectives";
 import {
   COUNTRIES,
+  adAccountShown,
+  adPlatformLabel,
   QUICK_GOALS,
   STEPS,
   domainOf,
@@ -16,12 +18,19 @@ import {
 } from "@/lib/onboarding";
 
 describe("guided setup", () => {
+  it("shows Google Ads IDs with dashes and leaves Meta IDs as they are", () => {
+    expect(adAccountShown("google_ads", "1234567890")).toBe("123-456-7890");
+    expect(adAccountShown("meta_ads", "1234567890")).toBe("1234567890");
+    expect(adPlatformLabel("google_ads")).toBe("Google Ads");
+  });
+
   it("walks the steps in order and ends on the summary", () => {
-    expect(STEPS.map((s) => s.key)).toEqual(["business", "goals", "competitors", "accounts"]);
+    expect(STEPS.map((s) => s.key)).toEqual(["business", "goals", "competitors", "ads", "accounts"]);
     expect(stepOf(undefined)).toBe("business");
     expect(stepOf("nonsense")).toBe("business");
     expect(stepOf("done")).toBe("done");
     expect(nextStep("business")).toBe("goals");
+    expect(nextStep("competitors")).toBe("ads");
     expect(nextStep("accounts")).toBe("done");
     expect(previousStep("business")).toBeNull();
     expect(previousStep("goals")).toBe("business");
@@ -29,18 +38,20 @@ describe("guided setup", () => {
   });
 
   it("reads progress from the saved data, counting only connected accounts", () => {
-    const empty = progressOf({ profile: null, objectives: [], competitors: [], accounts: [] });
-    expect(stepsLeft(empty)).toBe(4);
+    const empty = progressOf({ profile: null, objectives: [], competitors: [], adAccounts: [], accounts: [] });
+    expect(stepsLeft(empty)).toBe(5);
     const some = progressOf({
       profile: { version: 1 },
       objectives: [{}],
       competitors: [],
+      adAccounts: [{}],
       accounts: [{ status: "revoked" }],
     });
-    expect(some).toEqual({ business: true, goals: true, competitors: false, accounts: false });
-    expect(progressOf({ profile: null, objectives: [], competitors: [{}], accounts: [{ status: "connected" }] }).accounts).toBe(
-      true,
-    );
+    expect(some).toEqual({ business: true, goals: true, competitors: false, ads: true, accounts: false });
+    expect(
+      progressOf({ profile: null, objectives: [], competitors: [{}], adAccounts: [], accounts: [{ status: "connected" }] })
+        .accounts,
+    ).toBe(true);
   });
 
   it("offers only goal kinds and currencies the API accepts", () => {

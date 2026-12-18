@@ -249,7 +249,7 @@ def test_the_assistant_calls_scheduled_tasks_never_the_other_way() -> None:
         assert not re.search(r"mos\.(assistant|agent_context)", path.read_text()), path.name
 
 
-def test_the_new_version_reads_tasks_and_reports_and_waits_for_its_evals() -> None:
+def test_the_new_version_reads_tasks_and_reports_and_is_active_after_its_evals() -> None:
     reg = registry.registry()
     two = reg.get(assistant.AGENT, 2)
     one = reg.get(assistant.AGENT, 1)
@@ -264,8 +264,9 @@ def test_the_new_version_reads_tasks_and_reports_and_waits_for_its_evals() -> No
     active = reg.get(assistant.AGENT)
     assert active is not None
     assert evaluation.promotion_problems(reg, evaluation.results()) == []
-    if two.status != "active":
-        assert active.ref == one.ref
+    # Active since its live eval of 2026-12-18 (0.92, v1 0.69 on the same set).
+    assert two.status == "active"
+    assert active.ref == two.ref
     cases = {c.id: c for c in evaluation.eval_sets()[assistant.AGENT].cases}
     asked = [
         c

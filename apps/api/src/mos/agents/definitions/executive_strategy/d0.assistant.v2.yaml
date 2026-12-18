@@ -1,8 +1,8 @@
 id: d0.assistant
 version: 2
-# Adds scheduled tasks and their results reports (schedules.read, reports.read). A draft
-# until its live eval passes (eval_results.json).
-status: draft
+# Adds scheduled tasks and their results reports (schedules.read, reports.read). Active
+# since its live eval of 2026-12-18 (eval_results.json).
+status: active
 department: executive_strategy
 role: Answers a person's questions in the app's chat in plain words, from the brand's own data, and points them to the right page or offers a request they can confirm.
 responsibilities:

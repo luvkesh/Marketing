@@ -161,3 +161,36 @@ export async function removeCompetitor(org: string, brand: string, competitor: s
   revalidatePath(base(org, brand));
   return { ok: "Removed." };
 }
+
+/** Adds one of the brand's ad accounts by its IDs; the step stays open for the next. */
+export async function addAdAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const platform = text(form, "platform") === "google_ads" ? "google_ads" : "meta_ads";
+  const client = await api(at(org, brand, "ads"));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      platform,
+      account_ref: text(form, "account_ref"),
+      manager_ref: optional(form, "manager_ref"),
+      display_name: optional(form, "display_name"),
+      currency: optional(form, "currency"),
+      notes: null,
+    },
+  });
+  if (result.error) {
+    if (isProblem(result.error) && result.error.code === "conflict") return { error: "That ad account is already on your list." };
+    return problemState(result.error);
+  }
+  revalidatePath(base(org, brand));
+  return { ok: "Ad account saved. Add another, or continue." };
+}
+
+export async function removeAdAccount(org: string, brand: string, detail: string, _prev: FormState): Promise<FormState> {
+  const client = await api(at(org, brand, "ads"));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details/{detail_id}", {
+    params: { path: { org_id: org, brand_id: brand, detail_id: detail } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  return { ok: "Removed." };
+}

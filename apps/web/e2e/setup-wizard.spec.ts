@@ -13,7 +13,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("button", { name: "Create organization" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
-  await expect(page.getByText("4 of 4 short steps left")).toBeVisible();
+  await expect(page.getByText("5 of 5 short steps left")).toBeVisible();
 
   // 1. The business.
   await page.getByLabel("What kind of business is it?").fill("Online travel agency");
@@ -38,14 +38,27 @@ test("a new business is walked through setup and its answers are saved", async (
   await expect(list.getByText("Rival Trips")).toBeVisible();
   await expect(list.getByText("rival-trips.example · Instagram @rivaltrips")).toBeVisible();
   await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/setup?step=ads");
+
+  // 4. Ad accounts: IDs only, never a password.
+  await page.getByLabel("Where you advertise").selectOption("google_ads");
+  await page.getByLabel("Ad account ID").fill("123 456 78");
+  await page.getByRole("button", { name: "Add ad account" }).click();
+  await expect(page.getByText("Some fields are not valid.")).toBeVisible();
+  await page.getByLabel("Ad account ID").fill("123-456-7890");
+  await page.getByRole("button", { name: "Add ad account" }).click();
+  const ads = page.getByRole("list", { name: "Your ad accounts" });
+  await expect(ads.getByText("Google Ads 123-456-7890")).toBeVisible();
+  await expect(ads.getByText("INR · waiting to be connected")).toBeVisible();
+  await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=accounts");
 
-  // 4. Accounts: skipped here; signing in happens on each platform's own page.
+  // 5. Accounts: skipped here; signing in happens on each platform's own page.
   await expect(page.getByText("this app never asks for your passwords")).toBeVisible();
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=done");
   const summary = page.getByRole("region", { name: "Setup summary" });
-  await expect(summary.getByText("Done")).toHaveCount(3);
+  await expect(summary.getByText("Done")).toHaveCount(4);
   await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(1);
 
   // The answers are on the full pages too.

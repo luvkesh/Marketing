@@ -1,133 +1,71 @@
-"""Generated videos (OD-16, Luma Ray2 on Amazon Bedrock): ask for a clip and follow its job
-(``mos.creative.videos``)."""
+"""Video ads from the brand's posts (backlog H.8.1, H.8.2, ``mos.video``). Candidates need
+``analytics.read``; making a plan ``creative.write``; reading plans ``brand.read``. Nothing
+is rendered or sent yet: rendering waits on the media provider (OD-16)."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 
-from mos.api.creative_routes import AssetOut, AssetVersionOut, Tag, _one
-from mos.api.deps import BrandScope, Maker, Media, brand_scope
+from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.creative import videos
-from mos.creative.models import MAX_TAGS
-from mos.creative.video_models import JOB_STATUSES, VideoJob
-from mos.model_gateway.media import MAX_PROMPT
+from mos.video import service
+from mos.video.models import VideoPlan
 
-router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["assets"])
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video"])
+Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
-JobStatus = Literal[
-    "queued", "running", "succeeded", "failed", "rejected", "unavailable", "over_budget"
-]
-assert set(JOB_STATUSES) == set(JobStatus.__args__)  # type: ignore[attr-defined]  # noqa: S101
 
 
-class VideoGenerationIn(BaseModel):
-    """A new version of the video asset ``asset_id``, or the first of a new asset named
-    ``title``. The same request on the same model returns the version already made (or
-    the job already making it), at no extra cost."""
-
-    model_config = ConfigDict(extra="forbid")
-    asset_id: UUID | None = None
-    title: str | None = Field(default=None, min_length=1, max_length=200)
-    tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
-    prompt: str = Field(min_length=1, max_length=MAX_PROMPT)
-    aspect_ratio: Literal["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21"] = "16:9"
-    seconds: Literal[5, 9] = 5
-    resolution: Literal["540p", "720p"] = "720p"
-    loop: bool = False
-    start_version_id: UUID | None = Field(
-        default=None,
-        description="A stored JPEG or PNG version of the brand (512 to 4096 pixels a side) "
-        "to start the video from.",
-    )
-    max_cost_minor: int | None = Field(
-        default=None, gt=0, description="The most this video may cost, in US cents."
-    )
-
-
-class VideoJobOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class VideoPlanOut(BaseModel):
     id: UUID
-    asset_id: UUID
-    status: JobStatus
-    request: dict[str, Any]
-    provider: str | None
-    model: str | None
-    cost_nanos: int = Field(
-        description="What the video costs once made; billed only when it is made."
-    )
-    currency: str
-    price_version: int | None
-    error_kind: str | None
-    error_detail: str | None
-    asset_version_id: UUID | None
-    requested_by_type: str
-    requested_by_id: UUID | None
+    publication_id: UUID
+    adaptation_id: UUID
+    method: str
+    seconds: int
+    plan: dict[str, Any]
+    status: str
+    data_realm: str
+    created_by: UUID | None
     created_at: datetime
-    started_at: datetime | None
-    finished_at: datetime | None
 
 
-class VideoGenerationOut(BaseModel):
-    asset: AssetOut
-    job: VideoJobOut | None = Field(description="The job making the video; none when reused.")
-    version: AssetVersionOut | None = Field(description="The version kept, when reused.")
-    reused: bool = Field(
-        description="An earlier version, or a job still running, for the same request."
-    )
+def plan_out(row: VideoPlan) -> VideoPlanOut:
+    return VideoPlanOut.model_validate(row, from_attributes=True)
 
 
-@router.post("/assets/videos", response_model=VideoGenerationOut, status_code=202)
-async def generate_video(
-    body: VideoGenerationIn, s: Write, maker: Maker, media: Media
-) -> VideoGenerationOut:
-    """Asks for a video (202): follow ``job`` until it ends; a made video becomes a version
-    of the asset that goes through the upload checks. 503 ``no_video_provider`` where
-    video is not turned on; 422 ``start_frame_unusable``, ``title_required``,
-    ``kind_not_generated``; 409 ``asset_archived``. Quotas and the spend limit are checked
-    when the job starts (it then ends ``over_budget``)."""
-    async with tenant_session(s.ctx, maker) as session:
-        asked = await videos.request_video(
-            session,
-            s.ctx,
-            media,
-            s.brand_id,
-            prompt=body.prompt,
-            aspect_ratio=body.aspect_ratio,
-            seconds=body.seconds,
-            resolution=body.resolution,
-            loop=body.loop,
-            start_version_id=body.start_version_id,
-            asset_id=body.asset_id,
-            title=body.title,
-            tags=body.tags,
-            max_cost_nanos=None if body.max_cost_minor is None else body.max_cost_minor * 10**7,
-        )
-        return VideoGenerationOut(
-            asset=await _one(session, asked.asset),
-            job=VideoJobOut.model_validate(asked.job) if asked.job else None,
-            version=AssetVersionOut.model_validate(asked.version) if asked.version else None,
-            reused=asked.reused,
-        )
-
-
-@router.get("/video-jobs", response_model=list[VideoJobOut])
-async def list_video_jobs(
-    s: Read,
+@router.get("/video-ads/candidates", response_model=list[service.Candidate])
+async def candidates(
+    s: Analytics,
     maker: Maker,
-    status: JobStatus | None = None,
-    limit: Annotated[int, Query(ge=1, le=videos.MAX_LIST)] = 50,
-) -> list[VideoJob]:
-    """Newest first."""
+    days: Annotated[int, Query(ge=1, le=service.MAX_DAYS)] = 30,
+    realm: Literal["live", "demo"] = "live",
+) -> Any:
+    """The brand's published posts whose images are all stored and licensed, best engagement
+    rate first."""
     async with tenant_session(s.ctx, maker) as session:
-        return await videos.list_jobs(session, s.brand_id, status=status, limit=limit)
+        return await service.candidates(session, s.brand_id, days=days, realm=realm)
 
 
-@router.get("/video-jobs/{job_id}", response_model=VideoJobOut)
-async def get_video_job(job_id: UUID, s: Read, maker: Maker) -> VideoJob:
+@router.post("/video-plans", response_model=VideoPlanOut, status_code=201)
+async def make_plan(body: service.PlanIn, s: Write, maker: Maker) -> Any:
+    """A 9:16 plan from one post. 409 ``not_published``, ``media_not_usable``; 422
+    ``too_long`` (over 90 s), ``ad_length`` (6 to 30 s), ``no_images``,
+    ``image_size_unknown``."""
     async with tenant_session(s.ctx, maker) as session:
-        return await videos.get_job(session, s.brand_id, job_id)
+        return plan_out(await service.make_plan(session, s.ctx, s.brand_id, body))
+
+
+@router.get("/video-plans", response_model=list[VideoPlanOut])
+async def list_plans(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return [plan_out(p) for p in await service.plans(session, s.brand_id)]
+
+
+@router.get("/video-plans/{plan_id}", response_model=VideoPlanOut)
+async def get_plan(plan_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return plan_out(await service.get(session, s.brand_id, plan_id))

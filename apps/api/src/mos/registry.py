@@ -7,6 +7,7 @@ from mos.audience import models as audience_models
 from mos.audit import models as audit_models
 from mos.billing import models as billing_models
 from mos.brand import models as brand_models
+from mos.brand_safety import models as brand_safety_models
 from mos.budget import models as budget_models
 from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
@@ -25,6 +26,8 @@ from mos.governance import models as governance_models
 from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
+from mos.languages import models as languages_models
+from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
@@ -38,6 +41,7 @@ from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
+from mos.video import models as video_models
 from mos.website import models as website_models
 from mos.whatsapp import models as whatsapp_models
 from mos.workflow import models as workflow_models
@@ -50,6 +54,7 @@ __all__ = [
     "audit_models",
     "billing_models",
     "brand_models",
+    "brand_safety_models",
     "budget_models",
     "budget_planner_models",
     "catalog_models",
@@ -68,6 +73,8 @@ __all__ = [
     "iam_models",
     "integrations_models",
     "knowledge_models",
+    "languages_models",
+    "marketing_review_models",
     "measurement_models",
     "model_gateway_models",
     "objectives_models",
@@ -81,6 +88,7 @@ __all__ = [
     "scheduled_tasks_models",
     "tenancy_models",
     "vault_models",
+    "video_models",
     "website_models",
     "whatsapp_models",
     "workflow_models",

@@ -17,6 +17,10 @@ export type KindKey = Task["kind"];
 export type Cadence = Task["cadence"];
 export type ReportPeriod = Report["period"];
 
+/**
+ * The kinds a person can start here. The weekly marketing review can be scheduled from the
+ * chat; it joins this list once its own page (backlog H.5.5) shows what each review found.
+ */
 export const KIND_KEYS: readonly KindKey[] = ["results_report", "trend_check", "research_question"];
 export const CADENCES: readonly Cadence[] = ["daily", "weekly", "monthly"];
 /** ISO weekdays, 1 = Monday (the API's `weekday`). */
@@ -45,6 +49,10 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     title: "Ask research a question every week",
     detail: "The research agent answers from your sources; what it finds waits in Research for you to accept.",
   },
+  weekly_review: {
+    title: "Get a weekly marketing review",
+    detail: "Last week against the week before, and the top three things to do next.",
+  },
 };
 
 /** What each kind is called on a task card. */
@@ -52,6 +60,7 @@ export const KIND_LABEL: Record<KindKey, string> = {
   results_report: "Results summary",
   trend_check: "Rising searches check",
   research_question: "Research question",
+  weekly_review: "Weekly marketing review",
 };
 
 /** The permission each kind needs, in words ("Needs permission to …"). */
@@ -291,5 +300,6 @@ export function taskSettings(
     const source = typeof p.data_source_id === "string" ? p.data_source_id : null;
     return [["Account", source ? names.source(source) : "The brand's only Google search account"]];
   }
+  if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
   return [["Question", typeof p.question === "string" ? p.question : "—"]];
 }

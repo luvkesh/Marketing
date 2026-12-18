@@ -5,7 +5,7 @@ a granularity, a fixed or rolling range and the data realm. A definition stores 
 numbers; running it asks measurement. Expand only: a new table, dropped on downgrade.
 
 Revision ID: 0191
-Revises: 0133
+Revises: 0190
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0191"
-down_revision = "0133"
+down_revision = "0190"
 branch_labels = None
 depends_on = None
 

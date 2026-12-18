@@ -15,6 +15,7 @@ import {
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
 
@@ -44,11 +45,12 @@ export default async function Ads({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
-  const [me, campaigns, accounts, alerts] = await Promise.all([
+  const [me, campaigns, accounts, alerts, currency] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { path, query: { alerts: "all", limit: 50 } } }).then(data),
+    defaultCurrency(client, org),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const manager = MANAGER_ROLES.includes(role);
@@ -262,7 +264,7 @@ export default async function Ads({
                   <Input id="budget" name="budget" required inputMode="decimal" maxLength={20} placeholder="2000" />
                 </Field>
                 <Field id="currency" label="Currency" hint="The ad account's own.">
-                  <Input id="currency" name="currency" required pattern="[A-Za-z]{3}" maxLength={3} defaultValue="INR" />
+                  <Input id="currency" name="currency" required pattern="[A-Za-z]{3}" maxLength={3} defaultValue={currency} />
                 </Field>
                 <Field id="first_day" label="First day">
                   <Input id="first_day" name="first_day" type="date" required defaultValue={first} />

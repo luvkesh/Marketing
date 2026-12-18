@@ -17,7 +17,17 @@ import {
   SheetTitle,
   type Tone,
 } from "@mos/ui";
-import { ChevronsUpDown, CircleUserRound, Inbox, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  CircleUserRound,
+  Inbox,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
@@ -25,9 +35,11 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { AssistantDrawer } from "@/components/assistant-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
+import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
 import { VoiceGuide } from "@/components/voice-guide";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { compactSnapshot, serverSnapshot, setCompact, subscribe } from "@/lib/nav-state";
+import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
 export interface ShellBrand {
   id: string;
@@ -44,8 +56,8 @@ export function waitingLabel(count: number | null): string | null {
  * The app's frame (docs/UI_UX_DESIGN_SYSTEM.md §3): a sidebar with the brand and its
  * pages, which narrows to icons on request and becomes a slide-in panel on small
  * screens, and a top bar with search, the assistant ("Ask"), the pause status, what waits for
- * approval, the voice guide switch and the person's account menu. Pause status and approvals
- * stay visible on every page.
+ * approval, the voice guide switch and the person's account menu (with the light, dark or auto
+ * theme). Pause status and approvals stay visible on every page.
  */
 export function AppShell({
   base,
@@ -59,6 +71,8 @@ export function AppShell({
   waiting,
   email,
   role,
+  theme: initialTheme,
+  labels,
   children,
 }: {
   base: string;
@@ -73,9 +87,14 @@ export function AppShell({
   waiting: number | null;
   email: string;
   role: string;
+  /** The theme the server rendered with (the person's cookie). */
+  theme: Theme;
+  /** Account-menu words in the person's language. */
+  labels: { theme: ThemeLabels; preferences: string };
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const theme = useTheme(initialTheme);
   const compact = useSyncExternalStore(subscribe, compactSnapshot, serverSnapshot) === "1";
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -215,6 +234,33 @@ export function AppShell({
                     </span>
                     <span className="block">Role: {role}</span>
                   </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>
+                  {THEMES.map((option) => {
+                    const Icon = THEME_ICONS[option];
+                    return (
+                      <DropdownMenuItem
+                        key={option}
+                        role="menuitemradio"
+                        aria-checked={option === theme}
+                        onSelect={(event) => {
+                          // Stay open, so the person sees the new theme and can pick again.
+                          event.preventDefault();
+                          setTheme(option);
+                        }}
+                      >
+                        <Icon aria-hidden="true" />
+                        <span className="flex-1">{labels.theme[option]}</span>
+                        {option === theme ? <Check aria-hidden="true" className="text-accent" /> : null}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                  <DropdownMenuItem asChild>
+                    <Link href={`${base}/preferences`}>
+                      <Settings2 aria-hidden="true" />
+                      {labels.preferences}
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href={org}>All brands and organizations</Link>

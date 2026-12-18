@@ -270,7 +270,7 @@ def test_kpi_periods_are_whole_weeks_and_months() -> None:
 def test_the_assistant_is_locked_evaluated_and_read_only() -> None:
     definition = registry.registry().get(assistant.AGENT)
     assert definition is not None
-    assert definition.version == 1
+    assert definition.version == 2
     assert (definition.status, definition.department) == ("active", "executive_strategy")
     assert definition.runtime_template == "llm_tool_loop"
     assert definition.actions_prohibited == ("*",)

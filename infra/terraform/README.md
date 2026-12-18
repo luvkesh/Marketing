@@ -20,7 +20,7 @@ After setup, every merge to `main` deploys through `.github/workflows/deploy-sta
    - Note the issuer URL and the client id.
    - Access tokens must carry the audience `mos-api`, or set `oidc_audience`.
 4. **Temporal Cloud (OD-09)**: a namespace in AWS ap-south-1 with API-key authentication, and an API key for it. Note the namespace (`<name>.<account>`) and its endpoint (`ap-south-1.aws.api.temporal.io:7233`).
-5. **Claude API**: a workspace-scoped key (`sk-ant-api...`) with credit. Only the agents worker uses it.
+5. **Claude API**: a workspace-scoped key (`sk-ant-api...`) with credit, from any Claude Console account. Only the agents worker uses it, and the "Live agent evals" workflow (`.github/workflows/agent-evals.yml`), which runs `mos.cli agents-eval` on GitHub's runners and can push the results to an `evals/<run id>` branch.
 6. **Bedrock**: if your account requires it, enable model access for *Cohere Embed Multilingual v3* in ap-south-1 (and Claude Opus 5.5 for the backup route).
 
 ## 1. Bootstrap (once, in AWS CloudShell)
@@ -35,8 +35,10 @@ In the repository settings, create two environments:
 
 | Environment | Variables | Secrets |
 |---|---|---|
-| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY`, `ANTHROPIC_API_KEY` |
+| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY` |
 | `staging` | `AWS_DEPLOY_ROLE_ARN` (from step 1), `STAGING_URL` = `https://<host>`; optional `AWS_REGION` | none |
+
+The Claude API key is a **repository** secret, `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, Repository secrets), because the "Live agent evals" workflow uses it too.
 
 ## 3. Infrastructure
 Run the **Apply staging infrastructure** workflow (Actions tab) three times:

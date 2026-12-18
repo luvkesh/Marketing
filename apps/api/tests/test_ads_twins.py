@@ -481,6 +481,162 @@ def test_google_rows_and_errors() -> None:
 # --- into measurement -----------------------------------------------------------------------
 
 
+# --- ad groups, ads and audiences (backlog 7.4.2 part 2) -------------------------------------
+
+SHA = "ab" * 32
+
+
+def with_groups(payload: dict[str, Any], key: str, audience: dict[str, Any], ad: bool) -> None:
+    payload["ad_group"] = {"key": f"{key}:g1", "name": "Hills", "audience": audience}
+    if ad:
+        payload["ad"] = {
+            "key": f"{key}:g1:a1",
+            "name": "Hills",
+            "creative": {
+                "adaptation_id": str(uuid4()),
+                "text": "Cool hills",
+                "link": "https://example.com/hills",
+                "images": [{"asset_version_id": str(uuid4()), "sha256": SHA, "mime": "image/jpeg"}],
+            },
+        }
+
+
+def test_audiences_are_read_in_one_shape_and_refused_where_not_offered() -> None:
+    same = ads.read_audience(
+        {"locations": ["in", "AE", "IN"], "genders": ["male", "female"], "languages": ["EN"]}
+    )
+    assert same == ads.Audience(("AE", "IN"), 18, 65, (), ("en",))
+    bad_ones: list[dict[str, Any]] = [
+        {"locations": []},
+        {"locations": ["IND"]},
+        {"locations": ["IN"], "age_min": 40, "age_max": 30},
+        {"locations": ["IN"], "genders": ["other"]},
+        {"locations": ["IN"], "interests": [{"id": "travel"}]},
+    ]
+    for bad in bad_ones:
+        with pytest.raises(PermanentError):
+            ads.read_audience(bad)
+    google_rules = SimulatedGoogleAds.rules
+    assert ads.audience_refusals(google_rules, ads.Audience(("IN",), 25, 44)) == []
+    assert ads.audience_refusals(google_rules, ads.Audience(("IN",), 65, 65)) == []
+    assert len(ads.audience_refusals(google_rules, ads.Audience(("IN",), 21, 44))) == 1
+    interest = (ads.Interest("6003139266461", "Travel"),)
+    refused = ads.audience_refusals(
+        google_rules, ads.Audience(("IN",), 18, 65, (), ("hi",), interest)
+    )
+    assert refused == [
+        "Simulated Google Ads ad groups take no languages here",
+        "Simulated Google Ads ad groups take no interests here",
+    ]
+    assert ads.audience_refusals(SimulatedMetaAds.rules, ads.Audience(("IN",), 13, 65)) == []
+
+
+def test_meta_targeting_round_trips_and_refuses_what_it_cannot_read() -> None:
+    audience = ads.Audience(
+        ("IN",), 25, 44, ("female",), ("en",), (ads.Interest("6003139266461", "Travel"),)
+    )
+    spec = meta.targeting(audience, {"en": 6})
+    assert spec == {
+        "geo_locations": {"countries": ["IN"]},
+        "age_min": 25,
+        "age_max": 44,
+        "genders": [2],
+        "locales": [6],
+        "interests": [{"id": "6003139266461", "name": "Travel"}],
+    }
+    assert meta.audience_of(spec, {"en": 6}) == audience
+    with pytest.raises(PermanentError):
+        meta.targeting(audience, {})
+    with pytest.raises(PermanentError):
+        meta.audience_of({**spec, "behaviors": [{"id": "1"}]}, {"en": 6})
+    with pytest.raises(PermanentError):
+        meta.audience_of({"geo_locations": {"countries": ["IN"], "cities": [{"key": "1"}]}}, {})
+    body = json.dumps({"images": {"hills.jpg": {"hash": "abc123", "url": "https://x"}}})
+    assert meta.image_hashes(body.encode()) == ("abc123",)
+
+
+def test_google_ages_are_its_ranges() -> None:
+    assert google.excluded_ages(25, 44) == (
+        "AGE_RANGE_18_24",
+        "AGE_RANGE_45_54",
+        "AGE_RANGE_55_64",
+        "AGE_RANGE_65_UP",
+    )
+    assert google.excluded_ages(18, 65) == ()
+    assert google._ages({"AGE_RANGE_18_24", "AGE_RANGE_65_UP"}) == (25, 64)
+    with pytest.raises(PermanentError):
+        google._ages({"AGE_RANGE_25_34"})
+
+
+@pytest.mark.parametrize("make", TWINS)
+async def test_ad_groups_are_made_paused_and_turned_on_with_the_campaign(
+    make: Callable[[], _SimulatedAds],
+) -> None:
+    twin, _ = twin_at(make)
+    acct = account(f"ads-{uuid7()}")
+    first = START.astimezone(ZoneInfo(ZONE)).date() + timedelta(days=1)
+    budget = AdBudget("daily", 100_000)
+    objective = "OUTCOME_TRAFFIC" if make is SimulatedMetaAds else "SEARCH"
+    with_ad = make is SimulatedMetaAds
+    payload = ad_campaign(twin.rules, "k1", budget, first, first + timedelta(days=9), ZONE, "INR")
+    payload["objective"] = objective
+    audience = {"locations": ["IN"], "age_min": 25, "age_max": 44, "genders": ["female"]}
+    with_groups(payload, "k1", audience, with_ad)
+    made = await twin.execute(acct, approved(ads.CREATE, key="k1", **payload))
+    assert made.status == "succeeded", made.error
+    assert made.platform_ref is not None
+    [group] = await twin.ad_groups(acct, made.platform_ref)
+    assert (group.status, group.tag, ads.read_audience(group.audience)) == (
+        "active",
+        ads.tag("k1:g1"),
+        ads.read_audience(audience),
+    )
+    if with_ad:
+        [ad] = group.ads
+        assert (ad.status, ad.tag, len(ad.image_refs)) == ("active", ads.tag("k1:g1:a1"), 1)
+    verified = await twin.verify_execution(acct, approved(ads.CREATE, key="k1", **payload), made)
+    assert verified.verified
+    # The same image is uploaded once per account.
+    payload2 = ad_campaign(twin.rules, "k2", budget, first, first + timedelta(days=9), ZONE, "INR")
+    payload2["objective"] = objective
+    with_groups(payload2, "k2", audience, with_ad)
+    made2 = await twin.execute(acct, approved(ads.CREATE, key="k2", **payload2))
+    assert made2.platform_ref is not None
+    if with_ad:
+        [g2] = await twin.ad_groups(acct, made2.platform_ref)
+        assert g2.ads[0].image_refs == group.ads[0].image_refs
+
+
+async def test_the_twins_refuse_ad_groups_and_ads_they_do_not_make() -> None:
+    first = START.astimezone(ZoneInfo(ZONE)).date() + timedelta(days=1)
+    budget = AdBudget("daily", 100_000)
+    cases: list[tuple[Callable[[], _SimulatedAds], str, dict[str, Any], bool, str]] = [
+        (SimulatedMetaAds, "OUTCOME_SALES", {"locations": ["IN"]}, False, "no ad groups"),
+        (SimulatedGoogleAds, "DISPLAY", {"locations": ["IN"]}, False, "no ad groups"),
+        (SimulatedGoogleAds, "SEARCH", {"locations": ["IN"]}, True, "no ads"),
+        (SimulatedGoogleAds, "SEARCH", {"locations": ["IN"], "age_min": 21}, False, "ranges"),
+        (
+            SimulatedGoogleAds,
+            "SEARCH",
+            {"locations": ["IN"], "languages": ["hi"]},
+            False,
+            "no languages",
+        ),
+    ]
+    for make, objective, audience, ad, says in cases:
+        twin, _ = twin_at(make)
+        acct = account(f"ads-{uuid7()}")
+        payload = ad_campaign(
+            twin.rules, "k", budget, first, first + timedelta(days=9), ZONE, "INR"
+        )
+        payload["objective"] = objective
+        with_groups(payload, "k", audience, ad)
+        with pytest.raises(PermanentError) as refused:
+            await twin.execute(acct, approved(ads.CREATE, key="k", **payload))
+        assert says in str(refused.value), (objective, audience)
+        assert twin.made(acct.account_ref) == 0
+
+
 @pytest.fixture
 async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
     async for c in make_client(test_db, store=s3_store):

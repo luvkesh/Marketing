@@ -168,7 +168,10 @@ async def test_another_organization_sees_no_review(
     client: AsyncClient, test_db: DbHandles, t: Team
 ) -> None:
     await synced(t, "simulated_app_store", "123456789")
-    review = (await t.call("viewer", "GET", "/reviews")).json()[0]
+    # One the brand has not replied to (the twin replies to some five-star reviews).
+    review = next(
+        r for r in (await t.call("viewer", "GET", "/reviews")).json() if r["reply_text"] is None
+    )
     dismissed = await t.made(
         "marketer", "POST", f"/reviews/{review['id']}/decision", {"status": "dismissed"}
     )

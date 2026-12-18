@@ -4,7 +4,7 @@ mixes with live; each count links to its messages; another organization sees not
 
 import re
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -69,7 +69,13 @@ async def test_customers_messages_are_counted_by_theme(t: Team) -> None:
     assert all(x["count"]["status"] == "unavailable" for x in empty["themes"])
 
     await synced(t, "simulated_google_play", "com.example.app")
-    reviews = (await t.call("viewer", "GET", "/reviews")).json()
+    # The period ends now: a twin review stamped later today is not in it yet.
+    now = datetime.now(UTC)
+    reviews = [
+        r
+        for r in (await t.call("viewer", "GET", "/reviews")).json()
+        if now - timedelta(days=8) <= datetime.fromisoformat(r["reviewed_at"]) < now
+    ]
     word = re.compile(r"(?<!\w)(slow|booking\s+failed)(?!\w)")
     expected = sorted(r["id"] for r in reviews if word.search(r["text"].lower()))
     complaints = sorted(r["id"] for r in reviews if "complaint" in r["flags"])

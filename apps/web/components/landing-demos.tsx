@@ -1,0 +1,515 @@
+"use client";
+
+import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+
+import {
+  BUDGET_DAYS,
+  BUDGET_MAX,
+  BUDGET_MIN,
+  BUDGET_STEP,
+  BUSINESSES,
+  CONTROL_ROWS,
+  FORMATS,
+  GOALS,
+  MODES,
+  PAUSED_LINE,
+  PROOFS,
+  PUBLISH_CHANNELS,
+  PUBLISH_STAGES,
+  TONES,
+  VOICE_BRIEF,
+  VOICE_CHECKS,
+  VOICE_SAMPLES,
+  exampleSpend,
+  examplePlan,
+  mayIncrease,
+  publishStage,
+  rupees,
+  type BusinessId,
+  type FormatId,
+  type GoalId,
+  type ModeId,
+  type ToneId,
+} from "@/lib/landing-demos";
+import type { Art } from "@/lib/site";
+
+/**
+ * The landing page's interactive examples (owner, 2026-12-19: "explanation of best features
+ * in detail with interactive examples"). Each one lets a visitor try how a part of the app
+ * behaves, with made-up content that is labelled "Example". Nothing here calls the app or
+ * keeps anything: it is all in the page's own state.
+ */
+
+function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { id: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="sgd-choice">
+      <span className="sgd-choice-label" aria-hidden="true">
+        {label}
+      </span>
+      <div className="sgd-seg">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={o.id === value}
+            className="sgd-seg-btn"
+            onClick={() => onChange(o.id)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Window({ title, tag, children }: { title: string; tag?: string; children: React.ReactNode }) {
+  return (
+    <div className="sg-window sgd-window">
+      <div className="sg-window-bar">
+        <span>{title}</span>
+        <span className="sgd-example">{tag ?? "Example"}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* ---------- Plan ---------- */
+
+const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+
+function PlanDemo() {
+  const [business, setBusiness] = useState<BusinessId>("travel");
+  const [goal, setGoal] = useState<GoalId>("sales");
+  const plan = examplePlan(business, goal);
+  const [picked, setPicked] = useState(0);
+  const item = plan[Math.min(picked, plan.length - 1)]!;
+  const byDay = new Map(plan.map((p, i) => [p.day, i]));
+  const choose = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setPicked(0);
+  };
+  return (
+    <div className="sgd">
+      <div className="sgd-controls">
+        <Choice label="Your business" options={BUSINESSES} value={business} onChange={choose(setBusiness)} />
+        <Choice label="Your goal" options={GOALS} value={goal} onChange={choose(setGoal)} />
+      </div>
+      <Window title="Your month, planned" tag="Example plan">
+        <div className="sgd-plan">
+          <div className="sg-cal sgd-cal" key={`${business}-${goal}`}>
+            {WEEKDAYS.map((d, i) => (
+              <span key={`h${i}`} className="sg-cal-head">
+                {d}
+              </span>
+            ))}
+            {Array.from({ length: 28 }, (_, i) => {
+              const day = i + 1;
+              const index = byDay.get(day);
+              if (index === undefined) {
+                return (
+                  <span key={day} className="sg-cal-cell">
+                    <span className="sg-cal-day">{day}</span>
+                  </span>
+                );
+              }
+              const p = plan[index]!;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  className="sg-cal-cell sgd-cal-on"
+                  aria-pressed={index === picked}
+                  aria-label={`Day ${day}: ${p.channel}, ${p.title}`}
+                  style={{ animationDelay: `${index * 90}ms` }}
+                  onClick={() => setPicked(index)}
+                >
+                  <span className="sg-cal-day">{day}</span>
+                  <span className="sgd-cal-chip">{p.channel}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="sgd-plan-item" aria-live="polite">
+            <p className="sgd-plan-when">
+              Day {item.day} · {item.channel}
+            </p>
+            <p className="sgd-plan-title">{item.title}</p>
+            <p className="sgd-plan-why">
+              <b>Why:</b> {item.why}
+            </p>
+            <p className="sgd-hint">Tap any coloured day.</p>
+          </div>
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Create ---------- */
+
+/**
+ * A draft that writes itself out a few letters at a time, then shows its checks. It is
+ * mounted afresh for each text (the parent keys it). The first one, drawn on the server, is
+ * whole from the start, and so is every one when the visitor has turned motion off.
+ */
+function Draft({ text, format, animate }: { text: string; format: FormatId; animate: boolean }) {
+  const [shown, setShown] = useState(() =>
+    animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : text.length,
+  );
+  const done = shown >= text.length;
+  useEffect(() => {
+    if (done) return;
+    const timer = window.setInterval(() => setShown((n) => n + 3), 16);
+    return () => window.clearInterval(timer);
+  }, [done]);
+  return (
+    <>
+      <p className={`sgd-draft sgd-draft-${format}`} aria-hidden="true">
+        {text.slice(0, shown)}
+        {done ? null : <span className="sgd-caret" />}
+      </p>
+      <ul className="sgd-checks">
+        {VOICE_CHECKS.map((c, i) => (
+          <li
+            key={c}
+            className={`sg-badge sgd-check ${done ? "sgd-check-on" : ""}`}
+            style={{ transitionDelay: `${i * 140}ms` }}
+          >
+            <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> {c}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function VoiceDemo() {
+  const [tone, setTone] = useState<ToneId>("warm");
+  const [format, setFormat] = useState<FormatId>("instagram");
+  const [touched, setTouched] = useState(false);
+  const text = VOICE_SAMPLES[tone][format];
+  const pick = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setTouched(true);
+  };
+  return (
+    <div className="sgd">
+      <div className="sgd-controls">
+        <Choice label="Your voice" options={TONES} value={tone} onChange={pick(setTone)} />
+        <Choice label="Where it goes" options={FORMATS} value={format} onChange={pick(setFormat)} />
+      </div>
+      <Window title="Sunrise Holidays · new draft">
+        <div className="sgd-voice">
+          <p className="sgd-brief">
+            <b>You said:</b> {VOICE_BRIEF}
+          </p>
+          {/* The whole text is in the page for screen readers; the typed copy is for the eye. */}
+          <p className="sr-only" aria-live="polite">
+            {text}
+          </p>
+          <Draft key={`${tone}-${format}`} text={text} format={format} animate={touched} />
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Publish ---------- */
+
+function PublishDemo() {
+  const last = PUBLISH_STAGES.length - 1 + PUBLISH_CHANNELS.length - 1;
+  const [tick, setTick] = useState(0);
+  const [started, setStarted] = useState(false);
+  const running = started && tick < last;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setTick((t) => Math.min(last, t + 1)), 650);
+    return () => window.clearInterval(timer);
+  }, [running, last]);
+  const finished = tick >= last;
+  return (
+    <div className="sgd">
+      <Window title="One post. Every channel.">
+        <div className="sgd-publish">
+          <ul className="sgd-publish-list" aria-live="polite">
+            {PUBLISH_CHANNELS.map((c, i) => {
+              const stage = publishStage(tick, i);
+              return (
+                <li key={c} className={`sgd-publish-row sgd-stage-${stage}`}>
+                  <span className="sgd-publish-name">{c}</span>
+                  <span className="sgd-track" aria-hidden="true">
+                    <span style={{ width: `${(stage / (PUBLISH_STAGES.length - 1)) * 100}%` }} />
+                  </span>
+                  <span className="sgd-publish-state">
+                    {stage === PUBLISH_STAGES.length - 1 ? (
+                      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                    ) : null}
+                    {PUBLISH_STAGES[stage]}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="sgd-actions">
+            {finished ? (
+              <button
+                type="button"
+                className="sg-btn sg-btn-ghost sgd-btn"
+                onClick={() => {
+                  setTick(0);
+                  setStarted(false);
+                }}
+              >
+                <RotateCcw className="size-4" aria-hidden="true" /> Run it again
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="sg-btn sg-btn-primary sgd-btn"
+                disabled={running}
+                onClick={() => setStarted(true)}
+              >
+                <Play className="size-4" aria-hidden="true" /> {running ? "Going out…" : "Send it out"}
+              </button>
+            )}
+            <p className="sgd-hint">
+              {finished
+                ? "Live only counts once the platform says so."
+                : "In the app this happens on schedule. Here, you press the button."}
+            </p>
+          </div>
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Advertise ---------- */
+
+const EXTRA = 5_000;
+
+function BudgetDemo() {
+  const id = useId();
+  const [limit, setLimit] = useState(50_000);
+  const [day, setDay] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [refused, setRefused] = useState(0);
+  const running = started && day < BUDGET_DAYS;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setDay((d) => Math.min(BUDGET_DAYS, d + 1)), 110);
+    return () => window.clearInterval(timer);
+  }, [running]);
+  const { spent, held } = exampleSpend(limit, day);
+  const over = !mayIncrease(limit, spent, EXTRA);
+  const reset = (value: number) => {
+    setLimit(value);
+    setDay(0);
+    setStarted(false);
+    setRefused(0);
+  };
+  return (
+    <div className="sgd">
+      <div className="sgd-controls">
+        <div className="sgd-choice sgd-range">
+          <label htmlFor={id} className="sgd-choice-label">
+            Your monthly limit: <b>{rupees(limit)}</b>
+          </label>
+          <input
+            id={id}
+            type="range"
+            min={BUDGET_MIN}
+            max={BUDGET_MAX}
+            step={BUDGET_STEP}
+            value={limit}
+            onChange={(e) => reset(Number(e.target.value))}
+          />
+        </div>
+      </div>
+      <Window title="Ad spend this month">
+        <div className="sgd-budget">
+          <p className="sgd-budget-sum" aria-live="polite">
+            <b>{rupees(spent)}</b> of {rupees(limit)} · day {day} of {BUDGET_DAYS}
+          </p>
+          <div className={`sgd-meter ${held ? "sgd-meter-held" : ""}`} aria-hidden="true">
+            <span style={{ width: `${(spent / limit) * 100}%` }} />
+          </div>
+          <ul className="sgd-log" aria-live="polite">
+            {held ? (
+              <li className="sgd-log-good">
+                <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> Limit reached. Ads paused. Not one
+                rupee over.
+              </li>
+            ) : null}
+            {refused > 0 ? (
+              <li key={refused} className="sgd-log-stop">
+                Refused: {rupees(EXTRA)} more would pass your limit.
+              </li>
+            ) : null}
+            {day === 0 ? <li className="sgd-log-idle">Set a limit, then run the month.</li> : null}
+          </ul>
+          <div className="sgd-actions sgd-actions-row">
+            <button
+              type="button"
+              className="sg-btn sg-btn-primary sgd-btn"
+              disabled={running}
+              onClick={() => {
+                if (day >= BUDGET_DAYS) setDay(0);
+                setRefused(0);
+                setStarted(true);
+              }}
+            >
+              <Play className="size-4" aria-hidden="true" /> {day >= BUDGET_DAYS ? "Run it again" : "Run the month"}
+            </button>
+            <button
+              type="button"
+              className="sg-btn sg-btn-ghost sgd-btn"
+              disabled={running || !over}
+              onClick={() => setRefused((n) => n + 1)}
+            >
+              Try to spend {rupees(EXTRA)} more
+            </button>
+          </div>
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Measure ---------- */
+
+function ProofDemo() {
+  const [open, setOpen] = useState(PROOFS[0]!.id);
+  const proof = PROOFS.find((p) => p.id === open) ?? PROOFS[0]!;
+  return (
+    <div className="sgd">
+      <Window title="Results · last 28 days">
+        <div className="sgd-proof">
+          <div className="sgd-proof-tiles">
+            {PROOFS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`sgd-proof-tile ${p.kind === "Not available" ? "sgd-proof-missing" : ""}`}
+                aria-pressed={p.id === open}
+                onClick={() => setOpen(p.id)}
+              >
+                <span className="sgd-proof-label">{p.label}</span>
+                <span className="sgd-proof-value">{p.value}</span>
+                <span className="sgd-proof-kind">{p.kind}</span>
+              </button>
+            ))}
+          </div>
+          <dl className="sgd-receipt" aria-live="polite">
+            <div>
+              <dt>Where it came from</dt>
+              <dd>{proof.source}</dd>
+            </div>
+            <div>
+              <dt>How it was worked out</dt>
+              <dd>{proof.how}</dd>
+            </div>
+          </dl>
+          <p className="sgd-hint">Tap a number to see its receipt.</p>
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Control ---------- */
+
+export function ControlDemo() {
+  const [modes, setModes] = useState<Record<string, ModeId>>(() =>
+    Object.fromEntries(CONTROL_ROWS.map((r) => [r.id, r.start])),
+  );
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="sg-stage sg-stage-control sgd-stage">
+      <div className="sgd">
+        <div className="sg-window sgd-window">
+          <div className="sg-window-bar">
+            <span>AI controls</span>
+            <span className={`sg-tag ${paused ? "sgd-tag-paused" : "sg-tag-live"}`}>
+              {paused ? "Paused" : "Autopilot on"}
+            </span>
+          </div>
+          <div className={`sgd-control ${paused ? "sgd-control-paused" : ""}`}>
+            {CONTROL_ROWS.map((r) => {
+              const mode = modes[r.id] ?? r.start;
+              return (
+                <div key={r.id} className="sgd-control-row">
+                  <div className="sgd-control-head">
+                    <span className="sgd-control-name">{r.label}</span>
+                    {r.locked ? (
+                      <span className="sgd-locked">{r.locked}</span>
+                    ) : (
+                      <div role="group" aria-label={r.label} className="sgd-seg sgd-seg-sm">
+                        {MODES.map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            aria-pressed={m.id === mode}
+                            className="sgd-seg-btn"
+                            disabled={paused}
+                            onClick={() => setModes((all) => ({ ...all, [r.id]: m.id }))}
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <p className="sgd-control-then" aria-live="polite">
+                    {paused ? PAUSED_LINE : r.then[mode]}
+                  </p>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              className={`sgd-pause ${paused ? "sgd-pause-on" : ""}`}
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? <Play className="size-4" aria-hidden="true" /> : <CirclePause className="size-4" aria-hidden="true" />}
+              {paused ? "Switch everything back on" : "Pause everything"}
+            </button>
+          </div>
+        </div>
+        <p className="sgd-hint sgd-hint-light">Try the switches. This is an example; your real ones are in the app.</p>
+      </div>
+    </div>
+  );
+}
+
+const DEMOS: Record<Art, () => React.JSX.Element> = {
+  plan: PlanDemo,
+  create: VoiceDemo,
+  publish: PublishDemo,
+  ads: BudgetDemo,
+  results: ProofDemo,
+};
+
+/** The interactive example for one feature chapter, on that chapter's coloured stage. */
+export function FeatureDemo({ art }: { art: Art }) {
+  const Demo = DEMOS[art];
+  return (
+    <div className={`sg-stage sg-stage-${art} sgd-stage`}>
+      <Demo />
+    </div>
+  );
+}

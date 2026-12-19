@@ -2,7 +2,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
-import { CHANNELS, FEATURE_POINTS, POWERS, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
+import { CHANNELS, CHAPTERS, POWERS, SAYING, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
 
 /**
  * The landing page's showcase sections (owner, 2026-12-19: market the features "in a much
@@ -81,26 +81,69 @@ export function TeamBand() {
   );
 }
 
-/** The ticked list under each feature panel's words. */
-export function FeaturePoints({ art }: { art: Art }) {
+/** The line above the chapters: each phrase lights up as it scrolls through the screen. */
+export function Saying() {
   return (
-    <ul className="mt-7 flex flex-col gap-3">
-      {FEATURE_POINTS[art].map((p) => (
-        <li key={p} className="sg-point">
-          <span className="sg-tick" aria-hidden="true">
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-          {p}
-        </li>
+    <p className="sg-saying mx-auto mt-10 max-w-5xl text-center" aria-label={SAYING.join(" ")}>
+      {SAYING.map((s, i) => (
+        <span key={s} className={i === SAYING.length - 1 ? "sg-saying-last" : ""} aria-hidden="true">
+          {s}{" "}
+        </span>
       ))}
-    </ul>
+    </p>
+  );
+}
+
+/** One feature chapter: number, title, a big line, the interactive example, three details. */
+export function Chapter({
+  index,
+  feature,
+  children,
+}: {
+  index: number;
+  feature: { eyebrow: string; title: string; body: string; icon: string; art: Art };
+  children: React.ReactNode;
+}) {
+  const chapter = CHAPTERS[feature.art];
+  return (
+    <article className="sg-chapter">
+      {/* The audio tour centres this id on the screen, so it sits on the words, not the whole chapter. */}
+      <header id={`feature-${feature.art}`} className="mx-auto max-w-4xl scroll-mt-24 text-center">
+        <Icon3D name={feature.icon} size={104} className="sg-float mx-auto" />
+        <p className="mt-6 flex items-center justify-center gap-3">
+          <span className="sg-num" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="sg-eyebrow">{feature.eyebrow}</span>
+        </p>
+        <h3 className="sg-chapter-title mt-4">{feature.title}</h3>
+        <p className="sg-title sg-chapter-lead mt-3">
+          {chapter.lead.map((line) => (
+            <span key={line}>{line} </span>
+          ))}
+        </p>
+        <p className="sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">{feature.body}</p>
+      </header>
+      <div className="mx-auto mt-12 max-w-5xl md:mt-14">{children}</div>
+      <ul className="mx-auto mt-10 grid max-w-5xl gap-4 md:mt-12 md:grid-cols-3 md:gap-6">
+        {chapter.details.map((d) => (
+          <li key={d.title} className="sg-detail sg-rise">
+            <span className="sg-tick" aria-hidden="true">
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+            <h4 className="sg-detail-title">{d.title}</h4>
+            <p className="sg-detail-body">{d.body}</p>
+          </li>
+        ))}
+      </ul>
+    </article>
   );
 }
 
 /** The wider set of tools, as a grid of cards with two wide ones. */
 export function PowersGrid() {
   return (
-    <section id="more" aria-labelledby="more-title" className="sg-soft-band px-5 py-24 md:py-32">
+    <section id="more" aria-labelledby="more-title" className="sg-sky sg-sky-b px-5 py-24 md:py-32">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
           <p className="sg-eyebrow">And much more</p>

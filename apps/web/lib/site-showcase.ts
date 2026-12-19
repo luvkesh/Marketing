@@ -40,14 +40,105 @@ export const TEAM: Specialist[] = [
   { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot" },
 ];
 
-/** What each of the five feature panels includes, as a short ticked list. */
-export const FEATURE_POINTS: Record<Art, string[]> = {
-  plan: ["Research on your market and rivals", "Festivals and seasons planned early", "A full calendar, month after month"],
-  create: ["Posts, emails, web pages and ads", "Checked against your brand rules", "Only statements you approved"],
-  publish: ["Social, website, email and WhatsApp", "Sent on schedule, without you", "Confirmed live by each platform"],
-  ads: ["Budget limits that hold", "Every change written down", "Spend and sales side by side"],
-  results: ["Numbers from your own accounts", "The source on every figure", "Summaries saved for you each week"],
+export type Detail = { title: string; body: string };
+/** `lead` is the big line, one entry per line on a wide screen. */
+export type Chapter = { lead: string[]; details: Detail[] };
+
+/**
+ * The five feature chapters: a headline for each, and three things worth knowing in detail.
+ * The chapter's own title and first line stay in lib/site.ts (FEATURES), where the audio tour
+ * reads them.
+ */
+export const CHAPTERS: Record<Art, Chapter> = {
+  plan: {
+    lead: ["One goal in.", "A whole month out."],
+    details: [
+      {
+        title: "It does the homework",
+        body: "Your market, your rivals and what people are searching for, studied before a single post is planned.",
+      },
+      {
+        title: "It knows the calendar",
+        body: "Festivals, seasons and sale dates are spotted early, each with a start date, so nothing is ever rushed.",
+      },
+      {
+        title: "Every post earns its place",
+        body: "Nothing is posted to fill a gap. Each item on the calendar says which of your goals it serves.",
+      },
+    ],
+  },
+  create: {
+    lead: ["Your voice.", "On everything."],
+    details: [
+      {
+        title: "It learns how you sound",
+        body: "Give it your website and your guidelines. It picks up your tone, your words, and the things you never say.",
+      },
+      {
+        title: "One idea, every format",
+        body: "A single piece becomes a post, an email, a web page and a WhatsApp message, each shaped for its place.",
+      },
+      {
+        title: "Checked before you see it",
+        body: "Every draft is tested against your brand rules, and makes only the statements you approved.",
+      },
+    ],
+  },
+  publish: {
+    lead: ["You press nothing.", "It is already out."],
+    details: [
+      {
+        title: "Everywhere your customers are",
+        body: "Social media, your website, email and WhatsApp, from one calendar instead of five logins.",
+      },
+      {
+        title: "On the dot",
+        body: "Scheduled for the day and the hour, and sent without a reminder, a late night or a missed week.",
+      },
+      {
+        title: "Live means proven live",
+        body: "It waits for each platform to confirm. Until then it says waiting, never done.",
+      },
+    ],
+  },
+  ads: {
+    lead: ["Every rupee", "on a leash."],
+    details: [
+      {
+        title: "A limit that holds",
+        body: "You set the ceiling. It is checked in code before any money moves, so no clever idea can spend past it.",
+      },
+      {
+        title: "Money follows what works",
+        body: "It watches what each ad brings back and proposes where the money would work harder, inside your limit.",
+      },
+      {
+        title: "Nothing happens in the dark",
+        body: "Every budget change is written down: what changed, when, and why. Read it any time.",
+      },
+    ],
+  },
+  results: {
+    lead: ["Numbers", "with receipts."],
+    details: [
+      {
+        title: "Straight from the source",
+        body: "Results are read from your own accounts and your own orders, not from a platform grading its own work.",
+      },
+      {
+        title: "Tap any number",
+        body: "See where it came from and how it was worked out. If you can't check it, it isn't shown as fact.",
+      },
+      {
+        title: "Missing is never zero",
+        body: "When a number can't be known, it says so, tells you why, and tells you how to fix it.",
+      },
+    ],
+  },
 };
+
+/** The line that lights up word by word above the chapters. */
+export const SAYING = ["It plans.", "It writes.", "It publishes.", "It advertises.", "It measures.", "You stay the boss."];
 
 export type Power = { title: string; body: string; icon: string; wide?: boolean };
 

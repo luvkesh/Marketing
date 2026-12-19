@@ -7,11 +7,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
+import { Icon3D } from "@/components/landing-art";
+import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
 import {
+  Chapter,
   ChannelStrip,
-  FeaturePoints,
   PowersGrid,
+  Saying,
   StepsSection,
   TeamBand,
   VersusSection,
@@ -204,39 +206,22 @@ export default async function Landing({
 
         <TeamBand />
 
-        <section id="product" aria-labelledby="product-title" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
+        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-4xl text-center">
             <p className="sg-eyebrow">What it does</p>
             <h2 id="product-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
               Five jobs. <span className="sg-gradient">Done for you.</span>
             </h2>
-            <p className="sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-              From the first idea to the final number, without you lifting a finger.
-            </p>
+            <Saying />
           </div>
-          <div className="mt-20 flex flex-col gap-24 md:mt-28 md:gap-36">
+          <div className="mt-24 flex flex-col gap-32 md:mt-32 md:gap-48">
             {FEATURES.map((f, i) => (
-              <article
-                key={f.title}
-                id={`feature-${f.art}`}
-                className={`flex flex-col items-center gap-10 md:gap-16 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
-              >
-                <div className="md:w-[44%]">
-                  <p className="flex items-center gap-3">
-                    <span className="sg-num" aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="sg-eyebrow">{f.eyebrow}</span>
-                  </p>
-                  <h3 className="sg-title mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{f.title}</h3>
-                  <p className="sg-muted mt-5 text-lg leading-relaxed md:text-xl">{f.body}</p>
-                  <FeaturePoints art={f.art} />
-                </div>
-                <div className="w-full md:w-[56%]">
-                  <FeatureArt art={f.art} icon={f.icon} />
-                </div>
-              </article>
+              <Chapter key={f.title} index={i} feature={f}>
+                <FeatureDemo art={f.art} />
+              </Chapter>
             ))}
+          </div>
           </div>
         </section>
 
@@ -263,7 +248,7 @@ export default async function Landing({
               </ul>
             </div>
             <div className="w-full md:w-[56%]">
-              <ControlArt />
+              <ControlDemo />
             </div>
           </div>
         </section>

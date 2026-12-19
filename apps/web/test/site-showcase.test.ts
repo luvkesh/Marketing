@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
 import { FEATURES } from "@/lib/site";
-import { CHANNELS, FEATURE_POINTS, POWERS, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
+import { CHANNELS, CHAPTERS, POWERS, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
 
 const ROOT = join(__dirname, "..");
 const AGENTS = join(ROOT, "..", "api", "src", "mos", "agents", "definitions");
@@ -82,15 +82,18 @@ describe("landing page showcase", () => {
     }
   });
 
-  it("gives every feature panel its list", () => {
-    for (const f of FEATURES) expect(FEATURE_POINTS[f.art].length).toBeGreaterThanOrEqual(3);
+  it("gives every feature chapter a headline and three details", () => {
+    for (const f of FEATURES) {
+      expect(CHAPTERS[f.art].lead.length).toBeGreaterThan(0);
+      expect(CHAPTERS[f.art].details).toHaveLength(3);
+    }
   });
 
   it("works its counts out from the product and makes no unmeasured claims", () => {
     const [team, tools] = stats();
     expect(team?.value).toBe(String(TEAM.length));
     expect(Number.parseInt(tools?.value ?? "0", 10)).toBeLessThanOrEqual(NAV.length);
-    const words = JSON.stringify([TEAM, POWERS, VERSUS, STEPS, FEATURE_POINTS]);
+    const words = JSON.stringify([TEAM, POWERS, VERSUS, STEPS, CHAPTERS]);
     expect(words).not.toMatch(/guarantee|best|#1|customers love|\d+\s?(%|x\b)|trusted by/i);
   });
 });

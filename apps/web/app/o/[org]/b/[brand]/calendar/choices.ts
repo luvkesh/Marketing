@@ -5,6 +5,7 @@ import type { ApiClient } from "@mos/api-client";
 import { data } from "@/lib/api";
 import type { BestTime } from "@/lib/best-time";
 import { parentLabel } from "@/lib/campaigns";
+import { byName } from "@/lib/objectives";
 import { dateRange } from "@/lib/periods";
 
 import type { EntryChoices } from "./entry-fields";
@@ -53,7 +54,7 @@ export async function loadChoices(
   return {
     choices: {
       objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
-      kpis: kpis.map((k) => ({ id: k.key, label: k.name })),
+      kpis: byName(kpis).map((k) => ({ id: k.key, label: k.name })),
       channels,
       campaigns: campaigns
         .filter((c) => c.status !== "completed" && c.status !== "cancelled")

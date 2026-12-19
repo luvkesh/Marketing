@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.api.http_security import enforce_request_limit, subject_key
 from mos.core.config import Settings
-from mos.core.db import OrgContext, tenant_session, user_session
+from mos.core.db import OrgContext, set_tenant, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
@@ -105,12 +105,10 @@ def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
 RecentSignIn = Annotated[StepUp, Depends(get_step_up)]
 
 
-async def get_org_context(
-    org_id: Annotated[UUID, Path()], principal: CurrentPrincipal, maker: Maker
-) -> OrgContext:
-    async with user_session(principal.user_id, maker) as session:
-        ctx = await iam.context_for(session, org_id, principal.user_id)
-        status = await session.scalar(select(Organization.status).where(Organization.id == org_id))
+async def _member_context(session: AsyncSession, org_id: UUID, user_id: UUID) -> OrgContext:
+    """The caller's context in an active organization (in a ``user_session``)."""
+    ctx = await iam.context_for(session, org_id, user_id)
+    status = await session.scalar(select(Organization.status).where(Organization.id == org_id))
     # Suspended by the platform operator: nobody in it can read or change anything.
     if status == "suspended":
         raise ProblemError(
@@ -120,6 +118,13 @@ async def get_org_context(
         raise not_found("organization")
     tag_organization(str(ctx.org_id))
     return ctx
+
+
+async def get_org_context(
+    org_id: Annotated[UUID, Path()], principal: CurrentPrincipal, maker: Maker
+) -> OrgContext:
+    async with user_session(principal.user_id, maker) as session:
+        return await _member_context(session, org_id, principal.user_id)
 
 
 def require(permission: str) -> Callable[..., Coroutine[Any, Any, OrgContext]]:
@@ -151,12 +156,20 @@ def brand_scope(permission: str) -> Callable[..., Coroutine[Any, Any, BrandScope
     (black-box isolation suite, backlog 9.6.1)."""
 
     async def dependency(
+        org_id: Annotated[UUID, Path()],
         brand_id: Annotated[UUID, Path()],
-        ctx: Annotated[OrgContext, Depends(require(permission))],
+        principal: CurrentPrincipal,
         maker: Maker,
     ) -> BrandScope:
-        ensure_brand_access(ctx, brand_id)
-        async with tenant_session(ctx, maker) as session:
+        # Membership, permission and the brand in one transaction: every brand page makes
+        # several of these requests, and each transaction costs database round trips. The
+        # checks and their order are those of ``require`` followed by the brand's.
+        async with user_session(principal.user_id, maker) as session:
+            ctx = await _member_context(session, org_id, principal.user_id)
+            if permission not in ctx.permissions:
+                raise forbidden(permission)
+            ensure_brand_access(ctx, brand_id)
+            await set_tenant(session, ctx.org_id, ctx.user_id)
             if await session.scalar(select(Brand.id).where(Brand.id == brand_id)) is None:
                 raise not_found("brand")
         return BrandScope(ctx, brand_id)

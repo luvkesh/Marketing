@@ -99,6 +99,9 @@ REFRESH_STATUSES = TREND_STATUSES
 # (impressions but no page that fits); same statuses as trends.
 QUERY_PAGE_KINDS = ("overlap", "gap")
 QUERY_PAGE_STATUSES = TREND_STATUSES
+# What a scan of the brand's own site found (backlog 1.4.7): scanned (``found`` holds it),
+# failed (no page of the read could be read; with the reason).
+BRAND_SCAN_STATUSES = ("scanned", "failed")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -715,3 +718,50 @@ class QueryPageSignal(IdMixin, Base):
     computed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class BrandScan(IdMixin, Base):
+    """What code read from one finished read of the brand's own website (backlog 1.4.7):
+    its name, tagline, colours, fonts, logos, images, products and social profiles, with
+    the pages each came from (``found``), and what changed since the brand's previous scan
+    (``changes``; NULL for the first). It is a proposal: nothing here is brand knowledge
+    until a person picks what to keep. Only ``applied``, ``applied_by`` and ``applied_at``
+    change afterwards (a trigger keeps the rest)."""
+
+    __tablename__ = "brand_scan"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("site_read_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_read_id"],
+            [
+                "research_site_read.organization_id",
+                "research_site_read.brand_id",
+                "research_site_read.id",
+            ],
+        ),
+        CheckConstraint(_in("status", BRAND_SCAN_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failure_has_reason"),
+        CheckConstraint("pages_scanned >= 0", name="pages_counted"),
+        Index("ix_brand_scan_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_read_id: Mapped[UUID]
+    domain: Mapped[str] = mapped_column(String(253))
+    status: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(40))
+    pages_scanned: Mapped[int] = mapped_column(Integer)
+    found: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # The scan this one is compared with; NULL (and ``changes`` NULL) for the brand's first.
+    previous_scan_id: Mapped[UUID | None]
+    changes: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # What a person kept from it, by kind (backlog 1.4.7 part 2).
+    applied: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    applied_by: Mapped[UUID | None]
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

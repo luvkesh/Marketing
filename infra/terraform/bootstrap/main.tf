@@ -33,30 +33,6 @@ variable "github_repository" {
   default = "luvkesh/Marketing"
 }
 
-# GitHub's OIDC subject names the repository either by name or, for newer repositories and
-# owners that opted in, by name and immutable id ("repo:<owner>@<owner id>/<repo>@<repo id>:...").
-# Both are trusted, so renaming or recreating the repository elsewhere still cannot deploy.
-variable "github_owner_id" {
-  type    = string
-  default = "13031130"
-}
-
-variable "github_repository_id" {
-  type    = string
-  default = "1493829609"
-}
-
-locals {
-  github_owner = split("/", var.github_repository)[0]
-  github_repo  = split("/", var.github_repository)[1]
-  github_subjects = {
-    for env in ["staging", "staging-infra"] : env => [
-      "repo:${var.github_repository}:environment:${env}",
-      "repo:${local.github_owner}@${var.github_owner_id}/${local.github_repo}@${var.github_repository_id}:environment:${env}",
-    ]
-  }
-}
-
 variable "name" {
   type    = string
   default = "mos-staging"
@@ -129,7 +105,7 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = local.github_subjects["staging"]
+      values   = ["repo:${var.github_repository}:environment:staging"]
     }
   }
 }
@@ -218,7 +194,7 @@ data "aws_iam_policy_document" "infra_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = local.github_subjects["staging-infra"]
+      values   = ["repo:${var.github_repository}:environment:staging-infra"]
     }
   }
 }

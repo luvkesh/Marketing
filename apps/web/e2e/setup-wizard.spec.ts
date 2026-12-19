@@ -13,7 +13,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("button", { name: "Create organization" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
-  await expect(page.getByText("5 of 5 short steps left")).toBeVisible();
+  await expect(page.getByText("6 of 6 short steps left")).toBeVisible();
 
   // 1. The business.
   await page.getByLabel("What kind of business is it?").fill("Online travel agency");
@@ -21,15 +21,20 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByLabel("To consumers (B2C)").check();
   await page.getByLabel("United Arab Emirates").check();
   await page.getByRole("button", { name: "Save and continue" }).click();
+  await page.waitForURL("**/setup?step=website");
+
+  // 2. The website: none given, so it asks for one (tests/e2e_brand_scan covers a scan).
+  await expect(page.getByRole("button", { name: "Read my website" })).toBeVisible();
+  await page.getByRole("link", { name: "Skip for now" }).click();
   await page.waitForURL("**/setup?step=goals");
 
-  // 2. Goals.
+  // 3. Goals.
   await page.getByLabel(/More sales/).check();
   await page.getByLabel("Or write your own (optional)").fill("Fill the Goa tours");
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.waitForURL("**/setup?step=competitors");
 
-  // 3. Competitors.
+  // 4. Competitors.
   await page.getByLabel("Name", { exact: true }).fill("Rival Trips");
   await page.getByLabel("Website (optional)").fill("https://www.rival-trips.example/deals");
   await page.getByLabel("Instagram (optional)").fill("@RivalTrips");
@@ -40,7 +45,7 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=ads");
 
-  // 4. Ad accounts: IDs only, never a password.
+  // 5. Ad accounts: IDs only, never a password.
   await page.getByLabel("Where you advertise").selectOption("google_ads");
   await page.getByLabel("Ad account ID").fill("123 456 78");
   await page.getByRole("button", { name: "Add ad account" }).click();
@@ -53,13 +58,13 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=accounts");
 
-  // 5. Accounts: skipped here; signing in happens on each platform's own page.
+  // 6. Accounts: skipped here; signing in happens on each platform's own page.
   await expect(page.getByText("this app never asks for your passwords")).toBeVisible();
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=done");
   const summary = page.getByRole("region", { name: "Setup summary" });
   await expect(summary.getByText("Done")).toHaveCount(4);
-  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(1);
+  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(2);
 
   // The answers are on the full pages too.
   await page.getByRole("link", { name: "Go to Home" }).click();

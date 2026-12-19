@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { GOAL_ART, STEP_ART } from "@/lib/art";
 import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
@@ -98,7 +99,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -106,8 +107,12 @@ export default async function Setup({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", { params: { ...path.params, query: { limit: 1 } } })
+      .then((r) => r.data ?? []),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
   ]);
-  const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts });
+  const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts, scan });
   const left = stepsLeft(progress);
   const info = STEPS.find((s) => s.key === step);
 
@@ -209,7 +214,11 @@ export default async function Setup({
                   <Input id="languages" name="languages" defaultValue={(profile?.content.languages ?? []).join(", ") || "English"} />
                 </Field>
               </div>
-              <Field id="website" label="Your website (optional)" hint="The AI reads its public pages to learn how you describe yourself.">
+              <Field
+                id="website"
+                label="Your website (optional)"
+                hint="We read its public pages to find your colours, fonts, logo and products, and how you describe yourself."
+              >
                 <Input id="website" name="website" placeholder="example.com" maxLength={300} />
               </Field>
               <label className="-mt-2 flex items-center gap-1.5 text-sm">
@@ -240,6 +249,10 @@ export default async function Setup({
                 </div>
               </Disclosure>
             </ActionForm>
+          ) : null}
+
+          {step === "website" ? (
+            <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={reads[0] ?? null} scan={scan} />
           ) : null}
 
           {step === "goals" ? (

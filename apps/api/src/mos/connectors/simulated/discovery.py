@@ -37,8 +37,7 @@ TWINS: tuple[DiscoveryProfile, ...] = (
         place=SUBREDDIT,
         posting="api",
         max_reply=10_000,
-        needs="Reddit's approval of the brand's app (Responsible Builder Policy), then its "
-        "client id and secret",
+        needs="Reddit to approve your brand's app, then the app's id and secret",
     ),
     DiscoveryProfile(
         key="simulated_discord",
@@ -48,7 +47,7 @@ TWINS: tuple[DiscoveryProfile, ...] = (
         place=DISCORD_CHANNEL,
         posting="api",
         max_reply=2_000,
-        needs="the brand's Discord app with the Message Content intent, installed by each "
+        needs="your brand's Discord app, with permission to read messages, added by each "
         "server's admins",
     ),
     DiscoveryProfile(
@@ -59,7 +58,7 @@ TWINS: tuple[DiscoveryProfile, ...] = (
         place=SE_SITE,
         ai_replies=False,
         max_reply=30_000,
-        needs="a Stack Exchange app key for a higher daily quota (optional)",
+        needs="a Stack Exchange app key",
     ),
     DiscoveryProfile(
         key="simulated_hackernews",
@@ -74,7 +73,7 @@ TWINS: tuple[DiscoveryProfile, ...] = (
         name="Web search (simulated)",
         simulated=True,
         place=WEB_SITE,
-        needs="a web search API and its key (open decision OD-04)",
+        needs="a web search service and its key",
     ),
 )
 

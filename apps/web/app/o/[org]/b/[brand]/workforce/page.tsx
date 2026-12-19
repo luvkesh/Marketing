@@ -6,6 +6,7 @@ import { spendLabel } from "@/lib/workflows";
 import {
   activityLabel,
   type AgentSummary,
+  agentDoes,
   agentName,
   departmentName,
   departmentTerm,
@@ -33,7 +34,7 @@ function AgentRow({ agent, href }: { agent: AgentSummary; href: string }) {
           {VERSION_STATUS[agent.status].label}
         </Badge>
       </div>
-      <p className="text-[13px] text-fg-muted">{agent.role}</p>
+      <p className="text-[13px] text-fg-muted">{agentDoes(agent.id, agent.role)}</p>
       <p className="text-[13px]">
         {activityLabel(agent.activity)}
         {agent.activity.executions > 0
@@ -143,7 +144,7 @@ export default async function Workforce({
                 </h2>
                 {d.agents.length === 0 ? (
                   <p className="text-[13px] text-fg-muted">
-                    No AI helpers here yet. They are added as the product grows.
+                    No AI helpers here yet. People do this work for now.
                   </p>
                 ) : (
                   <ul className="flex flex-col gap-3">

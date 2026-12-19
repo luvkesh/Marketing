@@ -377,12 +377,12 @@ export default async function Research({
 
           <Card role="region" aria-labelledby="cite-kpi">
             <h2 id="cite-kpi" className="mb-1 font-medium">
-              Cite a KPI
+              Cite one of your numbers
             </h2>
             <p className="text-[13px] text-fg-muted">
-              Calculate a KPI on{" "}
+              Check a number on{" "}
               <Link className="text-accent hover:underline" href={`${base}/analytics`}>
-                Analytics
+                Results
               </Link>
               , then choose Cite in research. Measured and calculated values support grade A; numbers a platform may still
               revise support grade B.

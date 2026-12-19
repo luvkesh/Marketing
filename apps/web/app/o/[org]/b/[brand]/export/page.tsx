@@ -26,7 +26,7 @@ export default async function DataExportPage({
   const header = (
     <PageHeader
       title="Export and deletion"
-      description="Download everything this organization holds in Marketing OS, or delete the organization and its data."
+      description="Download everything this organization holds in Super Grow OS, or delete the organization and its data."
     />
   );
   if (!EXPORT_ROLES.includes(role)) {
@@ -163,7 +163,7 @@ export default async function DataExportPage({
               <p className="text-sm">
                 Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
                 members lose access. Until then the whole organization is paused and any owner can cancel. Export
-                first if you need a copy. The audit log is kept, as the law and our retention policy require.
+                first if you need a copy. The activity history is kept, as the law and our retention policy require.
               </p>
               <ActionForm
                 action={scheduleDeletion.bind(null, org, brand)}

@@ -36,7 +36,25 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   await page.getByLabel("Currency", { exact: true }).fill("INR");
   await page.getByLabel("The main number for this goal").check();
   await page.getByRole("button", { name: "Save target" }).click();
-  await expect(page.getByText("Target for cac saved.")).toBeVisible();
+  await expect(page.getByText("Target saved.")).toBeVisible();
+  // Numbers read as money, not as stored decimals; the tab is named after the page.
+  const target = page.getByRole("row").filter({ hasText: "Main number" });
+  await expect(target.getByText("₹1,000", { exact: true })).toBeVisible();
+  await expect(target.getByText("₹900", { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle("Goals · Super Grow OS");
+
+  // A goal can be changed after it is added: here it gets the limit it was missing.
+  const change = page.getByRole("region", { name: "Change this goal" });
+  await change.getByRole("button", { name: "Change the goal" }).click();
+  await change.getByLabel("Limit 1", { exact: true }).fill("Spend at most INR 5 lakh a month");
+  await change.getByLabel("Name", { exact: true }).fill("Revenue growth 2027");
+  await change.getByRole("button", { name: "Save goal" }).click();
+  await expect(change.getByText("Goal saved.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Revenue growth 2027" })).toBeVisible();
+  await expect(page.getByText("Budget: Spend at most INR 5 lakh a month")).toBeVisible();
+  await page.getByRole("link", { name: "← Goals" }).click();
+  const goal = page.locator("li").filter({ has: page.getByRole("link", { name: "Revenue growth 2027" }) });
+  await expect(goal.getByText("Ready")).toBeVisible();
 });
 
 test("company profile versions and guideline confirmation", async ({ browser }) => {

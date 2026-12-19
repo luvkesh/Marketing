@@ -7,9 +7,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
+import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
 import { readSession } from "@/lib/auth";
+import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
   FEATURES,
@@ -75,6 +77,7 @@ export default async function Landing({
 }) {
   if (await readSession()) redirect("/o");
   const { error } = await searchParams;
+  const { theme } = await preferences();
   return (
     <div className="sg">
       {/* Structured data for search engines. React writes script text as it is, and jsonLd
@@ -99,6 +102,7 @@ export default async function Landing({
             </a>
           </nav>
           <div className="flex items-center gap-1 text-sm">
+            <LandingTheme initial={theme} />
             <a href={SIGN_IN} className="sg-link hidden px-3 py-2 sm:inline">
               Sign in
             </a>

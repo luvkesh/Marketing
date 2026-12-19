@@ -27,6 +27,8 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await page.waitForURL(/\/calendar$/);
   await page.goto(`${page.url()}?date=2027-01-01`);
   await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
+  // An empty month says so instead of showing a bare grid.
+  await expect(page.getByTestId("empty-period")).toContainText("Nothing is planned for this month.");
 
   const plan = page.getByRole("region", { name: "Plan an entry" });
   await plan.getByLabel("Topic").fill("Hill-station guide");
@@ -140,4 +142,8 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(page.getByRole("heading", { name: "January to March 2027" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Monsoon" })).toContainText("0 entries this quarter");
   await expect(page.getByText("1 entry this quarter outside any campaign.")).toBeVisible();
+
+  // A month with nothing in it points at the next entry; the cancelled one is skipped.
+  await page.goto(page.url().replace(/\?.*$/, "?date=2026-12-01"));
+  await expect(page.getByTestId("empty-period").getByRole("link")).toHaveText("Visa explainer on 7 Jan 2027");
 });

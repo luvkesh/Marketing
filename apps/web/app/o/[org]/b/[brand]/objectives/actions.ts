@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { CATEGORIES, CONSTRAINT_KINDS, oneOf } from "@/lib/objectives";
+import { CATEGORIES, CONSTRAINT_KINDS, OBJECTIVE_STATUSES, oneOf } from "@/lib/objectives";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/objectives`;
 
@@ -38,6 +38,38 @@ export async function createObjective(
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
   return { ok: `Goal "${result.data.name}" added.` };
+}
+
+/** The goal as edited: name, dates, status and its limits (a limit left empty is removed). */
+export async function saveObjective(
+  org: string,
+  brand: string,
+  objective: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const kinds = form.getAll("constraint_kind").map(String);
+  const constraints = form
+    .getAll("constraint")
+    .map((value, i) => ({ kind: oneOf(kinds[i] ?? "", CONSTRAINT_KINDS, "other"), description: String(value).trim() }))
+    .filter((c) => c.description);
+  const client = await api(`${base(org, brand)}/${objective}`);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}", {
+    params: { path: { org_id: org, brand_id: brand, objective_id: objective } },
+    body: {
+      name: text(form, "name"),
+      category: oneOf(text(form, "category"), CATEGORIES, "other"),
+      description: optional(form, "description"),
+      status: oneOf(text(form, "status"), OBJECTIVE_STATUSES, "active"),
+      priority: Number(text(form, "priority") || 3),
+      timeframe_start: text(form, "timeframe_start"),
+      timeframe_end: text(form, "timeframe_end"),
+      constraints,
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: "Goal saved." };
 }
 
 export async function saveWeights(
@@ -86,5 +118,5 @@ export async function saveTarget(
   );
   if (result.error) return problemState(result.error);
   revalidatePath(`${base(org, brand)}/${objective}`);
-  return { ok: `Target for ${result.data.kpi_key} saved.` };
+  return { ok: "Target saved." };
 }

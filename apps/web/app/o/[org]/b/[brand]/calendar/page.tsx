@@ -5,9 +5,11 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { monthLabel, WAITING } from "@/lib/monthly-plans";
+import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
 import { pageMarks } from "@/lib/content-pages";
 import {
+  addDays,
   anchorDay,
   CALENDAR_VIEW_LABEL,
   CALENDAR_VIEWS,
@@ -88,6 +90,16 @@ export default async function Calendar({
       .then((r) => data(r, returnTo)),
   ]);
   const href = (id: string) => `${base}/calendar/${id}`;
+  // An empty period says so and points at the next entry, so a calendar whose entries are
+  // all next month does not look like an empty calendar.
+  const upcoming =
+    entries.length === 0 && view !== "timeline"
+      ? await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+            params: { path, query: { from: addDays(p.end, 1), to: addDays(p.end, 180) } },
+          })
+          .then((r) => data(r, returnTo).find((e) => e.status !== "cancelled") ?? null)
+      : null;
   // The posts of each entry (backlog 5.4.7): the most urgent one shows on the entry.
   // Website entries show their page instead (backlog 6.4.2): verified once it is live.
   const marks = new Map([...pageMarks(pages), ...postMarks(posts)]);
@@ -129,6 +141,22 @@ export default async function Calendar({
               </nav>
             </div>
           </div>
+          {entries.length === 0 && view !== "timeline" && view !== "list" ? (
+            <p className="text-sm text-fg-muted" data-testid="empty-period">
+              Nothing is planned for this {unit}.{" "}
+              {upcoming ? (
+                <>
+                  Next up:{" "}
+                  <Link href={here(view, upcoming.planned_local.slice(0, 10))} className="text-accent hover:underline">
+                    {upcoming.topic} on {dayLabel(upcoming.planned_local.slice(0, 10))}
+                  </Link>
+                  .
+                </>
+              ) : (
+                "Plan an entry with the form, or ask the AI planner for a monthly plan."
+              )}
+            </p>
+          ) : null}
           {view === "month" ? (
             <MonthView
               anchor={anchor}

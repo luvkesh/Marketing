@@ -46,6 +46,11 @@ def pixels(data: bytes) -> Image.Image:
     return Image.open(io.BytesIO(data)).convert("RGB")
 
 
+def near(found: Any, wanted: tuple[int, int, int]) -> bool:
+    """The same colour, within what JPEG's rounding moves a flat area by."""
+    return all(abs(a - b) <= 3 for a, b in zip(found, wanted, strict=True))
+
+
 # --- the picture work, in its child process -------------------------------------------------
 
 
@@ -82,7 +87,7 @@ def test_the_product_stands_centred_a_little_below_the_middle() -> None:
 async def test_plain_and_painted_pictures_keep_the_products_own_pixels() -> None:
     cut = cut_out()
     plain = await photo_stage.plain(cut, 1024, 1024, "#ffffff", "#ececec")
-    assert (plain.mime, plain.width, plain.height) == ("image/png", 1024, 1024)
+    assert (plain.mime, plain.width, plain.height) == ("image/jpeg", 1024, 1024)
     drawn = pixels(plain.content)
     assert drawn.getpixel((512, 512)) == RED
     assert drawn.getpixel((5, 5)) == (255, 255, 255)
@@ -101,11 +106,9 @@ async def test_plain_and_painted_pictures_keep_the_products_own_pixels() -> None
     Image.new("RGB", (1024, 1024), (10, 200, 10)).save(painted, "PNG")
     done = await photo_stage.finish(painted.getvalue(), cut, 896, 1120)
     final = pixels(done.content)
-    assert (final.size, final.getpixel((448, 560)), final.getpixel((5, 5))) == (
-        (896, 1120),
-        RED,
-        (10, 200, 10),
-    )
+    assert final.size == (896, 1120)
+    assert near(final.getpixel((448, 560)), RED)
+    assert near(final.getpixel((5, 5)), (10, 200, 10))
 
     empty = io.BytesIO()
     Image.new("RGBA", (200, 200), (0, 0, 0, 0)).save(empty, "PNG")
@@ -228,7 +231,9 @@ async def test_a_photo_becomes_a_studio_picture_and_its_cut_out_is_kept(
     assert coloured.status_code == 201, coloured.text
     assert coloured.json()["version"]["generation"]["backdrop"] == ["#0f766e", "#0d655f"]
     back = pixels(await bytes_of(t, s3_store, coloured.json()["version"]))
-    assert (back.size, back.getpixel((5, 5))) == ((768, 1344), (15, 118, 110))
+    assert back.size == (768, 1344)
+    assert near(back.getpixel((5, 5)), (15, 118, 110))
+    assert coloured.json()["version"]["filename"].endswith(".jpg")
     assert len(await ledger(t, test_db)) == 1
 
 

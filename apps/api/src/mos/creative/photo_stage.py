@@ -191,6 +191,15 @@ def _open(data: bytes) -> Any:
     return picture
 
 
+def _jpeg(picture: Any) -> str:
+    """A finished picture: JPEG, which every platform's posts take (Instagram takes no PNG)."""
+    import io
+
+    out = io.BytesIO()
+    picture.save(out, "JPEG", quality=JPEG_QUALITY)
+    return _b64(out.getvalue())
+
+
 def _png(picture: Any) -> str:
     import io
 
@@ -301,7 +310,13 @@ def _plain(request: dict[str, Any]) -> dict[str, Any]:
     shadow = shadow.filter(ImageFilter.GaussianBlur(max(2, width // 48)))
     backdrop = Image.alpha_composite(backdrop, shadow)
     backdrop.alpha_composite(subject, (left, top))
-    return {"ok": True, "image": _png(backdrop.convert("RGB")), "width": width, "height": height}
+    return {
+        "ok": True,
+        "image": _jpeg(backdrop.convert("RGB")),
+        "mime": "image/jpeg",
+        "width": width,
+        "height": height,
+    }
 
 
 def _scene(request: dict[str, Any]) -> dict[str, Any]:
@@ -332,7 +347,13 @@ def _finish(request: dict[str, Any]) -> dict[str, Any]:
         painted = painted.resize((width, height), Image.Resampling.LANCZOS)
     subject, left, top = _subject(base64.b64decode(request["cutout"]), (width, height))
     painted.alpha_composite(subject, (left, top))
-    return {"ok": True, "image": _png(painted.convert("RGB")), "width": width, "height": height}
+    return {
+        "ok": True,
+        "image": _jpeg(painted.convert("RGB")),
+        "mime": "image/jpeg",
+        "width": width,
+        "height": height,
+    }
 
 
 OPS: Final = {"prepare": _prepare, "plain": _plain, "scene": _scene, "finish": _finish}

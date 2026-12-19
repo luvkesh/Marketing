@@ -254,8 +254,10 @@ async def _keep(
     generation: dict[str, Any],
     cost_nanos: int,
     name: str,
+    mime: str = "image/png",
 ) -> AssetVersion:
-    """The PNG as the asset's next version, ``verifying``."""
+    """The image as the asset's next version, ``verifying``."""
+    ending = "jpg" if mime == "image/jpeg" else "png"
     last = await session.scalar(
         select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
     )
@@ -269,8 +271,8 @@ async def _keep(
         version=(last or 0) + 1,
         origin="generated",
         status="verifying",
-        filename=f"{name}-{version_id.hex[-8:]}.png",
-        declared_type="image/png",
+        filename=f"{name}-{version_id.hex[-8:]}.{ending}",
+        declared_type=mime,
         size_bytes=len(content),
         storage_key=assets.storage_key(ctx.org_id, asset.brand_id, asset.id, version_id),
         similar_to=[],
@@ -283,7 +285,7 @@ async def _keep(
     )
     session.add(version)
     await session.flush()
-    await store.put_once(version.storage_key, content, "image/png")
+    await store.put_once(version.storage_key, content, mime)
     return version
 
 
@@ -568,6 +570,7 @@ async def picture(
         },
         cost,
         "studio",
+        drawn.mime,
     )
     await audit.record(
         session,

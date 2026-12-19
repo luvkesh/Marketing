@@ -40,6 +40,7 @@ from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
+from mos.research.models import BrandScan, ResearchSiteRead
 from tests.conftest import DbHandles
 from tests.helpers import (
     KEY,
@@ -171,6 +172,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "profile-drafts/": "research_profile_draft",
     "questions/": "research_question",
     "site-reads/": "research_site_read",
+    "brand-scans/": "brand_scan",
     "research/sources/": "research_source",
     "sites/": "site",
     "changes/": "site_change",
@@ -697,6 +699,31 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
                 campaigns=1,
                 gaps=[],
                 dropped=[],
+                data_realm="test",
+            )
+        )
+        # A finished read of B's site and its brand scan, as the BrandScan workflow keeps it.
+        b_read = ResearchSiteRead(
+            organization_id=UUID(t.org),
+            brand_id=UUID(t.brand),
+            domain="b-site.example",
+            max_pages=1,
+            status="read",
+            requested_by=reviewer,
+            finished_at=datetime.now(UTC),
+        )
+        session.add(b_read)
+        await session.flush()
+        session.add(
+            BrandScan(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                site_read_id=b_read.id,
+                domain="b-site.example",
+                status="scanned",
+                pages_scanned=1,
+                found={"name": {"text": MARKER, "page": "https://b-site.example/"}},
+                applied={},
                 data_realm="test",
             )
         )

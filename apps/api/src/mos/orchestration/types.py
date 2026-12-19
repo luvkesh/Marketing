@@ -377,6 +377,27 @@ class SiteAuditReport(BaseModel):
     fixed: int = 0
 
 
+class BrandScanRequest(BaseModel):
+    """Scan a finished read of the brand's own site for its profile (``BrandScan``,
+    backlog 1.4.7)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    site_read_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"brand-scan:{self.site_read_id}"
+
+
+class BrandScanReport(BaseModel):
+    """The scan made, or None when the read was not finished."""
+
+    site_read_id: UUID
+    scan_id: UUID | None = None
+    status: str | None = None
+
+
 class SiteReadPlan(BaseModel):
     """The site's pages to read, as captures in reading order."""
 

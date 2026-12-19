@@ -43,6 +43,7 @@ from mos.orchestration.activities import (
     AssistantActivities,
     AssistantTurnActivities,
     AuditActivities,
+    BrandScanActivities,
     BudgetStopActivities,
     CampaignPauseActivities,
     CaptureActivities,
@@ -94,6 +95,7 @@ from mos.orchestration.workflows import (
     AssistantTurnWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
+    BrandScanWorkflow,
     BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -211,6 +213,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             WebCaptureWorkflow,
             SiteReadWorkflow,
             SiteAuditWorkflow,
+            BrandScanWorkflow,
             MonthlyPlanWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
@@ -338,6 +341,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
+    brand_scans = BrandScanActivities(deps.maker, deps.store, deps.fetcher)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -363,6 +367,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         release.release,
         pages.capture,
         sites.discover,
+        brand_scans.run,
         publish.attempt,
         reply.attempt,
         change.attempt,

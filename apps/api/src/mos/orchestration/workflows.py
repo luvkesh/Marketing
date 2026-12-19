@@ -27,6 +27,7 @@ with workflow.unsafe.imports_passed_through():
         AssistantActivities,
         AssistantTurnActivities,
         AuditActivities,
+        BrandScanActivities,
         BudgetStopActivities,
         CampaignPauseActivities,
         CaptureActivities,
@@ -97,6 +98,8 @@ with workflow.unsafe.imports_passed_through():
         AssistantTurnRunRequest,
         AssistantTurnStep,
         AuditVerifyReport,
+        BrandScanReport,
+        BrandScanRequest,
         BudgetStopRequest,
         CampaignPauseReport,
         CampaignPauseRequest,
@@ -696,6 +699,26 @@ class SiteAuditWorkflow:
         report: SiteAuditReport = await workflow.execute_activity_method(
             SiteAuditActivities.run,
             request,
+            start_to_close_timeout=AUDIT_TIMEOUT,
+            heartbeat_timeout=AUDIT_HEARTBEAT,
+            retry_policy=RetryPolicy(initial_interval=timedelta(seconds=30), maximum_attempts=3),
+        )
+        return report
+
+
+@workflow.defn(name="BrandScan")
+class BrandScanWorkflow:
+    """Scans the brand's own site for its profile from a finished read of it (backlog 1.4.7),
+    started by the outbox relay under ``request.workflow_id`` when the read finishes. One
+    activity on the connectors pool (it fetches the home page's style sheets): it parses the
+    stored pages and records the scan in one transaction, so a retry finds the scan it made."""
+
+    @workflow.run
+    async def run(self, request: BrandScanRequest) -> BrandScanReport:
+        report: BrandScanReport = await workflow.execute_activity_method(
+            BrandScanActivities.run,
+            request,
+            task_queue=sibling(workflow.info().task_queue, "connectors"),
             start_to_close_timeout=AUDIT_TIMEOUT,
             heartbeat_timeout=AUDIT_HEARTBEAT,
             retry_policy=RetryPolicy(initial_interval=timedelta(seconds=30), maximum_attempts=3),

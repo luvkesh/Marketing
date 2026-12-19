@@ -75,6 +75,8 @@ from mos.orchestration.types import (
     AssistantTurnStep,
     AuditChainBreak,
     AuditVerifyReport,
+    BrandScanReport,
+    BrandScanRequest,
     CampaignPauseRound,
     ChangeState,
     ClaimedRuns,
@@ -126,6 +128,7 @@ from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.recovery import sending as recovery_sending
+from mos.research import brand_scan as brand_scans
 from mos.research import capture as captures
 from mos.research import query_pages, refreshes, trends
 from mos.research import site as sites
@@ -966,6 +969,32 @@ class SiteReadActivities:
     ) -> SiteReadReport:
         row = await sites.fail(self.maker, request.org_id, request.site_read_id, reason, detail)
         return SiteReadReport(site_read_id=row.id, status=row.status, reason=row.reason)
+
+
+@dataclass
+class BrandScanActivities:
+    """Scans a finished read of the brand's own site for its profile (mos.research.brand_scan).
+    Runs on the connectors pool, the only one with a page fetcher (for the home page's style
+    sheets); parses each page in a child process."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    fetcher: PageFetcher | None = None
+
+    @activity.defn(name="research_brand_scan")
+    async def run(self, request: BrandScanRequest) -> BrandScanReport:
+        async with _heartbeats(activity.info().heartbeat_timeout):
+            try:
+                made = await brand_scans.scan(
+                    self.maker, self.store, self.fetcher, request.org_id, request.site_read_id
+                )
+            except ProblemError as problem:
+                raise as_application_error(problem) from None
+        if made is None:
+            return BrandScanReport(site_read_id=request.site_read_id)
+        return BrandScanReport(
+            site_read_id=request.site_read_id, scan_id=made.id, status=made.status
+        )
 
 
 @dataclass

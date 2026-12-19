@@ -5098,6 +5098,642 @@
         "title": "BrandOut",
         "type": "object"
       },
+      "BrandScanChangesOut": {
+        "description": "What changed on the site since the previous scan; a kind that did not change is\nleft out.",
+        "properties": {
+          "colors_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanColorOut"
+            },
+            "title": "Colors Added",
+            "type": "array"
+          },
+          "colors_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanColorOut"
+            },
+            "title": "Colors Removed",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fonts_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanFontOut"
+            },
+            "title": "Fonts Added",
+            "type": "array"
+          },
+          "fonts_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanFontOut"
+            },
+            "title": "Fonts Removed",
+            "type": "array"
+          },
+          "images_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanImageOut"
+            },
+            "title": "Images Added",
+            "type": "array"
+          },
+          "images_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanImageOut"
+            },
+            "title": "Images Removed",
+            "type": "array"
+          },
+          "logos_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanLogoOut"
+            },
+            "title": "Logos Added",
+            "type": "array"
+          },
+          "logos_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanLogoOut"
+            },
+            "title": "Logos Removed",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "products_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanProductOut"
+            },
+            "title": "Products Added",
+            "type": "array"
+          },
+          "products_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanProductOut"
+            },
+            "title": "Products Removed",
+            "type": "array"
+          },
+          "products_repriced": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanProductChangeOut"
+            },
+            "title": "Products Repriced",
+            "type": "array"
+          },
+          "socials_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanSocialOut"
+            },
+            "title": "Socials Added",
+            "type": "array"
+          },
+          "socials_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanSocialOut"
+            },
+            "title": "Socials Removed",
+            "type": "array"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "BrandScanChangesOut",
+        "type": "object"
+      },
+      "BrandScanColorOut": {
+        "properties": {
+          "hex": {
+            "description": "As #rrggbb.",
+            "title": "Hex",
+            "type": "string"
+          },
+          "role": {
+            "description": "theme: the site names it as its theme colour; neutral: a grey, near white or near black.",
+            "enum": [
+              "theme",
+              "brand",
+              "neutral"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "uses": {
+            "description": "How often the site's styles use it.",
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hex",
+          "uses",
+          "role"
+        ],
+        "title": "BrandScanColorOut",
+        "type": "object"
+      },
+      "BrandScanFontOut": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "family",
+          "uses"
+        ],
+        "title": "BrandScanFontOut",
+        "type": "object"
+      },
+      "BrandScanFoundOut": {
+        "description": "What the scan read from the site. Empty for a failed scan.",
+        "properties": {
+          "colors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanColorOut"
+            },
+            "title": "Colors",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fonts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanFontOut"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
+          "images": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanImageOut"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "logos": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanLogoOut"
+            },
+            "title": "Logos",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "products": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanProductOut"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "socials": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BrandScanSocialOut"
+            },
+            "title": "Socials",
+            "type": "array"
+          },
+          "stylesheets_read": {
+            "default": 0,
+            "title": "Stylesheets Read",
+            "type": "integer"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "BrandScanFoundOut",
+        "type": "object"
+      },
+      "BrandScanImageOut": {
+        "properties": {
+          "alt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "alt",
+          "page"
+        ],
+        "title": "BrandScanImageOut",
+        "type": "object"
+      },
+      "BrandScanLogoOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "jsonld",
+              "img",
+              "touch_icon",
+              "icon"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "kind",
+          "page"
+        ],
+        "title": "BrandScanLogoOut",
+        "type": "object"
+      },
+      "BrandScanOut": {
+        "properties": {
+          "applied": {
+            "additionalProperties": true,
+            "title": "Applied",
+            "type": "object"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandScanChangesOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for the brand's first scan: there is nothing to compare with."
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "found": {
+            "$ref": "#/components/schemas/BrandScanFoundOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pages_scanned": {
+            "title": "Pages Scanned",
+            "type": "integer"
+          },
+          "previous_scan_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Scan Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "site_read_id": {
+            "format": "uuid",
+            "title": "Site Read Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "scanned",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "site_read_id",
+          "domain",
+          "status",
+          "reason",
+          "pages_scanned",
+          "found",
+          "previous_scan_id",
+          "changes",
+          "applied",
+          "applied_at",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "BrandScanOut",
+        "type": "object"
+      },
+      "BrandScanProductChangeOut": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/BrandScanProductOut"
+          },
+          "before": {
+            "$ref": "#/components/schemas/BrandScanProductOut"
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "BrandScanProductChangeOut",
+        "type": "object"
+      },
+      "BrandScanProductOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          },
+          "key": {
+            "description": "What identifies it between scans: its address, else its name.",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "price_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In minor units of currency; null if not shown.",
+            "title": "Price Minor"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "description",
+          "image",
+          "sku",
+          "url",
+          "price_minor",
+          "currency",
+          "page"
+        ],
+        "title": "BrandScanProductOut",
+        "type": "object"
+      },
+      "BrandScanSocialOut": {
+        "properties": {
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "url"
+        ],
+        "title": "BrandScanSocialOut",
+        "type": "object"
+      },
+      "BrandScanTextChangeOut": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "BrandScanTextChangeOut",
+        "type": "object"
+      },
+      "BrandScanTextOut": {
+        "properties": {
+          "page": {
+            "description": "The page it was read from.",
+            "title": "Page",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "page"
+        ],
+        "title": "BrandScanTextOut",
+        "type": "object"
+      },
       "BreakGlassIn": {
         "additionalProperties": false,
         "properties": {
@@ -50856,6 +51492,215 @@
         "summary": "Scan",
         "tags": [
           "brand-safety"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans": {
+      "get": {
+        "operationId": "list_brand_scans_api_v1_orgs__org_id__brands__brand_id__brand_scans_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BrandScanOut"
+                  },
+                  "title": "Response List Brand Scans Api V1 Orgs  Org Id  Brands  Brand Id  Brand Scans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Brand Scans",
+        "tags": [
+          "brand-scans"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest": {
+      "get": {
+        "description": "The brand's newest scan, or null before its site was first read.",
+        "operationId": "latest_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans_latest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandScanOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Brand Scan Api V1 Orgs  Org Id  Brands  Brand Id  Brand Scans Latest Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Brand Scan",
+        "tags": [
+          "brand-scans"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}": {
+      "get": {
+        "operationId": "get_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Brand Scan",
+        "tags": [
+          "brand-scans"
         ]
       }
     },

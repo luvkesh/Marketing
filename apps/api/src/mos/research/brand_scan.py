@@ -1,0 +1,412 @@
+"""A scan of the brand's own website for its business profile (backlog 1.4.7).
+
+When a read of the brand's own site finishes (``research.site_read_finished``, the read an
+owner asked for during setup or with Refresh), the ``BrandScan`` workflow calls ``scan``:
+it parses each page the read stored (``mos.research.brand_facts``, in a child process) and
+at most ``MAX_STYLESHEETS`` style sheets that the home page links on the same site (fetched
+once, with the same robots.txt rules and limits as any page), and records what it found:
+
+- the business's name, tagline (the home page's first heading) and description;
+- its colours (theme colours first, then the colours its styles use most; greys apart);
+- its fonts (Google Fonts families and the families its styles name, generic ones left out);
+- its logos (a JSON-LD ``logo``, images that say "logo", touch icons and icons);
+- its images (share images first, then the images on its pages);
+- its products (JSON-LD ``Product`` items and product Open Graph tags, prices as minor
+  units in code, never by a model);
+- its social profiles.
+
+Every item names the page it came from. A scan is compared with the brand's previous one
+(``changes``: what was added or removed, and the texts that changed), so a person sees what
+changed on the site since. Nothing found here is brand knowledge: it is shown for a person
+to pick what to keep. Reading public pages changes nothing outside, so this is not an
+Action Gateway action. Every scan is audited.
+"""
+
+import colorsys
+from collections import Counter
+from collections.abc import Awaitable, Callable, Iterable
+from dataclasses import dataclass
+from typing import Any, Final
+from urllib.parse import urlsplit
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import not_found
+from mos.core.money import to_minor
+from mos.core.storage import ObjectStore
+from mos.research import brand_facts
+from mos.research import service as svc
+from mos.research.brand_facts import BrandFacts, FactsError
+from mos.research.fetch import MAX_BYTES, FetchRefusedError, FetchUnavailableError, PageFetcher
+from mos.research.models import BrandScan, ResearchCapture, ResearchSiteRead, ResearchSource
+from mos.research.site import same_site
+
+CSS_TYPES: Final = {"text/css": "text/css"}
+MAX_STYLESHEETS: Final = 3
+MAX_COLORS: Final = 8
+MAX_NEUTRALS: Final = 2
+MAX_FONTS: Final = 4
+MAX_LOGOS: Final = 6
+MAX_IMAGES: Final = 24
+MAX_PRODUCTS: Final = 50
+# Theme colours count for this many uses of a colour in the styles.
+THEME_WEIGHT: Final = 1000
+_LOGO_RANK: Final = {"jsonld": 0, "img": 1, "touch_icon": 2, "icon": 3}
+_IMAGE_RANK: Final = {"og_image": 0, "twitter_image": 1, "img": 2}
+NO_PAGES: Final = "no_pages"
+
+ReadFacts = Callable[[bytes, str, str], Awaitable[BrandFacts]]
+
+
+def _system(org_id: UUID) -> OrgContext:
+    return OrgContext(org_id=org_id, actor_type="system", actor_id=None)
+
+
+async def _read_facts(data: bytes, url: str, mode: str) -> BrandFacts:
+    return await brand_facts.read(data, url, mode)
+
+
+@dataclass
+class _Page:
+    url: str
+    facts: BrandFacts
+
+
+# --- what a scan found, from parsed pages (pure) --------------------------------------------
+
+
+def is_neutral(hex_color: str) -> bool:
+    """Greys, near white and near black: kept apart from the brand's colours."""
+    r, g, b = (int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    _, lightness, saturation = colorsys.rgb_to_hls(r, g, b)
+    return saturation < 0.15 or lightness > 0.95 or lightness < 0.06
+
+
+def _colors(pages: list[_Page], sheets: list[BrandFacts]) -> list[dict[str, Any]]:
+    uses: Counter[str] = Counter()
+    theme: list[str] = []
+    for facts in [p.facts for p in pages] + sheets:
+        uses.update(facts.colors)
+        theme.extend(c for c in facts.theme_colors if c not in theme)
+    ranked = sorted(
+        set(uses) | set(theme),
+        key=lambda c: (-(uses[c] + (THEME_WEIGHT if c in theme else 0)), c),
+    )
+    brand = [c for c in ranked if not is_neutral(c)][:MAX_COLORS]
+    neutral = [c for c in ranked if is_neutral(c)][:MAX_NEUTRALS]
+    return [
+        {"hex": c, "uses": uses[c], "role": "theme" if c in theme else "brand"} for c in brand
+    ] + [{"hex": c, "uses": uses[c], "role": "neutral"} for c in neutral]
+
+
+def _fonts(pages: list[_Page], sheets: list[BrandFacts]) -> list[dict[str, Any]]:
+    uses: Counter[str] = Counter()
+    shown: dict[str, str] = {}
+    for facts in [p.facts for p in pages] + sheets:
+        for name, count in facts.fonts.items():
+            uses[name.lower()] += count
+            shown.setdefault(name.lower(), name)
+    return [
+        {"family": shown[k], "uses": n}
+        for k, n in sorted(uses.items(), key=lambda kv: (-kv[1], kv[0]))[:MAX_FONTS]
+    ]
+
+
+def _first(pages: list[_Page], pick: Callable[[BrandFacts], list[str]]) -> dict[str, Any] | None:
+    for page in pages:
+        values = pick(page.facts)
+        if values:
+            return {"text": values[0], "page": page.url}
+    return None
+
+
+def _logos(pages: list[_Page]) -> list[dict[str, Any]]:
+    seen: dict[str, dict[str, Any]] = {}
+    for page in pages:
+        for logo in page.facts.logos:
+            seen.setdefault(logo.url, {"url": logo.url, "kind": logo.kind, "page": page.url})
+    ranked = sorted(seen.values(), key=lambda x: _LOGO_RANK.get(str(x["kind"]), 9))
+    return ranked[:MAX_LOGOS]
+
+
+def _images(pages: list[_Page], logos: Iterable[str]) -> list[dict[str, Any]]:
+    skip = set(logos)
+    seen: dict[str, dict[str, Any]] = {}
+    for at, page in enumerate(pages):
+        for image in page.facts.images:
+            path = urlsplit(image.url).path.lower()
+            if image.url in skip or path.endswith((".svg", ".ico", ".gif")):
+                continue
+            seen.setdefault(
+                image.url,
+                {"url": image.url, "alt": image.alt, "page": page.url, "_r": (at, image.kind)},
+            )
+    ranked = sorted(seen.values(), key=lambda x: (_IMAGE_RANK.get(x["_r"][1], 9), x["_r"][0]))
+    return [{k: v for k, v in x.items() if k != "_r"} for x in ranked[:MAX_IMAGES]]
+
+
+def _price(price: str | None, currency: str | None) -> int | None:
+    if price is None or currency is None:
+        return None
+    try:
+        return to_minor(price, currency)
+    except ValueError:
+        return None
+
+
+def _products(pages: list[_Page]) -> list[dict[str, Any]]:
+    seen: dict[str, dict[str, Any]] = {}
+    for page in pages:
+        for p in page.facts.products:
+            key = product_key(p.url, p.name)
+            seen.setdefault(
+                key,
+                {
+                    "key": key,
+                    "name": p.name,
+                    "description": p.description,
+                    "image": p.image,
+                    "sku": p.sku,
+                    "url": p.url,
+                    "price_minor": _price(p.price, p.currency),
+                    "currency": p.currency,
+                    "page": page.url,
+                },
+            )
+    return list(seen.values())[:MAX_PRODUCTS]
+
+
+def product_key(url: str | None, name: str) -> str:
+    return url or " ".join(name.lower().split())
+
+
+def _socials(pages: list[_Page]) -> list[dict[str, Any]]:
+    seen: dict[str, str] = {}
+    for page in pages:
+        for platform, url in page.facts.socials.items():
+            seen.setdefault(platform, url)
+    return [{"platform": k, "url": v} for k, v in sorted(seen.items())]
+
+
+def assemble(pages: list[_Page], sheets: list[BrandFacts]) -> dict[str, Any]:
+    """What a scan found, from its parsed pages (the home page first) and style sheets."""
+    logos = _logos(pages)
+    return {
+        "name": _first(pages, lambda f: f.site_names),
+        "tagline": _first(pages[:1], lambda f: f.headings) or _first(pages[:1], lambda f: f.titles),
+        "description": _first(pages, lambda f: f.descriptions),
+        "colors": _colors(pages, sheets),
+        "fonts": _fonts(pages, sheets),
+        "logos": logos,
+        "images": _images(pages, (x["url"] for x in logos)),
+        "products": _products(pages),
+        "socials": _socials(pages),
+        "stylesheets_read": len(sheets),
+    }
+
+
+# What identifies an item of each listed kind, to tell what was added or removed.
+LISTS: Final = {
+    "colors": "hex",
+    "fonts": "family",
+    "logos": "url",
+    "images": "url",
+    "products": "key",
+    "socials": "url",
+}
+TEXTS: Final = ("name", "tagline", "description")
+
+
+def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    """What changed between two scans: per listed kind the items added and removed; per
+    text its value before and after. Kinds without a change are left out."""
+    changes: dict[str, Any] = {}
+    for kind in TEXTS:
+        old = (before.get(kind) or {}).get("text")
+        new = (after.get(kind) or {}).get("text")
+        if old != new:
+            changes[kind] = {"before": old, "after": new}
+    for kind, key in LISTS.items():
+        old_items = {str(x[key]).lower(): x for x in before.get(kind) or []}
+        new_items = {str(x[key]).lower(): x for x in after.get(kind) or []}
+        added = [x for k, x in new_items.items() if k not in old_items]
+        removed = [x for k, x in old_items.items() if k not in new_items]
+        changed: list[dict[str, Any]] = []
+        if kind == "products":
+            for k, x in new_items.items():
+                old = old_items.get(k)
+                if old is not None and (old.get("price_minor"), old.get("currency")) != (
+                    x.get("price_minor"),
+                    x.get("currency"),
+                ):
+                    changed.append({"before": old, "after": x})
+        if added or removed or changed:
+            entry: dict[str, Any] = {"added": added, "removed": removed}
+            if kind == "products":
+                entry["changed"] = changed
+            changes[kind] = entry
+    return changes
+
+
+# --- the scan -------------------------------------------------------------------------------
+
+
+async def _pages(
+    session: AsyncSession, site_read_id: UUID
+) -> list[tuple[str, str]]:  # (url, stored html key)
+    rows = await session.execute(
+        select(ResearchSource.url, ResearchSource.snapshot_storage_key, ResearchCapture.url)
+        .join(
+            ResearchSource,
+            (ResearchSource.organization_id == ResearchCapture.organization_id)
+            & (ResearchSource.id == ResearchCapture.source_id),
+        )
+        .where(ResearchCapture.site_read_id == site_read_id, ResearchCapture.status == "captured")
+        .order_by(ResearchCapture.created_at, ResearchCapture.id)
+    )
+    return [
+        (source_url or capture_url, key)
+        for source_url, key, capture_url in rows
+        if key and key.endswith(".html")
+    ]
+
+
+async def _stylesheets(
+    fetcher: PageFetcher | None, home: _Page | None, domain: str, read_facts: ReadFacts
+) -> list[BrandFacts]:
+    """The home page's style sheets on the site itself, each fetched once."""
+    if fetcher is None or home is None:
+        return []
+    sheets: list[BrandFacts] = []
+    wanted = [
+        u for u in home.facts.stylesheets if same_site((urlsplit(u).hostname or "").lower(), domain)
+    ]
+    for url in wanted[:MAX_STYLESHEETS]:
+        try:
+            page = await fetcher.fetch(url, types=CSS_TYPES)
+            sheets.append(await read_facts(page.body, page.url, "css"))
+        except (FetchRefusedError, FetchUnavailableError, FactsError):
+            continue
+    return sheets
+
+
+async def scan(
+    maker: async_sessionmaker[AsyncSession],
+    store: ObjectStore,
+    fetcher: PageFetcher | None,
+    org_id: UUID,
+    site_read_id: UUID,
+    *,
+    read_facts: ReadFacts = _read_facts,
+    beat: Callable[[], None] | None = None,
+) -> BrandScan | None:
+    """Scans a finished read of the brand's site. Run again for the same read, it returns
+    the scan it made. None when the read is not finished."""
+    ctx = _system(org_id)
+    async with tenant_session(ctx, maker) as session:
+        read = await session.get(ResearchSiteRead, site_read_id)
+        if read is None:
+            raise not_found("site read")
+        if read.status != "read":
+            return None
+        done = await session.scalar(select(BrandScan).where(BrandScan.site_read_id == read.id))
+        if done is not None:
+            return done
+        brand_id, domain = read.brand_id, read.domain
+        stored = await _pages(session, site_read_id)
+    pages: list[_Page] = []
+    for url, key in stored:
+        if beat is not None:
+            beat()
+        try:
+            body = await store.read(key, MAX_BYTES)
+            pages.append(_Page(url, await read_facts(body, url, "html")))
+        except FactsError:
+            continue
+    sheets = await _stylesheets(fetcher, pages[0] if pages else None, domain, read_facts)
+    found = assemble(pages, sheets) if pages else {}
+    async with tenant_session(ctx, maker) as session:
+        done = await session.scalar(select(BrandScan).where(BrandScan.site_read_id == site_read_id))
+        if done is not None:
+            return done
+        previous = await session.scalar(
+            select(BrandScan)
+            .where(BrandScan.brand_id == brand_id, BrandScan.status == "scanned")
+            .order_by(BrandScan.created_at.desc(), BrandScan.id.desc())
+            .limit(1)
+        )
+        row = BrandScan(
+            organization_id=org_id,
+            brand_id=brand_id,
+            site_read_id=site_read_id,
+            domain=domain,
+            status="scanned" if pages else "failed",
+            reason=None if pages else NO_PAGES,
+            pages_scanned=len(pages),
+            found=found,
+            previous_scan_id=previous.id if previous is not None and pages else None,
+            changes=compare(previous.found, found) if previous is not None and pages else None,
+            applied={},
+            data_realm=await svc.org_realm(session, ctx),
+        )
+        try:
+            async with session.begin_nested():
+                session.add(row)
+                await session.flush()
+        except IntegrityError:  # scanned at the same moment by a retry
+            again = await session.scalar(
+                select(BrandScan).where(BrandScan.site_read_id == site_read_id)
+            )
+            if again is None:
+                raise
+            return again
+        await audit.record(
+            session,
+            ctx,
+            "research.brand_scan_finished",
+            "brand_scan",
+            row.id,
+            {
+                "brand_id": str(brand_id),
+                "site_read_id": str(site_read_id),
+                "status": row.status,
+                "pages": len(pages),
+                "found": {k: len(found.get(k) or []) for k in LISTS},
+                "changed": sorted(row.changes or {}),
+            },
+        )
+        return row
+
+
+# --- reading scans ---------------------------------------------------------------------------
+
+
+async def latest(session: AsyncSession, brand_id: UUID) -> BrandScan | None:
+    return await session.scalar(
+        select(BrandScan)
+        .where(BrandScan.brand_id == brand_id)
+        .order_by(BrandScan.created_at.desc(), BrandScan.id.desc())
+        .limit(1)
+    )
+
+
+async def get(session: AsyncSession, brand_id: UUID, scan_id: UUID) -> BrandScan:
+    row = await session.get(BrandScan, scan_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("brand scan")
+    return row
+
+
+async def history(session: AsyncSession, brand_id: UUID, limit: int) -> list[BrandScan]:
+    rows = await session.scalars(
+        select(BrandScan)
+        .where(BrandScan.brand_id == brand_id)
+        .order_by(BrandScan.created_at.desc(), BrandScan.id.desc())
+        .limit(limit)
+    )
+    return list(rows)

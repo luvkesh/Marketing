@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { QaPanel } from "@/components/qa-panel";
-import { MODES, fieldLabel } from "@/lib/adaptation";
+import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { PUBLISHING_ROLES } from "@/lib/publishing";
@@ -133,7 +133,8 @@ export default async function AdaptationPage({
     moveAdaptation.bind(null, org, brand, adaptation.id, status);
   const revise = `${base}/content/${adaptation.master_content_id}/adapt?from=${adaptation.id}`;
   const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
-  const mode = MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
+  // How it was made from the main version, said as something done ("Converted to another form").
+  const mode = MODE_DONE[adaptation.mode] ?? MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
   return (
     <>
       <PageHeader

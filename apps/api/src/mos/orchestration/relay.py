@@ -28,6 +28,8 @@ turned into Temporal calls:
   and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
+- ``planning.month_kit_requested`` starts ``MonthKit``, which plans a month in one go once:
+  the kit's ideas, a strategy draft and its monthly plan (it ends ready or failed);
 - ``creative.production_requested`` starts ``ContentProduction``, which has the copywriter
   write and the Brand Guardian review master content for a brief once (it ends ready or
   escalated for people, or failed);
@@ -143,6 +145,7 @@ from mos.orchestration.types import (
     DataExportRequest,
     EmailCampaignRequest,
     GraphRequest,
+    MonthKitRunRequest,
     MonthlyPlanRunRequest,
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
@@ -182,6 +185,7 @@ from mos.orchestration.workflows import (
     DataExportWorkflow,
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -240,6 +244,7 @@ class Relay:
             "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
+            "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
@@ -394,6 +399,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 MonthlyPlanWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_month_kit(self, event: OutboxEvent) -> None:
+        request = MonthKitRunRequest(org_id=event.organization_id, kit_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                MonthKitWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

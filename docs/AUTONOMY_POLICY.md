@@ -43,7 +43,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | experiment.start | | | as built (8.1.2): content experiments only, never routine (L5 alone; below, a person approves); it spends nothing and touches no platform, each arm's posts being published by their own `content.publish`; paid experiments are refused until 7.4.2 part 2 and will reserve spend through each arm's `ads.create_campaign` |
 | strategy.revise | | | L5 only; produces new strategy version, notifies owners |
 | calendar.revise_future | | | entries > 48h ahead, before and after the change; at L5 too, a change within 48h needs a person |
-| calendar.plan_month | | | never routine: a month of new entries from the CMO planner needs a person below L5 |
+| calendar.plan_month | | | never routine: a month of new entries from the CMO planner needs a person below L5. A plan drafted for a month kit ("Plan my month", 3.4.4) waits for a person at every level, L5 included, because its strategy and ideas wait for the same approval |
 | integration.connect | | | never (always human, §4) |
 | integration.revoke | | | never (always human, §4) |
 | integration.crm_sync | | | creates or updates at most 100 scored leads in the brand's HubSpot or Zoho CRM, matched by email, only contacts with a current email opt-in and not suppressed (growth EG.5); no customer sees it; asked as the person who sent it |

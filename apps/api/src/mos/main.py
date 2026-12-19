@@ -54,6 +54,7 @@ from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
 from mos.api.model_routes import router as model_router
+from mos.api.month_kit_routes import router as month_kit_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
@@ -243,6 +244,7 @@ def create_app(
     app.include_router(campaign_router)
     app.include_router(calendar_router)
     app.include_router(monthly_plan_router)
+    app.include_router(month_kit_router)
     app.include_router(measurement_router)
     app.include_router(search_query_router)
     app.include_router(trend_router)

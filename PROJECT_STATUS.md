@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "AI search visibility: the weekly check as a scheduled task" (backlog AS.4; migration 0236).
+  - New scheduled task kind `ai_search_check` (`knowledge.write`, department research): each run makes one AI search check as the person the task runs as (`ai_search.start_check`). No questions, today's check already made, or no assistant reachable are "nothing to do" (the run is skipped with the reason, not failed). Migration 0236 adds the kind to `ck_scheduled_task_kind_valid`.
+  - The chat assistant can set it up (`schedule.ai_search_check`; added to the assistant's eval set action list). The web task cards know the kind; it joins the "new task" picker with the AI search page (AS.5).
+  - Verified: `tests/test_ai_search.py` (16), scheduled task and assistant tests, web typecheck, lint and vitest.
 - PR "AI search visibility: what to fix" (backlog AS.3; no migration).
   - `GET /ai-search/advice?realm=` (`knowledge.read`) reads the newest finished check and finds, in code (`mos.ai_search.advice`, `ai_search_advice@1`), what to fix per question: `make_page` (an assistant did not name the business and none of its own pages read into research is about the question), `improve_page` (a page matches: at least two of the question's words in its title or address; that page's open site-audit issues are listed), `get_listed` (the outside sites the answers that left it out were built from, most cited first, and the competitors they named), `fix_cited_page` (assistants cited one of its pages that has open audit issues).
   - Each suggestion names the answers it rests on and the assistants that left the business out. Questions most assistants missed come first. A question no assistant answered gives no suggestion. Nothing is stored and no model writes a suggestion; the text says what the sampled answers show, never that a fix earns a mention.

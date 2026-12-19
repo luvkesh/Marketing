@@ -199,6 +199,11 @@ class WeeklyReviewScheduleArgs(ScheduleArgs):
         return {}
 
 
+class AiSearchCheckScheduleArgs(ScheduleArgs):
+    def params(self) -> dict[str, Any]:
+        return {}
+
+
 class ResearchQuestionScheduleArgs(ScheduleArgs):
     question: str = Field(min_length=3, max_length=500)
 
@@ -424,6 +429,16 @@ ACTIONS: Final[dict[str, Action]] = {
             schedules.kind_of("trend_check").permission,
             lambda a: f"Look for rising searches {_when(a)}.",
             schedules="trend_check",
+        ),
+        Action(
+            "schedule.ai_search_check",
+            "Set up an AI search check on a schedule: it asks ChatGPT, Gemini and Perplexity "
+            "the questions your customers ask and reads whether they name the business.",
+            AiSearchCheckScheduleArgs,
+            dict(_SCHEDULE_TAKES),
+            schedules.kind_of("ai_search_check").permission,
+            lambda a: f"Check whether AI assistants name the business {_when(a)}.",
+            schedules="ai_search_check",
         ),
         Action(
             "schedule.weekly_review",

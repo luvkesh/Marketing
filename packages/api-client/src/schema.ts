@@ -23334,7 +23334,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -23405,7 +23405,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -23455,7 +23455,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Name */
             name: string;
             /** Params Schema */
@@ -23501,7 +23501,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */

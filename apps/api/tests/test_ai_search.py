@@ -673,3 +673,31 @@ async def test_advice_rests_on_the_newest_check(t: Team, test_db: DbHandles) -> 
     if "best travel agent in Delhi" in missed:
         assert ("best travel agent in Delhi", "make_page") in kinds
     assert (await t.call("viewer", "GET", "/ai-search/advice")).json()["check_id"] is None
+
+
+# --- weekly (AS.4) -----------------------------------------------------------------------------
+
+
+@pytest.mark.integration
+async def test_a_scheduled_task_makes_the_check(t: Team) -> None:
+    body = {"kind": "ai_search_check", "cadence": "weekly", "weekday": 1, "time_of_day": "09:00"}
+    body["realm"] = "demo"
+    assert (await t.call("viewer", "POST", "/scheduled-tasks", body)).status_code == 403
+    task = await t.made("marketer", "POST", "/scheduled-tasks", body)
+    assert (task["title"], task["data_realm"]) == ("AI search check", "demo")
+    # No questions yet: nothing to do, not a failure.
+    ran = await t.made("marketer", "POST", f"/scheduled-tasks/{task['id']}/run", None)
+    assert (ran["status"], ran["reason_code"]) == ("skipped", "no_questions")
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": "best travel agent in Delhi"})
+    ran = await t.made("marketer", "POST", f"/scheduled-tasks/{task['id']}/run", None)
+    assert ran["status"] == "succeeded", ran
+    (check,) = (await t.call("viewer", "GET", "/ai-search-checks?realm=demo")).json()
+    assert (ran["result_ref_type"], ran["result_ref_id"]) == ("ai_search_check", check["id"])
+    assert "sampled answers named the business" in ran["result"]
+    # The same day again: one check a day, so the run is skipped.
+    ran = await t.made("marketer", "POST", f"/scheduled-tasks/{task['id']}/run", None)
+    assert (ran["status"], ran["reason_code"]) == ("skipped", "checked_today")
+    # A live task with no key on the platform: skipped, with what is missing.
+    live = await t.made("marketer", "POST", "/scheduled-tasks", {**body, "realm": "live"})
+    ran = await t.made("marketer", "POST", f"/scheduled-tasks/{live['id']}/run", None)
+    assert (ran["status"], ran["reason_code"]) == ("skipped", "no_assistant_reachable")

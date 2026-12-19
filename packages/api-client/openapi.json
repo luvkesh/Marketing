@@ -35314,7 +35314,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"
@@ -35504,7 +35505,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"
@@ -35608,7 +35610,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Key",
             "type": "string"
@@ -35691,7 +35694,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"

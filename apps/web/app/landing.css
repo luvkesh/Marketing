@@ -2014,3 +2014,8 @@
 .sgd-control {
   padding: 0 24px 22px;
 }
+
+/* On the dark team band a dark shadow reads as a smudge: the 3D pictures get a soft glow. */
+.sg-night .sg-3d {
+  filter: drop-shadow(0 0 22px rgb(52 211 153 / 0.35));
+}

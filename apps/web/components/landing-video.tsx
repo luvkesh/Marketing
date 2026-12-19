@@ -20,7 +20,7 @@ function wantsCalm(): boolean {
 
 /**
  * The product tour at the top of the landing page (lib/site.ts VIDEO_TOUR): a short video of
- * the app itself. A voice reads each part's words over quiet music, and the same words are
+ * the app itself. A warm voice talks over quiet music, and each part's short words are
  * written on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
@@ -182,12 +182,10 @@ export function LandingVideo() {
           {now ? now.text : "Press play to watch."}
         </p>
         <div className="sr-only">
-          <p>{VIDEO_TOUR.title}: a short video of the app on a demo business, with a voice and music. What it says:</p>
+          <p>{VIDEO_TOUR.title}: a short video of the app on a demo business, with a voice and music. What the voice says:</p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (
-              <li key={item.start}>
-                {item.title} {item.text}
-              </li>
+              <li key={item.start}>{item.say}</li>
             ))}
           </ol>
         </div>

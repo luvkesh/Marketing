@@ -76,7 +76,8 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT32S",
+      duration: "PT36S",
+      transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-19T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
@@ -103,7 +104,9 @@ describe("landing page search data", () => {
     for (const part of VIDEO_TOUR.parts) {
       expect(part.title.length).toBeLessThanOrEqual(40);
       expect(part.text.length).toBeLessThanOrEqual(110);
-      expect(`${part.title} ${part.text}`).not.toMatch(/\d|guarantee|best|#1|customers love/i);
+      // What the voice says is one or two spoken sentences, and under the same honesty rule.
+      expect(part.say.length).toBeLessThanOrEqual(120);
+      expect(`${part.title} ${part.text} ${part.say}`).not.toMatch(/\d|guarantee|best|#1|customers love/i);
     }
   });
 
@@ -111,9 +114,9 @@ describe("landing page search data", () => {
     expect(videoPartAt(0)?.title).toBe("Meet Super Grow OS.");
     expect(videoPartAt(3.99)?.title).toBe("Meet Super Grow OS.");
     expect(videoPartAt(4)?.title).toBe("Tell it what you want.");
-    expect(videoPartAt(7.5)?.title).toBe("One calm home.");
-    expect(videoPartAt(25)?.title).toBe("You stay in charge.");
-    expect(videoPartAt(31.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(8)?.title).toBe("One calm home.");
+    expect(videoPartAt(30)?.title).toBe("You stay in charge.");
+    expect(videoPartAt(35.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 });

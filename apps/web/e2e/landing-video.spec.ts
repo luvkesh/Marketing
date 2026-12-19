@@ -29,7 +29,7 @@ test("landing page video: nothing is fetched or played for a visitor who asked f
   // The first picture is an ordinary image, and the words are there for a screen reader.
   await expect(page.getByRole("img", { name: /^Super Grow OS guided setup on a demo business/ })).toBeVisible();
   for (const part of VIDEO_TOUR.parts) {
-    await expect(page.getByRole("listitem").filter({ hasText: part.title })).toContainText(part.text);
+    await expect(page.getByRole("listitem").filter({ hasText: part.say })).toHaveCount(1);
   }
   await video(page).scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);

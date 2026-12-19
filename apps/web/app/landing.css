@@ -176,15 +176,19 @@
 .sg-video-btn-small:hover {
   transform: scale(1.08);
 }
-/* The sound switch: always on the picture, with its words, so nobody has to guess the icon. */
+/* The sound switch: always on the picture, with its words, so nobody has to guess the icon.
+   It keeps one size for both labels and does not grow under the pointer: a control that
+   moves just after it is pressed is hard to press again. */
 .sg-video-sound {
   position: absolute;
   left: 14px;
   top: 14px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   height: 36px;
+  min-width: 152px;
   padding: 0 14px 0 12px;
   border-radius: 999px;
   color: #ffffff;
@@ -194,11 +198,10 @@
   white-space: nowrap;
   background: rgb(8 12 30 / 0.82);
   box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.28);
-  transition: background 150ms, transform 150ms;
+  transition: background 150ms;
 }
 .sg-video-sound:hover {
   background: #000000;
-  transform: scale(1.04);
 }
 .sg-video-sound:focus-visible {
   outline: 3px solid var(--sg-blue);

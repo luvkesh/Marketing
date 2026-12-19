@@ -122,7 +122,7 @@ export default async function Landing({
         </div>
       </header>
 
-      <main id="main">
+      <main id="main" className="sg-sky sg-sky-page">
         {error ? (
           <div className="mx-auto mt-6 max-w-6xl px-5">
             <InlineAlert tone="danger" title="Sign-in did not complete">

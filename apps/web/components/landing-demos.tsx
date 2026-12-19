@@ -1,34 +1,9 @@
 "use client";
 
-import {
-  Camera,
-  Check,
-  CirclePause,
-  Coffee,
-  Gem,
-  Globe,
-  Hand,
-  IndianRupee,
-  Megaphone,
-  MousePointerClick,
-  ThumbsUp,
-  Heart,
-  Lightbulb,
-  Mail,
-  MessageCircle,
-  MessagesSquare,
-  PartyPopper,
-  Plane,
-  Play,
-  RotateCcw,
-  Scissors,
-  Shirt,
-  ShoppingBag,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
+import { Icon3D } from "@/components/landing-art";
 import {
   BUDGET_DAYS,
   BUDGET_MAX,
@@ -67,46 +42,48 @@ import type { Art } from "@/lib/site";
  * keeps anything: it is all in the page's own state.
  */
 
-/** A small picture for each option in a picker, by the option's id. */
-const OPTION_ICON: Record<string, LucideIcon> = {
-  travel: Plane,
-  cafe: Coffee,
-  boutique: Shirt,
-  salon: Scissors,
-  sales: ShoppingBag,
-  enquiries: MessagesSquare,
-  visits: Globe,
-  warm: Heart,
-  premium: Gem,
-  playful: PartyPopper,
-  instagram: Camera,
-  email: Mail,
-  whatsapp: MessageCircle,
-  suggest: Lightbulb,
-  ask: Hand,
-  alone: Zap,
+/**
+ * Pictures come from the app's own 3D set (public/art/icons), the same ones the menu uses, so
+ * the examples look like the product (owner, 2026-12-19: line icons were "too simple").
+ */
+const OPTION_ICON: Record<string, string> = {
+  travel: "compass",
+  hotel: "building",
+  boutique: "shopping-bag",
+  salon: "sparkles",
+  sales: "coins",
+  enquiries: "messages-square",
+  visits: "globe",
+  warm: "handshake",
+  premium: "star",
+  playful: "party-popper",
+  instagram: "images",
+  email: "mail",
+  whatsapp: "message-circle",
+  suggest: "lightbulb",
+  ask: "bell",
+  alone: "rocket",
 };
 
-/** A small picture for each channel named in the examples. */
-const CHANNEL_ICON: Record<string, LucideIcon> = {
-  Instagram: Camera,
-  Facebook: ThumbsUp,
-  Website: Globe,
-  Email: Mail,
-  WhatsApp: MessageCircle,
-  Ads: Megaphone,
+const CHANNEL_ICON: Record<string, string> = {
+  Instagram: "images",
+  Facebook: "users",
+  Website: "globe",
+  Email: "mail",
+  WhatsApp: "message-circle",
+  Ads: "megaphone",
 };
 
-function ChannelIcon({ name, className = "size-4" }: { name: string; className?: string }) {
-  const Icon = CHANNEL_ICON[name];
-  return Icon ? <Icon className={className} aria-hidden="true" /> : null;
+const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins", sales: "shopping-bag" };
+
+function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
+  const name = OPTION_ICON[id];
+  return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
-const PROOF_ICON: Record<string, LucideIcon> = { visits: MousePointerClick, cost: IndianRupee, sales: ShoppingBag };
-
-function OptionIcon({ id }: { id: string }) {
-  const Icon = OPTION_ICON[id];
-  return Icon ? <Icon className="sgd-seg-icon" aria-hidden="true" /> : null;
+function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
+  const art = CHANNEL_ICON[name];
+  return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
 }
 
 function Choice<T extends string>({
@@ -207,7 +184,7 @@ function PlanDemo() {
                 >
                   <span className="sg-cal-day">{day}</span>
                   <span className="sgd-cal-chip">
-                    <ChannelIcon name={p.channel} className="size-3.5" />
+                    <ChannelIcon name={p.channel} size={28} />
                   </span>
                 </button>
               );
@@ -467,8 +444,8 @@ function BudgetDemo() {
 /* ---------- Measure ---------- */
 
 function ProofIcon({ id }: { id: string }) {
-  const Icon = PROOF_ICON[id];
-  return Icon ? <Icon className="size-4" aria-hidden="true" /> : null;
+  const name = PROOF_ICON[id];
+  return name ? <Icon3D name={name} size={32} className="sgd-art" /> : null;
 }
 
 function ProofDemo() {
@@ -550,7 +527,7 @@ export function ControlDemo() {
                             disabled={paused}
                             onClick={() => setModes((all) => ({ ...all, [r.id]: m.id }))}
                           >
-                            <OptionIcon id={m.id} />
+                            <OptionIcon id={m.id} size={20} />
                             {m.label}
                           </button>
                         ))}

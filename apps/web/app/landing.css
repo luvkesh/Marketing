@@ -2079,3 +2079,151 @@
     font-size: 12.5px;
   }
 }
+
+/* ---------- iCloud look across the page, with the app's 3D pictures (owner, 2026-12-19) ---------- */
+/* The same wash the app's glass panels use: emerald and gold from the icons, a touch of blue.
+   It repeats down the page so every section sits on colour. */
+.sg-sky-page {
+  position: relative;
+  isolation: isolate;
+  background: var(--sg-bg);
+}
+/* The wash stays still behind the page while the tiles scroll over it. */
+.sg-sky-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 60% at 0% 0%, rgb(52 211 153 / 0.24), transparent 70%),
+    radial-gradient(50% 55% at 100% 8%, rgb(251 191 36 / 0.2), transparent 70%),
+    radial-gradient(60% 60% at 75% 100%, rgb(96 165 250 / 0.28), transparent 70%),
+    radial-gradient(45% 50% at 10% 95%, rgb(167 139 250 / 0.16), transparent 70%);
+}
+.sg-sky .sg-sky {
+  background: none;
+}
+/* Every tile on the sky is glass. */
+.sg-sky .sg-pain,
+.sg-sky .sg-step,
+.sg-sky .sg-versus-old,
+.sg-sky .sg-marquee-track li,
+.sg-sky .sg-power.sg-power-wide {
+  background: color-mix(in srgb, var(--sg-surface, #ffffff) 58%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sg-surface, #ffffff) 70%, transparent),
+    0 24px 60px -32px rgb(40 60 120 / 0.35);
+}
+.sg-sky .sg-power.sg-power-wide {
+  color: var(--sg-fg);
+}
+.sg-sky .sg-power-wide .sg-power-body {
+  color: var(--sg-muted);
+}
+.sg-sky .sg-pain,
+.sg-sky .sg-step {
+  border-radius: 32px;
+}
+
+/* 3D pictures inside the examples: small, with a light shadow. */
+.sgd-art {
+  flex: none;
+  filter: drop-shadow(0 2px 3px rgb(4 60 42 / 0.22));
+}
+.sgd-seg-btn {
+  gap: 8px;
+  padding: 7px 16px 7px 9px;
+}
+.sgd-seg-sm .sgd-seg-btn {
+  padding: 5px 12px 5px 7px;
+}
+/* The chosen option is a white raised pill on a tinted track, as on icloud.com. */
+.sgd-seg {
+  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
+  box-shadow: none;
+}
+.sgd-seg-sm {
+  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
+}
+.sgd-seg-btn[aria-pressed="true"] {
+  color: var(--sg-fg);
+  background: var(--sg-surface, #ffffff);
+  box-shadow:
+    0 6px 16px -6px rgb(20 20 40 / 0.35),
+    0 0 0 1px rgb(20 20 40 / 0.05);
+}
+.sgd-seg-btn:not([aria-pressed="true"]) {
+  color: var(--sg-muted);
+}
+/* Planned days: white raised tiles with the channel's picture. */
+.sgd-cal .sgd-cal-on {
+  gap: 1px;
+  background: var(--sg-surface, #ffffff);
+  box-shadow:
+    0 10px 22px -12px rgb(40 60 120 / 0.55),
+    0 0 0 1px rgb(20 20 40 / 0.05);
+}
+.sgd-cal .sgd-cal-on .sg-cal-day {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-fg);
+}
+.sgd-cal .sgd-cal-on[aria-pressed="true"] {
+  background: var(--sg-surface, #ffffff);
+  box-shadow:
+    0 0 0 2.5px var(--sg-blue),
+    0 10px 22px -12px rgb(40 60 120 / 0.55);
+}
+@media (max-width: 480px) {
+  .sgd-cal .sgd-cal-on img {
+    width: 20px;
+    height: 20px;
+  }
+  .sgd-cal .sgd-cal-on .sg-cal-day {
+    font-size: 10.5px;
+  }
+}
+.sgd-plan-when {
+  color: var(--sg-blue);
+}
+.sgd-proof-tile[aria-pressed="true"] {
+  border-bottom-color: var(--sg-blue);
+}
+.sgd-proof-label {
+  gap: 9px;
+}
+
+/* Type (owner, 2026-12-19: "font should be better", icloud.com as the model): Apple's own
+   San Francisco where the device has it, which is what icloud.com shows; Inter elsewhere,
+   with its rounder single-storey "a" off and tabular figures off so it reads as display type.
+   Headlines are heavier and tighter. */
+.sg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.sg-title {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.sg-chapter-lead {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.sg-saying {
+  font-weight: 700;
+}
+
+/* On the dark control band the example stays a solid card, so its words keep their contrast. */
+.sg-band .sgd-window {
+  background: var(--sg-surface, #ffffff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

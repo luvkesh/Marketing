@@ -9,9 +9,9 @@ test("landing page examples: a visitor can try the plan, voice, publishing, budg
 
   // Plan: choosing a business and a goal redraws the month; a day shows why it is there.
   const plan = page.locator("article:has(#feature-plan)");
-  await plan.getByRole("button", { name: "Café" }).click();
+  await plan.getByRole("button", { name: "Hotel" }).click();
   await plan.getByRole("button", { name: "More enquiries" }).click();
-  const item = examplePlan("cafe", "enquiries")[2];
+  const item = examplePlan("hotel", "enquiries")[2];
   await plan.getByRole("button", { name: new RegExp(`^Day ${item?.day}:`) }).click();
   await expect(plan).toContainText(item?.title ?? "");
   await expect(plan).toContainText(item?.why ?? "");

@@ -34,8 +34,8 @@ describe("landing page interactive examples", () => {
         for (const p of plan) expect(p.title).not.toMatch(/undefined|\$\{/);
       }
     }
-    expect(examplePlan("cafe", "sales")).not.toEqual(examplePlan("travel", "sales"));
-    expect(examplePlan("cafe", "sales")).not.toEqual(examplePlan("cafe", "visits"));
+    expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("travel", "sales"));
+    expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("hotel", "visits"));
   });
 
   it("has a different draft for every voice and channel, with no prices or promises", () => {

@@ -7,7 +7,7 @@
 
 /* ---------- Plan: one goal in, a month out ---------- */
 
-export type BusinessId = "travel" | "cafe" | "boutique" | "salon";
+export type BusinessId = "travel" | "hotel" | "boutique" | "salon";
 export type GoalId = "sales" | "enquiries" | "visits";
 
 export type Business = {
@@ -29,12 +29,12 @@ export const BUSINESSES: Business[] = [
     question: "When is the best time to visit Kerala?",
   },
   {
-    id: "cafe",
-    label: "Café",
-    offer: "the new winter menu",
+    id: "hotel",
+    label: "Hotel",
+    offer: "winter stays",
     season: "New Year's Eve",
-    proof: "a regular's favourite order",
-    question: "Do you take table bookings?",
+    proof: "a guest's story",
+    question: "Is breakfast included?",
   },
   {
     id: "boutique",

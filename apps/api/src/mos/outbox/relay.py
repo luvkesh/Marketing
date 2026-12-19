@@ -11,8 +11,9 @@ an event whose transaction commits late is delivered after events with later ids
 An event that can never be delivered (``UndeliverableError``: its own content is what
 fails, so trying again fails the same way) is set aside instead: marked with the reason in
 ``relay_error`` (migration 0213) and logged as an error, so it does not hold every later
-event of every organization behind it forever. Nothing is lost: the row stays, and an
-operator who has fixed the cause clears ``relayed_at`` and ``relay_error`` to deliver it.
+event of every organization behind it forever. Nothing is lost: the row stays, and the
+platform operator who has fixed the cause sends it again (``POST
+/admin/v1/events/{id}/redeliver``, ``mos.platform_admin.events``).
 """
 
 import logging

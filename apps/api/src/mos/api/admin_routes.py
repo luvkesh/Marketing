@@ -14,6 +14,7 @@ from mos.api.deps import CurrentAdmin, PlatformMaker
 from mos.core.db import set_tenant
 from mos.plans import service as plans
 from mos.plans.models import Plan
+from mos.platform_admin import events
 from mos.platform_admin import service as platform
 
 router = APIRouter(prefix="/admin/v1", tags=["platform admin"])
@@ -145,3 +146,70 @@ async def set_plan(
             session, org_id, body.plan_key, reason=body.reason, admin=admin.email
         )
         return AssignedOut.model_validate(row, from_attributes=True)
+
+
+class SetAsideOut(BaseModel):
+    id: UUID
+    organization_id: UUID
+    brand_id: UUID | None
+    event_type: str
+    entity_type: str
+    entity_id: UUID
+    occurred_at: datetime
+    set_aside_at: datetime
+    # Why the relay could not deliver it.
+    relay_error: str
+
+
+class DeliveryOut(BaseModel):
+    pending: int
+    oldest_pending_at: datetime | None
+    lag_seconds: float | None = Field(
+        description="How long the oldest undelivered event has waited; null when none waits."
+    )
+    set_aside_total: int
+    set_aside: list[SetAsideOut] = Field(description="Newest first, at most 200.")
+
+
+def _delivery(d: events.Delivery) -> DeliveryOut:
+    return DeliveryOut(
+        pending=d.pending,
+        oldest_pending_at=d.oldest_pending_at,
+        lag_seconds=d.lag_seconds,
+        set_aside_total=d.set_aside_total,
+        set_aside=[
+            SetAsideOut(
+                id=e.id,
+                organization_id=e.organization_id,
+                brand_id=e.brand_id,
+                event_type=e.event_type,
+                entity_type=e.entity_type,
+                entity_id=e.entity_id,
+                occurred_at=e.occurred_at,
+                set_aside_at=e.relayed_at or e.occurred_at,
+                relay_error=e.relay_error or "",
+            )
+            for e in d.set_aside
+        ],
+    )
+
+
+@router.get("/events", response_model=DeliveryOut)
+async def event_delivery(admin: CurrentAdmin, maker: PlatformMaker) -> DeliveryOut:
+    """How far behind event delivery is (approvals, publishing, sends and syncs all start
+    from events), and the events the relay set aside because they could never be delivered.
+    Delivery state only: never an event's data."""
+    async with maker() as session, session.begin():
+        return _delivery(await events.delivery(session))
+
+
+@router.post("/events/{event_id}/redeliver", response_model=DeliveryOut)
+async def redeliver_event(
+    event_id: UUID, body: StatusChange, admin: CurrentAdmin, maker: PlatformMaker
+) -> DeliveryOut:
+    """Send a set-aside event again once its cause is fixed. If it still cannot be
+    delivered, the relay sets it aside again."""
+    async with maker() as session, session.begin():
+        await events.redeliver(session, event_id, reason=body.reason, admin=admin.email)
+    async with maker() as session, session.begin():
+        return _delivery(await events.delivery(session))

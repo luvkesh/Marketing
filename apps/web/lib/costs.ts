@@ -18,6 +18,20 @@ export const GROUP_LABEL: Record<GroupBy, string> = {
   day: "Day (UTC)",
 };
 
+/** The table's heading for each grouping. Written out, so "AI" and "UTC" keep their capitals. */
+const GROUP_CAPTION: Record<GroupBy, string> = {
+  department: "Costs by department",
+  agent: "Costs by AI team member",
+  workflow: "Costs by multi-step work",
+  task_type: "Costs by kind of task",
+  model: "Costs by AI model",
+  brand: "Costs by brand",
+  requester: "Costs by who asked",
+  day: "Costs by day (UTC)",
+};
+
+export const groupCaption = (group: GroupBy): string => GROUP_CAPTION[group];
+
 /** What a line without a key means for each grouping (the ledger row has no such attribution). */
 export const UNATTRIBUTED: Record<GroupBy, string> = {
   department: "No department (not run by the AI team)",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { costQuery, formatNanos, keyLabel, monthToDate, nanosToDecimal, share } from "@/lib/costs";
+import { costQuery, formatNanos, groupCaption, keyLabel, monthToDate, nanosToDecimal, share } from "@/lib/costs";
 
 const today = new Date("2026-12-13T15:00:00Z");
 const names = (id: string) => ({ "b-1": "Main" })[id];
@@ -33,6 +33,13 @@ describe("cost helpers", () => {
     expect(keyLabel("department", "paid_media", names)).toBe("Paid media");
     expect(keyLabel("requester", "agent", names)).toBe("The AI team");
     expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("d10.data_analyst@1");
+  });
+
+  it("heads the table in plain words and keeps capitals where they belong", () => {
+    expect(groupCaption("department")).toBe("Costs by department");
+    expect(groupCaption("agent")).toBe("Costs by AI team member");
+    expect(groupCaption("model")).toBe("Costs by AI model");
+    expect(groupCaption("day")).toBe("Costs by day (UTC)");
   });
 
   it("reads the period and falls back to this month when it cannot be used", () => {

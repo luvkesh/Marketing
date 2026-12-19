@@ -18,16 +18,16 @@ monthly partition (a very old date, or a ``lifetime`` row) lands in
 Only the parent carries grants and the row-level security policy. Partitions have no grants,
 so the app and purge roles reach rows only through the parent, where the policy applies.
 
-Revision ID: 0140
-Revises: 0211
+Revision ID: 0148
+Revises: 0147
 """
 
 from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0140"
-down_revision = "0211"
+revision = "0148"
+down_revision = "0147"
 branch_labels = None
 depends_on = None
 

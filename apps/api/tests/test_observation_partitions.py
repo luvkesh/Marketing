@@ -1,4 +1,4 @@
-"""metric_observation monthly partitions (backlog 9.5.3, migration 0140)."""
+"""metric_observation monthly partitions (backlog 9.5.3, migration 0148)."""
 
 import json
 from datetime import UTC, date, datetime

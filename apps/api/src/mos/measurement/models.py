@@ -150,7 +150,7 @@ class MetricObservation(IdMixin, Base):
             ["data_source.organization_id", "data_source.id", "data_source.data_realm"],
             name="fk_metric_observation_source_realm",
         ),
-        # Partitioned by month of period_start (migration 0140), so every key carries it. A
+        # Partitioned by month of period_start (migration 0148), so every key carries it. A
         # correction keeps the period it corrects, so it refers to (id, period_start).
         ForeignKeyConstraint(
             ["organization_id", "supersedes_id", "period_start"],

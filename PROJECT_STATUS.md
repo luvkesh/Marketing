@@ -12,6 +12,12 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "WhatsApp sales assistant, part 2: it answers, and code decides what is sent" (backlog S.1.2; no migration; after part 1).
+  - `whatsapp.assistant_requested` starts the `SalesAssistant` workflow: the agent answers one message from the catalog (it sees the chat so far and at most 40 products, never the number), then `record` applies the code's decision. A hand-off escalates the message with the reason and keeps the assistant's words for the person; an answer the checks refused is not kept at all.
+  - An answer that passes is a `whatsapp.reply` asked of the Action Gateway in the agent's name (`community_reply.requested_by_agent`): at L1 it stays a draft and the gateway is not asked, at L2 and L3 a person approves it, at L4 a routine answer is sent (at most 50 a day per brand and channel, then `not_routine`), and a pause stops it. A sent answer marks the message handled with the note "Answered by the sales assistant."
+  - A message a person dealt with first, one overtaken by a newer message from the same customer, or one waiting when the assistant is turned off is skipped.
+  - Verified: `tests/test_sales_assistant_flow.py` (8: draft at L1, sent and verified on the WhatsApp twin at L4, approval at L3, daily limit, invented price and unsure answer to a person, skipped, pause, and the whole run on a local Temporal server with the relay, agents and connectors workers), plus part 1's tests, WhatsApp inbox and community replies; mypy, ruff, import-linter.
+  - Not done: the page (S.1.3); the agent is still a draft, so none of this runs for a brand until its live eval (S.1.4). No alert yet when a chat is handed to a person (the inbox shows it under "Needs you").
 - PR "WhatsApp sales assistant, part 1: the agent, its answer checks, the switch and its records" (backlog S.1.1; feature 1 of the five the owner asked for on 2026-12-19; migration 0220).
   - `d9.sales_assistant@1` is a **draft**: it runs nowhere until a live eval scores at least 80% (S.1.4). While it is a draft the assistant cannot be turned on (`409 assistant_not_ready`), so nothing changes for any brand yet.
   - Answer checks in code (`sales.answer@1`): figures only from the catalog products the answer cites, no links, within WhatsApp's limit, a hand-off says why. `decide` sends orders, bookings, complaints, anything less than fully confident and any always-human topic to a person.

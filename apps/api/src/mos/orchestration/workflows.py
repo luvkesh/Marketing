@@ -55,6 +55,7 @@ with workflow.unsafe.imports_passed_through():
         ReviewActivities,
         ReviewReplyActivities,
         ReviewReplyCheckActivities,
+        SalesAssistantActivities,
         ScheduledTaskActivities,
         SeoSuggestionActivities,
         SiteAuditActivities,
@@ -157,6 +158,9 @@ with workflow.unsafe.imports_passed_through():
         ReviewReplyRequest,
         ReviewReport,
         ReviewRequest,
+        SalesAssistantReport,
+        SalesAssistantRequest,
+        SalesAssistantStep,
         ScheduledRunReport,
         ScheduledTasksReport,
         SeoSuggestionReport,
@@ -1065,6 +1069,46 @@ class CommunityTriageWorkflow:
             )
         return CommunityTriageReport(
             triage_id=request.triage_id, status=step.status, reason=step.reason
+        )
+
+
+ASSISTANT_FAILED = "The sales assistant's workflow failed: the message waits for a person."
+
+
+@workflow.defn(name="SalesAssistant")
+class SalesAssistantWorkflow:
+    """Answers one customer message on WhatsApp (sales_assistant.py, backlog S.1.2), started
+    by the outbox relay under ``request.workflow_id``: the assistant answers from the
+    catalog, and code decides whether a person answers instead, the answer waits as a draft,
+    or a reply is asked of the Action Gateway. A step that fails leaves the message in the
+    inbox for a person."""
+
+    @workflow.run
+    async def run(self, request: SalesAssistantRequest) -> SalesAssistantReport:
+        try:
+            step: SalesAssistantStep = await workflow.execute_activity_method(
+                SalesAssistantActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "answer" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    SalesAssistantActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                SalesAssistantActivities.fail,
+                args=[request, ASSISTANT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return SalesAssistantReport(
+            answer_id=request.answer_id, status=step.status, reason=step.reason
         )
 
 

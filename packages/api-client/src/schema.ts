@@ -20970,6 +20970,11 @@ export interface components {
              */
             requested_by: string;
             /**
+             * Requested By Agent
+             * @description Set when the WhatsApp sales assistant asked for it; requested_by is then the person who had the assistant on.
+             */
+            requested_by_agent?: string | null;
+            /**
              * Status
              * @enum {string}
              */

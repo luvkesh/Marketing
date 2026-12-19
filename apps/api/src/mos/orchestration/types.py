@@ -638,6 +638,33 @@ class CommunityTriageReport(BaseModel):
     reason: str | None = None
 
 
+class SalesAssistantRequest(BaseModel):
+    """Answer one customer message on WhatsApp (``SalesAssistant``, backlog S.1.2)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    answer_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"sales-assistant:{self.answer_id}"
+
+
+class SalesAssistantStep(BaseModel):
+    """What runs next: the sales assistant's task, or nothing."""
+
+    next: Literal["answer", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class SalesAssistantReport(BaseModel):
+    answer_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class SeoSuggestionRequest(BaseModel):
     """Propose titles and descriptions for a site's pages (``SeoSuggestion``, 6.3.4)."""
 

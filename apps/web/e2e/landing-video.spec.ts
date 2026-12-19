@@ -5,6 +5,8 @@ import { VIDEO_TOUR } from "../lib/site";
 const video = (page: Page) => page.getByLabel(new RegExp(`^${VIDEO_TOUR.title}`));
 const paused = (page: Page) => video(page).evaluate((el) => (el as HTMLVideoElement).paused);
 const seconds = (page: Page) => video(page).evaluate((el) => (el as HTMLVideoElement).currentTime);
+const muted = (page: Page) => video(page).evaluate((el) => (el as HTMLVideoElement).muted);
+const loops = (page: Page) => video(page).evaluate((el) => (el as HTMLVideoElement).loop);
 
 /** Every request for one of the tour's video files, so a test can tell when the page asks for it. */
 function videoRequests(page: Page): string[] {
@@ -66,4 +68,89 @@ test("landing page video: plays by itself once on screen, stops when scrolled aw
   await page.waitForTimeout(800);
   expect(await paused(page)).toBe(true);
   await expect(page.getByRole("button", { name: "Play the video" })).toBeVisible();
+});
+
+test("landing page video: silent until the visitor turns the sound on, heard once from the start, and quiet again when it ends or is scrolled away", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  await video(page).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Pause the video" })).toBeVisible();
+  await expect.poll(() => seconds(page)).toBeGreaterThan(3);
+
+  // It starts by itself without sound, in a loop.
+  expect(await muted(page)).toBe(true);
+  expect(await loops(page)).toBe(true);
+  const soundOn = page.getByRole("button", { name: "Turn sound on" });
+  await expect(soundOn).toHaveAttribute("aria-pressed", "false");
+
+  // Sound on: from the first word, once through.
+  await soundOn.click();
+  const soundOff = page.getByRole("button", { name: "Turn sound off" });
+  await expect(soundOff).toHaveAttribute("aria-pressed", "true");
+  expect(await muted(page)).toBe(false);
+  expect(await loops(page)).toBe(false);
+  expect(await seconds(page)).toBeLessThan(3);
+  await expect.poll(() => paused(page)).toBe(false);
+
+  // The button turns it off again without stopping the picture.
+  await soundOff.click();
+  await expect(soundOn).toBeVisible();
+  expect(await muted(page)).toBe(true);
+  expect(await paused(page)).toBe(false);
+
+  // Scrolled away with the sound on, it goes quiet, and it does not talk again when it is back.
+  await soundOn.click();
+  await expect(soundOff).toBeVisible();
+  await page.getByRole("heading", { name: "Questions", exact: true }).scrollIntoViewIfNeeded();
+  await expect.poll(() => paused(page)).toBe(true);
+  expect(await muted(page)).toBe(true);
+  await video(page).scrollIntoViewIfNeeded();
+  await expect.poll(() => paused(page)).toBe(false);
+  expect(await muted(page)).toBe(true);
+  await expect(soundOn).toBeVisible();
+
+  // When the commentary reaches its end, the page goes back to the silent loop.
+  await soundOn.click();
+  await expect(soundOff).toBeVisible();
+  await video(page).evaluate((el, end) => {
+    (el as HTMLVideoElement).currentTime = end - 0.4;
+  }, VIDEO_TOUR.seconds);
+  await expect(soundOn).toBeVisible();
+  expect(await muted(page)).toBe(true);
+  expect(await loops(page)).toBe(true);
+  await expect.poll(() => paused(page)).toBe(false);
+});
+
+test("landing page video: the commentary and the audio tour never talk over each other", async ({ page }) => {
+  // Stand in for the browser's speech, which a headless browser does not have.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { speak: () => undefined, cancel: () => undefined, getVoices: () => [] },
+    });
+    Object.assign(window, {
+      SpeechSynthesisUtterance: class {
+        lang = "";
+        voice: unknown = null;
+        onend: (() => void) | null = null;
+        constructor(public text: string) {}
+      },
+    });
+  });
+  await page.goto("/");
+  await page.waitForLoadState("load");
+
+  // The tour is talking; turning the video's sound on makes the tour wait.
+  await page.getByRole("button", { name: "Listen to the tour" }).click();
+  await expect(page.getByRole("button", { name: "Pause the tour" })).toBeVisible();
+  await page.getByRole("button", { name: "Turn sound on" }).click();
+  await expect(page.getByRole("button", { name: "Resume the tour" })).toBeVisible();
+  expect(await muted(page)).toBe(false);
+
+  // And when the tour goes on, the video goes quiet.
+  await page.getByRole("button", { name: "Resume the tour" }).click();
+  await expect(page.getByRole("button", { name: "Pause the tour" })).toBeVisible();
+  await expect.poll(() => muted(page)).toBe(true);
+  await expect(page.getByRole("button", { name: "Turn sound on" })).toBeAttached();
 });

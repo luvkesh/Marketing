@@ -1,9 +1,10 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { VIDEO_TOUR, type VideoPart, videoPartAt } from "@/lib/site";
 
 /** The visitor asked their browser to use less data. */
@@ -12,33 +13,60 @@ function savingData(): boolean {
   return nav.connection?.saveData === true;
 }
 
+/** Visitors who asked for less motion or less data: nothing starts by itself for them. */
+function wantsCalm(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches || savingData();
+}
+
 /**
- * The product tour at the top of the landing page (lib/site.ts VIDEO_TOUR): a short, silent
- * video of the app itself, with each part's words written on the picture.
+ * The product tour at the top of the landing page (lib/site.ts VIDEO_TOUR): a short video of
+ * the app itself. A voice reads each part's words over quiet music, and the same words are
+ * written on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
  * image, so the page paints as fast as it did with the screenshot. The video file is not
  * asked for until the page has finished loading and the video is on screen, or the visitor
  * presses Play. It never starts by itself for visitors who asked for less motion or less
  * data. It stops when scrolled away, and once the visitor pauses it, it stays paused.
+ *
+ * Sound is the visitor's choice. Browsers refuse to start a video with sound by itself, and
+ * a page that talks unasked is rude, so it plays silently in a loop until "Turn sound on" is
+ * pressed. Then it starts again from its first word and is heard once through, after which
+ * the page goes back to the quiet loop. Scrolling away, or starting the audio tour, turns
+ * the sound off again.
  */
 export function LandingVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
+  const [sound, setSound] = useState(false);
   const [now, setNow] = useState<VideoPart | undefined>(undefined);
   // Set when the visitor presses Pause, so scrolling back does not start it again.
   const stopped = useRef(false);
 
+  /** Back to the silent loop. Safe to call when the sound is already off. */
+  const quiet = useCallback(() => {
+    const el = video.current;
+    if (!el || el.muted) return;
+    el.muted = true;
+    el.loop = true;
+    setSound(false);
+  }, []);
+
+  useEffect(() => onOtherSound("video", quiet), [quiet]);
+
   useEffect(() => {
     const el = video.current;
     if (!el || !("IntersectionObserver" in window)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || savingData()) return;
+    const calm = wantsCalm();
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        if (entry.isIntersecting && !stopped.current) void el.play().catch(() => undefined);
-        else el.pause();
+        if (!entry.isIntersecting) {
+          // Out of sight it stops, and it does not start talking again when it comes back.
+          quiet();
+          el.pause();
+        } else if (!calm && !stopped.current) void el.play().catch(() => undefined);
       },
       { threshold: 0.5 },
     );
@@ -49,18 +77,47 @@ export function LandingVideo() {
       window.removeEventListener("load", watch);
       seen.disconnect();
     };
-  }, []);
+  }, [quiet]);
 
   function toggle(): void {
     const el = video.current;
     if (!el) return;
-    if (el.paused) {
+    if (el.paused || el.ended) {
       stopped.current = false;
+      if (!el.muted) announceSound("video");
       void el.play().catch(() => undefined);
     } else {
       stopped.current = true;
       el.pause();
     }
+  }
+
+  function toggleSound(): void {
+    const el = video.current;
+    if (!el) return;
+    if (!el.muted) {
+      quiet();
+      return;
+    }
+    // Set on the element here, inside the press, because browsers only allow sound that a
+    // press asked for. The commentary is heard from its first word, once through.
+    announceSound("video");
+    el.muted = false;
+    el.loop = false;
+    el.currentTime = 0;
+    stopped.current = false;
+    setSound(true);
+    void el.play().catch(() => undefined);
+  }
+
+  /** Reached only with the sound on, because the silent video loops. */
+  function ended(): void {
+    const el = video.current;
+    if (!el) return;
+    quiet();
+    el.currentTime = 0;
+    if (wantsCalm()) el.pause();
+    else void el.play().catch(() => undefined);
   }
 
   return (
@@ -83,22 +140,27 @@ export function LandingVideo() {
             className={started ? "opacity-100" : "opacity-0"}
             width={VIDEO_TOUR.width}
             height={VIDEO_TOUR.height}
-            muted
-            loop
+            muted={!sound}
+            loop={!sound}
             playsInline
             preload="none"
-            aria-label={`${VIDEO_TOUR.title}. A silent video; its words are written below.`}
+            aria-label={`${VIDEO_TOUR.title}. It plays without sound until you turn the sound on; its words are written below.`}
             onPlaying={() => {
               setStarted(true);
               setPlaying(true);
             }}
             onPause={() => setPlaying(false)}
+            onEnded={ended}
             onTimeUpdate={(event) => setNow(videoPartAt(event.currentTarget.currentTime))}
           >
             {/* The codec is named so a browser that cannot play it skips to the next file unasked. */}
-            <source src={VIDEO_TOUR.mp4} type='video/mp4; codecs="avc1.640028"' />
-            <source src={VIDEO_TOUR.webm} type='video/webm; codecs="vp9"' />
+            <source src={VIDEO_TOUR.mp4} type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
+            <source src={VIDEO_TOUR.webm} type='video/webm; codecs="vp9, opus"' />
           </video>
+          <button type="button" onClick={toggleSound} className="sg-video-sound" aria-pressed={sound}>
+            {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+            {sound ? "Turn sound off" : "Turn sound on"}
+          </button>
           <button
             type="button"
             onClick={toggle}
@@ -120,7 +182,7 @@ export function LandingVideo() {
           {now ? now.text : "Press play to watch."}
         </p>
         <div className="sr-only">
-          <p>{VIDEO_TOUR.title}: a silent video of the app on a demo business. What it shows:</p>
+          <p>{VIDEO_TOUR.title}: a short video of the app on a demo business, with a voice and music. What it says:</p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (
               <li key={item.start}>

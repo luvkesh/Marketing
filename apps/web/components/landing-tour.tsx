@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from "lucide-react
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { TOUR } from "@/lib/site";
 import { pickVoice } from "@/lib/voice-guide";
 
@@ -65,9 +66,14 @@ export function LandingTour() {
       setIndex((i) => (i === null || i + 1 >= TOUR.length ? null : i + 1));
     };
     speaking.current = utterance;
+    // The product video's commentary goes quiet while the tour talks.
+    announceSound("tour");
     synth.speak(utterance);
     return stop;
   }, [step, supported, paused, stop]);
+
+  // And the tour waits, paused, when the visitor turns the video's sound on.
+  useEffect(() => onOtherSound("tour", () => setPaused(true)), []);
 
   useEffect(() => {
     if (index === null) return;

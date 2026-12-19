@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -76,7 +76,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT40S",
+      duration: "PT32S",
       uploadDate: "2026-12-19T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
@@ -89,6 +89,11 @@ describe("landing page search data", () => {
     expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(2_000_000);
     expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(2_000_000);
     expect(size(VIDEO_TOUR.poster)).toBeLessThanOrEqual(120_000);
+    // The page offers "Turn sound on", so both files must really carry a sound track.
+    const holds = (file: string, mark: string) =>
+      readFileSync(path.join(process.cwd(), "public", file)).includes(Buffer.from(mark, "latin1"));
+    expect(holds(VIDEO_TOUR.mp4, "mp4a")).toBe(true);
+    expect(holds(VIDEO_TOUR.webm, "OpusHead")).toBe(true);
 
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
@@ -103,11 +108,12 @@ describe("landing page search data", () => {
   });
 
   it("knows which part of the video is on screen", () => {
-    expect(videoPartAt(0)?.title).toBe("Tell it what you want.");
-    expect(videoPartAt(5.59)?.title).toBe("Tell it what you want.");
-    expect(videoPartAt(5.6)?.title).toBe("One calm home.");
-    expect(videoPartAt(30)?.title).toBe("You stay in charge.");
-    expect(videoPartAt(39.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(0)?.title).toBe("Meet Super Grow OS.");
+    expect(videoPartAt(3.99)?.title).toBe("Meet Super Grow OS.");
+    expect(videoPartAt(4)?.title).toBe("Tell it what you want.");
+    expect(videoPartAt(7.5)?.title).toBe("One calm home.");
+    expect(videoPartAt(25)?.title).toBe("You stay in charge.");
+    expect(videoPartAt(31.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 });

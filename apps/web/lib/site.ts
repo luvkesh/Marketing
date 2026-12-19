@@ -153,12 +153,15 @@ export type VideoPart = { start: number; title: string; text: string };
 
 /**
  * The product tour video at the top of the page (owner, 2026-12-19: the app screenshot
- * "should be replaced by a video that explain a lot more"). It was recorded from the app
- * itself on the demo business Sunrise Holidays and has no sound: each part's words are
- * written on the picture. `start` is the second a part begins, and the same words are the
- * video's text for anyone who cannot watch it. The honesty rule applies here too: the words
- * say only what the screens show. The files are made by the script kept with the project's
- * files (landing-video/source), so change the words there and here together.
+ * "should be replaced by a video that explain a lot more"; then, of the first silent cut,
+ * "too slow and has no audio. Add background music and commentary"). It was recorded from
+ * the app itself on the demo business Sunrise Holidays. A voice reads each part's words over
+ * quiet music, and the same words are written on the picture, so it also works with the
+ * sound off, which is how it starts. `start` is the second a part begins, and the words here
+ * are the video's text for anyone who cannot watch or hear it. The honesty rule applies here
+ * too: the words say only what the screens show. The files are made by the scripts kept with
+ * the project's files (landing-video/source), so change the words there and here together.
+ * Where the voice and the music come from is written in public/landing/README.md.
  */
 export const VIDEO_TOUR = {
   title: "A quick look inside Super Grow OS",
@@ -167,36 +170,17 @@ export const VIDEO_TOUR = {
   poster: "/landing/tour-poster.webp",
   width: 1600,
   height: 1000,
-  seconds: 40,
+  seconds: 32,
   recorded: "2026-12-19",
   parts: [
-    { start: 0, title: "Tell it what you want.", text: "Pick your goals in plain words. Setup is a few short steps." },
-    {
-      start: 5.6,
-      title: "One calm home.",
-      text: "See what needs you, what your AI team is doing and how your goals are moving.",
-    },
-    {
-      start: 11.2,
-      title: "Your month, planned.",
-      text: "Every post has a day, a channel and a goal. Your AI planner drafts the month for you to approve.",
-    },
-    {
-      start: 16.8,
-      title: "Nothing goes out unchecked.",
-      text: "Every piece is checked against your rules before anyone can approve it.",
-    },
-    {
-      start: 23.8,
-      title: "Numbers you can trust.",
-      text: "Results come straight from your connected accounts, and demo numbers are always labelled.",
-    },
-    {
-      start: 29.6,
-      title: "You stay in charge.",
-      text: "Choose how much the AI does on its own, department by department. Pause it any time.",
-    },
-    { start: 36.6, title: "Marketing that runs itself.", text: SITE_NAME },
+    { start: 0, title: `Meet ${SITE_NAME}.`, text: "Your AI marketing team." },
+    { start: 4, title: "Tell it what you want.", text: "Pick your goals in plain words." },
+    { start: 7.5, title: "One calm home.", text: "See what needs you, at a glance." },
+    { start: 11, title: "Your month, planned.", text: "Every post has a day, a channel and a goal." },
+    { start: 15.5, title: "Nothing goes out unchecked.", text: "Every piece is checked against your rules." },
+    { start: 20, title: "Numbers you can trust.", text: "Straight from your own accounts." },
+    { start: 23, title: "You stay in charge.", text: "Set how much the AI does alone, and pause it any time." },
+    { start: 28, title: "Marketing that runs itself.", text: SITE_NAME },
   ] satisfies VideoPart[],
 } as const;
 

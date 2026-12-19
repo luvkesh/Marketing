@@ -107,7 +107,7 @@ describe("changeText", () => {
   const change = (kind: string, status: string, reason: string | null = null) => ({ kind, status, reason, attempts: 0 });
   it("says what a change to a published post does and where it is", () => {
     expect(changeText(change("delete", "queued"), null)).toEqual({
-      text: "Delete the post: on its way through the Action Gateway.",
+      text: "Delete the post: on its way, through your controls.",
       tone: "info",
     });
     expect(changeText(change("edit", "awaiting_approval"), 3).text).toBe("Update the post to v3: waiting for an approval.");

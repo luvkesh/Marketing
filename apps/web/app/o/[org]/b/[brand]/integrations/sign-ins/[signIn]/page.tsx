@@ -43,7 +43,7 @@ export default async function SignIn({
     <>
       <PageHeader
         title={`Connect ${platform} accounts`}
-        description={`Choose which accounts this brand reads with your ${provider} sign-in. Each connection is decided by the Action Gateway, so a pause or a missing permission stops it. The sign-in is stored encrypted and only the sync worker can open it.`}
+        description={`Choose which accounts this brand reads with your ${provider} sign-in. Each connection passes your controls first, so a pause or a missing permission stops it. The sign-in is stored encrypted and only the sync worker can open it.`}
       />
       <div className="flex max-w-3xl flex-col gap-4">
         {s.status === "signed_in" ? (

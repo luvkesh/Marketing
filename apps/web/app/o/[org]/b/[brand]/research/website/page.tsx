@@ -76,7 +76,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             </h2>
             {drafts.length === 0 ? (
               <EmptyState title="No proposals yet">
-                Once the website has been read, ask the AI brand profiler for proposals. They appear here and on the Guidelines page.
+                Once the website has been read, ask the AI brand profiler for proposals. They appear here and on the Brand guidelines page.
               </EmptyState>
             ) : (
               drafts.map((d) => <DraftCard key={d.id} d={d} guidelines={`${base}/guidelines`} />)
@@ -243,7 +243,7 @@ function DraftCard({ d, guidelines }: { d: ProfileDraft; guidelines: string }) {
             ))}
           </ul>
           <Link href={guidelines} className="text-accent hover:underline">
-            Confirm or reject them on the Guidelines page
+            Confirm or reject them on the Brand guidelines page
           </Link>
         </>
       ) : null}

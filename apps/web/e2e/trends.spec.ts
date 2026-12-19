@@ -56,11 +56,11 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await expect(trend.getByText(/Search Console listed “kedarnath helicopter booking” on each day/)).toBeVisible();
   await expect(trend.getByText("not listed", { exact: true })).toBeVisible();
   await trend.getByLabel("How relevant is it to the brand?").selectOption({ label: "Very relevant" });
-  await trend.getByRole("button", { name: "Make it an opportunity" }).click();
+  await trend.getByRole("button", { name: "Make it an idea" }).click();
   await expect(trend.getByRole("button", { name: "Make a page" })).toBeVisible();
 
   // A page is planned on the site and its brief drafted from the trend.
-  await trend.getByLabel("Objective").selectOption({ label: "More visitors" });
+  await trend.getByLabel("Goal").selectOption({ label: "More visitors" });
   await trend.getByRole("button", { name: "Make a page" }).click();
   const row = writer.getByTestId("trend-page").filter({ hasText: "kedarnath helicopter booking" });
   await expect(row.getByText("Brief drafted")).toBeVisible();

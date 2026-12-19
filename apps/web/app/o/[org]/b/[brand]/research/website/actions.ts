@@ -38,5 +38,5 @@ export async function askForProposals(org: string, brand: string, _prev: FormSta
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Asked the AI brand profiler. Its proposals appear here, then wait on the Guidelines page." };
+  return { ok: "Asked the AI brand profiler. Its proposals appear here, then wait on the Brand guidelines page." };
 }

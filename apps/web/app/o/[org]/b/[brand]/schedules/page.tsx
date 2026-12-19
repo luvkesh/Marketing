@@ -106,7 +106,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
         {tasks.length === 0 ? (
           <Card>
             <EmptyState title="No scheduled tasks yet">
-              A results summary every Monday morning is a good first one. Its reports appear under{" "}
+              A results summary every Monday morning is a good one to start with. Its reports appear under{" "}
               <Link href={`${base}/reports`} className="text-accent hover:underline">
                 Saved reports
               </Link>

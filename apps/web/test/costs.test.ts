@@ -26,12 +26,12 @@ describe("cost helpers", () => {
   });
 
   it("names unattributed lines for what they are", () => {
-    expect(keyLabel("department", null, names)).toBe("No department (not run by an agent)");
+    expect(keyLabel("department", null, names)).toBe("No department (not run by the AI team)");
     expect(keyLabel("brand", null, names)).toBe("Organization-wide");
     expect(keyLabel("brand", "b-1", names)).toBe("Main");
     expect(keyLabel("brand", "b-2", names)).toBe("b-2");
     expect(keyLabel("department", "paid_media", names)).toBe("Paid media");
-    expect(keyLabel("requester", "agent", names)).toBe("An agent");
+    expect(keyLabel("requester", "agent", names)).toBe("The AI team");
     expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("d10.data_analyst@1");
   });
 

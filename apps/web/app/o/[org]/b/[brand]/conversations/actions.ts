@@ -127,7 +127,7 @@ export async function approveDraft(
   return {
     ok:
       result.data.mode === "api"
-        ? "Approved. Post it when you are ready: it goes through the Action Gateway as you."
+        ? "Approved. Post it when you are ready: it goes out as you, after your controls check it."
         : "Approved. Copy it, post it yourself, then paste the link here.",
   };
 }

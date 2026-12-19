@@ -38,7 +38,7 @@ export function AgentProposals({
   return (
     <Card role="region" aria-labelledby="ad-proposals" className="mb-4 flex flex-col gap-3" data-testid="ad-proposals">
       <h2 id="ad-proposals" className="font-medium">
-        Suggested by the media buyer agent
+        Suggested by your AI media buyer
       </h2>
       <p className="text-[13px] text-fg-muted">
         The agent read this campaign&apos;s spend and numbers and suggests a change. Nothing happens until a person approves it;

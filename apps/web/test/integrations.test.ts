@@ -59,7 +59,7 @@ describe("integration problems", () => {
       title: "Forbidden",
       detail: { action_request_id: "r1", reasons: [{ step: "pause", code: "paused", message: "Paused for this brand" }] },
     });
-    expect(state).toEqual({ error: "The Action Gateway did not allow this.", details: ["Paused for this brand"] });
+    expect(state).toEqual({ error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.", details: ["Paused for this brand"] });
   });
 
   it("says when to retry after a rate limit", () => {

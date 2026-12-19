@@ -9,10 +9,10 @@ export type GroupBy = (typeof GROUPS)[number];
 
 export const GROUP_LABEL: Record<GroupBy, string> = {
   department: "Department",
-  agent: "Agent",
-  workflow: "Workflow",
-  task_type: "Task type",
-  model: "Model",
+  agent: "AI team member",
+  workflow: "Multi-step work",
+  task_type: "Kind of task",
+  model: "AI model",
   brand: "Brand",
   requester: "Requested by",
   day: "Day (UTC)",
@@ -20,17 +20,17 @@ export const GROUP_LABEL: Record<GroupBy, string> = {
 
 /** What a line without a key means for each grouping (the ledger row has no such attribution). */
 export const UNATTRIBUTED: Record<GroupBy, string> = {
-  department: "No department (not run by an agent)",
-  agent: "No agent",
-  workflow: "Not part of a workflow",
-  task_type: "Unknown task type",
-  model: "Unknown model",
+  department: "No department (not run by the AI team)",
+  agent: "No AI team member",
+  workflow: "Not part of multi-step work",
+  task_type: "Unknown kind of task",
+  model: "Unknown AI model",
   brand: "Organization-wide",
   requester: "Unknown",
   day: "Unknown day",
 };
 
-const REQUESTER: Record<string, string> = { user: "A person", agent: "An agent", system: "The system" };
+const REQUESTER: Record<string, string> = { user: "A person", agent: "The AI team", system: "The app" };
 
 export function keyLabel(groupBy: GroupBy, key: string | null, brandName: (id: string) => string | undefined): string {
   if (key === null) return UNATTRIBUTED[groupBy];

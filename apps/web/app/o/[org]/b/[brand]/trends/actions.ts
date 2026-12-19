@@ -30,7 +30,7 @@ export async function makeOpportunity(
   );
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return { ok: "Made into an opportunity." };
+  return { ok: "Added to your ideas." };
 }
 
 /** Plans a blog post on the chosen site for a trend opportunity and drafts its brief. */

@@ -34,7 +34,7 @@ test("costs: an agent's model calls are attributed to its department, agent and 
   await expect(total.getByRole("cell").nth(3)).toHaveText("1");
   await expect(total.getByRole("cell").nth(5)).toHaveText(await analytics.getByRole("cell").nth(5).innerText());
 
-  await page.getByLabel("Group by").selectOption({ label: "Agent" });
+  await page.getByLabel("Group by").selectOption({ label: "AI team member" });
   await page.getByRole("button", { name: "Show" }).click();
   await expect(page.getByRole("region", { name: "Costs by agent" }).getByRole("row", { name: /^d10\.data_analyst@1/ })).toBeVisible();
 

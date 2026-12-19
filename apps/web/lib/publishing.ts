@@ -220,7 +220,7 @@ export function changeText(change: Change, version: number | null): { text: stri
     change.kind === "delete" ? "Delete the post" : version ? `Update the post to v${version}` : "Update the post";
   switch (change.status) {
     case "queued":
-      return { text: `${what}: on its way through the Action Gateway.`, tone: "info" };
+      return { text: `${what}: on its way, through your controls.`, tone: "info" };
     case "awaiting_approval":
       return { text: `${what}: waiting for an approval.`, tone: "warning" };
     case "unknown":

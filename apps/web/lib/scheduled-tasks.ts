@@ -47,7 +47,7 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
   },
   research_question: {
     title: "Ask research a question every week",
-    detail: "The research agent answers from your sources; what it finds waits in Research for you to accept.",
+    detail: "Your AI researcher answers from your sources. What it finds waits in Research for you to accept.",
   },
   weekly_review: {
     title: "Get a weekly marketing review",

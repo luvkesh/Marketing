@@ -49,7 +49,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
 
   // A second one there is refused; one by hand is fine.
   await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("This adaptation is already going out there. Cancel that one first.")).toBeVisible();
+  await expect(panel.getByText("This channel version is already going out there. Cancel that one first.")).toBeVisible();
   await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
   await panel.getByRole("button", { name: "Schedule" }).click();
   await expect(panel.getByText("Added to the posts a person makes by hand.")).toBeVisible();
@@ -109,6 +109,6 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(live.getByTestId("post-change")).toHaveCount(0);
   await live.getByLabel(/Take this post down from the platform/).check();
   await live.getByRole("button", { name: "Delete the post" }).click();
-  await expect(live.getByTestId("post-change")).toHaveText(/Delete the post: on its way through the Action Gateway\./);
+  await expect(live.getByTestId("post-change")).toHaveText(/Delete the post: on its way, through your controls\./);
   await expect(live.getByRole("button", { name: "Delete the post" })).toHaveCount(0);
 });

@@ -1,0 +1,373 @@
+"""Scanning the brand's own website for its profile (backlog 1.4.7): what one page says, the
+child process, a scan of a read with its style sheet, a refresh that tells what changed,
+and the routes, which stay in their organization. FakeWeb from test_research_fetch stands
+in for DNS and HTTP."""
+
+import asyncio
+import json
+import os
+from typing import Any
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+from redis.asyncio import Redis
+from sqlalchemy import select, update
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from temporalio.client import Client
+
+from mos.audit.models import AuditEvent
+from mos.core.config import Settings, get_settings
+from mos.core.db import OrgContext, tenant_session
+from mos.core.ids import uuid7
+from mos.core.storage import S3ObjectStore
+from mos.orchestration import client as temporal
+from mos.orchestration.queues import task_queue
+from mos.orchestration.relay import Relay
+from mos.orchestration.types import BrandScanReport
+from mos.orchestration.worker import Dependencies, build_worker
+from mos.orchestration.workflows import BrandScanWorkflow
+from mos.outbox.relay import relay_batch
+from mos.research import brand_facts
+from mos.research import brand_scan as scans
+from mos.research.models import BrandScan
+from tests.conftest import DbHandles
+from tests.helpers import auth
+from tests.test_outbox_relay import drain
+from tests.test_research import brand
+from tests.test_research_fetch import FakeWeb
+from tests.test_site_audit import HOST, ROBOTS, client, read_site, sitemap
+
+__all__ = ["client"]
+PAGE = "text/html; charset=utf-8"
+
+
+def home(
+    *,
+    tagline: str = "Fly for less",
+    color: str = "#E4002B",
+    products: str = "",
+    logo: str = "/logo.png",
+) -> bytes:
+    organization = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "name": "Example Travel",
+                "logo": {"@type": "ImageObject", "url": f"https://{HOST}{logo}"},
+                "sameAs": ["https://www.instagram.com/exampletravel/"],
+            }
+        ],
+    }
+    return f"""<html><head><title>Example Travel | Flights</title>
+<meta name="description" content="Cheap flights and hotels.">
+<meta property="og:site_name" content="Example Travel">
+<meta property="og:image" content="/share.jpg">
+<meta name="theme-color" content="{color}">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Open+Sans">
+<link rel="apple-touch-icon" href="/touch.png">
+<style>h1 {{ color: {color}; font-family: 'Poppins', sans-serif; }}
+body {{ background: #fff; }}</style>
+<script type="application/ld+json">{json.dumps(organization)}</script>
+{products}
+</head><body><svg><title>not a title</title></svg>
+<h1>{tagline}</h1><img src="/img/beach.jpg" alt="A beach"><img src="/pixel.gif" width="1">
+<img class="site-logo" src="{logo}"><a href="https://facebook.com/exampletravel">fb</a>
+<a href="https://www.facebook.com/sharer/sharer.php?u=x">share</a>
+<p style="color: rgb(0, 82, 155)">Text.</p></body></html>""".encode()
+
+
+def product(name: str, price: str, path: str) -> str:
+    item = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": name,
+        "url": f"https://{HOST}{path}",
+        "image": [f"https://{HOST}{path}.jpg"],
+        "offers": {"@type": "Offer", "price": price, "priceCurrency": "INR"},
+    }
+    return f'<script type="application/ld+json">{json.dumps(item)}</script>'
+
+
+CSS = b"""
+:root { --brand: #00529B; }
+.button { background-color: #00529b; color: #FFFFFF; font-family: "Brandon Text", Arial; }
+.link { color: #00529b; } .muted { color: #777777; } .ghost { color: rgba(1, 2, 3, 0.1); }
+"""
+
+
+def site(page: bytes) -> FakeWeb:
+    web = FakeWeb()
+    web.site(HOST, robots=ROBOTS)
+    web.site(f"www.{HOST}", robots=ROBOTS)
+    web.text(HOST, "/sitemap.xml", sitemap("/", "/goa"), "text/xml")
+    web.text(HOST, "/", page, PAGE)
+    web.text(
+        HOST,
+        "/goa",
+        f"<html><head><title>Goa</title>{product('Goa trip', '24999', '/goa')}</head>"
+        "<body><p>Goa.</p></body></html>".encode(),
+        PAGE,
+    )
+    web.text(HOST, "/site.css", CSS, "text/css")
+    return web
+
+
+# --- one page -------------------------------------------------------------------------------
+
+
+def test_what_one_page_says() -> None:
+    facts = brand_facts.parse(
+        home(products=product("Kerala", "18500.50", "/kerala")), f"https://{HOST}/", "html"
+    )
+    assert facts["site_names"] == ["Example Travel"]
+    assert facts["titles"] == ["Example Travel | Flights"]
+    assert facts["headings"] == ["Fly for less"]
+    assert facts["theme_colors"] == ["#e4002b"]
+    assert facts["colors"]["#e4002b"] == 1
+    assert facts["colors"]["#00529b"] == 1
+    assert facts["fonts"] == {"Poppins": 4, "Open Sans": 3}
+    assert facts["stylesheets"][0] == f"https://{HOST}/site.css"
+    assert [(x["url"].rsplit("/", 1)[1], x["kind"]) for x in facts["logos"]] == [
+        ("touch.png", "touch_icon"),
+        ("logo.png", "jsonld"),
+    ]
+    # The logo and the tracking pixel are not images; the share image is.
+    assert [x["url"].rsplit("/", 1)[1] for x in facts["images"]] == ["share.jpg", "beach.jpg"]
+    assert facts["socials"] == {
+        "instagram": "https://www.instagram.com/exampletravel/",
+        "facebook": "https://facebook.com/exampletravel",
+    }
+    (made,) = facts["products"]
+    assert (made["name"], made["price"], made["currency"]) == ("Kerala", "18500.50", "INR")
+
+
+def test_colors_and_fonts_of_a_style_sheet() -> None:
+    facts = brand_facts.parse(CSS, f"https://{HOST}/site.css", "css")
+    # Mostly transparent colours are left out; generic fonts too.
+    assert facts["colors"] == {"#00529b": 3, "#ffffff": 1, "#777777": 1}
+    assert facts["fonts"] == {"Brandon Text": 1}
+
+
+def test_a_product_page_without_structured_data() -> None:
+    page = b"""<html><head><meta property="og:type" content="product">
+<meta property="og:title" content="Ladakh trip"><meta property="og:image" content="/l.jpg">
+<meta property="product:price:amount" content="31000">
+<meta property="product:price:currency" content="inr">
+</head><body>x</body></html>"""
+    (made,) = brand_facts.parse(page, f"https://{HOST}/ladakh", "html")["products"]
+    assert (made["name"], made["price"], made["currency"]) == ("Ladakh trip", "31000", "INR")
+    assert made["image"] == f"https://{HOST}/l.jpg"
+
+
+def test_broken_structured_data_is_skipped() -> None:
+    page = b'<html><head><script type="application/ld+json">{"@type": "Product", </script>'
+    assert brand_facts.parse(page, f"https://{HOST}/", "html")["products"] == []
+
+
+async def test_a_page_is_read_in_a_child_process() -> None:
+    facts = await brand_facts.read(home(), f"https://{HOST}/")
+    assert facts.headings == ["Fly for less"]
+    assert facts.theme_colors == ["#e4002b"]
+
+
+# --- what a scan found and what changed (pure) -----------------------------------------------
+
+
+def test_greys_are_kept_apart_from_brand_colours() -> None:
+    assert scans.is_neutral("#777777")
+    assert scans.is_neutral("#fefefe")
+    assert not scans.is_neutral("#e4002b")
+
+
+def test_what_changed_between_two_scans() -> None:
+    before = {
+        "tagline": {"text": "Fly for less", "page": "/"},
+        "colors": [{"hex": "#e4002b", "uses": 1, "role": "theme"}],
+        "products": [{"key": "/goa", "name": "Goa", "price_minor": 100, "currency": "INR"}],
+    }
+    after = {
+        "tagline": {"text": "Fly smarter", "page": "/"},
+        "colors": [{"hex": "#00529b", "uses": 1, "role": "theme"}],
+        "products": [{"key": "/goa", "name": "Goa", "price_minor": 90, "currency": "INR"}],
+    }
+    changes = scans.compare(before, after)
+    assert changes["tagline"] == {"before": "Fly for less", "after": "Fly smarter"}
+    assert [c["hex"] for c in changes["colors"]["added"]] == ["#00529b"]
+    assert [c["hex"] for c in changes["colors"]["removed"]] == ["#e4002b"]
+    assert changes["products"]["changed"][0]["after"]["price_minor"] == 90
+    assert scans.compare(after, after) == {}
+
+
+# --- a scan of a read ---------------------------------------------------------------------------
+
+
+async def scan_of(
+    client: AsyncClient, test_db: DbHandles, store: S3ObjectStore, b: dict[str, str], web: FakeWeb
+) -> BrandScan:
+    read_id = await read_site(client, test_db, store, b, web)
+    made = await scans.scan(test_db.app_maker, store, web.fetcher(), UUID(b["org"]), read_id)
+    assert made is not None
+    return made
+
+
+async def latest(client: AsyncClient, b: dict[str, str]) -> dict[str, Any]:
+    r = await client.get(
+        f"/api/v1/orgs/{b['org']}/brands/{b['brand']}/brand-scans/latest", headers=auth(b["owner"])
+    )
+    assert r.status_code == 200, r.text
+    found: dict[str, Any] = r.json()
+    return found
+
+
+async def test_a_scan_finds_the_brand_and_a_refresh_tells_what_changed(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    assert (await latest(client, b)) is None
+    first = await scan_of(client, test_db, s3_store, b, site(home()))
+    assert (first.status, first.pages_scanned, first.changes) == ("scanned", 2, None)
+    shown = await latest(client, b)
+    found = shown["found"]
+    assert found["name"]["text"] == "Example Travel"
+    assert found["tagline"] == {"text": "Fly for less", "page": f"https://{HOST}/"}
+    assert found["description"]["text"] == "Cheap flights and hotels."
+    # The theme colour first, then the style sheet's blue; white and grey apart.
+    assert [(c["hex"], c["role"]) for c in found["colors"]] == [
+        ("#e4002b", "theme"),
+        ("#00529b", "brand"),
+        ("#ffffff", "neutral"),
+        ("#777777", "neutral"),
+    ]
+    assert [f["family"] for f in found["fonts"]] == ["Poppins", "Open Sans", "Brandon Text"]
+    assert found["logos"][0]["url"] == f"https://{HOST}/logo.png"
+    assert [i["alt"] for i in found["images"]] == [None, "A beach"]
+    (goa,) = found["products"]
+    assert (goa["name"], goa["price_minor"], goa["currency"]) == ("Goa trip", 2_499_900, "INR")
+    assert goa["page"] == f"https://{HOST}/goa"
+    assert [s["platform"] for s in found["socials"]] == ["facebook", "instagram"]
+    assert found["stylesheets_read"] == 1
+    assert shown["changes"] is None
+
+    # The site changed: a new tagline, colour, logo and product.
+    changed = home(
+        tagline="Fly smarter",
+        color="#0a7d3b",
+        logo="/new-logo.png",
+        products=product("Kerala", "18500", "/kerala"),
+    )
+    second = await scan_of(client, test_db, s3_store, b, site(changed))
+    assert second.previous_scan_id == first.id
+    shown = await latest(client, b)
+    assert shown["id"] == str(second.id)
+    changes = shown["changes"]
+    assert changes["tagline"] == {"before": "Fly for less", "after": "Fly smarter"}
+    assert [c["hex"] for c in changes["colors_added"]] == ["#0a7d3b"]
+    assert [c["hex"] for c in changes["colors_removed"]] == ["#e4002b"]
+    assert {x["url"] for x in changes["logos_added"]} == {f"https://{HOST}/new-logo.png"}
+    assert [p["name"] for p in changes["products_added"]] == ["Kerala"]
+    assert changes["products_removed"] == []
+    assert changes["fonts_added"] == []
+
+    # Scanned again, the same read gives the same scan.
+    again = await scans.scan(test_db.app_maker, s3_store, None, UUID(b["org"]), second.site_read_id)
+    assert again is not None
+    assert again.id == second.id
+    listed = await client.get(
+        f"/api/v1/orgs/{b['org']}/brands/{b['brand']}/brand-scans", headers=auth(b["owner"])
+    )
+    assert [s["id"] for s in listed.json()] == [str(second.id), str(first.id)]
+
+    ctx = OrgContext(UUID(b["org"]), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        events = list(
+            await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "research.brand_scan_finished")
+                .order_by(AuditEvent.seq)
+            )
+        )
+        assert [e.entity_id for e in events] == [first.id, second.id]
+        assert events[1].data["changed"] == ["colors", "logos", "products", "tagline"]
+    # What it found is kept as it was found.
+    with pytest.raises(DBAPIError):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            await session.execute(
+                update(BrandScan).values(found={}).where(BrandScan.id == first.id)
+            )
+
+
+async def test_a_scan_without_readable_pages_fails_and_is_not_compared(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    await scan_of(client, test_db, s3_store, b, site(home()))
+    web = site(home())
+    web.text(HOST, "/", b"<html><body></body></html>", PAGE)
+    web.text(HOST, "/goa", b"<html><body></body></html>", PAGE)
+    failed = await scan_of(client, test_db, s3_store, b, web)
+    assert (failed.status, failed.reason, failed.changes) == ("failed", "no_pages", None)
+    assert (await latest(client, b))["found"]["colors"] == []
+
+
+async def test_scans_stay_in_their_organization(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    a = await brand(client)
+    b = await brand(client)
+    made = await scan_of(client, test_db, s3_store, a, site(home()))
+    path = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}/brand-scans"
+    assert (await client.get(f"{path}/{made.id}", headers=auth(b["owner"]))).status_code == 404
+    assert (await client.get(f"{path}/latest", headers=auth(b["owner"]))).json() is None
+    # A's own id under A's org, but B's token: refused.
+    a_path = f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/brand-scans/{made.id}"
+    assert (await client.get(a_path, headers=auth(b["owner"]))).status_code in (403, 404)
+
+
+# --- in the worker ------------------------------------------------------------------------------
+
+
+@pytest.fixture
+async def temporal_client() -> Client:
+    address = os.environ.get("MOS_TEST_TEMPORAL_ADDRESS", "localhost:7233")
+    return await temporal.connect(Settings(environment="ci", temporal_address=address))
+
+
+@pytest.mark.temporal
+async def test_a_finished_read_is_scanned_in_the_worker(
+    client: AsyncClient,
+    temporal_client: Client,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    settings = Settings(environment="ci", temporal_task_queue_prefix=f"t{uuid7().hex[-12:]}")
+    b = await brand(client)
+    await drain(relay_maker)
+    web = site(home())
+    read_id = await read_site(client, test_db, s3_store, b, web)
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    deps = Dependencies(maker=test_db.app_maker, store=s3_store, limiter=None)
+    fetching = Dependencies(
+        maker=test_db.app_maker, store=s3_store, limiter=None, fetcher=web.fetcher()
+    )
+    orchestration = build_worker(temporal_client, settings, "orchestration", deps)
+    connectors = build_worker(temporal_client, settings, "connectors", fetching)
+    try:
+        async with orchestration, connectors:
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            handle = temporal_client.get_workflow_handle_for(
+                BrandScanWorkflow.run, f"brand-scan:{read_id}"
+            )
+            report: BrandScanReport = await asyncio.wait_for(handle.result(), timeout=120)
+    finally:
+        await redis.aclose()
+    assert report.status == "scanned"
+    shown = await latest(client, b)
+    assert shown["id"] == str(report.scan_id)
+    # The style sheet was fetched by the connectors worker.
+    assert shown["found"]["stylesheets_read"] == 1

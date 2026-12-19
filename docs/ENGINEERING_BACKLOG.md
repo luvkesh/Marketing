@@ -57,6 +57,7 @@ Sizes: S ≤ 2 days · M 3–5 days · L 1–2 weeks · XL 2–4 weeks (single e
 | 1.4.4 | Products (pricing, margin, availability), markets, competitors | M | 1.2.3 | CSV import |
 | 1.4.5 | Audience segments with blocked-attribute guard | M | 1.2.3 | special-category attributes rejected |
 | 1.4.6 | Onboarding wizard (company → brand → markets → objectives) | L | 1.4.1–1.4.5, 1.6.1 | new org completes onboarding in UI. **Built 2026-12-17**: guided setup at `setup` (business and markets, goals, competitors, connect accounts), e2e `setup-wizard.spec.ts` |
+| 1.4.7 | Brand scan of the business's own website during setup, with Refresh (owner's ask 2026-12-19, like Google Pomelli's "Business DNA") | L | 1.4.6, 3.2.1 | a finished read of the site lists its name, tagline, colours, fonts, logos, images, products and social profiles with the page each came from; a later read lists what changed; nothing becomes brand knowledge until a person keeps it. **Part 1 built 2026-12-19**: `brand_scan` (migration 0150, after 0149), `BrandScan` workflow, `GET /brand-scans/latest` |
 
 ### E1.5 Knowledge base
 | ID | Task | Size | → | AC |

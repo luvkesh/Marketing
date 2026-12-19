@@ -127,7 +127,10 @@ async def update_membership(
     custom_role_id: UUID | None = None,
 ) -> Membership:
     """Changes a member. Nobody grants a role, built-in or custom, with permissions they do
-    not hold, nor changes a member who holds permissions they do not (backlog 9.1.2)."""
+    not hold, nor changes a member who holds permissions they do not (backlog 9.1.2). The
+    same goes for brands: a manager limited to some brands changes only members limited to
+    brands among those, and gives those brands at most. The caller checked that the new
+    brands are the organization's (``mos.tenancy.invitations.check_brands``)."""
     membership = await session.get(Membership, membership_id, with_for_update=True)
     if membership is None or membership.organization_id != ctx.org_id:
         raise not_found("membership")
@@ -152,6 +155,16 @@ async def update_membership(
         raise ProblemError(
             403, "exceeds_own_permissions", "this member holds permissions you do not"
         )
+    if ctx.brand_ids is not None:
+        theirs = membership.brand_ids
+        if theirs is None or not set(theirs) <= ctx.brand_ids:
+            raise ProblemError(
+                403, "exceeds_own_brands", "this member works on brands you do not"
+            )
+        if brand_ids_set and (brand_ids is None or not set(brand_ids) <= ctx.brand_ids):
+            raise ProblemError(
+                403, "exceeds_own_brands", "you can only give access to the brands you work on"
+            )
     if granted is not None and not granted <= ctx.permissions:
         lacking = sorted(granted - ctx.permissions)
         raise ProblemError(

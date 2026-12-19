@@ -156,6 +156,14 @@ class Settings(BaseSettings):
     model_gateway: Literal["anthropic", "fake"] = "fake"
     anthropic_api_key: SecretStr | None = None
     model_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    # AI search visibility (backlog AS.2): the platform's own keys for the assistants it
+    # asks. Without a key that assistant is unavailable; a demo check uses the twins.
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    perplexity_api_key: SecretStr | None = None
+    ai_search_openai_model: str = "gpt-6.3-astra"
+    ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
+    ai_search_perplexity_effort: Literal["fast", "low", "medium", "high", "xhigh"] = "fast"
     # SDK retries per route before the gateway moves to the next route.
     model_max_retries: int = Field(default=1, ge=0, le=5)
     # Model spend limits per organization in US cents, used until an owner sets its own

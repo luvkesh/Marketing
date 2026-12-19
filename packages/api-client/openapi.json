@@ -52141,7 +52141,7 @@
         ]
       },
       "post": {
-        "description": "Asks every active question to every assistant that can be reached. One a day.",
+        "description": "Asks every active question to every assistant that can be reached. One a day. A\nlive check is ``running`` until the worker has asked each assistant.",
         "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post",
         "parameters": [
           {

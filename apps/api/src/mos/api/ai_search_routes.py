@@ -8,7 +8,7 @@ from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.ai_search import detect, service
@@ -266,13 +266,14 @@ async def put_profile(body: AiSearchProfileIn, s: Write, maker: Maker) -> Any:
 
 
 @router.get("/ai-search/assistants", response_model=list[AiSearchProviderOut])
-async def list_assistants(s: Read, realm: Realm = "live") -> Any:
+async def list_assistants(s: Read, request: Request, realm: Realm = "live") -> Any:
     """Which assistants a check can ask, and what a missing one needs."""
+    keys = service.keys_from(request.app.state.settings)
     return [
         AiSearchProviderOut(
             key=p.key, name=p.name, available=p.available, simulated=p.simulated, needs=p.needs
         )
-        for p in service.providers(realm)
+        for p in service.providers(realm, keys)
     ]
 
 
@@ -321,10 +322,12 @@ async def list_checks(
 
 
 @router.post("/ai-search-checks", response_model=AiSearchCheckDetailOut, status_code=201)
-async def start_check(body: AiSearchCheckIn, s: Write, maker: Maker) -> Any:
-    """Asks every active question to every assistant that can be reached. One a day."""
+async def start_check(body: AiSearchCheckIn, s: Write, maker: Maker, request: Request) -> Any:
+    """Asks every active question to every assistant that can be reached. One a day. A
+    live check is ``running`` until the worker has asked each assistant."""
+    keys = service.keys_from(request.app.state.settings)
     async with tenant_session(s.ctx, maker) as session:
-        check = await service.start_check(session, s.ctx, s.brand_id, realm=body.realm)
+        check = await service.start_check(session, s.ctx, s.brand_id, realm=body.realm, keys=keys)
         await session.refresh(check)
         rows = await service.answers(session, [check.id])
         return {**check_out(check, rows), "answers": rows}

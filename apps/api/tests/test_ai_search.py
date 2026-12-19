@@ -2,22 +2,40 @@
 asks each assistant (twins for demo) and reads every answer in code; numbers are sampled
 and an assistant that did not answer is unavailable, not zero."""
 
+import asyncio
+import json
+import os
 from collections.abc import AsyncIterator
 from uuid import UUID
 
+import httpx
 import pytest
 from httpx import AsyncClient
+from pydantic import SecretStr
+from redis.asyncio import Redis
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from temporalio.client import Client
 
 from mos.ai_search import detect, service
 from mos.ai_search.models import AiSearchAnswer
 from mos.api.ai_search_routes import tally_out
 from mos.audit.models import AuditEvent
 from mos.connectors import ai_search as assistants
+from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext, tenant_session
+from mos.core.ids import uuid7
+from mos.orchestration import client as temporal
+from mos.orchestration.ai_search import AiSearchCheckReport, AiSearchCheckWorkflow
+from mos.orchestration.queues import task_queue
+from mos.orchestration.relay import Relay
+from mos.orchestration.worker import Dependencies, build_worker
+from mos.outbox.models import OutboxEvent
+from mos.outbox.relay import relay_batch
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
+from tests.test_outbox_relay import drain
 
 
 @pytest.fixture
@@ -85,7 +103,7 @@ async def test_twins_repeat_and_move() -> None:
         assert got.suggestions_html
         seen.add("Hillside Travels" in got.text)
     assert seen == {True, False}
-    assert assistants.reader("chatgpt", "live") is None
+    assert assistants.reader("chatgpt", "live", world) is None
     assert [p.available for p in service.providers("live")] == [False, False, False]
     assert all(p.needs for p in service.providers("live"))
     assert [p.simulated for p in service.providers("demo")] == [True, True, True]
@@ -209,3 +227,323 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
     out = tally_out(empty, "demo")
     assert (out.asked, out.named.status, out.named.value) == (3, "unavailable", None)
     assert out.named_share.reason == "no assistant answered in this check"
+
+
+# --- live assistants (AS.2) --------------------------------------------------------------------
+
+OPENAI_ANSWER = {
+    "model": "gpt-6.3-astra",
+    "output": [
+        {"type": "web_search_call", "id": "ws_1", "status": "completed"},
+        {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+                {
+                    "type": "output_text",
+                    "text": "Hillside Travels and RivalTrips are popular.",
+                    "annotations": [
+                        {
+                            "type": "url_citation",
+                            "start_index": 0,
+                            "end_index": 16,
+                            "url": "https://www.hillside.example/about",
+                            "title": "About Hillside",
+                        },
+                        {"type": "url_citation", "url": "https://www.hillside.example/about"},
+                        {"type": "file_citation", "url": "https://ignored.example/"},
+                    ],
+                }
+            ],
+        },
+    ],
+}
+GEMINI_ANSWER = {
+    "candidates": [
+        {
+            "content": {
+                "role": "model",
+                "parts": [{"text": "Try RivalTrips. "}, {"text": "Or others."}],
+            },
+            "groundingMetadata": {
+                "webSearchQueries": ["best travel agent delhi"],
+                "searchEntryPoint": {"renderedContent": "<div>chips</div>"},
+                "groundingChunks": [
+                    {
+                        "web": {
+                            "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x1",
+                            "title": "rivaltrips.example",
+                        }
+                    }
+                ],
+            },
+        }
+    ]
+}
+PERPLEXITY_ANSWER = {
+    "model": "perplexity/sonar",
+    "status": "completed",
+    "output": [
+        {
+            "type": "search_results",
+            "results": [{"id": 1, "title": "Top agents", "url": "https://citymag.example/top"}],
+        },
+        {
+            "type": "message",
+            "role": "assistant",
+            "content": [{"type": "output_text", "text": "Hillside Travels.", "annotations": []}],
+        },
+    ],
+}
+SECRET = SecretStr("test-key-not-real")
+
+
+def test_documented_answers_are_parsed() -> None:
+    got = assistants.parse_openai(OPENAI_ANSWER, "asked-model")
+    assert got.text == "Hillside Travels and RivalTrips are popular."
+    assert got.sources == [
+        assistants.Source(
+            "https://www.hillside.example/about", "About Hillside", "hillside.example"
+        )
+    ]
+    assert got.model == "gpt-6.3-astra"
+    gem = assistants.parse_gemini(GEMINI_ANSWER, "gemini-3.8-flash")
+    assert gem.text == "Try RivalTrips. Or others."
+    # The link is Google's redirect; the site is the title Google gives.
+    assert gem.sources[0].domain == "rivaltrips.example"
+    assert gem.suggestions_html == "<div>chips</div>"
+    assert gem.model == "gemini-3.8-flash"
+    pplx = assistants.parse_perplexity(PERPLEXITY_ANSWER, "fast")
+    assert (pplx.text, pplx.sources[0].domain) == ("Hillside Travels.", "citymag.example")
+    for parse in (assistants.parse_openai, assistants.parse_gemini, assistants.parse_perplexity):
+        with pytest.raises(assistants.ReadFailedError) as err:
+            parse({"output": [], "candidates": []}, "m")
+        assert err.value.code == "no_answer"
+
+
+async def test_live_readers_send_the_question_only() -> None:
+    seen: list[httpx.Request] = []
+    answers = {
+        "api.openai.com": OPENAI_ANSWER,
+        "generativelanguage.googleapis.com": GEMINI_ANSWER,
+        "api.perplexity.ai": PERPLEXITY_ANSWER,
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=answers[request.url.host])
+
+    keys = assistants.Keys(openai=SECRET, gemini=SECRET, perplexity=SECRET)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        for provider in assistants.PROVIDERS:
+            reader = assistants.live_reader(provider, keys, http)
+            assert reader is not None
+            assert not reader.simulated
+            await reader.ask("best travel agent in Delhi", "IN")
+        assert assistants.live_reader("chatgpt", assistants.Keys(), http) is None
+    openai, gemini, pplx = (json.loads(r.content) for r in seen)
+    assert seen[0].url == "https://api.openai.com/v1/responses"
+    assert seen[0].headers["authorization"] == "Bearer test-key-not-real"
+    assert openai == {
+        "model": "gpt-6.3-astra",
+        "tools": [
+            {"type": "web_search", "user_location": {"type": "approximate", "country": "IN"}}
+        ],
+        "tool_choice": "required",
+        "input": "best travel agent in Delhi",
+    }
+    assert seen[1].url.path == "/v1beta/models/gemini-3.8-flash:generateContent"
+    assert seen[1].headers["x-goog-api-key"] == "test-key-not-real"
+    assert "key" not in str(seen[1].url)
+    assert gemini == {
+        "contents": [{"parts": [{"text": "best travel agent in Delhi"}]}],
+        "tools": [{"google_search": {}}],
+    }
+    assert seen[2].url == "https://api.perplexity.ai/v1/agent"
+    assert pplx == {"effort": "fast", "input": "best travel agent in Delhi"}
+
+
+@pytest.mark.parametrize(
+    ("status", "code", "retry"),
+    [
+        (401, "key_refused", False),
+        (429, "rate_limited", True),
+        (503, "provider_down", True),
+        (400, "provider_error", False),
+    ],
+)
+async def test_a_refusal_never_shows_the_key(status: int, code: str, retry: bool) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status, json={"error": {"message": "test-key-not-real is bad"}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        reader = assistants.OpenAiAssistant(SECRET, "m", http)
+        with pytest.raises(assistants.ReadFailedError) as err:
+            await reader.ask("anything at all", "IN")
+    assert (err.value.code, err.value.retry) == (code, retry)
+    assert "test-key" not in err.value.detail
+
+
+class Scripted:
+    """A live reader that answers from a script, in order."""
+
+    simulated = False
+
+    def __init__(self, provider: str, script: list[assistants.Reading | Exception]) -> None:
+        self.provider = provider
+        self.script = script
+        self.asked: list[tuple[str, str]] = []
+
+    async def ask(self, question: str, country: str) -> assistants.Reading:
+        self.asked.append((question, country))
+        step = self.script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return step
+
+
+@pytest.fixture
+async def keyed(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    """The API with an OpenAI key only."""
+    settings = Settings(environment="ci", openai_api_key=SECRET)
+    async for c in make_client(test_db, settings=settings):
+        yield c
+
+
+@pytest.mark.integration
+async def test_a_live_check_waits_for_the_worker(keyed: AsyncClient, test_db: DbHandles) -> None:
+    t = await team(keyed, test_db)
+    reach = (await t.call("viewer", "GET", "/ai-search/assistants")).json()
+    assert [(p["key"], p["available"], p["simulated"]) for p in reach] == [
+        ("chatgpt", True, False),
+        ("gemini", False, False),
+        ("perplexity", False, False),
+    ]
+    assert reach[0]["needs"] is None
+    assert "Gemini API key" in reach[1]["needs"]
+    for text in ("best travel agent in Delhi", "cheap Goa packages", "who books visas"):
+        await t.made("marketer", "POST", "/ai-search-questions", {"text": text})
+    check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "live"})
+    assert (check["status"], check["finished_at"], check["data_realm"]) == ("running", None, "live")
+    by = {(a["provider"], a["question"]): a for a in check["answers"]}
+    assert {a["status"] for a in by.values() if a["provider"] == "chatgpt"} == {"waiting"}
+    others = [a for a in by.values() if a["provider"] != "chatgpt"]
+    assert {a["status"] for a in others} == {"unavailable"}
+    assert all(a["reason"].startswith("needs_key") for a in others)
+    # Nothing answered yet: unavailable, not 0.
+    assert check["tallies"][0]["named"]["status"] == "unavailable"
+
+    org, check_id = UUID(t.org), UUID(check["id"])
+    ctx = OrgContext(org_id=org, actor_type="system", actor_id=org)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        events = list(
+            await session.scalars(
+                select(OutboxEvent).where(
+                    OutboxEvent.event_type == service.CHECK_REQUESTED,
+                    OutboxEvent.organization_id == org,
+                )
+            )
+        )
+    assert [(e.entity_id, e.data["waiting"]) for e in events] == [(check_id, 3)]
+
+    ids = await service.waiting_ids(test_db.app_maker, org, check_id)
+    assert len(ids) == 3
+    name = check["names"][0]
+    reader = Scripted(
+        "chatgpt",
+        [
+            assistants.Reading(f"Try {name} first.", [], "gpt-test"),
+            assistants.ReadFailedError("rate_limited", "busy", retry=True),
+            assistants.ReadFailedError("rate_limited", "busy", retry=True),
+            assistants.ReadFailedError("key_refused", "refused"),
+        ],
+    )
+
+    def reader_for(provider: str) -> assistants.Reader | None:
+        return reader if provider == "chatgpt" else None
+
+    ask = service.ask
+    assert await ask(test_db.app_maker, org, ids[0], reader_for, last_try=False) == "answered"
+    # Busy and not the last try: still waiting, so the worker asks again.
+    assert await ask(test_db.app_maker, org, ids[1], reader_for, last_try=False) == "waiting"
+    assert await ask(test_db.app_maker, org, ids[1], reader_for, last_try=True) == "failed"
+    assert await ask(test_db.app_maker, org, ids[2], reader_for, last_try=False) == "failed"
+    # Asked already: not asked twice.
+    assert await ask(test_db.app_maker, org, ids[0], reader_for) == "answered"
+    assert len(reader.asked) == 4
+    assert {country for _, country in reader.asked} == {"IN"}
+    assert all(name not in question for question, _ in reader.asked)
+
+    await service.finish(test_db.app_maker, org, check_id)
+    await service.finish(test_db.app_maker, org, check_id)  # once
+    done = (await t.call("viewer", "GET", f"/ai-search-checks/{check['id']}")).json()
+    assert done["status"] == "done"
+    assert done["finished_at"] is not None
+    every, only = done["tallies"][0], done["tallies"][1]
+    assert (only["provider"], only["asked"]) == ("chatgpt", 3)
+    assert (every["asked"], every["answered"]["value"], every["named"]["value"]) == (9, "1", "1")
+    reasons = sorted(a["reason"] for a in done["answers"] if a["status"] == "failed")
+    assert reasons == ["key_refused: refused", "rate_limited: busy"]
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        finished = list(
+            await session.scalars(
+                select(AuditEvent).where(
+                    AuditEvent.action == "ai_search.check.finished",
+                    AuditEvent.organization_id == org,
+                )
+            )
+        )
+    assert len(finished) == 1
+
+
+@pytest.fixture
+async def temporal_client() -> Client:
+    address = os.environ.get("MOS_TEST_TEMPORAL_ADDRESS", "localhost:7233")
+    return await temporal.connect(Settings(environment="ci", temporal_address=address))
+
+
+@pytest.mark.temporal
+async def test_the_workers_ask_a_live_check(
+    keyed: AsyncClient,
+    temporal_client: Client,
+    test_db: DbHandles,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    settings = Settings(environment="ci", temporal_task_queue_prefix=f"t{uuid7().hex[-12:]}")
+    t = await team(keyed, test_db)
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": "best travel agent in Delhi"})
+    await drain(relay_maker)
+    check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "live"})
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=OPENAI_ANSWER)
+
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    deps = Dependencies(
+        maker=test_db.app_maker,
+        store=None,  # type: ignore[arg-type]
+        limiter=None,
+        ai_search_keys=assistants.Keys(openai=SECRET),
+        ai_search_http=http,
+    )
+    try:
+        async with (
+            build_worker(temporal_client, settings, "orchestration", deps),
+            build_worker(temporal_client, settings, "connectors", deps),
+        ):
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            handle = temporal_client.get_workflow_handle_for(
+                AiSearchCheckWorkflow.run, f"ai-search-check:{check['id']}"
+            )
+            report: AiSearchCheckReport = await asyncio.wait_for(handle.result(), timeout=120)
+    finally:
+        await redis.aclose()
+        await http.aclose()
+    assert (report.asked, report.answered) == (1, 1)
+    done = (await t.call("viewer", "GET", f"/ai-search-checks/{check['id']}")).json()
+    assert done["status"] == "done"
+    (answer,) = [a for a in done["answers"] if a["provider"] == "chatgpt"]
+    assert (answer["status"], answer["model"]) == ("answered", "gpt-6.3-astra")
+    assert answer["sources"][0]["domain"] == "hillside.example"

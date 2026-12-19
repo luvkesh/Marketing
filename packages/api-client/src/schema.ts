@@ -992,7 +992,8 @@ export interface paths {
         put?: never;
         /**
          * Start Check
-         * @description Asks every active question to every assistant that can be reached. One a day.
+         * @description Asks every active question to every assistant that can be reached. One a day. A
+         *     live check is ``running`` until the worker has asked each assistant.
          */
         post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post"];
         delete?: never;

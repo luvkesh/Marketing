@@ -9,11 +9,14 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
+import httpx
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from temporalio.client import Client
 from temporalio.worker import Worker
 
+from mos.ai_search import service as ai_search_service
+from mos.connectors import ai_search as assistants
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
@@ -85,6 +88,7 @@ from mos.orchestration.activities import (
     WhatsAppTemplateCheckActivities,
 )
 from mos.orchestration.agent_tasks import AgentServices
+from mos.orchestration.ai_search import AiSearchActivities, AiSearchCheckWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -166,6 +170,9 @@ class Dependencies:
     media: MediaGateway | None = None
     scanner: Scanner | None = None
     video_limits: UploadLimits | None = None
+    # The connectors pool only: the platform's keys for the AI assistants it asks.
+    ai_search_keys: assistants.Keys | None = None
+    ai_search_http: httpx.AsyncClient | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -252,6 +259,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             RecoveryWorkflow,
             VideoGenerationWorkflow,
             BrandScanMediaWorkflow,
+            AiSearchCheckWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -364,6 +372,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
     brand_scans = BrandScanActivities(deps.maker, deps.store, deps.fetcher)
     site_pictures = BrandScanMediaActivities(deps.maker, deps.store, deps.fetcher)
+    visibility = AiSearchActivities(
+        deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
+    )
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -393,6 +404,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         sites.discover,
         brand_scans.run,
         site_pictures.fetch,
+        visibility.waiting,
+        visibility.ask,
+        visibility.finish,
         publish.attempt,
         reply.attempt,
         crm_sync.attempt,
@@ -483,6 +497,8 @@ async def run(settings: Settings, pool: Pool) -> None:
         video_limits=UploadLimits(
             max(settings.upload_max_bytes, videos.MAX_VIDEO_BYTES), settings.upload_url_ttl_seconds
         ),
+        ai_search_keys=ai_search_service.keys_from(settings) if pool == "connectors" else None,
+        ai_search_http=httpx.AsyncClient() if pool == "connectors" else None,
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

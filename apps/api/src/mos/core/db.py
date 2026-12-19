@@ -14,7 +14,6 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
-from typing import Any, ClassVar
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, event, func, text
@@ -45,7 +44,7 @@ class Base(DeclarativeBase):
     # come back with the statement. Otherwise an UPDATE leaves them expired, and reading
     # one afterwards is a lazy load, which an async session cannot do: the route that
     # returns ``updated_at`` after changing a row failed with ``MissingGreenlet`` (500).
-    __mapper_args__: ClassVar[dict[str, Any]] = {"eager_defaults": True}
+    __mapper_args__ = {"eager_defaults": True}  # noqa: RUF012 (SQLAlchemy reads it as is)
 
 
 class IdMixin:

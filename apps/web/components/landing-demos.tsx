@@ -79,13 +79,13 @@ const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins
 
 /** A channel shows its official logo; everything else a 3D picture from the app's set. */
 function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
-  if (hasChannelLogo(id)) return <ChannelLogo channel={id} size={size - 8} className="sgd-logo" />;
+  if (hasChannelLogo(id)) return <ChannelLogo channel={id} size={size - 4} className="sgd-logo" />;
   const name = OPTION_ICON[id];
   return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
 function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
-  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 8} className="sgd-logo" />;
+  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 4} className="sgd-logo" />;
   const art = CHANNEL_ICON[name];
   return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
 }

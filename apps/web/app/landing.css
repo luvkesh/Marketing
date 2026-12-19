@@ -2357,13 +2357,8 @@
 
 /* Official channel logos inside the examples sit in a white rounded square, like an app icon. */
 .sgd-logo {
-  box-sizing: content-box;
-  padding: 4px;
-  border-radius: 28%;
-  background: #ffffff;
-  box-shadow:
-    0 2px 6px -2px rgb(20 20 40 / 0.3),
-    0 0 0 1px rgb(20 20 40 / 0.05);
+  margin: 2px;
+  filter: drop-shadow(0 2px 3px rgb(20 20 40 / 0.18));
 }
 .sgd-cal .sgd-cal-on .sgd-logo {
   padding: 0;

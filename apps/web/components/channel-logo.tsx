@@ -44,7 +44,9 @@ export function ChannelLogo({
           </linearGradient>
         </defs>
       ) : null}
+      {brand.disc ? <circle cx="12" cy="12" r="10.4" fill={brand.disc} /> : null}
       <path d={brand.path} fill={gradient ? `url(#${id})` : black ? "currentColor" : brand.color} />
+      {brand.over ? <path d={brand.over} fill="#ffffff" /> : null}
     </svg>
   );
 }

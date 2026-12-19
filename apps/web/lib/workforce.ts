@@ -5,6 +5,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import type { ArtName } from "./art";
 import { actionName, departmentName, departmentTerm, DEPARTMENTS, words } from "./names";
 
 export type Workforce = components["schemas"]["WorkforceOut"];
@@ -63,6 +64,27 @@ const AGENT_DOES: Record<string, string> = {
   "d9.community_manager": "Reads comments on your posts, sorts them, and drafts replies in your voice for a person to edit and send.",
   "d10.data_analyst": "Explains your results in plain words, and shows where every number came from.",
 };
+
+/** The 3D picture on each helper's tile (lib/art.ts); one not listed shows the robot. */
+const AGENT_ART: Record<string, ArtName> = {
+  "cmo.planner": "compass",
+  "cmo.monthly_planner": "calendar",
+  "d0.assistant": "sparkles",
+  "d2.brand_profiler": "palette",
+  "d2.keyword_analyst": "search",
+  "d2.market_researcher": "binoculars",
+  "d3.opportunity_analyst": "lightbulb",
+  "d4.copywriter": "notebook-pen",
+  "d4.social_writer": "megaphone",
+  "d5.brand_guardian": "shield-check",
+  "d5.community_writer": "messages-square",
+  "d7.seo_strategist": "globe",
+  "d8.media_buyer": "coins",
+  "d9.community_manager": "message-circle",
+  "d10.data_analyst": "chart-column",
+};
+
+export const agentArt = (id: string): ArtName => AGENT_ART[id] ?? "bot";
 
 export const agentDoes = (id: string, role: string): string => AGENT_DOES[id] ?? role;
 

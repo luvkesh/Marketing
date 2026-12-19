@@ -12,6 +12,13 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Calendar month view like iCloud Calendar and Asana" (owner asked 2026-12-19; web only, no migration, no API change).
+  - The month is a rounded grid with today circled; each entry is a chip in its channel's colour (eight channel colours in `app/calendar.css`, mixed with the theme tokens so light and dark both read well). Ideas are outlined, cancelled entries struck through. A day shows up to three entries, then "N more".
+  - Dragging a chip to another day moves the entry there at the same time through the existing `PATCH /calendar-entries/{id}` (reason "Moved on the calendar", so the revision and audit event are written as for any edit; the API still checks campaign dates and the version). Cancelled entries do not drag. Without a mouse, the entry's page changes the day as before.
+  - Channel buttons above the grid hide or show a channel. The "+" on a day puts that day into "Plan an entry".
+  - Phones: days show coloured dots and the chosen day's entries are listed under the grid.
+  - The view switcher and Previous/Today/Next are pill bars (same link names as before).
+  - Verified: vitest `test/calendar.test.ts`, typecheck, lint, e2e `calendar.spec.ts` (drag there and back, channel filter, phone day list) and `calendar-proposals.spec.ts`. Not done: dragging on touch screens (browsers do not send drag events for touch), dragging to change the time of day, the same look for the Week view.
 - PR "Faster pages: parallel reads and fewer database trips per request" (owner asked 2026-12-19 for a speed test of every page). Measured all 43 menu pages (full load and menu clicks) against a local stack with a simulated network database (about 2 ms per round trip).
   - API: a brand route's checks (membership, organization status, permission, brand) now run in one transaction instead of two, and the caller's user row is read, not upserted, when it exists. A typical brand request sends 20 database statements instead of 25 (one fewer transaction and its pool check, no insert): 57 ms to 43 ms alone, 74 to 95 requests a second on one worker. Checks and their order are unchanged.
   - Web: trends, competitors, studio, brief, assets, asset, audit and sales pages read in parallel instead of one after another (trends 397 to 191 ms, competitors 274 to 171 ms, studio 245 to 161 ms full load).

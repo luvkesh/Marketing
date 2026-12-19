@@ -1,0 +1,178 @@
+/*
+ * The calendar's month view. Each channel has one colour; a chip mixes it with the theme's
+ * own surface and text tokens, so the same eight colours read well in light and in dark.
+ */
+.cal-chip,
+.cal-dot,
+.cal-key {
+  --cal-c: #64748b;
+}
+[data-channel="instagram"] {
+  --cal-c: #d62976;
+}
+[data-channel="facebook"] {
+  --cal-c: #1877f2;
+}
+[data-channel="youtube"] {
+  --cal-c: #e0282e;
+}
+[data-channel="whatsapp"] {
+  --cal-c: #17a34a;
+}
+[data-channel="linkedin"] {
+  --cal-c: #0e8fa8;
+}
+[data-channel="x"] {
+  --cal-c: #64748b;
+}
+[data-channel="email"] {
+  --cal-c: #e07b00;
+}
+[data-channel="website"] {
+  --cal-c: #7c4ddb;
+}
+
+.cal-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  border-radius: 6px;
+  border-left: 3px solid var(--cal-c);
+  padding: 2px 6px 2px 5px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: color-mix(in oklab, var(--cal-c) 14%, var(--mos-surface));
+  color: color-mix(in oklab, var(--cal-c) 45%, var(--mos-text));
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    opacity 150ms;
+}
+.cal-chip:hover {
+  background: color-mix(in oklab, var(--cal-c) 24%, var(--mos-surface));
+}
+.cal-chip:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 1px;
+}
+.cal-chip[draggable="true"] {
+  cursor: grab;
+}
+.cal-chip[data-dragging="true"] {
+  opacity: 0.4;
+}
+/* An idea is not on the plan yet: an outline in place of a fill. */
+.cal-chip[data-status="idea"] {
+  background: transparent;
+  border: 1px dashed color-mix(in oklab, var(--cal-c) 55%, var(--mos-surface));
+  border-left: 3px solid var(--cal-c);
+}
+.cal-chip[data-status="cancelled"] {
+  --cal-c: var(--mos-text-muted);
+  background: transparent;
+  color: var(--mos-text-muted);
+  text-decoration: line-through;
+}
+.cal-chip-time {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.cal-chip-topic {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.cal-chip-tag {
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 18%, var(--mos-surface));
+  color: var(--tag, var(--mos-text-muted));
+}
+.cal-chip-tag + .cal-chip-tag {
+  margin-left: 0;
+}
+.cal-chip-tag[data-tone="success"] {
+  --tag: var(--mos-success);
+}
+.cal-chip-tag[data-tone="warning"] {
+  --tag: var(--mos-warning);
+}
+.cal-chip-tag[data-tone="danger"] {
+  --tag: var(--mos-danger);
+}
+.cal-chip-tag[data-tone="info"] {
+  --tag: var(--mos-info);
+}
+
+.cal-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cal-c);
+}
+.cal-dot[data-status="idea"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--cal-c);
+}
+.cal-dot[data-status="cancelled"] {
+  background: var(--mos-border);
+}
+
+.cal-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  border: 1px solid var(--mos-border);
+  padding: 3px 10px 3px 8px;
+  font-size: 12px;
+  color: var(--mos-text);
+  background: var(--mos-surface);
+  transition:
+    background-color 150ms,
+    opacity 150ms;
+}
+.cal-key::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--cal-c);
+}
+.cal-key:hover {
+  background: var(--mos-surface-muted);
+}
+.cal-key[aria-pressed="false"] {
+  color: var(--mos-text-muted);
+}
+.cal-key[aria-pressed="false"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--mos-text-muted);
+}
+
+/* The day a dragged entry would land on. */
+.cal-cell[data-drop="true"] {
+  background: var(--mos-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--mos-accent);
+}
+.cal-add {
+  opacity: 0;
+}
+.cal-cell:hover .cal-add,
+.cal-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cal-add {
+    opacity: 1;
+  }
+}

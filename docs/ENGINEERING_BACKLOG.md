@@ -885,6 +885,28 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## AI search visibility (task level, 2026-12-19)
+
+Owner asked 2026-12-19 ("add all 5", feature 4 of the new-features list): each week, check how ChatGPT, Gemini and Perplexity answer the questions customers ask in the business's category, whether the business is named, and what to fix so it is. Ground rules:
+
+- **Sampled, never exact.** An assistant answers the same question differently each time, and its app (memory, location, newer models) can differ from its API. Every number says how many sampled answers it counts (`MetricValue`, share `estimated`); an assistant that did not answer is unavailable, never "not named".
+- **Read in code** (`ai_search@1`, `mos.ai_search.detect`): the business is named when one of its names or domains appears as whole words; cited when a source is on one of its domains. No model judges an answer.
+- **The assistant is sent the question and a country only**, never the brand's name or any customer data. Questions are written by a person. These three providers are outside the AI providers approved for customers' marketing data (Claude API, Bedrock), which is why nothing else is sent.
+- Asking changes nothing outside: not an Action Gateway action. Twins first; each live reader needs a platform key from the owner.
+
+Official docs read 2026-12-19:
+- **OpenAI [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search)**: `POST https://api.openai.com/v1/responses` with `tools: [{"type": "web_search"}]` (`user_location` of type `approximate` with a two-letter `country`; `tool_choice: "required"` forces a search). `output` holds a `web_search_call` item and a `message` whose `output_text` content carries `url_citation` annotations (`url`, `title`, `start_index`, `end_index`). Billed per search call plus tokens; rate limits follow the model's tier. When web results are shown to a person, inline citations must be shown as clickable links.
+- **Gemini API [Grounding with Google Search](https://ai.google.dev/gemini-api/docs/generate-content/google-search)**: `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` with header `x-goog-api-key` and `tools: [{"google_search": {}}]`. `candidates[0].groundingMetadata` holds `webSearchQueries`, `groundingChunks[].web` (`uri` is a `vertexaisearch.cloud.google.com` redirect link, `title` the source's domain), `groundingSupports` and `searchEntryPoint.renderedContent` (Search Suggestions markup that must be shown with the answer). Gemini 3 and newer: billed per search query, 5,000 a month free, default 1,500 requests a day on the paid tier.
+- **Perplexity [API reference](https://docs.perplexity.ai/api-reference/sonar-post)**: Sonar chat completions support ended 2026-09-27; the Agent API is `POST https://api.perplexity.ai/v1/agent` (`Authorization: Bearer`), body `input` plus `effort` or `model: "perplexity/sonar"` with the `web_search` tool. `output` holds a `search_results` item (`results[]` with `title`, `url`, `date`) and a `message` with `output_text`.
+
+| ID | Task | Size | Depends | Acceptance |
+|---|---|---|---|---|
+| AS.1 | `ai_search_profile`, `ai_search_question`, `ai_search_check`, `ai_search_answer`; twins of the three assistants; a check asks every active question to every reachable assistant and reads each answer in code; tallies as sampled `MetricValue`s. **Built 2026-12-19** (migration 0235) | M | 1.4.4 | a failed answer is unavailable, not "not named"; another organization sees nothing |
+| AS.2 | Live readers for the three APIs (platform keys in settings), asked from the connectors worker, each answer stored as it arrives | M | AS.1 | parsers tested against the documented response shapes; a missing key leaves that assistant unavailable with what it needs |
+| AS.3 | What to fix, found in code from the answers: questions where competitors are named and the business is not, the sources the assistants cite, whether the brand's site has a page for the question | M | AS.1 | each suggestion names the answers it rests on |
+| AS.4 | Weekly: scheduled task kind `ai_search_check` | S | AS.1, X.5.1 | the weekly run makes one check |
+| AS.5 | Page "AI search" (Results): questions, the latest check per assistant, the trend, each answer with its sources as links, demo badge, "sampled" on every number | M | AS.1 | browser test |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

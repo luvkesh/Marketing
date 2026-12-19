@@ -977,6 +977,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checks
+         * @description Checks newest first, each with its tallies (for the trend over weeks).
+         */
+        get: operations["list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get"];
+        put?: never;
+        /**
+         * Start Check
+         * @description Asks every active question to every assistant that can be reached. One a day.
+         */
+        post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Check */
+        get: operations["get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions */
+        get: operations["list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get"];
+        put?: never;
+        /** Add Question */
+        post: operations["add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Question */
+        get: operations["get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Question */
+        patch: operations["change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assistants
+         * @description Which assistants a check can ask, and what a missing one needs.
+         */
+        get: operations["list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile
+         * @description The names and domains counted as the business in an answer.
+         */
+        get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
         parameters: {
             query?: never;
@@ -10478,6 +10596,64 @@ export interface components {
             sync_run_id: string | null;
             value: components["schemas"]["MetricValue"];
         };
+        /** AnswerOut */
+        AnswerOut: {
+            /** Answer */
+            answer: string | null;
+            /** Asked At */
+            asked_at: string | null;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /** Cited */
+            cited: boolean | null;
+            /** Competitors */
+            competitors: components["schemas"]["CompetitorSeenOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Named
+             * @description Null until answered.
+             */
+            named: boolean | null;
+            /** Named As */
+            named_as: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "chatgpt" | "gemini" | "perplexity";
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Sources */
+            sources: components["schemas"]["mos__api__ai_search_routes__SourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "answered" | "failed" | "unavailable";
+            /**
+             * Suggestions Html
+             * @description Gemini's Search Suggestions markup; show it with the answer.
+             */
+            suggestions_html: string | null;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -13118,6 +13294,69 @@ export interface components {
             /** Rate */
             rate: string;
         };
+        /** CheckDetailOut */
+        CheckDetailOut: {
+            /** Answers */
+            answers: components["schemas"]["AnswerOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["RivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["TallyOut"][];
+        };
+        /** CheckIn */
+        CheckIn: {
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
         /** CheckoutBody */
         CheckoutBody: {
             /** Currency */
@@ -13830,7 +14069,7 @@ export interface components {
              * @description The platform responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["SourceOut"] | null;
+            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -14146,6 +14385,20 @@ export interface components {
             social_handles: {
                 [key: string]: string;
             };
+        };
+        /** CompetitorSeenOut */
+        CompetitorSeenOut: {
+            /** Cited */
+            cited: boolean;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+            /** Named */
+            named: boolean;
         };
         /** ConnectIn */
         ConnectIn: {
@@ -15626,7 +15879,7 @@ export interface components {
              * @description The provider responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["SourceOut"] | null;
+            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -16217,7 +16470,7 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["SyncRunOut"][];
             /** Sources */
-            sources: components["schemas"]["SourceOut"][];
+            sources: components["schemas"]["mos__api__measurement_routes__SourceOut"][];
         };
         /** FactIn */
         FactIn: {
@@ -19700,7 +19953,7 @@ export interface components {
              * @description The platform responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["SourceOut"] | null;
+            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -19886,6 +20139,44 @@ export interface components {
             from_version: number;
             /** To Version */
             to_version: number;
+        };
+        /** ProfileIn */
+        ProfileIn: {
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            country: string;
+            /**
+             * Domains
+             * @description The business's own domains, besides its active sites'.
+             */
+            domains?: string[];
+            /**
+             * Names
+             * @description Other spellings of the business's name to count, besides the brand's name.
+             */
+            names?: string[];
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Country */
+            country: string;
+            /**
+             * Domains
+             * @description Every domain counted as the business's own.
+             */
+            domains: string[];
+            /** Extra Domains */
+            extra_domains: string[];
+            /** Extra Names */
+            extra_names: string[];
+            /**
+             * Names
+             * @description Every name counted: the brand's name first.
+             */
+            names: string[];
         };
         /** ProfileVersionOut */
         ProfileVersionOut: {
@@ -20096,6 +20387,25 @@ export interface components {
             /** Protected */
             protected: boolean;
             zone: components["schemas"]["ZoneOut"] | null;
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "chatgpt" | "gemini" | "perplexity";
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What the platform needs before it can be asked.
+             */
+            needs: string | null;
+            /** Simulated */
+            simulated: boolean;
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -20567,6 +20877,47 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** QuestionChangeIn */
+        QuestionChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** QuestionIn */
+        QuestionIn: {
+            /**
+             * Text
+             * @description A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.
+             */
+            text: string;
+        };
+        /** QuestionOut */
+        QuestionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Text */
+            text: string;
         };
         /** QuotaIn */
         QuotaIn: {
@@ -22269,6 +22620,21 @@ export interface components {
              * @description fixed: minor units; percent: basis points.
              */
             value: number;
+        };
+        /** RivalOut */
+        RivalOut: {
+            /**
+             * Answers
+             * @description Sampled answers that named this competitor.
+             */
+            answers: number;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
         };
         /** RoasOut */
         RoasOut: {
@@ -24218,50 +24584,6 @@ export interface components {
              */
             settlement_days: number;
         };
-        /** SourceOut */
-        SourceOut: {
-            /** Account Ref */
-            account_ref: string | null;
-            /** Channel */
-            channel: string | null;
-            /** Connector */
-            connector: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /**
-             * Freshness
-             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
-             * @enum {string}
-             */
-            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
-            /** Freshness Sla Hours */
-            freshness_sla_hours: number | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Last Synced At */
-            last_synced_at: string | null;
-            /** Name */
-            name: string;
-            /** Settlement Days */
-            settlement_days: number;
-            /**
-             * Stale Since
-             * @description The last sync plus the SLA, when stale.
-             */
-            stale_since: string | null;
-            /** Status */
-            status: string;
-        };
         /** SpendCheckOut */
         SpendCheckOut: {
             /** Acknowledged At */
@@ -24824,6 +25146,23 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** TallyOut */
+        TallyOut: {
+            answered: components["schemas"]["MetricValue"];
+            /** Asked */
+            asked: number;
+            /** @description Sampled answers that cited the business's site. */
+            cited: components["schemas"]["MetricValue"];
+            /** @description Sampled answers that named the business. */
+            named: components["schemas"]["MetricValue"];
+            /** @description Percent of the sampled answers. */
+            named_share: components["schemas"]["MetricValue"];
+            /**
+             * Provider
+             * @description Null: every assistant together.
+             */
+            provider: ("chatgpt" | "gemini" | "perplexity") | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -26866,6 +27205,74 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
+        /** CheckOut */
+        mos__api__ai_search_routes__CheckOut: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["RivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["TallyOut"][];
+        };
+        /** SourceOut */
+        mos__api__ai_search_routes__SourceOut: {
+            /** Competitor Id */
+            competitor_id: string | null;
+            /** Domain */
+            domain: string;
+            /**
+             * Own
+             * @description On one of the business's own domains.
+             */
+            own: boolean;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** AlertOut */
         mos__api__alert_routes__AlertOut: {
             /** Body */
@@ -27409,6 +27816,50 @@ export interface components {
             label: string;
             /** Points */
             points: string;
+        };
+        /** SourceOut */
+        mos__api__measurement_routes__SourceOut: {
+            /** Account Ref */
+            account_ref: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Connector */
+            connector: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Freshness
+             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
+             * @enum {string}
+             */
+            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
+            /** Freshness Sla Hours */
+            freshness_sla_hours: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Name */
+            name: string;
+            /** Settlement Days */
+            settlement_days: number;
+            /**
+             * Stale Since
+             * @description The last sync plus the SLA, when stale.
+             */
+            stale_since: string | null;
+            /** Status */
+            status: string;
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -29939,6 +30390,352 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get: {
+        parameters: {
+            query?: {
+                realm?: ("live" | "demo") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__ai_search_routes__CheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "paused") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
                 };
             };
             /** @description Validation Error */
@@ -38185,7 +38982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceOut"][];
+                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"][];
                 };
             };
             /** @description Validation Error */
@@ -38221,7 +39018,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceOut"];
+                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"];
                 };
             };
             /** @description Validation Error */

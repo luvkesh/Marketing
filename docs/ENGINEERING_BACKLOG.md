@@ -887,6 +887,17 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## Notes and suggested changes on drafts (task level, 2026-12-19)
+
+Owner-approved idea from the Plan and Create review: a reviewer suggests a change on a draft instead of rejecting it with one note, and the writer (a person or the AI) applies it or answers. Versions stay fixed: applying writes a new version. Applying a suggestion is text replacement in code; only answering comments and rewriting for them uses a model.
+
+### ER.1 Draft notes
+| ID | Task | Size | Depends on | Acceptance |
+|---|---|---|---|---|
+| R.1.1 | `draft_note` on master content and channel adaptations: a comment on a field or a suggested change (the exact passage and its replacement); a person who writes applies suggestions as a new version, or answers; the note's writer or an approver sets it aside; deciding on the content closes what is open | M | 4.1.2, 4.2.2 | a passage that is not in the field exactly once is refused, never guessed; a change over the format's limits is refused whole; the person who applies is the new version's author; isolation tests |
+| R.1.2 | Studio: notes beside each text of the main version and each channel version, "Suggest a change", apply one or all, answer, set aside; "Back to draft" carries the notes | M | R.1.1 | browser test |
+| R.1.3 | The AI handles the notes on a draft: suggestions applied in code, comments answered or written in by the writer agent, the new version sent for checks; never approves | M | R.1.1 | agent eval at 80% before it is active; a run that changes text outside a note is refused |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

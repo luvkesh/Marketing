@@ -93,7 +93,7 @@ export default async function Workforce({
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="glass-hero">
+      <header className="mos-glass flex flex-wrap items-center gap-7 p-6 sm:p-8">
         <Art name="bot" size={112} eager className="art-float shrink-0" />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI team</h1>
@@ -102,15 +102,15 @@ export default async function Workforce({
             pauses, AI permissions and rules.
           </p>
           <div role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-3">
-            <div className="glass-stat">
+            <div className="mos-glass-stat">
               <p className="glass-stat-label">AI helpers in use</p>
               <p className="glass-stat-value">{active}</p>
             </div>
-            <div className="glass-stat">
+            <div className="mos-glass-stat">
               <p className="glass-stat-label">Runs, last {view.days} days</p>
               <p className="glass-stat-value">{runs}</p>
             </div>
-            <div className="glass-stat">
+            <div className="mos-glass-stat">
               <p className="glass-stat-label">AI cost, last {view.days} days</p>
               <p className="glass-stat-value">{spendLabel(spend)}</p>
             </div>

@@ -150,13 +150,20 @@ class MetricObservation(IdMixin, Base):
             ["data_source.organization_id", "data_source.id", "data_source.data_realm"],
             name="fk_metric_observation_source_realm",
         ),
+        # Partitioned by month of period_start (migration 0148), so every key carries it. A
+        # correction keeps the period it corrects, so it refers to (id, period_start).
         ForeignKeyConstraint(
-            ["organization_id", "supersedes_id"],
-            ["metric_observation.organization_id", "metric_observation.id"],
+            ["organization_id", "supersedes_id", "period_start"],
+            [
+                "metric_observation.organization_id",
+                "metric_observation.id",
+                "metric_observation.period_start",
+            ],
+            name="fk_metric_observation_supersedes",
         ),
-        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "id", "period_start"),
         # A row can be superseded once; corrections chain.
-        UniqueConstraint("supersedes_id"),
+        UniqueConstraint("supersedes_id", "period_start"),
         Index(
             "ix_metric_observation_lookup",
             "organization_id",

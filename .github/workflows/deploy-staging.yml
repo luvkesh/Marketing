@@ -48,6 +48,19 @@ jobs:
       - name: Stop on critical vulnerabilities (ECR scan on push)
         run: |
           for app in api web; do
+            # Scan on push can take a moment to register: until it does, ECR answers
+            # ScanNotFoundException and the waiter gives up at once. Wait for the scan to
+            # appear (up to 3 minutes), then start one ourselves if it never did.
+            found=""
+            for _ in $(seq 1 18); do
+              if aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
+                  --image-id imageTag="$TAG" > /dev/null 2>&1; then found=1; break; fi
+              sleep 10
+            done
+            if [ -z "$found" ]; then
+              echo "No scan on push for $app; starting one."
+              aws ecr start-image-scan --repository-name "$NAME/$app" --image-id imageTag="$TAG" > /dev/null
+            fi
             aws ecr wait image-scan-complete --repository-name "$NAME/$app" --image-id imageTag="$TAG"
             critical=$(aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
               --image-id imageTag="$TAG" --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`')

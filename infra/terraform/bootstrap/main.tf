@@ -156,7 +156,7 @@ data "aws_iam_policy_document" "deploy" {
     actions = [
       "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload",
       "ecr:DescribeImages", "ecr:DescribeImageScanFindings", "ecr:InitiateLayerUpload",
-      "ecr:PutImage", "ecr:UploadLayerPart",
+      "ecr:PutImage", "ecr:UploadLayerPart", "ecr:StartImageScan",
     ]
     resources = ["arn:aws:ecr:${var.region}:${local.account}:repository/${var.name}/*"]
   }

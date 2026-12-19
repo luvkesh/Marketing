@@ -1,25 +1,13 @@
 import "./landing.css";
 
 import { InlineAlert } from "@mos/ui";
-import {
-  ArrowRight,
-  CalendarRange,
-  Check,
-  ChartLine,
-  KeyRound,
-  Megaphone,
-  PenLine,
-  Plus,
-  Power,
-  Send,
-  ShieldCheck,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
 import { readSession } from "@/lib/auth";
 import {
   FAQS,
@@ -44,8 +32,6 @@ export function generateMetadata(): Metadata {
 }
 
 const SIGN_IN = "/auth/login";
-const FEATURE_ICONS: LucideIcon[] = [CalendarRange, PenLine, Send, Megaphone, ChartLine];
-const GUARDRAIL_ICONS: LucideIcon[] = [ShieldCheck, Power, KeyRound];
 
 function Logo({ id }: { id: string }) {
   return (
@@ -73,17 +59,13 @@ function Logo({ id }: { id: string }) {
   );
 }
 
-function FeatureCard({ title, body, Icon }: { title: string; body: string; Icon: LucideIcon }) {
-  return (
-    <>
-      <span className="sg-icon">
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <h3 className="mt-6 text-lg font-semibold">{title}</h3>
-      <p className="sg-muted mt-2 text-[15px] leading-relaxed">{body}</p>
-    </>
-  );
-}
+/** 3D icons floating around the hero headline, on wide screens only. */
+const HERO_ICONS = [
+  { name: "rocket", className: "left-[6%] top-[18%]", size: 96, delay: "0s" },
+  { name: "chart-increasing", className: "right-[7%] top-[14%]", size: 104, delay: "1.2s" },
+  { name: "megaphone", className: "left-[11%] top-[52%]", size: 84, delay: "0.6s" },
+  { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, delay: "1.8s" },
+];
 
 export default async function Landing({
   searchParams,
@@ -92,9 +74,6 @@ export default async function Landing({
 }) {
   if (await readSession()) redirect("/o");
   const { error } = await searchParams;
-  const features = FEATURES.map((f, i) => ({ ...f, Icon: FEATURE_ICONS[i] ?? ChartLine }));
-  const results = features[features.length - 1];
-  const tiles = features.slice(0, -1);
   return (
     <div className="sg">
       <script
@@ -140,8 +119,16 @@ export default async function Landing({
           </div>
         ) : null}
 
-        <section aria-labelledby="hero-title" className="relative isolate px-5 pt-20 text-center md:pt-32">
+        <section aria-labelledby="hero-title" className="relative isolate px-5 pt-20 text-center md:pt-28">
           <div className="sg-glow -z-10" aria-hidden="true" />
+          {HERO_ICONS.map((i) => (
+            <Icon3D
+              key={i.name}
+              name={i.name}
+              size={i.size}
+              className={`sg-float pointer-events-none absolute hidden lg:block ${i.className}`}
+            />
+          ))}
           <p className="sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
             <span className="sg-dot size-1.5 rounded-full" aria-hidden="true" />
             For founders, business owners and CMOs
@@ -155,15 +142,15 @@ export default async function Landing({
             <span className="sg-gradient">On autopilot.</span>
           </h1>
           <p className="sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
-            Give it a goal and a budget. {SITE_NAME} researches, plans, creates, publishes, runs your ads and
-            optimizes, around the clock, on its own. You just watch the results.
+            Give it a goal and a budget. {SITE_NAME} plans, creates, publishes and optimises around the clock, on its
+            own.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
               Get started <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <a href="#product" className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]">
-              See what it does
+              See it work
             </a>
           </div>
 
@@ -184,90 +171,77 @@ export default async function Landing({
           </div>
         </section>
 
-        <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
-          <h2 id="pain-title" className="sg-title mx-auto max-w-3xl text-center text-4xl font-semibold md:text-6xl">
+        <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
+          <h2 id="pain-title" className="sg-title text-4xl font-semibold md:text-5xl">
             Sound familiar?
           </h2>
-          <p className="sg-muted mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed">
-            Most businesses don&apos;t fail at marketing for lack of ideas. They run out of time, money and trust.
+          <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {PAINS.map((p, i) => (
+              <li key={p.pain} className="sg-pain">
+                <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
+                <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
+                  {p.pain}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-xl font-semibold md:text-2xl">
+            <span className="sg-gradient">{SITE_NAME} fixes all four.</span>
           </p>
-          <ul className="mt-16 grid gap-4 md:grid-cols-2">
-            {PAINS.map((p) => (
-              <li key={p.pain} className="sg-card p-8">
-                <h3 className="text-xl font-semibold tracking-tight">{p.pain}</h3>
-                <p className="mt-4 flex gap-3 text-[15px] leading-relaxed">
-                  <Check className="sg-accent mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                  <span className="sg-muted">{p.fix}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
         </section>
 
-        <section id="product" aria-labelledby="product-title" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
-          <h2 id="product-title" className="sg-title mx-auto max-w-5xl text-center text-4xl font-semibold md:text-6xl">
-            Everything a marketing team does.
-            <br />
-            <span className="sg-gradient">Done every day.</span>
-          </h2>
-          <ul className="mt-16 grid gap-4 md:grid-cols-6">
-            {tiles.map((f) => (
-              <li key={f.title} className="sg-card p-8 md:col-span-2">
-                <FeatureCard {...f} />
-              </li>
+        <section id="product" aria-label="What it does" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <div className="flex flex-col gap-24 md:gap-32">
+            {FEATURES.map((f, i) => (
+              <article
+                key={f.title}
+                className={`flex flex-col items-center gap-10 md:gap-16 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
+              >
+                <div className="md:w-[44%]">
+                  <p className="sg-eyebrow">{f.eyebrow}</p>
+                  <h2 className="sg-title mt-3 text-4xl font-semibold lg:text-5xl">{f.title}</h2>
+                  <p className="sg-muted mt-5 text-lg leading-relaxed">{f.body}</p>
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {f.chips.map((c) => (
+                      <li key={c} className="sg-chip">
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="w-full md:w-[56%]">
+                  <FeatureArt art={f.art} icon={f.icon} />
+                </div>
+              </article>
             ))}
-            {results ? (
-              <li className="sg-card flex flex-col gap-6 p-8 md:col-span-4 md:flex-row md:items-center">
-                <div className="md:w-2/5">
-                  <FeatureCard {...results} />
-                </div>
-                <div className="sg-frame overflow-hidden rounded-xl md:w-3/5">
-                  <Image
-                    src="/landing/kpi-trend.webp"
-                    alt="Weekly website sessions chart in Super Grow OS, each value labelled with its data source"
-                    width={976}
-                    height={378}
-                    unoptimized
-                    loading="lazy"
-                    className="h-auto w-full"
-                  />
-                </div>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-
-        <section id="control" aria-labelledby="control-title" className="sg-line border-t px-5 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <h2 id="control-title" className="sg-title text-4xl font-semibold md:text-6xl">
-                Autonomous.
-                <br />
-                <span className="sg-gradient">Always in your control.</span>
-              </h2>
-              <p className="sg-muted max-w-sm text-lg leading-relaxed">
-                Hand over the work, not the keys. Permissions, budgets and pauses are plain rules in code, never left
-                to an AI&apos;s judgement.
-              </p>
-            </div>
-            <ul className="mt-16 grid gap-10 md:grid-cols-3">
-              {GUARDRAILS.map((g, i) => {
-                const Icon = GUARDRAIL_ICONS[i] ?? ShieldCheck;
-                return (
-                  <li key={g.title} className="sg-card p-8">
-                    <span className="sg-icon">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-6 text-lg font-semibold">{g.title}</h3>
-                    <p className="sg-muted mt-2 text-[15px] leading-relaxed">{g.body}</p>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
         </section>
 
-        <section id="faq" aria-labelledby="faq-title" className="sg-line border-t px-5 py-24 md:py-32">
+        <section id="control" aria-labelledby="control-title" className="sg-band px-5 py-24 md:py-32">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
+            <div className="md:w-[44%]">
+              <p className="sg-eyebrow sg-eyebrow-light">Control</p>
+              <h2 id="control-title" className="sg-title sg-title-light mt-3 text-4xl font-semibold md:text-5xl">
+                Fully autonomous.
+                <br />
+                Never out of hand.
+              </h2>
+              <ul className="mt-8 flex flex-col gap-4">
+                {GUARDRAILS.map((g) => (
+                  <li key={g.title} className="sg-guard">
+                    <Icon3D name={g.icon} size={44} />
+                    <span>{g.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="w-full md:w-[56%]">
+              <ControlArt />
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">
             <h2 id="faq-title" className="sg-title text-4xl font-semibold md:text-5xl">
               Questions
@@ -287,16 +261,14 @@ export default async function Landing({
         </section>
 
         <section aria-labelledby="cta-title" className="px-5 pb-24 md:pb-32">
-          <div className="sg-card sg-cta mx-auto max-w-6xl px-6 py-20 text-center md:py-28">
-            <h2 id="cta-title" className="sg-title mx-auto max-w-4xl text-4xl font-semibold md:text-6xl">
-              Stop chasing marketing.
-              <br />
-              <span className="sg-gradient">Start growing.</span>
+          <div className="sg-cta relative isolate mx-auto max-w-6xl overflow-hidden px-6 py-20 text-center md:py-28">
+            <Icon3D name="rocket" size={140} className="sg-float sg-cta-icon-l absolute hidden md:block" />
+            <Icon3D name="party-popper" size={120} className="sg-float sg-cta-icon-r absolute hidden md:block" />
+            <h2 id="cta-title" className="sg-title sg-title-light mx-auto max-w-4xl text-4xl font-semibold md:text-7xl">
+              Ready for lift-off?
             </h2>
-            <p className="sg-muted mx-auto mt-5 max-w-md text-lg">
-              Set up your business in four short steps. Then let it run.
-            </p>
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-10 h-12 px-7 text-[15px]">
+            <p className="sg-cta-sub mx-auto mt-5 max-w-md text-lg">Four quick steps. Then it runs.</p>
+            <a href={SIGN_IN} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
               Get started <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>

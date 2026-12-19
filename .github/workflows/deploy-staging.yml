@@ -20,7 +20,6 @@ concurrency:
 jobs:
   deploy:
     name: Build, scan, migrate, roll out
-    if: vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
     environment: staging
     env:
@@ -43,16 +42,42 @@ jobs:
         run: |
           for app in api web; do
             image="$REGISTRY/$NAME/$app:$TAG"
-            docker build -f "apps/$app/Dockerfile" -t "$image" .
-            docker push "$image"
+            # Tags are immutable: a re-run of the same commit reuses the image pushed before.
+            if aws ecr describe-images --repository-name "$NAME/$app" \
+                --image-ids imageTag="$TAG" > /dev/null 2>&1; then
+              echo "$app:$TAG is already in ECR; reusing it."
+              continue
+            fi
+            # One plain image manifest, no attestations: ECR basic scanning refuses an
+            # image index (UnsupportedImageTypeException), and ECS runs X86_64.
+            docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
+              -f "apps/$app/Dockerfile" -t "$image" --push .
           done
       - name: Stop on critical vulnerabilities (ECR scan on push)
         run: |
           for app in api web; do
+            # Scan on push can take a moment to register: until it does, ECR answers
+            # ScanNotFoundException and the waiter gives up at once. Wait for the scan to
+            # appear (up to 3 minutes), then start one ourselves if it never did.
+            found=""
+            for _ in $(seq 1 18); do
+              if aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
+                  --image-id imageTag="$TAG" > /dev/null 2>&1; then found=1; break; fi
+              sleep 10
+            done
+            if [ -z "$found" ]; then
+              echo "No scan on push for $app; starting one."
+              aws ecr start-image-scan --repository-name "$NAME/$app" --image-id imageTag="$TAG" > /dev/null
+            fi
             aws ecr wait image-scan-complete --repository-name "$NAME/$app" --image-id imageTag="$TAG"
             critical=$(aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
               --image-id imageTag="$TAG" --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`')
             echo "$app: $critical critical findings"
+            if [ "$critical" != "0" ]; then
+              aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
+                --image-id imageTag="$TAG" --output table \
+                --query 'imageScanFindings.findings[?severity==`CRITICAL`].{cve: name, package: attributes[?key==`package_name`].value | [0], version: attributes[?key==`package_version`].value | [0], link: uri}'
+            fi
             test "$critical" = "0"
           done
       - name: Register task definitions with the new images

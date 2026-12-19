@@ -217,3 +217,26 @@ async def test_live_updates_stay_inside_the_brand_and_organization(
     )
     assert theirs.status_code == 404
     assert (await client.get(f"{runs_url(org)}/events")).status_code == 401
+
+
+@pytest.mark.integration
+async def test_a_reader_waits_longer_than_redis_default_read_timeout(org: Org) -> None:
+    # redis-py 8 times out socket reads after 5 seconds by default, so a quiet stream with
+    # a 15 second heartbeat ended every live update with TimeoutError after 5 seconds.
+    client = stream.reader_client(str(get_settings().redis_url), longest_block_seconds=6)
+    try:
+        events = stream.EventStream(client)
+        newest = await events.latest(org.org_id)
+        assert await events.read(org.org_id, newest, block_ms=6_000) == []
+    finally:
+        await client.aclose()
+
+
+def test_the_api_reader_outlasts_the_longest_heartbeat() -> None:
+    from mos.main import create_app
+
+    longest = Settings.model_fields["events_heartbeat_seconds"].metadata
+    most = max(getattr(m, "le", 0) for m in longest)
+    app = create_app(get_settings().model_copy(update={"events_heartbeat_seconds": most}))
+    kwargs = app.state.events._redis.connection_pool.connection_kwargs
+    assert kwargs["socket_timeout"] > most

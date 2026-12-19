@@ -10,7 +10,7 @@ import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { pauseStatus } from "@/lib/pauses";
-import { preferences } from "@/lib/preferences-server";
+import { navCookies, preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
 const WAITING_LIMIT = 100;
@@ -49,6 +49,7 @@ export default async function BrandShell({
   // Control is always visible (UI_UX_DESIGN_SYSTEM.md): whether agents can act, on every page.
   const status = pauseStatus(pauses, brand);
   const { theme, locale } = await preferences();
+  const savedNav = await navCookies();
   const t = translator(locale);
   const menu = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
 
@@ -66,6 +67,7 @@ export default async function BrandShell({
       email={me.email}
       role={membership.role}
       theme={theme}
+      savedNav={savedNav}
       labels={{
         theme: {
           label: t("theme.label"),

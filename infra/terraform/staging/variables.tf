@@ -90,6 +90,12 @@ variable "anthropic_api_key" {
   sensitive   = true
 }
 
+variable "api_desired_count" {
+  description = "Copies of the API behind the load balancer. Two or more keep it answering while one restarts or is replaced in a deploy; each copy is its own half-vCPU task, so more worker processes inside one task would add nothing."
+  type        = number
+  default     = 1
+}
+
 variable "worker_desired_count" {
   description = "Tasks per worker pool and for the outbox relay."
   type        = number

@@ -252,12 +252,15 @@ export function MonthView({
                         </span>
                       </div>
                       {list.length > 0 ? (
-                        <div aria-hidden="true" className="flex flex-wrap justify-center gap-[3px] sm:hidden">
-                          {list.slice(0, 4).map((e) => (
+                        <div aria-hidden="true" className="flex items-center justify-center gap-[3px] sm:hidden">
+                          {list.slice(0, shownInCell(list.length)).map((e) => (
                             <span key={e.id} className="cal-dot" data-channel={channelColour(e.channel)} data-status={e.status}>
                               <ChannelIcon channel={e.channel} className="size-full" />
                             </span>
                           ))}
+                          {list.length > 3 ? (
+                            <span className="text-[10px] leading-[13px] font-medium text-fg-muted">+{list.length - shownInCell(list.length)}</span>
+                          ) : null}
                         </div>
                       ) : null}
                       <ul className="hidden flex-col gap-0.5 sm:flex">

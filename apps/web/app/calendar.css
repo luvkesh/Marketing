@@ -34,6 +34,13 @@
   --cal-c: #7c4ddb;
 }
 
+.cal-icon {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--cal-c);
+}
+
 .cal-chip {
   display: flex;
   align-items: center;
@@ -66,6 +73,8 @@
 /* An idea is not on the plan yet: an outline in place of a fill. */
 .cal-chip[data-status="idea"] {
   background: transparent;
+}
+.cal-chip[data-status="idea"]:not(:focus-visible) {
   outline: 1px dashed color-mix(in oklab, var(--cal-c) 55%, var(--mos-surface));
   outline-offset: -1px;
 }
@@ -74,12 +83,6 @@
   background: transparent;
   color: var(--mos-text-muted);
   text-decoration: line-through;
-}
-.cal-icon {
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--cal-c);
 }
 .cal-chip-time {
   flex-shrink: 0;
@@ -122,8 +125,9 @@
 /* Phone: a day shows the logos of what goes out on it. */
 .cal-dot {
   display: block;
-  width: 11px;
-  height: 11px;
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
   color: var(--cal-c);
 }
 .cal-dot[data-status="idea"] {
@@ -131,134 +135,6 @@
 }
 .cal-dot[data-status="cancelled"] {
   color: var(--mos-border);
-}
-
-.cal-key {
-  --cal-c: #64748b;
-}
-[data-channel="instagram"] {
-  --cal-c: #ff0069;
-}
-[data-channel="facebook"] {
-  --cal-c: #0866ff;
-}
-[data-channel="youtube"] {
-  --cal-c: #ff0000;
-}
-[data-channel="whatsapp"] {
-  --cal-c: #25d366;
-}
-[data-channel="linkedin"] {
-  --cal-c: #0a66c2;
-}
-[data-channel="x"] {
-  --cal-c: var(--mos-text);
-}
-[data-channel="email"] {
-  --cal-c: #e07b00;
-}
-[data-channel="website"] {
-  --cal-c: #7c4ddb;
-}
-
-.cal-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-  border-radius: 7px;
-  padding: 2px 6px 2px 5px;
-  font-size: 12px;
-  line-height: 1.35;
-  background: color-mix(in oklab, var(--cal-c) 14%, var(--mos-surface));
-  color: color-mix(in oklab, var(--cal-c) 45%, var(--mos-text));
-  transition:
-    background-color 150ms,
-    box-shadow 150ms,
-    opacity 150ms;
-}
-.cal-chip:hover {
-  background: color-mix(in oklab, var(--cal-c) 24%, var(--mos-surface));
-}
-.cal-chip:focus-visible {
-  outline: 2px solid var(--mos-focus);
-  outline-offset: 1px;
-}
-.cal-chip[draggable="true"] {
-  cursor: grab;
-}
-.cal-chip[data-dragging="true"] {
-  opacity: 0.4;
-}
-/* An idea is not on the plan yet: an outline in place of a fill. */
-.cal-chip[data-status="idea"] {
-  background: transparent;
-  outline: 1px dashed color-mix(in oklab, var(--cal-c) 55%, var(--mos-surface));
-  outline-offset: -1px;
-}
-.cal-chip[data-status="cancelled"] {
-  --cal-c: var(--mos-text-muted);
-  background: transparent;
-  color: var(--mos-text-muted);
-  text-decoration: line-through;
-}
-.cal-icon {
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--cal-c);
-}
-.cal-chip-time {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
-}
-.cal-chip-topic {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-}
-.cal-chip-tag {
-  flex-shrink: 0;
-  margin-left: auto;
-  border-radius: 999px;
-  padding: 0 5px;
-  font-size: 10px;
-  font-weight: 600;
-  text-decoration: none;
-  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 18%, var(--mos-surface));
-  color: var(--tag, var(--mos-text-muted));
-}
-.cal-chip-tag + .cal-chip-tag {
-  margin-left: 0;
-}
-.cal-chip-tag[data-tone="success"] {
-  --tag: var(--mos-success);
-}
-.cal-chip-tag[data-tone="warning"] {
-  --tag: var(--mos-warning);
-}
-.cal-chip-tag[data-tone="danger"] {
-  --tag: var(--mos-danger);
-}
-.cal-chip-tag[data-tone="info"] {
-  --tag: var(--mos-info);
-}
-
-.cal-dot {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--cal-c);
-}
-.cal-dot[data-status="idea"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--cal-c);
-}
-.cal-dot[data-status="cancelled"] {
-  background: var(--mos-border);
 }
 
 .cal-key {

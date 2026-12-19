@@ -13,10 +13,11 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 
 ## Current
 - PR "Calendar month view like iCloud Calendar and Asana" (owner asked 2026-12-19; web only, no migration, no API change).
-  - The month is a rounded grid with today circled; each entry is a chip in its channel's colour (eight channel colours in `app/calendar.css`, mixed with the theme tokens so light and dark both read well). Ideas are outlined, cancelled entries struck through. A day shows up to three entries, then "N more".
+  - The month is a rounded grid with today circled; each entry is a chip with its channel's official logo and brand colour (owner asked 2026-12-19: logos in `components/channel-icon.tsx` from Simple Icons, CC0; colours in `app/calendar.css`, mixed with the theme tokens so light and dark both read well). Ideas are outlined, cancelled entries struck through. A day shows up to three entries, then "N more".
   - Dragging a chip to another day moves the entry there at the same time through the existing `PATCH /calendar-entries/{id}` (reason "Moved on the calendar", so the revision and audit event are written as for any edit; the API still checks campaign dates and the version). Cancelled entries do not drag. Without a mouse, the entry's page changes the day as before.
   - Channel buttons above the grid hide or show a channel. The "+" on a day puts that day into "Plan an entry".
-  - Phones: days show coloured dots and the chosen day's entries are listed under the grid.
+  - Phones: days show the channels' logos and the chosen day's entries are listed under the grid.
+  - Menu: pages inside a group show their own small picture (owner asked 2026-12-19; `components/sidebar-nav.tsx`, 64 px files from the style PR).
   - The view switcher and Previous/Today/Next are pill bars (same link names as before).
   - Verified: vitest `test/calendar.test.ts`, typecheck, lint, e2e `calendar.spec.ts` (drag there and back, channel filter, phone day list) and `calendar-proposals.spec.ts`. Not done: dragging on touch screens (browsers do not send drag events for touch), dragging to change the time of day, the same look for the Week view.
 - Pricing PR "Price list v1 and its plans in the catalogue" (OD-03 decided by the owner 2026-12-19; backlog 9.2.4 part 1): the approved prices as versioned data (`mos/plans/price_list.v1.yaml`, read by `mos.plans.price_list`: plans, credit packs, credits per action, trial, GST and yearly arithmetic in whole paise), and `python -m mos.cli plans-sync --actor <who>`, which adds `payg_v1`, `starter_v1`, `growth_v1` and `scale_v1` to the plan catalogue with their limits on people, brands, posts and AI spend a month (the AI spend limit is a safety cap until credits exist). No migration.

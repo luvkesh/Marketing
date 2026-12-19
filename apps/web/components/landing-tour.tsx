@@ -2,15 +2,10 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { TOUR } from "@/lib/site";
-import { pickVoice } from "@/lib/voice-guide";
-
-const noSubscribe = () => () => {};
-const canSpeak = () => "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-const cannotSpeak = () => false;
 
 function show(target: string): void {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,79 +13,129 @@ function show(target: string): void {
 }
 
 /**
- * The landing page's audio tour (lib/site.ts TOUR). Nothing plays until the visitor presses
- * "Listen to the tour"; then each step scrolls its part of the page into view and is read
- * aloud with the browser's own speech (Web Speech API), so the page loads no audio file and
- * sends nothing anywhere. The words are also shown in the player, which is the whole tour in
- * a browser that cannot speak. The player is placed at the page's root, because the hero
- * section it is opened from is its own stacking layer and later sections would cover it.
+ * The landing page's audio tour (lib/site.ts TOUR). Nothing loads or plays until the visitor
+ * presses "Listen to the tour"; then each step scrolls its part of the page into view and plays
+ * its recording (public/landing/tour/, one warm recorded voice for everyone instead of the
+ * browser's own voices). The words are also shown in the player, which is the whole tour when
+ * a recording cannot play. The player is placed at the page's root, because the hero section
+ * it is opened from is its own stacking layer and later sections would cover it.
  */
 export function LandingTour() {
-  const supported = useSyncExternalStore(noSubscribe, canSpeak, cannotSpeak);
   const [index, setIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [host, setHost] = useState<Element | null>(null);
-  // Cancelling speech can fire the old utterance's end event; only the newest one may move on.
-  const turn = useRef(0);
   const opener = useRef<HTMLButtonElement>(null);
-  // Held here because some browsers drop an utterance nobody holds, and its end never arrives.
-  const speaking = useRef<SpeechSynthesisUtterance | null>(null);
+  // One element for the whole tour: a browser lets it play once the visitor has pressed play on it.
+  const audio = useRef<HTMLAudioElement | null>(null);
+  // The part whose recording the element holds now, so a step is never started twice.
+  const loaded = useRef<number | null>(null);
+
+  const player = useCallback((): HTMLAudioElement => {
+    if (audio.current) return audio.current;
+    const el = new Audio();
+    el.preload = "auto";
+    el.addEventListener("ended", () => {
+      setIndex((i) => (i === null || i + 1 >= TOUR.length ? null : i + 1));
+    });
+    el.addEventListener("error", () => setFailed(true));
+    audio.current = el;
+    return el;
+  }, []);
+
+  const start = useCallback(
+    (i: number) => {
+      const step = TOUR[i];
+      if (!step) return;
+      const el = player();
+      loaded.current = i;
+      el.src = step.audio;
+      // The product video's commentary goes quiet while the tour talks.
+      announceSound("tour");
+      el.play().then(
+        () => setFailed(false),
+        (e: unknown) => {
+          // A newer part replacing this one is not a failure.
+          if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true);
+        },
+      );
+    },
+    [player],
+  );
 
   const stop = useCallback(() => {
-    turn.current += 1;
-    if (canSpeak()) window.speechSynthesis.cancel();
+    loaded.current = null;
+    const el = audio.current;
+    if (!el) return;
+    el.pause();
+    el.removeAttribute("src");
+    el.load();
   }, []);
 
   const close = useCallback(() => {
     stop();
     setIndex(null);
     setPaused(false);
+    setFailed(false);
     opener.current?.focus();
   }, [stop]);
 
   const step = index === null ? undefined : TOUR[index];
 
   useEffect(() => {
-    if (!step) return;
+    if (index === null || !step) return;
     show(step.target);
-    if (!supported || paused) return;
-    const synth = window.speechSynthesis;
-    const mine = (turn.current += 1);
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(step.say);
-    utterance.lang = "en-IN";
-    const voice = pickVoice(synth.getVoices(), "en-IN");
-    if (voice) utterance.voice = voice;
-    utterance.onend = () => {
-      if (turn.current !== mine) return;
-      setIndex((i) => (i === null || i + 1 >= TOUR.length ? null : i + 1));
-    };
-    speaking.current = utterance;
-    // The product video's commentary goes quiet while the tour talks.
-    announceSound("tour");
-    synth.speak(utterance);
-    return stop;
-  }, [step, supported, paused, stop]);
+    if (loaded.current !== index) start(index);
+  }, [index, step, start]);
 
   // And the tour waits, paused, when the visitor turns the video's sound on.
-  useEffect(() => onOtherSound("tour", () => setPaused(true)), []);
+  useEffect(
+    () =>
+      onOtherSound("tour", () => {
+        audio.current?.pause();
+        setPaused(true);
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (index === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
+    const onHide = () => {
+      audio.current?.pause();
+      setPaused(true);
+    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pagehide", stop);
+    window.addEventListener("pagehide", onHide);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("pagehide", onHide);
     };
-  }, [index, close, stop]);
+  }, [index, close]);
+
+  useEffect(() => stop, [stop]);
 
   const go = (to: number) => {
+    const i = Math.min(Math.max(to, 0), TOUR.length - 1);
     setPaused(false);
-    setIndex(Math.min(Math.max(to, 0), TOUR.length - 1));
+    // Started here, inside the press, because some browsers only let sound start from one.
+    start(i);
+    setIndex(i);
+  };
+
+  const togglePause = () => {
+    const el = audio.current;
+    if (!el) return;
+    if (paused) {
+      setPaused(false);
+      announceSound("tour");
+      el.play().catch(() => setFailed(true));
+    } else {
+      setPaused(true);
+      el.pause();
+    }
   };
 
   return (
@@ -121,9 +166,9 @@ export function LandingTour() {
                 {step.label} · {index + 1} of {TOUR.length}
               </p>
               <p className="mt-1.5 text-[15px] leading-relaxed">{step.say}</p>
-              {supported ? null : (
-                <p className="sg-dim mt-1.5 text-xs">This browser cannot read aloud, so the tour is shown as text.</p>
-              )}
+              {failed ? (
+                <p className="sg-dim mt-1.5 text-xs">The sound could not play here, so the tour is shown as text.</p>
+              ) : null}
             </div>
             <button type="button" className="sg-tour-btn" aria-label="Close the tour" onClick={close}>
               <X className="size-4" aria-hidden="true" />
@@ -139,16 +184,16 @@ export function LandingTour() {
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
-            {supported ? (
+            {failed ? null : (
               <button
                 type="button"
                 className="sg-tour-btn sg-tour-btn-main"
                 aria-label={paused ? "Resume the tour" : "Pause the tour"}
-                onClick={() => setPaused((p) => !p)}
+                onClick={togglePause}
               >
                 {paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
               </button>
-            ) : null}
+            )}
             <button
               type="button"
               className="sg-tour-btn"

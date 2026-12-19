@@ -1,5 +1,5 @@
-import { readFileSync, statSync } from "node:fs";
-import path from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import path, { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -63,7 +63,6 @@ describe("landing page search data", () => {
     expect(new Set(targets).size).toBe(targets.length);
     for (const f of FEATURES) expect(targets).toContain(`feature-${f.art}`);
     for (const step of TOUR) {
-      // Some browsers stop speaking after about fifteen seconds of one utterance.
       expect(step.say.length).toBeLessThanOrEqual(200);
       expect(step.say).not.toMatch(/\d|guarantee|best|#1|customers love/i);
     }
@@ -118,5 +117,20 @@ describe("landing page search data", () => {
     expect(videoPartAt(30)?.title).toBe("You stay in charge.");
     expect(videoPartAt(35.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
+  });
+
+  it("has a recording of every tour part, made from the words shown", () => {
+    const dir = join(__dirname, "..", "public");
+    // The words each file was recorded from: change a part's words and it must be recorded again.
+    const words = JSON.parse(readFileSync(join(dir, "landing", "tour", "words.json"), "utf8")) as Record<string, string>;
+    expect(Object.keys(words).sort()).toEqual(TOUR.map((s) => s.audio).sort());
+    for (const step of TOUR) {
+      expect(step.audio).toMatch(/^\/landing\/tour\/[a-z-]+\.mp3$/);
+      const file = join(dir, step.audio);
+      expect(existsSync(file), step.audio).toBe(true);
+      // Loaded only when the visitor asks, but still small enough for a phone.
+      expect(statSync(file).size, step.audio).toBeLessThan(120_000);
+      expect(words[step.audio], step.audio).toBe(step.say);
+    }
   });
 });

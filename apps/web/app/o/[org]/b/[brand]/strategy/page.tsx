@@ -48,7 +48,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Strategy"
-        description="Your marketing plan for a period: what you will do and why, the main themes of your posts, and the goals it serves. Someone other than its writer approves each version, and an approved version never changes."
+        description="Your marketing plan for a period: what you'll do, why, and the goals it serves. Someone other than its writer approves each version, and an approved version never changes."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">

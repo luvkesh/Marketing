@@ -47,7 +47,7 @@ export default async function MonthlyPlans({ params }: { params: Promise<{ org: 
       </p>
       <PageHeader
         title="Monthly plans"
-        description="The AI planner drafts a month of calendar entries from your goals, strategy, campaigns, ideas and research. The app checks every entry against the calendar's rules, the AI brand checker reviews the plan, and you approve it, unless AI permissions let the planner act alone (level 5)."
+        description="A month of posts, drafted by your AI planner from your goals, strategy and research. Checked against your rules, then approved by you, unless you let it act alone (level 5)."
       />
       {busy ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

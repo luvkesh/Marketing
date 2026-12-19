@@ -6,6 +6,9 @@ sets ``app.org_id`` / ``app.user_id`` with ``set_config(..., is_local => true)``
 the setting dies with the transaction. Without it, RLS returns zero rows.
 """
 
+import atexit
+import gc
+import weakref
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -13,7 +16,8 @@ from datetime import datetime
 from functools import lru_cache
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, func, text
+from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, event, func, text
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -73,6 +77,32 @@ class OrgContext:
     role: str | None = None
     permissions: frozenset[str] = field(default_factory=frozenset)
     brand_ids: frozenset[UUID] | None = None  # None = all brands in the org
+
+
+# Every engine that has connected in this process (weakly held, so a dropped engine goes).
+_engines: "weakref.WeakSet[Engine]" = weakref.WeakSet()
+
+
+@event.listens_for(Engine, "engine_connect")
+def _remember_engine(conn: Connection) -> None:
+    _engines.add(conn.engine)
+
+
+@atexit.register
+def release_statement_caches() -> None:
+    """Empty every engine's compiled statement cache while the interpreter is whole.
+
+    A cached statement keeps the bound values of its first run, and a datetime that
+    pydantic parsed from text carries pydantic-core's own ``TzInfo``. Freeing such a
+    datetime in Python's last garbage collection, after modules are torn down, crashes the
+    process with a segmentation fault (exit 139) once its work is done: the CI integration
+    step did this at random after every test had passed (gdb: ``datetime_dealloc`` into
+    ``_pydantic_core`` under ``finalize_modules``). Exit handlers run before that teardown,
+    so the values are freed here instead. Running it earlier only costs a recompile.
+    """
+    for engine in list(_engines):
+        engine.clear_compiled_cache()
+    gc.collect()
 
 
 @lru_cache

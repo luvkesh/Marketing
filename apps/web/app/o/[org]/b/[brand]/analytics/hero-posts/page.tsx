@@ -42,7 +42,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title="Posts doing better than usual"
-        description="Each published post compared with the brand's usual posts on the same channel and format over the last 90 days. A post doing much better than usual is worth more reach: boost it with an ad, or make more like it."
+        description="Your standout posts, measured against your usual ones over 90 days. Boost a winner, or make more like it."
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>

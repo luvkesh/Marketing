@@ -30,14 +30,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { AssistantDrawer } from "@/components/assistant-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
 import { VoiceGuide } from "@/components/voice-guide";
-import type { NavGroup, NavItem } from "@/lib/nav";
+import { pageArtUrl } from "@/lib/art";
+import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { compactSnapshot, serverSnapshot, setCompact, subscribe } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
@@ -102,6 +103,8 @@ export function AppShell({
   const org = `/o/${base.split("/")[2] ?? ""}`;
   const others = brands.filter((b) => b.id !== brand.id);
   const waitingText = waitingLabel(waiting);
+  // The page's 3D picture, shown beside its title and in its empty states (globals.css).
+  const pageArt = pageArtUrl(segmentOf(pathname, base));
 
   const brandBlock = (narrow: boolean) => (
     <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
@@ -276,7 +279,11 @@ export function AppShell({
               <form id="sign-out" action="/auth/logout" method="post" className="hidden" />
             </div>
           </header>
-          <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
+          <main
+            className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8"
+            data-page-art={pageArt ? "" : undefined}
+            style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
+          >
             <div key={pathname} className="mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
               {children}
             </div>

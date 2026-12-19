@@ -44,7 +44,7 @@ export default async function Contacts({
     <>
       <PageHeader
         title="Contacts"
-        description="The people this brand may email or message. Someone is contacted only when they have agreed (and we have noted how we know) and they are not on the do-not-contact list. Agreements are added, never edited: when someone asks to stop, no brand contacts them again."
+        description="The people you may email or message. Nobody is contacted without a recorded agreement, and a request to stop is honoured by every brand, for good."
       />
       <Card className="mb-4 flex flex-wrap items-center gap-3">
         <span className="font-medium" data-testid="contacts-summary">

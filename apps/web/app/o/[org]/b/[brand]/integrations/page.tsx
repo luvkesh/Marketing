@@ -31,7 +31,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Connected accounts"
-        description="The accounts this brand posts from and reads its numbers from: social pages, your website, Google, ads and email. Connecting or disconnecting one is always done by a person and is kept in the activity history. Simulated accounts make demo numbers, which are badged and never mixed with real ones."
+        description="The accounts you post from and read numbers from. Only a person connects or disconnects one, and it is kept in the activity history. Demo accounts are badged and never mixed with real numbers."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">

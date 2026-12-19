@@ -75,7 +75,7 @@ export default async function Workforce({
     <>
       <PageHeader
         title="AI team"
-        description="The AI helpers that work for this brand, by department, led by the AI CMO. They only read and suggest: anything that reaches the outside world first passes your pauses, AI permissions and rules. Numbers cover this brand over the last 30 days."
+        description="Your AI team, by department, led by the AI CMO. They only read and suggest: anything going out must first pass your pauses, AI permissions and rules. Numbers cover this brand over the last 30 days."
       />
       <div className="flex flex-col gap-6">
         <Card

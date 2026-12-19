@@ -70,7 +70,7 @@ export default async function Voice({
     <>
       <PageHeader
         title="What customers say"
-        description="Comments, WhatsApp messages and reviews from customers, counted by the themes you choose. Counting is done by matching your words, not by AI, so every number links to the messages behind it."
+        description="What customers tell you in comments, WhatsApp messages and reviews, counted by themes you choose. Matched by your words, not by AI, so every number links to its messages."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">

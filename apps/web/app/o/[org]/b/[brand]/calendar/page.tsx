@@ -90,7 +90,7 @@ export default async function Calendar({
     <>
       <PageHeader
         title="Calendar"
-        description="What you will post, where and when, in your brand's time zone. Each entry serves a goal and names the number that shows if it worked; every change is kept with who made it and why."
+        description="What goes out, where and when, in your brand's time zone. Every entry serves a goal, and every change is kept."
       />
       <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-4">

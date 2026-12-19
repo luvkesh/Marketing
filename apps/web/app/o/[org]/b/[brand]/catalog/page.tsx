@@ -32,7 +32,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
     <>
       <PageHeader
         title="Products and services"
-        description="What the business sells, with prices and costs. The profit on each sale is worked out from them, never guessed: when a cost is missing it shows as not available, not zero."
+        description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">

@@ -51,7 +51,7 @@ export default async function Approvals({
     <>
       <PageHeader
         title="Approvals"
-        description="What the AI wants to do that needs your yes first. You approve exactly what is shown: if it changes afterwards, the approval no longer counts and the AI must ask again. Each request expires after 48 hours."
+        description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
       <nav aria-label="Approval status" className="mb-6 flex gap-1 border-b border-border">
         {APPROVAL_STATUSES.map((s) => (

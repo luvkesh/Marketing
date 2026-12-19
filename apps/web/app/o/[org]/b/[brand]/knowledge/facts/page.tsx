@@ -20,7 +20,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Knowledge"
-        description="Checked facts about the business, such as opening hours. The AI uses only confirmed facts; suggestions wait for someone allowed to confirm them."
+        description="Checked facts about your business, such as opening hours. The AI uses only confirmed ones; suggestions wait for a person."
       />
       <KnowledgeTabs base={base} active="/facts" />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

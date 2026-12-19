@@ -46,7 +46,7 @@ export default async function AskPage({
     <>
       <PageHeader
         title="Ask"
-        description="Ask about your results, find any page, or pass a request to the AI team. Nothing is done until you confirm it. Only you see your conversations."
+        description="Ask anything, find any page, or hand your AI team a job. Nothing happens until you confirm. Only you see your conversations."
         actions={
           <>
             {organization.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

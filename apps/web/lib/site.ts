@@ -150,59 +150,71 @@ export const FAQS: Faq[] = [
   },
 ];
 
-export type TourStep = { target: string; label: string; say: string };
+export type TourStep = { target: string; label: string; say: string; audio: string };
 
 /**
  * The audio tour (owner, 2026-12-19): a spoken walk through the landing page, started only
  * when the visitor presses the button. `target` is the id of the part of the page each step
- * shows. The words follow the page's own copy, so the same honesty rule applies, and each
- * step is short because some browsers cut off long speech.
+ * shows. The words follow the page's own copy, so the same honesty rule applies. `audio` is
+ * the recording of `say` in public/ (one warm recorded voice for every visitor, owner
+ * 2026-12-19: the browser's own voices sounded robotic). Changing `say` means recording that
+ * part again: public/landing/tour/words.json holds the words each file was recorded from, and
+ * test/site.test.ts fails when the two differ.
  */
 export const TOUR: TourStep[] = [
   {
     target: "hero-title",
     label: "Welcome",
-    say: "Welcome to Super Grow OS, your AI marketing team. You set a goal and a budget, and it runs your marketing day and night. Here is a short tour.",
+    say: "Welcome to Super Grow OS, your very own AI marketing team! You set a goal and a budget, and it runs your marketing for you, day and night. Let's take a quick tour.",
+    audio: "/landing/tour/welcome.mp3",
   },
   {
     target: "pain-title",
     label: "The problem",
-    say: "Marketing is a full-time job. There is no time to post, ad money vanishes, and reports are hard to trust. You can hand all of it over.",
+    say: "Let's be honest. Marketing is a full-time job. There's never time to post, ad money disappears, and the reports are hard to trust. Well, now you can hand all of it over!",
+    audio: "/landing/tour/problem.mp3",
   },
   {
     target: "feature-plan",
     label: "Plan",
-    say: "First, it plans your month. It studies your market, spots what is rising, and fills your calendar, so every post serves a goal.",
+    say: "First, it plans your whole month! It studies your market, spots what's rising, and fills your calendar, so every single post serves a goal.",
+    audio: "/landing/tour/plan.mp3",
   },
   {
     target: "feature-create",
     label: "Create",
-    say: "Then it writes like you. Posts, emails, pages and ads in your brand's voice, with every claim checked before it goes out.",
+    say: "Then, it writes just like you! Posts, emails, pages and ads, all in your brand's voice. And every claim is checked before it goes out.",
+    audio: "/landing/tour/create.mp3",
   },
   {
     target: "feature-publish",
     label: "Publish",
-    say: "It ships on time, to social media, your website, email and WhatsApp. Each platform confirms when a post is live.",
+    say: "It publishes right on time, to social media, your website, email and WhatsApp. And each platform confirms the moment a post is live!",
+    audio: "/landing/tour/publish.mp3",
   },
   {
     target: "feature-ads",
     label: "Advertise",
-    say: "It runs your ads with discipline. It tunes them around the clock, and it never spends past the limit you set.",
+    say: "It runs your ads with real discipline. It tunes them around the clock, and it never, ever spends past the limit you set!",
+    audio: "/landing/tour/advertise.mp3",
   },
   {
     target: "feature-results",
     label: "Measure",
-    say: "And it shows the truth. Real numbers from your own accounts, and every figure shows where it came from.",
+    say: "And the numbers? Ones you can trust! Real figures, straight from your own accounts, and each one shows exactly where it came from.",
+    audio: "/landing/tour/measure.mp3",
   },
   {
     target: "control-title",
     label: "Control",
-    say: "You stay in charge. You choose what needs your yes, one tap pauses everything, and your passwords stay with you.",
+    say: "And you? You stay in charge! You choose what needs your yes, one tap pauses everything, and it never asks for your passwords.",
+    audio: "/landing/tour/control.mp3",
   },
   {
     target: "cta-title",
     label: "Get started",
-    say: "That is Super Grow OS. A few short steps to set up, and then it runs. Press Start growing when you are ready.",
+    say: "That's Super Grow OS. A few short steps to set up, and then it just runs. So go on, press Start growing, and let's grow!",
+    audio: "/landing/tour/start.mp3",
   },
 ];
 

@@ -5,8 +5,8 @@ code read from its pages (name, tagline, colours, fonts, logos, images, products
 profiles) and what changed since the brand's previous scan. Only what a person kept from
 it (``applied``, ``applied_by``, ``applied_at``) changes afterwards; a trigger keeps the rest.
 
-Revision ID: 0212
-Revises: 0147
+Revision ID: 0149
+Revises: 0148
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0212"
-down_revision = "0147"
+revision = "0149"
+down_revision = "0148"
 branch_labels = None
 depends_on = None
 

@@ -206,6 +206,8 @@ async def create_report(
         MetricObservation.value_status == "present",
         MetricObservation.period_start >= period_start,
         MetricObservation.period_end <= period_end,
+        # An upper bound on the partition key: only the window's months are read.
+        MetricObservation.period_start <= period_end,
         ~exists().where(newer.supersedes_id == MetricObservation.id),
     ]
     if data_source_id is not None:

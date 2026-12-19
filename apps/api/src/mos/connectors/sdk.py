@@ -380,6 +380,23 @@ class EmailEvent:
     provider_ref: str | None = None
 
 
+@dataclass(frozen=True)
+class ReviewRead:
+    """One review of the brand's business listing or app, as the platform returned it
+    (growth backlog G.2.1): the platform's id, the star rating (1 to 5), the text (empty for
+    a rating alone), the reviewer's public name, when it was written or last changed, and the
+    brand's reply if it has one. Never more about the reviewer."""
+
+    platform_review_id: str
+    rating: int
+    text: str
+    author_name: str
+    reviewed_at: datetime
+    reply_text: str | None = None
+    replied_at: datetime | None = None
+    language: str | None = None
+
+
 # A template's review status as the product keeps it (Meta's statuses mapped by the
 # connector): only ``approved`` is ever sent.
 TemplateStatus = Literal["pending", "approved", "rejected", "paused", "disabled", "deleted"]
@@ -476,6 +493,8 @@ class SyncResult:
     comments: tuple[CommentDraft, ...] = ()
     # An email provider's events (resource ``email_events``), never with an address.
     email_events: tuple[EmailEvent, ...] = ()
+    # Reviews of the brand's listing or app (resource ``reviews``, growth G.2.1).
+    reviews: tuple[ReviewRead, ...] = ()
     # The account's WhatsApp message templates (resource ``message_templates``), all of them.
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
     # Messages customers sent the account's WhatsApp number (resource ``messages``).
@@ -720,6 +739,20 @@ class EmailMessage:
 
 
 @dataclass(frozen=True)
+class CrmRecord:
+    """One contact to create or update in the brand's CRM (growth backlog EG.5), matched by
+    email address. ``key`` is the contact's id; the address reaches the connector only here,
+    for the one call, never in the request or the audit log."""
+
+    key: str
+    email: str
+    name: str | None
+    phone: str | None
+    lead_score: int
+    band: str
+
+
+@dataclass(frozen=True)
 class MessageResult:
     key: str
     # "unknown": it may have gone; never sent again (provider events settle it). "unsent":
@@ -882,6 +915,18 @@ class EmailSender(Connector, Protocol):
     ) -> tuple[MessageResult, ...]:
         """Sends one batch of an allowed ``email.send``: a result for each message, in order.
         Raises ``RateLimitedError`` or ``AuthExpiredError`` before sending anything."""
+        ...
+
+
+class CrmWriter(Connector, Protocol):
+    """A CRM (``integration.crm_sync`` in ``profile.actions``): HubSpot or Zoho CRM."""
+
+    async def upsert_contacts(
+        self, account: Account, action: ApprovedAction, records: tuple[CrmRecord, ...]
+    ) -> tuple[MessageResult, ...]:
+        """Creates or updates each record, matched by email: a result for each, in order,
+        ``provider_ref`` the CRM's id for the contact. Raises ``RateLimitedError`` or
+        ``AuthExpiredError`` before writing anything."""
         ...
 
 

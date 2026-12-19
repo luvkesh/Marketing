@@ -42,6 +42,12 @@ jobs:
         run: |
           for app in api web; do
             image="$REGISTRY/$NAME/$app:$TAG"
+            # Tags are immutable: a re-run of the same commit reuses the image pushed before.
+            if aws ecr describe-images --repository-name "$NAME/$app" \
+                --image-ids imageTag="$TAG" > /dev/null 2>&1; then
+              echo "$app:$TAG is already in ECR; reusing it."
+              continue
+            fi
             docker build -f "apps/$app/Dockerfile" -t "$image" .
             docker push "$image"
           done

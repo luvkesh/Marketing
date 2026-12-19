@@ -59,7 +59,7 @@ jobs:
           sudo sysctl -w kernel.core_pattern=/tmp/core.%p
           ulimit -c unlimited
           set +e
-          uv run pytest -m integration -q -p no:randomly
+          uv run pytest -m integration -q
           code=$?
           echo "exit code $code"
           ls -la /tmp/core.* 2>/dev/null

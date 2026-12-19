@@ -4,7 +4,9 @@ publications, and changes to published posts. Reading needs ``org.read`` or
 ``brand.read``; scheduling, rescheduling, cancelling and asking to edit or delete a post
 need ``actions.execute``, the permission the Action Gateway checks for ``content.publish``,
 ``content.edit_published`` and ``content.delete``; a post's numbers (5.5.1) need
-``analytics.read``."""
+``analytics.read``. Making a new post from one that went out (reuse what worked) needs
+``planning.write`` and ``creative.write``: it plans an entry and drafts its brief, and
+sends nothing."""
 
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
@@ -12,23 +14,34 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope, require
 from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, source_out
 from mos.connectors import registry
 from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import forbidden
 from mos.measurement.values import MetricValue
-from mos.publishing import capabilities, hero
+from mos.planning.models import CalendarEntry
+from mos.publishing import capabilities, hero, reuse
 from mos.publishing import changes as post_changes
 from mos.publishing import service as publications
-from mos.publishing.models import CHANGE_KINDS, CHANGE_STATUSES, STATUSES, HeroScore, Publication
+from mos.publishing.models import (
+    CHANGE_KINDS,
+    CHANGE_STATUSES,
+    STATUSES,
+    HeroScore,
+    PostReuse,
+    Publication,
+)
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["publishing"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Publish = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+Plan = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Status = Literal[STATUSES]  # type: ignore[valid-type]
 ChangeKind = Literal[CHANGE_KINDS]  # type: ignore[valid-type]
@@ -454,6 +467,41 @@ class HeroReasonOut(BaseModel):
     term: str
 
 
+class ReuseOut(BaseModel):
+    """The calendar entry and draft brief made from a post that went out."""
+
+    publication_id: UUID
+    calendar_entry_id: UUID
+    brief_id: UUID
+    planned_at: datetime
+    timezone: str
+    left_out: list[str] = Field(
+        description="What of the old plan and brief could not come along, each with why."
+    )
+    created_at: datetime
+
+
+def _reuse_out(row: PostReuse, entry: CalendarEntry) -> ReuseOut:
+    return ReuseOut(
+        publication_id=row.publication_id,
+        calendar_entry_id=row.calendar_entry_id,
+        brief_id=row.brief_id,
+        planned_at=entry.planned_at,
+        timezone=entry.timezone,
+        left_out=row.left_out,
+        created_at=row.created_at,
+    )
+
+
+class ReuseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    planned_on: date | None = Field(
+        default=None,
+        description="The new post's day in the brand's time zone, from tomorrow; a week "
+        "from today when left out. The time of day is the old post's.",
+    )
+
+
 class HeroPostOut(BaseModel):
     publication_id: UUID
     adaptation_id: UUID
@@ -473,9 +521,14 @@ class HeroPostOut(BaseModel):
     percentile: MetricValue | None
     robust_z: MetricValue | None
     computed_at: datetime
+    reuse: ReuseOut | None = Field(
+        description="A new post made from this one that is still planned ahead, if any."
+    )
 
 
-def _hero_out(row: HeroScore, pub: Publication) -> HeroPostOut:
+def _hero_out(
+    row: HeroScore, pub: Publication, made: tuple[PostReuse, CalendarEntry] | None = None
+) -> HeroPostOut:
     scored = hero.score(row.inputs)
     perf = row.inputs.get("performance") or {}
     labels = {c.key: c for c in hero.COMPONENTS}
@@ -508,7 +561,15 @@ def _hero_out(row: HeroScore, pub: Publication) -> HeroPostOut:
         percentile=mv("percentile"),
         robust_z=mv("robust_z"),
         computed_at=row.computed_at,
+        reuse=_reuse_out(*made) if made else None,
     )
+
+
+async def _hero_list(
+    session: AsyncSession, brand_id: UUID, rows: list[tuple[HeroScore, Publication]]
+) -> list[HeroPostOut]:
+    made = await reuse.open_for(session, brand_id, [p.id for _, p in rows], now=datetime.now(UTC))
+    return [_hero_out(h, p, made.get(p.id)) for h, p in rows]
 
 
 @router.get("/brands/{brand_id}/hero-posts", response_model=list[HeroPostOut])
@@ -516,7 +577,7 @@ async def list_hero_posts(s: Analytics, maker: Maker, candidates_only: bool = Fa
     """Each verified post's newest hero score: candidates first, then by score."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await hero.latest(session, s.brand_id, candidates_only=candidates_only)
-        return [_hero_out(h, p) for h, p in rows]
+        return await _hero_list(session, s.brand_id, rows)
 
 
 @router.post("/brands/{brand_id}/hero-posts/refresh", response_model=list[HeroPostOut])
@@ -526,4 +587,28 @@ async def refresh_hero_posts(s: Analytics, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         await hero.refresh(session, s.ctx, s.brand_id, today=today)
         rows = await hero.latest(session, s.brand_id)
-        return [_hero_out(h, p) for h, p in rows]
+        return await _hero_list(session, s.brand_id, rows)
+
+
+@router.post(
+    "/brands/{brand_id}/publications/{publication_id}/reuse",
+    response_model=ReuseOut,
+    status_code=201,
+)
+async def reuse_post(publication_id: UUID, body: ReuseIn, s: Plan, maker: Maker) -> ReuseOut:
+    """Plans a new post like one that went out and drafts its brief from the old one
+    (``mos.publishing.reuse``). Nothing is published: the draft goes through review, checks
+    and approval like any other."""
+    if "creative.write" not in s.ctx.permissions:
+        raise forbidden("creative.write")
+    async with tenant_session(s.ctx, maker) as session:
+        made = await reuse.reuse(
+            session,
+            s.ctx,
+            s.brand_id,
+            publication_id,
+            planned_on=body.planned_on,
+            now=datetime.now(UTC),
+        )
+        await session.refresh(made.reuse)
+        return _reuse_out(made.reuse, made.entry)

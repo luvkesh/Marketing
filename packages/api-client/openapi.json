@@ -18825,6 +18825,17 @@
             ],
             "title": "Published At"
           },
+          "reuse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReuseOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A new post made from this one that is still planned ahead, if any."
+          },
           "robust_z": {
             "anyOf": [
               {
@@ -18875,7 +18886,8 @@
           "performance",
           "percentile",
           "robust_z",
-          "computed_at"
+          "computed_at",
+          "reuse"
         ],
         "title": "HeroPostOut",
         "type": "object"
@@ -32555,6 +32567,79 @@
           "version"
         ],
         "title": "RetireIn",
+        "type": "object"
+      },
+      "ReuseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "planned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The new post's day in the brand's time zone, from tomorrow; a week from today when left out. The time of day is the old post's.",
+            "title": "Planned On"
+          }
+        },
+        "title": "ReuseIn",
+        "type": "object"
+      },
+      "ReuseOut": {
+        "description": "The calendar entry and draft brief made from a post that went out.",
+        "properties": {
+          "brief_id": {
+            "format": "uuid",
+            "title": "Brief Id",
+            "type": "string"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "What of the old plan and brief could not come along, each with why.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "calendar_entry_id",
+          "brief_id",
+          "planned_at",
+          "timezone",
+          "left_out",
+          "created_at"
+        ],
+        "title": "ReuseOut",
         "type": "object"
       },
       "RevenueLineOut": {
@@ -74579,6 +74664,85 @@
           }
         ],
         "summary": "Reschedule Publication",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reuse": {
+      "post": {
+        "description": "Plans a new post like one that went out and drafts its brief from the old one\n(``mos.publishing.reuse``). Nothing is published: the draft goes through review, checks\nand approval like any other.",
+        "operationId": "reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReuseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReuseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reuse Post",
         "tags": [
           "publishing"
         ]

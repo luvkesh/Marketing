@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 
 import { NAV, NAV_GROUPS } from "../lib/nav";
 
@@ -33,4 +33,16 @@ export async function openPage(page: Page, label: string): Promise<void> {
     if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   }
   await menu.getByRole("link", { name: label, exact: true }).click();
+}
+
+/**
+ * Waits until React has hydrated an element of a page that was loaded in full (goto, reload
+ * or a plain GET form). Typing into a controlled field before then is undone by hydration,
+ * and fill() then adds to the old text instead of replacing it. React marks a hydrated
+ * element with its props under a `__reactProps$` key.
+ */
+export async function hydrated(locator: Locator): Promise<void> {
+  await expect
+    .poll(() => locator.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps$"))))
+    .toBe(true);
 }

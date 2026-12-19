@@ -73,7 +73,7 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   await expect(page.getByTestId("orders")).toContainText("A payment link");
   await openPage(page, "Payment links");
   await expect(page.getByTestId("payment-links")).toContainText("Diwali poster");
-  await expect(page.getByTestId("payment-links")).toContainText("₹499.00");
+  await expect(page.getByTestId("link-row-received")).toContainText("₹499.00");
 
   // The owner's own Razorpay account reports payments: a secret shown once, then a QR code id on the link.
   const auto = page.getByRole("region", { name: "Count payments by themselves with Razorpay" });

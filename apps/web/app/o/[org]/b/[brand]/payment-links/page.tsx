@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { CopyField } from "@/components/copy-field";
-import { LINK_ROLES, PAYEE_ROLES, PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, placementLabel } from "@/lib/payment-links";
+import { LINK_ROLES, PAYEE_ROLES, PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
 
 import { makeLink, makeRazorpaySecret, savePayee } from "./actions";
 
@@ -144,11 +144,11 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
                     <td className="px-3 py-2">{amountLine(l)}</td>
                     <td className="px-3 py-2 tabular-nums">{l.opens.toLocaleString("en-IN")}</td>
                     <td className="px-3 py-2 tabular-nums">{l.payments.toLocaleString("en-IN")}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2" data-testid="link-row-received">
                       <MetricValue
-                        value={l.received.value}
+                        value={moneyValue(l.received.value, l.received.currency)}
                         status={l.received.status}
-                        unit={l.received.unit}
+                        unit="currency"
                         currency={l.received.currency ?? null}
                         classification={l.received.classification}
                         reason={l.received.reason}

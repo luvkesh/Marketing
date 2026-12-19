@@ -397,7 +397,11 @@ resource "aws_ecs_service" "clamav" {
     enabled = true
     service {
       port_name = "clamav"
-      client_alias { port = 3310 }
+      # Without dns_name the alias is "clamav.<namespace>", and callers use the bare name.
+      client_alias {
+        port     = 3310
+        dns_name = "clamav"
+      }
     }
   }
 }
@@ -421,7 +425,11 @@ resource "aws_ecs_service" "api" {
     enabled = true
     service {
       port_name = "api"
-      client_alias { port = 8000 }
+      # Without dns_name the alias is "api.<namespace>", and callers use the bare name.
+      client_alias {
+        port     = 8000
+        dns_name = "api"
+      }
     }
   }
   # The deploy workflow rolls out new task definition revisions.

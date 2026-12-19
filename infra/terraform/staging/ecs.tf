@@ -321,7 +321,7 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_WEB_URL", value = "https://${var.domain_name}" },
       { name = "MOS_OIDC_ISSUER", value = var.oidc_issuer },
       { name = "MOS_OIDC_CLIENT_ID", value = var.oidc_client_id },
-      { name = "MOS_OIDC_AUDIENCE", value = var.oidc_audience },
+      { name = "MOS_OIDC_AUDIENCE", value = var.oidc_request_audience },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
     ]

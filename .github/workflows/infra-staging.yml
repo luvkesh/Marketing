@@ -44,7 +44,7 @@ jobs:
       TF_VAR_certificate_arn: ${{ vars.CERTIFICATE_ARN }}
       TF_VAR_oidc_issuer: ${{ vars.OIDC_ISSUER }}
       TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}
-      # The audience the API expects in access tokens (WorkOS AuthKit: the client id).
+      # The audience the API expects in access tokens (WorkOS AuthKit: the environment client id).
       TF_VAR_oidc_audience: ${{ vars.OIDC_AUDIENCE || 'mos-api' }}
       TF_VAR_temporal_address: ${{ vars.TEMPORAL_ADDRESS }}
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}

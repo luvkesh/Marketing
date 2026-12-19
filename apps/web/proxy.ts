@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { PATH_HEADER } from "@/lib/page-title";
+
 /**
  * Security headers, set per request so deploy-time settings (the object-storage origin
  * that browsers upload to) apply without rebuilding the image.
@@ -27,7 +29,11 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; ");
-  const response = NextResponse.next();
+  // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
+  // Set here, so whatever a client sends under this name is replaced.
+  const headers = new Headers(request.headers);
+  headers.set(PATH_HEADER, request.nextUrl.pathname);
+  const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");

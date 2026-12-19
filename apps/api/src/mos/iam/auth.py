@@ -21,16 +21,6 @@ KeyResolver = Callable[[str], Any]  # token -> verification key
 log = logging.getLogger(__name__)
 
 
-def _shape(token: str) -> dict[str, Any]:
-    """What a refused token looked like, without its signature or personal values: the
-    claim names, and the issuer and audience (configuration, not personal data)."""
-    try:
-        payload = jwt.decode(token, options={"verify_signature": False})
-    except jwt.PyJWTError:
-        return {"decodable": False}
-    return {"claims": sorted(payload), "iss": payload.get("iss"), "aud": payload.get("aud")}
-
-
 @dataclass(frozen=True)
 class Claims:
     issuer: str
@@ -75,13 +65,15 @@ class TokenVerifier:
                 extra={
                     "reason": type(exc).__name__,
                     "expected_aud": self.audience,
-                    **_shape(token),
+                    "expected_iss": self.issuer,
                 },
             )
             raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
         email = payload.get("email")
         if not isinstance(email, str) or "@" not in email:
-            log.warning("token refused", extra={"reason": "no email claim", **_shape(token)})
+            log.warning(
+                "token refused", extra={"reason": "no email claim", "claims": sorted(payload)}
+            )
             raise ProblemError(401, "unauthenticated", "token has no email claim")
         name = payload.get("name")
         auth_time = payload.get("auth_time")

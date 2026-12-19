@@ -11,29 +11,31 @@ const pub = fileURLToPath(new URL("../public", import.meta.url));
 const pages = fileURLToPath(new URL("../app/o/[org]/b/[brand]/", import.meta.url));
 const file = (src: string) => `${pub}${src}`;
 
-describe("gold and emerald icons", () => {
-  it("has a small SVG file for every listed icon", () => {
+describe("gold and emerald 3D icons", () => {
+  it("has a small WebP file for every listed icon", () => {
     for (const name of ART) {
       const path = file(artSrc(name));
       expect(existsSync(path), name).toBe(true);
       // Pages stay fast: each icon is a few kilobytes.
-      expect(statSync(path).size, name).toBeLessThan(8_000);
-      // Self-contained: no scripts or outside links inside an image.
-      const svg = readFileSync(path, "utf8");
-      expect(svg, name).not.toMatch(/<script|href=|url\((?!#)/);
+      expect(statSync(path).size, name).toBeLessThan(24_000);
+      // A real WebP picture ("RIFF....WEBP").
+      expect(readFileSync(path).subarray(8, 12).toString("latin1"), name).toBe("WEBP");
     }
   });
 
   it("ships no icon that is not listed, so unused files do not pile up", () => {
     const listed = new Set<string>(ART);
-    const files = readdirSync(file("/art/icons")).filter((f) => f.endsWith(".svg"));
-    for (const f of files) expect(listed.has(f.replace(/\.svg$/, "")), f).toBe(true);
+    const files = readdirSync(file("/art/icons")).filter((f) => f.endsWith(".webp"));
+    for (const f of files) expect(listed.has(f.replace(/\.webp$/, "")), f).toBe(true);
     expect(files.length).toBe(ART.length);
   });
 
-  it("has an icon for every menu entry", () => {
+  it("has the small menu size for every menu icon", () => {
     for (const item of [...NAV, ...NAV_GROUPS]) {
-      if (item.icon) expect(NAV_ART[item.icon], item.icon).toBeTruthy();
+      if (!item.icon) continue;
+      const path = file(artSrc(NAV_ART[item.icon], true));
+      expect(existsSync(path), item.icon).toBe(true);
+      expect(statSync(path).size, item.icon).toBeLessThan(6_000);
     }
   });
 
@@ -52,7 +54,7 @@ describe("gold and emerald icons", () => {
   });
 
   it("builds the page's CSS value, and none for a page without one", () => {
-    expect(pageArtUrl("campaigns")).toBe('url("/art/icons/rocket.svg")');
+    expect(pageArtUrl("campaigns")).toBe('url("/art/icons/rocket.webp")');
     expect(pageArtUrl("nowhere")).toBeUndefined();
     expect(pageArtUrl(undefined)).toBeUndefined();
   });

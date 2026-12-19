@@ -8,6 +8,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
+import { LandingTour } from "@/components/landing-tour";
 import { readSession } from "@/lib/auth";
 import {
   FAQS,
@@ -149,6 +150,7 @@ export default async function Landing({
             <a href="#product" className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]">
               See what it does
             </a>
+            <LandingTour />
           </div>
 
           <div className="mx-auto mt-20 max-w-5xl md:mt-24">
@@ -192,6 +194,7 @@ export default async function Landing({
             {FEATURES.map((f, i) => (
               <article
                 key={f.title}
+                id={`feature-${f.art}`}
                 className={`flex flex-col items-center gap-10 md:gap-16 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
               >
                 <div className="md:w-[44%]">

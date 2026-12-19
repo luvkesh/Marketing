@@ -59,6 +59,7 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
@@ -253,6 +254,7 @@ def create_app(
     app.include_router(workflow_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
+    app.include_router(plan_router)
     app.include_router(search_router)
     app.include_router(agent_router)
     app.add_middleware(

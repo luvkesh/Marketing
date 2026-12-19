@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/admin/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_admin_v1_plans_get"];
+        put?: never;
+        /**
+         * Create Plan
+         * @description Add a plan. Plans never change: a new limit or price is a new plan.
+         */
+        post: operations["create_plan_admin_v1_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/tenants": {
         parameters: {
             query?: never;
@@ -14,6 +35,27 @@ export interface paths {
         /** List Tenants */
         get: operations["list_tenants_admin_v1_tenants_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Plan
+         * @description Put an organization on a plan (recorded in its audit log as the platform). A lower
+         *     plan removes nothing; new seats, brands, posts and AI work wait until it is back under.
+         */
+        put: operations["set_plan_admin_v1_tenants__org_id__plan_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8938,6 +8980,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_orgs__org_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/publishing/placements": {
         parameters: {
             query?: never;
@@ -10790,6 +10849,25 @@ export interface components {
         AssetVersionUploadStarted: {
             upload: components["schemas"]["UploadTicket"];
             version: components["schemas"]["AssetVersionOut"];
+        };
+        /** AssignedOut */
+        AssignedOut: {
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Plan Key */
+            plan_key: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Set At
+             * Format: date-time
+             */
+            set_at: string;
+            /** Set By */
+            set_by: string;
         };
         /** AttributionOut */
         AttributionOut: {
@@ -16832,6 +16910,26 @@ export interface components {
              */
             rows: number;
         };
+        /** LimitOut */
+        LimitOut: {
+            /**
+             * Allowed
+             * @description None: the plan sets no limit.
+             */
+            allowed: number | null;
+            /**
+             * Limit
+             * @enum {string}
+             */
+            limit: "seats" | "brands" | "ai_spend_month_minor" | "posts_month";
+            /** Reached */
+            reached: boolean;
+            /**
+             * Used
+             * @description seats: active members and open invitations; brands: active brands; ai_spend_month_minor: model and media spend this UTC month in minor units, rounded up; posts_month: live posts going out by API this UTC month.
+             */
+            used: number;
+        };
         /** LinkDismissIn */
         LinkDismissIn: {
             /** Note */
@@ -18980,18 +19078,12 @@ export interface components {
             /** Simulated */
             simulated: boolean;
         };
-        /** PlanIn */
-        PlanIn: {
-            /**
-             * Publication Id
-             * Format: uuid
-             */
-            publication_id: string;
-            /**
-             * Seconds
-             * @default 15
-             */
-            seconds: number;
+        /** PlanAssignment */
+        PlanAssignment: {
+            /** Plan Key */
+            plan_key: string;
+            /** Reason */
+            reason: string;
         };
         /** PlanIssueOut */
         PlanIssueOut: {
@@ -18999,33 +19091,6 @@ export interface components {
             code: string;
             /** Message */
             message: string;
-        };
-        /** PlanOut */
-        PlanOut: {
-            /** Behind */
-            behind: ("plan" | "brief" | "publish") | null;
-            /**
-             * Brief By
-             * Format: date
-             */
-            brief_by: string;
-            /**
-             * Plan From
-             * Format: date
-             */
-            plan_from: string;
-            /** Planned Entries */
-            planned_entries: number;
-            /**
-             * Publish By
-             * Format: date
-             */
-            publish_by: string;
-            /**
-             * Rule
-             * @default season-plan@1
-             */
-            rule: string;
         };
         /** PlanReviewOut */
         PlanReviewOut: {
@@ -20148,10 +20213,10 @@ export interface components {
             set_by: string | null;
             /**
              * Source
-             * @description default: the platform limit, until an owner sets one.
+             * @description default: the platform limit, until an owner sets one; plan: the organization's plan allows less than that (monthly only).
              * @enum {string}
              */
-            source: "default" | "organization";
+            source: "default" | "organization" | "plan";
             /**
              * Starts At
              * Format: date-time
@@ -25145,7 +25210,7 @@ export interface components {
         /** UpcomingOut */
         UpcomingOut: {
             event: components["schemas"]["SeasonEventOut"];
-            plan: components["schemas"]["PlanOut"];
+            plan: components["schemas"]["mos__api__season_routes__PlanOut"];
         };
         /** UploadIn */
         UploadIn: {
@@ -26347,6 +26412,48 @@ export interface components {
              */
             state: "pending" | "reviewing" | "passed";
         };
+        /** PlanIn */
+        mos__api__admin_routes__PlanIn: {
+            /** Ai Spend Month Minor */
+            ai_spend_month_minor?: number | null;
+            /** Brands */
+            brands?: number | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Posts Month */
+            posts_month?: number | null;
+            /** Seats */
+            seats?: number | null;
+        };
+        /** PlanOut */
+        mos__api__admin_routes__PlanOut: {
+            /** Ai Currency */
+            ai_currency: string;
+            /**
+             * Ai Spend Month Minor
+             * @description Minor units of ai_currency.
+             */
+            ai_spend_month_minor: number | null;
+            /** Brands */
+            brands: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Posts Month */
+            posts_month: number | null;
+            /** Seats */
+            seats: number | null;
+        };
         /** CheckOut */
         mos__api__ads_routes__CheckOut: {
             /** Code */
@@ -27094,6 +27201,32 @@ export interface components {
             /** Provisional */
             provisional: boolean;
         };
+        /** PlanOut */
+        mos__api__plan_routes__PlanOut: {
+            /** Ai Currency */
+            ai_currency: string;
+            /** Key */
+            key: string;
+            /** Limits */
+            limits: components["schemas"]["LimitOut"][];
+            /**
+             * Month Resets At
+             * Format: date-time
+             */
+            month_resets_at: string;
+            /**
+             * Month Starts At
+             * Format: date-time
+             */
+            month_starts_at: string;
+            /** Name */
+            name: string;
+            /**
+             * Since
+             * @description When it was assigned (None: the default plan).
+             */
+            since: string | null;
+        };
         /** DetectIn */
         mos__api__query_page_routes__DetectIn: {
             /**
@@ -27185,6 +27318,33 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHitOut"][];
+        };
+        /** PlanOut */
+        mos__api__season_routes__PlanOut: {
+            /** Behind */
+            behind: ("plan" | "brief" | "publish") | null;
+            /**
+             * Brief By
+             * Format: date
+             */
+            brief_by: string;
+            /**
+             * Plan From
+             * Format: date
+             */
+            plan_from: string;
+            /** Planned Entries */
+            planned_entries: number;
+            /**
+             * Publish By
+             * Format: date
+             */
+            publish_by: string;
+            /**
+             * Rule
+             * @default season-plan@1
+             */
+            rule: string;
         };
         /** ThresholdsOut */
         mos__api__spend_check_routes__ThresholdsOut: {
@@ -27333,6 +27493,19 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** PlanIn */
+        mos__video__service__PlanIn: {
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Seconds
+             * @default 15
+             */
+            seconds: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -27342,6 +27515,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_plans_admin_v1_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__admin_routes__PlanOut"][];
+                };
+            };
+        };
+    };
+    create_plan_admin_v1_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__admin_routes__PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__admin_routes__PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tenants_admin_v1_tenants_get: {
         parameters: {
             query?: never;
@@ -27358,6 +27584,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"][];
+                };
+            };
+        };
+    };
+    set_plan_admin_v1_tenants__org_id__plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanAssignment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -44606,7 +44867,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlanIn"];
+                "application/json": components["schemas"]["mos__video__service__PlanIn"];
             };
         };
         responses: {
@@ -46933,6 +47194,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mos__api__optimization_routes__ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_orgs__org_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__plan_routes__PlanOut"];
                 };
             };
             /** @description Validation Error */

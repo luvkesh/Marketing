@@ -117,6 +117,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   team: "This is Team. Invite the people you work with, and choose what each one can do.",
   preferences:
     "This is Preferences. Choose light, dark or auto for how the app looks, and the language of the menu. Owners and admins also set the currency new budgets and ads start in.",
+  plan: "This is Plan and usage. See your plan's limits and how much of each you have used this month.",
   export:
     "This is Export and delete. Download a copy of all your data, or delete your organization. Only owners can use this page.",
   audit:

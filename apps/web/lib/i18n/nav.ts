@@ -67,6 +67,7 @@ export const HI_PAGES: Record<string, string> = {
   integrations: "जुड़े हुए अकाउंट",
   team: "टीम",
   preferences: "प्राथमिकताएँ",
+  plan: "प्लान और इस्तेमाल",
   export: "एक्सपोर्ट और डिलीट",
   audit: "गतिविधि इतिहास",
 };

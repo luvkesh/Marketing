@@ -3,13 +3,14 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext, get_sessionmaker, set_tenant
 from mos.core.ids import uuid7
 from mos.iam.models import Membership
+from mos.plans import service as plans
 from mos.tenancy.models import Brand, Organization
 
 
@@ -84,6 +85,13 @@ async def list_brands(session: AsyncSession, ctx: OrgContext) -> list[Brand]:
 async def create_brand(
     session: AsyncSession, ctx: OrgContext, *, name: str, timezone: str, default_language: str
 ) -> Brand:
+    await plans.lock(session, ctx.org_id)
+    active = await session.scalar(
+        select(func.count())
+        .select_from(Brand)
+        .where(Brand.organization_id == ctx.org_id, Brand.status == "active")
+    )
+    await plans.check(session, ctx.org_id, "brands", int(active or 0))
     brand = Brand(
         organization_id=ctx.org_id,
         name=name,

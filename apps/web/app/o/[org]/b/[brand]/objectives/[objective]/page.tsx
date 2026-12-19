@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { withoutPadding } from "@/lib/metrics";
 import { human } from "@/lib/objectives";
 
 import { saveTarget } from "../actions";
@@ -63,7 +64,9 @@ export default async function ObjectiveDetail({
                       {t.is_primary ? <Badge tone="accent">Main number</Badge> : null}
                     </td>
                     <td className="py-2 tabular-nums">
-                      {t.baseline_value ?? (
+                      {t.baseline_value != null ? (
+                        withoutPadding(t.baseline_value)
+                      ) : (
                         <span className="text-fg-muted" title={t.baseline_unavailable_reason ?? undefined}>
                           — unavailable
                           {t.baseline_unavailable_reason ? (
@@ -73,9 +76,9 @@ export default async function ObjectiveDetail({
                       )}
                     </td>
                     <td className="py-2 tabular-nums">
-                      {t.target_value} {t.currency ?? ""}
+                      {withoutPadding(t.target_value)} {t.currency ?? ""}
                     </td>
-                    <td className="py-2 tabular-nums">{t.floor_value ?? "—"}</td>
+                    <td className="py-2 tabular-nums">{t.floor_value != null ? withoutPadding(t.floor_value) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

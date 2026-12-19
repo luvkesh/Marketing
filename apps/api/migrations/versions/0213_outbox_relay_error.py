@@ -5,15 +5,15 @@ fail its whole batch on every try, so no later event of any organization was del
 The relay now marks such an event relayed with the reason in ``relay_error`` and goes on.
 It may write that column on the rows it may already mark, and nothing else.
 
-Revision ID: 0152
-Revises: 0151
+Revision ID: 0213
+Revises: 0212
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0152"
-down_revision = "0151"
+revision = "0213"
+down_revision = "0212"
 branch_labels = None
 depends_on = None
 

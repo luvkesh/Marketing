@@ -158,9 +158,7 @@ async def update_membership(
     if ctx.brand_ids is not None:
         theirs = membership.brand_ids
         if theirs is None or not set(theirs) <= ctx.brand_ids:
-            raise ProblemError(
-                403, "exceeds_own_brands", "this member works on brands you do not"
-            )
+            raise ProblemError(403, "exceeds_own_brands", "this member works on brands you do not")
         if brand_ids_set and (brand_ids is None or not set(brand_ids) <= ctx.brand_ids):
             raise ProblemError(
                 403, "exceeds_own_brands", "you can only give access to the brands you work on"

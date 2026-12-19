@@ -261,3 +261,17 @@ async def test_validation_errors_are_problem_json(client: AsyncClient) -> None:
     resp = await client.post("/api/v1/orgs", json={"name": ""}, headers=auth(_sub()))
     assert resp.status_code == 422
     assert resp.json()["code"] == "validation_failed"
+
+
+async def test_a_second_brand_with_the_same_name_is_a_conflict(client: AsyncClient) -> None:
+    # Regression: the unique index answered with a server error.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    assert (
+        await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    ).status_code == 201
+    again = await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    assert (again.status_code, again.json()["code"]) == (409, "brand_name_taken")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert sorted(b["name"] for b in listed) == ["Main", "Second"]

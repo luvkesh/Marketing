@@ -22,7 +22,7 @@ from mos.audit import service as audit
 from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
-from mos.governance.models import ActionRequest, Approval
+from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.outbox import service as outbox
 
 APPROVAL_TTL = timedelta(hours=48)
@@ -282,3 +282,58 @@ async def _close(
     await outbox.emit(
         session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id
     )
+
+
+# --- what became of an approved request ------------------------------------------------
+
+OUTCOME_STATES = ("waiting", "running", "done", "done_unverified", "failed", "unknown")
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What became of an approved request, from its executions (one, or one per batch).
+
+    ``done`` only when every execution succeeded and the platform confirmed each one
+    (published means verified); a success the platform has not confirmed is
+    ``done_unverified``. No execution yet is ``waiting``, never a success.
+    """
+
+    state: str
+    finished_at: datetime | None
+    platform_ref: str | None
+    detail: str | None
+
+
+def outcome_of(executions: list[ActionExecution]) -> Outcome:
+    if not executions:
+        return Outcome("waiting", None, None, None)
+    rows = sorted(executions, key=lambda e: (e.batch, e.started_at))
+    last = rows[-1]
+    finished = max((e.finished_at for e in rows if e.finished_at is not None), default=None)
+    by_status = {
+        status: [e for e in rows if e.status == status] for status in ("failed", "unknown")
+    }
+    if any(e.status == "executing" for e in rows):
+        return Outcome("running", None, last.platform_ref, None)
+    if by_status["failed"]:
+        return Outcome("failed", finished, last.platform_ref, by_status["failed"][-1].error)
+    if by_status["unknown"]:
+        return Outcome("unknown", finished, last.platform_ref, by_status["unknown"][-1].error)
+    if all(e.verified for e in rows):
+        return Outcome("done", finished, last.platform_ref, last.verification_detail)
+    unverified = next(e for e in rows if not e.verified)
+    return Outcome("done_unverified", finished, last.platform_ref, unverified.verification_detail)
+
+
+async def outcomes(session: AsyncSession, request_ids: list[UUID]) -> dict[UUID, Outcome]:
+    """The outcome of each request, in one read (the session is already tenant-scoped)."""
+    found: dict[UUID, list[ActionExecution]] = {request_id: [] for request_id in request_ids}
+    if request_ids:
+        rows = await session.scalars(
+            select(ActionExecution)
+            .where(ActionExecution.action_request_id.in_(request_ids))
+            .order_by(ActionExecution.batch, ActionExecution.started_at, ActionExecution.id)
+        )
+        for row in rows:
+            found[row.action_request_id].append(row)
+    return {request_id: outcome_of(rows) for request_id, rows in found.items()}

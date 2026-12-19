@@ -74,3 +74,40 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   if (v === "rejected") return "Rejected. It will not go ahead.";
   return null;
 }
+
+export type Outcome = NonNullable<Approval["outcome"]>;
+
+export const OUTCOME_LABEL: Record<Outcome["state"], string> = {
+  waiting: "Not yet",
+  running: "In progress",
+  done: "Done",
+  done_unverified: "Sent, not confirmed",
+  failed: "Failed",
+  unknown: "Not known",
+};
+
+/**
+ * What became of an approved request, in a sentence. "Done" is said only when the platform
+ * confirmed it; sent-but-unconfirmed and not-yet-carried-out are said as such.
+ */
+export function outcomeText(outcome: Outcome, when: (iso: string) => string): { text: string; tone: Tone } {
+  const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
+  switch (outcome.state) {
+    case "waiting":
+      return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
+    case "running":
+      return { text: "Being carried out now.", tone: "info" };
+    case "done":
+      return { text: `Done${at}, and confirmed where it went out.`, tone: "success" };
+    case "done_unverified":
+      return { text: `Sent${at}, but not confirmed yet. It counts as done only once it is confirmed.`, tone: "warning" };
+    case "failed":
+      return { text: `It did not go through${at}${outcome.detail ? `: ${outcome.detail}` : "."}`, tone: "danger" };
+    default:
+      return { text: `No answer came back${at}, so the result is not known yet. It is being checked.`, tone: "warning" };
+  }
+}
+
+/** A web address the platform gave for the result, when it gave one. */
+export const outcomeLink = (outcome: Outcome): string | null =>
+  outcome.platform_ref && /^https:\/\/\S+$/.test(outcome.platform_ref) ? outcome.platform_ref : null;

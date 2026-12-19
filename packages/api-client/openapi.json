@@ -2751,6 +2751,17 @@
             "title": "Id",
             "type": "string"
           },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an approved request: what became of it. Null otherwise."
+          },
           "payload_hash": {
             "title": "Payload Hash",
             "type": "string"
@@ -2785,6 +2796,65 @@
           "action_request"
         ],
         "title": "ApprovalOut",
+        "type": "object"
+      },
+      "ApprovalOutcomeOut": {
+        "description": "What became of an approved request. ``done`` means the platform confirmed it;\n``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has\nnot been carried out yet.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Ref"
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "running",
+              "done",
+              "done_unverified",
+              "failed",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "finished_at",
+          "platform_ref",
+          "detail"
+        ],
+        "title": "ApprovalOutcomeOut",
         "type": "object"
       },
       "ApprovedActionOut": {

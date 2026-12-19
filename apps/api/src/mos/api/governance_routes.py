@@ -699,6 +699,18 @@ class ApprovedActionOut(BaseModel):
     created_at: datetime
 
 
+class ApprovalOutcomeOut(BaseModel):
+    """What became of an approved request. ``done`` means the platform confirmed it;
+    ``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has
+    not been carried out yet."""
+
+    model_config = ConfigDict(from_attributes=True)
+    state: Literal[approvals.OUTCOME_STATES]  # type: ignore[valid-type]
+    finished_at: datetime | None
+    platform_ref: str | None
+    detail: str | None
+
+
 class ApprovalOut(BaseModel):
     id: UUID
     status: Literal[approvals.VIEW_STATUSES] = Field(  # type: ignore[valid-type]
@@ -713,10 +725,18 @@ class ApprovalOut(BaseModel):
     comment: str | None
     created_at: datetime
     action_request: ApprovedActionOut
+    outcome: ApprovalOutcomeOut | None = Field(
+        default=None, description="For an approved request: what became of it. Null otherwise."
+    )
 
 
-def _approval_out(row: Approval, request: ActionRequest, now: datetime) -> ApprovalOut:
+def _approval_out(
+    row: Approval, request: ActionRequest, now: datetime, outcome: approvals.Outcome | None = None
+) -> ApprovalOut:
     return ApprovalOut(
+        outcome=ApprovalOutcomeOut.model_validate(outcome)
+        if outcome and row.status == "approved"
+        else None,
         id=row.id,
         status=approvals.effective_status(row, now),
         required_permission=row.required_permission,
@@ -749,7 +769,10 @@ async def list_approvals(
         if status is not None:
             query = query.where(approvals.with_status(status, now))
         rows = (await session.execute(query)).all()
-        return [_approval_out(row, request, now) for row, request in rows]
+        found = await approvals.outcomes(
+            session, [request.id for row, request in rows if row.status == "approved"]
+        )
+        return [_approval_out(row, request, now, found.get(request.id)) for row, request in rows]
 
 
 class DecisionIn(BaseModel):

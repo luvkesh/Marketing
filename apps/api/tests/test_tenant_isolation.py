@@ -39,7 +39,7 @@ async def test_every_tenant_table_has_forced_rls_and_policy(test_db: DbHandles, 
                     "SELECT c.relrowsecurity, c.relforcerowsecurity, "
                     "(SELECT count(*) FROM pg_policies p WHERE p.tablename = c.relname "
                     " AND p.policyname = 'tenant_isolation') "
-                    "FROM pg_class c WHERE c.relname = :t AND c.relkind = 'r'"
+                    "FROM pg_class c WHERE c.relname = :t AND c.relkind IN ('r', 'p')"
                 ),
                 {"t": table},
             )

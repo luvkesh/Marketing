@@ -40,6 +40,7 @@ from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.page_tests import models as page_tests_models
 from mos.planning import models as planning_models
+from mos.plans import models as plans_models
 from mos.publishing import models as publishing_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
@@ -96,6 +97,7 @@ __all__ = [
     "outbox_models",
     "page_tests_models",
     "planning_models",
+    "plans_models",
     "publishing_models",
     "recovery_models",
     "reports_models",

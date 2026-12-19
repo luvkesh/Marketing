@@ -27,6 +27,7 @@ from mos.core.db import OrgContext, set_tenant
 from mos.core.errors import ProblemError, not_found
 from mos.iam.models import AppUser, Invitation, Membership
 from mos.iam.permissions import ROLES, permissions_for
+from mos.plans import service as plans
 from mos.tenancy.models import Brand, Organization
 
 VALID_FOR = timedelta(days=7)
@@ -124,6 +125,11 @@ async def create_invitation(
     brands = await _check_brands(session, ctx, brand_ids)
     if await _is_member(session, ctx.org_id, address):
         raise ProblemError(409, "already_member", "this person is already a member")
+    # A seat is taken by each active member and each open invitation to someone else.
+    await plans.lock(session, ctx.org_id)
+    await plans.check(
+        session, ctx.org_id, "seats", await seats_taken(session, ctx.org_id, now, address)
+    )
 
     # A newer invitation replaces an open one, so only the latest link works.
     for old in await session.scalars(
@@ -325,6 +331,9 @@ async def accept(
             else None,
             "invitation_id": str(invitation.id),
         }
+        if membership is None or membership.status != "active":
+            await plans.lock(session, org_id)
+            await plans.check(session, org_id, "seats", await active_members(session, org_id))
         if membership is None:
             membership = Membership(
                 organization_id=org_id,
@@ -368,3 +377,30 @@ async def accept(
         )
         organization = await session.get(Organization, org_id)
         return Accepted(org_id, organization.name if organization else "", invitation.role)
+
+
+async def active_members(session: AsyncSession, org_id: UUID) -> int:
+    count = await session.scalar(
+        select(func.count())
+        .select_from(Membership)
+        .where(Membership.organization_id == org_id, Membership.status == "active")
+    )
+    return int(count or 0)
+
+
+async def seats_taken(
+    session: AsyncSession, org_id: UUID, now: datetime, email: str | None = None
+) -> int:
+    """Active members and open invitations to other addresses (one being replaced does not
+    count twice)."""
+    pending = await session.scalar(
+        select(func.count())
+        .select_from(Invitation)
+        .where(
+            Invitation.organization_id == org_id,
+            Invitation.status == "pending",
+            Invitation.expires_at > now,
+            *([Invitation.email != email] if email is not None else []),
+        )
+    )
+    return await active_members(session, org_id) + int(pending or 0)

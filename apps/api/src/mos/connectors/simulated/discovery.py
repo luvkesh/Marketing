@@ -79,13 +79,17 @@ TWINS: tuple[DiscoveryProfile, ...] = (
 )
 
 _ASKS = (
-    "Does anyone know a good way to handle {t}? Looking for advice before next month.",
-    "What is the cheapest option for {t} right now? Any recommendations?",
-    "How do you compare providers for {t}? Which one would you pick?",
+    "Does anyone know a good way to sort out {t}? First time doing this and we leave next "
+    "month, so any advice helps.",
+    "What is the cheapest option for {t} right now? Any recommendations from people who "
+    "booked recently?",
+    "How do you compare providers for {t}? I have three quotes and cannot tell them apart. "
+    "Which one would you pick?",
 )
 _MENTIONS = (
-    "Wrote up my notes on {t} after last week, nothing to ask, just sharing.",
-    "{t} came up again at work today, funny how often it does.",
+    "Wrote up my notes on {t} after last week's trip. Nothing to ask, just sharing what "
+    "worked and what I would skip.",
+    "{t} came up again at work today. Half the team has a story about it.",
 )
 _OTHER = "Show your setup: what is on your desk this week?"
 _LINKS: dict[Platform, str] = {

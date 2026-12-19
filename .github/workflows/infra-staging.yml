@@ -7,7 +7,7 @@ name: Apply staging infrastructure
 #
 # step=certificate requests the TLS certificate and prints the DNS records to add.
 # step=plan shows what would change. step=apply applies everything (waits for the
-# certificate to be issued, up to 45 minutes).
+# certificate to be issued, up to 2 hours).
 on:
   workflow_dispatch:
     inputs:
@@ -17,11 +17,6 @@ on:
         default: plan
         type: choice
         options: [certificate, plan, apply]
-      unlock:
-        description: "Remove a lock left by a run that died (only when no other run is going)"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -78,13 +73,6 @@ jobs:
           TEMPORAL_NAMESPACE: ${{ vars.TEMPORAL_NAMESPACE }}
           TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - name: Show the OIDC claims the AWS role trusts
-        # The token itself is never printed: only its issuer, audience and subject, which the
-        # bootstrap role's trust policy compares (repo:<owner>/<repo>:environment:staging-infra).
-        run: |
-          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "$token" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{iss, aud, sub}' || true
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
@@ -98,9 +86,6 @@ jobs:
         run: |
           printf 'bucket = "%s"\nregion = "%s"\n' "${{ vars.TF_STATE_BUCKET }}" "$AWS_REGION" > backend.hcl
           terraform init -backend-config=backend.hcl
-      - name: Remove a stale state lock
-        if: inputs.unlock
-        run: aws s3 rm "s3://${{ vars.TF_STATE_BUCKET }}/staging/terraform.tfstate.tflock" || true
       - name: Request the certificate
         if: inputs.step == 'certificate'
         run: |

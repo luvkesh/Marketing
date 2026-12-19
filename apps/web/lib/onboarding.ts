@@ -8,7 +8,7 @@ import type { Schemas } from "@mos/api-client";
 
 import type { Category } from "./objectives";
 
-export type StepKey = "business" | "goals" | "competitors" | "ads" | "accounts" | "done";
+export type StepKey = "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
 
 export interface OnboardingStep {
   key: Exclude<StepKey, "done">;
@@ -22,6 +22,12 @@ export const STEPS: readonly OnboardingStep[] = [
     key: "business",
     label: "Your business",
     intro: "Start with you. What you sell, who buys it and where. Your AI team reads this before it plans or writes a word.",
+  },
+  {
+    key: "website",
+    label: "Your website",
+    intro:
+      "We read your website's public pages and pick out your name, colours, fonts, logo, photos and products. Tick what's right and we'll keep it. Nothing is saved until you do.",
   },
   {
     key: "goals",
@@ -66,6 +72,8 @@ export function previousStep(key: StepKey): StepKey | null {
 
 export interface Progress {
   business: boolean;
+  /** Something found on the website was kept. */
+  website: boolean;
   goals: boolean;
   competitors: boolean;
   ads: boolean;
@@ -78,9 +86,12 @@ export function progressOf(input: {
   competitors: readonly unknown[];
   adAccounts: readonly unknown[];
   accounts: readonly { status: string }[];
+  /** The latest website scan, if any. */
+  scan?: { applied_at: string | null } | null;
 }): Progress {
   return {
     business: input.profile !== null && input.profile !== undefined,
+    website: Boolean(input.scan?.applied_at),
     goals: input.objectives.length > 0,
     competitors: input.competitors.length > 0,
     ads: input.adAccounts.length > 0,

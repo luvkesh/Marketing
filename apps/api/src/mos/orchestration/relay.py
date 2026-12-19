@@ -22,7 +22,10 @@ turned into Temporal calls:
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
   (robots.txt, the sitemaps, then at most 50 pages one at a time) into research once;
 - ``research.site_read_finished`` starts ``SiteAudit``, which audits the brand's site at
-  that domain from what the read stored (backlog 6.3.3) once;
+  that domain from what the read stored (backlog 6.3.3) once, and ``BrandScan``, which
+  reads the brand's name, colours, fonts, logos, images and products from it (1.4.7) once;
+- ``research.brand_scan_media_requested`` starts ``BrandScanMedia``, which copies the photos
+  and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
 - ``creative.production_requested`` starts ``ContentProduction``, which has the copywriter
@@ -114,6 +117,7 @@ from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
 from mos.orchestration.queues import task_queue
+from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
     ACCOUNT_CHANGED,
     APPROVAL_DECIDED,
@@ -130,6 +134,7 @@ from mos.orchestration.types import (
     AdReviewRequest,
     ApprovalWaitRequest,
     AssistantTurnRunRequest,
+    BrandScanRequest,
     BudgetStopRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
@@ -168,6 +173,7 @@ from mos.orchestration.workflows import (
     AdReviewWorkflow,
     ApprovalWaitWorkflow,
     AssistantTurnWorkflow,
+    BrandScanWorkflow,
     BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -237,6 +243,7 @@ class Relay:
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
+            "research.brand_scan_media_requested": self._start_brand_scan_media,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
@@ -348,6 +355,17 @@ class Relay:
             )
 
     async def _start_site_audit(self, event: OutboxEvent) -> None:
+        # The same finished read is scanned for the brand's profile (backlog 1.4.7).
+        scan = BrandScanRequest(org_id=event.organization_id, site_read_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # scanned once already
+            await self._client.start_workflow(
+                BrandScanWorkflow.run,
+                scan,
+                id=scan.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
         request = SiteAuditRequest(org_id=event.organization_id, site_read_id=event.entity_id)
         with suppress(WorkflowAlreadyStartedError):  # audited once already
             await self._client.start_workflow(
@@ -390,6 +408,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # produced once already
             await self._client.start_workflow(
                 ContentProductionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_brand_scan_media(self, event: OutboxEvent) -> None:
+        request = BrandScanMediaRequest(
+            org_id=event.organization_id, scan_id=event.entity_id, event_id=event.id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # copied once already
+            await self._client.start_workflow(
+                BrandScanMediaWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

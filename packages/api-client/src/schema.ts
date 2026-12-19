@@ -4406,6 +4406,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-upkeep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listing Upkeep Now
+         * @description Per connected business listing: what this app set and saw confirmed, and what needs
+         *     attention next (``listing_upkeep@1``, in code). Changes made in Google's own app are
+         *     not read back yet.
+         */
+        get: operations["listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
         parameters: {
             query?: never;
@@ -17561,6 +17583,40 @@ export interface components {
              */
             verified_at: string | null;
         };
+        /** ListingUpkeepOut */
+        ListingUpkeepOut: {
+            /** Account Name */
+            account_name: string;
+            /** Checks */
+            checks: components["schemas"]["mos__api__listing_routes__CheckOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /** @description The week's hours last set from here. */
+            hours: components["schemas"]["ListingUpdateOut"] | null;
+            /**
+             * In Progress
+             * @description Changes asked for and not live yet.
+             */
+            in_progress: number;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            last_photo: components["schemas"]["ListingUpdateOut"] | null;
+            last_post: components["schemas"]["ListingUpdateOut"] | null;
+            /** Platform */
+            platform: string;
+            /** Rule */
+            rule: string;
+            /** Running Offers */
+            running_offers: components["schemas"]["ListingUpdateOut"][];
+            /**
+             * Special Days
+             * @description Special days still ahead.
+             */
+            special_days: components["schemas"]["ListingUpdateOut"][];
+        };
         /** LogoSlot */
         LogoSlot: {
             /** H */
@@ -27648,6 +27704,27 @@ export interface components {
             /** Points */
             points: string;
         };
+        /** CheckOut */
+        mos__api__listing_routes__CheckOut: {
+            /**
+             * Facts
+             * @description A day, a name or a count for the page's words.
+             */
+            facts: {
+                [key: string]: unknown;
+            };
+            /**
+             * Fix
+             * @description The kind of change that settles it.
+             * @enum {string}
+             */
+            fix: "offer" | "update" | "hours" | "special_hours" | "photo";
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "nothing_posted" | "offer_ending" | "special_day" | "no_new_photo";
+        };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
             /** Baseline Period End */
@@ -37706,6 +37783,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListingUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpkeepOut"][];
                 };
             };
             /** @description Validation Error */

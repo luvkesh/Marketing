@@ -20966,6 +20966,105 @@
         "title": "ListingUpdateOut",
         "type": "object"
       },
+      "ListingUpkeepOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__listing_routes__CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The week's hours last set from here."
+          },
+          "in_progress": {
+            "description": "Changes asked for and not live yet.",
+            "title": "In Progress",
+            "type": "integer"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "last_photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_post": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "running_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ListingUpdateOut"
+            },
+            "title": "Running Offers",
+            "type": "array"
+          },
+          "special_days": {
+            "description": "Special days still ahead.",
+            "items": {
+              "$ref": "#/components/schemas/ListingUpdateOut"
+            },
+            "title": "Special Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "account_name",
+          "platform",
+          "data_realm",
+          "rule",
+          "running_offers",
+          "last_post",
+          "hours",
+          "special_days",
+          "last_photo",
+          "in_progress",
+          "checks"
+        ],
+        "title": "ListingUpkeepOut",
+        "type": "object"
+      },
       "LogoSlot": {
         "additionalProperties": false,
         "properties": {
@@ -46399,6 +46498,45 @@
         "title": "FactOut",
         "type": "object"
       },
+      "mos__api__listing_routes__CheckOut": {
+        "properties": {
+          "facts": {
+            "additionalProperties": true,
+            "description": "A day, a name or a count for the page's words.",
+            "title": "Facts",
+            "type": "object"
+          },
+          "fix": {
+            "description": "The kind of change that settles it.",
+            "enum": [
+              "offer",
+              "update",
+              "hours",
+              "special_hours",
+              "photo"
+            ],
+            "title": "Fix",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "nothing_posted",
+              "offer_ending",
+              "special_day",
+              "no_new_photo"
+            ],
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "fix",
+          "facts"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
       "mos__api__objective_routes__TargetIn": {
         "properties": {
           "baseline_period_end": {
@@ -68413,6 +68551,69 @@
           }
         ],
         "summary": "Get Listing Update",
+        "tags": [
+          "listing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-upkeep": {
+      "get": {
+        "description": "Per connected business listing: what this app set and saw confirmed, and what needs\nattention next (``listing_upkeep@1``, in code). Changes made in Google's own app are\nnot read back yet.",
+        "operationId": "listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingUpkeepOut"
+                  },
+                  "title": "Response Listing Upkeep Now Api V1 Orgs  Org Id  Brands  Brand Id  Listing Upkeep Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listing Upkeep Now",
         "tags": [
           "listing"
         ]

@@ -206,6 +206,17 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         # EG.5): at most 100 contacts, matched by email, each with current email consent.
         # Seen by no customer; asked by a person who may manage contacts.
         ActionType("integration.crm_sync", frozenset({"analytics"}), "contacts.manage"),
+        # The daily approval digest to one member of the team (backlog I.1.3), asked as that
+        # person by their own schedule and sent by the platform's own sender, not a brand's
+        # account. Seen by no customer; it holds what waits for that person and links that
+        # decide nothing by themselves.
+        ActionType(
+            "notify.approval_digest",
+            frozenset({"governance"}),
+            "approvals.decide",
+            needs_integration=False,
+            always_human=True,
+        ),
         ActionType(
             "integration.connect",
             frozenset({"governance"}),

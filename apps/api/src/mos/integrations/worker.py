@@ -30,7 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
-from mos.connectors import sitemaps
+from mos.connectors import notices, sitemaps
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     Account,
@@ -330,6 +330,44 @@ async def _batch(
     result, verification = _batch_result(len(keys), ordered)
     recorded = await execution.record(session, ctx, store, redeemed, result, verification)
     return BatchSent(recorded, ordered)
+
+
+async def send_notice(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    token: str,
+    sender: notices.NoticeSender,
+    *,
+    recipient: str,
+) -> BatchSent:
+    """Sends one allowed notice to a member of the team (``notify.approval_digest``,
+    backlog I.1.3) through the platform's own sender, once. The person's address is given
+    for this call only: it is not in the request, the stored answer or the audit log."""
+    request_id = _request_id(token)
+    request = await session.get(ActionRequest, request_id) if request_id else None
+    if request is None:
+        await execution.redeem(session, ctx, tokens.key, token)
+        raise ProblemError(403, "token_invalid", "execution token is not valid")
+    if request.action_type != notices.ACTION:
+        raise ProblemError(409, "not_a_notice", f"{request.action_type} is not sent as a notice")
+    redeemed = await execution.redeem(session, ctx, tokens.key, token)
+    action = replace(redeemed.action, recipient=recipient)
+    key = action.idempotency_key
+    try:
+        result = await sender.send(action)
+    except (RateLimitedError, PermanentError) as exc:
+        # Nothing went: recorded as failed with the reason.
+        refused = ExecutionResult("failed", None, b"", str(exc)[:500])
+        recorded = await execution.record(session, ctx, store, redeemed, refused, None)
+        return BatchSent(recorded, ())
+    except Exception:
+        logger.exception("notice failed", extra={"sender": sender.name})
+        result = MessageResult(key, "unknown", None, "no answer")
+    outcome, verification = _batch_result(1, (result,))
+    recorded = await execution.record(session, ctx, store, redeemed, outcome, verification)
+    return BatchSent(recorded, (result,))
 
 
 async def send_batch(

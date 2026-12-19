@@ -194,3 +194,68 @@ export async function removeAdAccount(org: string, brand: string, detail: string
   revalidatePath(base(org, brand));
   return { ok: "Removed." };
 }
+
+// --- the website step (backlog 1.4.7) ---------------------------------------------------------
+
+/** Reads the business's website (again): the scan follows once the read finishes. */
+export async function readWebsite(org: string, brand: string, back: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const domain = domainOf(text(form, "website"));
+  if (!domain) return { error: "Write the website as an address, such as example.com." };
+  if (form.get("confirm_website") !== "on") return { error: "Tick that the website is your own so we may read it." };
+  const client = await api(back);
+  const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { domain, confirm: true, max_pages: MAX_PAGES },
+  });
+  if (read.error) {
+    if (isProblem(read.error) && read.error.code === "site_read_in_progress") return { ok: "We're already reading your website." };
+    if (isProblem(read.error) && read.error.code === "forbidden") {
+      return { error: "Only the account's owner can ask us to read the website." };
+    }
+    return problemState(read.error, "Your website could not be read just now.");
+  }
+  revalidatePath(back);
+  return { ok: "Reading your website. This takes a minute or two." };
+}
+
+/** Keeps what the person ticked: colours, fonts and logos for the brand guidelines, products for Products. */
+export async function keepFromScan(org: string, brand: string, scan: string, back: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const picked = (name: string) => form.getAll(name).map(String);
+  const body = {
+    colors: picked("colors"),
+    fonts: picked("fonts"),
+    logos: picked("logos"),
+    products: picked("products"),
+    images: picked("images"),
+    pictures_owned: form.get("pictures_owned") === "on",
+  };
+  if (!body.colors.length && !body.fonts.length && !body.logos.length && !body.products.length && !body.images.length) {
+    return { error: "Tick at least one thing to keep." };
+  }
+  const client = await api(back);
+  const kept = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}/keep", {
+    params: { path: { org_id: org, brand_id: brand, scan_id: scan } },
+    body,
+  });
+  if (kept.error) return problemState(kept.error);
+  revalidatePath(back);
+  const parts = [
+    kept.data.sections.length ? "your brand guidelines" : null,
+    kept.data.products_added || kept.data.products_updated ? "Products" : null,
+  ].filter(Boolean);
+  const saved = parts.length ? `Saved to ${parts.join(" and ")}.` : "";
+  const n = kept.data.pictures;
+  const copying = n ? ` ${n} ${n === 1 ? "picture is" : "pictures are"} being copied to your Media library.` : "";
+  return { ok: `${saved}${copying}`.trim() };
+}
+
+/** Asks the brand profiler to draft the brand's voice from the pages read; drafts wait on Guidelines. */
+export async function draftVoice(org: string, brand: string, siteRead: string, back: string, _prev: FormState): Promise<FormState> {
+  const client = await api(back);
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/profile-drafts", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { site_read_id: siteRead },
+  });
+  if (asked.error) return problemState(asked.error, "The AI could not start on your brand voice.");
+  return { ok: "The AI is drafting your positioning, values and tone of voice. Its drafts wait for you on Brand guidelines." };
+}

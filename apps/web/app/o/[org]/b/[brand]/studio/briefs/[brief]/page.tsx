@@ -17,30 +17,35 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   const base = `/o/${org}/b/${brand}/studio`;
   const client = await api(`${base}/briefs/${briefId}`);
   const path = { org_id: org, brand_id: brand };
-  const brief = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+  // Reads at once; only the brief's history waits, for the brief's calendar entry.
+  const loadBrief = client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
       params: { path: { ...path, brief_id: briefId } },
-    }),
-  );
-  const claims = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path } })).filter(
-    (c) => c.status === "approved",
-  );
-  const history = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
-      params: { path, query: { calendar_entry_id: brief.calendar_entry_id, limit: 50 } },
-    }),
-  );
-  const masters = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
-      params: { path, query: { brief_id: brief.id, limit: 50 } },
-    }),
-  );
-  const productions = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions", {
-      params: { path, query: { brief_id: brief.id, limit: 10 } },
-    }),
-  );
-  const kpis = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }));
+    })
+    .then((r) => data(r));
+  const [brief, history, allClaims, masters, productions, kpis] = await Promise.all([
+    loadBrief,
+    loadBrief.then((b) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+          params: { path, query: { calendar_entry_id: b.calendar_entry_id, limit: 50 } },
+        })
+        .then((r) => data(r)),
+    ),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
+        params: { path, query: { brief_id: briefId, limit: 50 } },
+      })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions", {
+        params: { path, query: { brief_id: briefId, limit: 10 } },
+      })
+      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r)),
+  ]);
+  const claims = allClaims.filter((c) => c.status === "approved");
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
   const working = productions.some((p) => WORKING.has(p.status));

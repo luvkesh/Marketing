@@ -9,7 +9,7 @@
  * at the top.
  */
 
-/** Lucide icon names; the sidebar maps them to components (functions can't cross to the client). */
+/** Menu picture names; the sidebar maps them to 3D pictures (lib/art.ts NAV_ART). */
 export type NavIcon =
   | "home"
   | "approvals"

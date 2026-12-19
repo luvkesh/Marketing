@@ -90,8 +90,8 @@ export function setupSteps(input: SetupInput): SetupStep[] {
 /** "5 setup steps left …" or that setup is done. */
 export function setupSummary(steps: readonly SetupStep[]): string {
   const left = steps.filter((s) => !s.done).length;
-  if (left === 0) return "Setup is complete. Here is what needs you and how things are going.";
-  return `${count(left, "setup step", "setup steps")} left before the AI can plan for this brand.`;
+  if (left === 0) return "Good to see you. Here's what needs you today and how things are going.";
+  return `${count(left, "quick setup step", "quick setup steps")} to go, then your AI team can start planning for you.`;
 }
 
 /** How the controls decided something the AI asked to do. */

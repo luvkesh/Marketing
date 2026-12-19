@@ -8,7 +8,8 @@ import { usePathname } from "next/navigation";
 import { Collapsible } from "radix-ui";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { NAV_ICONS } from "@/components/nav-icons";
+import { Art } from "@/components/art";
+import { NAV_ART } from "@/lib/art";
 import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, serverSnapshot, subscribe } from "@/lib/nav-state";
 
@@ -49,7 +50,7 @@ export function SidebarNav({
   const link = (item: NavItem) => {
     const href = `${base}/${item.segment}`;
     const active = item.segment === current;
-    const Icon = item.icon ? NAV_ICONS[item.icon] : null;
+    const art = item.icon ? NAV_ART[item.icon] : null;
     const body = (
       <Link
         href={href}
@@ -70,7 +71,7 @@ export function SidebarNav({
             transition={{ type: "spring", stiffness: 520, damping: 42 }}
           />
         ) : null}
-        {Icon ? <Icon aria-hidden="true" className="relative size-4 shrink-0" /> : null}
+        {art ? <Art name={art} size={20} small eager className="relative size-5 shrink-0" /> : null}
         {compact ? null : <span className="relative truncate">{item.label}</span>}
       </Link>
     );
@@ -96,7 +97,7 @@ export function SidebarNav({
           {groups.map((group) => {
             const pages = items.filter((item) => item.group === group.id);
             if (!pages.length) return null;
-            const Icon = NAV_ICONS[group.icon];
+            const art = NAV_ART[group.icon];
             const holdsCurrent = group.id === currentGroup;
             if (compact) {
               return (
@@ -116,7 +117,7 @@ export function SidebarNav({
                           holdsCurrent ? "bg-accent-soft text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                         )}
                       >
-                        <Icon aria-hidden="true" className="size-4" />
+                        <Art name={art} size={20} small eager className="size-5" />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="right">{group.label}</TooltipContent>
@@ -136,7 +137,7 @@ export function SidebarNav({
                       "hover:bg-surface-muted",
                     )}
                   >
-                    <Icon aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
+                    <Art name={art} size={20} small eager className="size-5 shrink-0" />
                     <span className="flex-1 truncate">{group.label}</span>
                     <ChevronRight
                       aria-hidden="true"

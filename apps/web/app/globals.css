@@ -2,3 +2,58 @@
 @import "@mos/ui/styles.css";
 
 @source "../../../packages/ui/src";
+
+/*
+ * 3D pictures (lib/art.ts). The app shell sets --page-art on <main> for brand pages; the
+ * page title and its empty states show it. Background images load only when shown, and the
+ * files are small WebP, so pages stay fast. Pages with no picture look as before.
+ */
+@layer components {
+  [data-page-art] [data-slot="page-art"] {
+    display: block;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    background: var(--page-art) center / contain no-repeat;
+    filter: drop-shadow(0 6px 10px rgb(15 23 42 / 0.12));
+  }
+  [data-page-art] [data-slot="empty-art"] {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.75rem;
+    background: var(--page-art) center / contain no-repeat;
+    filter: drop-shadow(0 8px 12px rgb(15 23 42 / 0.12));
+  }
+  @media (max-width: 639px) {
+    [data-page-art] [data-slot="page-art"] {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  /* A slow float for the big pictures on Home and setup; still for people who ask for less motion. */
+  .art-float {
+    animation: art-float 6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .art-float {
+      animation: none;
+    }
+  }
+}
+
+/* The picture takes the place of the plain icon. Outside the layer so it wins over the icon's utilities. */
+[data-page-art] [data-slot="empty-art"] > * {
+  display: none;
+}
+
+@keyframes art-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}

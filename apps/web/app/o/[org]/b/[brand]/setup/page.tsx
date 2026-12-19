@@ -3,7 +3,9 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
+import { GOAL_ART, STEP_ART } from "@/lib/art";
 import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
@@ -33,7 +35,7 @@ function Stepper({ base, current, progress }: { base: string; current: StepKey; 
   return (
     <nav aria-label="Setup steps" className="mb-6">
       <ol className="flex flex-wrap gap-2">
-        {STEPS.map((s, i) => {
+        {STEPS.map((s) => {
           const here = s.key === current;
           const done = progress[s.key];
           return (
@@ -45,14 +47,13 @@ function Stepper({ base, current, progress }: { base: string; current: StepKey; 
                   here ? "border-accent bg-accent/10 font-medium text-fg" : "border-border text-fg-muted hover:text-fg"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex size-5 items-center justify-center rounded-full text-[11px] ${
-                    done ? "bg-success text-surface" : "bg-fg/8"
-                  }`}
-                >
-                  {done ? <Check className="size-3" /> : i + 1}
-                </span>
+                {done ? (
+                  <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-success text-surface">
+                    <Check className="size-3" />
+                  </span>
+                ) : (
+                  <Art name={STEP_ART[s.key] ?? "sparkles"} size={20} eager className="size-5" />
+                )}
                 {s.label}
                 {done ? <span className="sr-only">(done)</span> : null}
               </Link>
@@ -116,16 +117,21 @@ export default async function Setup({
         title="Set up your business"
         description={
           left === 0
-            ? "Every step is done. You can come back and change anything here."
-            : `${left} of ${STEPS.length} short steps left. Each one is saved as you go, so you can stop and come back.`
+            ? "Every step is done. Come back any time to change an answer."
+            : `${left} of ${STEPS.length} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`
         }
       />
       <Stepper base={base} current={step} progress={progress} />
 
       {info ? (
         <Card role="region" aria-label={info.label}>
-          <h2 className="text-lg font-semibold">{info.label}</h2>
-          <p className="mb-5 text-sm text-fg-muted">{info.intro}</p>
+          <div className="mb-6 flex items-center gap-4">
+            <Art name={STEP_ART[info.key] ?? "sparkles"} size={64} eager className="art-float size-16 shrink-0 drop-shadow-md" />
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold">{info.label}</h2>
+              <p className="text-sm text-fg-muted">{info.intro}</p>
+            </div>
+          </div>
 
           {step === "business" ? (
             <ActionForm action={saveBusiness.bind(null, org, brand)} submitLabel="Save and continue">
@@ -257,9 +263,13 @@ export default async function Setup({
                     {QUICK_GOALS.map((g) => {
                       const has = objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase());
                       return (
-                        <label key={g.name} className="flex items-start gap-2 rounded-md border border-border p-2.5 text-sm">
-                          <input type="checkbox" name="goals" value={g.name} defaultChecked={has} disabled={has} className="mt-0.5" />
-                          <span>
+                        <label
+                          key={g.name}
+                          className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors duration-150 hover:border-accent/40 hover:bg-accent-soft/40 has-checked:border-accent has-checked:bg-accent-soft/60"
+                        >
+                          <input type="checkbox" name="goals" value={g.name} defaultChecked={has} disabled={has} />
+                          <Art name={GOAL_ART[g.name] ?? "sparkles"} size={36} className="size-9 shrink-0" />
+                          <span className="min-w-0">
                             <span className="font-medium">{g.name}</span>
                             <span className="block text-[13px] text-fg-muted">{g.hint}</span>
                           </span>
@@ -319,7 +329,7 @@ export default async function Setup({
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three.</p>
+                <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
               )}
               <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
                 <div className="grid gap-4 md:grid-cols-3">
@@ -494,12 +504,22 @@ export default async function Setup({
         </Card>
       ) : (
         <Card role="region" aria-label="Setup summary">
-          <h2 className="text-lg font-semibold">{left === 0 ? "You're all set" : "Nearly there"}</h2>
-          <p className="mb-4 text-sm text-fg-muted">
-            {left === 0
-              ? "The AI now knows your business, your goals and who you compete with."
-              : "You can finish the steps you skipped whenever you like."}
-          </p>
+          <div className="mb-5 flex items-center gap-4">
+            <Art
+              name={left === 0 ? "party-popper" : "rocket"}
+              size={72}
+              eager
+              className="art-float size-18 shrink-0 drop-shadow-md"
+            />
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold">{left === 0 ? "You're all set" : "Nearly there"}</h2>
+              <p className="text-sm text-fg-muted">
+                {left === 0
+                  ? "Your AI team now knows your business, your goals and who you compete with. Let's grow."
+                  : "Great start. Finish the steps you skipped whenever you like."}
+              </p>
+            </div>
+          </div>
           <ul className="mb-5 flex flex-col gap-2">
             {STEPS.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-3 text-sm">

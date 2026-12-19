@@ -18,14 +18,16 @@ once, with the same robots.txt rules and limits as any page), and records what i
 Every item names the page it came from. A scan is compared with the brand's previous one
 (``changes``: what was added or removed, and the texts that changed), so a person sees what
 changed on the site since. Nothing found here is brand knowledge: it is shown for a person
-to pick what to keep. Reading public pages changes nothing outside, so this is not an
+to pick what to keep (``keep``). Reading public pages changes nothing outside, so this is not an
 Action Gateway action. Every scan is audited.
 """
 
 import colorsys
+import re
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Final
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -35,8 +37,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
+from mos.brand import service as brand_service
+from mos.catalog.models import Product
 from mos.core.db import OrgContext, tenant_session
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.core.money import to_minor
 from mos.core.storage import ObjectStore
 from mos.research import brand_facts
@@ -410,3 +414,184 @@ async def history(session: AsyncSession, brand_id: UUID, limit: int) -> list[Bra
         .limit(limit)
     )
     return list(rows)
+
+
+# --- keeping what a scan found (backlog 1.4.7 part 2) ---------------------------------------
+
+
+@dataclass(frozen=True)
+class Picks:
+    """What a person keeps from a scan, by the keys the scan shows: colours by hex, fonts
+    by family, logos by address, products by key."""
+
+    colors: list[str]
+    fonts: list[str]
+    logos: list[str]
+    products: list[str]
+
+
+@dataclass(frozen=True)
+class Kept:
+    scan: BrandScan
+    sections: list[str]
+    products_added: int
+    products_updated: int
+
+
+def _picked(found: dict[str, Any], kind: str, wanted: list[str]) -> list[dict[str, Any]]:
+    key = LISTS[kind]
+    items = {str(x[key]).lower(): x for x in found.get(kind) or []}
+    missing = [w for w in wanted if w.lower() not in items]
+    if missing:
+        raise ProblemError(
+            422, "not_in_scan", f"the scan did not find these {kind}", {"missing": missing[:10]}
+        )
+    seen: dict[str, dict[str, Any]] = {}
+    for w in wanted:
+        seen.setdefault(w.lower(), items[w.lower()])
+    return list(seen.values())
+
+
+def _from(scan: BrandScan) -> str:
+    return f"From {scan.domain} (website scan of {scan.created_at:%d %b %Y})"
+
+
+def colors_text(scan: BrandScan, colors: list[dict[str, Any]]) -> str:
+    named = {"theme": " (the site's theme colour)", "neutral": " (neutral)"}
+    rows = [f"- {c['hex']}{named.get(str(c['role']), '')}" for c in colors]
+    return f"{_from(scan)}:\n" + "\n".join(rows)
+
+
+def fonts_text(scan: BrandScan, fonts: list[dict[str, Any]]) -> str:
+    return f"{_from(scan)}:\n" + "\n".join(f"- {f['family']}" for f in fonts)
+
+
+def logos_text(scan: BrandScan, logos: list[dict[str, Any]]) -> str:
+    return f"{_from(scan)}:\n" + "\n".join(f"- {x['url']}" for x in logos)
+
+
+_SKU = re.compile(r"[^a-z0-9]+")
+
+
+def sku_of(product: dict[str, Any]) -> str:
+    """The product's own SKU when the site gives one, else one made from its address (the
+    last part of its path) or its name: "https://x.com/trips/goa-5-days/" → "web-goa-5-days"."""
+    if product.get("sku"):
+        return str(product["sku"])[:100]
+    path = urlsplit(str(product.get("url") or "")).path.rstrip("/").rsplit("/", 1)[-1]
+    base = _SKU.sub("-", (path or str(product["name"])).lower()).strip("-")
+    return f"web-{base or 'product'}"[:100]
+
+
+async def keep(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    scan_id: UUID,
+    picks: Picks,
+    default_currency: str,
+) -> Kept:
+    """Keeps what a person picked from a scan: colours, fonts and logos become the brand's
+    confirmed guideline sections (``color_palettes``, ``typography``, ``logos``; each
+    replaces the confirmed one, as any confirmation does), and products are added to the
+    catalog or, when one with the same SKU is there, updated (name, description, price).
+    Only a person keeps; every write is audited."""
+    if ctx.actor_type != "user":
+        raise ProblemError(403, "person_required", "a person keeps what a scan found")
+    if picks.products and "catalog.write" not in ctx.permissions:
+        raise ProblemError(403, "forbidden", "keeping products needs catalog.write")
+    row = await session.get(BrandScan, scan_id, with_for_update=True)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("brand scan")
+    if row.status != "scanned":
+        raise ProblemError(409, "scan_failed", "this scan found nothing to keep")
+    found = row.found
+    colors = _picked(found, "colors", picks.colors)
+    fonts = _picked(found, "fonts", picks.fonts)
+    logos = _picked(found, "logos", picks.logos)
+    products = _picked(found, "products", picks.products)
+    if not (colors or fonts or logos or products):
+        raise ProblemError(422, "nothing_picked", "pick at least one thing to keep")
+    sections: list[str] = []
+    for section, items, text in (
+        ("color_palettes", colors, colors_text),
+        ("typography", fonts, fonts_text),
+        ("logos", logos, logos_text),
+    ):
+        if items:
+            await brand_service.confirm_section(
+                session, ctx, brand_id, section, {"text": text(row, items)}
+            )
+            sections.append(section)
+    added = updated = 0
+    if products:
+        existing = {
+            p.sku: p
+            for p in await session.scalars(select(Product).where(Product.brand_id == brand_id))
+        }
+        for p in products:
+            sku = sku_of(p)
+            price = p.get("price_minor")
+            currency = str(p.get("currency") or default_currency)
+            fields: dict[str, Any] = {
+                "name": str(p["name"])[:300],
+                "description": p.get("description"),
+            }
+            if price is not None:
+                fields |= {"price_minor": int(price), "currency": currency}
+            product = existing.get(sku)
+            if product is None:
+                product = Product(
+                    organization_id=ctx.org_id,
+                    brand_id=brand_id,
+                    sku=sku,
+                    **({"currency": currency} | fields),
+                )
+                session.add(product)
+                await session.flush()
+                existing[sku] = product
+                added += 1
+                action = "product.created"
+            else:
+                for name, value in fields.items():
+                    setattr(product, name, value)
+                await session.flush()
+                updated += 1
+                action = "product.updated"
+            await audit.record(
+                session,
+                ctx,
+                action,
+                "product",
+                product.id,
+                {"brand_id": str(brand_id), "from_brand_scan": str(row.id), "sku": sku},
+            )
+    kept = dict(row.applied)
+    for kind, items in (
+        ("colors", colors),
+        ("fonts", fonts),
+        ("logos", logos),
+        ("products", products),
+    ):
+        if items:
+            key = LISTS[kind]
+            previous = [str(v) for v in kept.get(kind) or []]
+            kept[kind] = previous + [str(x[key]) for x in items if str(x[key]) not in previous]
+    row.applied = kept
+    row.applied_by = ctx.user_id or ctx.actor_id
+    row.applied_at = datetime.now(UTC)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "research.brand_scan_kept",
+        "brand_scan",
+        row.id,
+        {
+            "brand_id": str(brand_id),
+            "sections": sections,
+            "products_added": added,
+            "products_updated": updated,
+        },
+    )
+    return Kept(row, sections, added, updated)

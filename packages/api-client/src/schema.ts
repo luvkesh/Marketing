@@ -1666,6 +1666,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep From Brand Scan
+         * @description Keeps what a person picked from a scan as brand knowledge, in their name.
+         */
+        post: operations["keep_from_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
         parameters: {
             query?: never;
@@ -10723,6 +10743,51 @@ export interface components {
             page: string;
             /** Url */
             url: string;
+        };
+        /**
+         * BrandScanKeepIn
+         * @description What to keep, by the keys the scan shows. Colours, fonts and logos each replace the
+         *     brand's confirmed guideline section of that kind; products are added to the catalog,
+         *     or update the one with the same SKU.
+         */
+        BrandScanKeepIn: {
+            /**
+             * Colors
+             * @description Hex values, #rrggbb.
+             * @default []
+             */
+            colors: string[];
+            /**
+             * Fonts
+             * @description Font families.
+             * @default []
+             */
+            fonts: string[];
+            /**
+             * Logos
+             * @description Logo addresses.
+             * @default []
+             */
+            logos: string[];
+            /**
+             * Products
+             * @description Product keys.
+             * @default []
+             */
+            products: string[];
+        };
+        /** BrandScanKeptOut */
+        BrandScanKeptOut: {
+            /** Products Added */
+            products_added: number;
+            /** Products Updated */
+            products_updated: number;
+            scan: components["schemas"]["BrandScanOut"];
+            /**
+             * Sections
+             * @description The guideline sections confirmed from it.
+             */
+            sections: ("color_palettes" | "typography" | "logos")[];
         };
         /** BrandScanLogoOut */
         BrandScanLogoOut: {
@@ -29424,6 +29489,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandScanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_from_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandScanKeepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandScanKeptOut"];
                 };
             };
             /** @description Validation Error */

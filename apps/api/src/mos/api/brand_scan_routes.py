@@ -1,24 +1,28 @@
 """What scans of the brand's own website found (backlog 1.4.7): the latest scan, earlier
-ones and one by id. Reading needs ``knowledge.read``. A scan is made by the worker when a
-read of the site finishes; a person asks for a fresh one by reading the site again
-(``POST .../research/site-reads``, owners only), which is what Refresh does."""
+ones and one by id, and keeping what a person picks from one. Reading needs
+``knowledge.read``; keeping needs ``guidelines.write`` (and ``catalog.write`` for
+products). A scan is made by the worker when a read of the site finishes; a person asks
+for a fresh one by reading the site again (``POST .../research/site-reads``, owners only),
+which is what Refresh does."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.research import brand_scan as scans
 from mos.research.models import BrandScan
+from mos.tenancy.models import Organization
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans", tags=["brand-scans"]
 )
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
+Keep = Annotated[BrandScope, Depends(brand_scope("guidelines.write"))]
 
 
 class BrandScanTextOut(BaseModel):
@@ -188,3 +192,47 @@ async def list_brand_scans(
 async def get_brand_scan(scan_id: UUID, s: Read, maker: Maker) -> BrandScanOut:
     async with tenant_session(s.ctx, maker) as session:
         return out(await scans.get(session, s.brand_id, scan_id))
+
+
+class BrandScanKeepIn(BaseModel):
+    """What to keep, by the keys the scan shows. Colours, fonts and logos each replace the
+    brand's confirmed guideline section of that kind; products are added to the catalog,
+    or update the one with the same SKU."""
+
+    model_config = ConfigDict(extra="forbid")
+    colors: list[str] = Field(default=[], max_length=20, description="Hex values, #rrggbb.")
+    fonts: list[str] = Field(default=[], max_length=10, description="Font families.")
+    logos: list[str] = Field(default=[], max_length=10, description="Logo addresses.")
+    products: list[str] = Field(default=[], max_length=50, description="Product keys.")
+
+
+class BrandScanKeptOut(BaseModel):
+    scan: BrandScanOut
+    sections: list[Literal["color_palettes", "typography", "logos"]] = Field(
+        description="The guideline sections confirmed from it."
+    )
+    products_added: int
+    products_updated: int
+
+
+@router.post("/{scan_id}/keep", response_model=BrandScanKeptOut)
+async def keep_from_brand_scan(
+    scan_id: UUID, body: BrandScanKeepIn, s: Keep, maker: Maker
+) -> BrandScanKeptOut:
+    """Keeps what a person picked from a scan as brand knowledge, in their name."""
+    async with tenant_session(s.ctx, maker) as session:
+        org = await session.get(Organization, s.ctx.org_id)
+        kept = await scans.keep(
+            session,
+            s.ctx,
+            s.brand_id,
+            scan_id,
+            scans.Picks(body.colors, body.fonts, body.logos, body.products),
+            org.default_currency if org is not None else "INR",
+        )
+        return BrandScanKeptOut(
+            scan=out(kept.scan),
+            sections=kept.sections,
+            products_added=kept.products_added,
+            products_updated=kept.products_updated,
+        )

@@ -33,7 +33,7 @@ from mos.research import brand_facts
 from mos.research import brand_scan as scans
 from mos.research.models import BrandScan
 from tests.conftest import DbHandles
-from tests.helpers import auth
+from tests.helpers import add_member, auth, user_id_of
 from tests.test_outbox_relay import drain
 from tests.test_research import brand
 from tests.test_research_fetch import FakeWeb
@@ -325,6 +325,105 @@ async def test_scans_stay_in_their_organization(
     # A's own id under A's org, but B's token: refused.
     a_path = f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/brand-scans/{made.id}"
     assert (await client.get(a_path, headers=auth(b["owner"]))).status_code in (403, 404)
+
+
+# --- keeping what was found ---------------------------------------------------------------------
+
+
+async def keep(
+    client: AsyncClient, b: dict[str, str], scan_id: UUID, body: dict[str, Any], sub: str = ""
+) -> Any:
+    return await client.post(
+        f"/api/v1/orgs/{b['org']}/brands/{b['brand']}/brand-scans/{scan_id}/keep",
+        json=body,
+        headers=auth(sub or b["owner"]),
+    )
+
+
+async def test_a_person_keeps_colours_fonts_logos_and_products(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    made = await scan_of(client, test_db, s3_store, b, site(home()))
+    base = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}"
+    kept = await keep(
+        client,
+        b,
+        made.id,
+        {
+            "colors": ["#E4002B", "#00529b"],
+            "fonts": ["Poppins"],
+            "logos": [f"https://{HOST}/logo.png"],
+            "products": [f"https://{HOST}/goa"],
+        },
+    )
+    assert kept.status_code == 200, kept.text
+    answer = kept.json()
+    assert answer["sections"] == ["color_palettes", "typography", "logos"]
+    assert (answer["products_added"], answer["products_updated"]) == (1, 0)
+    assert answer["scan"]["applied"]["colors"] == ["#e4002b", "#00529b"]
+    assert answer["scan"]["applied_at"] is not None
+
+    guidelines = (await client.get(f"{base}/guidelines", headers=auth(b["owner"]))).json()
+    text = json.dumps(guidelines)
+    assert "#e4002b (the site's theme colour)" in text
+    assert "Poppins" in text
+    assert f"https://{HOST}/logo.png" in text
+    products = (await client.get(f"{base}/products", headers=auth(b["owner"]))).json()
+    assert [(p["sku"], p["name"], p["price_minor"], p["currency"]) for p in products] == [
+        ("web-goa", "Goa trip", 2_499_900, "INR")
+    ]
+
+    # After a refresh the price changed: keeping it again updates the product.
+    web = site(home())
+    web.text(
+        HOST,
+        "/goa",
+        f"<html><head><title>Goa</title>{product('Goa trip', '21999', '/goa')}</head>"
+        "<body><p>Goa.</p></body></html>".encode(),
+        PAGE,
+    )
+    second = await scan_of(client, test_db, s3_store, b, web)
+    again = await keep(client, b, second.id, {"products": [f"https://{HOST}/goa"]})
+    assert (again.json()["products_added"], again.json()["products_updated"]) == (0, 1)
+    products = (await client.get(f"{base}/products", headers=auth(b["owner"]))).json()
+    assert [p["price_minor"] for p in products] == [2_199_900]
+
+    ctx = OrgContext(UUID(b["org"]), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        actions = list(
+            await session.scalars(
+                select(AuditEvent.action)
+                .where(
+                    AuditEvent.action.in_(
+                        ["research.brand_scan_kept", "product.created", "product.updated"]
+                    )
+                )
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert actions == [
+        "product.created",
+        "research.brand_scan_kept",
+        "product.updated",
+        "research.brand_scan_kept",
+    ]
+
+
+async def test_keeping_only_what_the_scan_found_and_only_with_permission(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    made = await scan_of(client, test_db, s3_store, b, site(home()))
+    unknown = await keep(client, b, made.id, {"colors": ["#123456"]})
+    assert (unknown.status_code, unknown.json()["code"]) == (422, "not_in_scan")
+    empty = await keep(client, b, made.id, {})
+    assert (empty.status_code, empty.json()["code"]) == (422, "nothing_picked")
+    owner = await user_id_of(client, b["owner"])
+    viewer, _ = await add_member(test_db, UUID(b["org"]), owner, "viewer")
+    assert (await keep(client, b, made.id, {"fonts": ["Poppins"]}, viewer)).status_code == 403
+    other = await brand(client)
+    assert (await keep(client, other, made.id, {"fonts": ["Poppins"]})).status_code == 404
 
 
 # --- in the worker ------------------------------------------------------------------------------

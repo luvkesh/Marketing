@@ -10,6 +10,8 @@ import { MetricValue } from "@/components/metric-value";
 import { MoreFields } from "@/components/more-fields";
 import { TrendChart } from "@/components/trend-chart";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
 import { categoryName, kpiName } from "@/lib/kpi-names";
@@ -31,7 +33,6 @@ import { calculate, inspectPoint } from "./actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN_OBSERVATIONS = 200;
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const label = (classification: string) => CLASSIFICATION_LABELS[classification as Classification] ?? classification;
 const CLASSIFIED = ["measured", "calculated", "estimated", "forecast", "proxy"] as const;
 /** The classification in plain words, with the platform's term and a line on demand. */
@@ -59,6 +60,7 @@ export default async function Analytics({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const query = await searchParams;
   const { calculation } = query;
   const window = defaultWindow(new Date());
@@ -136,7 +138,12 @@ export default async function Analytics({
                   </p>
                 </div>
                 <Drawer trigger="How it was worked out" title={`${plainName(calc.kpi_key)}: how it was worked out`}>
-                  <Inspector explained={explained} kpi={kpi} sourceName={(id) => sourceById.get(id)?.name ?? id} />
+                  <Inspector
+                    explained={explained}
+                    kpi={kpi}
+                    sourceName={(id) => sourceById.get(id)?.name ?? id}
+                    when={(iso) => dateTime(iso, zone)}
+                  />
                 </Drawer>
               </div>
               <MetricValue
@@ -491,10 +498,13 @@ function Inspector({
   explained,
   kpi,
   sourceName,
+  when,
 }: {
   explained: Explained;
   kpi: Kpi | undefined;
   sourceName: (id: string) => string;
+  /** A moment on the brand's own clock. */
+  when: (iso: string) => string;
 }) {
   const calc = explained.calculation;
   const unitOf = (metric: string) => kpi?.inputs[metric] ?? "count";

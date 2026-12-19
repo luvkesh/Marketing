@@ -2,7 +2,9 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { actionName } from "@/lib/names";
 import {
   adChannelLabel,
@@ -27,7 +29,6 @@ import { formatMinor, minorToDecimal } from "@/lib/money";
 import { changeBudget, retireBudget } from "../actions";
 import { UsedMeter } from "../used-meter";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function BudgetDetail({
   params,
@@ -37,6 +38,8 @@ export default async function BudgetDetail({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand, budget: id } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = budgetMessage((await searchParams).done);
   const list = `/o/${org}/b/${brand}/budgets`;
   const base = `${list}/${id}`;

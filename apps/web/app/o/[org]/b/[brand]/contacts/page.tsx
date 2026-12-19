@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateOnly } from "@/lib/when";
 import { CONTACT_ROLES, CONTACTS_PER_PAGE, pageOf, pageOfList, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
 
 import { addContact, importContacts, suppressAddress } from "./actions";
 
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
@@ -20,6 +21,8 @@ export default async function Contacts({
   searchParams: Promise<{ tag?: string | string[]; q?: string | string[]; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateOnly(iso, zone);
   const query = await searchParams;
   const tag = first(query.tag).trim().toLowerCase();
   const q = first(query.q).trim();

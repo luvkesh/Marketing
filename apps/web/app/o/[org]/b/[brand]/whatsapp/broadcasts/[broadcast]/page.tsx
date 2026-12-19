@@ -6,7 +6,9 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
@@ -23,8 +25,6 @@ import { cancelBroadcast, sendBroadcast } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
 
 const DELIVERY: Record<string, string> = { delivered: "Delivered", read: "Read", failed: "Not delivered" };
 const SENT: Record<string, string> = {
@@ -43,6 +43,8 @@ export default async function BroadcastPage({
   params: Promise<{ org: string; brand: string; broadcast: string }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/whatsapp/broadcasts/${broadcast}`;
   const client = await api(here);

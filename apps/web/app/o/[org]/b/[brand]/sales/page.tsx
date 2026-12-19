@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
   IMPORT_ROLES,
@@ -21,8 +23,6 @@ import {
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
 export default async function Sales({
@@ -33,6 +33,8 @@ export default async function Sales({
   searchParams: Promise<{ data?: string | string[]; model?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const query = await searchParams;
   const realm = realmOf(query.data);
   const model = modelOf(query.model);

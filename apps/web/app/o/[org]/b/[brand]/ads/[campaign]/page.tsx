@@ -33,6 +33,8 @@ import {
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
@@ -44,13 +46,12 @@ import { AgentProposals } from "./agent-proposals";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
+type When = (iso: string | null | undefined) => string;
 
 const Version = ({ c }: { c: AdCampaign }) => <input type="hidden" name="version" value={c.version} />;
 
 /** What the platform reported, day by day; a day not read is missing, not zero. */
-function Spend({ spend, c }: { spend: AdSpend; c: AdCampaign }) {
+function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }) {
   const money = (minor: number) => formatMinor(minor, spend.currency);
   return (
     <Card role="region" aria-labelledby="ad-spend" className="mb-4 flex flex-col gap-2">
@@ -221,7 +222,7 @@ function Groups({
   );
 }
 
-function Decision({ d, currency, creatives }: { d: AdDecision; currency: string; creatives: Map<string, Creative> }) {
+function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
   const s = decisionStatus(d.status);
   const observed = observedLine(d.observed_outcome);
   const change = changeLine(d, currency, creatives);
@@ -261,6 +262,8 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
  */
 export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
   const { org, brand, campaign } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when: When = (iso) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
@@ -450,7 +453,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
-      <Spend spend={spend} c={c} />
+      <Spend spend={spend} c={c} when={when} />
 
       <AgentProposals org={org} brand={brand} c={c} decisions={decisions} manager={manager} />
 
@@ -463,7 +466,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         ) : (
           <ul className="flex flex-col gap-3">
             {decisions.map((d) => (
-              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} />
+              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} when={when} />
             ))}
           </ul>
         )}

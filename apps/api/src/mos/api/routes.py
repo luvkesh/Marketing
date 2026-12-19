@@ -32,7 +32,7 @@ from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import not_found
 from mos.iam import service as iam
 from mos.iam.models import Invitation, Membership
-from mos.iam.permissions import PRIVILEGED_ROLES
+from mos.iam.permissions import PRIVILEGED_ROLES, privileged
 from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
@@ -180,6 +180,8 @@ def _member_out(view: iam.MembershipView) -> MemberOut:
         role=m.role,
         status=m.status,
         brand_ids=m.brand_ids,
+        custom_role_id=m.custom_role_id,
+        custom_role_name=view.custom_role_name,
     )
 
 
@@ -200,7 +202,7 @@ async def update_member(
     sign_in: RecentSignIn,
 ) -> MemberOut:
     async with tenant_session(ctx, maker) as session:
-        await iam.update_membership(
+        updated = await iam.update_membership(
             session,
             ctx,
             membership_id,
@@ -208,11 +210,16 @@ async def update_member(
             status=body.status,
             brand_ids=body.brand_ids,
             brand_ids_set="brand_ids" in body.model_fields_set,
+            custom_role_id=body.custom_role_id,
         )
         # Granting a role that can approve, govern or administer needs MFA step-up. Checked
         # after the change is validated and authorized, so people are only asked for a
-        # second factor when the change would go through; raising rolls it back.
-        if body.role in PRIVILEGED_ROLES:
+        # second factor when the change would go through; raising rolls it back. A custom
+        # role is privileged when it holds a privileged permission (backlog 9.1.2).
+        granted_privileged_custom = body.custom_role_id is not None and privileged(
+            await iam.member_permissions(session, updated)
+        )
+        if body.role in PRIVILEGED_ROLES or granted_privileged_custom:
             sign_in.require("membership.grant_privileged_role")
         views = await iam.list_members(session, ctx)
     return _member_out(next(v for v in views if v.membership.id == membership_id))

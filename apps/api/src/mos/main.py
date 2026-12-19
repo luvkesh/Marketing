@@ -18,7 +18,9 @@ from mos.api.agent_routes import router as agent_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
+from mos.api.brand_safety_routes import router as brand_safety_router
 from mos.api.brief_routes import router as brief_router
+from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
@@ -28,16 +30,22 @@ from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
+from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
+from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.language_routes import router as language_router
+from mos.api.learning_routes import router as learning_router
+from mos.api.loyalty_routes import router as loyalty_router
+from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
@@ -51,7 +59,11 @@ from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.recovery_routes import router as recovery_router
+from mos.api.referral_routes import router as referral_router
+from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
+from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
@@ -62,6 +74,7 @@ from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
+from mos.api.video_routes import router as video_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
 from mos.api.whatsapp_routes import router as whatsapp_router
@@ -156,10 +169,12 @@ def create_app(
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
+    app.include_router(role_router)
     app.include_router(bi_router)
     app.include_router(objective_router)
     app.include_router(knowledge_router)
     app.include_router(creative_router)
+    app.include_router(generated_video_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(production_router)
@@ -182,12 +197,23 @@ def create_app(
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(report_router)
     app.include_router(anomaly_router)
     app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
     app.include_router(experiment_router)
+    app.include_router(learning_router)
+    app.include_router(customer_group_router)
+    app.include_router(referral_router)
+    app.include_router(loyalty_router)
+    app.include_router(recovery_router)
+    app.include_router(budget_planner_router)
+    app.include_router(marketing_review_router)
+    app.include_router(language_router)
+    app.include_router(brand_safety_router)
+    app.include_router(video_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

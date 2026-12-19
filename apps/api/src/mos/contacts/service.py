@@ -515,10 +515,14 @@ async def reachable_ids(
     tags: Sequence[str] = (),
     *,
     realm: str | None = None,
+    only: Sequence[UUID] | None = None,
 ) -> list[UUID]:
     """Contacts a send may go to now (of one realm, when given: a send through a demo
-    account goes to demo contacts only); each batch checks them again."""
+    account goes to demo contacts only; of ``only``, when given); each batch checks them
+    again."""
     stmt = select(Contact.id).where(Contact.brand_id == brand_id, reachable_clause(channel))
+    if only is not None:
+        stmt = stmt.where(Contact.id.in_(list(only)))
     if tags:
         stmt = stmt.where(Contact.tags.overlap(list(tags)))
     if realm is not None:

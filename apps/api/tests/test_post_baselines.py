@@ -277,7 +277,9 @@ async def test_the_twins_give_enough_posts_and_some_take_off(
 ) -> None:
     """A twin account's posts over 60 days, read by one sync, rank against each other."""
     b = await brand(client)
-    ref = f"li-{uuid4().hex[:8]}"
+    # A fixed account: the twin's numbers follow the post ids, which follow the account, so
+    # a random one left the test to chance (about 1 run in 20 had no post well above the rest).
+    ref = "li-baselines"
     r = await client.post(
         f"{b.base}/integrations",
         json={"platform": "simulated_linkedin", "account_ref": ref, "display_name": ref},

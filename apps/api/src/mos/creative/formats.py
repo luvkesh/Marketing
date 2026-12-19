@@ -781,6 +781,12 @@ def breaches(
     media: Sequence[Media] = (),
 ) -> list[Breach]:
     """Every limit of ``f`` that the texts and media break; empty when within all."""
+    return text_breaches(f, texts) + _media_breaches(f, media)
+
+
+def text_breaches(f: FormatLimits, texts: Mapping[str, str | Sequence[str]]) -> list[Breach]:
+    """The limits of ``f`` on copy alone (length, items, hashtags, mentions) that the texts
+    break, e.g. for a language version that keeps the original's media."""
     found: list[Breach] = []
     for limit in f.texts:
         value = texts.get(limit.field)
@@ -793,5 +799,4 @@ def breaches(
         found.append(Breach("text", f"More than {f.max_hashtags} hashtags ({count})"))
     if f.max_mentions is not None and (count := mentions(flat)) > f.max_mentions:
         found.append(Breach("text", f"More than {f.max_mentions} mentions ({count})"))
-    found += _media_breaches(f, media)
     return found

@@ -1,0 +1,47 @@
+# Media price table v2 (OD-16, decided 2026-12-18: Stability AI images and Luma Ray2 video
+# on Amazon Bedrock). Price per generated image, or per second of generated video, in USD.
+# Bedrock prices come from the AWS Price List API, offer AmazonBedrockFoundationModels,
+# region us-west-2 (the only region these models are offered in), publication
+# 2026-12-16T18:36:10Z; they are AWS Marketplace software usage billed per output image or
+# per second of video. A published version never changes; new prices are a new file and
+# version, and every model_usage row stores the version it was priced with.
+version: 2
+currency: USD
+read_on: "2026-12-18"
+models:
+  - provider: fake
+    model: fake-image-1
+    per_image: "0.04"
+    source: made up for tests
+  - provider: fake
+    model: fake-video-1
+    resolution: 720p
+    per_second: "0.10"
+    source: made up for tests
+  - provider: fake
+    model: fake-video-1
+    resolution: 540p
+    per_second: "0.05"
+    source: made up for tests
+  # "Output image, SD3.5 Large" (SD3.5LargeV1, usage type USW2-MP:USW2_created_image-Units).
+  - provider: bedrock
+    model: stability.sd3-5-large-v1:0
+    per_image: "0.08"
+    source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-west-2/index.json
+  # "Output image, Stable Image Core" (SI-Core-V1).
+  - provider: bedrock
+    model: stability.stable-image-core-v1:1
+    per_image: "0.04"
+    source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-west-2/index.json
+  # Luma Ray2 ("Ray v2"), per second of video: 720p is usage type
+  # USW2-MP:USW2_videoMediumFpsHdRes-Units ($1.50), 540p USW2_videoMediumFpsStandardRes ($0.75).
+  - provider: bedrock
+    model: luma.ray-v2:0
+    resolution: 720p
+    per_second: "1.50"
+    source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-west-2/index.json
+  - provider: bedrock
+    model: luma.ray-v2:0
+    resolution: 540p
+    per_second: "0.75"
+    source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-west-2/index.json

@@ -578,6 +578,14 @@ class RoasOut(BaseModel):
     coverage_percent: str | None = Field(description="Share of orders with a touchpoint.")
 
 
+class AiCostLineOut(BaseModel):
+    currency: str = Field(description="The price table's currency (US dollars today).")
+    value: MetricValue
+    cost_nanos: int = Field(description="Exact, in 10^-9 of the currency's major unit.")
+    cost_minor: int = Field(description="Rounded half up to minor units.")
+    calls: int = Field(description="AI calls (retries and fallbacks count once).")
+
+
 class CustomersOut(BaseModel):
     new: int = Field(description="Customers whose first order we have is in the window.")
     returning: int
@@ -591,14 +599,28 @@ class CommercialOut(BaseModel):
     time_zone: str
     data_realm: Realm
     cost_scope: Literal["ad_spend"] = Field(
-        description="What marketing cost counts for MER, CAC and contribution (OD-11 default)."
+        description="What marketing cost counts for MER and contribution."
     )
     cost_scope_note: str
+    cac_cost_scope: Literal["ad_spend_and_ai"] = Field(
+        description="What the cost of winning a customer counts (OD-11, decided 2026-12-18)."
+    )
+    cac_cost_note: str
     currencies: list[str]
     spend: list[SpendLineOut] = Field(description="Per currency, never added across them.")
     revenue: list[RevenueLineOut] = Field(description="Per currency, net of refunds.")
     mer: MetricValue
-    cac: MetricValue
+    cac: MetricValue = Field(
+        description="Ad spend plus AI cost per new customer when both are in one currency, "
+        "else ad spend per new customer (the AI part is cac_ai)."
+    )
+    cac_ai: MetricValue | None = Field(
+        description="AI cost per new customer, when AI is billed in another currency than the "
+        "ads; never converted."
+    )
+    ai_cost: list[AiCostLineOut] = Field(
+        description="The brand's AI calls, per currency; empty for sample data."
+    )
     customers: CustomersOut
     contribution: MetricValue
     roas: list[RoasOut] = Field(description="One per attribution model.")
@@ -615,9 +637,10 @@ async def commercial_summary(
     ] = None,
     data_realm: Realm = "live",
 ) -> Any:
-    """Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
-    after ad spend, each a MetricValue naming its model and window; unavailable with the
-    reason when it cannot be said. Per currency, with no exchange rates."""
+    """Ad spend, AI cost, first-party sales, MER, ROAS per attribution model, the cost of
+    winning a customer (ad spend plus AI) and what is left after ad spend, each a MetricValue
+    naming its model and window; unavailable with the reason when it cannot be said. Per
+    currency, with no exchange rates."""
     if days not in commercial.WINDOWS:
         raise ProblemError(422, "invalid_period", "days is 7, 30 or 90")
     async with tenant_session(scope.ctx, maker) as session:
@@ -632,6 +655,8 @@ async def commercial_summary(
         "data_realm": found.realm,
         "cost_scope": found.cost_scope,
         "cost_scope_note": commercial.COST_SCOPE_NOTE,
+        "cac_cost_scope": found.cac_cost_scope,
+        "cac_cost_note": commercial.CAC_COST_NOTE,
         "currencies": found.currencies,
         "spend": [
             {**s.__dict__, "by_channel": [c.__dict__ for c in s.by_channel]} for s in found.spend
@@ -639,6 +664,8 @@ async def commercial_summary(
         "revenue": [r.__dict__ for r in found.revenue],
         "mer": found.mer,
         "cac": found.cac,
+        "cac_ai": found.cac_ai,
+        "ai_cost": [a.__dict__ for a in found.ai_cost],
         "customers": found.customers.__dict__,
         "contribution": found.contribution,
         "roas": [

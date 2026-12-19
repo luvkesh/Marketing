@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import crud
 from mos.api.bi_schemas import (
+    AdAccountDetailIn,
+    AdAccountDetailOut,
     AudienceIn,
     AudienceOut,
     ClaimAction,
@@ -38,7 +40,7 @@ from mos.brand import service as brand_svc
 from mos.brand.models import GUIDELINE_SECTIONS, ApprovedClaim
 from mos.brand.schemas import CompanyProfileContent
 from mos.catalog import service as catalog
-from mos.catalog.models import Competitor, Market, Product
+from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.tenancy.models import Brand, Organization
@@ -319,6 +321,43 @@ async def put_competitor(
 async def delete_competitor(competitor_id: UUID, s: WriteCatalog, maker: Maker) -> None:
     async with tenant_session(s.ctx, maker) as session:
         await crud.delete_row(session, s.ctx, Competitor, s.brand_id, competitor_id)
+
+
+# --- ad accounts the company gives at setup ---------------------------------------------------
+# Identifiers only: the live connection is made through the platform's sign-in later.
+
+
+@router.get("/ad-account-details", response_model=list[AdAccountDetailOut], tags=["catalog"])
+async def list_ad_account_details(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.list_rows(
+            session, AdAccountDetail, s.brand_id, AdAccountDetail.created_at
+        )
+
+
+@router.post(
+    "/ad-account-details", response_model=AdAccountDetailOut, status_code=201, tags=["catalog"]
+)
+async def create_ad_account_detail(body: AdAccountDetailIn, s: WriteCatalog, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await crud.create_row(session, s.ctx, AdAccountDetail, s.brand_id, body.model_dump())
+
+
+@router.put("/ad-account-details/{detail_id}", response_model=AdAccountDetailOut, tags=["catalog"])
+async def put_ad_account_detail(
+    detail_id: UUID, body: AdAccountDetailIn, s: WriteCatalog, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.update_row(
+            session, s.ctx, AdAccountDetail, s.brand_id, detail_id, body.model_dump()
+        )
+
+
+@router.delete("/ad-account-details/{detail_id}", status_code=204, tags=["catalog"])
+async def delete_ad_account_detail(detail_id: UUID, s: WriteCatalog, maker: Maker) -> None:
+    async with tenant_session(s.ctx, maker) as session:
+        await crud.delete_row(session, s.ctx, AdAccountDetail, s.brand_id, detail_id)
 
 
 # --- audiences ---------------------------------------------------------------------------------

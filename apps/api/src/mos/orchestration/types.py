@@ -912,6 +912,8 @@ class AdOutcomesRequest(BaseModel):
 class AdOutcomesReport(BaseModel):
     evaluated: int
     waiting: int
+    # Optimization decisions whose ad decision's outcome was copied onto them (8.2.3).
+    optimization_evaluated: int = 0
 
 
 class SpendCheckRequest(BaseModel):
@@ -1007,3 +1009,26 @@ class ScheduledTasksReport(BaseModel):
     succeeded: int = 0
     failed: int = 0
     skipped: int = 0
+
+
+# --- booking recovery (mos.recovery.sending) ---------------------------------------------------
+
+RECOVERY_SCHEDULE_ID = "booking-recovery"
+
+
+class RecoveryRound(BaseModel):
+    rules: int = 0
+    planned: int = 0
+    requested: int = 0
+    skipped: int = 0
+    failed: int = 0
+    sent: int = 0
+    paused: int = 0
+
+
+class RecoveryReport(BaseModel):
+    organizations: int = 0
+    rules: int = 0
+    requested: int = 0
+    sent: int = 0
+    failed_rounds: int = 0

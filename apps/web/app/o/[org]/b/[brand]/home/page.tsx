@@ -186,7 +186,7 @@ export default async function BrandHome({
         ) : null}
 
         {profile === null ? (
-          <InlineAlert tone="info" title="Set up your business in four short steps">
+          <InlineAlert tone="info" title="Set up your business in a few short steps">
             Tell the AI what you sell, your goals and competitors, and connect your accounts.{" "}
             <Link className="font-medium underline" href={`${base}/setup`}>
               Start the guided setup

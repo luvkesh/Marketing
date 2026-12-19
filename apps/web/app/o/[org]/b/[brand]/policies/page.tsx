@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { actionName, departmentName } from "@/lib/names";
 import {
   CONDITION_KINDS,
@@ -39,7 +40,7 @@ export default async function PolicyRules({
   const base = `/o/${org}/b/${brand}/policies`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [view, brands, members, actionTypes, decisions] = await Promise.all([
+  const [view, brands, members, actionTypes, decisions, currency] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/governance/policies", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
@@ -49,6 +50,7 @@ export default async function PolicyRules({
         params: { path: { org_id: org, brand_id: brand }, query: { limit: 100 } },
       })
       .then((r) => data(r, base)),
+    defaultCurrency(client, org),
   ]);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
   const person = (id: string) => {
@@ -345,7 +347,7 @@ export default async function PolicyRules({
                       <Input id="amount" name="amount" inputMode="decimal" required defaultValue={value("amount")} />
                     </Field>
                     <Field id="currency" label="Currency">
-                      <Input id="currency" name="currency" required maxLength={3} defaultValue={value("currency", "INR")} />
+                      <Input id="currency" name="currency" required maxLength={3} defaultValue={value("currency", currency)} />
                     </Field>
                   </div>
                 ) : null}

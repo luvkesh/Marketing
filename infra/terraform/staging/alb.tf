@@ -61,7 +61,9 @@ resource "aws_acm_certificate" "web" {
 resource "aws_acm_certificate_validation" "web" {
   count           = var.certificate_arn == "" ? 1 : 0
   certificate_arn = aws_acm_certificate.web[0].arn
-  timeouts { create = "2h" }
+  # Under the infra workflow's 2-hour AWS session, so a slow DNS record fails the run
+  # while it can still save its state.
+  timeouts { create = "45m" }
 }
 
 locals {

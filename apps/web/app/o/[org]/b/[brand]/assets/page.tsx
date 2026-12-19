@@ -86,7 +86,7 @@ export default async function AssetLibrary({
     <>
       <PageHeader
         title="Media library"
-        description="The brand's pictures, videos, logos and templates. Every file is checked for its type and for viruses, and a file needs a recorded right to use before content can show it."
+        description="Your pictures, videos, logos and templates. Every file is virus-checked, and needs a recorded right to use before content can show it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">

@@ -122,7 +122,7 @@ export default async function Opportunities({
     <>
       <PageHeader
         title="Ideas"
-        description="Topics worth posting about, ranked by fixed rules from your goals, your research and your own ratings. Prioritization, not prediction: the score says which ideas best fit what you said matters, not what results they will get."
+        description="Topics worth posting about, ranked by fixed rules from your goals, research and ratings. Prioritization, not prediction: the score shows fit with what matters to you, not the results an idea will get."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">

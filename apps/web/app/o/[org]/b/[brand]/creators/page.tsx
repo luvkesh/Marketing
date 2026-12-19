@@ -53,7 +53,7 @@ export default async function Creators({
     <>
       <PageHeader
         title="Creators"
-        description="Find influencers who fit your brand, see how engaged their followers are, and write to them yourself."
+        description="Find creators who fit your brand, see how engaged their followers are, and write to them yourself."
       />
       <Disclosure label="How creators are found and scored" openLabel="Hide how creators are scored" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">

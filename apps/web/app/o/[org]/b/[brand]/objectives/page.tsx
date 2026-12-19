@@ -38,7 +38,7 @@ export default async function Objectives({
     <>
       <PageHeader
         title="Goals"
-        description="What you want marketing to achieve, the number that shows it is working, and which goal matters most."
+        description="What you want marketing to achieve, the number that proves it, and which goal matters most."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">

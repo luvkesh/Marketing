@@ -46,7 +46,7 @@ export default async function Trends({
     <>
       <PageHeader
         title="Trends"
-        description="Searches rising on your site, the pages made from them, and how each is doing. The numbers are your own Search Console data. A page goes live only after its checks and the approvals your autonomy setting asks for."
+        description="Searches rising on your site, the pages made from them, and how each is doing, from your own Search Console data. A page goes live only after its checks and approvals."
       />
       <p className="mb-4 text-[13px]">
         <Link

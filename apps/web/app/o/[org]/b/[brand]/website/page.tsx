@@ -26,7 +26,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
     <>
       <PageHeader
         title="Website"
-        description="Your websites. A change to a page is drafted from the page as it is now, checked, approved by someone who did not write it, and only then published. Checkout, cart, account and legal pages, theme code and the areas you protect are never changed here."
+        description="Your websites. Every change is drafted, checked and approved by someone who did not write it before it goes live. Checkout, cart, account and legal pages, theme code and areas you protect are never touched."
       />
       {sites.length === 0 ? (
         <Card className="mb-4">

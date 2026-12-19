@@ -19,7 +19,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title="Customer groups"
-        description="The groups of people the brand speaks to, described by their needs and situation. Sensitive details such as religion, caste, health or sexuality are refused."
+        description="Who you are speaking to, by their needs and situation. Sensitive details such as religion, caste, health or sexuality are refused."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">

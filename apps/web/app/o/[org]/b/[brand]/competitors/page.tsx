@@ -40,7 +40,7 @@ export default async function Competitors({
     <>
       <PageHeader
         title="Competitors"
-        description="Watch your competitors' prices, pages, Instagram posts and ads, and see what changed. Pages are read at most once a day and only where the site allows it."
+        description="See what your competitors charge, post and advertise, and what changed. Pages are read once a day at most, and only where the site allows it."
       />
 
       <section aria-label="What changed" className="mb-8">

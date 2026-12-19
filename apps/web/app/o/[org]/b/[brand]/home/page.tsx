@@ -1,11 +1,13 @@
 import { Badge, Button, Card, Disclosure, EmptyState, FadeIn, InlineAlert, PageHeader, Term } from "@mos/ui";
-import { ArrowRight, Bot, CircleCheck, Goal, Inbox, Power } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Art } from "@/components/art";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
 import { withDecimals } from "@/lib/metrics";
@@ -25,21 +27,25 @@ const when = (iso: string) =>
 
 function Tile({
   label,
-  icon: Icon,
+  art,
   children,
   footer,
   region,
 }: {
   label: string;
-  icon: typeof Inbox;
+  art: ArtName;
   children: ReactNode;
   footer: ReactNode;
   region: string;
 }) {
   return (
-    <Card role="region" aria-label={region} className="flex flex-col gap-3 hover:shadow-sm">
-      <p className="flex items-center gap-2 text-[13px] font-medium text-fg-muted">
-        <Icon aria-hidden="true" className="size-4" />
+    <Card
+      role="region"
+      aria-label={region}
+      className="flex flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
+    >
+      <p className="flex items-center gap-2.5 text-[13px] font-medium text-fg-muted">
+        <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
       </p>
       <div className="flex-1">{children}</div>
@@ -186,19 +192,33 @@ export default async function BrandHome({
         ) : null}
 
         {profile === null ? (
-          <InlineAlert tone="info" title="Set up your business in a few short steps">
-            Tell the AI what you sell, your goals and competitors, and connect your accounts.{" "}
-            <Link className="font-medium underline" href={`${base}/setup`}>
-              Start the guided setup
-            </Link>
-          </InlineAlert>
+          <Card
+            role="region"
+            aria-label="Get started"
+            className="flex flex-col items-start gap-5 overflow-hidden bg-linear-to-br from-accent-soft via-surface to-surface sm:flex-row sm:items-center"
+          >
+            <Art name="sprout" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg font-semibold">Meet your AI marketing team</h2>
+              <p className="mt-1 max-w-xl text-sm text-fg-muted">
+                Tell it what you sell, what you want and who you&apos;re up against. Five minutes, saved as you go. Then
+                it gets to work.
+              </p>
+            </div>
+            <Button asChild>
+              <Link href={`${base}/setup`}>
+                Start the guided setup
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </Card>
         ) : null}
 
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
             region="Waiting for you"
             label="Waiting for you"
-            icon={Inbox}
+            art="inbox"
             footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
           >
             {waiting === null ? (
@@ -206,7 +226,7 @@ export default async function BrandHome({
             ) : waiting.length === 0 ? (
               <p className="flex items-center gap-2 text-sm">
                 <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                Nothing needs your approval.
+                All clear. Nothing needs you right now.
               </p>
             ) : (
               <>
@@ -229,20 +249,20 @@ export default async function BrandHome({
           <Tile
             region="AI status"
             label="AI status"
-            icon={Power}
+            art="bot"
             footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
               {running
-                ? "The AI works within its permissions and your rules."
+                ? "Your AI team is at work, inside the permissions and rules you set."
                 : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
           </Tile>
           <Tile
             region="Setup"
             label="Setup"
-            icon={Goal}
+            art="sprout"
             footer={
               done === steps.length ? (
                 <More href={`${base}/objectives`}>See your goals</More>
@@ -304,8 +324,9 @@ export default async function BrandHome({
                   </span>
                 </div>
                 {goals.length === 0 ? (
-                  <EmptyState icon={Goal} title="No goals yet">
-                    Tell the AI what the business wants, such as more bookings or lower ad costs.{" "}
+                  <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
+                    Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
+                    everything around that.{" "}
                     <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
                       Add a goal
                     </Link>
@@ -406,7 +427,7 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState icon={Bot} title="The AI has not asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
@@ -443,7 +464,7 @@ export default async function BrandHome({
               <h2 className="mb-1 font-medium">Brand setup</h2>
               <p className="mb-3 text-[13px] text-fg-muted">
                 {done === steps.length
-                  ? "All done. Keep these up to date as the business changes."
+                  ? "All done, nice work. Keep these up to date as the business changes."
                   : "The AI plans only from what you confirm here."}
               </p>
               {done === steps.length ? (

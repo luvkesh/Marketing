@@ -48,7 +48,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
       </p>
       <PageHeader
         title="Search suggestions"
-        description="The SEO strategist reads what the health check, Google search data and page speed say about the site's pages and suggests new titles and descriptions for Google. Nothing changes on the site: a suggestion a person accepts becomes a draft change, checked, reviewed and published like any other."
+        description="Better titles and descriptions for Google, suggested from your site's health check, search data and page speed. Nothing changes until a person accepts one, and it is then reviewed and published like any other change."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

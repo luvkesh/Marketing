@@ -14,7 +14,8 @@ export function proxy(_request: NextRequest) {
     // Next.js hydration needs inline scripts until nonces are wired in.
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Pictures in the media library and on ads are short-lived links to object storage.
+    `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,

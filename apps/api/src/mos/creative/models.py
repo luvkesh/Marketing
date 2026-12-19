@@ -727,7 +727,7 @@ NOTE_SUBJECTS = ("master_content", "channel_adaptation")
 NOTE_KINDS = ("comment", "suggestion")
 NOTE_STATUSES = (
     "open",  # waits for the writer
-    "applied",  # a suggestion a newer version carries (applied_in_id)
+    "applied",  # a newer version carries the change it asked for (applied_in_id)
     "answered",  # the writer replied instead of changing the text
     "dismissed",  # set aside by a person, or closed when the content was decided
 )
@@ -767,8 +767,7 @@ class DraftNote(IdMixin, TimestampMixin, Base):
             name="says_what_it_asks",
         ),
         CheckConstraint(
-            "(status = 'applied') = (applied_in_id IS NOT NULL)"
-            " AND (status <> 'applied' OR kind = 'suggestion')",
+            "(status = 'applied') = (applied_in_id IS NOT NULL)",
             name="applied_names_its_version",
         ),
         CheckConstraint("status <> 'answered' OR reply IS NOT NULL", name="answered_has_reply"),

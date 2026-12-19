@@ -63,7 +63,7 @@ def upgrade() -> None:
             name=op.f("ck_draft_note_says_what_it_asks"),
         ),
         sa.CheckConstraint(
-            "(status = 'applied') = (applied_in_id IS NOT NULL) AND (status <> 'applied' OR kind = 'suggestion')",
+            "(status = 'applied') = (applied_in_id IS NOT NULL)",
             name=op.f("ck_draft_note_applied_names_its_version"),
         ),
         sa.CheckConstraint(

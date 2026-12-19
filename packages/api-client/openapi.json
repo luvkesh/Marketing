@@ -4804,6 +4804,136 @@
         "title": "BeforeOut",
         "type": "object"
       },
+      "BestTimeOut": {
+        "description": "The hour of day the brand's own posts on a channel did best at (``best_time@1``),\nor why there is no suggestion yet.",
+        "properties": {
+          "basis": {
+            "const": "own_results",
+            "description": "Only ever the brand's own verified posts; never a general rule.",
+            "title": "Basis",
+            "type": "string"
+          },
+          "caveat": {
+            "description": "What the suggestion is not: a tested cause.",
+            "title": "Caveat",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hour of day, 0 to 23, in the brand's time zone.",
+            "title": "Hour"
+          },
+          "hour_posts": {
+            "description": "Of them, posts that went out in the suggested hour.",
+            "title": "Hour Posts",
+            "type": "integer"
+          },
+          "hour_rate": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Median engagement rate of those posts."
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "needed": {
+            "description": "Posts with results a suggestion needs.",
+            "title": "Needed",
+            "type": "integer"
+          },
+          "other_rate": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Median rate of posts at any other time."
+          },
+          "posts": {
+            "description": "Posts on the channel with results in the window.",
+            "title": "Posts",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why there is no suggestion, in plain words.",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "suggested",
+              "not_enough"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The hour as a wall-clock time, such as 18:00.",
+            "title": "Time"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "hour",
+          "time",
+          "timezone",
+          "basis",
+          "method",
+          "reason",
+          "caveat",
+          "posts",
+          "needed",
+          "hour_posts",
+          "hour_rate",
+          "other_rate",
+          "window_start",
+          "window_end",
+          "data_realm"
+        ],
+        "title": "BestTimeOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -74641,6 +74771,69 @@
           }
         ],
         "summary": "List Account Modes",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/best-times": {
+      "get": {
+        "description": "For each social channel, the time of day to suggest when a post is planned, from\nthe brand's own verified posts of the last 180 days. Computed in code on every read.",
+        "operationId": "best_times_api_v1_orgs__org_id__brands__brand_id__publishing_best_times_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BestTimeOut"
+                  },
+                  "title": "Response Best Times Api V1 Orgs  Org Id  Brands  Brand Id  Publishing Best Times Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Best Times",
         "tags": [
           "publishing"
         ]

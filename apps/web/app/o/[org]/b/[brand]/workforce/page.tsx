@@ -11,11 +11,11 @@ import {
   departmentTerm,
   VERSION_STATUS,
 } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
-function AgentRow({ agent, href }: { agent: AgentSummary; href: string }) {
+function AgentRow({ agent, href, when }: { agent: AgentSummary; href: string; when: (iso: string) => string }) {
   const name = agentName(agent.id);
   return (
     <li
@@ -53,6 +53,8 @@ export default async function Workforce({
   params: Promise<{ org: string; brand: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}/workforce`;
   const client = await api(base);
   const view = data(
@@ -117,7 +119,7 @@ export default async function Workforce({
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {view.cmo.map((a) => (
-                <AgentRow key={a.id} agent={a} href={href(a.id)} />
+                <AgentRow when={when} key={a.id} agent={a} href={href(a.id)} />
               ))}
             </ul>
           )}
@@ -148,7 +150,7 @@ export default async function Workforce({
                 ) : (
                   <ul className="flex flex-col gap-3">
                     {d.agents.map((a) => (
-                      <AgentRow key={a.id} agent={a} href={href(a.id)} />
+                      <AgentRow when={when} key={a.id} agent={a} href={href(a.id)} />
                     ))}
                   </ul>
                 )}

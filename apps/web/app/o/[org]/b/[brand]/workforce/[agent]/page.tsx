@@ -24,9 +24,9 @@ import {
   statusTone,
   VERSION_STATUS,
 } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const list = (items: readonly string[]) =>
   items.length ? items.join(", ") : "None";
 
@@ -46,6 +46,8 @@ export default async function Agent({
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
   const { org, brand, agent } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const id = decodeURIComponent(agent);
   const status = statusFrom((await searchParams).status);
   const brandBase = `/o/${org}/b/${brand}`;

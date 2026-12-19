@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AI Marketing & Growth OS backend (modular monolith)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "fastapi>=0.115",
+  "fastapi>=0.168.1",
   "uvicorn[standard]>=0.56.0",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",

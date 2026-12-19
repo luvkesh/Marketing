@@ -283,7 +283,7 @@ async def submit(
     if asked.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
         row.status = "failed"
-        row.reason = f"The Action Gateway refused it: {reasons}"[:1000]
+        row.reason = f"Your controls stopped it: {reasons}"[:1000]
         await session.flush()
         await event(session, ctx, row, "whatsapp.template.failed")
         return row
@@ -399,7 +399,7 @@ async def attempt(
         return _final(row)
     if asked.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
-        await _set(session, ctx, row, "failed", f"The Action Gateway refused it: {reasons}")
+        await _set(session, ctx, row, "failed", f"Your controls stopped it: {reasons}")
         return _final(row)
     state, approval = await _approval(session, asked)
     if state == "waiting":

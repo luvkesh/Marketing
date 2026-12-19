@@ -430,7 +430,7 @@ async def request_send(
     if asked.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
         row.status = "failed"
-        row.reason = f"The Action Gateway refused it: {reasons}"[:1000]
+        row.reason = f"Your controls stopped it: {reasons}"[:1000]
         row.finished_at = now
         await session.flush()
         await event(session, ctx, row, "whatsapp.broadcast.failed")

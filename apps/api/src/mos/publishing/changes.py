@@ -461,7 +461,7 @@ async def attempt(
         return _final(row)
     if asked_now.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in asked_now.reasons)
-        await _set(session, ctx, row, "failed", f"The Action Gateway refused it: {reasons}")
+        await _set(session, ctx, row, "failed", f"Your controls stopped it: {reasons}")
         return _final(row)
     state, approval = await _approval(session, asked_now)
     if state == "waiting":

@@ -117,8 +117,8 @@ describe("changeText", () => {
     });
     expect(changeText(change("edit", "done"), 3)).toEqual({ text: "Updated to v3 (checked).", tone: "success" });
     expect(changeText(change("delete", "done"), null).text).toBe("Deleted from the platform (checked).");
-    expect(changeText(change("delete", "failed", "The Action Gateway refused it: paused"), null)).toEqual({
-      text: "Delete the post failed: The Action Gateway refused it: paused",
+    expect(changeText(change("delete", "failed", "Your controls stopped it: paused"), null)).toEqual({
+      text: "Delete the post failed: Your controls stopped it: paused",
       tone: "danger",
     });
     expect([...CHANGE_OPEN].sort()).toEqual(["awaiting_approval", "queued", "unknown"]);

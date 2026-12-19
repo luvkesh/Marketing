@@ -88,9 +88,9 @@ describe("whatsapp broadcasts", () => {
       text: "Queued for 3 people. It goes out in batches.",
     });
     expect(outcomeOf({ status: "awaiting_approval", reason: null, recipient_count: 3 }).tone).toBe("warning");
-    expect(outcomeOf({ status: "failed", reason: "The Action Gateway refused it: no INR budget", recipient_count: 3 })).toEqual({
+    expect(outcomeOf({ status: "failed", reason: "Your controls stopped it: no INR budget", recipient_count: 3 })).toEqual({
       tone: "danger",
-      text: "The Action Gateway refused it: no INR budget",
+      text: "Your controls stopped it: no INR budget",
     });
   });
 });

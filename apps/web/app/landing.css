@@ -1030,7 +1030,7 @@
 
 /* More tools. */
 .sg-soft-band {
-  background: linear-gradient(180deg, #ffffff, var(--sg-soft) 18%, var(--sg-soft) 82%, #ffffff);
+  background: linear-gradient(180deg, var(--sg-bg), var(--sg-soft) 18%, var(--sg-soft) 82%, var(--sg-bg));
 }
 .sg-power {
   position: relative;
@@ -1039,7 +1039,8 @@
   gap: 18px;
   padding: 26px 24px;
   border-radius: 28px;
-  background: #ffffff;
+  /* --sg-surface comes with the landing page's dark mode; white until then. */
+  background: var(--sg-surface, #ffffff);
   box-shadow:
     0 0 0 1px rgb(20 20 40 / 0.05),
     0 18px 40px -28px rgb(40 44 90 / 0.4);
@@ -1070,8 +1071,13 @@
   line-height: 1.55;
   color: var(--sg-muted);
 }
+/* The wide cards keep their pale wash in both themes, so their words keep dark ink. */
 .sg-power-wide {
   background: linear-gradient(135deg, #fff7e3, #ecfaf3 60%, #eef0ff);
+  color: #1f1f1f;
+}
+.sg-power-wide .sg-power-body {
+  color: #444746;
 }
 @media (min-width: 640px) {
   .sg-power-wide {

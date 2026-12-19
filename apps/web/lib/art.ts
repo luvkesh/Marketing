@@ -92,6 +92,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   objectives: "target",
   opportunities: "lightbulb",
   strategy: "compass",
+  plan: "receipt",
   campaigns: "rocket",
   calendar: "calendar",
   competitors: "binoculars",

@@ -43,6 +43,8 @@ async def by_channel(
         MetricObservation.grain == "day",
         MetricObservation.period_start >= first,
         MetricObservation.period_end <= last,
+        # An upper bound on the partition key: only the window's months are read.
+        MetricObservation.period_start <= last,
         MetricObservation.channel.is_not(None),
         MetricObservation.value.is_not(None),
         ~exists().where(newer.supersedes_id == MetricObservation.id),

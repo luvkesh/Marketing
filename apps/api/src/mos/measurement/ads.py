@@ -67,6 +67,8 @@ async def campaign_kpi(
                 MetricObservation.metric_key.in_(list(kpi.inputs)),
                 MetricObservation.period_start >= first,
                 MetricObservation.period_end <= last,
+                # An upper bound on the partition key: only the window's months are read.
+                MetricObservation.period_start <= last,
                 ~exists().where(newer.supersedes_id == MetricObservation.id),
             )
             .order_by(MetricObservation.period_start, MetricObservation.metric_key)
@@ -163,6 +165,8 @@ async def campaign_totals(
                 MetricObservation.value_status == "present",
                 MetricObservation.period_start >= first,
                 MetricObservation.period_end <= last,
+                # An upper bound on the partition key: only the window's months are read.
+                MetricObservation.period_start <= last,
                 ~exists().where(newer.supersedes_id == MetricObservation.id),
             )
             .order_by(MetricObservation.period_start, MetricObservation.metric_key)

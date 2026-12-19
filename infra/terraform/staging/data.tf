@@ -214,7 +214,15 @@ locals {
     { for r, p in random_password.db_role : "${r}-db-password" => p.result },
     { for r, p in random_password.db_role : "${r}-database-url" => "postgresql+asyncpg://mos_${r}_user:${p.result}@${local.db_host}:5432/mos?ssl=require" },
   )
-  secrets = merge(local.role_secrets, {
+  # Optional keys of the AI search check. Only whether each is set is made known (a secret
+  # cannot be empty, and for_each needs names that are not sensitive), never its value.
+  ai_search_keys = {
+    "openai-api-key"     = var.openai_api_key
+    "gemini-api-key"     = var.gemini_api_key
+    "perplexity-api-key" = var.perplexity_api_key
+  }
+  ai_search_key_names = [for k, v in local.ai_search_keys : k if nonsensitive(v != "")]
+  secrets = merge(local.role_secrets, { for k in local.ai_search_key_names : k => local.ai_search_keys[k] }, {
     # Supplied by you (TF_VAR_*), not generated.
     "temporal-api-key"       = var.temporal_api_key
     "anthropic-api-key"      = var.anthropic_api_key
@@ -236,6 +244,7 @@ locals {
       "execution-token-secret", "contact-hash-key", "sign-in-subject-key", "temporal-api-key",
     "anthropic-api-key"],
     flatten([for r in ["relay", "purge", "platform", "auditor"] : ["${r}-db-password", "${r}-database-url"]]),
+    local.ai_search_key_names,
   ))
 }
 

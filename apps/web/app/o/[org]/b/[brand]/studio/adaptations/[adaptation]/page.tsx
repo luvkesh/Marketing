@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { QaPanel } from "@/components/qa-panel";
-import { MODES, fieldLabel } from "@/lib/adaptation";
+import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
@@ -146,7 +146,8 @@ export default async function AdaptationPage({
   const canApprove = REVIEWER_ROLES.includes(role);
   const noting = (adaptation.status === "draft" || adaptation.status === "in_qa") && (canWrite || canApprove);
   const text = (field: string, value: string) => <NoteTarget field={field} text={value} notes={notes} enabled={noting} />;
-  const mode = MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
+  // How it was made from the main version, said as something done ("Converted to another form").
+  const mode = MODE_DONE[adaptation.mode] ?? MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
   return (
     <>
       <PageHeader

@@ -34,6 +34,8 @@ with workflow.unsafe.imports_passed_through():
         ChangeCheckActivities,
         CommunityTriageActivities,
         ContentProductionActivities,
+        CrmSyncActivities,
+        CrmSyncCheckActivities,
         DeletionActivities,
         EmailCampaignActivities,
         EmailCampaignCheckActivities,
@@ -50,6 +52,8 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        ReviewReplyActivities,
+        ReviewReplyCheckActivities,
         ScheduledTaskActivities,
         SeoSuggestionActivities,
         SiteAuditActivities,
@@ -69,11 +73,13 @@ with workflow.unsafe.imports_passed_through():
         AD_CAMPAIGN_CHANGED,
         APPROVAL_DECIDED,
         CHANGE_CHANGED,
+        CRM_SYNC_CHANGED,
         DELETION_CHANGED,
         EMAIL_CAMPAIGN_CHANGED,
         GRAPH_CHANGED,
         PUBLICATION_CHANGED,
         REPLY_CHANGED,
+        REVIEW_REPLY_CHANGED,
         SITE_CHANGE_CHANGED,
         WHATSAPP_BROADCAST_CHANGED,
         WHATSAPP_TEMPLATE_CHANGED,
@@ -110,6 +116,7 @@ with workflow.unsafe.imports_passed_through():
         ContentProductionReport,
         ContentProductionRunRequest,
         ContentProductionStep,
+        CrmSyncRequest,
         DataExportReport,
         DataExportRequest,
         DueOrganizations,
@@ -144,6 +151,7 @@ with workflow.unsafe.imports_passed_through():
         ResearchQuestionStep,
         RetentionReport,
         ReviewPlan,
+        ReviewReplyRequest,
         ReviewReport,
         ReviewRequest,
         ScheduledRunReport,
@@ -1463,6 +1471,100 @@ class ReplyWorkflow:
                 return ReplyReport(status=state.status, attempts=done)
             state = await workflow.execute_activity_method(
                 ReplyActivities.attempt,
+                args=[request.org_id, request.reply_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="CrmSync")
+class CrmSyncWorkflow:
+    """Writes one sync of scored leads to a CRM (growth backlog EG.5). The outbox relay
+    starts it under ``request.workflow_id`` when a person asks; Postgres holds the state and
+    ``mos.leads.crm`` checks it again under a row lock before each attempt. It ends when the
+    sync is done, partial, failed, or unknown after the last attempt."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=CRM_SYNC_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: CrmSyncRequest) -> ReplyReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ReplyState = await workflow.execute_activity_method(
+                CrmSyncCheckActivities.check,
+                args=[request.org_id, request.sync_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                CrmSyncActivities.attempt,
+                args=[request.org_id, request.sync_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="ReviewReply")
+class ReviewReplyWorkflow:
+    """Sends one reply to a review (growth backlog G.2.4). The outbox relay starts it under
+    ``request.workflow_id`` when a person asks for the reply; Postgres holds the state and the
+    engine checks it again under a row lock before each attempt (``mos.reputation.replies``).
+    It ends when the reply is sent, failed, or unknown after the last attempt."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=REVIEW_REPLY_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: ReviewReplyRequest) -> ReplyReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ReplyState = await workflow.execute_activity_method(
+                ReviewReplyCheckActivities.check,
+                args=[request.org_id, request.reply_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                ReviewReplyActivities.attempt,
                 args=[request.org_id, request.reply_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,

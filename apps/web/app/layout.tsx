@@ -1,15 +1,44 @@
 import "@fontsource-variable/inter";
 import "./globals.css";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { themeAttribute } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "AI Marketing & Growth OS",
-  description: "Multi-tenant AI marketing operating system",
+// Read at request time so one image serves any deploy URL (MOS_WEB_URL).
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    keywords: SITE_KEYWORDS,
+    category: "Business software",
+    // Signed-in pages are private; the landing page (app/page.tsx) opts back in.
+    robots: { index: false, follow: false },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: "/",
+      locale: "en_IN",
+    },
+    twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+    formatDetection: { telephone: false, email: false, address: false },
+  };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e12" },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

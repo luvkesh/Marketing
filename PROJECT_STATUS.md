@@ -12,6 +12,10 @@ Last updated: 2026-12-18 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Public landing page: Super Grow OS" (owner asked 2026-12-19 for a landing page to market the app, named "Super Grow OS", SEO optimised): signed-out `/` is now a full marketing page (hero, how it works, features, results, control, FAQ, call to action); signed-in visitors still go to `/o`, and the sign-in error notice stays.
+  - SEO: page title and description, canonical URL, Open Graph and Twitter cards with a 1200×630 image, JSON-LD (Organization, WebSite, SoftwareApplication, FAQPage), `robots.txt` (only `/` crawlable; `/o/`, `/admin/`, `/auth/` and other private paths disallowed), `sitemap.xml`, web manifest, SVG icon, theme colour. Every other page is `noindex` from the root layout. URLs come from `MOS_WEB_URL` at request time.
+  - Copy describes built features only: no customer counts, ratings or results. Screenshots are the demo tenant "Sunrise Holidays". The web image now copies `apps/web/public`.
+  - Verified: vitest (`test/site.test.ts` + full web suite), tsc, eslint, `next build`, page rendered in Chromium (desktop, phone, dark). Not done: the app itself is still titled "AI Marketing & Growth OS" inside (sidebar, docs); search-console verification and submitting the sitemap wait for the live domain.
 - PR "Theme, language and currency settings" (owner asked 2026-12-18 for light/dark/auto mode across the app, and language and currency settings): Settings → Preferences (`/preferences`).
   - Theme: light, dark or auto per person, on Preferences and in the account menu; a `mos.theme` cookie the root layout renders as `data-theme` on `<html>` (right on first paint, every page); dark tokens in `packages/ui/src/styles.css` apply when chosen or when the device is dark under auto. Setup steps' done marker no longer uses fixed white text.
   - Language: English (India) or Hindi (preview) per person (`mos.locale` cookie); sets `<html lang>`, translates the menu, account menu and the Preferences page. Other signed-in pages stay English until converted (9.4.1).

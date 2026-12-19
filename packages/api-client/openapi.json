@@ -22204,7 +22204,9 @@
             "enum": [
               "topic",
               "trend",
-              "refresh"
+              "refresh",
+              "overlap",
+              "gap"
             ],
             "title": "Kind",
             "type": "string"
@@ -22242,6 +22244,19 @@
             ],
             "description": "The opportunity analyst's run, when a person accepted its candidate.",
             "title": "Proposed By Execution Id"
+          },
+          "query_page_signal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The search query it was made from (kind overlap or gap).",
+            "title": "Query Page Signal Id"
           },
           "risk_level": {
             "anyOf": [
@@ -22313,6 +22328,7 @@
           "kind",
           "trend_signal_id",
           "page_refresh_signal_id",
+          "query_page_signal_id",
           "topic",
           "description",
           "risks",
@@ -27041,6 +27057,246 @@
           "created_at"
         ],
         "title": "QaReviewOut",
+        "type": "object"
+      },
+      "QueryPageOpportunityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience_fit": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience Fit"
+          },
+          "audience_segment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audience Segment Ids",
+            "type": "array"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "objective_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Objective Ids",
+            "type": "array"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "A person's judgment of how much the search matters to the brand, 0 to 1.",
+            "title": "Relevance"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "required": [
+          "relevance"
+        ],
+        "title": "QueryPageOpportunityIn",
+        "type": "object"
+      },
+      "QueryPageOut": {
+        "properties": {
+          "competes": {
+            "description": "Enough of the impressions, in the first 20 results.",
+            "title": "Competes",
+            "type": "boolean"
+          },
+          "days": {
+            "description": "Days of the window Search Console listed this page.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "share": {
+            "$ref": "#/components/schemas/ShareOut"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "values": {
+            "description": "The page's clicks, impressions and average position for the query.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "url",
+          "days",
+          "competes",
+          "share",
+          "values"
+        ],
+        "title": "QueryPageOut",
+        "type": "object"
+      },
+      "QuerySignalOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "The query and pages with their numbers, in words.",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "overlap: two or more pages compete; gap: no page is in the first 20.",
+            "enum": [
+              "overlap",
+              "gap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "pages": {
+            "description": "Most impressions first.",
+            "items": {
+              "$ref": "#/components/schemas/QueryPageOut"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "provisional": {
+            "description": "The source may still revise these numbers.",
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "source": {
+            "const": "search_console",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "dismissed",
+              "used"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "totals": {
+            "description": "The query's clicks, impressions and position over its listed pages.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Totals",
+            "type": "array"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "data_source_id",
+          "kind",
+          "query",
+          "window_start",
+          "window_end",
+          "totals",
+          "pages",
+          "provisional",
+          "methodology",
+          "status",
+          "status_reason",
+          "data_realm",
+          "computed_at",
+          "evidence"
+        ],
+        "title": "QuerySignalOut",
         "type": "object"
       },
       "QuotaIn": {
@@ -34150,6 +34406,32 @@
         "title": "SeriesPointOut",
         "type": "object"
       },
+      "ShareOut": {
+        "description": "The page's part of the query's listed impressions, computed in code.",
+        "properties": {
+          "classification": {
+            "const": "calculated",
+            "default": "calculated",
+            "title": "Classification",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "value": {
+            "description": "0 to 1; 0.25 is 25%.",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "methodology"
+        ],
+        "title": "ShareOut",
+        "type": "object"
+      },
       "SignInAccountOut": {
         "properties": {
           "account_ref": {
@@ -35298,61 +35580,6 @@
           }
         },
         "title": "SnapshotIn",
-        "type": "object"
-      },
-      "SourceComparisonOut": {
-        "properties": {
-          "considered": {
-            "description": "Pages whose clicks are known for both windows.",
-            "title": "Considered",
-            "type": "integer"
-          },
-          "current_end": {
-            "format": "date",
-            "title": "Current End",
-            "type": "string"
-          },
-          "current_start": {
-            "format": "date",
-            "title": "Current Start",
-            "type": "string"
-          },
-          "data_source_id": {
-            "format": "uuid",
-            "title": "Data Source Id",
-            "type": "string"
-          },
-          "incomplete": {
-            "description": "Pages with a day of either window not read yet.",
-            "title": "Incomplete",
-            "type": "integer"
-          },
-          "previous_end": {
-            "format": "date",
-            "title": "Previous End",
-            "type": "string"
-          },
-          "previous_start": {
-            "format": "date",
-            "title": "Previous Start",
-            "type": "string"
-          },
-          "provisional": {
-            "title": "Provisional",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "data_source_id",
-          "previous_start",
-          "previous_end",
-          "current_start",
-          "current_end",
-          "provisional",
-          "considered",
-          "incomplete"
-        ],
-        "title": "SourceComparisonOut",
         "type": "object"
       },
       "SourceIn": {
@@ -42911,7 +43138,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/SourceComparisonOut"
+              "$ref": "#/components/schemas/mos__api__page_refresh_routes__SourceComparisonOut"
             },
             "title": "Sources",
             "type": "array"
@@ -42955,6 +43182,61 @@
           "reason"
         ],
         "title": "DismissIn",
+        "type": "object"
+      },
+      "mos__api__page_refresh_routes__SourceComparisonOut": {
+        "properties": {
+          "considered": {
+            "description": "Pages whose clicks are known for both windows.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "description": "Pages with a day of either window not read yet.",
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "previous_start",
+          "previous_end",
+          "current_start",
+          "current_end",
+          "provisional",
+          "considered",
+          "incomplete"
+        ],
+        "title": "SourceComparisonOut",
         "type": "object"
       },
       "mos__api__plan_routes__PlanOut": {
@@ -43012,6 +43294,162 @@
           "limits"
         ],
         "title": "PlanOut",
+        "type": "object"
+      },
+      "mos__api__query_page_routes__DetectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this source's rows.",
+            "title": "Data Source Id"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "DetectIn",
+        "type": "object"
+      },
+      "mos__api__query_page_routes__DetectOut": {
+        "properties": {
+          "compete_position": {
+            "title": "Compete Position",
+            "type": "string"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/QuerySignalOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "gap_position": {
+            "title": "Gap Position",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "min_impressions": {
+            "title": "Min Impressions",
+            "type": "integer"
+          },
+          "min_page_impressions": {
+            "title": "Min Page Impressions",
+            "type": "integer"
+          },
+          "min_share": {
+            "title": "Min Share",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__query_page_routes__SourceComparisonOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "unchanged": {
+            "description": "Queries of these windows already kept.",
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sources",
+          "created",
+          "unchanged",
+          "window_days",
+          "min_impressions",
+          "min_share",
+          "min_page_impressions",
+          "compete_position",
+          "gap_position",
+          "methodology",
+          "notes"
+        ],
+        "title": "DetectOut",
+        "type": "object"
+      },
+      "mos__api__query_page_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
+      "mos__api__query_page_routes__SourceComparisonOut": {
+        "properties": {
+          "considered": {
+            "description": "Queries with enough listed impressions, not branded.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "window_start",
+          "window_end",
+          "provisional",
+          "considered"
+        ],
+        "title": "SourceComparisonOut",
         "type": "object"
       },
       "mos__api__research_routes__SnapshotOut": {
@@ -69252,6 +69690,416 @@
         "summary": "Run Qa Review",
         "tags": [
           "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages": {
+      "get": {
+        "description": "Newest window first, then the queries with most impressions.",
+        "operationId": "list_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "overlap",
+                    "gap"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "dismissed",
+                    "used"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuerySignalOut"
+                  },
+                  "title": "Response List Query Pages Api V1 Orgs  Org Id  Brands  Brand Id  Query Pages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Query Pages",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/detect": {
+      "post": {
+        "description": "Reads each Search Console account's newest 28 days of rows per query and page (409\n``no_query_page_data`` without any, ``not_enough_days`` without rows on each day). Kept\nonce per query and window.",
+        "operationId": "detect_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_detect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__query_page_routes__DetectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__query_page_routes__DetectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detect Query Pages",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}": {
+      "get": {
+        "operationId": "get_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Query Page Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuerySignalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Query Page",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Query Page Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__query_page_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuerySignalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Query Page",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}/opportunity": {
+      "post": {
+        "description": "Cites the query and its pages as research (a source and a finding) and makes an\n``overlap`` or ``gap`` opportunity linked to that finding; the signal becomes ``used``.",
+        "operationId": "opportunity_from_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__opportunity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Query Page Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryPageOpportunityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunity From Query Page",
+        "tags": [
+          "opportunities"
         ]
       }
     },

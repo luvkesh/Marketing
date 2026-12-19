@@ -10,7 +10,7 @@ for organizations until an operator assigns a plan.
 them, the platform role adds them within one organization's scope. Expand only.
 
 Revision ID: 0141
-Revises: 0192
+Revises: 0140
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_purge, grant_read
 
 revision = "0141"
-down_revision = "0192"
+down_revision = "0140"
 branch_labels = None
 depends_on = None
 

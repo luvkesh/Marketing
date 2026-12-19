@@ -59,6 +59,7 @@ from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
+from mos.api.query_page_routes import router as query_page_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
 from mos.api.report_routes import router as report_router
@@ -226,6 +227,7 @@ def create_app(
     app.include_router(search_query_router)
     app.include_router(trend_router)
     app.include_router(page_refresh_router)
+    app.include_router(query_page_router)
     app.include_router(trend_page_router)
     app.include_router(governance_router)
     app.include_router(integration_router)

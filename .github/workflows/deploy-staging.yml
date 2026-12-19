@@ -48,8 +48,10 @@ jobs:
               echo "$app:$TAG is already in ECR; reusing it."
               continue
             fi
-            docker build -f "apps/$app/Dockerfile" -t "$image" .
-            docker push "$image"
+            # One plain image manifest, no attestations: ECR basic scanning refuses an
+            # image index (UnsupportedImageTypeException), and ECS runs X86_64.
+            docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
+              -f "apps/$app/Dockerfile" -t "$image" --push .
           done
       - name: Stop on critical vulnerabilities (ECR scan on push)
         run: |

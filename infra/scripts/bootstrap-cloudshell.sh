@@ -11,6 +11,7 @@ set -euo pipefail
 
 TF_VERSION=1.17.3
 REPO=https://github.com/luvkesh/Marketing.git
+REF=${MOS_REF:-main}  # branch to apply the bootstrap from
 REGION=${AWS_REGION:-ap-south-1}
 # CloudShell keeps only 1 GB in the home folder, and the AWS provider alone is larger, so
 # Terraform, the repository and the providers live in /tmp (wiped when the session ends).
@@ -41,11 +42,8 @@ if ! "$WORK/bin/terraform" version 2>/dev/null | grep -q "v$TF_VERSION"; then
 fi
 export PATH="$WORK/bin:$PATH"
 
-if [ -d "$WORK/repo/.git" ]; then
-  git -C "$WORK/repo" pull --ff-only -q
-else
-  git clone -q --depth 1 "$REPO" "$WORK/repo"
-fi
+rm -rf "$WORK/repo"
+git clone -q --depth 1 --branch "$REF" "$REPO" "$WORK/repo"
 
 # The bootstrap's own state stays in CloudShell's home folder ($STATE), which CloudShell
 # keeps between sessions. Keep it: running this again then changes nothing.

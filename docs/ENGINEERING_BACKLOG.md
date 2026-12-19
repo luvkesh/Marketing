@@ -900,7 +900,7 @@ Ground rules:
 |---|---|---|---|---|
 | S.1.1 | **Built (2026-12-19, migration 0220):** the agent definition (draft), contracts `sales.answer_request@1` / `sales.answer@1`, the answer checks, the eval set (10 cases), `sales_assistant_setting` and `sales_assistant_answer`, `GET`/`PUT /whatsapp-assistant` and `GET /whatsapp-assistant/answers`, and `consider`: with it on, each customer's newest new message is given to it once | M | 6.6.3 | a draft agent cannot be turned on; an invented price blocks the answer; another organization sees nothing |
 | S.1.2 | **Built (2026-12-19, no migration):** the `SalesAssistant` workflow (`whatsapp.assistant_requested`; `mos.orchestration.sales_assistant`): run the agent, apply `decide`, hand off (the message is escalated with the reason and the assistant's draft kept) or ask the gateway for the reply as the agent with the routine rule (at most 50 a day per brand at L4) | M | S.1.1 | at L4 a routine answer is sent and verified on the twin; at L1 it waits as a draft; a hand-off sends nothing |
-| S.1.3 | Conversations page: the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
+| S.1.3 | **Built (2026-12-19), except the browser test (it needs the active agent, S.1.4):** on "Comments & messages": the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
 | S.1.4 | Live eval of `d9.sales_assistant@1` and activation | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
 
 ## Phases 3–9 (epic level)

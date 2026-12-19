@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "WhatsApp sales assistant, part 3: the switch and what it did, on Comments & messages" (backlog S.1.3; web only).
+  - A "WhatsApp sales assistant" card on Comments & messages, shown only once the agent is active (constraint 13): On or Off, what it does at the brand's level in plain words (drafting only, with your approval, or on its own), a link to AI permissions to change that and to Products, what it may say, and the on/off button for people who can reply. With no products it says to add them first.
+  - On each WhatsApp message: what the assistant did (reading, answered, drafted, handed to you with the reason, could not answer). Its draft fills the reply box when the level keeps drafts or it was not sure; an answer that failed the checks is never shown. A reply it asked for is marked "By the sales assistant (AI)".
+  - Verified: vitest `test/community.test.ts` (7), typecheck, eslint. Not verified in a browser yet: the card is hidden while the agent is a draft, so the e2e spec and screenshots come with the activation (S.1.4).
 - PR "WhatsApp sales assistant, part 2: it answers, and code decides what is sent" (backlog S.1.2; no migration; after part 1).
   - `whatsapp.assistant_requested` starts the `SalesAssistant` workflow: the agent answers one message from the catalog (it sees the chat so far and at most 40 products, never the number), then `record` applies the code's decision. A hand-off escalates the message with the reason and keeps the assistant's words for the person; an answer the checks refused is not kept at all.
   - An answer that passes is a `whatsapp.reply` asked of the Action Gateway in the agent's name (`community_reply.requested_by_agent`): at L1 it stays a draft and the gateway is not asked, at L2 and L3 a person approves it, at L4 a routine answer is sent (at most 50 a day per brand and channel, then `not_routine`), and a pause stops it. A sent answer marks the message handled with the note "Answered by the sales assistant."

@@ -84,7 +84,8 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                     <span>
                       {platformLabel(s.platform)}: {s.display_name}
                     </span>
-                    <Badge tone={s.problem ? "danger" : d.tone}>{s.problem ?? d.label}</Badge>
+                    <Badge tone={s.problem ? "danger" : d.tone}>{s.problem ? "Cannot send" : d.short}</Badge>
+                    <span className="min-w-0 break-words">{s.problem ?? d.label}</span>
                   </li>
                 );
               })}

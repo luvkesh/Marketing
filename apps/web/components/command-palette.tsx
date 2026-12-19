@@ -155,8 +155,9 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
         className="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-fg-muted shadow-xs transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" />
-        <span className="flex-1 text-left">Search…</span>
-        <Kbd>{shortcut}</Kbd>
+        <span className="min-w-0 flex-1 truncate text-left">Search…</span>
+        {/* No keyboard on a phone, and the top bar has no room for the hint there. */}
+        <Kbd className="hidden sm:inline-flex">{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}

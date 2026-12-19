@@ -158,8 +158,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             Send
           </h2>
           <ul className="flex flex-col gap-1 text-sm">
-            <li>
-              <Badge tone={domain.tone}>{domain.label}</Badge>
+            <li className="flex flex-wrap items-center gap-2">
+              <Badge tone={domain.tone}>{domain.short}</Badge>
+              <span className="min-w-0 break-words">{domain.label}</span>
             </li>
             <li data-testid="campaign-audience">
               {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to

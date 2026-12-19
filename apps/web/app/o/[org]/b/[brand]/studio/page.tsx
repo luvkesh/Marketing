@@ -37,7 +37,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     <>
       <PageHeader
         title="Studio"
-        description="Write a brief, then the main version, then a version for each channel. Every version is checked, and the person who wrote it never approves it."
+        description="From brief, to main version, to a version for each channel. Every version is checked, and nobody approves their own work."
         actions={
           <div className="flex gap-2">
             <Button asChild variant="secondary">

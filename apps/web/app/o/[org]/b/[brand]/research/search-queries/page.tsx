@@ -33,7 +33,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
       </p>
       <PageHeader
         title="Search queries"
-        description="What people typed into Google before they found your site, from Google's search data. A report adds up the searches Google lists for a period; you can use it in research or give it to the AI keyword analyst. Google does not list every search, so totals are lower than the site's own clicks and views."
+        description="What people typed into Google before they found you. Use a report in research or hand it to the AI keyword analyst. Google doesn't list every search, so totals run lower than your site's own clicks."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <section aria-labelledby="reports" className="flex min-w-0 flex-col gap-3">

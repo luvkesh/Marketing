@@ -7,7 +7,7 @@ name: Apply staging infrastructure
 #
 # step=certificate requests the TLS certificate and prints the DNS records to add.
 # step=plan shows what would change. step=apply applies everything (waits for the
-# certificate to be issued, up to 2 hours).
+# certificate to be issued, up to 45 minutes).
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +17,11 @@ on:
         default: plan
         type: choice
         options: [certificate, plan, apply]
+      unlock:
+        description: "Remove a lock left by a run that died (only when no other run is going)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -93,6 +98,9 @@ jobs:
         run: |
           printf 'bucket = "%s"\nregion = "%s"\n' "${{ vars.TF_STATE_BUCKET }}" "$AWS_REGION" > backend.hcl
           terraform init -backend-config=backend.hcl
+      - name: Remove a stale state lock
+        if: inputs.unlock
+        run: aws s3 rm "s3://${{ vars.TF_STATE_BUCKET }}/staging/terraform.tfstate.tflock" || true
       - name: Request the certificate
         if: inputs.step == 'certificate'
         run: |

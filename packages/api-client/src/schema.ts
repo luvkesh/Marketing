@@ -5498,6 +5498,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payment Links Summary
+         * @description Money received per link from payments paid in the window (all time without one).
+         *     These payments are also first-party orders, so they are already inside Sales and the
+         *     Money page's totals: never add this to those.
+         */
+        get: operations["payment_links_summary_api_v1_orgs__org_id__brands__brand_id__payment_links_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}": {
         parameters: {
             query?: never;
@@ -5530,6 +5552,54 @@ export interface paths {
          *     printed still opens the payer's UPI app.
          */
         post: operations["archive_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Payments
+         * @description Newest first, undone ones included.
+         */
+        get: operations["list_payments_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_get"];
+        put?: never;
+        /**
+         * Record Payment
+         * @description Count a payment that came by this link: it becomes a first-party order. 409
+         *     ``reference_taken`` (the payment is already recorded); 422 ``invalid_reference``,
+         *     ``amount_mismatch`` (a fixed-amount link), ``invalid_time`` (no time zone, or in the
+         *     future).
+         */
+        post: operations["record_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments/{payment_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Payment
+         * @description Take a payment recorded by mistake out of the totals (its order is refunded in
+         *     full, never deleted); again changes nothing.
+         */
+        post: operations["undo_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments__payment_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17564,10 +17634,17 @@ export interface components {
              */
             payee_current: boolean;
             /**
+             * Payments
+             * @description Counted payments (undone ones left out).
+             */
+            payments: number;
+            /**
              * Placement
              * @enum {string}
              */
             placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            /** @description Money received; unavailable with no payment. */
+            received: components["schemas"]["MetricValue"];
             /**
              * Status
              * @enum {string}
@@ -17652,6 +17729,28 @@ export interface components {
              * @description The CMS's version of the page when it was proposed.
              */
             version: string;
+        };
+        /** LinkTotalOut */
+        LinkTotalOut: {
+            /** Campaign Id */
+            campaign_id: string | null;
+            /** Code */
+            code: string;
+            /**
+             * Link Id
+             * Format: uuid
+             */
+            link_id: string;
+            /** Name */
+            name: string;
+            /** Payments */
+            payments: number;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            received: components["schemas"]["MetricValue"];
         };
         /** LogoSlot */
         LogoSlot: {
@@ -19702,6 +19801,76 @@ export interface components {
             updated_by: string | null;
             /** Upi Id */
             upi_id: string;
+        };
+        /** PaymentIn */
+        PaymentIn: {
+            /**
+             * Amount Minor
+             * @description Paise.
+             */
+            amount_minor: number;
+            /**
+             * Paid At
+             * Format: date-time
+             * @description When it was paid, with a time zone.
+             */
+            paid_at: string;
+            /**
+             * Reference
+             * @description The bank's reference number for the payment (UTR), letters and digits.
+             */
+            reference: string;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Link Id
+             * Format: uuid
+             */
+            link_id: string;
+            /**
+             * Order Id
+             * Format: uuid
+             * @description The first-party order Sales and the Money page count.
+             */
+            order_id: string;
+            /**
+             * Paid At
+             * Format: date-time
+             */
+            paid_at: string;
+            /** Recorded By */
+            recorded_by: string | null;
+            /** Reference */
+            reference: string;
+            /**
+             * Source
+             * @constant
+             */
+            source: "manual";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "counted" | "undone";
+            /** Undone At */
+            undone_at: string | null;
+            /** Undone Reason */
+            undone_reason: string | null;
         };
         /** PillarIn */
         PillarIn: {
@@ -24926,25 +25095,6 @@ export interface components {
             /** Title */
             title?: string | null;
         };
-        /** SummaryOut */
-        SummaryOut: {
-            /**
-             * Reachable
-             * @description Contacts each channel can reach now.
-             */
-            reachable: {
-                [key: string]: number;
-            };
-            /**
-             * Tags
-             * @description The 100 most used tags and their contacts.
-             */
-            tags: {
-                [key: string]: number;
-            };
-            /** Total */
-            total: number;
-        };
         /** SuppressIn */
         SuppressIn: {
             /**
@@ -25885,6 +26035,11 @@ export interface components {
              * @description A reply was suggested and kept.
              */
             reply: boolean;
+        };
+        /** UndoIn */
+        UndoIn: {
+            /** Reason */
+            reason: string;
         };
         /** UnsubscribeIn */
         UnsubscribeIn: {
@@ -27516,6 +27671,25 @@ export interface components {
              */
             without_evidence: number;
         };
+        /** SummaryOut */
+        mos__api__contacts_routes__SummaryOut: {
+            /**
+             * Reachable
+             * @description Contacts each channel can reach now.
+             */
+            reachable: {
+                [key: string]: number;
+            };
+            /**
+             * Tags
+             * @description The 100 most used tags and their contacts.
+             */
+            tags: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
+        };
         /** DecisionIn */
         mos__api__creator_routes__DecisionIn: {
             /** Note */
@@ -27900,6 +28074,22 @@ export interface components {
             previous_start: string;
             /** Provisional */
             provisional: boolean;
+        };
+        /** SummaryOut */
+        mos__api__payment_link_routes__SummaryOut: {
+            /** End */
+            end: string | null;
+            /**
+             * Links
+             * @description Links with a payment, most money first.
+             */
+            links: components["schemas"]["LinkTotalOut"][];
+            /** Payments */
+            payments: number;
+            /** @description All links together; unavailable when no payment was recorded. */
+            received: components["schemas"]["MetricValue"];
+            /** Start */
+            start: string | null;
         };
         /** PlanOut */
         mos__api__plan_routes__PlanOut: {
@@ -34357,7 +34547,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SummaryOut"];
+                    "application/json": components["schemas"]["mos__api__contacts_routes__SummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -40331,6 +40521,43 @@ export interface operations {
             };
         };
     };
+    payment_links_summary_api_v1_orgs__org_id__brands__brand_id__payment_links_summary_get: {
+        parameters: {
+            query?: {
+                /** @description Inclusive; paid at or after. */
+                start?: string | null;
+                /** @description Exclusive. */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__payment_link_routes__SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get: {
         parameters: {
             query?: never;
@@ -40384,6 +40611,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payments_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments__payment_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                payment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
                 };
             };
             /** @description Validation Error */

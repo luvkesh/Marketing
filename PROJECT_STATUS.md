@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- Growth part 3 PR "Tracked UPI payment links, part 2: recorded payments count as orders" (backlog P.1.2, migration 0241).
+  - A person with `data.manage` records a payment against a link (amount, time, the bank's reference number, once per reference and brand). It is stored as a first-party order (source `paylink`) with the link's placement, campaign and code as its touchpoint, so Sales, attribution and the Money page count it. Undo refunds the order in full with a reason. Each link shows payments and money received as a `MetricValue` (`unavailable` with no payment); `GET /payment-links-summary` gives all links for a window.
+  - Verified: 21 payment link tests (5 new: once per reference, fixed amount, undo and revenue after it, summary window, another organization), black-box isolation, org purge, migrations up/down/up, commerce ingest and import tests, ruff, mypy, import-linter.
+  - Not done: the screens (P.1.3); automatic confirmation through each business's own Razorpay account (P.1.4); short links and a bio link page (P.1.5).
 - Growth part 3 PR "Tracked UPI payment links and QR codes, part 1" (backlog P.1.1, owner asked 2026-12-19 "add all 5"; migration 0240).
   - New module `mos.paylinks`: an owner names the UPI ID the brand is paid on (new owner-only permission `payments.manage`, audited with the old and new UPI ID); a marketer makes a link per offer, post, message or poster with its own code, a share page address and a UPI address; QR codes as SVG or PNG (`segno`, made in process); a public page API by signed token and page opens per day. ADR-026.
   - Verified: 16 new tests (UPI address, token, QR, roles, audit, public page, archive, another organization), black-box isolation, custom roles, migration up/down/up, ruff, mypy, import-linter.

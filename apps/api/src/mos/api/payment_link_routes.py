@@ -1,9 +1,10 @@
 """Tracked UPI payment links and QR codes (backlog EP.1, ``mos.paylinks``).
 
 Reading needs ``analytics.read``; making and archiving links ``planning.write``; naming the
-UPI ID the brand is paid on ``payments.manage`` (owners only). The public page of a link
-has no sign-in: its signed token is the only credential and grants nothing but reading
-what the page shows and counting the open.
+UPI ID the brand is paid on ``payments.manage`` (owners only); recording a payment against
+a link, or undoing one, ``data.manage`` (it is a measurement input, like an orders file).
+The public page of a link has no sign-in: its signed token is the only credential and
+grants nothing but reading what the page shows and counting the open.
 """
 
 from datetime import UTC, datetime
@@ -17,14 +18,19 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
-from mos.paylinks import qr, service, tokens
-from mos.paylinks.models import PaymentLink, PaymentPayee
+from mos.measurement.values import MetricValue
+from mos.paylinks import payments, qr, service, tokens
+from mos.paylinks.models import PaymentLink, PaymentLinkPayment, PaymentPayee
+from mos.vault.secrets import Keyring
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["payment links"])
 public_router = APIRouter(prefix="/api/v1/pay", tags=["payment links"])
 Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
 SetPayee = Annotated[BrandScope, Depends(brand_scope("payments.manage"))]
+Record = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
+NO_PAYMENT = "no payment has been recorded against this link"
+NOTE = "Payments recorded by a person against the link; undone ones are left out."
 Token = Annotated[
     str, Path(min_length=tokens.LENGTH, max_length=tokens.LENGTH, pattern=r"^[A-Za-z0-9_-]+$")
 ]
@@ -55,6 +61,8 @@ class LinkOut(BaseModel):
         "code printed before the change still pays the old UPI ID."
     )
     opens: int = Field(description="Times the page was opened in a browser.")
+    payments: int = Field(description="Counted payments (undone ones left out).")
+    received: MetricValue = Field(description="Money received; unavailable with no payment.")
     created_by: UUID | None
     created_at: datetime
     archived_at: datetime | None
@@ -93,7 +101,32 @@ def _page_url(settings: Settings, row: PaymentLink) -> str:
     return f"{settings.payment_page_base}/{token}"
 
 
-def _link_out(settings: Settings, row: PaymentLink, to: PaymentPayee, opens: int) -> LinkOut:
+def _received(
+    total: payments.Total | None, context: dict[str, str], reason: str = NO_PAYMENT
+) -> MetricValue:
+    return MetricValue(
+        kpi="payment_link_received",
+        version=1,
+        status="ok" if total is not None else "unavailable",
+        value=None if total is None else str(total.received_minor),
+        unit="minor_units",
+        currency="INR",
+        classification="calculated" if total is not None else "unavailable",
+        reason=None if total is not None else reason,
+        notes=[NOTE],
+        rows=0 if total is None else total.payments,
+        context=context,
+        data_realm="live",
+    )
+
+
+def _link_out(
+    settings: Settings,
+    row: PaymentLink,
+    to: PaymentPayee,
+    opens: int,
+    total: payments.Total | None = None,
+) -> LinkOut:
     return LinkOut(
         id=row.id,
         code=row.code,
@@ -108,6 +141,8 @@ def _link_out(settings: Settings, row: PaymentLink, to: PaymentPayee, opens: int
         upi_uri=service.upi_uri(row, to),
         payee_current=to.updated_at <= row.created_at,
         opens=opens,
+        payments=0 if total is None else total.payments,
+        received=_received(total, {"link_id": str(row.id)}),
         created_by=row.created_by,
         created_at=row.created_at,
         archived_at=row.archived_at,
@@ -119,6 +154,13 @@ async def _payee(session: Any, brand_id: UUID) -> PaymentPayee:
     if to is None:  # pragma: no cover - a link cannot exist without one
         raise not_found("payee")
     return to
+
+
+async def _one(session: Any, settings: Settings, row: PaymentLink) -> LinkOut:
+    opens = await service.opens(session, row.brand_id, [row.id])
+    totals = await payments.totals(session, row.brand_id, [row.id])
+    to = await _payee(session, row.brand_id)
+    return _link_out(settings, row, to, opens.get(row.id, 0), totals.get(row.id))
 
 
 @router.get("/payment-payee", response_model=PayeeOut | None)
@@ -162,17 +204,19 @@ async def list_links(
         if not rows:
             return []
         to = await _payee(session, s.brand_id)
-        opens = await service.opens(session, s.brand_id, [r.id for r in rows])
-        return [_link_out(_settings(request), r, to, opens.get(r.id, 0)) for r in rows]
+        ids = [r.id for r in rows]
+        opens = await service.opens(session, s.brand_id, ids)
+        totals = await payments.totals(session, s.brand_id, ids)
+        return [
+            _link_out(_settings(request), r, to, opens.get(r.id, 0), totals.get(r.id)) for r in rows
+        ]
 
 
 @router.get("/payment-links/{link_id}", response_model=LinkOut)
 async def get_link(link_id: UUID, s: Read, request: Request, maker: Maker) -> LinkOut:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.get(session, s.brand_id, link_id)
-        opens = await service.opens(session, s.brand_id, [row.id])
-        to = await _payee(session, s.brand_id)
-        return _link_out(_settings(request), row, to, opens.get(row.id, 0))
+        return await _one(session, _settings(request), row)
 
 
 @router.post("/payment-links/{link_id}/archive", response_model=LinkOut)
@@ -181,9 +225,7 @@ async def archive_link(link_id: UUID, s: Write, request: Request, maker: Maker) 
     printed still opens the payer's UPI app."""
     async with tenant_session(s.ctx, maker) as session:
         row = await service.archive(session, s.ctx, s.brand_id, link_id, now=datetime.now(UTC))
-        opens = await service.opens(session, s.brand_id, [row.id])
-        to = await _payee(session, s.brand_id)
-        return _link_out(_settings(request), row, to, opens.get(row.id, 0))
+        return await _one(session, _settings(request), row)
 
 
 @router.get(
@@ -220,6 +262,165 @@ async def link_qr(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+# --- payments -----------------------------------------------------------------------------
+
+
+class PaymentOut(BaseModel):
+    id: UUID
+    link_id: UUID
+    amount_minor: int
+    currency: str
+    paid_at: datetime
+    reference: str
+    source: Literal["manual"]
+    status: Literal["counted", "undone"]
+    order_id: UUID = Field(description="The first-party order Sales and the Money page count.")
+    recorded_by: UUID | None
+    created_at: datetime
+    undone_at: datetime | None
+    undone_reason: str | None
+
+
+class LinkTotalOut(BaseModel):
+    link_id: UUID
+    code: str
+    name: str
+    placement: service.Placement
+    campaign_id: UUID | None
+    payments: int
+    received: MetricValue
+
+
+class SummaryOut(BaseModel):
+    start: datetime | None
+    end: datetime | None
+    payments: int
+    received: MetricValue = Field(
+        description="All links together; unavailable when no payment was recorded."
+    )
+    links: list[LinkTotalOut] = Field(description="Links with a payment, most money first.")
+
+
+def _payment_out(row: PaymentLinkPayment) -> PaymentOut:
+    return PaymentOut(
+        id=row.id,
+        link_id=row.link_id,
+        amount_minor=row.amount_minor,
+        currency=row.currency,
+        paid_at=row.paid_at,
+        reference=row.reference,
+        source=row.source,
+        status=row.status,
+        order_id=row.order_id,
+        recorded_by=row.recorded_by,
+        created_at=row.created_at,
+        undone_at=row.undone_at,
+        undone_reason=row.undone_reason,
+    )
+
+
+@router.get("/payment-links-summary", response_model=SummaryOut)
+async def payment_links_summary(
+    s: Read,
+    maker: Maker,
+    start: Annotated[datetime | None, Query(description="Inclusive; paid at or after.")] = None,
+    end: Annotated[datetime | None, Query(description="Exclusive.")] = None,
+) -> SummaryOut:
+    """Money received per link from payments paid in the window (all time without one).
+    These payments are also first-party orders, so they are already inside Sales and the
+    Money page's totals: never add this to those."""
+    if start is not None and end is not None and end <= start:
+        raise ProblemError(422, "invalid_window", "end is after start")
+    for value in (start, end):
+        if value is not None and value.tzinfo is None:
+            raise ProblemError(422, "invalid_window", "times need a time zone")
+    async with tenant_session(s.ctx, maker) as session:
+        totals = await payments.totals(session, s.brand_id, start=start, end=end)
+        rows = await service.by_ids(session, s.brand_id, list(totals))
+    context = {
+        **({} if start is None else {"start": start.isoformat()}),
+        **({} if end is None else {"end": end.isoformat()}),
+    }
+    links = [
+        LinkTotalOut(
+            link_id=r.id,
+            code=r.code,
+            name=r.name,
+            placement=r.placement,
+            campaign_id=r.campaign_id,
+            payments=totals[r.id].payments,
+            received=_received(totals[r.id], {**context, "link_id": str(r.id)}),
+        )
+        for r in rows
+    ]
+    links.sort(key=lambda x: (-totals[x.link_id].received_minor, x.code))
+    whole = (
+        payments.Total(
+            sum(t.payments for t in totals.values()),
+            sum(t.received_minor for t in totals.values()),
+        )
+        if totals
+        else None
+    )
+    return SummaryOut(
+        start=start,
+        end=end,
+        payments=0 if whole is None else whole.payments,
+        received=_received(whole, context, "no payment was recorded against a link here"),
+        links=links,
+    )
+
+
+@router.post("/payment-links/{link_id}/payments", response_model=PaymentOut, status_code=201)
+async def record_payment(
+    link_id: UUID, body: payments.PaymentIn, s: Record, request: Request, maker: Maker
+) -> PaymentOut:
+    """Count a payment that came by this link: it becomes a first-party order. 409
+    ``reference_taken`` (the payment is already recorded); 422 ``invalid_reference``,
+    ``amount_mismatch`` (a fixed-amount link), ``invalid_time`` (no time zone, or in the
+    future)."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        row = await payments.record(
+            session, s.ctx, keyring, s.brand_id, link_id, body, now=datetime.now(UTC)
+        )
+        return _payment_out(row)
+
+
+@router.get("/payment-links/{link_id}/payments", response_model=list[PaymentOut])
+async def list_payments(
+    link_id: UUID,
+    s: Read,
+    maker: Maker,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[PaymentOut]:
+    """Newest first, undone ones included."""
+    async with tenant_session(s.ctx, maker) as session:
+        await service.get(session, s.brand_id, link_id)
+        rows = await payments.listed(session, s.brand_id, link_id, limit=limit, offset=offset)
+        return [_payment_out(r) for r in rows]
+
+
+@router.post("/payment-links/{link_id}/payments/{payment_id}/undo", response_model=PaymentOut)
+async def undo_payment(
+    link_id: UUID,
+    payment_id: UUID,
+    body: payments.UndoIn,
+    s: Record,
+    request: Request,
+    maker: Maker,
+) -> PaymentOut:
+    """Take a payment recorded by mistake out of the totals (its order is refunded in
+    full, never deleted); again changes nothing."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        row = await payments.undo(
+            session, s.ctx, keyring, s.brand_id, link_id, payment_id, body, now=datetime.now(UTC)
+        )
+        return _payment_out(row)
 
 
 # --- the public page ----------------------------------------------------------------------

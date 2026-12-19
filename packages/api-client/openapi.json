@@ -20670,6 +20670,11 @@
             "title": "Payee Current",
             "type": "boolean"
           },
+          "payments": {
+            "description": "Counted payments (undone ones left out).",
+            "title": "Payments",
+            "type": "integer"
+          },
           "placement": {
             "enum": [
               "whatsapp",
@@ -20682,6 +20687,10 @@
             ],
             "title": "Placement",
             "type": "string"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Money received; unavailable with no payment."
           },
           "status": {
             "enum": [
@@ -20711,6 +20720,8 @@
           "upi_uri",
           "payee_current",
           "opens",
+          "payments",
+          "received",
           "created_by",
           "created_at",
           "archived_at"
@@ -20889,6 +20900,66 @@
           "version"
         ],
         "title": "LinkSourceOut",
+        "type": "object"
+      },
+      "LinkTotalOut": {
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "link_id",
+          "code",
+          "name",
+          "placement",
+          "campaign_id",
+          "payments",
+          "received"
+        ],
+        "title": "LinkTotalOut",
         "type": "object"
       },
       "LogoSlot": {
@@ -26265,6 +26336,145 @@
           "updated_by"
         ],
         "title": "PayeeOut",
+        "type": "object"
+      },
+      "PaymentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "description": "Paise.",
+            "maximum": 100000000000.0,
+            "minimum": 100.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "paid_at": {
+            "description": "When it was paid, with a time zone.",
+            "format": "date-time",
+            "title": "Paid At",
+            "type": "string"
+          },
+          "reference": {
+            "description": "The bank's reference number for the payment (UTR), letters and digits.",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "paid_at",
+          "reference"
+        ],
+        "title": "PaymentIn",
+        "type": "object"
+      },
+      "PaymentOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "order_id": {
+            "description": "The first-party order Sales and the Money page count.",
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "title": "Paid At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "source": {
+            "const": "manual",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "counted",
+              "undone"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          },
+          "undone_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone Reason"
+          }
+        },
+        "required": [
+          "id",
+          "link_id",
+          "amount_minor",
+          "currency",
+          "paid_at",
+          "reference",
+          "source",
+          "status",
+          "order_id",
+          "recorded_by",
+          "created_at",
+          "undone_at",
+          "undone_reason"
+        ],
+        "title": "PaymentOut",
         "type": "object"
       },
       "PillarIn": {
@@ -39401,37 +39611,6 @@
         "title": "StrategyPatch",
         "type": "object"
       },
-      "SummaryOut": {
-        "properties": {
-          "reachable": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "Contacts each channel can reach now.",
-            "title": "Reachable",
-            "type": "object"
-          },
-          "tags": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "The 100 most used tags and their contacts.",
-            "title": "Tags",
-            "type": "object"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total",
-          "reachable",
-          "tags"
-        ],
-        "title": "SummaryOut",
-        "type": "object"
-      },
       "SuppressIn": {
         "properties": {
           "address": {
@@ -41705,6 +41884,22 @@
           "note"
         ],
         "title": "TriageResultOut",
+        "type": "object"
+      },
+      "UndoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "UndoIn",
         "type": "object"
       },
       "UnsubscribeIn": {
@@ -45703,6 +45898,37 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "mos__api__contacts_routes__SummaryOut": {
+        "properties": {
+          "reachable": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Contacts each channel can reach now.",
+            "title": "Reachable",
+            "type": "object"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The 100 most used tags and their contacts.",
+            "title": "Tags",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "reachable",
+          "tags"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
       "mos__api__creator_routes__DecisionIn": {
         "properties": {
           "note": {
@@ -46735,6 +46961,59 @@
           "incomplete"
         ],
         "title": "SourceComparisonOut",
+        "type": "object"
+      },
+      "mos__api__payment_link_routes__SummaryOut": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "links": {
+            "description": "Links with a payment, most money first.",
+            "items": {
+              "$ref": "#/components/schemas/LinkTotalOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "All links together; unavailable when no payment was recorded."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "payments",
+          "received",
+          "links"
+        ],
+        "title": "SummaryOut",
         "type": "object"
       },
       "mos__api__plan_routes__PlanOut": {
@@ -60795,7 +61074,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SummaryOut"
+                  "$ref": "#/components/schemas/mos__api__contacts_routes__SummaryOut"
                 }
               }
             },
@@ -73698,6 +73977,103 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary": {
+      "get": {
+        "description": "Money received per link from payments paid in the window (all time without one).\nThese payments are also first-party orders, so they are already inside Sales and the\nMoney page's totals: never add this to those.",
+        "operationId": "payment_links_summary_api_v1_orgs__org_id__brands__brand_id__payment_links_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; paid at or after.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; paid at or after.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive.",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__payment_link_routes__SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payment Links Summary",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}": {
       "get": {
         "operationId": "get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get",
@@ -73830,6 +74206,268 @@
           }
         ],
         "summary": "Archive Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments": {
+      "get": {
+        "description": "Newest first, undone ones included.",
+        "operationId": "list_payments_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentOut"
+                  },
+                  "title": "Response List Payments Api V1 Orgs  Org Id  Brands  Brand Id  Payment Links  Link Id  Payments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payments",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "post": {
+        "description": "Count a payment that came by this link: it becomes a first-party order. 409\n``reference_taken`` (the payment is already recorded); 422 ``invalid_reference``,\n``amount_mismatch`` (a fixed-amount link), ``invalid_time`` (no time zone, or in the\nfuture).",
+        "operationId": "record_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Payment",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments/{payment_id}/undo": {
+      "post": {
+        "description": "Take a payment recorded by mistake out of the totals (its order is refunded in\nfull, never deleted); again changes nothing.",
+        "operationId": "undo_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments__payment_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Payment",
         "tags": [
           "payment links"
         ]

@@ -160,10 +160,11 @@ def test_proposals_are_checked_against_the_catalogue() -> None:
     level = actions.check("autonomy.change", [("level", "5")], permissions_for("owner"))
     assert level.link == ("autonomy", None, {"action": "autonomy.change", "level": 5})
     # The chat offers only what the person may confirm, never a step-up setting: a viewer
-    # may read results, so may set up results reports and manage those (their kind's
-    # permission, ``analytics.read``), and nothing else.
+    # may read results, so may set up results reports and weekly reviews and manage those
+    # (their kinds' permission, ``analytics.read``), and nothing else.
     assert [a.key for a in actions.offered(viewer)] == [
         "schedule.results_report",
+        "schedule.weekly_review",
         "schedule.pause",
         "schedule.resume",
         "schedule.remove",
@@ -270,7 +271,7 @@ def test_kpi_periods_are_whole_weeks_and_months() -> None:
 def test_the_assistant_is_locked_evaluated_and_read_only() -> None:
     definition = registry.registry().get(assistant.AGENT)
     assert definition is not None
-    assert definition.version == 1
+    assert definition.version == 2
     assert (definition.status, definition.department) == ("active", "executive_strategy")
     assert definition.runtime_template == "llm_tool_loop"
     assert definition.actions_prohibited == ("*",)

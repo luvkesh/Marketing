@@ -26,7 +26,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext, set_tenant
 from mos.core.errors import ProblemError, not_found
 from mos.iam.models import AppUser, Invitation, Membership
-from mos.iam.permissions import ROLES
+from mos.iam.permissions import ROLES, permissions_for
 from mos.plans import service as plans
 from mos.tenancy.models import Brand, Organization
 
@@ -117,6 +117,11 @@ async def create_invitation(
         raise ProblemError(422, "validation_failed", f"unknown role '{role}'")
     if role == "owner" and ctx.role != "owner":
         raise ProblemError(403, "forbidden", "only owners can invite owners")
+    # Nobody invites someone into more than they hold themselves (backlog 9.1.2).
+    if not permissions_for(role) <= ctx.permissions:
+        raise ProblemError(
+            403, "exceeds_own_permissions", "you cannot grant permissions you do not hold"
+        )
     brands = await _check_brands(session, ctx, brand_ids)
     if await _is_member(session, ctx.org_id, address):
         raise ProblemError(409, "already_member", "this person is already a member")

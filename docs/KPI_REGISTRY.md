@@ -36,7 +36,7 @@ notes: Impressions definition differs by platform; compare within channel+format
 | cpl | spend / leads | |
 | cpql | spend / qualified_leads | qualified per org definition (OD-11) |
 | cpa | spend / acquisition_actions | action defined per objective |
-| cac | acquisition_costs / new_customers | cost scope documented per org (media only vs fully loaded); as built (7.7.1) media only, ad spend over customers whose first order we have is in the period, until OD-11 is decided |
+| cac | acquisition_costs / new_customers | cost scope documented per org; OD-11 decided by the owner 2026-12-18: ad spend plus the brand's AI use (`ai_cost`) over customers whose first order we have is in the period. AI is billed in USD: beside ad spend in another currency it is its own value (AI cost per new customer, `cac_ai`), never converted; in one currency one total |
 | roas | attributed_revenue / spend | attribution model + window mandatory in output |
 | conversion_rate | conversions / eligible_visits_or_interactions × 100 | denominator declared |
 | mer | total_revenue / total_marketing_spend | |
@@ -62,9 +62,10 @@ notes: Impressions definition differs by platform; compare within channel+format
 | lab_lcp_phone, lab_cls_phone, lab_tbt_phone (and `_desktop`) | the metric itself (`measured`, not additive) | one PageSpeed Insights (Lighthouse) run of one page on one day; a lab load has no INP, and total blocking time is the lab's own measure. Field and lab, and phones and desktops, are separate metric keys, so no value mixes them (P6 exit 3) |
 | page_clicks, page_impressions, page_ctr, page_search_position | sum (clicks, impressions; `measured`) and ratio of sums (`calculated`) | one page's Search Console numbers (6.3.2), one row per page (entity `page`, its HTTPS URL) and day. Google counts by page differently from the property's totals, so they have their own metric keys, are never added to clicks or impressions, and never combine across channels |
 | platform_conversions, platform_attributed_revenue | Σ conversions, Σ attributed_revenue (`measured`, `cross_channel_sum_allowed: false`) | each ad platform's own count of the conversions and revenue its ads led to (7.6.2), by its own attribution rules; shown per platform labelled `platform_reported` (`mos.measurement.platform_reported`, account rows only), never a total across platforms (P7 exit 4) |
+| ai_cost | Σ ai_cost (`calculated`) | the brand's AI calls in the period (`model_usage`, tokens and images the providers reported at the versioned price table), rounded half up to minor units once on the total; calls without a brand are not in it; live only (sample numbers count none); never across currencies (OD-11) |
 | ad_spend | Σ ad_spend (`measured`) | what the brand's ad accounts reported spending (`spend_record`), confirmed or still estimated (provisional); adds across platforms in one currency, never across currencies (7.7.1) |
 | first_party_roas | first_party_attributed_revenue / ad_spend | the brand's own orders (net of refunds) credited by one attribution model to the ad channels that spent; model and window required in the context; not the platforms' own counts (`roas@1`), not incremental (7.7.1) |
-| contribution_after_ad_spend | order_margin − ad_spend | only when every order in the period has a margin; marketing cost is ad spend only while OD-11 is open (7.7.1) |
+| contribution_after_ad_spend | order_margin − ad_spend | only when every order in the period has a margin; marketing cost is ad spend only (7.7.1; OD-11 only widened CAC) |
 | landing_sessions, landing_key_events, landing_key_event_rate | sum (`measured`) and ratio of sums (`calculated`) | Google Analytics sessions that began on one page (its landing page) and their key events (formerly conversions; platform-reported, never added to first-party conversions), one row per page and day (6.3.2) |
 
 Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.

@@ -117,14 +117,25 @@ async def first_brand(client: AsyncClient, sub: str, org_id: str) -> str:
 
 
 async def add_member(
-    test_db: DbHandles, org_id: UUID, owner_id: UUID, role: str, brand_ids: list[UUID] | None = None
+    test_db: DbHandles,
+    org_id: UUID,
+    owner_id: UUID,
+    role: str,
+    brand_ids: list[UUID] | None = None,
+    *,
+    custom_role_id: UUID | None = None,
 ) -> tuple[str, UUID]:
     sub = new_sub()
     user = await make_user(test_db, f"{sub}@example.test")
     ctx = OrgContext(org_id=org_id, actor_type="user", actor_id=owner_id, user_id=owner_id)
     async with tenant_session(ctx, test_db.app_maker) as session:
         m = Membership(
-            organization_id=org_id, user_id=user.id, role=role, status="active", brand_ids=brand_ids
+            organization_id=org_id,
+            user_id=user.id,
+            role=role,
+            status="active",
+            brand_ids=brand_ids,
+            custom_role_id=custom_role_id,
         )
         session.add(m)
         await session.flush()

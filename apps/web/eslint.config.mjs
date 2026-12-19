@@ -4,7 +4,7 @@ import nextTs from "eslint-config-next/typescript";
 import i18n from "./eslint-rules/no-literal-text.mjs";
 
 // Pages whose words all come from message catalogues (backlog 9.4.1); new pages join here.
-const LOCALIZED = ["app/unsubscribe/**/*.tsx"];
+const LOCALIZED = ["app/unsubscribe/**/*.tsx", "app/o/[[]org]/b/[[]brand]/preferences/**/*.tsx"];
 
 const config = [
   ...nextVitals,

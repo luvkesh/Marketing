@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
-import { ASPECT_RATIOS, type ImageType, LICENCE_BASES } from "@/lib/assets";
+import {
+  ASPECT_RATIOS,
+  type ImageType,
+  LICENCE_BASES,
+  VIDEO_RATIOS,
+  VIDEO_RESOLUTIONS,
+  VIDEO_SECONDS,
+} from "@/lib/assets";
 import { type FormState, csv, optional, problemState, text } from "@/lib/form";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/assets`;
@@ -91,6 +98,37 @@ export async function generateImage(org: string, brand: string, _prev: FormState
     ok: result.data.reused
       ? `Already made from the same request: "${result.data.asset.title}" was reused at no cost.`
       : `Made "${result.data.asset.title}". It is being checked like an upload.`,
+  };
+}
+
+export async function generateVideo(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const ratio = text(form, "aspect_ratio");
+  const seconds = Number.parseInt(text(form, "seconds"), 10);
+  const resolution = text(form, "resolution");
+  if (!(VIDEO_RATIOS as readonly string[]).includes(ratio)) return { error: "Choose a shape." };
+  if (!(VIDEO_SECONDS as readonly number[]).includes(seconds)) return { error: "A video is 5 or 9 seconds." };
+  if (!(VIDEO_RESOLUTIONS as readonly string[]).includes(resolution)) return { error: "Choose a size." };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/videos", {
+    params: { path: path(org, brand) },
+    body: {
+      title: text(form, "title"),
+      tags: csv(form, "tags"),
+      prompt: text(form, "prompt"),
+      aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
+      seconds: seconds as (typeof VIDEO_SECONDS)[number],
+      resolution: resolution as (typeof VIDEO_RESOLUTIONS)[number],
+      loop: form.get("loop") === "on",
+      start_version_id: optional(form, "start_version_id"),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  if (result.data.version) return { ok: `Already made from the same request: "${result.data.asset.title}" was reused at no cost.` };
+  return {
+    ok: result.data.reused
+      ? `"${result.data.asset.title}" is already being made from the same request.`
+      : `Started "${result.data.asset.title}". A video takes a few minutes; it appears here once it is made and checked.`,
   };
 }
 

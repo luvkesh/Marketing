@@ -221,7 +221,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 | 4.2.1 | (built 2026-12-14; `mos.creative.formats`, sources in INTEGRATION_MATRIX §8) Format limits in code for each calendar channel format (text length, hashtags, image sizes and aspect ratios, video length, file size), from official platform docs with links and dates | S | 3.5.1 | every format used by the calendar has limits or says why it has none |
 | 4.2.2 | (built 2026-12-14: part 1 `channel_adaptation` versions, format-limit refusal, QA checks `format_limits@1` and `assets_usable@1`, API; part 2 draft agent `d4.social_writer@1` with its guard per format limits; part 3 `adaptation_production` records: a person picks the formats and assets, cycles kept from the agents' stored runs, refused or failing formats go back to the writer with the problems, the third cycle escalates, API; part 4 the `AdaptationProduction` Temporal workflow and relay route) `channel_adaptation` versions (master version, channel, format, mode reuse/minor/convert/redevelop/original, copy, asset versions); adapter agent `d4.social_writer@1` (draft) emitting `creative.adaptations@1` for the brief's channels; guards per format limits | M | 4.1.2, 4.2.1 | an adaptation over a format's limit is blocked, never cut silently |
 | 4.2.3 | (part 1 built 2026-12-14: `mos.creative.templates` layouts as JSON instead of SVG (canvas, text, image, logo and colour slots), rendered in a sandboxed child; text wraps by words and refuses instead of cutting; text contrast measured on the pixels behind each text box; part 2 built 2026-12-14: layouts kept as `template` asset versions, `POST /assets/renders` draws a template version with the brand's texts, images and logo as a new `rendered` image asset, deduplicated by template, text and image bytes, with its editable source and an owned licence from its inputs' dates; part 3 built 2026-12-14: QA checks `text_contrast@1` and `logo_present@1` on adaptations showing renders, and the text drawn on renders checked with the copy) Brand templates: SVG layouts with text, logo and image slots in brand colours, rendered to PNG in a worker; the template and its inputs are the editable source; text contrast checked in code | M | 4.3.1 | the same template and inputs render the same bytes (one asset version) |
-| 4.2.4 | (part 2 built 2026-12-14: `POST /assets/generations` makes an image as an asset version that goes through the upload checks, with its generation record, cost and a generated licence; part 1 built 2026-12-14: `MediaGateway` with the `MediaProvider` interface, prices per image, fallback, quotas and spend limits in the `model_usage` ledger, the deterministic fake; staging and production have no provider until OD-16) `MediaProvider` interface (image and asynchronous video generation) in the model gateway with cost and limits per request, a fake provider for tests, and the real provider chosen in OD-16 | M | 2.1.1, 2.1.4, OD-16 | a generation records provider, model, inputs hash and cost; a provider error fails the task with the reason |
+| 4.2.4 | (images from Stability AI on Amazon Bedrock built 2026-12-18, OD-16 decided, ADR-025; Luma Ray2 video built 2026-12-18 as `POST /assets/videos` and the `VideoGeneration` workflow, migration 0210 video_job; part 2 built 2026-12-14: `POST /assets/generations` makes an image as an asset version that goes through the upload checks, with its generation record, cost and a generated licence; part 1 built 2026-12-14: `MediaGateway` with the `MediaProvider` interface, prices per image, fallback, quotas and spend limits in the `model_usage` ledger, the deterministic fake; staging and production have no provider until OD-16) `MediaProvider` interface (image and asynchronous video generation) in the model gateway with cost and limits per request, a fake provider for tests, and the real provider chosen in OD-16 | M | 2.1.1, 2.1.4, OD-16 | a generation records provider, model, inputs hash and cost; a provider error fails the task with the reason |
 
 ### E4.3 Asset library
 | ID | Task | Size | → | AC |
@@ -505,7 +505,7 @@ Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live
 ### E7.7 Commercial dashboards
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 7.7.1 | **Built (2026-12-17, ads twins and sample orders): `mos.commerce.commercial` computes when read, per brand, realm and window (7, 30 or 90 days), ad spend (confirmed and estimated, `ad_spend@1`), sales after refunds, MER, CAC (cost scope ad spend only, the proposed OD-11 default), ROAS per model (`first_party_roas@1`, overall and per ad channel) and what is left after ad spend (`contribution_after_ad_spend@1`); every MetricValue names its model and window; per currency with no FX. `GET /commercial`, Studio "Money". Tests: `tests/test_commercial.py`, `apps/web/test/commercial.test.ts`, `e2e/money.spec.ts`.** Registry KPIs and a Studio "Commercial" page: confirmed spend, first-party revenue, MER, ROAS (attributed revenue over spend, model and window always in the output), CAC (cost scope per organization, OD-11), contribution where margins are known; each with its model, window, limitations and classification | M | 7.6.2, 7.5.1 | every number names its model and window |
+| 7.7.1 | **Built (2026-12-17, ads twins and sample orders): `mos.commerce.commercial` computes when read, per brand, realm and window (7, 30 or 90 days), ad spend (confirmed and estimated, `ad_spend@1`), sales after refunds, MER, CAC (cost scope ad spend only, the proposed OD-11 default), ROAS per model (`first_party_roas@1`, overall and per ad channel) and what is left after ad spend (`contribution_after_ad_spend@1`); every MetricValue names its model and window; per currency with no FX. `GET /commercial`, Studio "Money". Tests: `tests/test_commercial.py`, `apps/web/test/commercial.test.ts`, `e2e/money.spec.ts`. OD-11 decided 2026-12-18: CAC counts ad spend plus the brand's AI use (`ai_cost@1` from `model_usage`, live only); AI in USD beside rupee ad spend is its own value (`cac_ai`), never converted.** Registry KPIs and a Studio "Commercial" page: confirmed spend, first-party revenue, MER, ROAS (attributed revenue over spend, model and window always in the output), CAC (cost scope per organization, OD-11), contribution where margins are known; each with its model, window, limitations and classification | M | 7.6.2, 7.5.1 | every number names its model and window |
 
 ### E7.8 Emergency pause
 | ID | Task | Size | → | AC |
@@ -563,7 +563,7 @@ Planned 2026-12-17 by the owner's standing instruction to continue straight into
 ### E8.5 Learning records
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 8.5.1 | `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
+| 8.5.1 | **Built (PR #319, migration 0190): `mos.learnings`; promoted learnings become `confirmed` facts keyed `learning.<id>`.** `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
 
 ### E8.6 Workflow builder
 | ID | Task | Size | → | AC |
@@ -590,7 +590,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test) |
-| 9.1.2 | Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
+| 9.1.2 | **Built (PR #263, migration 0192): `custom_role` and `custom_role_version`, rules in `mos/iam/roles.py`; the role matrix tests run each built-in role's custom copy.** Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
 
 ### E9.2 Billing and usage
 | ID | Task | Size | → | AC |
@@ -602,12 +602,12 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.3 Report builder
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.3.1 | Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
+| 9.3.1 | **Built (PR #260, migration 0191): `mos.reports`, run and CSV export; no scheduled email delivery yet, breakdown by channel and period only.** Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
 
 ### E9.4 Localization
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.4.1 | UI strings in message catalogues (English first, Hindi next), number, currency and date formatting by the organization's locale (Indian grouping for INR) | M | new navigation | no hard-coded strings in new pages (lint) |
+| 9.4.1 | UI strings in message catalogues (English first, Hindi next), number, currency and date formatting by the organization's locale (Indian grouping for INR). Built in part: catalogues and the unsubscribe page (#299); a per-person language on Preferences with the menu in Hindi (preview), light/dark/auto theme and the organization's default currency (2026-12-18) | M | new navigation | no hard-coded strings in new pages (lint) |
 
 ### E9.5 Scale and disaster recovery
 | ID | Task | Size | → | AC |
@@ -817,32 +817,32 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.1 Customer groups (recency, frequency, value)
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.1.1 | `mos.customer_groups`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
-| H.1.2 | Snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
+| H.1.1 | **Built (2026-12-17, migration 0130):** `mos.customers.rfm`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
+| H.1.2 | **Built (2026-12-17), except the scheduled recompute and contact links:** snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
 | H.1.3 | Targeting: a group becomes an audience segment (`audience_segment.definition` `{kind: customer_group}`) that email campaigns and WhatsApp broadcasts can pick; only contacts whose consent allows the channel are sent to | S | H.1.2, 6.5.x, 6.6.2 | a group member without consent is left out and counted |
 | H.1.4 | Page "Customer groups" (Results): groups, how many, value, and "use for a message" | M | H.1.2 | browser test |
 
 ### EH.2 Referral and loyalty programmes
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.2.1 | `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
-| H.2.2 | Tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
-| H.2.3 | Loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
+| H.2.1 | **Built (2026-12-17, migration 0131):** `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
+| H.2.2 | **Built (2026-12-17):** tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
+| H.2.3 | **Built (2026-12-17, migration 0132; a lapse takes the whole balance after the days without an order):** loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
 | H.2.4 | Results into `measurement`: referred orders, revenue, reward cost, cost per referred order; page "Referrals and loyalty" (Results) | M | H.2.2 | browser test |
 
 ### EH.3 Abandoned booking recovery
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once |
-| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours |
-| H.3.3 | Sending: each step is an `ActionRequest` (`recovery.send`) with the idempotency key `recovery:<checkout>:<step>`; only contacts whose consent allows marketing on that channel; at L3 and up routine, below that a person approves the rule once | M | H.3.2 | a contact without consent is never messaged |
+| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once. **Built (migration 0133)** |
+| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours. **Built (migration 0133): planning only; sending is H.3.3** |
+| H.3.3 | Sending: each step is an `ActionRequest` (`recovery.send`) with the idempotency key `recovery:<checkout>:<step>`; only contacts whose consent allows marketing on that channel; at L3 and up routine, below that a person approves the rule once | M | H.3.2 | a contact without consent is never messaged. **Built (migration 0134)**: each step's due follow-ups go as one ordinary `email.send` or `whatsapp.broadcast` request to those contacts only, not a new `recovery.send` type, so the gateway, consent, budgets and batch sending already built apply unchanged; it runs as the person who turned the rule on |
 | H.3.4 | Results: recovered bookings and value by step and channel into `measurement`; page "Booking recovery" (Reach customers) | M | H.3.3 | browser test |
 
 ### EH.4 Budget planner
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.4.1 | Response curves in code from the brand's own spend records and outcomes per channel (diminishing returns fit, `curve@1`), with the days used and a fit quality; too little history is `unavailable` with the reason | M | 7.1.3, 7.6.x | fewer than 14 days with spend gives unavailable |
-| H.4.2 | Scenarios: "move X from A to B" or a new split of a total; forecast outcomes per channel with a low and high range, labelled `forecast`, kept with inputs; never changes a budget | M | H.4.1 | a scenario names the curves it used |
+| H.4.1 | Response curves in code from the brand's own spend records and outcomes per channel (diminishing returns fit, `curve@1`), with the days used and a fit quality; too little history is `unavailable` with the reason | M | 7.1.3, 7.6.x | fewer than 14 days with spend gives unavailable. **Built (migration 0135)**: `mos.budget_planner.curves` (`y + 1 = a·s^b`, 0 < b ≤ 1, log-log least squares, R² quality, 80% band); spend from `spend_record`, counts from `mos.measurement.daily` |
+| H.4.2 | Scenarios: "move X from A to B" or a new split of a total; forecast outcomes per channel with a low and high range, labelled `forecast`, kept with inputs; never changes a budget | M | H.4.1 | a scenario names the curves it used. **Built (migration 0135)**: `budget_scenario`; a move (from a channel or new money) or a split over 7 to 92 days; conversions never totalled across platforms |
 | H.4.3 | Platform estimates next to ours (twins first): Meta delivery estimate curve, Google keyword forecast; shown with their source | S | H.4.2, 7.2.1 | a platform estimate is labelled with its source |
 | H.4.4 | "Apply this plan" makes budget change proposals through the existing budget routes (loosening needs the owner and step-up) | S | H.4.2, 7.1.1 | applying never skips step-up |
 | H.4.5 | Page "Budget planner" (Results) | M | H.4.2 | browser test |
@@ -850,34 +850,34 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.5 Weekly AI marketing review
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero |
-| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed |
+| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero. **Built (migration 0136)**: `mos.marketing_review` (`review@1`): objectives' KPIs, ad spend and orders per currency, best and weakest post by impressions, approvals waiting, open checkouts, new ideas |
+| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed. **Built**: approvals (soonest expiry), a KPI or orders moved the wrong way by 25%+, booking follow-ups paused or missing, the best new idea; ranked by urgency then stake |
 | H.5.3 | Plain summary: `d10.weekly_reviewer` writes the words from the facts only (a number no fact has is held, as in X.4.1); draft until evaluated, the facts and actions show without it | M | H.5.2 | a summary with an unknown number is held |
-| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand |
+| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand. **Built** (kind and one review per brand and week); the default Monday 9:00 schedule and a notification are not done |
 | H.5.5 | Page "Weekly review" (Home) | M | H.5.4 | browser test |
 
 ### EH.6 Multi-language content
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation |
-| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA |
+| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation. **Built** (migration 0137, `mos.languages`, `PUT/GET /languages`) |
+| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA. **Built** for versions people write (checks `fields_match@1`, `format_limits@1`, `glossary_kept@1`, `figures_kept@1`; approval by someone else with every check passed); `d4.translator` drafts not built (needs a live eval) |
 | H.6.3 | Publishing a language version through the existing publishing engine (its own idempotency key), and pages (site changes, E6.1) the same way | M | H.6.2, 5.3.x, 6.1.x | a version publishes only after approval |
 | H.6.4 | Language column on Studio content and a "Languages" panel | M | H.6.2 | browser test |
 
 ### EH.7 Brand safety monitor
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned |
+| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned. **Built** (migration 0138, `mos.brand_safety`, `POST/GET /brand-safety/rules`) |
 | H.7.2 | Placements: publisher delivery reports read per ad set (twin first); each publisher matched against the rules in code; a match is a `safety_alert` with the impressions | M | H.7.1, 7.2.1 | the same report read twice alerts once |
-| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts |
+| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts. **Built** (`lookalike@1`, `POST /brand-safety/scans`, `/safety-alerts`; report pages confirmed for Instagram/Threads, X, YouTube) |
 | H.7.4 | Blocking: "block this" adds the publisher to the brand's block list through the gateway (`ads.block_publishers`); below L4 a person approves | M | H.7.2, 2.4.1 | a block is never sent without a request |
 | H.7.5 | Page "Brand safety" (AI controls) and alerts | M | H.7.2 | browser test |
 
 ### EH.8 AI video ads
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered |
-| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused |
+| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered. **Built** (`mos.video`, `GET /video-ads/candidates`, ranked by engagement rate; hero score not used yet) |
+| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused. **Built** in code (`video_plan@1`, migration 0139, `POST /video-plans`); `d4.video_writer` script not built |
 | H.8.3 | Video generation on `MediaProvider` (asynchronous, fake first; OD-16 chooses the real one): scenes rendered, joined, stored as an asset version through the upload checks, with cost in the `model_usage` ledger | L | H.8.2, 4.2.4 | a provider failure fails the job with the reason |
 | H.8.4 | The video becomes a draft adaptation for Reels and Shorts formats (QA checks duration, ratio, safe zone), then an ad creative through the paid flow (7.4.2) | M | H.8.3, 7.4.2 | a video without QA passed cannot be launched |
 | H.8.5 | "Make a video ad" on a post and the video in Studio | M | H.8.3 | browser test |

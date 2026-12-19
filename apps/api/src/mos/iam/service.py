@@ -11,9 +11,10 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.iam import roles as custom_roles
 from mos.iam.auth import Claims
-from mos.iam.models import AppUser, Membership
-from mos.iam.permissions import ROLES, permissions_for
+from mos.iam.models import AppUser, CustomRole, Membership
+from mos.iam.permissions import CUSTOM, ROLES, permissions_for
 
 
 async def upsert_user(session: AsyncSession, claims: Claims) -> AppUser:
@@ -49,6 +50,17 @@ class MembershipView:
     membership: Membership
     email: str
     name: str | None
+    custom_role_name: str | None = None
+
+
+async def member_permissions(session: AsyncSession, membership: Membership) -> frozenset[str]:
+    """What a membership's role grants: the built-in matrix, or the custom role's current
+    version (backlog 9.1.2)."""
+    if membership.role == CUSTOM and membership.custom_role_id is not None:
+        return await custom_roles.permissions_of(
+            session, membership.organization_id, membership.custom_role_id
+        )
+    return permissions_for(membership.role)
 
 
 async def context_for(session: AsyncSession, org_id: UUID, user_id: UUID) -> OrgContext:
@@ -68,7 +80,7 @@ async def context_for(session: AsyncSession, org_id: UUID, user_id: UUID) -> Org
         actor_id=user_id,
         user_id=user_id,
         role=membership.role,
-        permissions=permissions_for(membership.role),
+        permissions=await member_permissions(session, membership),
         brand_ids=frozenset(membership.brand_ids) if membership.brand_ids is not None else None,
     )
 
@@ -76,13 +88,14 @@ async def context_for(session: AsyncSession, org_id: UUID, user_id: UUID) -> Org
 async def list_members(session: AsyncSession, ctx: OrgContext) -> list[MembershipView]:
     rows = (
         await session.execute(
-            select(Membership, AppUser.email, AppUser.name)
+            select(Membership, AppUser.email, AppUser.name, CustomRole.name)
             .join(AppUser, AppUser.id == Membership.user_id)
+            .outerjoin(CustomRole, CustomRole.id == Membership.custom_role_id)
             .where(Membership.organization_id == ctx.org_id)
-            .order_by(AppUser.email)
+            .order_by(AppUser.email, Membership.id)
         )
     ).all()
-    return [MembershipView(m, email, name) for m, email, name in rows]
+    return [MembershipView(m, email, name, role_name) for m, email, name, role_name in rows]
 
 
 async def _active_owner_count(session: AsyncSession, org_id: UUID) -> int:
@@ -108,28 +121,58 @@ async def update_membership(
     status: str | None,
     brand_ids: list[UUID] | None,
     brand_ids_set: bool,
+    custom_role_id: UUID | None = None,
 ) -> Membership:
+    """Changes a member. Nobody grants a role, built-in or custom, with permissions they do
+    not hold, nor changes a member who holds permissions they do not (backlog 9.1.2)."""
     membership = await session.get(Membership, membership_id, with_for_update=True)
     if membership is None or membership.organization_id != ctx.org_id:
         raise not_found("membership")
+    if role is not None and custom_role_id is not None:
+        raise ProblemError(
+            422, "validation_failed", "give either a built-in role or a custom role, not both"
+        )
     touches_owner = membership.role == "owner" or role == "owner"
     if touches_owner and ctx.role != "owner":
         raise ProblemError(403, "forbidden", "only owners can grant or change owner access")
     if role is not None and role not in ROLES:
         raise ProblemError(422, "validation_failed", f"unknown role '{role}'")
+    granted: frozenset[str] | None = None
+    if custom_role_id is not None:
+        found = await custom_roles.active_role(session, ctx.org_id, custom_role_id)
+        if found is None:
+            raise not_found("role")
+        granted = await custom_roles.permissions_of(session, ctx.org_id, found.id)
+    elif role is not None:
+        granted = permissions_for(role)
+    if not (await member_permissions(session, membership)) <= ctx.permissions:
+        raise ProblemError(
+            403, "exceeds_own_permissions", "this member holds permissions you do not"
+        )
+    if granted is not None and not granted <= ctx.permissions:
+        lacking = sorted(granted - ctx.permissions)
+        raise ProblemError(
+            403,
+            "exceeds_own_permissions",
+            f"you cannot grant permissions you do not hold: {', '.join(lacking)}",
+            lacking,
+        )
+    new_role = CUSTOM if custom_role_id is not None else role
     losing_owner = membership.role == "owner" and (
-        (role is not None and role != "owner") or status == "revoked"
+        (new_role is not None and new_role != "owner") or status == "revoked"
     )
     if losing_owner and await _active_owner_count(session, ctx.org_id) <= 1:
         raise ProblemError(409, "last_owner", "an organization must keep at least one owner")
 
     before = {
         "role": membership.role,
+        "custom_role_id": str(membership.custom_role_id) if membership.custom_role_id else None,
         "status": membership.status,
         "brand_ids": membership.brand_ids,
     }
-    if role is not None:
-        membership.role = role
+    if new_role is not None:
+        membership.role = new_role
+        membership.custom_role_id = custom_role_id
     if status is not None:
         membership.status = status
     if brand_ids_set:
@@ -147,6 +190,9 @@ async def update_membership(
             },
             "after": {
                 "role": membership.role,
+                "custom_role_id": str(membership.custom_role_id)
+                if membership.custom_role_id
+                else None,
                 "status": membership.status,
                 "brand_ids": [str(b) for b in membership.brand_ids]
                 if membership.brand_ids

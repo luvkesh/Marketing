@@ -5,7 +5,9 @@ Unit tests need nothing. Tests marked ``integration`` get a fresh database
 """
 
 import asyncio
+import os
 import socket
+import sys
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
 from uuid import UUID
@@ -32,6 +34,29 @@ from mos.core.storage import S3ObjectStore
 from mos.iam.models import AppUser
 from mos.tenancy.service import CreatedOrganization, create_organization
 from tests.doubles import ScriptedScanner, SwitchableEmbedder
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config: pytest.Config) -> None:
+    """Exit with pytest's own status once it has reported, skipping interpreter teardown.
+
+    After every test passed, the integration run sometimes died with SIGSEGV (exit 139)
+    in the interpreter's final garbage collection ("Garbage-collecting, <no Python
+    frame>"): a native extension's object freed after its library was torn down. It
+    happened on main too, and on a seemingly random subset of runs. Every test, fixture
+    teardown and report has finished by now, so leaving here changes no result; it only
+    stops that crash from turning a green run red.
+    """
+    status = getattr(config, "_mos_exitstatus", None)
+    if status is None:
+        return
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(int(status))
+
+
+def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
+    session.config._mos_exitstatus = exitstatus  # type: ignore[attr-defined]
 
 
 @dataclass

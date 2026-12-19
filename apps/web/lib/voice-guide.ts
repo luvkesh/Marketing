@@ -35,6 +35,20 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Campaigns. A campaign groups the posts, emails and ads for one push, such as a holiday sale. Open one to see its plan, its content and how it is doing.",
   calendar:
     "This is the Calendar. It shows what is planned to go out, and when. Switch between month, week and list views, and open an item to see or change it.",
+  festivals:
+    "This is Festivals and seasons. It lists holidays and busy seasons for your business, so the AI team can plan posts and offers ahead. Add or edit dates that matter to you.",
+  "page-tests":
+    "This is Page tests. Try two versions of a web page and see which one gets more people to act. Start a test, then wait until the result says it is clear.",
+  reviews:
+    "This is Reviews. Customer reviews from your listings and app stores come here. Read them, and approve the replies the AI team drafts before they are posted.",
+  creators:
+    "This is Creators. Find people who make content your customers follow, and keep notes on the ones you might work with. Paid posts must carry a clear ad label.",
+  leads:
+    "This is Leads. It scores the people who showed interest, so you can see who is most likely to buy. You can send them to your sales system after you confirm.",
+  voice:
+    "This is What customers say. It groups what customers write in comments and reviews into topics, such as complaints or praise. Add your own topics to watch.",
+  alerts:
+    "This is Alerts. Choose what you want to hear about on your phone, such as items waiting for approval. Add the app to your Home Screen to get alerts.",
   competitors:
     "This is Competitors. Watch what other businesses in your market post, advertise and charge. Add a competitor to start following them.",
   schedules:

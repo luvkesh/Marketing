@@ -182,6 +182,8 @@ async def compare(
     conditions += [
         MetricObservation.period_start >= previous.start,
         MetricObservation.period_end <= current.end,
+        # An upper bound on the partition key: only the window's months are read.
+        MetricObservation.period_start <= current.end,
     ]
     days = set(
         await session.scalars(select(MetricObservation.period_start).where(*conditions).distinct())

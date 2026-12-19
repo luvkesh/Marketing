@@ -24,7 +24,18 @@ function withCurrent(options: Option[], current: string | null | undefined, labe
 }
 
 /** The fields of the plan and edit forms; `e` fills them in for an edit. */
-export function EntryFields({ idPrefix, choices, e }: { idPrefix: string; choices: EntryChoices; e?: Entry }) {
+export function EntryFields({
+  idPrefix,
+  choices,
+  e,
+  start,
+}: {
+  idPrefix: string;
+  choices: EntryChoices;
+  e?: Entry;
+  /** A new entry's topic and day, when another page suggests them (festivals). */
+  start?: { topic: string; date: string };
+}) {
   const id = (name: string) => `${idPrefix}-${name}`;
   const optional = (name: string, label: string, options: Option[], value: string | null | undefined, hint?: string) => (
     <Field id={id(name)} label={label} hint={hint}>
@@ -41,11 +52,11 @@ export function EntryFields({ idPrefix, choices, e }: { idPrefix: string; choice
   return (
     <>
       <Field id={id("topic")} label="Topic">
-        <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic} />
+        <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic ?? start?.topic} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field id={id("date")} label="Day">
-          <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10)} />
+          <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
         </Field>
         <Field id={id("time")} label="Time" hint="The brand's time zone.">
           <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />

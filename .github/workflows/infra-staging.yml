@@ -88,12 +88,15 @@ jobs:
             echo "=== $svc"
             aws logs filter-log-events --log-group-name "/mos-staging/$svc" --start-time "$start" \
               --filter-pattern '?error ?Error ?ERROR ?Traceback ?exception ?Exception ?digest ?" 500 "' \
-              --query 'events[].message' --output text | tr '\t' '\n' | tail -n 120 \
+              --output json | jq -r '.events | sort_by(.timestamp) | .[] | "\((.timestamp/1000)|todate) \(.message)"' | tail -n 80 \
               | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g;
                         s/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g;
                         s/(sk-ant-|tmprl)[A-Za-z0-9_-]+/<key>/g;
                         s/(code|state|token|secret|password|cookie)=[^ &"]+/\1=<redacted>/Ig'
           done
+          echo "=== services"
+          aws ecs describe-services --cluster mos-staging --services api web orchestration connectors agents relay \
+            --query 'services[].{name: serviceName, running: runningCount, desired: desiredCount, events: events[0:3].message}' --output json
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.3

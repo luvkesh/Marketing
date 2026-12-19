@@ -76,11 +76,9 @@ export default async function Landing({
   const { error } = await searchParams;
   return (
     <div className="sg">
-      <script
-        type="application/ld+json"
-        // Structured data for search engines; jsonLd escapes "<" so it cannot close the tag.
-        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(siteUrl())) }}
-      />
+      {/* Structured data for search engines. React writes script text as it is, and jsonLd
+          escapes "<", so the data cannot close the tag. */}
+      <script type="application/ld+json">{jsonLd(structuredData(siteUrl()))}</script>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
         Skip to content
       </a>

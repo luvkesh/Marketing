@@ -36,5 +36,22 @@ Also built in P2: a **per-call spend limit** for agent executions. The gateway l
 | Research sweeps | daily light + weekly deep |
 These feed a spreadsheet model (to be built in P2 with real price tables) giving cost per brand per month by tier, which informs SaaS pricing (OD-03).
 
-## 6. Pricing implications (for discussion)
-AI production cost is variable and can exceed subscription revenue for video-heavy brands → plan tiers with included AI credits + metered overage, and hard per-org AI budgets by default.
+## 6. Pricing (OD-03, approved by the owner 2026-12-19)
+The owner approved launch prices set low to win the first users. The price list is data: `apps/api/src/mos/plans/price_list.v1.yaml`, read and checked by `mos.plans.price_list` (integer paise, before 18% GST). A published version never changes; new prices are a new file and version.
+
+| | Pay as you go | Starter | Growth | Scale |
+|---|---|---|---|---|
+| Price a month (INR, before GST) | none; credit packs | 1,999 | 5,999 | 14,999 |
+| Credits a month | what is bought | 2,000 | 6,500 | 18,000 |
+| Autopilot (scheduled work) | no | yes | yes | yes |
+| Brands / people / posts a month | 1 / 1 / 15 | 1 / 2 / 30 | 3 / 5 / 100 | 10 / 15 / 300 |
+
+Credit packs: 999 for 1,000, 2,499 for 2,750, 4,999 for 6,000; valid 12 months; subscribers get 10% more. Yearly billing charges 10 months. Trial: 14 days of Growth, 500 credits, no video, no card.
+
+Credits per action: post 60, another channel's version 15, image 20, monthly plan / research report / weekly review 60, drafted reply 12, assistant question 10, 5-second video 700 (540p) or 1,400 (720p). Publishing, scheduling, reading results and connecting accounts cost none.
+
+**Cost basis** (96 INR to the dollar, a planning rate): one agent call cost $0.048 on average over the 72 eval cases in `agents/eval_results.json` ($3.45 in total, all on Claude Opus 5.5), about 4.60 INR; an image $0.08 (7.70 INR); video $0.75 a second at 540p and $1.50 at 720p (360 and 720 INR for 5 seconds). A credit spent on text or images costs about 0.40 INR and on video 0.51 INR. WhatsApp message fees and ad spend are paid by the customer to Meta and Google on their own accounts, with no markup.
+
+**Estimates, not measured:** about five agent calls for a finished post, customers using about 60% of their credits, and hosting of 400 to 2,000 INR per customer a month (the app is not on AWS yet). With them the margin at typical use is 54% (Starter), 59% (Growth) and 56% (Scale); with every credit used 38%, 41% and 37%; with every credit spent on video 27%, 29% and 23%. The credit list must be checked against a month of real use (the Costs page) before a public launch.
+
+**Built:** the price list and `python -m mos.cli plans-sync --actor <who>`, which adds the list's plans to the plan catalogue as `payg_v1`, `starter_v1`, `growth_v1` and `scale_v1` with the limits the app enforces today (people, brands, posts and AI spend a month). Until the credit balance exists, each plan's monthly AI spend limit is a safety cap: the worst case cost of its credits (all video), $11, $35 and $96, and $32 for pay as you go (its largest pack). **Not built:** the credit balance and the stop when it runs out (backlog 9.2.4), feature limits per plan and autopilot off for pay as you go (9.2.5), charging and GST invoices (9.2.3, OD-20), a pricing page.

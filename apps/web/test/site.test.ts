@@ -1,8 +1,23 @@
+import { statSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { FAQS, FEATURES, PRIVATE_PATHS, SITE_DESCRIPTION, SITE_TITLE, TOUR, jsonLd, siteUrl, structuredData } from "@/lib/site";
+import {
+  FAQS,
+  FEATURES,
+  PRIVATE_PATHS,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  TOUR,
+  VIDEO_TOUR,
+  jsonLd,
+  siteUrl,
+  structuredData,
+  videoPartAt,
+} from "@/lib/site";
 
 describe("landing page search data", () => {
   it("uses the deploy URL and refuses anything that is not a bare origin", () => {
@@ -20,8 +35,8 @@ describe("landing page search data", () => {
   it("describes the software and every FAQ answer in structured data", () => {
     const data = structuredData("https://marketing.example.com") as { "@graph": { "@type": string }[] };
     const types = data["@graph"].map((n) => n["@type"]);
-    expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication", "FAQPage"]);
-    const faq = data["@graph"][3] as unknown as { mainEntity: unknown[] };
+    expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication", "VideoObject", "FAQPage"]);
+    const faq = data["@graph"][4] as unknown as { mainEntity: unknown[] };
     expect(faq.mainEntity).toHaveLength(FAQS.length);
     // No invented ratings or customer counts.
     expect(JSON.stringify(data)).not.toMatch(/"(aggregateRating|review|offers)":/);
@@ -52,5 +67,47 @@ describe("landing page search data", () => {
       expect(step.say.length).toBeLessThanOrEqual(200);
       expect(step.say).not.toMatch(/\d|guarantee|best|#1|customers love/i);
     }
+  });
+
+  it("describes the product tour video to search engines with its real files", () => {
+    const data = structuredData("https://marketing.example.com") as { "@graph": Record<string, unknown>[] };
+    const video = data["@graph"].find((n) => n["@type"] === "VideoObject");
+    expect(video).toMatchObject({
+      name: VIDEO_TOUR.title,
+      thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
+      contentUrl: "https://marketing.example.com/landing/tour.mp4",
+      duration: "PT40S",
+      uploadDate: "2026-12-19T00:00:00+05:30",
+    });
+    const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+    expect(software?.image).toBe("https://marketing.example.com/landing/tour-poster.webp");
+  });
+
+  it("keeps the tour video light, in order and honest", () => {
+    // The page must stay fast: the files are only fetched when the video is watched, and stay small.
+    const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(2_000_000);
+    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(2_000_000);
+    expect(size(VIDEO_TOUR.poster)).toBeLessThanOrEqual(120_000);
+
+    const starts = VIDEO_TOUR.parts.map((p) => p.start);
+    expect(starts[0]).toBe(0);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(new Set(starts).size).toBe(starts.length);
+    expect(Math.max(...starts)).toBeLessThan(VIDEO_TOUR.seconds);
+    for (const part of VIDEO_TOUR.parts) {
+      expect(part.title.length).toBeLessThanOrEqual(40);
+      expect(part.text.length).toBeLessThanOrEqual(110);
+      expect(`${part.title} ${part.text}`).not.toMatch(/\d|guarantee|best|#1|customers love/i);
+    }
+  });
+
+  it("knows which part of the video is on screen", () => {
+    expect(videoPartAt(0)?.title).toBe("Tell it what you want.");
+    expect(videoPartAt(5.59)?.title).toBe("Tell it what you want.");
+    expect(videoPartAt(5.6)?.title).toBe("One calm home.");
+    expect(videoPartAt(30)?.title).toBe("You stay in charge.");
+    expect(videoPartAt(39.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(-1)).toBeUndefined();
   });
 });

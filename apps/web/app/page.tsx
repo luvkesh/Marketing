@@ -3,12 +3,12 @@ import "./landing.css";
 import { InlineAlert } from "@mos/ui";
 import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
 import { LandingTour } from "@/components/landing-tour";
+import { LandingVideo } from "@/components/landing-video";
 import { readSession } from "@/lib/auth";
 import {
   FAQS,
@@ -154,19 +154,7 @@ export default async function Landing({
           </div>
 
           <div className="mx-auto mt-20 max-w-5xl md:mt-24">
-            <div className="sg-shot">
-              <Image
-                src="/landing/setup-goals.webp"
-                alt="Super Grow OS guided setup: choosing marketing goals such as more sales, more enquiries and showing up in Google search"
-                width={2000}
-                height={1406}
-                unoptimized
-                loading="eager"
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 1024px, 100vw"
-                className="h-auto w-full"
-              />
-            </div>
+            <LandingVideo />
           </div>
         </section>
 

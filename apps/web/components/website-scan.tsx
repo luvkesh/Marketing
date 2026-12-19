@@ -10,6 +10,7 @@ import {
   SOCIAL_LABEL,
   changeLines,
   pageLabel,
+  pictureState,
   priceShown,
   readFailure,
   readProgress,
@@ -120,9 +121,19 @@ export function WebsiteScanReview({
   const found = scan.found;
   const changes = changeLines(scan.changes);
   const domain = scan.domain;
-  const nothing = !found.colors.length && !found.fonts.length && !found.logos.length && !found.products.length;
+  const nothing =
+    !found.colors.length && !found.fonts.length && !found.logos.length && !found.products.length && !found.images.length;
+  const pictureBadge = (url: string) => {
+    const state = pictureState(scan, url);
+    if (state === "copied") return <Badge tone="success">In Media library</Badge>;
+    if (state === "requested") return <Badge>Copying…</Badge>;
+    if (state === "refused") return <Badge tone="warning">Couldn&apos;t copy</Badge>;
+    return null;
+  };
+  const copying = [...found.logos, ...found.images].some((p) => pictureState(scan, p.url) === "requested");
   return (
     <div className="flex flex-col gap-5">
+      {copying ? <PollRefresh seconds={5} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">
           Read {scan.pages_scanned} {scan.pages_scanned === 1 ? "page" : "pages"} of <span className="font-medium text-fg">{domain}</span> on{" "}
@@ -194,6 +205,7 @@ export function WebsiteScanReview({
                     {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
                     <img src={l.url} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" loading="lazy" />
                     <span className="text-fg-muted">{LOGO_KIND[l.kind]}</span>
+                    {pictureBadge(l.url)}
                   </Pick>
                 ))}
               </div>
@@ -213,6 +225,39 @@ export function WebsiteScanReview({
               </div>
             </fieldset>
           ) : null}
+          {found.images.length ? (
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Photos</legend>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {found.images.map((img, i) => {
+                  const asked = pictureState(scan, img.url) !== null;
+                  return (
+                    <li key={img.url}>
+                      <label className="flex flex-col gap-1 rounded-md border border-border p-1.5 text-[13px]">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
+                        <img
+                          src={img.url}
+                          alt={img.alt ?? `Photo ${i + 1} from your website`}
+                          className="aspect-square w-full rounded object-cover"
+                          loading="lazy"
+                        />
+                        <span className="flex items-center gap-1.5">
+                          <input type="checkbox" name="images" value={img.url} disabled={asked} />
+                          {asked ? pictureBadge(img.url) : `Photo ${i + 1}`}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
+          ) : null}
+          {found.images.length || found.logos.length ? (
+            <label className="flex items-center gap-1.5 text-sm">
+              <input type="checkbox" name="pictures_owned" />
+              These pictures are our own, and we may use them in our marketing
+            </label>
+          ) : null}
           <p className="text-[13px] text-fg-muted">
             Colours, fonts and logos go to{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
@@ -222,36 +267,14 @@ export function WebsiteScanReview({
             <Link className="text-accent hover:underline" href={`${brandBase}/catalog`}>
               Products
             </Link>
-            ; one you already have is updated.
-          </p>
-        </ActionForm>
-      )}
-
-      {found.images.length ? (
-        <section aria-label="Photos on your website">
-          <h3 className="mb-1.5 text-[13px] font-medium">Photos on your website</h3>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {found.images.slice(0, 12).map((img, i) => (
-              <li key={img.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
-                <img
-                  src={img.url}
-                  alt={img.alt ?? `Photo ${i + 1} from your website`}
-                  className="aspect-square w-full rounded object-cover"
-                  loading="lazy"
-                />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-[13px] text-fg-muted">
-            To use one in your posts, upload it to the{" "}
+            ; one you already have is updated. Logos and photos you tick are copied to your{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/assets`}>
               Media library
             </Link>
-            .
+            . If you don&apos;t tick that they&apos;re your own, add their licence there before using them in a post.
           </p>
-        </section>
-      ) : null}
+        </ActionForm>
+      )}
 
       {found.socials.length ? (
         <section aria-label="Your social pages" className="text-sm">

@@ -113,3 +113,14 @@ export function wasKept(scan: BrandScan, kind: "colors" | "fonts" | "logos" | "p
   const kept = scan.applied[kind];
   return Array.isArray(kept) && kept.some((k) => String(k).toLowerCase() === key.toLowerCase());
 }
+
+/** A picture's copy into the media library: requested, copied, refused, or not asked for. */
+export function pictureState(scan: BrandScan, url: string): "requested" | "copied" | "refused" | null {
+  const media = scan.applied.media;
+  if (!Array.isArray(media)) return null;
+  const found = media.find((m) => typeof m === "object" && m !== null && (m as { url?: unknown }).url === url) as
+    | { status?: string }
+    | undefined;
+  const status = found?.status;
+  return status === "requested" || status === "copied" || status === "refused" ? status : null;
+}

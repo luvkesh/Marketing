@@ -221,8 +221,15 @@ export async function readWebsite(org: string, brand: string, back: string, _pre
 /** Keeps what the person ticked: colours, fonts and logos for the brand guidelines, products for Products. */
 export async function keepFromScan(org: string, brand: string, scan: string, back: string, _prev: FormState, form: FormData): Promise<FormState> {
   const picked = (name: string) => form.getAll(name).map(String);
-  const body = { colors: picked("colors"), fonts: picked("fonts"), logos: picked("logos"), products: picked("products") };
-  if (!body.colors.length && !body.fonts.length && !body.logos.length && !body.products.length) {
+  const body = {
+    colors: picked("colors"),
+    fonts: picked("fonts"),
+    logos: picked("logos"),
+    products: picked("products"),
+    images: picked("images"),
+    pictures_owned: form.get("pictures_owned") === "on",
+  };
+  if (!body.colors.length && !body.fonts.length && !body.logos.length && !body.products.length && !body.images.length) {
     return { error: "Tick at least one thing to keep." };
   }
   const client = await api(back);
@@ -236,7 +243,10 @@ export async function keepFromScan(org: string, brand: string, scan: string, bac
     kept.data.sections.length ? "your brand guidelines" : null,
     kept.data.products_added || kept.data.products_updated ? "Products" : null,
   ].filter(Boolean);
-  return { ok: `Saved to ${parts.join(" and ")}.` };
+  const saved = parts.length ? `Saved to ${parts.join(" and ")}.` : "";
+  const n = kept.data.pictures;
+  const copying = n ? ` ${n} ${n === 1 ? "picture is" : "pictures are"} being copied to your Media library.` : "";
+  return { ok: `${saved}${copying}`.trim() };
 }
 
 /** Asks the brand profiler to draft the brand's voice from the pages read; drafts wait on Guidelines. */

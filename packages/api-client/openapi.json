@@ -5408,6 +5408,16 @@
             "title": "Fonts",
             "type": "array"
           },
+          "images": {
+            "default": [],
+            "description": "Photo addresses to copy into the media library.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 24,
+            "title": "Images",
+            "type": "array"
+          },
           "logos": {
             "default": [],
             "description": "Logo addresses.",
@@ -5417,6 +5427,12 @@
             "maxItems": 10,
             "title": "Logos",
             "type": "array"
+          },
+          "pictures_owned": {
+            "default": false,
+            "description": "The business owns these pictures: they get an 'owned' licence. Logos kept are copied into the media library too.",
+            "title": "Pictures Owned",
+            "type": "boolean"
           },
           "products": {
             "default": [],
@@ -5434,6 +5450,11 @@
       },
       "BrandScanKeptOut": {
         "properties": {
+          "pictures": {
+            "description": "Photos and logos queued to copy into the media library.",
+            "title": "Pictures",
+            "type": "integer"
+          },
           "products_added": {
             "title": "Products Added",
             "type": "integer"
@@ -5463,7 +5484,8 @@
           "scan",
           "sections",
           "products_added",
-          "products_updated"
+          "products_updated",
+          "pictures"
         ],
         "title": "BrandScanKeptOut",
         "type": "object"

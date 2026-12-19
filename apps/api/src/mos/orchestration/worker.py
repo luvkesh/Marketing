@@ -86,6 +86,7 @@ from mos.orchestration.activities import (
 )
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
+from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
@@ -250,6 +251,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             VideoGenerationWorkflow,
+            BrandScanMediaWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -340,8 +342,15 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             deps.scanner,
             deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
         )
+        pictures = BrandScanMediaActivities(
+            deps.maker,
+            deps.store,
+            scanner=deps.scanner,
+            limits=deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
+        )
         return [], [
             *agent_activities,
+            pictures.verify,
             made.start,
             made.state,
             made.finish,
@@ -354,6 +363,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
     brand_scans = BrandScanActivities(deps.maker, deps.store, deps.fetcher)
+    site_pictures = BrandScanMediaActivities(deps.maker, deps.store, deps.fetcher)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -382,6 +392,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         pages.capture,
         sites.discover,
         brand_scans.run,
+        site_pictures.fetch,
         publish.attempt,
         reply.attempt,
         crm_sync.attempt,

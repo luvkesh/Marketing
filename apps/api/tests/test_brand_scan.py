@@ -4,6 +4,7 @@ and the routes, which stay in their organization. FakeWeb from test_research_fet
 in for DNS and HTTP."""
 
 import asyncio
+import io
 import json
 import os
 from typing import Any
@@ -11,6 +12,7 @@ from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
+from PIL import Image
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
@@ -22,17 +24,24 @@ from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
+from mos.creative import assets, site_media
+from mos.creative.models import AssetLicense, AssetVersion
+from mos.knowledge.documents import UploadLimits
+from mos.model_gateway.media import build_media_gateway
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
 from mos.orchestration.relay import Relay
+from mos.orchestration.site_media import BrandScanMediaReport, BrandScanMediaWorkflow
 from mos.orchestration.types import BrandScanReport
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import BrandScanWorkflow
+from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from mos.research import brand_facts
 from mos.research import brand_scan as scans
 from mos.research.models import BrandScan
 from tests.conftest import DbHandles
+from tests.doubles import ScriptedScanner
 from tests.helpers import add_member, auth, user_id_of
 from tests.test_outbox_relay import drain
 from tests.test_research import brand
@@ -426,6 +435,101 @@ async def test_keeping_only_what_the_scan_found_and_only_with_permission(
     assert (await keep(client, other, made.id, {"fonts": ["Poppins"]})).status_code == 404
 
 
+# --- pictures into the media library ----------------------------------------------------------
+
+
+def png(color: tuple[int, int, int]) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (64, 48), color).save(out, "PNG")
+    return out.getvalue()
+
+
+async def test_kept_pictures_are_copied_into_the_media_library(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)), "image/png")
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    # The share image is not served: it is listed as refused.
+    made = await scan_of(client, test_db, s3_store, b, web)
+    kept = await keep(
+        client,
+        b,
+        made.id,
+        {
+            "logos": [f"https://{HOST}/logo.png"],
+            "images": [f"https://{HOST}/share.jpg", f"https://{HOST}/img/beach.jpg"],
+            "pictures_owned": True,
+        },
+    )
+    assert kept.status_code == 200, kept.text
+    assert kept.json()["pictures"] == 3
+    ctx = OrgContext(UUID(b["org"]), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        (event,) = list(
+            await session.scalars(
+                select(OutboxEvent).where(OutboxEvent.event_type == scans.MEDIA_REQUESTED)
+            )
+        )
+    assert event.entity_id == made.id
+
+    done = await site_media.fetch(
+        test_db.app_maker, s3_store, web.fetcher(), UUID(b["org"]), made.id
+    )
+    assert (len(done.version_ids), done.refused) == (2, 1)
+    for version_id in done.version_ids:
+        await assets.verify(
+            test_db.app_maker,
+            ctx,
+            s3_store,
+            ScriptedScanner(),
+            UploadLimits(5_000_000, 600),
+            UUID(b["brand"]),
+            version_id,
+        )
+    # Run again, nothing is fetched twice.
+    again = await site_media.fetch(
+        test_db.app_maker, s3_store, web.fetcher(), UUID(b["org"]), made.id
+    )
+    assert (again.version_ids, again.refused) == ([], 0)
+
+    base = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}"
+    library = (await client.get(f"{base}/assets", headers=auth(b["owner"]))).json()
+    shown = sorted((a["kind"], a["title"], a["tags"]) for a in library)
+    assert shown == [("image", "A beach", ["website"]), ("logo", "logo.png", ["website"])]
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        versions = list(
+            await session.scalars(
+                select(AssetVersion).where(AssetVersion.brand_id == UUID(b["brand"]))
+            )
+        )
+        assert sorted(v.status for v in versions) == ["stored", "stored"]
+        assert {v.origin for v in versions} == {"uploaded"}
+        owned = list(await session.scalars(select(AssetLicense.basis)))
+        assert owned == ["owned", "owned"]
+        scan = await session.get(BrandScan, made.id)
+        assert scan is not None
+        media = {m["url"].rsplit("/", 1)[1]: m for m in scan.applied["media"]}
+    assert media["share.jpg"]["status"] == "refused"
+    assert media["beach.jpg"]["status"] == "copied"
+    assert media["logo.png"]["kind"] == "logo"
+
+    # Pictures someone did not say they own get no licence.
+    other = await brand(client)
+    web2 = site(home())
+    web2.text(HOST, "/img/beach.jpg", png((1, 2, 3)), "image/png")
+    second = await scan_of(client, test_db, s3_store, other, web2)
+    await keep(client, other, second.id, {"images": [f"https://{HOST}/img/beach.jpg"]})
+    await site_media.fetch(
+        test_db.app_maker, s3_store, web2.fetcher(), UUID(other["org"]), second.id
+    )
+    async with tenant_session(
+        OrgContext(UUID(other["org"]), "system", None), test_db.app_maker
+    ) as session:
+        assert list(await session.scalars(select(AssetLicense.id))) == []
+
+
 # --- in the worker ------------------------------------------------------------------------------
 
 
@@ -470,3 +574,58 @@ async def test_a_finished_read_is_scanned_in_the_worker(
     assert shown["id"] == str(report.scan_id)
     # The style sheet was fetched by the connectors worker.
     assert shown["found"]["stylesheets_read"] == 1
+
+
+@pytest.mark.temporal
+async def test_kept_pictures_are_copied_in_the_workers(
+    client: AsyncClient,
+    temporal_client: Client,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    settings = Settings(environment="ci", temporal_task_queue_prefix=f"t{uuid7().hex[-12:]}")
+    b = await brand(client)
+    web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)), "image/png")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    await drain(relay_maker)
+    kept = await keep(client, b, made.id, {"logos": [f"https://{HOST}/logo.png"]})
+    assert kept.json()["pictures"] == 1
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    deps = Dependencies(
+        maker=test_db.app_maker,
+        store=s3_store,
+        limiter=None,
+        fetcher=web.fetcher(),
+        media=build_media_gateway(settings, ledger=test_db.app_maker),
+        scanner=ScriptedScanner(),
+    )
+    try:
+        async with (
+            build_worker(temporal_client, settings, "orchestration", deps),
+            build_worker(temporal_client, settings, "connectors", deps),
+            build_worker(temporal_client, settings, "agents", deps),
+        ):
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            ctx = OrgContext(UUID(b["org"]), "system", None)
+            async with tenant_session(ctx, test_db.app_maker) as session:
+                event = await session.scalar(
+                    select(OutboxEvent).where(OutboxEvent.event_type == scans.MEDIA_REQUESTED)
+                )
+            assert event is not None
+            handle = temporal_client.get_workflow_handle_for(
+                BrandScanMediaWorkflow.run, f"brand-scan-media:{made.id}:{event.id}"
+            )
+            report: BrandScanMediaReport = await asyncio.wait_for(handle.result(), timeout=120)
+    finally:
+        await redis.aclose()
+    assert (report.copied, report.refused) == (1, 0)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        (version,) = list(
+            await session.scalars(
+                select(AssetVersion).where(AssetVersion.brand_id == UUID(b["brand"]))
+            )
+        )
+    assert version.status == "stored"

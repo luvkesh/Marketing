@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type BrandScan, type SiteRead, changeLines, pageLabel, priceShown, readFailure, readProgress, scanState, wasKept } from "@/lib/website-scan";
+import { type BrandScan, type SiteRead, changeLines, pageLabel, priceShown, readFailure, readProgress, pictureState, scanState, wasKept } from "@/lib/website-scan";
 
 const read = (status: SiteRead["status"], id = "r1"): SiteRead =>
   ({
@@ -71,5 +71,22 @@ describe("website scan", () => {
     const kept = scan({ applied: { colors: ["#e4002b"] } });
     expect(wasKept(kept, "colors", "#E4002B")).toBe(true);
     expect(wasKept(kept, "fonts", "Poppins")).toBe(false);
+  });
+
+  it("follows each picture's copy into the media library", () => {
+    const kept = scan({
+      applied: {
+        media: [
+          { url: "https://example.com/logo.png", status: "copied" },
+          { url: "https://example.com/a.jpg", status: "requested" },
+          { url: "https://example.com/b.jpg", status: "refused", reason: "not_an_image" },
+        ],
+      },
+    });
+    expect(pictureState(kept, "https://example.com/logo.png")).toBe("copied");
+    expect(pictureState(kept, "https://example.com/a.jpg")).toBe("requested");
+    expect(pictureState(kept, "https://example.com/b.jpg")).toBe("refused");
+    expect(pictureState(kept, "https://example.com/c.jpg")).toBeNull();
+    expect(pictureState(scan(), "https://example.com/a.jpg")).toBeNull();
   });
 });

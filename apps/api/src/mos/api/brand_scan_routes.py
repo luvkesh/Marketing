@@ -204,6 +204,14 @@ class BrandScanKeepIn(BaseModel):
     fonts: list[str] = Field(default=[], max_length=10, description="Font families.")
     logos: list[str] = Field(default=[], max_length=10, description="Logo addresses.")
     products: list[str] = Field(default=[], max_length=50, description="Product keys.")
+    images: list[str] = Field(
+        default=[], max_length=24, description="Photo addresses to copy into the media library."
+    )
+    pictures_owned: bool = Field(
+        default=False,
+        description="The business owns these pictures: they get an 'owned' licence. Logos kept "
+        "are copied into the media library too.",
+    )
 
 
 class BrandScanKeptOut(BaseModel):
@@ -213,6 +221,7 @@ class BrandScanKeptOut(BaseModel):
     )
     products_added: int
     products_updated: int
+    pictures: int = Field(description="Photos and logos queued to copy into the media library.")
 
 
 @router.post("/{scan_id}/keep", response_model=BrandScanKeptOut)
@@ -227,7 +236,14 @@ async def keep_from_brand_scan(
             s.ctx,
             s.brand_id,
             scan_id,
-            scans.Picks(body.colors, body.fonts, body.logos, body.products),
+            scans.Picks(
+                body.colors,
+                body.fonts,
+                body.logos,
+                body.products,
+                images=body.images,
+                pictures_owned=body.pictures_owned,
+            ),
             org.default_currency if org is not None else "INR",
         )
         return BrandScanKeptOut(
@@ -235,4 +251,5 @@ async def keep_from_brand_scan(
             sections=kept.sections,
             products_added=kept.products_added,
             products_updated=kept.products_updated,
+            pictures=kept.pictures,
         )

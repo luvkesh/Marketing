@@ -20503,6 +20503,221 @@
         "title": "LinkDraftOut",
         "type": "object"
       },
+      "LinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "maximum": 100000000000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paise; leave out to let the payer type the amount.",
+            "title": "Amount Minor"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "placement"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "LinkOut": {
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paise; null when the payer types the amount.",
+            "title": "Amount Minor"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "code": {
+            "description": "Written into each payment's note; what payments are matched by.",
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "opens": {
+            "description": "Times the page was opened in a browser.",
+            "title": "Opens",
+            "type": "integer"
+          },
+          "page_url": {
+            "description": "The link to share: a page with the QR code and a button.",
+            "title": "Page Url",
+            "type": "string"
+          },
+          "payee_current": {
+            "description": "False when the brand's UPI ID changed after the link was made: a UPI QR code printed before the change still pays the old UPI ID.",
+            "title": "Payee Current",
+            "type": "boolean"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "upi_uri": {
+            "description": "The UPI address a UPI app opens; what the UPI QR holds.",
+            "title": "Upi Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "placement",
+          "amount_minor",
+          "currency",
+          "note",
+          "campaign_id",
+          "status",
+          "page_url",
+          "upi_uri",
+          "payee_current",
+          "opens",
+          "created_by",
+          "created_at",
+          "archived_at"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
       "LinkProposalOut": {
         "properties": {
           "anchor_text": {
@@ -25979,6 +26194,79 @@
         "title": "PausesOut",
         "type": "object"
       },
+      "PayeeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "merchant": {
+            "default": false,
+            "description": "True for a business UPI ID from a bank or payment provider.",
+            "title": "Merchant",
+            "type": "boolean"
+          },
+          "payee_name": {
+            "description": "The name payers see.",
+            "maxLength": 99,
+            "minLength": 1,
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "upi_id": {
+            "description": "name@bank",
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Upi Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upi_id",
+          "payee_name"
+        ],
+        "title": "PayeeIn",
+        "type": "object"
+      },
+      "PayeeOut": {
+        "properties": {
+          "merchant": {
+            "title": "Merchant",
+            "type": "boolean"
+          },
+          "payee_name": {
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "upi_id": {
+            "title": "Upi Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upi_id",
+          "payee_name",
+          "merchant",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "PayeeOut",
+        "type": "object"
+      },
       "PillarIn": {
         "additionalProperties": false,
         "properties": {
@@ -27781,6 +28069,79 @@
           "zone"
         ],
         "title": "ProtectionOut",
+        "type": "object"
+      },
+      "PublicLinkOut": {
+        "properties": {
+          "active": {
+            "description": "False once archived: the page offers no payment.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payee_name": {
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "upi_id": {
+            "title": "Upi Id",
+            "type": "string"
+          },
+          "upi_uri": {
+            "title": "Upi Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "name",
+          "active",
+          "payee_name",
+          "upi_id",
+          "amount_minor",
+          "currency",
+          "note",
+          "code",
+          "upi_uri"
+        ],
+        "title": "PublicLinkOut",
         "type": "object"
       },
       "PublicationChangeOut": {
@@ -73164,6 +73525,546 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_links_api_v1_orgs__org_id__brands__brand_id__payment_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkOut"
+                  },
+                  "title": "Response List Links Api V1 Orgs  Org Id  Brands  Brand Id  Payment Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Links",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "post": {
+        "description": "Make a link. 409 ``payee_required`` until an owner sets the UPI ID; 422\n``unknown_campaign``.",
+        "operationId": "create_link_api_v1_orgs__org_id__brands__brand_id__payment_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}": {
+      "get": {
+        "operationId": "get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/archive": {
+      "post": {
+        "description": "The link's page stops offering payment; again changes nothing. A UPI QR code already\nprinted still opens the payer's UPI app.",
+        "operationId": "archive_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/qr": {
+      "get": {
+        "description": "The link's QR code as an image. 409 ``link_archived``.",
+        "operationId": "link_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "upi: the UPI address, for a poster scanned with a UPI app. page: the link's page, for a phone camera.",
+            "in": "query",
+            "name": "holds",
+            "required": false,
+            "schema": {
+              "default": "upi",
+              "description": "upi: the UPI address, for a poster scanned with a UPI app. page: the link's page, for a phone camera.",
+              "enum": [
+                "upi",
+                "page"
+              ],
+              "title": "Holds",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "svg",
+              "enum": [
+                "svg",
+                "png"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {},
+              "image/svg+xml": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Qr",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee": {
+      "get": {
+        "description": "Where the brand's UPI payments go; null until an owner sets it.",
+        "operationId": "get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PayeeOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Payee Api V1 Orgs  Org Id  Brands  Brand Id  Payment Payee Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Payee",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "put": {
+        "description": "Set or change the UPI ID and the name payers see (owners). Every link's page pays\nthe new UPI ID from then on; UPI QR codes printed before still pay the old one. 422\n``invalid_upi_id``, ``invalid_payee_name``.",
+        "operationId": "set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayeeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayeeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Payee",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
         "operationId": "list_products_api_v1_orgs__org_id__brands__brand_id__products_get",
@@ -91089,6 +91990,91 @@
         "summary": "Close Month",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}": {
+      "get": {
+        "description": "What a link's page shows: who is paid, how much and the UPI address. Changes\nnothing. 404 for a link that is not ours.",
+        "operationId": "read_payment_page_api_v1_pay__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Payment Page",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}/opened": {
+      "post": {
+        "description": "Counts one open of the page (the page calls it from the browser, so link previews\nand scanners that do not run scripts are not counted). 404 for a link that is not ours\nor is archived.",
+        "operationId": "count_payment_page_open_api_v1_pay__token__opened_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Count Payment Page Open",
+        "tags": [
+          "payment links"
         ]
       }
     },

@@ -44,6 +44,7 @@ def test_owner_only_permissions_are_the_owners_alone() -> None:
         "budget.manage",
         "brand.site_read",
         "ingestion_keys.manage",
+        "payments.manage",
     } == OWNER_ONLY_PERMISSIONS
     for role, perms in ROLE_PERMISSIONS.items():
         if role != "owner":

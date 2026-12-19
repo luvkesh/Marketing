@@ -1,0 +1,52 @@
+# Tracked UPI payment links (`mos.paylinks`)
+
+Backlog EP.1 to EP.3. A brand names the UPI ID it is paid on and makes a link for each
+offer, post, message or printed poster. Each link has its own code, a page to share and a
+UPI QR code to print. Nothing here calls a payment provider: the UPI address is built in
+code and the QR image is made in process (`segno`).
+
+## What was read (2026-12-19)
+
+- **NPCI, UPI Linking Specifications, version 1.6 (November 2017, marked draft)**, read
+  from a public copy: https://www.labnol.org/files/linking.pdf (NPCI does not publish it at
+  an address we could open from here; check it against the copy your bank or payment
+  provider gives you before relying on a detail not listed below).
+  - Address: `upi://pay?name=value&...`; spaces are written `%20`.
+  - `pa` payee UPI ID and `pn` payee name are mandatory. `am` is the amount as a decimal;
+    "If 'am' is not present then field is editable". `cu`: only `INR`. `tn`: a short note.
+    `tr`: the transaction reference, mandatory for merchant transactions.
+  - `sign` (a signature made with the payee's key at their bank or provider), `mode` and
+    `orgid` are listed as mandatory. We cannot sign, so we send none of the three; the
+    specification says an app then warns that the source could not be verified. Static
+    UPI QR codes in shops work the same way.
+- **Razorpay, "Create a UPI Payment Link"**:
+  https://razorpay.com/docs/api/payments/payment-links/create-upi.md. Read for EP.4 only
+  (a provider that confirms payments by itself); nothing is built against it. India only,
+  INR only, live keys only (no test mode for UPI links), no partial payments, minimum 100
+  paise, `reference_id` at most 40 characters and unique per link.
+
+## What we write, and what we do not know
+
+- `tn` always starts with the link's code, so the payer's and the payee's records of the
+  payment carry it. `tr` carries the code only when the owner says the UPI ID is a
+  business (merchant) one.
+- We do not know a payment happened. A UPI app tells the payer and the payee's bank, not
+  us. Payments are counted when a person records them against the link (EP.2) or, later,
+  when a provider confirms them (EP.4). Until then a link shows page opens only, and its
+  money is `unavailable`, never zero.
+- UPI apps and banks set their own limits and may refuse an address with a fixed amount to
+  a personal UPI ID. We do not guess those limits.
+
+## Rules
+
+- Only owners (`payments.manage`) set or change the UPI ID. Every change is audited with
+  the old and the new UPI ID.
+- A link's terms never change after it is made: a printed QR code cannot. Archive it and
+  make another.
+- The share page (`<MOS_PAYMENT_PAGE_URL>/<token>`) always pays the brand's current UPI ID.
+  A printed UPI QR code holds the UPI ID it was made with; `payee_current` is false on
+  links made before the last change so their posters can be reprinted.
+- The page token is signed (`Settings.payment_link_token_key`) and names the organization
+  and the link. It never expires, because posters are scanned for years.
+- Opens are counted per link and day from the page's own script. Nothing about the visitor
+  is stored.

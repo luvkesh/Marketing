@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- Growth part 3 PR "Tracked UPI payment links and QR codes, part 1" (backlog P.1.1, owner asked 2026-12-19 "add all 5"; migration 0240).
+  - New module `mos.paylinks`: an owner names the UPI ID the brand is paid on (new owner-only permission `payments.manage`, audited with the old and new UPI ID); a marketer makes a link per offer, post, message or poster with its own code, a share page address and a UPI address; QR codes as SVG or PNG (`segno`, made in process); a public page API by signed token and page opens per day. ADR-026.
+  - Verified: 16 new tests (UPI address, token, QR, roles, audit, public page, archive, another organization), black-box isolation, custom roles, migration up/down/up, ruff, mypy, import-linter.
+  - Not done: no payment is counted yet (P.1.2 records payments as orders), no screen yet (P.1.3), no provider confirmation (P.1.4, needs the owner's provider choice and account), no short links or bio link page (P.1.5). UPI addresses are unsigned, so a UPI app may warn that the source is not verified.
 - PR "Faster pages: parallel reads and fewer database trips per request" (owner asked 2026-12-19 for a speed test of every page). Measured all 43 menu pages (full load and menu clicks) against a local stack with a simulated network database (about 2 ms per round trip).
   - API: a brand route's checks (membership, organization status, permission, brand) now run in one transaction instead of two, and the caller's user row is read, not upserted, when it exists. A typical brand request sends 20 database statements instead of 25 (one fewer transaction and its pool check, no insert): 57 ms to 43 ms alone, 74 to 95 requests a second on one worker. Checks and their order are unchanged.
   - Web: trends, competitors, studio, brief, assets, asset, audit and sales pages read in parallel instead of one after another (trends 397 to 191 ms, competitors 274 to 171 ms, studio 245 to 161 ms full load).

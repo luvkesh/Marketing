@@ -5473,6 +5473,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Links
+         * @description Newest first.
+         */
+        get: operations["list_links_api_v1_orgs__org_id__brands__brand_id__payment_links_get"];
+        put?: never;
+        /**
+         * Create Link
+         * @description Make a link. 409 ``payee_required`` until an owner sets the UPI ID; 422
+         *     ``unknown_campaign``.
+         */
+        post: operations["create_link_api_v1_orgs__org_id__brands__brand_id__payment_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Link */
+        get: operations["get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Link
+         * @description The link's page stops offering payment; again changes nothing. A UPI QR code already
+         *     printed still opens the payer's UPI app.
+         */
+        post: operations["archive_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Link Qr
+         * @description The link's QR code as an image. 409 ``link_archived``.
+         */
+        get: operations["link_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__qr_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Payee
+         * @description Where the brand's UPI payments go; null until an owner sets it.
+         */
+        get: operations["get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get"];
+        /**
+         * Set Payee
+         * @description Set or change the UPI ID and the name payers see (owners). Every link's page pays
+         *     the new UPI ID from then on; UPI QR codes printed before still pay the old one. 422
+         *     ``invalid_upi_id``, ``invalid_payee_name``.
+         */
+        put: operations["set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -9304,6 +9413,49 @@ export interface paths {
         put?: never;
         /** Close Month */
         post: operations["close_month_api_v1_orgs__org_id__usage_statements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Payment Page
+         * @description What a link's page shows: who is paid, how much and the UPI address. Changes
+         *     nothing. 404 for a link that is not ours.
+         */
+        get: operations["read_payment_page_api_v1_pay__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/{token}/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Payment Page Open
+         * @description Counts one open of the page (the page calls it from the browser, so link previews
+         *     and scanners that do not run scripts are not counted). 404 for a link that is not ours
+         *     or is archived.
+         */
+        post: operations["count_payment_page_open_api_v1_pay__token__opened_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17343,6 +17495,90 @@ export interface components {
             change: components["schemas"]["SiteChangeOut"];
             proposal: components["schemas"]["LinkProposalOut"];
         };
+        /** LinkIn */
+        LinkIn: {
+            /**
+             * Amount Minor
+             * @description Paise; leave out to let the payer type the amount.
+             */
+            amount_minor?: number | null;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+        };
+        /** LinkOut */
+        LinkOut: {
+            /**
+             * Amount Minor
+             * @description Paise; null when the payer types the amount.
+             */
+            amount_minor: number | null;
+            /** Archived At */
+            archived_at: string | null;
+            /** Campaign Id */
+            campaign_id: string | null;
+            /**
+             * Code
+             * @description Written into each payment's note; what payments are matched by.
+             */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Opens
+             * @description Times the page was opened in a browser.
+             */
+            opens: number;
+            /**
+             * Page Url
+             * @description The link to share: a page with the QR code and a button.
+             */
+            page_url: string;
+            /**
+             * Payee Current
+             * @description False when the brand's UPI ID changed after the link was made: a UPI QR code printed before the change still pays the old UPI ID.
+             */
+            payee_current: boolean;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Upi Uri
+             * @description The UPI address a UPI app opens; what the UPI QR holds.
+             */
+            upi_uri: string;
+        };
         /** LinkProposalOut */
         LinkProposalOut: {
             /**
@@ -19432,6 +19668,41 @@ export interface components {
             /** Pauses */
             pauses: components["schemas"]["PauseOut"][];
         };
+        /** PayeeIn */
+        PayeeIn: {
+            /**
+             * Merchant
+             * @description True for a business UPI ID from a bank or payment provider.
+             * @default false
+             */
+            merchant: boolean;
+            /**
+             * Payee Name
+             * @description The name payers see.
+             */
+            payee_name: string;
+            /**
+             * Upi Id
+             * @description name@bank
+             */
+            upi_id: string;
+        };
+        /** PayeeOut */
+        PayeeOut: {
+            /** Merchant */
+            merchant: boolean;
+            /** Payee Name */
+            payee_name: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: string | null;
+            /** Upi Id */
+            upi_id: string;
+        };
         /** PillarIn */
         PillarIn: {
             /** Description */
@@ -20096,6 +20367,32 @@ export interface components {
             /** Protected */
             protected: boolean;
             zone: components["schemas"]["ZoneOut"] | null;
+        };
+        /** PublicLinkOut */
+        PublicLinkOut: {
+            /**
+             * Active
+             * @description False once archived: the page offers no payment.
+             */
+            active: boolean;
+            /** Amount Minor */
+            amount_minor: number | null;
+            /** Brand */
+            brand: string;
+            /** Code */
+            code: string;
+            /** Currency */
+            currency: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Payee Name */
+            payee_name: string;
+            /** Upi Id */
+            upi_id: string;
+            /** Upi Uri */
+            upi_uri: string;
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -39962,6 +40259,250 @@ export interface operations {
             };
         };
     };
+    list_links_api_v1_orgs__org_id__brands__brand_id__payment_links_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "archived") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_link_api_v1_orgs__org_id__brands__brand_id__payment_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__qr_get: {
+        parameters: {
+            query?: {
+                /** @description upi: the UPI address, for a poster scanned with a UPI app. page: the link's page, for a phone camera. */
+                holds?: "upi" | "page";
+                format?: "svg" | "png";
+            };
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayeeOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
             query?: never;
@@ -48394,6 +48935,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StatementOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_payment_page_api_v1_pay__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_payment_page_open_api_v1_pay__token__opened_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

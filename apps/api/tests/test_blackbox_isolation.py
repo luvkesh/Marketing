@@ -140,6 +140,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "ad-account-details/": "ad_account_detail",
     "customer-groups/snapshots/": "customer_group_snapshot",
     "referral-programmes/": "referral_programme",
+    "payment-links/": "payment_link",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -248,6 +249,8 @@ UNSCOPED = {
     "POST /api/v1/invitations/preview",
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
+    "GET /api/v1/pay/{token}",
+    "POST /api/v1/pay/{token}/opened",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -690,6 +693,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
+    payee = {"upi_id": "tenantbee@okaxis", "payee_name": f"Tenant B {MARKER}"}
+    assert (await t.call("owner", "PUT", "/payment-payee", payee)).status_code == 200
+    await t.made("marketer", "POST", "/payment-links", {"name": MARKER, "placement": "poster"})
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 

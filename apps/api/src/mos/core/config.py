@@ -151,6 +151,10 @@ class Settings(BaseSettings):
     # and production, where the connector worker sends email; local and CI use the local
     # web app.
     unsubscribe_url: str | None = None
+    # The web app's public pay page for tracked payment links (backlog EP.1); each link's
+    # page is <url>/<token>. Required (HTTPS) in staging and production, since the address
+    # is printed in QR codes; local and CI use the local web app.
+    payment_page_url: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -227,6 +231,23 @@ class Settings(BaseSettings):
         """Signs unsubscribe links: a key of its own, derived from the contact hash key, which
         is never rotated, so links in old email keep working."""
         return hmac.new(self.contact_hash_secret, b"mos-unsubscribe-links", "sha256").digest()
+
+    @property
+    def payment_page_base(self) -> str:
+        hosted = self.environment in {"staging", "production"}
+        if self.payment_page_url is None:
+            if hosted:
+                raise ValueError("MOS_PAYMENT_PAGE_URL is required")
+            return "http://localhost:3000/pay"
+        if hosted and not self.payment_page_url.startswith("https://"):
+            raise ValueError("MOS_PAYMENT_PAGE_URL must be an HTTPS address")
+        return self.payment_page_url.rstrip("/")
+
+    @property
+    def payment_link_token_key(self) -> bytes:
+        """Signs the tokens in payment link page addresses: a key of its own, derived from
+        the contact hash key, which is never rotated, so printed QR codes keep working."""
+        return hmac.new(self.contact_hash_secret, b"mos-payment-links", "sha256").digest()
 
     @property
     def resolved_log_format(self) -> str:

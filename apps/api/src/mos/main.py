@@ -60,6 +60,8 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.payment_link_routes import public_router as payment_page_router
+from mos.api.payment_link_routes import router as payment_link_router
 from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
@@ -227,6 +229,8 @@ def create_app(
     app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)
+    app.include_router(payment_link_router)
+    app.include_router(payment_page_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(budget_planner_router)

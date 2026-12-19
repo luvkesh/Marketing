@@ -1,0 +1,41 @@
+"""The token in a link's public page address (``<pay page>/<token>``).
+
+It names the organization and the link and is signed with a key kept for this alone
+(``Settings.payment_link_token_key``), so the public page can find the link without any
+table that spans organizations. It grants nothing but reading what the page shows (who is
+paid, how much, the note) and counting that the page was opened. It stays valid for as
+long as the link exists: printed posters are scanned for years.
+"""
+
+import base64
+import hashlib
+import hmac
+from typing import Final
+from uuid import UUID
+
+PURPOSE: Final = b"mos-payment-link-v1"
+SIGNATURE_BYTES: Final = 16
+LENGTH: Final = 64
+
+
+def _sign(key: bytes, body: bytes) -> bytes:
+    return hmac.new(key, PURPOSE + body, hashlib.sha256).digest()[:SIGNATURE_BYTES]
+
+
+def token(key: bytes, org_id: UUID, link_id: UUID) -> str:
+    body = org_id.bytes + link_id.bytes
+    return base64.urlsafe_b64encode(body + _sign(key, body)).decode()
+
+
+def read(key: bytes, value: str) -> tuple[UUID, UUID] | None:
+    """The organization and link a token names, or None when it is not ours."""
+    if len(value) != LENGTH:
+        return None
+    try:
+        raw = base64.b64decode(value, altchars=b"-_", validate=True)
+    except ValueError:
+        return None
+    body, signature = raw[:32], raw[32:]
+    if not hmac.compare_digest(_sign(key, body), signature):
+        return None
+    return UUID(bytes=body[:16]), UUID(bytes=body[16:])

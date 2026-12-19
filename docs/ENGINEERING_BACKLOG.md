@@ -885,6 +885,21 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## Growth additions, part 3 — tracked UPI payment links (task level, 2026-12-19)
+
+Asked by the owner on 2026-12-19 ("add all 5", item 5 of the feature list): a tracked UPI payment link or QR code for any offer, post, WhatsApp message or printed poster, so the app can count the money each one brought in. Ground rules: money is integer paise with `INR` (constraint 11); no payment is ever assumed (a link with no recorded payment shows `unavailable`, never zero; constraint 6); only owners name the UPI ID money goes to; nothing is sent to a provider or platform by these tasks, so none is a gateway action (sharing a link in a post or message goes through the gateway with that post or message).
+
+**Read 2026-12-19:** NPCI's UPI Linking Specifications 1.6 and Razorpay's UPI Payment Link API. Links, what they say and what we cannot know are in `apps/api/src/mos/paylinks/README.md`.
+
+### EP.1 Tracked UPI payment links and QR codes
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| P.1.1 | **Built (2026-12-19, migration 0240):** `mos.paylinks`: `payment_payee` per brand (UPI ID, payee name, merchant or personal; owners only, `payments.manage`, audited with old and new UPI ID); `payment_link` (code of eight characters, name, where it is used, fixed amount in paise or none, note, campaign; never edited, archived instead); the UPI address in code from the NPCI parameters; QR codes as SVG or PNG made in process; a public page API by signed token (`GET /api/v1/pay/{token}`) and open counts per day | M | 7.6.1 | another organization reaches no link; a changed token is a 404; an archived link offers no payment |
+| P.1.2 | Payments: a person with `data.manage` records a payment against a link (amount, time, the bank's reference number, once per reference); it becomes a first-party order (`customer_order`, source `payment_link`) with a touchpoint naming the link's placement and campaign, so Sales, attribution and the Money page count it; a mistake is undone as a full refund, never deleted (migration 0241) | M | P.1.1 | the same reference twice counts once; totals per link are `unavailable` with no payment |
+| P.1.3 | Page "Payment links" (Results & money): the UPI ID (owners), links with QR code download, copy link, opens and money received; the public pay page (`/pay/<token>`) with the QR code and a "Pay with a UPI app" button; money per link on the Money page | M | P.1.2 | browser test |
+| P.1.4 | Automatic confirmation by a payment provider (needs the owner's choice and account; proposed Razorpay UPI Payment Links and its signed webhooks, simulated twin first): the provider's link is made through the Action Gateway, and a confirmed payment becomes the same order as P.1.2 | L | P.1.2 | a payment is counted once whether confirmed by the provider or recorded by hand |
+| P.1.5 | Short tracked links and a link page for the Instagram bio (the second half of the feature) | M | P.1.3 | browser test |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

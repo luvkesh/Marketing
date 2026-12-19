@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
+import { RefreshWebsite } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
@@ -12,6 +13,7 @@ import { withDecimals } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
+import { changeLines, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
 
 /** Approvals counted here; more reads "99+". */
@@ -107,7 +109,7 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
   ]);
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team] = await Promise.all([
+  const [waiting, recent, team, siteReads, scan] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
         params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
@@ -124,7 +126,17 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })
       .then((r) => r.data ?? null)
       .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", { params: { ...path.params, query: { limit: 1 } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
+  const site = scanState(siteReads[0] ?? null, scan);
+  const siteChanges = changeLines(scan?.changes ?? null);
 
   const attention = attentionItems(publications, accounts, base, comments, spend, stops);
   const steps = setupSteps({
@@ -271,6 +283,28 @@ export default async function BrandHome({
             </div>
           </Tile>
         </FadeIn>
+
+        <Card role="region" aria-label="Your website" className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm">
+            <h2 className="font-medium">Your website</h2>
+            {site === "none" ? (
+              <p className="text-fg-muted">Read your website to fill in your colours, fonts, logo and products in one go.</p>
+            ) : site === "reading" ? (
+              <p className="text-fg-muted">Reading {siteReads[0]?.domain}…</p>
+            ) : site === "failed" ? (
+              <p className="text-fg-muted">We couldn&apos;t read {siteReads[0]?.domain} last time.</p>
+            ) : (
+              <p className="text-fg-muted">
+                {scan?.domain} was last read on {when(scan!.created_at)}.{" "}
+                {scan?.changes ? (siteChanges.length ? `${siteChanges.length} changes since the read before.` : "Nothing changed since the read before.") : null}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {scan && site !== "reading" ? <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} /> : null}
+            <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : "See what we found"}</More>
+          </div>
+        </Card>
 
         {attention.length ? (
           <FadeIn delay={0.05}>

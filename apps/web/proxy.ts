@@ -4,17 +4,20 @@ import { NextResponse, type NextRequest } from "next/server";
  * Security headers, set per request so deploy-time settings (the object-storage origin
  * that browsers upload to) apply without rebuilding the image.
  */
-export function proxy(_request: NextRequest) {
+export function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
   const uploadOrigin = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(configured) ? configured : "";
+  // The setup page shows the logos and photos found on the business's own website
+  // (backlog 1.4.7), wherever that site keeps them: images only, and only on that page.
+  const siteImages = /^\/o\/[^/]+\/b\/[^/]+\/setup$/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob:${siteImages}`,
     `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,

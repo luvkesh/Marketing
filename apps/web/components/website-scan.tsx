@@ -1,0 +1,286 @@
+import { Badge, Field, InlineAlert, Input } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
+import {
+  type BrandScan,
+  type SiteRead,
+  LOGO_KIND,
+  SOCIAL_LABEL,
+  changeLines,
+  pageLabel,
+  priceShown,
+  readFailure,
+  readProgress,
+  scanState,
+  wasKept,
+} from "@/lib/website-scan";
+
+import { draftVoice, keepFromScan, readWebsite } from "../app/o/[org]/b/[brand]/setup/actions";
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+
+function Pick({ name, value, kept, children }: { name: string; value: string; kept: boolean; children: React.ReactNode }) {
+  return (
+    <label className="flex items-center gap-2 rounded-md border border-border p-2 text-sm">
+      <input type="checkbox" name={name} value={value} defaultChecked={!kept} />
+      <span className="flex flex-1 flex-wrap items-center gap-2">{children}</span>
+      {kept ? <Badge tone="success">Kept</Badge> : null}
+    </label>
+  );
+}
+
+/** The form to read a website, for a business that has none read yet or wants another. */
+function ReadForm({ org, brand, back, domain }: { org: string; brand: string; back: string; domain?: string }) {
+  return (
+    <ActionForm action={readWebsite.bind(null, org, brand, back)} submitLabel="Read my website" pendingLabel="Starting…">
+      <Field id="scan_website" label="Your website" hint="We read its public pages only, and follow its robots.txt file.">
+        <Input id="scan_website" name="website" placeholder="example.com" defaultValue={domain ?? ""} maxLength={300} required />
+      </Field>
+      <label className="-mt-2 flex items-center gap-1.5 text-sm">
+        <input type="checkbox" name="confirm_website" />
+        This is our own website, and the AI may read it
+      </label>
+    </ActionForm>
+  );
+}
+
+/** Refresh: reads the same website again; what changed shows once it is scanned. */
+export function RefreshWebsite({ org, brand, back, domain }: { org: string; brand: string; back: string; domain: string }) {
+  return (
+    <ActionForm
+      action={readWebsite.bind(null, org, brand, back)}
+      submitLabel="Refresh"
+      pendingLabel="Starting…"
+      variant="secondary"
+      className="flex items-center gap-2"
+    >
+      <input type="hidden" name="website" value={domain} />
+      <input type="hidden" name="confirm_website" value="on" />
+    </ActionForm>
+  );
+}
+
+/**
+ * The website step: read the site, then show what the scan found with a tick box for each
+ * colour, font, logo and product, what changed since the last scan, and Refresh.
+ */
+export function WebsiteScanReview({
+  org,
+  brand,
+  back,
+  read,
+  scan,
+}: {
+  org: string;
+  brand: string;
+  back: string;
+  read: SiteRead | null;
+  scan: BrandScan | null;
+}) {
+  const brandBase = `/o/${org}/b/${brand}`;
+  const state = scanState(read, scan);
+  if (state === "none") return <ReadForm org={org} brand={brand} back={back} />;
+  if (state === "reading") {
+    return (
+      <div className="flex flex-col gap-3" role="status">
+        <PollRefresh seconds={5} />
+        <p className="text-sm font-medium">Reading {read?.domain}…</p>
+        <p className="text-sm text-fg-muted">
+          {read ? readProgress(read) : "Looking for your pages"}. This page updates by itself. You can carry on with the next
+          steps and come back.
+        </p>
+      </div>
+    );
+  }
+  if (state === "failed") {
+    return (
+      <div className="flex flex-col gap-4">
+        <InlineAlert tone="warning" title="We couldn't read your website">
+          {readFailure(read?.reason ?? null)}
+        </InlineAlert>
+        <ReadForm org={org} brand={brand} back={back} domain={read?.domain} />
+      </div>
+    );
+  }
+  if (state === "unreadable" || !scan) {
+    return (
+      <div className="flex flex-col gap-4">
+        <InlineAlert tone="warning" title="We read your website but found nothing we could use">
+          Its pages may need JavaScript to show their content, which we don&apos;t run. You can add your colours, fonts and logo on
+          Brand guidelines yourself.
+        </InlineAlert>
+        <ReadForm org={org} brand={brand} back={back} domain={scan?.domain ?? read?.domain} />
+      </div>
+    );
+  }
+
+  const found = scan.found;
+  const changes = changeLines(scan.changes);
+  const domain = scan.domain;
+  const nothing = !found.colors.length && !found.fonts.length && !found.logos.length && !found.products.length;
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-fg-muted">
+          Read {scan.pages_scanned} {scan.pages_scanned === 1 ? "page" : "pages"} of <span className="font-medium text-fg">{domain}</span> on{" "}
+          {when(scan.created_at)}.
+        </p>
+        <RefreshWebsite org={org} brand={brand} back={back} domain={domain} />
+      </div>
+
+      {scan.changes ? (
+        <section aria-label="What changed since last time" className="rounded-md border border-border p-3">
+          <h3 className="mb-1 text-sm font-semibold">What changed since last time</h3>
+          {changes.length ? (
+            <ul className="list-disc pl-5 text-sm">
+              {changes.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-fg-muted">Nothing changed on your website since the last read.</p>
+          )}
+        </section>
+      ) : null}
+
+      {found.name || found.tagline || found.description ? (
+        <section aria-label="How your website describes you" className="flex flex-col gap-1 text-sm">
+          {found.name ? <p className="text-base font-semibold">{found.name.text}</p> : null}
+          {found.tagline ? <p className="italic">“{found.tagline.text}”</p> : null}
+          {found.description ? <p className="text-fg-muted">{found.description.text}</p> : null}
+        </section>
+      ) : null}
+
+      {nothing ? (
+        <p className="text-sm text-fg-muted">We found no colours, fonts, logo or products to keep on these pages.</p>
+      ) : (
+        <ActionForm action={keepFromScan.bind(null, org, brand, scan.id, back)} submitLabel="Keep what's ticked">
+          {found.colors.length ? (
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Colours</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {found.colors.map((c) => (
+                  <Pick key={c.hex} name="colors" value={c.hex} kept={wasKept(scan, "colors", c.hex)}>
+                    <span aria-hidden="true" className="size-5 rounded border border-border" style={{ backgroundColor: c.hex }} />
+                    <span className="font-mono">{c.hex}</span>
+                    {c.role === "theme" ? <Badge>Main colour</Badge> : null}
+                    {c.role === "neutral" ? <span className="text-fg-muted">neutral</span> : null}
+                  </Pick>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          {found.fonts.length ? (
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Fonts</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {found.fonts.map((f) => (
+                  <Pick key={f.family} name="fonts" value={f.family} kept={wasKept(scan, "fonts", f.family)}>
+                    {f.family}
+                  </Pick>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          {found.logos.length ? (
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Logos</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {found.logos.map((l, i) => (
+                  <Pick key={l.url} name="logos" value={l.url} kept={wasKept(scan, "logos", l.url)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
+                    <img src={l.url} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" loading="lazy" />
+                    <span className="text-fg-muted">{LOGO_KIND[l.kind]}</span>
+                  </Pick>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          {found.products.length ? (
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Products</legend>
+              <div className="flex flex-col gap-2">
+                {found.products.map((p) => (
+                  <Pick key={p.key} name="products" value={p.key} kept={wasKept(scan, "products", p.key)}>
+                    <span className="font-medium">{p.name}</span>
+                    <span className="text-fg-muted">{priceShown(p)}</span>
+                    <span className="text-[12px] text-fg-muted">from {pageLabel(p.page, domain)}</span>
+                  </Pick>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          <p className="text-[13px] text-fg-muted">
+            Colours, fonts and logos go to{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
+              Brand guidelines
+            </Link>{" "}
+            and replace what is there for each. Products go to{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/catalog`}>
+              Products
+            </Link>
+            ; one you already have is updated.
+          </p>
+        </ActionForm>
+      )}
+
+      {found.images.length ? (
+        <section aria-label="Photos on your website">
+          <h3 className="mb-1.5 text-[13px] font-medium">Photos on your website</h3>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {found.images.slice(0, 12).map((img, i) => (
+              <li key={img.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
+                <img
+                  src={img.url}
+                  alt={img.alt ?? `Photo ${i + 1} from your website`}
+                  className="aspect-square w-full rounded object-cover"
+                  loading="lazy"
+                />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[13px] text-fg-muted">
+            To use one in your posts, upload it to the{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/assets`}>
+              Media library
+            </Link>
+            .
+          </p>
+        </section>
+      ) : null}
+
+      {found.socials.length ? (
+        <section aria-label="Your social pages" className="text-sm">
+          <h3 className="mb-1.5 text-[13px] font-medium">Your social pages</h3>
+          <ul className="flex flex-wrap gap-3">
+            {found.socials.map((s) => (
+              <li key={s.url}>
+                <a className="text-accent hover:underline" href={s.url} rel="noopener noreferrer" target="_blank">
+                  {SOCIAL_LABEL[s.platform] ?? s.platform}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-label="Your brand voice" className="rounded-md border border-border p-3">
+        <h3 className="mb-1 text-sm font-semibold">Your brand voice</h3>
+        <p className="mb-2 text-sm text-fg-muted">
+          The AI can read the same pages and draft how you describe yourself: your positioning, values and tone of voice. You
+          check each draft on Brand guidelines before it&apos;s used.
+        </p>
+        <ActionForm
+          action={draftVoice.bind(null, org, brand, scan.site_read_id, back)}
+          submitLabel="Draft my brand voice"
+          pendingLabel="Asking…"
+          variant="secondary"
+        />
+      </section>
+    </div>
+  );
+}

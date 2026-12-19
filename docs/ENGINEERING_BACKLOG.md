@@ -895,7 +895,7 @@ Owner approved 2026-12-19 (idea 2 of the Plan and Create review): a daily digest
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | I.1.1 | Approve several at once: `low_risk` on every approval (rule in AUTONOMY_POLICY.md §9), `GET …/approvals/{id}`, `POST …/approvals/approve-together` (up to 20, all or none), tick boxes on the Approvals page | S | 2.2.4, 2.4.6 | a request that moves money is never approved with others. **Built** |
-| I.1.2 | One request on one page that fits a phone (`/approvals/<id>`), with Approve and Reject; the page a digest link opens after sign-in | S | I.1.1 | browser test on a phone viewport |
+| I.1.2 | One request on one page that fits a phone (`/approvals/<id>`), with Approve and Reject; the page a digest link opens after sign-in | S | I.1.1 | browser test on a phone viewport. **Built**: the page and the short link `/a/<org>/<brand>/<id>`, which asks for sign-in, returns to itself and then opens the page (a brand page's own sign-in redirect returns to Home) |
 | I.1.3 | Daily digest by email: each person chooses it and the hour (scheduled tasks, X.5.1); it lists what waits for them (never what they asked for themselves) with a link per request; sent as action `notify.approval_digest` through the gateway and the brand's email connector, once per person and day | M | I.1.2, 6.5.x | a digest never goes to someone who cannot decide; nothing is sent when nothing waits |
 | I.1.4 | The same digest on WhatsApp, to a number the person entered and confirmed, with a utility template Meta approved; counted against the budget like any paid message | M | I.1.3, 6.6.x | no message without the person's own opt-in |
 

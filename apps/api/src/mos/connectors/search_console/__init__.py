@@ -6,8 +6,9 @@ the answers unchanged as the raw payload; clicks, impressions and impression-wei
 position are parsed from it. ``daily_search`` reads the window grouped by date (backlog
 2.6.5); ``search_queries`` reads each day of it grouped by query, the top queries by clicks
 (backlog 3.1.6); ``page_search`` reads each of the account's tracked pages grouped by date
-(backlog 6.3.2). Official documentation and the date it was read are on the profile and in
-README.md.
+(backlog 6.3.2); ``search_query_pages`` reads each day grouped by query and page, the top
+pairs by clicks (backlog 6.10.3). Official documentation and the date it was read are on
+the profile and in README.md.
 
 One action (backlog 6.9.4): ``website.sitemap_submit`` resubmits the site's sitemap after a
 new page went live (``sitemaps.submit``, a PUT with no body), verified by ``sitemaps.get``
@@ -15,6 +16,7 @@ showing it submitted since the send. It needs the ``webmasters`` scope; a sign-i
 granted only ``webmasters.readonly`` is refused by Google (403) and is signed in again.
 """
 
+import hashlib
 import json
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -66,6 +68,8 @@ DOCS = (
 DAILY = "daily_search"
 QUERIES = "search_queries"
 PAGES = "page_search"
+QUERY_PAGES = "search_query_pages"
+QUERY_PAGE_ENTITY = "search_query_page"
 DOMAIN_PREFIX = "sc-domain:"
 QUERY_ENTITY = "search_query"
 MAX_WINDOW_DAYS = 92
@@ -119,7 +123,7 @@ class SearchConsole:
         version="1",
         channel="organic_search",
         simulated=False,
-        sync_resources=(DAILY, QUERIES, PAGES),
+        sync_resources=(DAILY, QUERIES, PAGES, QUERY_PAGES),
         metrics=(
             "clicks",
             "impressions",
@@ -130,6 +134,9 @@ class SearchConsole:
             "page_clicks",
             "page_impressions",
             "page_position_impressions",
+            "query_page_clicks",
+            "query_page_impressions",
+            "query_page_position_impressions",
         ),
         actions=(SUBMIT,),
         docs=DOCS,
@@ -216,18 +223,22 @@ class SearchConsole:
         elif resource == PAGES:
             payload |= await self._pages(account, token, window)
         else:
+            dimensions = ["query"] if resource == QUERIES else ["query", "page"]
             days = []
             for day in _days(window.start, window.end):
-                request = {
+                asked: dict[str, Any] = {
                     "startDate": day.isoformat(),
                     "endDate": day.isoformat(),
-                    "dimensions": ["query"],
+                    "dimensions": dimensions,
                     "type": "web",
                     "dataState": "final",
                     "rowLimit": QUERY_ROW_LIMIT,
                 }
-                answer = await self._api.post(self._url(account), token, request, "search queries")
-                days.append({"date": day.isoformat(), "request": request, "response": answer})
+                if resource == QUERY_PAGES:
+                    # "If you filter or group by page, choose auto" (searchanalytics.query).
+                    asked["aggregationType"] = "auto"
+                answer = await self._api.post(self._url(account), token, asked, "search queries")
+                days.append({"date": day.isoformat(), "request": asked, "response": answer})
             payload["days"] = days
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", tuple(parse(raw, self.profile.channel)))
@@ -362,6 +373,8 @@ def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
         return _parse_queries(payload, start, end, channel)
     if payload.get("resource") == PAGES:
         return _parse_pages(payload, start, end, channel)
+    if payload.get("resource") == QUERY_PAGES:
+        return _parse_query_pages(payload, start, end, channel)
     return _parse_daily(payload, start, end, channel)
 
 
@@ -529,4 +542,68 @@ def _parse_pages(
                         entity_id=url,
                     )
                 )
+    return drafts
+
+
+def query_page_ref(query: str, page: str) -> str:
+    """The entity reference of a query and page pair: the SHA-256 of both (a pair is longer
+    than the store's 200-character references); the texts are the row's dimensions."""
+    return hashlib.sha256(f"{query}\n{page}".encode()).hexdigest()
+
+
+def _parse_query_pages(
+    payload: dict[str, Any], start: date, end: date, channel: str
+) -> list[ObservationDraft]:
+    """One observation per listed query and page pair and day (entity ``search_query_page``,
+    ``query_page_ref``; dimensions ``query`` and ``page``).
+
+    As for queries alone, only the pairs Google lists are counted: the day's top 1,000 pairs
+    by clicks, without anonymized queries, and Google may drop rows when grouping by query
+    and page ("Getting all your data"). A pair not listed on a day has no number for it
+    (missing, not zero), so no observation is written. Queries longer than 200 characters
+    and blank ones are left out."""
+    expected = {d.isoformat() for d in _days(start, end)}
+    seen: set[str] = set()
+    drafts: list[ObservationDraft] = []
+    for entry in payload["days"]:
+        when = str(entry.get("date"))
+        if when not in expected:
+            raise PermanentError(f"Search Console returned a day outside the window: {when}")
+        if when in seen:
+            raise PermanentError(f"Search Console returned one day twice: {when}")
+        seen.add(when)
+        day = date.fromisoformat(when)
+        pairs: set[tuple[str, str]] = set()
+        for row in entry["response"].get("rows", []):
+            keys = row.get("keys") or []
+            if len(keys) != 2 or not all(isinstance(k, str) for k in keys):
+                raise PermanentError("Search Console returned a row that is not a query and page")
+            query, page = keys
+            if not query.strip() or len(query) > MAX_QUERY or not page:
+                continue
+            if (query, page) in pairs:
+                raise PermanentError(f"Search Console returned one query and page twice on {when}")
+            pairs.add((query, page))
+            clicks = _count(row.get("clicks"))
+            impressions = _count(row.get("impressions"))
+            for metric, value in (
+                ("query_page_clicks", clicks),
+                ("query_page_impressions", impressions),
+                ("query_page_position_impressions", _weighted(row.get("position"), impressions)),
+            ):
+                drafts.append(
+                    ObservationDraft(
+                        metric_key=metric,
+                        period_start=day,
+                        period_end=day,
+                        grain="day",
+                        value=value,
+                        channel=channel,
+                        entity_type=QUERY_PAGE_ENTITY,
+                        entity_id=query_page_ref(query, page),
+                        dimensions={"query": query, "page": page},
+                    )
+                )
+    if seen != expected:
+        raise PermanentError("Search Console answers are missing for some days of the window")
     return drafts

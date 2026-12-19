@@ -15,6 +15,11 @@ resubmits the site's sitemap after a new page went live.
   https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics
 - Getting all your data (read 2026-12-14; anonymized queries, daily row cap, one day at a
   time): https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data
+- `searchAnalytics.query` and "Getting all your data" read again 2026-12-17 (backlog 6.10.3):
+  rows may be grouped by several dimensions, never one twice; `rowLimit` 1 to 25,000,
+  default 1,000; "If you filter or group by page, choose auto"; when grouping by page and/or
+  query "some data may be dropped"; at most 50,000 rows a day per search type, sorted by
+  clicks.
 - Sitemaps resource (read 2026-12-17; `path`, `lastSubmitted`, `isPending`):
   https://developers.google.com/webmaster-tools/v1/sitemaps
 - `sitemaps.submit` (read 2026-12-17; PUT, no body, empty answer, scope `webmasters`):
@@ -59,6 +64,15 @@ resubmits the site's sitemap after a new page went live.
   `page_position_impressions` (entity `page`, the URL; KPIs `page_clicks`,
   `page_impressions`, `page_ctr`, `page_search_position`). Google counts by page
   differently from the property's totals, so they never add up to `clicks`.
+- **Sync** (`search_query_pages`, backlog 6.10.3; documentation read 2026-12-17): one call per
+  day of the window, each for that one day with `dimensions: ["query", "page"]`,
+  `rowLimit: 1000`, `type: "web"`, `dataState: "final"`, `aggregationType: "auto"`. Metrics
+  `query_page_clicks`, `query_page_impressions`, `query_page_position_impressions` (entity
+  `search_query_page`, the SHA-256 of the query and page, whose texts are the row's
+  `dimensions`; KPIs `query_page_clicks`, `query_page_impressions`, `query_page_position`).
+  Only the day's top 1,000 pairs by clicks are listed, Google drops some rows when grouping
+  by query and page, and anonymized queries are never listed, so a pair not listed has no
+  number (missing, not zero) and the totals are never added to query or page totals.
 - **Metrics** (channel `organic_search`, one per day): `clicks`, `impressions` and
   `position_impressions`, the day's average position times its impressions, so positions
   combine across days and properties weighted by impressions (KPI `avg_search_position`);

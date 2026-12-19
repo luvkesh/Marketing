@@ -54,6 +54,7 @@ notes: Impressions definition differs by platform; compare within channel+format
 | search_query_clicks, search_query_impressions | Σ query_clicks, Σ query_impressions | per-query Search Console rows (3.1.6): only the queries Google lists (top 1,000 a day by clicks, no anonymized queries), so lower than clicks and impressions; separate metric keys, never added to them |
 | search_query_ctr | query_clicks / query_impressions × 100 | over the listed queries; one query's own rate when read for one query |
 | search_query_position | query_position_impressions / query_impressions | impression-weighted, as avg_search_position |
+| query_page_clicks, query_page_impressions, query_page_position | Σ query_page_clicks, Σ query_page_impressions, query_page_position_impressions / query_page_impressions | Search Console rows per query and page (6.10.3): only the pairs Google lists (top 1,000 a day by clicks, no anonymized queries, rows dropped when grouping by query and page); separate metric keys, never added to query or page totals |
 | email_delivery_rate | emails_delivered / emails_sent × 100 | per email campaign (6.5.6), from the provider's daily counts; delivered to the receiving server, not opened |
 | email_bounce_rate | emails_bounced / emails_sent × 100 | hard bounces only (the address is suppressed) |
 | email_soft_bounce_rate | emails_soft_bounced / emails_sent × 100 | transient bounces; the address is not suppressed |

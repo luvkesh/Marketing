@@ -6,7 +6,7 @@ profiles) and what changed since the brand's previous scan. Only what a person k
 it (``applied``, ``applied_by``, ``applied_at``) changes afterwards; a trigger keeps the rest.
 
 Revision ID: 0212
-Revises: 0211
+Revises: 0147
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0212"
-down_revision = "0211"
+down_revision = "0147"
 branch_labels = None
 depends_on = None
 

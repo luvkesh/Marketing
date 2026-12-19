@@ -9,7 +9,8 @@
   --sg-line: #e3e7ee;
   --sg-fg: #1f1f1f;
   --sg-muted: #444746;
-  --sg-dim: #747775;
+  /* Small grey text: dark enough to read on the soft grey panels (4.5:1 or better). */
+  --sg-dim: #5f6368;
   --sg-blue: #4285f4;
   --sg-violet: #9b72cb;
   --sg-rose: #d96570;
@@ -213,35 +214,30 @@
   background: var(--sg-soft);
 }
 .sg-pain-text {
-  position: relative;
   font-weight: 600;
   font-size: 17px;
-}
-/* A gradient line strikes each pain through, as if crossed off a list. */
-.sg-pain-text::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  top: 55%;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--sg-gradient);
-  transform-origin: left;
+  /* A gradient line strikes each pain through, as if crossed off a list. It is drawn as the
+     text's own background, so words that wrap onto a second line are struck on both lines. */
+  padding: 0 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: var(--sg-gradient);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 3px;
   animation: sg-strike 5s ease-in-out infinite;
-  animation-delay: inherit;
 }
 @keyframes sg-strike {
   0%,
   20% {
-    transform: scaleX(0);
+    background-size: 0% 3px;
   }
   40%,
   85% {
-    transform: scaleX(1);
+    background-size: 100% 3px;
   }
   100% {
-    transform: scaleX(0);
+    background-size: 0% 3px;
   }
 }
 
@@ -280,6 +276,15 @@
   right: -14px;
   z-index: 2;
 }
+/* On a phone the picture sits above the window instead of covering its label. */
+@media (max-width: 639px) {
+  .sg-stage-icon {
+    width: 76px;
+    height: 76px;
+    top: -42px;
+    right: -6px;
+  }
+}
 
 .sg-window {
   color: var(--sg-fg);
@@ -309,7 +314,7 @@
   background: var(--sg-gradient);
 }
 .sg-tag-live {
-  background: #1e8e3e;
+  background: #188038;
 }
 
 /* Plan: a calendar filling itself in. */
@@ -819,5 +824,8 @@
   }
   .sg-line {
     stroke-dashoffset: 0;
+  }
+  .sg-pain-text {
+    background-size: 100% 3px;
   }
 }

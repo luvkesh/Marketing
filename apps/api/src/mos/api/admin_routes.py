@@ -1,6 +1,7 @@
 """Platform admin API (backlog 1.7.1): the operator lists organizations and suspends or
-resumes them. Separate from the product API: admin-audience tokens only, allow-listed
-subjects, a recent second factor, and the ``mos_platform`` database role."""
+resumes them, and keeps the plan catalogue and each organization's plan (9.2.2). Separate
+from the product API: admin-audience tokens only, allow-listed subjects, a recent second
+factor, and the ``mos_platform`` database role."""
 
 from datetime import datetime
 from typing import Literal
@@ -10,6 +11,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentAdmin, PlatformMaker
+from mos.core.db import set_tenant
+from mos.plans import service as plans
+from mos.plans.models import Plan
 from mos.platform_admin import service as platform
 
 router = APIRouter(prefix="/admin/v1", tags=["platform admin"])
@@ -75,3 +79,69 @@ async def resume(
     org_id: UUID, body: StatusChange, admin: CurrentAdmin, maker: PlatformMaker
 ) -> TenantOut:
     return await _change(admin, maker, org_id, body, "active")
+
+
+class PlanOut(BaseModel):
+    key: str
+    name: str
+    seats: int | None
+    brands: int | None
+    ai_spend_month_minor: int | None = Field(description="Minor units of ai_currency.")
+    ai_currency: str
+    posts_month: int | None
+    created_by: str
+    created_at: datetime
+
+
+class PlanIn(BaseModel):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,39}$")
+    name: str = Field(min_length=2, max_length=80)
+    seats: int | None = Field(default=None, ge=1, le=100_000)
+    brands: int | None = Field(default=None, ge=1, le=10_000)
+    ai_spend_month_minor: int | None = Field(default=None, ge=0, le=10**11)
+    posts_month: int | None = Field(default=None, ge=0, le=10_000_000)
+
+
+class PlanAssignment(BaseModel):
+    plan_key: str = Field(max_length=40)
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class AssignedOut(BaseModel):
+    organization_id: UUID
+    plan_key: str
+    reason: str
+    set_by: str
+    set_at: datetime
+
+
+def _plan(p: Plan) -> PlanOut:
+    return PlanOut.model_validate(p, from_attributes=True)
+
+
+@router.get("/plans", response_model=list[PlanOut])
+async def list_plans(admin: CurrentAdmin, maker: PlatformMaker) -> list[PlanOut]:
+    async with maker() as session, session.begin():
+        return [_plan(p) for p in await plans.plans(session)]
+
+
+@router.post("/plans", response_model=PlanOut, status_code=201)
+async def create_plan(body: PlanIn, admin: CurrentAdmin, maker: PlatformMaker) -> PlanOut:
+    """Add a plan. Plans never change: a new limit or price is a new plan."""
+    async with maker() as session, session.begin():
+        return _plan(await plans.create_plan(session, **body.model_dump(), admin=admin.email))
+
+
+@router.put("/tenants/{org_id}/plan", response_model=AssignedOut)
+async def set_plan(
+    org_id: UUID, body: PlanAssignment, admin: CurrentAdmin, maker: PlatformMaker
+) -> AssignedOut:
+    """Put an organization on a plan (recorded in its audit log as the platform). A lower
+    plan removes nothing; new seats, brands, posts and AI work wait until it is back under."""
+    async with maker() as session, session.begin():
+        await platform.tenant(session, org_id)
+        await set_tenant(session, org_id, None)
+        row = await plans.assign(
+            session, org_id, body.plan_key, reason=body.reason, admin=admin.email
+        )
+        return AssignedOut.model_validate(row, from_attributes=True)

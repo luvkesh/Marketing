@@ -117,7 +117,9 @@ def test_fake_gateway_is_local_and_ci_only() -> None:
     with pytest.raises(ValueError, match="local and CI only"):
         build_gateway(hosted)
     with pytest.raises(ValueError, match="MOS_ANTHROPIC_API_KEY"):
-        build_gateway(hosted.model_copy(update={"model_gateway": "anthropic"}))
+        build_gateway(
+            hosted.model_copy(update={"model_gateway": "anthropic", "anthropic_api_key": None})
+        )
     keyed = hosted.model_copy(
         update={"model_gateway": "anthropic", "anthropic_api_key": SecretStr("sk-test")}
     )

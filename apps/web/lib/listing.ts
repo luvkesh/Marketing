@@ -1,11 +1,20 @@
 import type { Tone } from "@mos/ui";
 
+import type { ArtName } from "./art";
 import { datesText, dayText } from "./festivals";
 
 /** Who may change the Google listing: the people who publish. */
 export const LISTING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
-export const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
+export const DAYS = [
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+] as const;
 export type Day = (typeof DAYS)[number];
 
 export const BUTTONS: readonly { value: string; label: string }[] = [
@@ -81,14 +90,21 @@ function periods(content: Record<string, unknown>): Period[] {
 export function weekLines(content: Record<string, unknown>): string[] {
   const all = periods(content);
   return DAYS.map((d) => {
-    const mine = all.filter((p) => p.day === d).map((p) => `${p.open} to ${p.close}`);
+    const mine = all
+      .filter((p) => p.day === d)
+      .map((p) => `${p.open} to ${p.close}`);
     return `${dayName(d)}: ${mine.length ? mine.join(", ") : "closed"}`;
   });
 }
 
 /** The opening and closing time already set for a day, to fill the hours form. */
-export function dayTimes(content: Record<string, unknown> | undefined, day: string): { open: string; close: string } {
-  const first = content ? periods(content).find((p) => p.day === day) : undefined;
+export function dayTimes(
+  content: Record<string, unknown> | undefined,
+  day: string,
+): { open: string; close: string } {
+  const first = content
+    ? periods(content).find((p) => p.day === day)
+    : undefined;
   return { open: first?.open ?? "", close: first?.close ?? "" };
 }
 
@@ -133,8 +149,13 @@ export interface Check {
 }
 
 /** What a check asks for, in plain words, and the form that settles it. */
-export function checkText(c: Check): { title: string; body: string; form: string } {
-  const days = typeof c.facts.days_since === "number" ? c.facts.days_since : null;
+export function checkText(c: Check): {
+  title: string;
+  body: string;
+  form: string;
+} {
+  const days =
+    typeof c.facts.days_since === "number" ? c.facts.days_since : null;
   switch (c.key) {
     case "nothing_posted":
       return {
@@ -168,5 +189,99 @@ export function checkText(c: Check): { title: string; body: string; form: string
       };
     default:
       return { title: c.key, body: "", form: "" };
+  }
+}
+
+export type TileKey = "offer" | "update" | "hours" | "special" | "photo";
+
+/** The five things a person can do, each a tile with its picture and its form. */
+export const TILES: readonly {
+  key: TileKey;
+  label: string;
+  action: string;
+  hint: string;
+  art: ArtName;
+}[] = [
+  {
+    key: "offer",
+    label: "Offer",
+    action: "Post an offer",
+    hint: "A deal with a start and an end. Check the price and the dates: it is a promise.",
+    art: "gift",
+  },
+  {
+    key: "update",
+    label: "Update",
+    action: "Post an update",
+    hint: "News in a few lines, with a button if you like.",
+    art: "megaphone",
+  },
+  {
+    key: "hours",
+    label: "Opening hours",
+    action: "Set opening hours",
+    hint: "This replaces the whole week. Leave a day empty if you are closed.",
+    art: "alarm-clock",
+  },
+  {
+    key: "special",
+    label: "Special day",
+    action: "Set a special day",
+    hint: "A festival or holiday when your hours differ.",
+    art: "party-popper",
+  },
+  {
+    key: "photo",
+    label: "Photo",
+    action: "Add a photo",
+    hint: "A recent picture from your Media library.",
+    art: "images",
+  },
+];
+
+interface Row {
+  content: Record<string, unknown>;
+  starts_on?: string | null;
+  ends_on?: string | null;
+  kind: string;
+}
+
+/** What a tile says under its name: what is set from here, in a few words. */
+export function tileState(
+  key: TileKey,
+  u: {
+    running_offers: Row[];
+    last_post?: Row | null;
+    hours?: Row | null;
+    special_days: Row[];
+    last_photo?: Row | null;
+  },
+): string {
+  switch (key) {
+    case "offer": {
+      const o = u.running_offers[0];
+      return o
+        ? `${str(o.content.title)} until ${o.ends_on ? dayText(o.ends_on) : ""}`
+        : "None running";
+    }
+    case "update":
+      return u.last_post?.kind === "update"
+        ? str(u.last_post.content.summary)
+        : "Share some news";
+    case "hours": {
+      if (!u.hours) return "Not set from here";
+      const open = weekLines(u.hours.content).filter(
+        (l) => !l.endsWith("closed"),
+      ).length;
+      return `Open ${open} ${open === 1 ? "day" : "days"} a week`;
+    }
+    case "special": {
+      const d = u.special_days[0];
+      return d ? updateLine(d) : "None ahead";
+    }
+    case "photo":
+      return u.last_photo
+        ? `Last: ${photoCategory(str(u.last_photo.content.category)).toLowerCase()}`
+        : "None yet";
   }
 }

@@ -208,6 +208,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="website/{id}",
         ),
         _d(
+            "ai-search",
+            "AI search: whether ChatGPT, Gemini and Perplexity name you when customers ask, and "
+            "what to fix.",
+        ),
+        _d(
             "page-tests",
             "Page tests: a page of your site against new versions, and which gets more enquiries.",
         ),

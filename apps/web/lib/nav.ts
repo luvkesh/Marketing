@@ -84,6 +84,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
+  { segment: "ai-search", label: "AI search", group: "reach", aliases: ["chatgpt", "gemini", "perplexity", "ai answers", "geo"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
     segment: "community",

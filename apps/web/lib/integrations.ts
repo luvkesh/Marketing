@@ -20,8 +20,13 @@ const NAMES: Record<string, string> = {
   simulated_whatsapp: "Simulated WhatsApp",
   simulated_meta_ads: "Simulated Meta Ads",
   simulated_google_ads: "Simulated Google Ads",
+  simulated_google_business: "Simulated Google Business reviews",
+  simulated_google_play: "Simulated Google Play reviews",
+  simulated_app_store: "Simulated App Store reviews",
   simulated_reddit: "Simulated Reddit",
   simulated_discord: "Simulated Discord",
+  simulated_hubspot: "Simulated HubSpot",
+  simulated_zoho_crm: "Simulated Zoho CRM",
 };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

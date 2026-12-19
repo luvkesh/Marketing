@@ -38,6 +38,8 @@ from mos.connectors.sdk import (
     ApprovedAction,
     AuthExpiredError,
     Connector,
+    CrmRecord,
+    CrmWriter,
     EmailMessage,
     EmailSender,
     ExecutionResult,
@@ -360,6 +362,40 @@ async def send_batch(
         sends,
         lambda c: c.profile.email is not None,
         ("not_an_email_provider", "does not send email"),
+    )
+
+
+async def upsert_contacts(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    token: str,
+    limiter: RateLimiter | None = None,
+    *,
+    account_id: UUID,
+    records: tuple[CrmRecord, ...],
+) -> BatchSent:
+    """Writes an allowed ``integration.crm_sync`` to its CRM account (growth EG.5): the
+    addresses reach the connector only here, never the request."""
+
+    async def sends(
+        connector: Connector, account: Account, action: ApprovedAction
+    ) -> tuple[MessageResult, ...]:
+        return await cast("CrmWriter", connector).upsert_contacts(account, action, records)
+
+    return await _batch(
+        session,
+        ctx,
+        store,
+        tokens,
+        token,
+        limiter,
+        account_id,
+        tuple(r.key for r in records),
+        sends,
+        lambda c: "integration.crm_sync" in c.profile.actions,
+        ("not_a_crm", "is not a CRM"),
     )
 
 

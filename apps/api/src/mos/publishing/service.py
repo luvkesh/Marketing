@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,6 +32,7 @@ from mos.measurement import posts as post_numbers
 from mos.outbox import service as outbox
 from mos.planning import calendar
 from mos.planning.models import CalendarEntry
+from mos.plans import service as plans
 from mos.publishing import capabilities
 from mos.publishing.models import LIVE, OPEN, Publication
 from mos.tenancy.models import Brand
@@ -211,6 +212,12 @@ async def schedule(
             422, "scheduled_in_past", "the calendar time has passed; choose a new time"
         )
 
+    realm = account.data_realm if account is not None else adaptation.data_realm
+    if mode == "api" and realm == "live":
+        await plans.check(
+            session, ctx.org_id, "posts_month", await posts_in_month(session, ctx, when)
+        )
+
     publication_id = uuid7()
     content = {
         "publication_id": str(publication_id),
@@ -235,7 +242,7 @@ async def schedule(
         idempotency_key=req.idempotency_key,
         content=content,
         attempts=0,
-        data_realm=account.data_realm if account is not None else adaptation.data_realm,
+        data_realm=realm,
         scheduled_by=ctx.user_id,
     )
     if mode == "api":
@@ -488,3 +495,23 @@ __all__ = [
     "reschedule",
     "schedule",
 ]
+
+
+async def posts_in_month(session: AsyncSession, ctx: OrgContext, when: datetime) -> int:
+    """Live posts going out by API in the UTC month of ``when`` (plan limit ``posts_month``):
+    every one not failed, cancelled or deleted."""
+    start = when.astimezone(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    end = (start + timedelta(days=32)).replace(day=1)
+    count = await session.scalar(
+        select(func.count())
+        .select_from(Publication)
+        .where(
+            Publication.organization_id == ctx.org_id,
+            Publication.data_realm == "live",
+            Publication.mode == "api",
+            Publication.status.in_(LIVE),
+            Publication.scheduled_at >= start,
+            Publication.scheduled_at < end,
+        )
+    )
+    return int(count or 0)

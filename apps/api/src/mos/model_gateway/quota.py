@@ -23,9 +23,10 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
 from mos.model_gateway.models import ModelQuota, ModelUsage
+from mos.plans import service as plans
 
 Period = Literal["day", "month"]
-Source = Literal["default", "organization"]
+Source = Literal["default", "organization", "plan"]
 PERIODS: tuple[Period, ...] = ("day", "month")
 # Nanos per minor unit for the currencies quotas may be set in: the price tables' currencies.
 NANOS_PER_MINOR = {"USD": 10_000_000}
@@ -114,6 +115,18 @@ async def statuses(
             limit, currency, source = defaults.limit(period), defaults.currency, "default"
         else:
             limit, currency, source = own.limit_minor, own.currency, "organization"
+        if period == "month":
+            # The organization's plan caps its monthly spend, whatever its own quota says
+            # (backlog 9.2.2).
+            ceiling = (await plans.current(session, ctx.org_id)).plan
+            if ceiling.ai_spend_month_minor is not None and to_nanos(
+                ceiling.ai_spend_month_minor, ceiling.ai_currency
+            ) < to_nanos(limit, currency):
+                limit, currency, source = (
+                    ceiling.ai_spend_month_minor,
+                    ceiling.ai_currency,
+                    "plan",
+                )
         result.append(
             QuotaStatus(
                 period=period,

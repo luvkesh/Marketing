@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
 import {
@@ -132,19 +133,24 @@ export default async function Community({
       </Card>
       {assistant.ready ? (
         <Card className="mb-4 flex flex-col gap-2" data-testid="sales-assistant">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">WhatsApp sales assistant</span>
-            <Badge tone={assistant.enabled ? "success" : "neutral"}>{assistant.enabled ? "On" : "Off"}</Badge>
-            <Badge tone="accent">AI</Badge>
+          <div className="flex items-start gap-4">
+            <Art name="bot" size={72} className="size-14 shrink-0 drop-shadow-md sm:size-18" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[15px] font-semibold">WhatsApp sales assistant</span>
+                <Badge tone={assistant.enabled ? "success" : "neutral"}>{assistant.enabled ? "On" : "Off"}</Badge>
+                <Badge tone="accent">AI</Badge>
+              </div>
+              <p className="text-[13px] text-fg-muted">
+                Answers customers who write to your WhatsApp number from your{" "}
+                <Link className="text-accent hover:underline" href={`${base}/catalog`}>
+                  products
+                </Link>{" "}
+                ({assistant.products} now), and hands the chat to you when it is not sure, when someone wants to
+                order or book, or when someone is unhappy.
+              </p>
+            </div>
           </div>
-          <p className="text-[13px] text-fg-muted">
-            Answers customers who write to your WhatsApp number from your{" "}
-            <Link className="text-accent hover:underline" href={`${base}/catalog`}>
-              products
-            </Link>{" "}
-            ({assistant.products} now), and hands the chat to you when it is not sure, when someone wants to order or
-            book, or when someone is unhappy.
-          </p>
           <InlineAlert tone={assistantNow.tone} title={assistantNow.text}>
             {assistant.enabled && assistant.level < 4 ? (
               <>

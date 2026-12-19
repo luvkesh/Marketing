@@ -25,29 +25,32 @@ describe("guided setup", () => {
   });
 
   it("walks the steps in order and ends on the summary", () => {
-    expect(STEPS.map((s) => s.key)).toEqual(["business", "goals", "competitors", "ads", "accounts"]);
+    expect(STEPS.map((s) => s.key)).toEqual(["business", "website", "goals", "competitors", "ads", "accounts"]);
     expect(stepOf(undefined)).toBe("business");
     expect(stepOf("nonsense")).toBe("business");
     expect(stepOf("done")).toBe("done");
-    expect(nextStep("business")).toBe("goals");
+    expect(nextStep("business")).toBe("website");
+    expect(nextStep("website")).toBe("goals");
     expect(nextStep("competitors")).toBe("ads");
     expect(nextStep("accounts")).toBe("done");
     expect(previousStep("business")).toBeNull();
-    expect(previousStep("goals")).toBe("business");
+    expect(previousStep("goals")).toBe("website");
     expect(previousStep("done")).toBe("accounts");
   });
 
   it("reads progress from the saved data, counting only connected accounts", () => {
     const empty = progressOf({ profile: null, objectives: [], competitors: [], adAccounts: [], accounts: [] });
-    expect(stepsLeft(empty)).toBe(5);
+    expect(stepsLeft(empty)).toBe(6);
     const some = progressOf({
       profile: { version: 1 },
       objectives: [{}],
       competitors: [],
       adAccounts: [{}],
       accounts: [{ status: "revoked" }],
+      scan: { applied_at: null },
     });
-    expect(some).toEqual({ business: true, goals: true, competitors: false, ads: true, accounts: false });
+    expect(some).toEqual({ business: true, website: false, goals: true, competitors: false, ads: true, accounts: false });
+    expect(progressOf({ profile: null, objectives: [], competitors: [], adAccounts: [], accounts: [], scan: { applied_at: "2026-12-19T00:00:00Z" } }).website).toBe(true);
     expect(
       progressOf({ profile: null, objectives: [], competitors: [{}], adAccounts: [], accounts: [{ status: "connected" }] })
         .accounts,

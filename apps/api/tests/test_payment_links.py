@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl, quote, urlsplit
 from uuid import UUID, uuid4
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlalchemy import func, select
 
 from mos.audit.models import AuditEvent
@@ -17,7 +17,7 @@ from mos.core.config import get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.paylinks import qr, service, tokens, upi
 from tests.conftest import DbHandles
-from tests.helpers import add_member, make_client, user_id_of
+from tests.helpers import add_member, auth, make_client, user_id_of
 from tests.test_calendar import Team, team
 from tests.test_campaigns import YEAR
 
@@ -42,10 +42,25 @@ async def listed(t: Team, who: str = "viewer", query: str = "") -> list[dict[str
     return out
 
 
+async def put_payee(
+    t: Team, body: dict[str, Any], who: str = "owner", *, mfa: bool = True
+) -> Response:
+    """Naming the UPI ID needs a second factor used just now (MFA step-up)."""
+    return await t.client.put(
+        f"{t.base}/payment-payee", json=body, headers=auth(t.subs[who], mfa=mfa)
+    )
+
+
+async def set_payee(t: Team, body: dict[str, Any]) -> dict[str, Any]:
+    r = await put_payee(t, body)
+    assert r.status_code == 200, r.text
+    out: dict[str, Any] = r.json()
+    return out
+
+
 async def with_payee(client: AsyncClient, test_db: DbHandles, **fields: Any) -> Team:
     t = await team(client, test_db)
-    r = await t.call("owner", "PUT", "/payment-payee", {**PAYEE, **fields})
-    assert r.status_code == 200, r.text
+    await set_payee(t, {**PAYEE, **fields})
     return t
 
 
@@ -123,15 +138,19 @@ async def test_only_an_owner_names_where_payments_go_and_changes_are_audited(
     t = await team(client, test_db)
     assert (await t.call("viewer", "GET", "/payment-payee")).json() is None
     for who in ("marketer", "approver", "viewer"):
-        assert (await t.call(who, "PUT", "/payment-payee", PAYEE)).status_code == 403
-    bad = await t.call("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "not a upi id"})
+        assert (await put_payee(t, PAYEE, who)).status_code == 403
+    # An owner who has not just used a second factor is asked to (RFC 9470).
+    stale = await put_payee(t, PAYEE, mfa=False)
+    assert stale.status_code == 401
+    assert "insufficient_user_authentication" in stale.headers["www-authenticate"]
+    bad = await put_payee(t, {**PAYEE, "upi_id": "not a upi id"})
     assert (bad.status_code, bad.json()["code"]) == (422, "invalid_upi_id")
 
-    first = await t.made("owner", "PUT", "/payment-payee", PAYEE)
+    first = await set_payee(t, PAYEE)
     assert (first["upi_id"], first["payee_name"]) == ("hillstays@okaxis", "Hill Stays")
     # The same again changes nothing, and is not audited again.
-    await t.made("owner", "PUT", "/payment-payee", PAYEE)
-    changed = await t.made("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "hill@ybl"})
+    await set_payee(t, PAYEE)
+    changed = await set_payee(t, {**PAYEE, "upi_id": "hill@ybl"})
     assert changed["upi_id"] == "hill@ybl"
     assert (await t.made("viewer", "GET", "/payment-payee", None))["upi_id"] == "hill@ybl"
 
@@ -155,7 +174,7 @@ async def test_a_link_needs_a_payee_and_gets_a_code_a_page_and_an_address(
     t = await team(client, test_db)
     early = await t.call("marketer", "POST", "/payment-links", link())
     assert (early.status_code, early.json()["code"]) == (409, "payee_required")
-    await t.made("owner", "PUT", "/payment-payee", PAYEE)
+    await set_payee(t, PAYEE)
     assert (await t.call("viewer", "POST", "/payment-links", link())).status_code == 403
     unknown = await t.call("marketer", "POST", "/payment-links", link(campaign_id=str(uuid4())))
     assert (unknown.status_code, unknown.json()["code"]) == (422, "unknown_campaign")
@@ -237,6 +256,9 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
         True,
     )
     assert shown["upi_uri"] == made["upi_uri"]
+    code = await client.get(f"/api/v1/pay/{token}/qr")
+    assert code.headers["content-type"] == "image/svg+xml"
+    assert code.content == qr.image(made["upi_uri"], "svg")
     # Reading the page counts nothing; the browser's own call does.
     assert (await t.made("viewer", "GET", f"/payment-links/{made['id']}", None))["opens"] == 0
     for _ in range(3):
@@ -262,6 +284,7 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
     after = (await client.get(f"/api/v1/pay/{token}")).json()
     assert (after["active"], after["upi_id"], after["upi_uri"]) == (False, "", "")
     assert (await client.post(f"/api/v1/pay/{token}/opened")).status_code == 404
+    assert (await client.get(f"/api/v1/pay/{token}/qr")).status_code == 404
     qr_gone = await t.call("viewer", "GET", f"/payment-links/{made['id']}/qr")
     assert (qr_gone.status_code, qr_gone.json()["code"]) == (409, "link_archived")
     assert await listed(t, query="?status=active") == []
@@ -273,7 +296,7 @@ async def test_a_changed_upi_id_reaches_every_page_and_marks_older_links(
     t = await with_payee(client, test_db)
     made = await t.made("marketer", "POST", "/payment-links", link())
     token = made["page_url"].rsplit("/", 1)[1]
-    await t.made("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "new@ybl", "merchant": True})
+    await set_payee(t, {**PAYEE, "upi_id": "new@ybl", "merchant": True})
     shown = (await client.get(f"/api/v1/pay/{token}")).json()
     assert shown["upi_id"] == "new@ybl"
     assert f"tr={made['code']}" in shown["upi_uri"]

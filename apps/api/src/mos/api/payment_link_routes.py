@@ -14,7 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from pydantic import BaseModel, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
@@ -172,10 +172,14 @@ async def get_payee(s: Read, maker: Maker) -> PayeeOut | None:
 
 
 @router.put("/payment-payee", response_model=PayeeOut)
-async def set_payee(body: service.PayeeIn, s: SetPayee, maker: Maker) -> PayeeOut:
-    """Set or change the UPI ID and the name payers see (owners). Every link's page pays
-    the new UPI ID from then on; UPI QR codes printed before still pay the old one. 422
+async def set_payee(
+    body: service.PayeeIn, s: SetPayee, recent: RecentSignIn, maker: Maker
+) -> PayeeOut:
+    """Set or change the UPI ID and the name payers see (owners, with a second factor used
+    in the last minutes: a changed UPI ID redirects money). Every link's page pays the new
+    UPI ID from then on; UPI QR codes printed before still pay the old one. 422
     ``invalid_upi_id``, ``invalid_payee_name``."""
+    recent.require("payments.manage")
     async with tenant_session(s.ctx, maker) as session:
         return _payee_out(await service.set_payee(session, s.ctx, s.brand_id, body))
 
@@ -440,6 +444,26 @@ async def read_payment_page(token: Token, request: Request, maker: Maker) -> Any
     org_id, link_id = _named(request, token)
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
         return await service.public(session, link_id)
+
+
+@public_router.get(
+    "/{token}/qr",
+    response_class=Response,
+    responses={200: {"content": {"image/svg+xml": {}}}},
+)
+async def payment_page_qr(token: Token, request: Request, maker: Maker) -> Response:
+    """The UPI QR code the page shows (SVG), for scanning from another screen. 404 for a
+    link that is not ours or is archived."""
+    org_id, link_id = _named(request, token)
+    async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
+        shown = await service.public(session, link_id)
+    if not shown.active:
+        raise not_found("payment link")
+    return Response(
+        qr.image(shown.upi_uri, "svg"),
+        media_type=qr.MEDIA_TYPES["svg"],
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @public_router.post("/{token}/opened", status_code=204)

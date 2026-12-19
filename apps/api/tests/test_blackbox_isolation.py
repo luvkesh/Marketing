@@ -252,6 +252,7 @@ UNSCOPED = {
     "POST /api/v1/unsubscribe/{token}",
     "GET /api/v1/pay/{token}",
     "POST /api/v1/pay/{token}/opened",
+    "GET /api/v1/pay/{token}/qr",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -695,7 +696,10 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
     payee = {"upi_id": "tenantbee@okaxis", "payee_name": f"Tenant B {MARKER}"}
-    assert (await t.call("owner", "PUT", "/payment-payee", payee)).status_code == 200
+    named = await client.put(
+        f"{t.base}/payment-payee", json=payee, headers=auth(owner_sub, mfa=True)
+    )
+    assert named.status_code == 200, named.text
     pay_link = await t.made(
         "marketer", "POST", "/payment-links", {"name": MARKER, "placement": "poster"}
     )

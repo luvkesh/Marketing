@@ -74636,7 +74636,7 @@
         ]
       },
       "put": {
-        "description": "Set or change the UPI ID and the name payers see (owners). Every link's page pays\nthe new UPI ID from then on; UPI QR codes printed before still pay the old one. 422\n``invalid_upi_id``, ``invalid_payee_name``.",
+        "description": "Set or change the UPI ID and the name payers see (owners, with a second factor used\nin the last minutes: a changed UPI ID redirects money). Every link's page pays the new\nUPI ID from then on; UPI QR codes printed before still pay the old one. 422\n``invalid_upi_id``, ``invalid_payee_name``.",
         "operationId": "set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put",
         "parameters": [
           {
@@ -92711,6 +92711,48 @@
           }
         },
         "summary": "Count Payment Page Open",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}/qr": {
+      "get": {
+        "description": "The UPI QR code the page shows (SVG), for scanning from another screen. 404 for a\nlink that is not ours or is archived.",
+        "operationId": "payment_page_qr_api_v1_pay__token__qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/svg+xml": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment Page Qr",
         "tags": [
           "payment links"
         ]

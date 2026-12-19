@@ -5640,8 +5640,9 @@ export interface paths {
         get: operations["get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get"];
         /**
          * Set Payee
-         * @description Set or change the UPI ID and the name payers see (owners). Every link's page pays
-         *     the new UPI ID from then on; UPI QR codes printed before still pay the old one. 422
+         * @description Set or change the UPI ID and the name payers see (owners, with a second factor used
+         *     in the last minutes: a changed UPI ID redirects money). Every link's page pays the new
+         *     UPI ID from then on; UPI QR codes printed before still pay the old one. 422
          *     ``invalid_upi_id``, ``invalid_payee_name``.
          */
         put: operations["set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put"];
@@ -9526,6 +9527,27 @@ export interface paths {
          *     or is archived.
          */
         post: operations["count_payment_page_open_api_v1_pay__token__opened_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/{token}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payment Page Qr
+         * @description The UPI QR code the page shows (SVG), for scanning from another screen. 404 for a
+         *     link that is not ours or is archived.
+         */
+        get: operations["payment_page_qr_api_v1_pay__token__qr_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -49333,6 +49355,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payment_page_qr_api_v1_pay__token__qr_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

@@ -53,8 +53,9 @@ code and the QR image is made in process (`segno`).
 
 ## Rules
 
-- Only owners (`payments.manage`) set or change the UPI ID. Every change is audited with
-  the old and the new UPI ID.
+- Only owners (`payments.manage`) set or change the UPI ID, and only just after using a
+  second factor (MFA step-up), because a changed UPI ID redirects money. Every change is
+  audited with the old and the new UPI ID.
 - A link's terms never change after it is made: a printed QR code cannot. Archive it and
   make another.
 - The share page (`<MOS_PAYMENT_PAGE_URL>/<token>`) always pays the brand's current UPI ID.

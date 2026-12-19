@@ -21,6 +21,21 @@ from mos.outbox.relay import envelope
 STREAM_ID: Final = re.compile(r"^\d{1,20}-\d{1,20}$")
 
 
+# How much longer than its longest wait a reader's socket may stay silent before the client
+# gives up on Redis.
+READ_MARGIN_SECONDS: Final = 10
+
+
+def reader_client(url: str, *, longest_block_seconds: float) -> Redis:
+    """A Redis client for readers that block for up to ``longest_block_seconds``.
+
+    redis-py 8 gives every socket a 5 second read timeout by default, so a blocking XREAD
+    longer than that failed with ``TimeoutError`` on a quiet stream instead of returning
+    nothing. The reader's timeout follows its longest wait instead.
+    """
+    return Redis.from_url(url, socket_timeout=longest_block_seconds + READ_MARGIN_SECONDS)
+
+
 def stream_key(org_id: UUID) -> str:
     return f"mos:events:{org_id}"
 

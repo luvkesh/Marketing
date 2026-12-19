@@ -160,7 +160,7 @@ export default async function Costs({
                   </span>
                   <span className="text-fg-muted">
                     {formatNanos(q.used_nanos, q.currency)} of {formatMinor(q.limit_minor, q.currency)}
-                    {q.source === "default" ? " (platform default)" : ""}
+                    {q.source === "default" ? " (platform default)" : q.source === "plan" ? " (your plan’s limit)" : ""}
                   </span>
                 </li>
               ))}

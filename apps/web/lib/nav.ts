@@ -149,6 +149,7 @@ export const NAV: readonly NavItem[] = [
     group: "settings",
     aliases: ["theme", "dark mode", "light mode", "appearance", "language", "hindi", "currency"],
   },
+  { segment: "plan", label: "Plan & usage", group: "settings", aliases: ["plan", "limits", "seats", "billing", "usage"] },
   { segment: "export", label: "Export & delete", group: "settings", roles: ["owner"], aliases: ["download", "delete organization"] },
   {
     segment: "audit",

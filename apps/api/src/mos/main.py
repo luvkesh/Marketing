@@ -60,6 +60,7 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
@@ -105,7 +106,7 @@ from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
-from mos.outbox.stream import EventStream
+from mos.outbox.stream import EventStream, reader_client
 from mos.vault.keys import Sealer, build_sealer, build_secret_keyring
 
 VERSION = "0.1.0"
@@ -163,7 +164,11 @@ def create_app(
     # Shared platform rate limits; the Redis client connects lazily on first use.
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
     # Organization event streams for live updates; a separate client, because readers block.
-    app.state.events = events or EventStream(Redis.from_url(str(settings.redis_url)))
+    app.state.events = events or EventStream(
+        reader_client(
+            str(settings.redis_url), longest_block_seconds=settings.events_heartbeat_seconds
+        )
+    )
     # Platform sign-in: the API seals new sign-ins and never opens them (mos.vault).
     app.state.sealer = sealer or build_sealer(settings)
     # Keys we make ourselves (ingestion keys, customer reference keys; ADR-023): the API
@@ -251,6 +256,7 @@ def create_app(
     app.include_router(workflow_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
+    app.include_router(plan_router)
     app.include_router(search_router)
     app.include_router(agent_router)
     app.add_middleware(

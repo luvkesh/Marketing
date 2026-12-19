@@ -3933,6 +3933,41 @@
         "title": "AssetVersionUploadStarted",
         "type": "object"
       },
+      "AssignedOut": {
+        "properties": {
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "plan_key": {
+            "title": "Plan Key",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "set_at": {
+            "format": "date-time",
+            "title": "Set At",
+            "type": "string"
+          },
+          "set_by": {
+            "title": "Set By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id",
+          "plan_key",
+          "reason",
+          "set_by",
+          "set_at"
+        ],
+        "title": "AssignedOut",
+        "type": "object"
+      },
       "AttributionOut": {
         "properties": {
           "by_campaign": {
@@ -20369,6 +20404,49 @@
         "title": "LedgerOut",
         "type": "object"
       },
+      "LimitOut": {
+        "properties": {
+          "allowed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: the plan sets no limit.",
+            "title": "Allowed"
+          },
+          "limit": {
+            "enum": [
+              "seats",
+              "brands",
+              "ai_spend_month_minor",
+              "posts_month"
+            ],
+            "title": "Limit",
+            "type": "string"
+          },
+          "reached": {
+            "title": "Reached",
+            "type": "boolean"
+          },
+          "used": {
+            "description": "seats: active members and open invitations; brands: active brands; ai_spend_month_minor: model and media spend this UTC month in minor units, rounded up; posts_month: live posts going out by API this UTC month.",
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "allowed",
+          "reached"
+        ],
+        "title": "LimitOut",
+        "type": "object"
+      },
       "LinkDismissIn": {
         "properties": {
           "note": {
@@ -26021,26 +26099,25 @@
         "title": "PlacementOut",
         "type": "object"
       },
-      "PlanIn": {
-        "additionalProperties": false,
+      "PlanAssignment": {
         "properties": {
-          "publication_id": {
-            "format": "uuid",
-            "title": "Publication Id",
+          "plan_key": {
+            "maxLength": 40,
+            "title": "Plan Key",
             "type": "string"
           },
-          "seconds": {
-            "default": 15,
-            "maximum": 600.0,
-            "minimum": 1.0,
-            "title": "Seconds",
-            "type": "integer"
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
-          "publication_id"
+          "plan_key",
+          "reason"
         ],
-        "title": "PlanIn",
+        "title": "PlanAssignment",
         "type": "object"
       },
       "PlanIssueOut": {
@@ -26059,59 +26136,6 @@
           "message"
         ],
         "title": "PlanIssueOut",
-        "type": "object"
-      },
-      "PlanOut": {
-        "properties": {
-          "behind": {
-            "anyOf": [
-              {
-                "enum": [
-                  "plan",
-                  "brief",
-                  "publish"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Behind"
-          },
-          "brief_by": {
-            "format": "date",
-            "title": "Brief By",
-            "type": "string"
-          },
-          "plan_from": {
-            "format": "date",
-            "title": "Plan From",
-            "type": "string"
-          },
-          "planned_entries": {
-            "title": "Planned Entries",
-            "type": "integer"
-          },
-          "publish_by": {
-            "format": "date",
-            "title": "Publish By",
-            "type": "string"
-          },
-          "rule": {
-            "default": "season-plan@1",
-            "title": "Rule",
-            "type": "string"
-          }
-        },
-        "required": [
-          "plan_from",
-          "brief_by",
-          "publish_by",
-          "behind",
-          "planned_entries"
-        ],
-        "title": "PlanOut",
         "type": "object"
       },
       "PlanReviewOut": {
@@ -28983,10 +29007,11 @@
             "title": "Set By"
           },
           "source": {
-            "description": "default: the platform limit, until an owner sets one.",
+            "description": "default: the platform limit, until an owner sets one; plan: the organization's plan allows less than that (monthly only).",
             "enum": [
               "default",
-              "organization"
+              "organization",
+              "plan"
             ],
             "title": "Source",
             "type": "string"
@@ -41341,7 +41366,7 @@
             "$ref": "#/components/schemas/SeasonEventOut"
           },
           "plan": {
-            "$ref": "#/components/schemas/PlanOut"
+            "$ref": "#/components/schemas/mos__api__season_routes__PlanOut"
           }
         },
         "required": [
@@ -44174,6 +44199,162 @@
         "title": "TargetOut",
         "type": "object"
       },
+      "mos__api__admin_routes__PlanIn": {
+        "properties": {
+          "ai_spend_month_minor": {
+            "anyOf": [
+              {
+                "maximum": 100000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Spend Month Minor"
+          },
+          "brands": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brands"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "posts_month": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posts Month"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "mos__api__admin_routes__PlanOut": {
+        "properties": {
+          "ai_currency": {
+            "title": "Ai Currency",
+            "type": "string"
+          },
+          "ai_spend_month_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minor units of ai_currency.",
+            "title": "Ai Spend Month Minor"
+          },
+          "brands": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brands"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "posts_month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posts Month"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "seats",
+          "brands",
+          "ai_spend_month_minor",
+          "ai_currency",
+          "posts_month",
+          "created_by",
+          "created_at"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
       "mos__api__ads_routes__CheckOut": {
         "properties": {
           "code": {
@@ -46173,6 +46354,63 @@
         "title": "SourceComparisonOut",
         "type": "object"
       },
+      "mos__api__plan_routes__PlanOut": {
+        "properties": {
+          "ai_currency": {
+            "title": "Ai Currency",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "$ref": "#/components/schemas/LimitOut"
+            },
+            "title": "Limits",
+            "type": "array"
+          },
+          "month_resets_at": {
+            "format": "date-time",
+            "title": "Month Resets At",
+            "type": "string"
+          },
+          "month_starts_at": {
+            "format": "date-time",
+            "title": "Month Starts At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was assigned (None: the default plan).",
+            "title": "Since"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "since",
+          "ai_currency",
+          "month_starts_at",
+          "month_resets_at",
+          "limits"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
       "mos__api__query_page_routes__DetectIn": {
         "additionalProperties": false,
         "properties": {
@@ -46379,6 +46617,59 @@
           "results"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__season_routes__PlanOut": {
+        "properties": {
+          "behind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plan",
+                  "brief",
+                  "publish"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Behind"
+          },
+          "brief_by": {
+            "format": "date",
+            "title": "Brief By",
+            "type": "string"
+          },
+          "plan_from": {
+            "format": "date",
+            "title": "Plan From",
+            "type": "string"
+          },
+          "planned_entries": {
+            "title": "Planned Entries",
+            "type": "integer"
+          },
+          "publish_by": {
+            "format": "date",
+            "title": "Publish By",
+            "type": "string"
+          },
+          "rule": {
+            "default": "season-plan@1",
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_from",
+          "brief_by",
+          "publish_by",
+          "behind",
+          "planned_entries"
+        ],
+        "title": "PlanOut",
         "type": "object"
       },
       "mos__api__spend_check_routes__ThresholdsOut": {
@@ -46725,6 +47016,28 @@
         ],
         "title": "DecisionIn",
         "type": "object"
+      },
+      "mos__video__service__PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 15,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "publication_id"
+        ],
+        "title": "PlanIn",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -46740,6 +47053,81 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/v1/plans": {
+      "get": {
+        "operationId": "list_plans_admin_v1_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/mos__api__admin_routes__PlanOut"
+                  },
+                  "title": "Response List Plans Admin V1 Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Plans",
+        "tags": [
+          "platform admin"
+        ]
+      },
+      "post": {
+        "description": "Add a plan. Plans never change: a new limit or price is a new plan.",
+        "operationId": "create_plan_admin_v1_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__admin_routes__PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__admin_routes__PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Plan",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/tenants": {
       "get": {
         "operationId": "list_tenants_admin_v1_tenants_get",
@@ -46765,6 +47153,65 @@
           }
         ],
         "summary": "List Tenants",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/plan": {
+      "put": {
+        "description": "Put an organization on a plan (recorded in its audit log as the platform). A lower\nplan removes nothing; new seats, brands, posts and AI work wait until it is back under.",
+        "operationId": "set_plan_admin_v1_tenants__org_id__plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Plan",
         "tags": [
           "platform admin"
         ]
@@ -84744,7 +85191,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlanIn"
+                "$ref": "#/components/schemas/mos__video__service__PlanIn"
               }
             }
           },
@@ -89468,6 +89915,54 @@
         "summary": "Set Optimization Thresholds",
         "tags": [
           "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/plan": {
+      "get": {
+        "operationId": "get_plan_api_v1_orgs__org_id__plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__plan_routes__PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Plan",
+        "tags": [
+          "plan"
         ]
       }
     },

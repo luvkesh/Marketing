@@ -84,15 +84,31 @@ describe("landing page search data", () => {
   });
 
   it("keeps the tour video light, in order and honest", () => {
-    // The page must stay fast: the files are only fetched when the video is watched, and stay small.
+    // The page must stay fast: a video file is only fetched when the video is watched. The sharp
+    // file goes to wide screens only; the phone copy, the spare format and the first picture stay small.
+    const read = (file: string) => readFileSync(path.join(process.cwd(), "public", file));
     const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
-    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(2_000_000);
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(6_000_000);
+    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(2_000_000);
     expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(2_000_000);
     expect(size(VIDEO_TOUR.poster)).toBeLessThanOrEqual(120_000);
-    // The page offers "Turn sound on", so both files must really carry a sound track.
-    const holds = (file: string, mark: string) =>
-      readFileSync(path.join(process.cwd(), "public", file)).includes(Buffer.from(mark, "latin1"));
+    // The owner found a 1600-wide film "a bit low-res": the sharp file is as large as the page says,
+    // and the phone copy is the same shape. An MP4 keeps the picture's size 24 bytes into the "avc1"
+    // entry of its sample table ("stsd").
+    const picture = (file: string) => {
+      const bytes = read(file);
+      const at = bytes.indexOf(Buffer.from("avc1", "latin1"), bytes.indexOf(Buffer.from("stsd", "latin1"))) + 4 + 24;
+      return { width: bytes.readUInt16BE(at), height: bytes.readUInt16BE(at + 2) };
+    };
+    expect(picture(VIDEO_TOUR.mp4)).toEqual({ width: VIDEO_TOUR.width, height: VIDEO_TOUR.height });
+    expect(VIDEO_TOUR.width).toBeGreaterThanOrEqual(1920);
+    const small = picture(VIDEO_TOUR.small);
+    expect(small.width).toBeGreaterThanOrEqual(1280);
+    expect(small.width * VIDEO_TOUR.height).toBe(small.height * VIDEO_TOUR.width);
+    // The page offers "Turn sound on", so every file must really carry a sound track.
+    const holds = (file: string, mark: string) => read(file).includes(Buffer.from(mark, "latin1"));
     expect(holds(VIDEO_TOUR.mp4, "mp4a")).toBe(true);
+    expect(holds(VIDEO_TOUR.small, "mp4a")).toBe(true);
     expect(holds(VIDEO_TOUR.webm, "OpusHead")).toBe(true);
 
     const starts = VIDEO_TOUR.parts.map((p) => p.start);

@@ -152,11 +152,12 @@
   background: rgb(8 12 30 / 0.82);
   box-shadow: 0 14px 40px -10px rgb(8 12 30 / 0.6), 0 0 0 6px rgb(255 255 255 / 0.35);
   transform: translate(-50%, -50%);
-  transition: background 150ms, transform 150ms;
+  /* Only the colour is animated. The button changes place when the video starts or stops, and
+     one that is still sliding or growing just after that is hard to press. */
+  transition: background 150ms;
 }
 .sg-video-btn:hover {
   background: #000000;
-  transform: translate(-50%, -50%) scale(1.05);
 }
 .sg-video-btn:focus-visible {
   outline: 3px solid var(--sg-blue);
@@ -172,9 +173,6 @@
   background: rgb(8 12 30 / 0.55);
   box-shadow: none;
   transform: none;
-}
-.sg-video-btn-small:hover {
-  transform: scale(1.08);
 }
 /* The sound switch: always on the picture, with its words, so nobody has to guess the icon.
    It keeps one size for both labels and does not grow under the pointer: a control that

@@ -60,7 +60,10 @@ export function LandingVideo() {
     if (!el || !("IntersectionObserver" in window)) return;
     const calm = wantsCalm();
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        // A busy browser reports several moves in one go, oldest first: only the newest says
+        // where the video is now.
+        const entry = entries[entries.length - 1];
         if (!entry) return;
         if (!entry.isIntersecting) {
           // Out of sight it stops, and it does not start talking again when it comes back.
@@ -153,8 +156,15 @@ export function LandingVideo() {
             onEnded={ended}
             onTimeUpdate={(event) => setNow(videoPartAt(event.currentTarget.currentTime))}
           >
-            {/* The codec is named so a browser that cannot play it skips to the next file unasked. */}
-            <source src={VIDEO_TOUR.mp4} type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
+            {/* A wide screen gets the sharp file and a phone the lighter one, which is as sharp as
+                its screen. The codec is named so a browser that cannot play a file skips to the
+                next one unasked. */}
+            <source
+              src={VIDEO_TOUR.mp4}
+              media="(min-width: 768px)"
+              type='video/mp4; codecs="avc1.640032, mp4a.40.2"'
+            />
+            <source src={VIDEO_TOUR.small} type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
             <source src={VIDEO_TOUR.webm} type='video/webm; codecs="vp9, opus"' />
           </video>
           <button type="button" onClick={toggleSound} className="sg-video-sound" aria-pressed={sound}>

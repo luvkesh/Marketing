@@ -156,11 +156,14 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * "should be replaced by a video that explain a lot more"; of the first, silent cut: "too
  * slow and has no audio. Add background music and commentary"; of the first voice: "toooooo
  * robotic. It needs to be warm and natural"; of the second: "the voice is good... But add
- * more expressions and excitement to it. It's marketing!"). It was recorded from the app
- * itself on the demo business Sunrise Holidays. A warm, lively voice talks over quiet
- * music, and each part's short words are written on the picture, so it also works with the
- * sound off, which is how it starts. For each part, `start` is the second it begins, `title` and `text` are the words
- * on the picture, and `say` is what the voice says: the same thing, worded the way a person
+ * more expressions and excitement to it. It's marketing!"; and of the picture: "a bit -
+ * low-res"). It was recorded from the app itself on the demo business Sunrise Holidays. A
+ * warm, lively voice talks over quiet music, and each part's short words are written on the
+ * picture, so it also works with the sound off, which is how it starts. `mp4` is the sharp
+ * file, `width` by `height`, for wide screens; `small` is a lighter copy for phones, which
+ * is as sharp as a phone's screen; `webm` is for a browser that cannot play the other two.
+ * For each part, `start` is the second it begins, `title` and `text` are the words on the
+ * picture, and `say` is what the voice says: the same thing, worded the way a person
  * talks. `say` is the video's text for anyone who cannot watch or hear it. The honesty rule
  * applies here too: the words say only what the screens show. The files are made by the
  * scripts kept with the project's files (landing-video/source), so change the words there
@@ -169,11 +172,12 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  */
 export const VIDEO_TOUR = {
   title: "A quick look inside Super Grow OS",
-  webm: "/landing/tour.webm",
   mp4: "/landing/tour.mp4",
+  small: "/landing/tour-small.mp4",
+  webm: "/landing/tour.webm",
   poster: "/landing/tour-poster.webp",
-  width: 1600,
-  height: 1000,
+  width: 1920,
+  height: 1200,
   seconds: 36,
   recorded: "2026-12-19",
   parts: [

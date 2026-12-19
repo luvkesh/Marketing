@@ -13,7 +13,7 @@ function videoRequests(page: Page): string[] {
   const asked: string[] = [];
   page.on("request", (request) => {
     const file = new URL(request.url()).pathname;
-    if (file === VIDEO_TOUR.mp4 || file === VIDEO_TOUR.webm) asked.push(file);
+    if (file === VIDEO_TOUR.mp4 || file === VIDEO_TOUR.small || file === VIDEO_TOUR.webm) asked.push(file);
   });
   return asked;
 }
@@ -70,6 +70,41 @@ test("landing page video: plays by itself once on screen, stops when scrolled aw
   await expect(page.getByRole("button", { name: "Play the video" })).toBeVisible();
 });
 
+test("landing page video: goes by where it is now when a busy browser reports two moves at once", async ({ page }) => {
+  // A slow device hands the page an old sighting and the newest one together. Here every report
+  // about the video is given a made-up older one in front of it that says the opposite.
+  await page.addInitScript(() => {
+    const Real = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Real {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, observer) => {
+          const older = entries
+            .filter((entry) => entry.target instanceof HTMLVideoElement)
+            .map(
+              (entry) =>
+                ({
+                  target: entry.target,
+                  time: entry.time - 1,
+                  isIntersecting: !entry.isIntersecting,
+                  intersectionRatio: entry.isIntersecting ? 0 : 1,
+                  boundingClientRect: entry.boundingClientRect,
+                  intersectionRect: entry.intersectionRect,
+                  rootBounds: entry.rootBounds,
+                }) as IntersectionObserverEntry,
+            );
+          callback([...older, ...entries], observer);
+        }, options);
+      }
+    };
+  });
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  await video(page).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Pause the video" })).toBeVisible();
+  await page.getByRole("heading", { name: "Questions", exact: true }).scrollIntoViewIfNeeded();
+  await expect.poll(() => paused(page)).toBe(true);
+});
+
 test("landing page video: silent until the visitor turns the sound on, heard once from the start, and quiet again when it ends or is scrolled away", async ({
   page,
 }) => {
@@ -124,33 +159,60 @@ test("landing page video: silent until the visitor turns the sound on, heard onc
 });
 
 test("landing page video: the commentary and the audio tour never talk over each other", async ({ page }) => {
-  // Stand in for the browser's speech, which a headless browser does not have.
+  // Keep hold of the tour's sound player, which is not on the page, to see whether it is playing.
   await page.addInitScript(() => {
-    Object.defineProperty(window, "speechSynthesis", {
-      value: { speak: () => undefined, cancel: () => undefined, getVoices: () => [] },
-    });
+    const made: HTMLAudioElement[] = [];
+    const Real = window.Audio;
     Object.assign(window, {
-      SpeechSynthesisUtterance: class {
-        lang = "";
-        voice: unknown = null;
-        onend: (() => void) | null = null;
-        constructor(public text: string) {}
+      __tourAudio: made,
+      Audio: function Audio() {
+        const el = new Real();
+        made.push(el);
+        return el;
       },
     });
   });
+  const tourPaused = () =>
+    page.evaluate(() => (window as unknown as { __tourAudio: HTMLAudioElement[] }).__tourAudio[0]?.paused);
   await page.goto("/");
   await page.waitForLoadState("load");
 
   // The tour is talking; turning the video's sound on makes the tour wait.
   await page.getByRole("button", { name: "Listen to the tour" }).click();
   await expect(page.getByRole("button", { name: "Pause the tour" })).toBeVisible();
+  await expect.poll(tourPaused).toBe(false);
   await page.getByRole("button", { name: "Turn sound on" }).click();
   await expect(page.getByRole("button", { name: "Resume the tour" })).toBeVisible();
+  expect(await tourPaused()).toBe(true);
   expect(await muted(page)).toBe(false);
 
   // And when the tour goes on, the video goes quiet.
   await page.getByRole("button", { name: "Resume the tour" }).click();
   await expect(page.getByRole("button", { name: "Pause the tour" })).toBeVisible();
   await expect.poll(() => muted(page)).toBe(true);
+  await expect.poll(tourPaused).toBe(false);
   await expect(page.getByRole("button", { name: "Turn sound on" })).toBeAttached();
+});
+
+test("landing page video: a wide screen gets the sharp file and a phone the lighter one", async ({ page }) => {
+  for (const [width, height, file] of [
+    [1280, 720, VIDEO_TOUR.mp4],
+    [390, 844, VIDEO_TOUR.small],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const asked = videoRequests(page);
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    await video(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => asked[0]).toBe(file);
+    await expect.poll(() => paused(page)).toBe(false);
+    expect([...new Set(asked)]).toEqual([file]);
+    // The picture really is the size the page says, or the same shape on a phone.
+    const shown = await video(page).evaluate((el) => {
+      const v = el as HTMLVideoElement;
+      return { width: v.videoWidth, height: v.videoHeight };
+    });
+    expect(shown.width * VIDEO_TOUR.height).toBe(shown.height * VIDEO_TOUR.width);
+    expect(shown.width).toBe(file === VIDEO_TOUR.mp4 ? VIDEO_TOUR.width : 1280);
+  }
 });

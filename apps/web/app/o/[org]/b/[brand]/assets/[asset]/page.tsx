@@ -6,19 +6,25 @@ import { ActionForm } from "@/components/action-form";
 import { AssetUpload } from "@/components/asset-upload";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   BASIS_LABEL,
+  KIND_LABEL,
   LICENCE_BASES,
   LICENCE_LABEL,
   LICENCE_TONE,
+  ORIGIN_LABEL,
   VERSION_TONE,
   VIEWABLE,
   dimensions,
   isVideo,
   provenance,
+  scanLabel,
+  versionLabel,
 } from "@/lib/assets";
 import { placement } from "@/lib/calendar";
 import { formatBytes } from "@/lib/knowledge";
+import { dateOnly, dateTime } from "@/lib/when";
 
 import {
   assetVersionStatus,
@@ -40,7 +46,8 @@ export default async function AssetDetail({
   const base = `/o/${org}/b/${brand}/assets`;
   const client = await api(`${base}/${assetId}`);
   const path = { org_id: org, brand_id: brand, asset_id: assetId };
-  const [asset, licences] = await Promise.all([
+  const [timeZone, asset, licences] = await Promise.all([
+    brandTimeZone(org, brand),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }).then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } })
@@ -69,7 +76,7 @@ export default async function AssetDetail({
     <>
       <PageHeader
         title={asset.title}
-        description={`${asset.kind} · added ${new Date(asset.created_at).toLocaleDateString("en-IN")}${asset.tags.length ? ` · #${asset.tags.join(" #")}` : ""}`}
+        description={`${KIND_LABEL[asset.kind] ?? asset.kind} · added ${dateOnly(asset.created_at, timeZone)}${asset.tags.length ? ` · #${asset.tags.join(" #")}` : ""}`}
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={base}>
@@ -77,7 +84,7 @@ export default async function AssetDetail({
         </Link>
       </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {current && VIEWABLE.has(current.status) && asset.kind !== "template" ? (
             <Card className="relative aspect-[16/9] overflow-hidden bg-surface-muted p-0">
               {isVideo(current) ? (
@@ -117,16 +124,14 @@ export default async function AssetDetail({
                 {asset.versions.map((v) => (
                   <tr key={v.id} data-testid="asset-version">
                     <td className="px-4 py-2 align-top">
-                      <p className="font-medium">v{v.version}</p>
+                      <p className="font-medium whitespace-nowrap">Version {v.version}</p>
                       <p className="text-[12px] text-fg-muted">
-                        {new Date(v.created_at).toLocaleString("en-IN", {
-                          timeZone: "Asia/Kolkata",
-                        })}
+                        {dateTime(v.created_at, timeZone)}
                       </p>
                     </td>
                     <td className="px-4 py-2 align-top">
-                      <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{v.origin}</Badge>
-                      <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>
+                      <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{ORIGIN_LABEL[v.origin] ?? v.origin}</Badge>
+                      {v.origin === "uploaded" ? null : <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>}
                       {v.origin === "rendered"
                         ? ((v.generation?.findings as { slot: string; rule: string }[] | undefined) ?? []).map((f) => (
                             <p key={f.slot} className="text-[12px] text-warning">
@@ -141,19 +146,18 @@ export default async function AssetDetail({
                         {formatBytes(v.size_bytes)}
                         {dimensions(v) ? ` · ${dimensions(v)}` : ""}
                       </p>
-                      {v.sha256 ? <p className="font-mono">sha256 {v.sha256.slice(0, 12)}…</p> : null}
                     </td>
                     <td className="px-4 py-2 align-top">
-                      <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{v.status.replaceAll("_", " ")}</Badge>
+                      <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{versionLabel(v.status)}</Badge>
                       {v.status_reason ? (
                         <p className="mt-0.5 text-[12px] text-fg-muted">{v.status_reason.replaceAll("_", " ")}</p>
                       ) : null}
                       <p className="mt-0.5 text-[12px] text-fg-muted">
-                        {v.scan_status === "not_scanned" ? "not scanned" : `scan ${v.scan_status}`}
+                        {scanLabel(v.scan_status)}
                       </p>
                       {v.similar_to.length ? (
                         <p className="mt-0.5 text-[12px] text-warning">
-                          looks like {v.similar_to.length} other version(s)
+                          Looks like {v.similar_to.length === 1 ? "1 other version" : `${v.similar_to.length} other versions`}
                         </p>
                       ) : null}
                     </td>
@@ -189,7 +193,7 @@ export default async function AssetDetail({
                         <span className="text-fg-muted">
                           {" "}
                           · {h.review.stage === "final" ? "AI review" : "checks"} ·{" "}
-                          {new Date(h.review.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                          {dateTime(h.review.created_at, timeZone)}
                         </span>
                       </span>
                       <Badge tone={h.review.outcome === "passed" ? "success" : "danger"}>{h.review.outcome}</Badge>
@@ -269,7 +273,7 @@ export default async function AssetDetail({
                       {BASIS_LABEL[l.basis] ?? l.basis.replaceAll("_", " ")}
                       {l.licensor ? `, ${l.licensor}` : ""}
                       {l.expires_on ? `, to ${l.expires_on}` : ""} (recorded{" "}
-                      {new Date(l.created_at).toLocaleDateString("en-IN")})
+                      {dateOnly(l.created_at, timeZone)})
                     </li>
                   ))}
                 </ul>

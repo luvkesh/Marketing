@@ -5,6 +5,8 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/when";
 import {
   bestAllowed,
   byTopic,
@@ -70,7 +72,7 @@ export default async function Research({
   const choices = cited ? [cited, ...sources.filter((s) => s !== cited)] : sources;
   const verified = documents.filter((d) => VERIFIED.includes(d.status));
   const topics = [...new Set(findings.map((f) => f.topic))].sort();
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const today = todayIn(await brandTimeZone(org, brand));
 
   return (
     <>

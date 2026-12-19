@@ -9,6 +9,7 @@ import {
   ASPECT_RATIOS,
   JOB_LABEL,
   JOB_TONE,
+  KIND_LABEL,
   KINDS,
   LICENCE_LABEL,
   LICENCE_STATES,
@@ -174,7 +175,7 @@ export default async function AssetLibrary({
                           {a.title}
                         </Link>
                         <div className="flex flex-wrap gap-1.5">
-                          <Badge tone="neutral">{a.kind}</Badge>
+                          <Badge tone="neutral">{KIND_LABEL[a.kind] ?? a.kind}</Badge>
                           <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
                             {LICENCE_LABEL[a.licence_state]}
                             {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}

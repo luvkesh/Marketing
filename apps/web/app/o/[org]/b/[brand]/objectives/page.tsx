@@ -6,7 +6,10 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
-import { CATEGORIES, CONSTRAINT_KINDS, human } from "@/lib/objectives";
+import { brandTimeZone } from "@/lib/brand-time";
+import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, human } from "@/lib/objectives";
+import { dateRange } from "@/lib/periods";
+import { todayIn } from "@/lib/when";
 
 import { createObjective, saveWeights } from "./actions";
 
@@ -26,13 +29,14 @@ export default async function Objectives({
   const base = `/o/${org}/b/${brand}/objectives`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [objectives, weights] = await Promise.all([
+  const [timeZone, objectives, weights] = await Promise.all([
+    brandTimeZone(org, brand),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
   ]);
   const active = objectives.filter((o) => o.status === "active");
   const savedRaw = new Map(weights.items.map((i) => [i.objective_id, i.raw_weight]));
-  const year = new Date().getFullYear();
+  const timeframe = defaultTimeframe(todayIn(timeZone));
 
   return (
     <>
@@ -57,7 +61,7 @@ export default async function Objectives({
                         {o.name}
                       </Link>
                       <p className="text-[13px] text-fg-muted">
-                        {human(o.category)} · priority {o.priority} · {o.timeframe_start} to {o.timeframe_end}
+                        {human(o.category)} · priority {o.priority} · {dateRange(o.timeframe_start, o.timeframe_end)}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-1">
@@ -113,10 +117,10 @@ export default async function Objectives({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="timeframe_start" label="From">
-                <Input id="timeframe_start" name="timeframe_start" type="date" required defaultValue={`${year}-01-01`} />
+                <Input id="timeframe_start" name="timeframe_start" type="date" required defaultValue={timeframe.start} />
               </Field>
               <Field id="timeframe_end" label="To">
-                <Input id="timeframe_end" name="timeframe_end" type="date" required defaultValue={`${year}-12-31`} />
+                <Input id="timeframe_end" name="timeframe_end" type="date" required defaultValue={timeframe.end} />
               </Field>
             </div>
             <Disclosure keepMounted label="More options" openLabel="Fewer options">
@@ -131,7 +135,7 @@ export default async function Objectives({
                 <Field id="description" label="Description (optional)">
                   <Textarea id="description" name="description" maxLength={2000} />
                 </Field>
-                <Field id="constraint_kind" label="A limit to respect (optional)">
+                <Field id="constraint_kind" label="A limit to respect" hint="Such as a monthly budget. A goal shows “Needs limits” until it has one.">
                   <Select id="constraint_kind" name="constraint_kind" defaultValue="budget">
                     {CONSTRAINT_KINDS.map((k) => (
                       <option key={k} value={k}>

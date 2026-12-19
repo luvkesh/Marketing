@@ -21,7 +21,7 @@ import {
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
 
-import { createCampaign, editCampaign, moveCampaign } from "./actions";
+import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
 
 interface Option {
   id: string;
@@ -273,6 +273,7 @@ function CampaignCard({
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
+  const repeated = c.repeated_from_id ? names.campaign.get(c.repeated_from_id) : undefined;
   return (
     <Card role="article" aria-label={c.name} className={`flex flex-col gap-3 ${indent(c.depth)}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -281,6 +282,7 @@ function CampaignCard({
           <p className="text-[13px] text-fg-muted">
             {TYPE_LABEL[c.campaign_type]} · {dateRange(c.start_date, c.end_date)}
             {parent ? ` · part of ${parent}` : ""}
+            {repeated ? ` · a repeat of ${repeated}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -328,6 +330,21 @@ function CampaignCard({
           </ActionForm>
         </Disclosure>
       ) : null}
+      <Disclosure label="Repeat this campaign" openLabel="Close">
+        <ActionForm action={repeatCampaign.bind(null, org, brand, c.id)} submitLabel="Repeat it" pendingLabel="Planning…" variant="secondary">
+          <p className="max-w-prose text-[13px] text-fg-muted">
+            Adds a new campaign like this one on new dates. Nothing is published: its posts go on the Calendar as planned, and each is written, checked
+            and approved as usual.
+          </p>
+          <Field id={`repeat-start-${c.id}`} label="New start day" hint="Leave empty to use the same dates in a later year.">
+            <Input id={`repeat-start-${c.id}`} name="start_date" type="date" />
+          </Field>
+          <label htmlFor={`repeat-posts-${c.id}`} className="flex items-start gap-2 text-[13px]">
+            <input id={`repeat-posts-${c.id}`} type="checkbox" name="with_posts" defaultChecked className="mt-0.5" />
+            <span>Plan its posts again too, the same number of days after the start</span>
+          </label>
+        </ActionForm>
+      </Disclosure>
     </Card>
   );
 }

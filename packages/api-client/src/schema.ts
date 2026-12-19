@@ -2105,6 +2105,27 @@ export interface paths {
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Repeat Campaign
+         * @description A new planned campaign like this one on new dates, with its posts planned again as
+         *     calendar entries. Nothing is published and no content is copied.
+         */
+        post: operations["repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/status": {
         parameters: {
             query?: never;
@@ -12820,6 +12841,11 @@ export interface components {
             /** Parent Id */
             parent_id: string | null;
             /**
+             * Repeated From Id
+             * @description The campaign it was made again from.
+             */
+            repeated_from_id: string | null;
+            /**
              * Start Date
              * Format: date
              */
@@ -12863,6 +12889,31 @@ export interface components {
             start_date?: string | null;
             /** Strategy Id */
             strategy_id?: string | null;
+        };
+        /** CampaignRepeatIn */
+        CampaignRepeatIn: {
+            /**
+             * Start Date
+             * @description The new first day, from tomorrow (the brand's time zone). Left out: the old dates moved forward by whole years until they start after today.
+             */
+            start_date?: string | null;
+            /**
+             * With Posts
+             * @description Plan its calendar entries again, moved by the same days.
+             * @default true
+             */
+            with_posts: boolean;
+        };
+        /** CampaignRepeatOut */
+        CampaignRepeatOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /**
+             * Left Out
+             * @description What of the old campaign could not come along, each with why.
+             */
+            left_out: string[];
+            /** Posts Planned */
+            posts_planned: number;
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
@@ -32480,6 +32531,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignRepeatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRepeatOut"];
                 };
             };
             /** @description Validation Error */

@@ -162,6 +162,12 @@ class Campaign(IdMixin, TimestampMixin, Base):
         ),
         Index("ix_campaign_brand", "brand_id", "status", "start_date"),
         Index("ix_campaign_parent", "parent_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "repeated_from_id"],
+            ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
+            name="fk_campaign_repeated_from",
+        ),
+        Index("ix_campaign_repeated_from", "repeated_from_id"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -183,6 +189,8 @@ class Campaign(IdMixin, TimestampMixin, Base):
     data_realm: Mapped[str] = mapped_column(String(10))
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]
+    # The campaign this one was made again from (``planning.repeat``), if any.
+    repeated_from_id: Mapped[UUID | None]
 
 
 # The content calendar (backlog 3.5.1; PRD PLN-02, PLN-03).

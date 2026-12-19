@@ -1,0 +1,180 @@
+/*
+ * The public landing page has its own look: light, airy and soft, with a blue-violet-rose
+ * gradient as its one accent. It ignores the in-app theme. Colours live here as landing tokens.
+ */
+.sg {
+  --sg-bg: #ffffff;
+  --sg-soft: #f0f4f9;
+  --sg-soft-2: #e9eef6;
+  --sg-line: #e3e7ee;
+  --sg-fg: #1f1f1f;
+  --sg-muted: #444746;
+  --sg-dim: #747775;
+  --sg-blue: #4285f4;
+  --sg-violet: #9b72cb;
+  --sg-rose: #d96570;
+  --sg-gradient: linear-gradient(90deg, var(--sg-blue) 0%, var(--sg-violet) 50%, var(--sg-rose) 100%);
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+  color-scheme: light;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.sg-muted {
+  color: var(--sg-muted);
+}
+.sg-dim {
+  color: var(--sg-dim);
+}
+.sg-line {
+  border-color: var(--sg-line);
+}
+.sg-accent {
+  color: var(--sg-violet);
+}
+.sg-header {
+  background: rgb(255 255 255 / 0.8);
+}
+
+.sg-title {
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--sg-fg);
+}
+
+/* The gradient words in a headline. */
+.sg-gradient {
+  background: var(--sg-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
+}
+
+/* Soft colour behind the hero, like light through frosted glass. */
+.sg-glow {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  width: min(1100px, 140vw);
+  height: 520px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(35% 60% at 25% 55%, rgb(66 133 244 / 0.28), transparent 70%),
+    radial-gradient(35% 60% at 50% 45%, rgb(155 114 203 / 0.28), transparent 70%),
+    radial-gradient(35% 60% at 75% 55%, rgb(217 101 112 / 0.24), transparent 70%);
+  filter: blur(60px);
+}
+
+.sg-pill {
+  background: var(--sg-soft);
+}
+.sg-dot {
+  background: var(--sg-gradient);
+}
+
+.sg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  transition:
+    background 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+}
+.sg-btn-primary {
+  background: var(--sg-fg);
+  color: #ffffff;
+}
+.sg-btn-primary:hover {
+  background: #000000;
+  box-shadow: 0 6px 20px -6px rgb(155 114 203 / 0.6);
+  transform: translateY(-1px);
+}
+.sg-btn-ghost {
+  color: var(--sg-fg);
+  background: var(--sg-soft);
+}
+.sg-btn-ghost:hover {
+  background: var(--sg-soft-2);
+}
+.sg-link {
+  color: var(--sg-muted);
+  transition: color 150ms;
+}
+.sg-link:hover {
+  color: var(--sg-fg);
+}
+
+/* Product shot: rounded, on a soft gradient border, with a gentle glow. */
+.sg-shot {
+  position: relative;
+  border-radius: 28px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, rgb(66 133 244 / 0.5), rgb(155 114 203 / 0.4), rgb(217 101 112 / 0.4));
+  box-shadow: 0 30px 80px -30px rgb(66 72 140 / 0.35);
+}
+.sg-shot img {
+  border-radius: 26.5px;
+  display: block;
+}
+
+.sg-card {
+  position: relative;
+  border-radius: 28px;
+  background: var(--sg-soft);
+  overflow: hidden;
+  transition: background 200ms;
+}
+.sg-card:hover {
+  background: var(--sg-soft-2);
+}
+.sg-frame {
+  box-shadow: 0 0 0 1px var(--sg-line);
+  background: #ffffff;
+}
+.sg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--sg-gradient);
+}
+
+.sg-cta {
+  background:
+    radial-gradient(50% 80% at 20% 100%, rgb(66 133 244 / 0.22), transparent 70%),
+    radial-gradient(50% 80% at 50% 0%, rgb(155 114 203 / 0.2), transparent 70%),
+    radial-gradient(50% 80% at 85% 100%, rgb(217 101 112 / 0.2), transparent 70%),
+    var(--sg-soft);
+}
+.sg-cta:hover {
+  background:
+    radial-gradient(50% 80% at 20% 100%, rgb(66 133 244 / 0.22), transparent 70%),
+    radial-gradient(50% 80% at 50% 0%, rgb(155 114 203 / 0.2), transparent 70%),
+    radial-gradient(50% 80% at 85% 100%, rgb(217 101 112 / 0.2), transparent 70%),
+    var(--sg-soft);
+}
+
+.sg details > summary::-webkit-details-marker {
+  display: none;
+}
+.sg details[open] .sg-plus {
+  transform: rotate(45deg);
+}
+.sg-plus {
+  transition: transform 200ms;
+}
+
+.sg :focus-visible {
+  outline: 2px solid var(--sg-blue);
+  outline-offset: 3px;
+}

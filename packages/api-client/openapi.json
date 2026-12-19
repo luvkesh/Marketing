@@ -5384,6 +5384,90 @@
         "title": "BrandScanImageOut",
         "type": "object"
       },
+      "BrandScanKeepIn": {
+        "additionalProperties": false,
+        "description": "What to keep, by the keys the scan shows. Colours, fonts and logos each replace the\nbrand's confirmed guideline section of that kind; products are added to the catalog,\nor update the one with the same SKU.",
+        "properties": {
+          "colors": {
+            "default": [],
+            "description": "Hex values, #rrggbb.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Colors",
+            "type": "array"
+          },
+          "fonts": {
+            "default": [],
+            "description": "Font families.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Fonts",
+            "type": "array"
+          },
+          "logos": {
+            "default": [],
+            "description": "Logo addresses.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Logos",
+            "type": "array"
+          },
+          "products": {
+            "default": [],
+            "description": "Product keys.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "title": "BrandScanKeepIn",
+        "type": "object"
+      },
+      "BrandScanKeptOut": {
+        "properties": {
+          "products_added": {
+            "title": "Products Added",
+            "type": "integer"
+          },
+          "products_updated": {
+            "title": "Products Updated",
+            "type": "integer"
+          },
+          "scan": {
+            "$ref": "#/components/schemas/BrandScanOut"
+          },
+          "sections": {
+            "description": "The guideline sections confirmed from it.",
+            "items": {
+              "enum": [
+                "color_palettes",
+                "typography",
+                "logos"
+              ],
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scan",
+          "sections",
+          "products_added",
+          "products_updated"
+        ],
+        "title": "BrandScanKeptOut",
+        "type": "object"
+      },
       "BrandScanLogoOut": {
         "properties": {
           "kind": {
@@ -54789,6 +54873,85 @@
           }
         ],
         "summary": "Get Brand Scan",
+        "tags": [
+          "brand-scans"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}/keep": {
+      "post": {
+        "description": "Keeps what a person picked from a scan as brand knowledge, in their name.",
+        "operationId": "keep_from_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__keep_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandScanKeepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandScanKeptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Keep From Brand Scan",
         "tags": [
           "brand-scans"
         ]

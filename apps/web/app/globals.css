@@ -15,7 +15,7 @@
     width: 4.5rem;
     height: 4.5rem;
     background: var(--page-art) center / contain no-repeat;
-    filter: drop-shadow(0 8px 14px rgb(4 60 42 / 0.28));
+    filter: drop-shadow(0 8px 14px rgb(4 60 42 / 0.2));
   }
   [data-page-art] [data-slot="empty-art"] {
     display: block;
@@ -23,7 +23,7 @@
     height: 6rem;
     margin-bottom: 1rem;
     background: var(--page-art) center / contain no-repeat;
-    filter: drop-shadow(0 10px 16px rgb(4 60 42 / 0.3));
+    filter: drop-shadow(0 10px 16px rgb(4 60 42 / 0.22));
   }
   @media (max-width: 639px) {
     [data-page-art] [data-slot="page-art"] {

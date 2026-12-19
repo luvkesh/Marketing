@@ -1,7 +1,6 @@
 /**
- * The app's icons: our own gold-on-emerald set (scripts/make-art.mjs draws them as SVG in
- * public/art/icons; symbols from Lucide, ISC). Which icon each menu group, page, setup
- * step and quick goal shows. Icons are decoration only (alt=""), so nothing here carries
+ * The app's icons: our own gold and emerald 3D set (public/art/icons, see its README).
+ * Which icon each menu group, page, setup step and quick goal shows. Icons are decoration only (alt=""), so nothing here carries
  * meaning a screen reader would miss.
  */
 import type { NavIcon } from "@/lib/nav";
@@ -68,7 +67,7 @@ export const ART = [
 
 export type ArtName = (typeof ART)[number];
 
-/** Menu icons. */
+/** Menu icons; these alone also come in the 64 px menu size (public/art/icons/sm). */
 export const NAV_ART: Record<NavIcon, ArtName> = {
   home: "house",
   approvals: "inbox",
@@ -167,8 +166,8 @@ export const GOAL_ART: Record<string, ArtName> = {
   "Launch something new": "rocket",
 };
 
-export function artSrc(name: ArtName): string {
-  return `/art/icons/${name}.svg`;
+export function artSrc(name: ArtName, small = false): string {
+  return `/art/icons/${small ? "sm/" : ""}${name}.webp`;
 }
 
 /** The CSS value the app shell sets as --page-art for a page, or undefined for none. */

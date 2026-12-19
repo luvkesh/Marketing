@@ -353,14 +353,25 @@ async def create(
     proposed_by_execution_id: UUID | None = None,
     trend_signal_id: UUID | None = None,
     page_refresh_signal_id: UUID | None = None,
+    query_page: tuple[str, UUID] | None = None,
 ) -> ContentOpportunity:
     """``proposed_by_execution_id``: the opportunity analyst's run whose candidate a person
     accepted. Such an opportunity must rest on at least one finding (backlog 3.3.3).
     ``trend_signal_id``: made from that trend (kind ``trend``, ``mos.opportunities.trends``).
     ``page_refresh_signal_id``: made from that page's decline (kind ``refresh``,
-    ``mos.opportunities.refreshes``)."""
-    if trend_signal_id is not None and page_refresh_signal_id is not None:
+    ``mos.opportunities.refreshes``).
+    ``query_page``: (``overlap`` or ``gap``, signal id), made from a query the site's pages
+    compete for or that no page fits (``mos.opportunities.query_pages``)."""
+    made_from = [trend_signal_id, page_refresh_signal_id, query_page]
+    if sum(1 for m in made_from if m is not None) > 1:
         raise ValueError("an opportunity is made from one signal")
+    kind = "topic"
+    if trend_signal_id is not None:
+        kind = "trend"
+    elif page_refresh_signal_id is not None:
+        kind = "refresh"
+    elif query_page is not None:
+        kind = query_page[0]
     if proposed_by_execution_id is not None and not links.finding_ids:
         raise ProblemError(
             422, "finding_required", "an opportunity an agent proposed must link a finding"
@@ -370,13 +381,8 @@ async def create(
     opportunity = ContentOpportunity(
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        kind=(
-            "trend"
-            if trend_signal_id is not None
-            else "refresh"
-            if page_refresh_signal_id is not None
-            else "topic"
-        ),
+        kind=kind,
+        query_page_signal_id=query_page[1] if query_page is not None else None,
         trend_signal_id=trend_signal_id,
         page_refresh_signal_id=page_refresh_signal_id,
         topic=topic,
@@ -412,6 +418,7 @@ async def create(
             "proposed_by_execution_id": proposed_by_execution_id and str(proposed_by_execution_id),
             "trend_signal_id": trend_signal_id and str(trend_signal_id),
             "page_refresh_signal_id": page_refresh_signal_id and str(page_refresh_signal_id),
+            "query_page_signal_id": None if query_page is None else str(query_page[1]),
             **_audit_score(opportunity),
         },
     )

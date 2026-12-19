@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { dayLabel } from "@/lib/periods";
 import { Badge, Card, Disclosure, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -32,7 +33,7 @@ function Numbers({ found }: { found: CampaignNumbers }) {
     <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="campaign-numbers" className="font-medium">
-          {found.as_of ? `Numbers as of ${found.as_of}` : "Numbers"}
+          {found.as_of ? `Numbers as of ${dayLabel(found.as_of)}` : "Numbers"}
         </h2>
         {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
         {found.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

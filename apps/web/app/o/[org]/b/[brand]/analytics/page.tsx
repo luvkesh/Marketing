@@ -15,7 +15,7 @@ import { GLOSSARY } from "@/lib/glossary";
 import { categoryName, kpiName } from "@/lib/kpi-names";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { problemState } from "@/lib/form";
-import { defaultWindow } from "@/lib/periods";
+import { dayLabel, defaultWindow } from "@/lib/periods";
 import {
   bucketLabel,
   GRANULARITIES,
@@ -131,7 +131,7 @@ export default async function Analytics({
                     <KpiName id={calc.kpi_key} registryName={kpi?.name} />
                   </h2>
                   <p className="text-[13px] text-fg-muted">
-                    {calc.period_start} to {calc.period_end} · <Classified classification={calc.classification} /> ·{" "}
+                    {dayLabel(calc.period_start)} to {dayLabel(calc.period_end)} · <Classified classification={calc.classification} /> ·{" "}
                     {calc.data_realm === "demo" ? "demo numbers" : `${calc.data_realm} numbers`}
                   </p>
                 </div>
@@ -602,7 +602,7 @@ function Inspector({
           {explained.runs.map((r) => (
             <li key={r.id} className="rounded-md border border-border p-2">
               <p>
-                {sourceName(r.data_source_id)} · {r.window_start} to {r.window_end} · {r.records} records · read{" "}
+                {sourceName(r.data_source_id)} · {dayLabel(r.window_start)} to {dayLabel(r.window_end)} · {r.records} records · read{" "}
                 {when(r.started_at)}
               </p>
               <p className="break-all font-mono text-fg-muted">SHA-256 {r.raw_sha256 ?? "not stored"}</p>

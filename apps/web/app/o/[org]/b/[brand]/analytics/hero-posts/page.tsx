@@ -46,7 +46,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>
-          Back to Analytics
+          Back to Results
         </Link>
         <ActionForm action={refreshHeroPosts.bind(null, org, brand)} submitLabel="Check posts now" pendingLabel="Checking…" variant="secondary" />
       </div>
@@ -97,7 +97,7 @@ function HeroPost({ post, base, adsManager }: { post: HeroPostOut; base: string;
           </span>
           {post.published_at ? <span className="text-[13px] text-fg-muted">published {day(post.published_at)}</span> : null}
           {post.candidate ? <Badge tone="success">Hero candidate</Badge> : null}
-          {post.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {post.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {post.url ? (
             <a className="text-[13px] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
               Open post

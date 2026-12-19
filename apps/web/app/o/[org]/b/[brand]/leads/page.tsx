@@ -68,7 +68,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           <p className="text-[13px] text-fg-muted">
             Connect HubSpot or Zoho CRM on the{" "}
             <Link className="text-accent hover:underline" href={`${base}/integrations`}>
-              connections page
+              Connected accounts
             </Link>{" "}
             first.
           </p>

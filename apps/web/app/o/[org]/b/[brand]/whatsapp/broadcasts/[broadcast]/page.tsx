@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { dayLabel } from "@/lib/periods";
 import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -86,7 +87,7 @@ export default async function BroadcastPage({
           <span data-testid="broadcast-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">demo: simulated WhatsApp, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated WhatsApp, sample contacts</Badge> : null}
         </div>
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
@@ -118,7 +119,7 @@ export default async function BroadcastPage({
                 {row.messaging_limit === null
                   ? "No limit"
                   : `${row.messaging_limit.toLocaleString("en-IN")} people a day`}
-                {row.send_until ? `; sent by ${row.send_until}` : ""}
+                {row.send_until ? `; sent by ${dayLabel(row.send_until)}` : ""}
               </dd>
             </>
           ) : null}

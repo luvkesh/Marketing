@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { actionLabel } from "@/lib/approvals";
+import { actionName } from "@/lib/names";
 import {
   adChannelLabel,
   BUDGET_OWNER_ROLES,
@@ -267,7 +267,7 @@ export default async function BudgetDetail({
                     {r.settled_minor != null && r.status !== "released" ? (
                       <Badge tone="info">Lowered to what can still be charged</Badge>
                     ) : null}
-                    <span>{r.action_type ? actionLabel(r.action_type) : "A request in another brand"}</span>
+                    <span>{r.action_type ? actionName(r.action_type) : "A request in another brand"}</span>
                     {r.over_soft ? <Badge tone="warning">Over a soft limit</Badge> : null}
                     <span className="text-[13px] text-fg-muted">
                       {windowLabel({ start: r.window_start, end: r.window_end })}

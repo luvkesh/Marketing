@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryText, commentStatus, repliesByComment, replyStatus, replyWindow, triageText } from "@/lib/community";
+import { categoryText, commentStatus, escalationReason, repliesByComment, replyStatus, replyWindow, triageText } from "@/lib/community";
 
 describe("community", () => {
   it("says who categorized a comment", () => {
@@ -56,5 +56,15 @@ describe("community", () => {
     const closed = { ...open, window_closes_at: "2026-12-15T09:59:59Z" };
     expect(replyWindow(closed, now)).toEqual({ kind: "closed", closes: "2026-12-15T09:59:59Z" });
     expect(replyWindow({ ...open, window_closes_at: null }, now)).toEqual({ kind: "closed", closes: null });
+  });
+});
+
+describe("why a comment went to a person", () => {
+  it("is said without the rule's own name", () => {
+    expect(escalationReason("escalation_terms@1: refund or compensation (refund)")).toBe(
+      "it is about refund or compensation (it says “refund”)",
+    );
+    expect(escalationReason("escalation_terms@1: press or regulator")).toBe("press or regulator");
+    expect(escalationReason("A teammate asked for a second look")).toBe("A teammate asked for a second look");
   });
 });

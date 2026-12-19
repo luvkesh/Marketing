@@ -53,7 +53,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                     {b.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
-                  {b.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
                     {b.template_name} · {b.recipient_count ? `${b.recipient_count.toLocaleString("en-IN")} people · ` : ""}
                     {b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}

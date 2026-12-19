@@ -1,4 +1,5 @@
 import type { Schemas } from "@mos/api-client";
+import { dayLabel } from "@/lib/periods";
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
@@ -68,7 +69,7 @@ export default async function Costs({
           {report.lines.length === 0 ? (
             <Card>
               <EmptyState title="No AI use in this period">
-                Nothing was spent on AI for {scopeName} from {query.start} to {query.end}.
+                Nothing was spent on AI for {scopeName} from {dayLabel(query.start)} to {dayLabel(query.end)}.
               </EmptyState>
             </Card>
           ) : (
@@ -77,7 +78,7 @@ export default async function Costs({
                 {caption}, {scopeName}
               </h2>
               <p className="px-4 pb-3 text-[13px] text-fg-muted">
-                {query.start} to {query.end} · Measured
+                {dayLabel(query.start)} to {dayLabel(query.end)} · Measured
               </p>
               <table className="w-full text-sm">
                 <thead className="border-y border-border text-left text-[13px] text-fg-muted">

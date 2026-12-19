@@ -78,7 +78,7 @@ export default async function Sales({
           <h2 id="sales-totals" className="font-medium">
             Last 30 days
           </h2>
-          {demo ? <Badge tone="warning">demo</Badge> : null}
+          {demo ? <Badge tone="warning">Demo data</Badge> : null}
           <Link className="text-sm underline" href={demo ? base : `${base}?data=demo`}>
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
@@ -125,7 +125,7 @@ export default async function Sales({
                       {o.external_id}
                       {o.data_realm === "demo" ? (
                         <span className="ml-2">
-                          <Badge tone="warning">demo</Badge>
+                          <Badge tone="warning">Demo data</Badge>
                         </span>
                       ) : null}
                     </td>
@@ -149,7 +149,7 @@ export default async function Sales({
           <h2 id="sales-sources" className="font-medium">
             Where sales came from
           </h2>
-          {demo ? <Badge tone="warning">demo</Badge> : null}
+          {demo ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         <p className="text-[13px] text-fg-muted">
           From the visits your shop sends with each order (links with our tags, or an ad click). Last 30 days, visits up to{" "}

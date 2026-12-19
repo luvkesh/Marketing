@@ -29,6 +29,7 @@ import {
   notOffered,
   observedLine,
   platformTerms,
+  refsLine,
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
@@ -194,7 +195,7 @@ function Groups({
                 <span data-testid="ad-group-status">
                   <Badge tone={PART_STATUS[g.status]?.tone ?? "neutral"}>{PART_STATUS[g.status]?.label ?? g.status}</Badge>
                 </span>
-                {g.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
+                {g.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated platform</Badge> : null}
               </div>
               <p className="text-sm">
                 <span className="text-fg-muted" title={terms.audience}>
@@ -240,7 +241,7 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
       </div>
       <p className="text-sm">{d.rationale}</p>
       <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
-      <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
+      <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
       {observed ? (

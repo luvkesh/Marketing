@@ -5,12 +5,12 @@
 
 export const SITE_NAME = "Super Grow OS";
 
-export const SITE_TITLE = "Super Grow OS: the AI marketing team that runs itself";
+export const SITE_TITLE = "Super Grow OS: an AI marketing team for growing businesses";
 
 export const SITE_DESCRIPTION =
-  "Super Grow OS is an AI marketing department for growing businesses. Set goals, budgets " +
-  "and rules; AI agents research, plan, write, publish, run ads and report results, and you " +
-  "approve what matters.";
+  "No time for marketing, ad spend you can't explain, reports you don't trust? Super Grow OS " +
+  "plans, writes, publishes, runs ads and measures results every day, inside the budget and " +
+  "rules you set.";
 
 export const SITE_KEYWORDS = [
   "AI marketing software",
@@ -38,38 +38,60 @@ export function siteUrl(env: Record<string, string | undefined> = process.env): 
 /** Paths search engines should not crawl: signed-in app, sign-in flow and admin. */
 export const PRIVATE_PATHS = ["/o/", "/admin/", "/auth/", "/invitations/", "/integrations/", "/unsubscribe"];
 
+export type Pain = { pain: string; fix: string };
+
+/** Common marketing pains for owners and CMOs, and what the app does about each. */
+export const PAINS: Pain[] = [
+  {
+    pain: "Marketing always slips to next week.",
+    fix: "It plans your month and drafts every post, email and ad, so the work is ready when you are.",
+  },
+  {
+    pain: "Ad money goes out and nobody can say where.",
+    fix: "Spend can never pass the limits you set, and every change is recorded with who made it and why.",
+  },
+  {
+    pain: "Reports look good but you can't trust them.",
+    fix: "Numbers come straight from your own accounts, and each one shows its source. Missing data never shows as zero.",
+  },
+  {
+    pain: "A full marketing team costs more than you can spend.",
+    fix: "Specialist AI agents research, plan, write, publish and report, all in one app you control.",
+  },
+];
+
 export type Feature = { title: string; body: string };
 
 /** The five things the app does, shown as tiles. Short on purpose. */
 export const FEATURES: Feature[] = [
   {
-    title: "Plans your month",
-    body: "Research, opportunities and a content calendar built around your goals.",
+    title: "A plan that's always ready",
+    body: "Market research, growth ideas and a month of content, each tied to a goal you set.",
   },
   {
-    title: "Writes in your voice",
-    body: "Posts, emails, pages and ads, checked against your brand rules.",
+    title: "Content in your voice",
+    body: "Posts, emails, pages and ads written from one brief and checked against your brand rules.",
   },
   {
-    title: "Publishes everywhere",
-    body: "Social, website, email and WhatsApp, on schedule.",
+    title: "Everywhere your customers are",
+    body: "Social, your website, email and WhatsApp, published on schedule.",
   },
   {
-    title: "Runs your ads",
-    body: "Campaigns and budget changes, with spend limits enforced in code.",
+    title: "Ads that respect your budget",
+    body: "Campaigns and budget changes proposed for you, with spend limits enforced in code.",
   },
   {
-    title: "Shows real results",
-    body: "Every number comes from your own accounts and shows its source.",
+    title: "Results you can trust",
+    body: "See what's working from your own data, with the source behind every number.",
   },
 ];
 
 export type Guardrail = { title: string; body: string };
 
 export const GUARDRAILS: Guardrail[] = [
-  { title: "You approve", body: "Choose what the AI may do alone and what it must ask first." },
-  { title: "Pause anytime", body: "One switch stops everything. Nothing goes out while paused." },
-  { title: "No passwords", body: "You sign in on each platform. The AI never holds credentials." },
+  { title: "You approve what matters", body: "Choose what the AI may do alone and what it must ask you first." },
+  { title: "Pause in one click", body: "One switch stops everything. Nothing goes out while it's paused." },
+  { title: "Your keys stay yours", body: "You sign in on each platform's own page. The AI never sees your passwords." },
 ];
 
 export type Faq = { question: string; answer: string };

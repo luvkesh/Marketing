@@ -4,6 +4,7 @@ import { InlineAlert } from "@mos/ui";
 import {
   ArrowRight,
   CalendarRange,
+  Check,
   ChartLine,
   KeyRound,
   Megaphone,
@@ -24,6 +25,7 @@ import {
   FAQS,
   FEATURES,
   GUARDRAILS,
+  PAINS,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TITLE,
@@ -142,19 +144,19 @@ export default async function Landing({
           <div className="sg-glow -z-10" aria-hidden="true" />
           <p className="sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
             <span className="sg-dot size-1.5 rounded-full" aria-hidden="true" />
-            Your AI marketing department
+            For founders, business owners and CMOs
           </p>
           <h1
             id="hero-title"
-            className="sg-title mx-auto mt-7 max-w-4xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
+            className="sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
           >
-            Marketing that
+            Grow faster.
             <br />
-            <span className="sg-gradient">runs itself.</span>
+            <span className="sg-gradient">Without a bigger team.</span>
           </h1>
           <p className="sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
-            {SITE_NAME} plans, creates, publishes and measures your marketing, inside the goals, budget and rules you
-            set.
+            {SITE_NAME} is the AI marketing team that plans, writes, publishes, runs ads and reports every day, inside
+            the budget and rules you set. You stay the boss.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
@@ -182,11 +184,31 @@ export default async function Landing({
           </div>
         </section>
 
+        <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+          <h2 id="pain-title" className="sg-title mx-auto max-w-3xl text-center text-4xl font-semibold md:text-6xl">
+            Sound familiar?
+          </h2>
+          <p className="sg-muted mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed">
+            Most businesses don&apos;t fail at marketing for lack of ideas. They run out of time, money and trust.
+          </p>
+          <ul className="mt-16 grid gap-4 md:grid-cols-2">
+            {PAINS.map((p) => (
+              <li key={p.pain} className="sg-card p-8">
+                <h3 className="text-xl font-semibold tracking-tight">{p.pain}</h3>
+                <p className="mt-4 flex gap-3 text-[15px] leading-relaxed">
+                  <Check className="sg-accent mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                  <span className="sg-muted">{p.fix}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="product" aria-labelledby="product-title" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
-          <h2 id="product-title" className="sg-title mx-auto max-w-3xl text-center text-4xl font-semibold md:text-6xl">
-            A whole marketing team.
+          <h2 id="product-title" className="sg-title mx-auto max-w-5xl text-center text-4xl font-semibold md:text-6xl">
+            Everything a marketing team does.
             <br />
-            <span className="sg-gradient">One app.</span>
+            <span className="sg-gradient">Done every day.</span>
           </h2>
           <ul className="mt-16 grid gap-4 md:grid-cols-6">
             {tiles.map((f) => (
@@ -224,7 +246,8 @@ export default async function Landing({
                 <span className="sg-gradient">Always in your control.</span>
               </h2>
               <p className="sg-muted max-w-sm text-lg leading-relaxed">
-                Permissions, budgets and pauses are plain rules in code, never left to an AI&apos;s judgement.
+                Hand over the work, not the keys. Permissions, budgets and pauses are plain rules in code, never left
+                to an AI&apos;s judgement.
               </p>
             </div>
             <ul className="mt-16 grid gap-10 md:grid-cols-3">
@@ -265,10 +288,14 @@ export default async function Landing({
 
         <section aria-labelledby="cta-title" className="px-5 pb-24 md:pb-32">
           <div className="sg-card sg-cta mx-auto max-w-6xl px-6 py-20 text-center md:py-28">
-            <h2 id="cta-title" className="sg-title mx-auto max-w-2xl text-4xl font-semibold md:text-6xl">
-              Start growing <span className="sg-gradient">today.</span>
+            <h2 id="cta-title" className="sg-title mx-auto max-w-4xl text-4xl font-semibold md:text-6xl">
+              Stop chasing marketing.
+              <br />
+              <span className="sg-gradient">Start growing.</span>
             </h2>
-            <p className="sg-muted mx-auto mt-5 max-w-md text-lg">Set up your business in four short steps.</p>
+            <p className="sg-muted mx-auto mt-5 max-w-md text-lg">
+              Set up your business in four short steps. You approve what goes out.
+            </p>
             <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-10 h-12 px-7 text-[15px]">
               Get started <ArrowRight className="size-4" aria-hidden="true" />
             </a>

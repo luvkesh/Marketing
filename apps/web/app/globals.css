@@ -4,31 +4,31 @@
 @source "../../../packages/ui/src";
 
 /*
- * 3D pictures (lib/art.ts). The app shell sets --page-art on <main> for brand pages; the
+ * Gold-on-emerald icons (lib/art.ts). The app shell sets --page-art on <main> for brand pages; the
  * page title and its empty states show it. Background images load only when shown, and the
- * files are small WebP, so pages stay fast. Pages with no picture look as before.
+ * files are small SVG, so pages stay fast. Pages with no picture look as before.
  */
 @layer components {
   [data-page-art] [data-slot="page-art"] {
     display: block;
     flex-shrink: 0;
-    width: 3rem;
-    height: 3rem;
+    width: 4.5rem;
+    height: 4.5rem;
     background: var(--page-art) center / contain no-repeat;
-    filter: drop-shadow(0 6px 10px rgb(15 23 42 / 0.12));
+    filter: drop-shadow(0 8px 14px rgb(4 60 42 / 0.28));
   }
   [data-page-art] [data-slot="empty-art"] {
     display: block;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: 0.75rem;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: 1rem;
     background: var(--page-art) center / contain no-repeat;
-    filter: drop-shadow(0 8px 12px rgb(15 23 42 / 0.12));
+    filter: drop-shadow(0 10px 16px rgb(4 60 42 / 0.3));
   }
   @media (max-width: 639px) {
     [data-page-art] [data-slot="page-art"] {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 3.5rem;
+      height: 3.5rem;
     }
   }
 

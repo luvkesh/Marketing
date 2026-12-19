@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -11,32 +11,33 @@ const pub = fileURLToPath(new URL("../public", import.meta.url));
 const pages = fileURLToPath(new URL("../app/o/[org]/b/[brand]/", import.meta.url));
 const file = (src: string) => `${pub}${src}`;
 
-describe("3D pictures", () => {
-  it("has a small WebP file for every listed picture", () => {
+describe("gold and emerald icons", () => {
+  it("has a small SVG file for every listed icon", () => {
     for (const name of ART) {
       const path = file(artSrc(name));
       expect(existsSync(path), name).toBe(true);
-      // Pages stay fast: each picture is a few kilobytes.
-      expect(statSync(path).size, name).toBeLessThan(16_000);
+      // Pages stay fast: each icon is a few kilobytes.
+      expect(statSync(path).size, name).toBeLessThan(8_000);
+      // Self-contained: no scripts or outside links inside an image.
+      const svg = readFileSync(path, "utf8");
+      expect(svg, name).not.toMatch(/<script|href=|url\((?!#)/);
     }
   });
 
-  it("ships no picture that is not listed, so unused files do not pile up", () => {
+  it("ships no icon that is not listed, so unused files do not pile up", () => {
     const listed = new Set<string>(ART);
-    const files = readdirSync(file("/art/3d")).filter((f) => f.endsWith(".webp"));
-    for (const f of files) expect(listed.has(f.replace(/\.webp$/, "")), f).toBe(true);
+    const files = readdirSync(file("/art/icons")).filter((f) => f.endsWith(".svg"));
+    for (const f of files) expect(listed.has(f.replace(/\.svg$/, "")), f).toBe(true);
+    expect(files.length).toBe(ART.length);
   });
 
-  it("has the menu size for every menu picture", () => {
+  it("has an icon for every menu entry", () => {
     for (const item of [...NAV, ...NAV_GROUPS]) {
-      if (!item.icon) continue;
-      const path = file(artSrc(NAV_ART[item.icon], true));
-      expect(existsSync(path), item.icon).toBe(true);
-      expect(statSync(path).size, item.icon).toBeLessThan(4_000);
+      if (item.icon) expect(NAV_ART[item.icon], item.icon).toBeTruthy();
     }
   });
 
-  it("gives every menu page and every brand page a picture", () => {
+  it("gives every menu page and every brand page an icon", () => {
     for (const item of NAV) expect(PAGE_ART[item.segment], item.segment).toBeTruthy();
     const routes = readdirSync(pages, { withFileTypes: true })
       .filter((d) => d.isDirectory() && existsSync(`${pages}${d.name}/page.tsx`))
@@ -44,14 +45,14 @@ describe("3D pictures", () => {
     for (const segment of routes) expect(PAGE_ART[segment], segment).toBeTruthy();
   });
 
-  it("gives every setup step and quick goal a picture", () => {
+  it("gives every setup step and quick goal an icon", () => {
     for (const step of STEPS) expect(STEP_ART[step.key], step.key).toBeTruthy();
     expect(STEP_ART.done).toBe("party-popper");
     for (const goal of QUICK_GOALS) expect(GOAL_ART[goal.name], goal.name).toBeTruthy();
   });
 
   it("builds the page's CSS value, and none for a page without one", () => {
-    expect(pageArtUrl("home")).toBe('url("/art/3d/rocket.webp")');
+    expect(pageArtUrl("campaigns")).toBe('url("/art/icons/rocket.svg")');
     expect(pageArtUrl("nowhere")).toBeUndefined();
     expect(pageArtUrl(undefined)).toBeUndefined();
   });

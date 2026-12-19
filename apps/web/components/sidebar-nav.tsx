@@ -71,7 +71,7 @@ export function SidebarNav({
             transition={{ type: "spring", stiffness: 520, damping: 42 }}
           />
         ) : null}
-        {art ? <Art name={art} size={20} small eager className="relative size-5 shrink-0" /> : null}
+        {art ? <Art name={art} size={28} eager className="relative size-7 shrink-0" /> : null}
         {compact ? null : <span className="relative truncate">{item.label}</span>}
       </Link>
     );
@@ -117,7 +117,7 @@ export function SidebarNav({
                           holdsCurrent ? "bg-accent-soft text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                         )}
                       >
-                        <Art name={art} size={20} small eager className="size-5" />
+                        <Art name={art} size={28} eager className="size-7" />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="right">{group.label}</TooltipContent>
@@ -137,7 +137,7 @@ export function SidebarNav({
                       "hover:bg-surface-muted",
                     )}
                   >
-                    <Art name={art} size={20} small eager className="size-5 shrink-0" />
+                    <Art name={art} size={28} eager className="size-7 shrink-0" />
                     <span className="flex-1 truncate">{group.label}</span>
                     <ChevronRight
                       aria-hidden="true"

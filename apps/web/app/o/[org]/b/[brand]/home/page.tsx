@@ -45,7 +45,7 @@ function Tile({
       className="flex flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
     >
       <p className="flex items-center gap-2.5 text-[13px] font-medium text-fg-muted">
-        <Art name={art} size={32} eager className="size-8 drop-shadow-sm" />
+        <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
       </p>
       <div className="flex-1">{children}</div>
@@ -197,7 +197,7 @@ export default async function BrandHome({
             aria-label="Get started"
             className="flex flex-col items-start gap-5 overflow-hidden bg-linear-to-br from-accent-soft via-surface to-surface sm:flex-row sm:items-center"
           >
-            <Art name="seedling" size={88} eager className="art-float size-20 shrink-0 drop-shadow-lg sm:size-22" />
+            <Art name="sprout" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-semibold">Let&apos;s get your marketing growing</h2>
               <p className="mt-1 max-w-xl text-sm text-fg-muted">
@@ -218,7 +218,7 @@ export default async function BrandHome({
           <Tile
             region="Waiting for you"
             label="Waiting for you"
-            art="inbox-tray"
+            art="inbox"
             footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
           >
             {waiting === null ? (
@@ -249,7 +249,7 @@ export default async function BrandHome({
           <Tile
             region="AI status"
             label="AI status"
-            art="robot"
+            art="bot"
             footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
@@ -262,7 +262,7 @@ export default async function BrandHome({
           <Tile
             region="Setup"
             label="Setup"
-            art="seedling"
+            art="sprout"
             footer={
               done === steps.length ? (
                 <More href={`${base}/objectives`}>See your goals</More>
@@ -324,7 +324,7 @@ export default async function BrandHome({
                   </span>
                 </div>
                 {goals.length === 0 ? (
-                  <EmptyState art={<Art name="bullseye" size={72} className="size-18" />} title="No goals yet">
+                  <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
                     Tell your AI team what success looks like, such as more bookings or lower ad costs, and it plans
                     around it.{" "}
                     <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
@@ -427,7 +427,7 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="robot" size={72} className="size-18" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (

@@ -52,7 +52,7 @@ function Stepper({ base, current, progress }: { base: string; current: StepKey; 
                     <Check className="size-3" />
                   </span>
                 ) : (
-                  <Art name={STEP_ART[s.key] ?? "sparkles"} size={20} eager className="size-5" />
+                  <Art name={STEP_ART[s.key] ?? "sparkles"} size={26} eager className="size-6.5" />
                 )}
                 {s.label}
                 {done ? <span className="sr-only">(done)</span> : null}
@@ -126,7 +126,7 @@ export default async function Setup({
       {info ? (
         <Card role="region" aria-label={info.label}>
           <div className="mb-6 flex items-center gap-4">
-            <Art name={STEP_ART[info.key] ?? "sparkles"} size={64} eager className="art-float size-16 shrink-0 drop-shadow-md" />
+            <Art name={STEP_ART[info.key] ?? "sparkles"} size={88} eager className="art-float size-22 shrink-0 drop-shadow-lg" />
             <div className="min-w-0">
               <h2 className="text-lg font-semibold">{info.label}</h2>
               <p className="text-sm text-fg-muted">{info.intro}</p>
@@ -268,7 +268,7 @@ export default async function Setup({
                           className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors duration-150 hover:border-accent/40 hover:bg-accent-soft/40 has-checked:border-accent has-checked:bg-accent-soft/60"
                         >
                           <input type="checkbox" name="goals" value={g.name} defaultChecked={has} disabled={has} />
-                          <Art name={GOAL_ART[g.name] ?? "sparkles"} size={36} className="size-9 shrink-0" />
+                          <Art name={GOAL_ART[g.name] ?? "sparkles"} size={48} className="size-12 shrink-0 drop-shadow-md" />
                           <span className="min-w-0">
                             <span className="font-medium">{g.name}</span>
                             <span className="block text-[13px] text-fg-muted">{g.hint}</span>
@@ -507,9 +507,9 @@ export default async function Setup({
           <div className="mb-5 flex items-center gap-4">
             <Art
               name={left === 0 ? "party-popper" : "rocket"}
-              size={72}
+              size={96}
               eager
-              className="art-float size-18 shrink-0 drop-shadow-md"
+              className="art-float size-24 shrink-0 drop-shadow-lg"
             />
             <div className="min-w-0">
               <h2 className="text-lg font-semibold">{left === 0 ? "You're all set" : "Nearly there"}</h2>

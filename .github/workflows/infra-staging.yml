@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "certificate, plan or apply"
+        description: "certificate, plan, apply, or errors (recent app errors, redacted)"
         required: true
         default: plan
         type: choice
-        options: [certificate, plan, apply]
+        options: [certificate, plan, apply, errors]
 
 permissions:
   contents: read
@@ -78,6 +78,22 @@ jobs:
           role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           role-duration-seconds: 7200
+      - name: Recent app errors (last 60 minutes, redacted)
+        if: inputs.step == 'errors'
+        run: |
+          # This repository is public: print only error lines, with emails, tokens and long
+          # ids masked, so the log shows what broke without user data or credentials.
+          start=$(( ($(date +%s) - 3600) * 1000 ))
+          for svc in web api; do
+            echo "=== $svc"
+            aws logs filter-log-events --log-group-name "/mos-staging/$svc" --start-time "$start" \
+              --filter-pattern '?error ?Error ?ERROR ?Traceback ?exception ?Exception ?digest ?" 500 "' \
+              --query 'events[].message' --output text | tr '\t' '\n' | tail -n 120 \
+              | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g;
+                        s/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g;
+                        s/(sk-ant-|tmprl)[A-Za-z0-9_-]+/<key>/g;
+                        s/(code|state|token|secret|password|cookie)=[^ &"]+/\1=<redacted>/Ig'
+          done
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.3

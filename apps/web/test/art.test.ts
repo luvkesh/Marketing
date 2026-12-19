@@ -1,0 +1,61 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { ART, GOAL_ART, NAV_ART, PAGE_ART, STEP_ART, artSrc, pageArtUrl } from "@/lib/art";
+import { NAV, NAV_GROUPS } from "@/lib/nav";
+import { QUICK_GOALS, STEPS } from "@/lib/onboarding";
+
+const pub = fileURLToPath(new URL("../public", import.meta.url));
+const pages = fileURLToPath(new URL("../app/o/[org]/b/[brand]/", import.meta.url));
+const file = (src: string) => `${pub}${src}`;
+
+describe("gold and emerald 3D icons", () => {
+  it("has a small WebP file for every listed icon", () => {
+    for (const name of ART) {
+      const path = file(artSrc(name));
+      expect(existsSync(path), name).toBe(true);
+      // Pages stay fast: each icon is a few kilobytes.
+      expect(statSync(path).size, name).toBeLessThan(24_000);
+      // A real WebP picture ("RIFF....WEBP").
+      expect(readFileSync(path).subarray(8, 12).toString("latin1"), name).toBe("WEBP");
+    }
+  });
+
+  it("ships no icon that is not listed, so unused files do not pile up", () => {
+    const listed = new Set<string>(ART);
+    const files = readdirSync(file("/art/icons")).filter((f) => f.endsWith(".webp"));
+    for (const f of files) expect(listed.has(f.replace(/\.webp$/, "")), f).toBe(true);
+    expect(files.length).toBe(ART.length);
+  });
+
+  it("has the small menu size for every menu icon", () => {
+    for (const item of [...NAV, ...NAV_GROUPS]) {
+      if (!item.icon) continue;
+      const path = file(artSrc(NAV_ART[item.icon], true));
+      expect(existsSync(path), item.icon).toBe(true);
+      expect(statSync(path).size, item.icon).toBeLessThan(6_000);
+    }
+  });
+
+  it("gives every menu page and every brand page an icon", () => {
+    for (const item of NAV) expect(PAGE_ART[item.segment], item.segment).toBeTruthy();
+    const routes = readdirSync(pages, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(`${pages}${d.name}/page.tsx`))
+      .map((d) => d.name);
+    for (const segment of routes) expect(PAGE_ART[segment], segment).toBeTruthy();
+  });
+
+  it("gives every setup step and quick goal an icon", () => {
+    for (const step of STEPS) expect(STEP_ART[step.key], step.key).toBeTruthy();
+    expect(STEP_ART.done).toBe("party-popper");
+    for (const goal of QUICK_GOALS) expect(GOAL_ART[goal.name], goal.name).toBeTruthy();
+  });
+
+  it("builds the page's CSS value, and none for a page without one", () => {
+    expect(pageArtUrl("campaigns")).toBe('url("/art/icons/rocket.webp")');
+    expect(pageArtUrl("nowhere")).toBeUndefined();
+    expect(pageArtUrl(undefined)).toBeUndefined();
+  });
+});

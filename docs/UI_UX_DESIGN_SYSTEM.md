@@ -86,3 +86,9 @@ WCAG 2.2 AA, focus visible, ARIA on charts (table fallback), min contrast 4.5:1,
 
 ## Currency (2026-12-18)
 - The organization's default currency (`organization.default_currency`, PATCH `/orgs/{id}`, owners and admins, audited as `organization.updated`) is set on Preferences. New budgets, ads, products and spending rules start in it (`defaultCurrency` in `lib/preferences-server.ts`). Saved amounts keep their own currency and nothing is converted (no exchange rates: missing is not zero).
+
+## Icons and voice (2026-12-19)
+- Icons are our own gold and emerald 3D set: WebP files in `apps/web/public/art/icons` (256 px, 64 px menu copies in `sm/`), generated in the owner's Figma account and cut out (README there). The landing page may use the same files by name. Only licensed, owned or self-made pictures may be added.
+- `apps/web/lib/art.ts` maps menu groups, brand pages (by first path segment), setup steps and quick goals to an icon; a new brand page needs an entry (`test/art.test.ts` checks). Icons are decoration: `alt=""`, and the words next to them carry the meaning. Sizes: menu 28 px, tiles and cards 48 px, page titles 72 px, empty states 96 px, hero cards 88–112 px.
+- Every brand page shows its icon beside the title and in empty states through `--page-art` (set by the app shell, drawn by `globals.css`); pass `art` to `EmptyState` for a different one.
+- Voice: warm, confident and plain. Talk to the person ("your AI team"), lead with what is good or what to do next, no jargon, no hype, and never a claim the data does not back.

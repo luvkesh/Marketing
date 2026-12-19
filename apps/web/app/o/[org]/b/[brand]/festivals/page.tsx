@@ -37,7 +37,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title="Festivals & seasons"
-        description="Holidays, festivals, travel seasons and sales to plan posts around, and when to start so nothing is rushed."
+        description="Festivals, holidays, seasons and sales worth planning around, and when to start so nothing is rushed."
       />
       <Disclosure label="How the dates are worked out" openLabel="Hide how the dates are worked out" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">

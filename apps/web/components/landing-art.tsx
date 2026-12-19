@@ -11,7 +11,7 @@ import type { Art } from "@/lib/site";
 export function Icon3D({ name, size = 64, className = "" }: { name: string; size?: number; className?: string }) {
   return (
     <Image
-      src={`/art/icons/${name}.svg`}
+      src={`/art/icons/${name}.webp`}
       alt=""
       width={size}
       height={size}

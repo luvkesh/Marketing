@@ -19,7 +19,7 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
     <>
       <PageHeader
         title="Plan & usage"
-        description="What your plan allows and how much of it the whole organization uses now. The limits are checked before new work starts; nothing already there is removed."
+        description="What your plan allows and how much you use now. Limits apply to new work only; nothing you already have is removed."
       />
       <div className="flex max-w-3xl flex-col gap-4">
         <Card role="region" aria-label="Your plan">

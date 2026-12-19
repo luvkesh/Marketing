@@ -77,7 +77,7 @@ export default async function Research({
       {reading ? <PollRefresh seconds={3} /> : null}
       <PageHeader
         title="Research"
-        description="What you have learned about the market, competitors and customers, each with the sources behind it and when they were read. Demo data is badged and never counts as real evidence."
+        description="What you know about your market, competitors and customers, with the sources behind each finding. Demo data is badged and never counts as real evidence."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">

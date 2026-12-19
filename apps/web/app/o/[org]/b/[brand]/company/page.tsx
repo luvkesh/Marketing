@@ -49,7 +49,7 @@ export default async function CompanyProfile({
     <>
       <PageHeader
         title="Company profile"
-        description="Who the company is and how it sells. The AI reads this before it plans or writes. Every save is a new version you can compare or restore."
+        description="Who you are and how you sell. Your AI team reads this before it plans or writes a word. Every save is a version you can compare or restore."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <Card>

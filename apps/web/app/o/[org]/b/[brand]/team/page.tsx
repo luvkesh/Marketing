@@ -47,7 +47,7 @@ export default async function Team({
 
   return (
     <>
-      <PageHeader title="Team" description="Who can use this organization's account, and what each person may do." />
+      <PageHeader title="Team" description="Who can use this account, and what each person may do." />
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <Card className="overflow-x-auto p-0" role="region" aria-label="Members">

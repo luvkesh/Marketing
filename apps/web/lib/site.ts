@@ -6,11 +6,11 @@
 export const SITE_NAME = "Super Grow OS";
 
 export const SITE_TITLE =
-  "Super Grow OS: autonomous AI marketing, on autopilot";
+  "Super Grow OS: AI marketing that runs itself";
 
 export const SITE_DESCRIPTION =
-  "Give it a goal and a budget. Super Grow OS researches, plans, creates, publishes, runs " +
-  "your ads and optimizes around the clock, on its own, inside the rules you set.";
+  "Set a goal and a budget. Super Grow OS plans, creates, publishes, advertises and improves " +
+  "your marketing day and night, on its own, inside the limits you set.";
 
 export const SITE_KEYWORDS = [
   "AI marketing software",
@@ -55,9 +55,9 @@ export type Pain = { pain: string; icon: string };
 
 /** Common marketing pains for owners and CMOs. A few words each: people skim. */
 export const PAINS: Pain[] = [
-  { pain: "Marketing keeps slipping", icon: "hourglass" },
-  { pain: "Ad spend you can't track", icon: "banknote-arrow-up" },
-  { pain: "Reports you can't trust", icon: "search" },
+  { pain: "No time to post", icon: "hourglass" },
+  { pain: "Ad money that vanishes", icon: "banknote-arrow-up" },
+  { pain: "Reports nobody trusts", icon: "search" },
   { pain: "A team you can't afford", icon: "wallet" },
 ];
 
@@ -76,52 +76,52 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   {
     eyebrow: "Plan",
-    title: "Your month, planned before Monday.",
-    body: "Research, ideas and a full content calendar, each tied to your goals.",
+    title: "It plans your month.",
+    body: "Studies your market, spots what's rising and fills your calendar. Every post serves a goal.",
     icon: "calendar",
     art: "plan",
-    chips: ["Market research", "Growth ideas", "Content calendar"],
+    chips: ["Market research", "Fresh ideas", "Full calendar"],
   },
   {
     eyebrow: "Create",
-    title: "Content that sounds like you.",
-    body: "Posts, emails, pages and ads from one brief, checked against your brand rules.",
+    title: "It writes like you.",
+    body: "Posts, emails, pages and ads in your brand's voice. Every claim checked before it goes out.",
     icon: "notebook-pen",
     art: "create",
-    chips: ["Your brand voice", "Brand checks", "Approved claims"],
+    chips: ["Your voice", "Brand checks", "Approved claims"],
   },
   {
     eyebrow: "Publish",
-    title: "Everywhere. On time.",
-    body: "Social, website, email and WhatsApp, published on schedule and confirmed by each platform.",
+    title: "It ships on time.",
+    body: "Social, website, email and WhatsApp. Scheduled, sent and confirmed live by each platform.",
     icon: "rocket",
     art: "publish",
     chips: ["Social", "Website", "Email", "WhatsApp"],
   },
   {
     eyebrow: "Advertise",
-    title: "Ad spend on a leash.",
-    body: "Campaigns tuned around the clock. Spend never passes the limit you set.",
+    title: "It spends with discipline.",
+    body: "Tunes your ads around the clock. Never spends past the limit you set.",
     icon: "megaphone",
     art: "ads",
-    chips: ["Budget limits", "Auto-optimise", "Every change logged"],
+    chips: ["Hard budget limits", "Always tuning", "Every change logged"],
   },
   {
     eyebrow: "Measure",
-    title: "Numbers you can trust.",
-    body: "Results from your own accounts, with the source behind every number.",
+    title: "It shows the truth.",
+    body: "Real numbers from your own accounts. Every figure shows where it came from.",
     icon: "trending-up",
     art: "results",
-    chips: ["Your own data", "Source on every number", "No guesses"],
+    chips: ["Your own data", "Source on every number", "No guesswork"],
   },
 ];
 
 export type Guardrail = { title: string; icon: string };
 
 export const GUARDRAILS: Guardrail[] = [
-  { title: "You set what needs approval", icon: "shield-check" },
-  { title: "Pause everything in one tap", icon: "circle-pause" },
-  { title: "Your passwords stay yours", icon: "key" },
+  { title: "You choose what needs your yes", icon: "shield-check" },
+  { title: "One tap pauses everything", icon: "circle-pause" },
+  { title: "Your passwords stay with you", icon: "key" },
 ];
 
 export type Faq = { question: string; answer: string };
@@ -130,22 +130,22 @@ export const FAQS: Faq[] = [
   {
     question: "What is Super Grow OS?",
     answer:
-      "Software that works like an AI marketing department. You set goals, budgets and rules, and AI agents plan, create, publish, run ads and measure results within those limits.",
+      "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes, runs ads and measures results inside them.",
   },
   {
-    question: "Will it post or spend money without asking me?",
+    question: "Will it post or spend without asking me?",
     answer:
-      "Only if you allow it. For each kind of action you choose whether the AI suggests, asks for approval or acts on its own, and budget limits are checked in code before any spend.",
+      "Only where you say so. For each kind of action you choose: suggest, ask first, or act alone. Budget limits are enforced in code before any money moves.",
   },
   {
-    question: "Which channels does it work with?",
+    question: "Where does it work?",
     answer:
       "Social media, your website and search, email, WhatsApp and paid ads. You connect each account on the platform's own sign-in page and can disconnect any time.",
   },
   {
     question: "Do I need a marketing team?",
     answer:
-      "No. A guided setup, plain-language screens and a built-in assistant let one owner or marketer run it.",
+      "No. Guided setup, plain words on every screen and a built-in assistant let one person run it all.",
   },
 ];
 

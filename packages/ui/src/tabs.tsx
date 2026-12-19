@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs as TabsPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "./cn";
 
@@ -23,7 +23,13 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
   );
 }
 
-export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
+/** `icon` is a small decorative picture shown before the tab's words (in the app: `<Art size={22} />`). */
+export function TabsTrigger({
+  className,
+  icon,
+  children,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.Trigger> & { icon?: ReactNode }) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
@@ -35,7 +41,14 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
         className,
       )}
       {...props}
-    />
+    >
+      {icon ? (
+        <span aria-hidden="true" className="flex size-[22px] items-center justify-center [&>img]:size-full">
+          {icon}
+        </span>
+      ) : null}
+      {children}
+    </TabsPrimitive.Trigger>
   );
 }
 

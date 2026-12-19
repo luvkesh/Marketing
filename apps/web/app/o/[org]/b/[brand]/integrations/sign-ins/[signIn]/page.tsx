@@ -50,7 +50,7 @@ export default async function SignIn({
           <p className="text-sm text-fg-muted">
             {open
               ? `Signed in with ${provider}. You can connect accounts from this sign-in until ${when(s.expires_at)}.`
-              : "This sign-in can no longer connect accounts. Accounts already connected keep syncing; sign in again from Integrations to add more."}
+              : "This sign-in can no longer connect accounts. Accounts already connected keep syncing; sign in again from Connected accounts to add more."}
           </p>
         ) : null}
         {s.status === "failed" ? (

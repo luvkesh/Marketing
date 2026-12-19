@@ -36,14 +36,28 @@ REVIEWS = "reviews"
 REPLY = "community.review_reply"
 MAX_WINDOW_DAYS = 90
 TEXTS = {
-    5: ("Great service, booking was quick.", "Loved it, will use again!", "Very helpful staff."),
-    4: ("Good overall, the app was a bit slow.", "Nice experience, fair prices."),
-    3: ("It was okay.", "Average, nothing special."),
-    2: ("Booking failed twice, very slow support.", "Not happy, the price changed at checkout."),
+    5: (
+        "Booked a Munnar trip for six of us in ten minutes. Tickets and hotel vouchers "
+        "arrived before I had put the phone down.",
+        "Our flight was moved and they called us before we had even noticed. Will book again.",
+        "Priya on the support chat found us seats together at no extra cost. Thank you!",
+    ),
+    4: (
+        "Good fares and an easy booking. The app was slow at the payment step, so four stars.",
+        "Smooth trip to Jaipur. Hotel was as shown. Airport pickup was 20 minutes late.",
+    ),
+    3: (
+        "Booking was fine, but changing the date took three calls.",
+        "The price was fair. The hotel photos looked better than the room.",
+    ),
+    2: (
+        "Booking failed twice before it went through, and support took two days to reply.",
+        "The fare went up by 900 rupees between search and checkout. Not happy.",
+    ),
     1: (
-        "Terrible. I want a refund for the cancelled booking.",
-        "Worst experience, I will go to consumer court.",
-        "Charged twice and nobody answers.",
+        "My flight was cancelled eleven days ago and I am still waiting for the refund.",
+        "Worst experience. Nobody answers. I will go to consumer court over this booking.",
+        "Charged twice for one ticket and nobody answers the phone.",
     ),
 }
 NAMES = ("Asha", "Rahul K.", "Priya", "Vikram S.", "Neha", "Arjun", "Meera J.", "Kabir")

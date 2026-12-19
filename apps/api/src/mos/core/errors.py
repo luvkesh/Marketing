@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DataError, IntegrityError
+from sqlalchemy.exc import DataError, DBAPIError, IntegrityError
 
 from mos.core.observability import current_trace_id
 
@@ -18,6 +18,9 @@ UNIQUE_VIOLATION = "23505"
 UNSTORABLE_TEXT = frozenset({"22021", "22P05"})
 # A number too large for its column, or date arithmetic past the calendar's ends.
 OUT_OF_RANGE = frozenset({"22003", "22008"})
+# Postgres cancelled the statement: it ran past ``statement_timeout`` (mos.core.db).
+QUERY_CANCELED = "57014"
+RETRY_AFTER_TIMEOUT = "5"
 
 
 class ProblemResponse(JSONResponse):
@@ -143,6 +146,23 @@ def install_handlers(app: FastAPI) -> None:
             return ProblemResponse(_out_of_range(), status_code=422)
         return await unhandled(request, exc)
 
+    async def database(request: Request, exc: Exception) -> JSONResponse:
+        """A statement that ran past the API's time limit was cancelled by Postgres and its
+        transaction rolled back. The caller is told to try again shortly (503) and the slow
+        statement is logged; any other database error stays a 500."""
+        assert isinstance(exc, DBAPIError)  # noqa: S101
+        if getattr(exc.orig, "sqlstate", None) != QUERY_CANCELED:
+            return await unhandled(request, exc)
+        logger.error(
+            "statement cancelled after the time limit",
+            extra={"path": request.url.path, "statement": (exc.statement or "")[:500]},
+        )
+        return ProblemResponse(
+            _body(503, "query_timeout", "this took too long and was stopped; try again"),
+            status_code=503,
+            headers={"retry-after": RETRY_AFTER_TIMEOUT},
+        )
+
     async def overflow(_: Request, exc: Exception) -> JSONResponse:
         """Arithmetic on a date at the edge of the calendar (year 1 or 9999) or a number
         beyond what Python's dates and times take: the request's values, not a fault."""
@@ -169,5 +189,6 @@ def install_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, validation)
     app.add_exception_handler(IntegrityError, integrity)
     app.add_exception_handler(DataError, unstorable)
+    app.add_exception_handler(DBAPIError, database)
     app.add_exception_handler(OverflowError, overflow)
     app.add_exception_handler(Exception, unhandled)

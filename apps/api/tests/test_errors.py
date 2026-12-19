@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.exc import DataError, IntegrityError
+from sqlalchemy.exc import DataError, DBAPIError, IntegrityError
 
 from mos.core.errors import ProblemError, install_handlers
 
@@ -35,6 +35,10 @@ def _app() -> FastAPI:
         if sqlstate == "overflow":
             error.__cause__ = OverflowError("value out of int64 range")
         raise DataError("INSERT INTO thing …", {"secret": "value"}, error)
+
+    @app.get("/slow/{sqlstate}")
+    async def slow(sqlstate: str) -> None:
+        raise DBAPIError("SELECT pg_sleep(60)", {"secret": "value"}, _DatabaseError(sqlstate))
 
     @app.get("/dates")
     async def dates() -> str:
@@ -81,3 +85,18 @@ async def test_text_the_database_cannot_store_is_the_callers_error() -> None:
         # A problem that quotes such text can still be written.
         quoted = await client.get("/quoted")
         assert (quoted.status_code, quoted.json()["code"]) == (422, "unknown_kpi")
+
+
+async def test_a_statement_stopped_at_the_time_limit_asks_the_caller_to_try_again() -> None:
+    transport = ASGITransport(app=_app(), raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        stopped = await client.get("/slow/57014")
+        assert (stopped.status_code, stopped.json()["code"]) == (503, "query_timeout")
+        assert stopped.headers["retry-after"] == "5"
+        assert stopped.headers["content-type"] == "application/problem+json"
+        assert "pg_sleep" not in stopped.text
+        assert "secret" not in stopped.text
+        # Any other database failure (a lost connection, a deadlock) is still a server error.
+        for sqlstate in ("08006", "40P01"):
+            other = await client.get(f"/slow/{sqlstate}")
+            assert (other.status_code, other.json()["code"]) == (500, "internal_error")

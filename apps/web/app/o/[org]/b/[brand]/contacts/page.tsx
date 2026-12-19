@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { CONTACT_ROLES, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
+import { CONTACT_ROLES, CONTACTS_PER_PAGE, pageOf, pageOfList, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
 
 import { addContact, importContacts, suppressAddress } from "./actions";
 
@@ -17,12 +17,13 @@ export default async function Contacts({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ tag?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{ tag?: string | string[]; q?: string | string[]; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
   const tag = first(query.tag).trim().toLowerCase();
   const q = first(query.q).trim();
+  const page = pageOf(query.page);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/contacts`);
   const me = await client.GET("/api/v1/me").then(data);
@@ -30,16 +31,34 @@ export default async function Contacts({
   // People's details: the page is not listed for other roles, and the API refuses them.
   if (!CONTACT_ROLES.includes(role)) notFound();
   const path = { org_id: org, brand_id: brand };
-  const [summary, contacts, suppressions] = await Promise.all([
+  const [summary, rows, suppressions] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
-        params: { path, query: { limit: 100, ...(tag ? { tag } : {}), ...(q ? { q } : {}) } },
+        params: {
+          path,
+          // One more than a page shows, so the page knows whether older contacts follow.
+          query: {
+            limit: CONTACTS_PER_PAGE + 1,
+            offset: (page - 1) * CONTACTS_PER_PAGE,
+            ...(tag ? { tag } : {}),
+            ...(q ? { q } : {}),
+          },
+        },
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", { params: { path, query: { limit: 50 } } }).then(data),
   ]);
   const tags = Object.entries(summary.tags);
+  // The summary counts everyone, so it is the list's total only when nothing narrows it.
+  const { shown: contacts, line, newer, older } = pageOfList(rows, page, tag || q ? null : summary.total);
+  const pageHref = (n: number) => {
+    const search = new URLSearchParams();
+    if (tag) search.set("tag", tag);
+    if (n > 1) search.set("page", String(n));
+    const s = search.toString();
+    return `${base}/contacts${s ? `?${s}` : ""}`;
+  };
   return (
     <>
       <PageHeader
@@ -79,7 +98,7 @@ export default async function Contacts({
           ) : null}
         </form>
         {contacts.length === 0 ? (
-          <EmptyState title={tag || q ? "No contacts match" : "No contacts yet"}>
+          <EmptyState title={page > 1 ? "No more contacts" : tag || q ? "No contacts match" : "No contacts yet"}>
             Add people below, or import a CSV file with how each agreed to hear from you.
           </EmptyState>
         ) : (
@@ -121,6 +140,21 @@ export default async function Contacts({
             </table>
           </div>
         )}
+        {line ? (
+          <nav aria-label="More contacts" className="flex flex-wrap items-center gap-4 text-sm" data-testid="contacts-pages">
+            <span className="text-fg-muted">{line}</span>
+            {newer !== null ? (
+              <Link className="text-accent hover:underline" href={pageHref(newer)}>
+                Newer contacts
+              </Link>
+            ) : null}
+            {older !== null ? (
+              <Link className="text-accent hover:underline" href={pageHref(older)}>
+                Older contacts
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </Card>
 
       <div className="mb-4 grid gap-4 lg:grid-cols-2">

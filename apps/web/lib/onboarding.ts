@@ -21,17 +21,17 @@ export const STEPS: readonly OnboardingStep[] = [
   {
     key: "business",
     label: "Your business",
-    intro: "Let's start with you. Tell us what you sell, who buys it and where, and your AI team will read it before it plans or writes a single word.",
+    intro: "Start with you. What you sell, who buys it and where. Your AI team reads this before it plans or writes a word.",
   },
   {
     key: "goals",
     label: "Your goals",
-    intro: "What would make this a great year? Pick what you want marketing to do for you. Exact targets can wait.",
+    intro: "What would make this a great year? Pick what marketing should do for you. Exact targets can wait.",
   },
   {
     key: "competitors",
     label: "Your competitors",
-    intro: "Who else do your customers look at? Name two or three, and the AI will keep an eye on them and spot where you can win.",
+    intro: "Who else do your customers look at? Name two or three. Your AI team watches them and finds where you can win.",
   },
   {
     key: "ads",

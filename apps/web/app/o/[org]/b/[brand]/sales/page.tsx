@@ -65,7 +65,7 @@ export default async function Sales({
     <>
       <PageHeader
         title="Sales"
-        description="Orders and leads from your own shop or booking system. Sales totals come from these, each order counted once. Ad platforms' own counts of sales are kept apart and never added together."
+        description="Orders and leads from your own shop or booking system, each counted once. Ad platforms' own sales counts are kept apart and never added in."
       />
       <Card role="region" aria-labelledby="sales-totals" className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">

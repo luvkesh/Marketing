@@ -49,7 +49,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
       </p>
       <PageHeader
         title="Questions for the AI researcher"
-        description="The AI researcher reads the brand's sources and answers with findings that cite what it read, graded no stronger than those sources allow. Nothing it proposes becomes a finding until a person accepts it."
+        description="Ask your AI researcher. It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

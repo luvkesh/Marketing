@@ -140,6 +140,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   team: "handshake",
   alerts: "bell",
   preferences: "settings",
+  plan: "chart-column",
   export: "archive",
   audit: "history",
 };

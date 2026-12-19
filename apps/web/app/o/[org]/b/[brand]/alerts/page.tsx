@@ -37,7 +37,7 @@ export default async function Alerts({
     <>
       <PageHeader
         title="Alerts"
-        description="Things that need you, such as work waiting for your OK. Only you see your alerts."
+        description="What needs you right now. Only you see your alerts."
       />
       <div className="flex max-w-3xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}

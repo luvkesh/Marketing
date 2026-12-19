@@ -102,7 +102,7 @@ export default async function Landing({
               Sign in
             </a>
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 px-4 text-sm">
-              Get started
+              Start growing
             </a>
           </div>
         </div>
@@ -129,26 +129,25 @@ export default async function Landing({
           ))}
           <p className="sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
             <span className="sg-dot size-1.5 rounded-full" aria-hidden="true" />
-            For founders, business owners and CMOs
+            Your AI marketing team
           </p>
           <h1
             id="hero-title"
             className="sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
           >
-            Your marketing.
+            Marketing that
             <br />
-            <span className="sg-gradient">On autopilot.</span>
+            <span className="sg-gradient">runs itself.</span>
           </h1>
           <p className="sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
-            Give it a goal and a budget. {SITE_NAME} plans, creates, publishes and optimises around the clock, on its
-            own.
+            Set a goal. Set a budget. {SITE_NAME} does the rest, day and night.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
-              Get started <ArrowRight className="size-4" aria-hidden="true" />
+              Start growing <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <a href="#product" className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]">
-              See it work
+              See what it does
             </a>
           </div>
 
@@ -171,7 +170,7 @@ export default async function Landing({
 
         <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <h2 id="pain-title" className="sg-title text-4xl font-semibold md:text-5xl">
-            Sound familiar?
+            Marketing is a full-time job.
           </h2>
           <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
             {PAINS.map((p, i) => (
@@ -184,7 +183,7 @@ export default async function Landing({
             ))}
           </ul>
           <p className="mt-10 text-xl font-semibold md:text-2xl">
-            <span className="sg-gradient">{SITE_NAME} fixes all four.</span>
+            <span className="sg-gradient">Hand all of it over.</span>
           </p>
         </section>
 
@@ -220,9 +219,9 @@ export default async function Landing({
             <div className="md:w-[44%]">
               <p className="sg-eyebrow sg-eyebrow-light">Control</p>
               <h2 id="control-title" className="sg-title sg-title-light mt-3 text-4xl font-semibold md:text-5xl">
-                Fully autonomous.
+                It runs.
                 <br />
-                Never out of hand.
+                You rule.
               </h2>
               <ul className="mt-8 flex flex-col gap-4">
                 {GUARDRAILS.map((g) => (
@@ -263,11 +262,11 @@ export default async function Landing({
             <Icon3D name="rocket" size={140} className="sg-float sg-cta-icon-l absolute hidden md:block" />
             <Icon3D name="party-popper" size={120} className="sg-float sg-cta-icon-r absolute hidden md:block" />
             <h2 id="cta-title" className="sg-title sg-title-light mx-auto max-w-4xl text-4xl font-semibold md:text-7xl">
-              Ready for lift-off?
+              Put your marketing on autopilot.
             </h2>
-            <p className="sg-cta-sub mx-auto mt-5 max-w-md text-lg">Four quick steps. Then it runs.</p>
+            <p className="sg-cta-sub mx-auto mt-5 max-w-md text-lg">A few short steps. Then it runs.</p>
             <a href={SIGN_IN} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
-              Get started <ArrowRight className="size-4" aria-hidden="true" />
+              Start growing <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
         </section>

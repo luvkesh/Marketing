@@ -199,10 +199,10 @@ export default async function BrandHome({
           >
             <Art name="sprout" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
             <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-semibold">Let&apos;s get your marketing growing</h2>
+              <h2 className="text-lg font-semibold">Meet your AI marketing team</h2>
               <p className="mt-1 max-w-xl text-sm text-fg-muted">
-                Tell your AI team what you sell, what you want this year and who you compete with. It takes about five
-                minutes, and everything saves as you go.
+                Tell it what you sell, what you want and who you&apos;re up against. Five minutes, saved as you go. Then
+                it gets to work.
               </p>
             </div>
             <Button asChild>
@@ -226,7 +226,7 @@ export default async function BrandHome({
             ) : waiting.length === 0 ? (
               <p className="flex items-center gap-2 text-sm">
                 <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs your OK right now.
+                All clear. Nothing needs you right now.
               </p>
             ) : (
               <>
@@ -255,7 +255,7 @@ export default async function BrandHome({
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
               {running
-                ? "Your AI team is at work, always inside the permissions and rules you set."
+                ? "Your AI team is at work, inside the permissions and rules you set."
                 : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
           </Tile>
@@ -325,8 +325,8 @@ export default async function BrandHome({
                 </div>
                 {goals.length === 0 ? (
                   <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
-                    Tell your AI team what success looks like, such as more bookings or lower ad costs, and it plans
-                    around it.{" "}
+                    Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
+                    everything around that.{" "}
                     <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
                       Add a goal
                     </Link>

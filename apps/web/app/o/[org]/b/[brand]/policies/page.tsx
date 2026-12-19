@@ -100,7 +100,7 @@ export default async function PolicyRules({
     <>
       <PageHeader
         title="Rules"
-        description="Checks every outside action must pass, whether the AI or a person asks: after pauses, roles and AI permissions. When a rule matches, it stops the action or asks a person to approve it. Rules cover every brand unless one names brands."
+        description="Checks every outside action must pass, whoever asks. A matching rule stops the action or sends it to a person. Rules cover every brand unless one names brands."
       />
       {saved ? (
         <div className="mb-4">

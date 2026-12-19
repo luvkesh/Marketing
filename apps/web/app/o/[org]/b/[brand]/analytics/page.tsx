@@ -109,7 +109,7 @@ export default async function Analytics({
     <>
       <PageHeader
         title="Results"
-        description="See how any of your numbers did over a period, from what your connected accounts report. Each number says whether it was measured, calculated or estimated, and shows exactly where it came from. Demo numbers are kept apart from real ones."
+        description="How your numbers moved, straight from your connected accounts. Every figure shows where it came from, and demo numbers stay apart from real ones."
       />
       <p className="mb-4 text-sm">
         <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/analytics/hero-posts`}>

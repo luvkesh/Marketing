@@ -94,6 +94,10 @@ jobs:
                         s/(sk-ant-|tmprl)[A-Za-z0-9_-]+/<key>/g;
                         s/(code|state|token|secret|password|cookie)=[^ &"]+/\1=<redacted>/Ig'
           done
+          echo "=== migrate (last 40 lines, unfiltered)"
+          aws logs filter-log-events --log-group-name "/mos-staging/migrate" --start-time "$start" \
+            --output json | jq -r '.events | sort_by(.timestamp) | .[-40:] | .[] | "\((.timestamp/1000)|todate) \(.message)"' \
+            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g; s/(postgres(ql)?(\+[a-z]+)?:\/\/)[^@ ]+@/\1<credentials>@/g'
           echo "=== services"
           aws ecs describe-services --cluster mos-staging --services api web orchestration connectors agents relay \
             --query 'services[].{name: serviceName, running: runningCount, desired: desiredCount, events: events[0:3].message}' --output json

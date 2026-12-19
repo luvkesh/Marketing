@@ -277,6 +277,7 @@ resource "aws_ecs_task_definition" "migrate" {
     essential = true
     command = ["sh", "-c", join(" && ", [
       "alembic upgrade head",
+      "python -m mos.cli observation-partitions",
       "python -m mos.cli db-bootstrap",
       "python -m mos.cli db-bootstrap --role relay",
       "python -m mos.cli db-bootstrap --role purge",

@@ -288,7 +288,7 @@ async def report(
     )
     out = Report(model, start, end, realm, len(orders), touched, coverage, minimum)
     if not orders:
-        return _unavailable(out, "no first-party orders in this window")
+        return _unavailable(out, "No orders from your own shop in this period.")
     if touched == 0:
         return _unavailable(out, "no order in this window came with a touchpoint")
     if model == "linear" and touched * 100 < minimum * len(orders):

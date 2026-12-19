@@ -27,6 +27,11 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: false,
   retries: 0,
+  // Pages render on the server from several API reads. On a shared CI runner (web server,
+  // API, Postgres, Redis and moto on two cores) the first assertion after a navigation
+  // sometimes needed more than Playwright's 5 s default, so a single spec failed at random
+  // on pages no change touched. A missing element still fails, only later.
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://localhost:3000", trace: "off" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

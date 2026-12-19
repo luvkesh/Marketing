@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { lastFullMonth, progress } from "@/lib/goal-progress";
+import { groupKpis } from "@/lib/kpi-groups";
 import {
-  byName,
   CATEGORIES,
   CONSTRAINT_KINDS,
   human,
@@ -15,6 +18,7 @@ import {
   targetValue,
 } from "@/lib/objectives";
 import { dateRange } from "@/lib/periods";
+import { todayIn } from "@/lib/when";
 
 import { saveObjective, saveTarget } from "../actions";
 
@@ -34,6 +38,28 @@ export default async function ObjectiveDetail({
   const o = objectives.find((x) => x.id === objective);
   if (!o) notFound();
   const kpiName = new Map(kpis.map((k) => [k.key, k]));
+  // Where each tracked number stands: measurement's value for the last whole month, in the
+  // organization's realm (demo numbers never stand in for live ones). A number that cannot
+  // be worked out shows as unavailable with its reason, never as zero.
+  const [timeZone, organization] = await Promise.all([
+    brandTimeZone(org, brand),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+  ]);
+  const month = lastFullMonth(todayIn(timeZone));
+  const realm = organization.data_realm === "demo" ? "demo" : "live";
+  const latest = new Map(
+    await Promise.all(
+      (o.targets ?? []).map(async (t) => {
+        const result = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series", {
+          params: {
+            path: { org_id: org, brand_id: brand },
+            query: { kpi: t.kpi_key, period_start: month.start, period_end: month.end, granularity: "month", realm },
+          },
+        });
+        return [t.id, result.data?.points[0]?.value ?? null] as const;
+      }),
+    ),
+  );
 
   return (
     <>
@@ -45,7 +71,7 @@ export default async function ObjectiveDetail({
         title={o.name}
         description={`${human(o.category)} · ${dateRange(o.timeframe_start, o.timeframe_end)}${o.description ? ` · ${o.description}` : ""}`}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
         <Card>
           <h2 className="mb-1 font-medium">Targets</h2>
           <p className="mb-4 text-[13px] text-fg-muted">
@@ -96,6 +122,71 @@ export default async function ObjectiveDetail({
               </tbody>
             </table>
           )}
+          {(o.targets ?? []).length > 0 ? (
+            <section aria-labelledby="progress" className="mt-6">
+              <h3 id="progress" className="mb-1 text-sm font-medium">
+                Where it stands
+              </h3>
+              <p className="mb-3 text-[13px] text-fg-muted">
+                Each number for {month.label}, the last whole month, from your connected accounts.
+              </p>
+              <ul className="flex flex-col gap-4">
+                {(o.targets ?? []).map((t) => {
+                  const kpi = kpiName.get(t.kpi_key);
+                  const value = latest.get(t.id) ?? null;
+                  const known = value && value.status === "ok" && value.value !== null && value.value !== undefined;
+                  const bar = known ? progress(t.baseline_value, t.target_value, value.value) : null;
+                  return (
+                    <li key={t.id} data-testid="goal-progress" className="flex flex-col gap-1.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                        <span>{kpi?.name ?? t.kpi_key}</span>
+                        {value ? (
+                          <MetricValue
+                            value={value.value ?? null}
+                            status={value.status}
+                            unit={value.unit}
+                            currency={value.currency ?? null}
+                            classification={value.classification}
+                            reason={value.reason}
+                            provisional={value.provisional}
+                            realm={value.data_realm}
+                          />
+                        ) : (
+                          <span className="text-fg-muted">Not measured yet</span>
+                        )}
+                      </div>
+                      {bar ? (
+                        <>
+                          <div
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={bar.percent}
+                            aria-label={`${kpi?.name ?? t.kpi_key}: ${bar.label}`}
+                            className="h-2 overflow-hidden rounded-full bg-surface-muted"
+                          >
+                            <div
+                              className={`h-full rounded-full ${bar.state === "reached" ? "bg-success" : "bg-accent"}`}
+                              style={{ width: `${bar.percent}%` }}
+                            />
+                          </div>
+                          <p className={`text-[12px] ${bar.state === "wrong_way" ? "text-warning" : "text-fg-muted"}`}>
+                            {bar.label}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-[12px] text-fg-muted">
+                          {known
+                            ? "No starting point, so there is no bar: a missing starting point is never treated as zero."
+                            : `Nothing was measured for ${month.label}. It fills in once the account this number comes from is connected.`}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
           {o.constraints.length > 0 ? (
             <>
               <h3 className="mt-6 mb-2 text-sm font-medium">Limits to respect</h3>
@@ -115,10 +206,14 @@ export default async function ObjectiveDetail({
           <ActionForm action={saveTarget.bind(null, org, brand, objective)} submitLabel="Save target">
             <Field id="kpi_key" label="Number to track">
               <Select id="kpi_key" name="kpi_key">
-                {byName(kpis).map((k) => (
-                  <option key={k.key} value={k.key}>
-                    {k.name} ({k.direction.replaceAll("_", " ")})
-                  </option>
+                {groupKpis(kpis).map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map((k) => (
+                      <option key={k.key} value={k.key}>
+                        {k.name} ({k.direction.replaceAll("_", " ")})
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </Select>
             </Field>

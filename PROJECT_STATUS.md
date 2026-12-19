@@ -1748,6 +1748,7 @@ Last updated: 2026-12-18 · Current phase: **P8 Optimization (planned 2026-12-17
 - Cost model has structure only; unit prices are to be measured in P2.
 - Nothing is deployed. All verification so far is local and CI.
 - A model call cut off by a killed worker before the provider answered is not in `model_usage` (the row is written when the answer arrives). Providers may still bill tokens generated before the cut.
+- CI (2026-12-19): the integration step's random exit 139 after all tests passed was pydantic-core's `TzInfo` being freed in Python's final garbage collection, held by SQLAlchemy's compiled statement cache. `mos.core.db.release_statement_caches` empties the caches at exit (16 of 16 CI runs clean, 3 of 12 crashed before). Browser specs: 15 s per check, 60 s per spec, and `hydrated()` before typing after a full page load. Still seen once, not fixed: `e2e/ads.spec.ts` traffic campaign spec hanging until its 300 s timeout.
 
 ## Open decisions
 | ID | Decision | Why it matters | Proposed default |

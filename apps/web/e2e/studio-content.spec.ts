@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 import { dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 test("studio: master content fails QA, is revised and approved, then adapted for LinkedIn", async ({ browser }) => {
@@ -66,6 +66,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.getByRole("button", { name: "Continue" }).click();
   const text = writer.getByLabel("Text", { exact: true });
   await expect(text).toHaveValue(/Escape to the hills/);
+  await hydrated(text);
   await text.fill("x".repeat(3001));
   await expect(writer.getByTestId("count-text")).toHaveText("3001 / 3000 characters (over the limit)");
   await writer.getByRole("button", { name: "Save channel version" }).click();

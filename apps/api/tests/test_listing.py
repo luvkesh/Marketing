@@ -321,3 +321,55 @@ async def test_another_organization_sees_no_listing_update(
     r = await other.call("marketer", "POST", "/listing-updates", ask(google, offer()))
     assert r.status_code == 404
     assert date.fromisoformat(queued["starts_on"]) == TODAY
+
+
+@pytest.mark.integration
+async def test_upkeep_says_what_the_listing_needs_next(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    # No business listing connected: nothing to keep up.
+    assert (await t.call("viewer", "GET", "/listing-upkeep")).json() == []
+    google = await connect(t, "simulated_google_business", "loc-upkeep")
+    await connect(t, "simulated_google_play", "com.example.upkeep")
+    festival = await t.made(
+        "marketer",
+        "POST",
+        "/season-events",
+        {
+            "name": "Founders day",
+            "kind": "holiday",
+            "starts_on": str(TODAY + timedelta(days=5)),
+            "ends_on": str(TODAY + timedelta(days=6)),
+        },
+    )
+    [first] = (await t.call("viewer", "GET", "/listing-upkeep")).json()
+    assert first["integration_account_id"] == google["id"]
+    assert (first["rule"], first["data_realm"]) == ("listing_upkeep@1", "demo")
+    assert [c["key"] for c in first["checks"]] == ["nothing_posted", "special_day", "no_new_photo"]
+    special = first["checks"][1]
+    assert special["fix"] == "special_hours"
+    assert special["facts"] == {
+        "name": "Founders day",
+        "day": str(TODAY + timedelta(days=5)),
+        "season_event_id": festival["id"],
+    }
+
+    ends = TODAY + timedelta(days=1)
+    running = await t.made(
+        "marketer", "POST", "/listing-updates", ask(google, offer(ends_on=str(ends)))
+    )
+    day = {"kind": "special_hours", "day": str(TODAY + timedelta(days=6)), "closed": True}
+    closed = await t.made("marketer", "POST", "/listing-updates", ask(google, day))
+    # Asked for and not live yet: the special day is covered, the offer does not count.
+    [waiting] = (await t.call("viewer", "GET", "/listing-upkeep")).json()
+    assert waiting["in_progress"] == 2
+    assert [c["key"] for c in waiting["checks"]] == ["nothing_posted", "no_new_photo"]
+    assert await send(t, test_db, s3_store, running["id"]) == "live"
+    assert await send(t, test_db, s3_store, closed["id"]) == "live"
+    [now] = (await t.call("viewer", "GET", "/listing-upkeep")).json()
+    assert [c["key"] for c in now["checks"]] == ["offer_ending", "no_new_photo"]
+    assert now["checks"][0]["facts"] == {"title": "Monsoon sale", "ends_on": str(ends)}
+    assert [o["id"] for o in now["running_offers"]] == [running["id"]]
+    assert now["last_post"]["id"] == running["id"]
+    assert [d["id"] for d in now["special_days"]] == [closed["id"]]
+    assert (now["hours"], now["last_photo"], now["in_progress"]) == (None, None, 0)

@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.listing import service as listing
+from mos.listing import upkeep as listing_upkeep
 from mos.listing.models import KINDS, STATUSES
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["listing"])
@@ -50,6 +51,10 @@ class ListingUpdateOut(BaseModel):
     data_realm: str
     requested_by: UUID
     created_at: datetime
+
+
+def _out(row: Any) -> ListingUpdateOut | None:
+    return None if row is None else ListingUpdateOut.model_validate(row)
 
 
 @router.post(
@@ -95,3 +100,50 @@ async def list_listing_updates(
 async def get_listing_update(update_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await listing.get(session, s.brand_id, update_id)
+
+
+class CheckOut(BaseModel):
+    key: Literal["nothing_posted", "offer_ending", "special_day", "no_new_photo"]
+    fix: Kind = Field(description="The kind of change that settles it.")
+    facts: dict[str, Any] = Field(description="A day, a name or a count for the page's words.")
+
+
+class ListingUpkeepOut(BaseModel):
+    integration_account_id: UUID
+    account_name: str
+    platform: str
+    data_realm: str
+    rule: str
+    running_offers: list[ListingUpdateOut]
+    last_post: ListingUpdateOut | None
+    hours: ListingUpdateOut | None = Field(description="The week's hours last set from here.")
+    special_days: list[ListingUpdateOut] = Field(description="Special days still ahead.")
+    last_photo: ListingUpdateOut | None
+    in_progress: int = Field(description="Changes asked for and not live yet.")
+    checks: list[CheckOut]
+
+
+@router.get("/listing-upkeep", response_model=list[ListingUpkeepOut])
+async def listing_upkeep_now(s: Read, maker: Maker) -> Any:
+    """Per connected business listing: what this app set and saw confirmed, and what needs
+    attention next (``listing_upkeep@1``, in code). Changes made in Google's own app are
+    not read back yet."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await listing_upkeep.upkeep(session, s.brand_id)
+        return [
+            ListingUpkeepOut(
+                integration_account_id=u.account.id,
+                account_name=u.account.display_name,
+                platform=u.account.platform,
+                data_realm=u.account.data_realm,
+                rule=listing_upkeep.RULE,
+                running_offers=[ListingUpdateOut.model_validate(r) for r in u.running_offers],
+                last_post=_out(u.last_post),
+                hours=_out(u.hours),
+                special_days=[ListingUpdateOut.model_validate(r) for r in u.special_days],
+                last_photo=_out(u.last_photo),
+                in_progress=u.in_progress,
+                checks=[CheckOut(key=c.key, fix=c.fix, facts=c.facts) for c in u.checks],
+            )
+            for u in found
+        ]

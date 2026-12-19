@@ -443,6 +443,8 @@ async def ingest_connector_sync(
                 MetricObservation.metric_key.in_(sorted({d["metric_key"] for d in drafts})),
                 MetricObservation.period_start >= window.start,
                 MetricObservation.period_end <= window.end,
+                # An upper bound on the partition key: only the window's months are read.
+                MetricObservation.period_start <= window.end,
                 ~exists().where(newer.supersedes_id == MetricObservation.id),
             )
         )
@@ -537,6 +539,8 @@ async def _current_observations(
             MetricObservation.data_realm == realm,
             MetricObservation.period_start >= period_start,
             MetricObservation.period_end <= period_end,
+            # An upper bound on the partition key: only the window's months are read.
+            MetricObservation.period_start <= period_end,
             ~exists().where(newer.supersedes_id == MetricObservation.id),
         )
         .order_by(MetricObservation.period_start, MetricObservation.id)

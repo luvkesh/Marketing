@@ -24,19 +24,14 @@ export default async function Competitors({
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/competitors`);
   const path = { org_id: org, brand_id: brand };
-  const competitors = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", { params: { path } }),
-  );
-  const watches = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches", {
-      params: { path },
-    }),
-  );
-  const changes = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes", {
-      params: { path, query: { limit: 100 } },
-    }),
-  );
+  // One round of reads at once: none depends on another.
+  const [competitors, watches, changes] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes", { params: { path, query: { limit: 100 } } })
+      .then((r) => data(r)),
+  ]);
   const fresh = changes.filter((c) => c.status === "new");
   const byWatch = new Map(watches.map((w) => [w.id, w]));
   const nameOf = new Map(competitors.map((c) => [c.id, c.name]));

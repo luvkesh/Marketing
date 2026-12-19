@@ -28669,8 +28669,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28701,8 +28701,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28733,8 +28733,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28770,8 +28770,8 @@ export interface operations {
             header?: never;
             path: {
                 detail_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28807,8 +28807,8 @@ export interface operations {
             header?: never;
             path: {
                 detail_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28841,8 +28841,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28873,8 +28873,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28910,8 +28910,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28943,8 +28943,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -28980,8 +28980,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29013,8 +29013,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29050,8 +29050,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29083,8 +29083,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29116,8 +29116,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29153,8 +29153,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29190,8 +29190,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29226,8 +29226,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29259,8 +29259,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29292,8 +29292,8 @@ export interface operations {
             header?: never;
             path: {
                 decision_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29325,8 +29325,8 @@ export interface operations {
             header?: never;
             path: {
                 decision_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29362,8 +29362,8 @@ export interface operations {
             header?: never;
             path: {
                 decision_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29398,8 +29398,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29430,8 +29430,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29467,8 +29467,8 @@ export interface operations {
             header?: never;
             path: {
                 review_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29503,8 +29503,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29535,8 +29535,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29572,8 +29572,8 @@ export interface operations {
             header?: never;
             path: {
                 production_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29609,8 +29609,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29641,8 +29641,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29678,8 +29678,8 @@ export interface operations {
             header?: never;
             path: {
                 adaptation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29711,8 +29711,8 @@ export interface operations {
             header?: never;
             path: {
                 adaptation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29744,8 +29744,8 @@ export interface operations {
             header?: never;
             path: {
                 adaptation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29781,8 +29781,8 @@ export interface operations {
             header?: never;
             path: {
                 adaptation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29814,8 +29814,8 @@ export interface operations {
             header?: never;
             path: {
                 adaptation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29853,8 +29853,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29891,8 +29891,8 @@ export interface operations {
             header?: never;
             path: {
                 agent_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29925,8 +29925,8 @@ export interface operations {
             path: {
                 agent_id: string;
                 execution_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -29964,8 +29964,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30001,8 +30001,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30034,8 +30034,8 @@ export interface operations {
             header?: never;
             path: {
                 anomaly_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30071,8 +30071,8 @@ export interface operations {
             header?: never;
             path: {
                 anomaly_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30110,8 +30110,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30143,8 +30143,8 @@ export interface operations {
             header?: never;
             path: {
                 approval_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30180,8 +30180,8 @@ export interface operations {
             header?: never;
             path: {
                 version_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30213,8 +30213,8 @@ export interface operations {
             header?: never;
             path: {
                 version_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30246,8 +30246,8 @@ export interface operations {
             header?: never;
             path: {
                 version_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30279,8 +30279,8 @@ export interface operations {
             header?: never;
             path: {
                 version_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30312,8 +30312,8 @@ export interface operations {
             header?: never;
             path: {
                 version_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30351,8 +30351,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30383,8 +30383,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30419,8 +30419,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30455,8 +30455,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30491,8 +30491,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30527,8 +30527,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30564,8 +30564,8 @@ export interface operations {
             header?: never;
             path: {
                 asset_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30597,8 +30597,8 @@ export interface operations {
             header?: never;
             path: {
                 asset_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30630,8 +30630,8 @@ export interface operations {
             header?: never;
             path: {
                 asset_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30667,8 +30667,8 @@ export interface operations {
             header?: never;
             path: {
                 asset_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30704,8 +30704,8 @@ export interface operations {
             header?: never;
             path: {
                 asset_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30742,8 +30742,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30774,8 +30774,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30811,8 +30811,8 @@ export interface operations {
             header?: never;
             path: {
                 conversation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30844,8 +30844,8 @@ export interface operations {
             header?: never;
             path: {
                 conversation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30882,8 +30882,8 @@ export interface operations {
             path: {
                 message_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30928,8 +30928,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30960,8 +30960,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -30992,8 +30992,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31034,8 +31034,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31066,8 +31066,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31098,8 +31098,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31135,8 +31135,8 @@ export interface operations {
             header?: never;
             path: {
                 audience_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31172,8 +31172,8 @@ export interface operations {
             header?: never;
             path: {
                 audience_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31204,8 +31204,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31236,8 +31236,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31269,8 +31269,8 @@ export interface operations {
             header?: never;
             path: {
                 mention_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31302,8 +31302,8 @@ export interface operations {
             header?: never;
             path: {
                 mention_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31339,8 +31339,8 @@ export interface operations {
             header?: never;
             path: {
                 mention_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31375,8 +31375,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31407,8 +31407,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31443,8 +31443,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31477,8 +31477,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31509,8 +31509,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31542,8 +31542,8 @@ export interface operations {
             header?: never;
             path: {
                 scan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31575,8 +31575,8 @@ export interface operations {
             header?: never;
             path: {
                 scan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31615,8 +31615,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31647,8 +31647,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31684,8 +31684,8 @@ export interface operations {
             header?: never;
             path: {
                 brief_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31717,8 +31717,8 @@ export interface operations {
             header?: never;
             path: {
                 brief_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31754,8 +31754,8 @@ export interface operations {
             header?: never;
             path: {
                 brief_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31795,8 +31795,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31830,8 +31830,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31862,8 +31862,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31899,8 +31899,8 @@ export interface operations {
             header?: never;
             path: {
                 scenario_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31931,8 +31931,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -31971,8 +31971,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32003,8 +32003,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32040,8 +32040,8 @@ export interface operations {
             header?: never;
             path: {
                 entry_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32073,8 +32073,8 @@ export interface operations {
             header?: never;
             path: {
                 entry_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32110,8 +32110,8 @@ export interface operations {
             header?: never;
             path: {
                 entry_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32143,8 +32143,8 @@ export interface operations {
             header?: never;
             path: {
                 entry_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32182,8 +32182,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32215,8 +32215,8 @@ export interface operations {
             header?: never;
             path: {
                 proposal_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32252,8 +32252,8 @@ export interface operations {
             header?: never;
             path: {
                 proposal_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32290,8 +32290,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32322,8 +32322,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32359,8 +32359,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32392,8 +32392,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32429,8 +32429,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32469,8 +32469,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32502,8 +32502,8 @@ export interface operations {
             header?: never;
             path: {
                 checkout_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32534,8 +32534,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32566,8 +32566,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32603,8 +32603,8 @@ export interface operations {
             header?: never;
             path: {
                 claim_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32640,8 +32640,8 @@ export interface operations {
             header?: never;
             path: {
                 claim_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32677,8 +32677,8 @@ export interface operations {
             header?: never;
             path: {
                 claim_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32709,8 +32709,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32741,8 +32741,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32774,8 +32774,8 @@ export interface operations {
             header?: never;
             path: {
                 triage_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32809,8 +32809,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32841,8 +32841,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32874,8 +32874,8 @@ export interface operations {
             header?: never;
             path: {
                 comment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32907,8 +32907,8 @@ export interface operations {
             header?: never;
             path: {
                 comment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32944,8 +32944,8 @@ export interface operations {
             header?: never;
             path: {
                 comment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -32995,8 +32995,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33029,8 +33029,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33062,8 +33062,8 @@ export interface operations {
             header?: never;
             path: {
                 draft_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33095,8 +33095,8 @@ export interface operations {
             header?: never;
             path: {
                 draft_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33132,8 +33132,8 @@ export interface operations {
             header?: never;
             path: {
                 draft_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33168,8 +33168,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33200,8 +33200,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33232,8 +33232,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33269,8 +33269,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33302,8 +33302,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33339,8 +33339,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33380,8 +33380,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33413,8 +33413,8 @@ export interface operations {
             header?: never;
             path: {
                 thread_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33446,8 +33446,8 @@ export interface operations {
             header?: never;
             path: {
                 thread_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33483,8 +33483,8 @@ export interface operations {
             header?: never;
             path: {
                 thread_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33523,8 +33523,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33556,8 +33556,8 @@ export interface operations {
             header?: never;
             path: {
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33594,8 +33594,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33626,8 +33626,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33663,8 +33663,8 @@ export interface operations {
             header?: never;
             path: {
                 watch_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33696,8 +33696,8 @@ export interface operations {
             header?: never;
             path: {
                 watch_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33733,8 +33733,8 @@ export interface operations {
             header?: never;
             path: {
                 watch_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33768,8 +33768,8 @@ export interface operations {
             header?: never;
             path: {
                 watch_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33800,8 +33800,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33832,8 +33832,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33869,8 +33869,8 @@ export interface operations {
             header?: never;
             path: {
                 competitor_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33906,8 +33906,8 @@ export interface operations {
             header?: never;
             path: {
                 competitor_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33943,8 +33943,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -33975,8 +33975,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34011,8 +34011,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34047,8 +34047,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34080,8 +34080,8 @@ export interface operations {
             header?: never;
             path: {
                 contact_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34113,8 +34113,8 @@ export interface operations {
             header?: never;
             path: {
                 contact_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34150,8 +34150,8 @@ export interface operations {
             header?: never;
             path: {
                 contact_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34190,8 +34190,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34226,8 +34226,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34258,8 +34258,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34295,8 +34295,8 @@ export interface operations {
             header?: never;
             path: {
                 production_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34335,8 +34335,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34369,8 +34369,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34402,8 +34402,8 @@ export interface operations {
             header?: never;
             path: {
                 outreach_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34440,8 +34440,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34472,8 +34472,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34508,8 +34508,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34545,8 +34545,8 @@ export interface operations {
             header?: never;
             path: {
                 creator_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34578,8 +34578,8 @@ export interface operations {
             header?: never;
             path: {
                 creator_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34615,8 +34615,8 @@ export interface operations {
             header?: never;
             path: {
                 creator_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34648,8 +34648,8 @@ export interface operations {
             header?: never;
             path: {
                 creator_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34680,8 +34680,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34712,8 +34712,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34749,8 +34749,8 @@ export interface operations {
             header?: never;
             path: {
                 sync_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34783,8 +34783,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34815,8 +34815,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34852,8 +34852,8 @@ export interface operations {
             header?: never;
             path: {
                 snapshot_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34890,8 +34890,8 @@ export interface operations {
             header?: never;
             path: {
                 snapshot_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34926,8 +34926,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34958,8 +34958,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -34995,8 +34995,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35028,8 +35028,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35065,8 +35065,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35098,8 +35098,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35131,8 +35131,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35164,8 +35164,8 @@ export interface operations {
             header?: never;
             path: {
                 campaign_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35200,8 +35200,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35235,8 +35235,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35267,8 +35267,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35304,8 +35304,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35337,8 +35337,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35374,8 +35374,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35407,8 +35407,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35441,8 +35441,8 @@ export interface operations {
             path: {
                 experiment_id: string;
                 analysis_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35475,8 +35475,8 @@ export interface operations {
             path: {
                 experiment_id: string;
                 analysis_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35512,8 +35512,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35545,8 +35545,8 @@ export interface operations {
             header?: never;
             path: {
                 experiment_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35583,8 +35583,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35616,8 +35616,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35649,8 +35649,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35682,8 +35682,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35715,8 +35715,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35751,8 +35751,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35784,8 +35784,8 @@ export interface operations {
             header?: never;
             path: {
                 proposal_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35821,8 +35821,8 @@ export interface operations {
             header?: never;
             path: {
                 key: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35858,8 +35858,8 @@ export interface operations {
             header?: never;
             path: {
                 key: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35891,8 +35891,8 @@ export interface operations {
             header?: never;
             path: {
                 key: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35924,8 +35924,8 @@ export interface operations {
             header?: never;
             path: {
                 key: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -35965,8 +35965,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36002,8 +36002,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36035,8 +36035,8 @@ export interface operations {
             header?: never;
             path: {
                 fatigue_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36072,8 +36072,8 @@ export interface operations {
             header?: never;
             path: {
                 fatigue_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36108,8 +36108,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36140,8 +36140,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36173,8 +36173,8 @@ export interface operations {
             header?: never;
             path: {
                 proposal_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36210,8 +36210,8 @@ export interface operations {
             header?: never;
             path: {
                 section: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36247,8 +36247,8 @@ export interface operations {
             header?: never;
             path: {
                 section: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36281,8 +36281,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36313,8 +36313,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36345,8 +36345,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36377,8 +36377,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36410,8 +36410,8 @@ export interface operations {
             header?: never;
             path: {
                 key_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36442,8 +36442,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36474,8 +36474,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36519,8 +36519,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36556,8 +36556,8 @@ export interface operations {
             header?: never;
             path: {
                 sign_in_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36589,8 +36589,8 @@ export interface operations {
             header?: never;
             path: {
                 sign_in_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36626,8 +36626,8 @@ export interface operations {
             header?: never;
             path: {
                 sign_in_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36672,8 +36672,8 @@ export interface operations {
             header?: never;
             path: {
                 account_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36709,8 +36709,8 @@ export interface operations {
             header?: never;
             path: {
                 account_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36746,8 +36746,8 @@ export interface operations {
             header?: never;
             path: {
                 account_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36791,8 +36791,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36823,8 +36823,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36860,8 +36860,8 @@ export interface operations {
             header?: never;
             path: {
                 document_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36893,8 +36893,8 @@ export interface operations {
             header?: never;
             path: {
                 document_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36926,8 +36926,8 @@ export interface operations {
             header?: never;
             path: {
                 document_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36962,8 +36962,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -36994,8 +36994,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37026,8 +37026,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37058,8 +37058,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37096,8 +37096,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37129,8 +37129,8 @@ export interface operations {
             header?: never;
             path: {
                 contact_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37164,8 +37164,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37196,8 +37196,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37233,8 +37233,8 @@ export interface operations {
             header?: never;
             path: {
                 learning_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37266,8 +37266,8 @@ export interface operations {
             header?: never;
             path: {
                 learning_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37303,8 +37303,8 @@ export interface operations {
             header?: never;
             path: {
                 learning_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37336,8 +37336,8 @@ export interface operations {
             header?: never;
             path: {
                 learning_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37372,8 +37372,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37404,8 +37404,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37440,8 +37440,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37479,8 +37479,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37511,8 +37511,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37547,8 +37547,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37579,8 +37579,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37611,8 +37611,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37648,8 +37648,8 @@ export interface operations {
             header?: never;
             path: {
                 market_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37685,8 +37685,8 @@ export interface operations {
             header?: never;
             path: {
                 market_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37720,8 +37720,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37752,8 +37752,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37789,8 +37789,8 @@ export interface operations {
             header?: never;
             path: {
                 master_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37822,8 +37822,8 @@ export interface operations {
             header?: never;
             path: {
                 master_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37858,8 +37858,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37895,8 +37895,8 @@ export interface operations {
             header?: never;
             path: {
                 calculation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37929,8 +37929,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37961,8 +37961,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -37998,8 +37998,8 @@ export interface operations {
             header?: never;
             path: {
                 report_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38030,8 +38030,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38062,8 +38062,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38099,8 +38099,8 @@ export interface operations {
             header?: never;
             path: {
                 term_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38140,8 +38140,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38172,8 +38172,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38204,8 +38204,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38241,8 +38241,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38274,8 +38274,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38321,8 +38321,8 @@ export interface operations {
             path: {
                 source_id: string;
                 run_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38356,8 +38356,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38388,8 +38388,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38425,8 +38425,8 @@ export interface operations {
             header?: never;
             path: {
                 plan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38458,8 +38458,8 @@ export interface operations {
             header?: never;
             path: {
                 plan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38495,8 +38495,8 @@ export interface operations {
             header?: never;
             path: {
                 plan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38531,8 +38531,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38563,8 +38563,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38599,8 +38599,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38631,8 +38631,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38668,8 +38668,8 @@ export interface operations {
             header?: never;
             path: {
                 objective_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38705,8 +38705,8 @@ export interface operations {
             header?: never;
             path: {
                 objective_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38745,8 +38745,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38777,8 +38777,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38813,8 +38813,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38846,8 +38846,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38879,8 +38879,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38916,8 +38916,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38953,8 +38953,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -38986,8 +38986,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39023,8 +39023,8 @@ export interface operations {
             header?: never;
             path: {
                 opportunity_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39057,8 +39057,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39089,8 +39089,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39126,8 +39126,8 @@ export interface operations {
             header?: never;
             path: {
                 suggestion_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39160,8 +39160,8 @@ export interface operations {
             path: {
                 suggestion_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39194,8 +39194,8 @@ export interface operations {
             path: {
                 suggestion_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39230,8 +39230,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39262,8 +39262,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39300,8 +39300,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39339,8 +39339,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39372,8 +39372,8 @@ export interface operations {
             header?: never;
             path: {
                 decision_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39405,8 +39405,8 @@ export interface operations {
             header?: never;
             path: {
                 decision_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39444,8 +39444,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39476,8 +39476,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39512,8 +39512,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39551,8 +39551,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39583,8 +39583,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39620,8 +39620,8 @@ export interface operations {
             header?: never;
             path: {
                 refresh_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39653,8 +39653,8 @@ export interface operations {
             header?: never;
             path: {
                 refresh_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39690,8 +39690,8 @@ export interface operations {
             header?: never;
             path: {
                 refresh_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39726,8 +39726,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39758,8 +39758,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39795,8 +39795,8 @@ export interface operations {
             header?: never;
             path: {
                 test_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39828,8 +39828,8 @@ export interface operations {
             header?: never;
             path: {
                 test_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39865,8 +39865,8 @@ export interface operations {
             header?: never;
             path: {
                 test_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39898,8 +39898,8 @@ export interface operations {
             header?: never;
             path: {
                 test_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39931,8 +39931,8 @@ export interface operations {
             header?: never;
             path: {
                 test_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39967,8 +39967,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -39999,8 +39999,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40035,8 +40035,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40072,8 +40072,8 @@ export interface operations {
             header?: never;
             path: {
                 product_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40108,8 +40108,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40140,8 +40140,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40179,8 +40179,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40211,8 +40211,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40244,8 +40244,8 @@ export interface operations {
             header?: never;
             path: {
                 version: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40281,8 +40281,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40313,8 +40313,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40359,8 +40359,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40392,8 +40392,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40425,8 +40425,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40458,8 +40458,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40491,8 +40491,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40537,8 +40537,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40570,8 +40570,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40607,8 +40607,8 @@ export interface operations {
             header?: never;
             path: {
                 publication_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40643,8 +40643,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40675,8 +40675,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40710,8 +40710,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40742,8 +40742,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40782,8 +40782,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40814,8 +40814,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40851,8 +40851,8 @@ export interface operations {
             header?: never;
             path: {
                 query_page_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40884,8 +40884,8 @@ export interface operations {
             header?: never;
             path: {
                 query_page_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40921,8 +40921,8 @@ export interface operations {
             header?: never;
             path: {
                 query_page_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40957,8 +40957,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -40989,8 +40989,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41025,8 +41025,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41057,8 +41057,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41093,8 +41093,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41125,8 +41125,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41162,8 +41162,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41195,8 +41195,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41235,8 +41235,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41268,8 +41268,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41305,8 +41305,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41338,8 +41338,8 @@ export interface operations {
             header?: never;
             path: {
                 programme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41379,8 +41379,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41411,8 +41411,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41445,8 +41445,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41478,8 +41478,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41512,8 +41512,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41544,8 +41544,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41581,8 +41581,8 @@ export interface operations {
             header?: never;
             path: {
                 capture_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41618,8 +41618,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41650,8 +41650,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41687,8 +41687,8 @@ export interface operations {
             header?: never;
             path: {
                 finding_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41720,8 +41720,8 @@ export interface operations {
             header?: never;
             path: {
                 finding_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41758,8 +41758,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41790,8 +41790,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41827,8 +41827,8 @@ export interface operations {
             header?: never;
             path: {
                 draft_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41861,8 +41861,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41893,8 +41893,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41930,8 +41930,8 @@ export interface operations {
             header?: never;
             path: {
                 question_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41964,8 +41964,8 @@ export interface operations {
             path: {
                 question_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -41998,8 +41998,8 @@ export interface operations {
             path: {
                 question_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42036,8 +42036,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42068,8 +42068,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42105,8 +42105,8 @@ export interface operations {
             header?: never;
             path: {
                 site_read_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42140,8 +42140,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42172,8 +42172,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42211,8 +42211,8 @@ export interface operations {
             header?: never;
             path: {
                 source_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42247,8 +42247,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42280,8 +42280,8 @@ export interface operations {
             header?: never;
             path: {
                 report_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42318,8 +42318,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42352,8 +42352,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42385,8 +42385,8 @@ export interface operations {
             header?: never;
             path: {
                 reply_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42422,8 +42422,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42456,8 +42456,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42489,8 +42489,8 @@ export interface operations {
             header?: never;
             path: {
                 review_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42522,8 +42522,8 @@ export interface operations {
             header?: never;
             path: {
                 review_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42559,8 +42559,8 @@ export interface operations {
             header?: never;
             path: {
                 review_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42607,8 +42607,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42640,8 +42640,8 @@ export interface operations {
             header?: never;
             path: {
                 alert_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42673,8 +42673,8 @@ export interface operations {
             header?: never;
             path: {
                 alert_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42709,8 +42709,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42744,8 +42744,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42776,8 +42776,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42813,8 +42813,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42846,8 +42846,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42877,8 +42877,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42914,8 +42914,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42947,8 +42947,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -42982,8 +42982,8 @@ export interface operations {
             header?: never;
             path: {
                 task_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43017,8 +43017,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43051,8 +43051,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43083,8 +43083,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43119,8 +43119,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43155,8 +43155,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43187,8 +43187,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43220,8 +43220,8 @@ export interface operations {
             header?: never;
             path: {
                 event_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43253,8 +43253,8 @@ export interface operations {
             header?: never;
             path: {
                 event_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43290,8 +43290,8 @@ export interface operations {
             header?: never;
             path: {
                 event_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43322,8 +43322,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43354,8 +43354,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43391,8 +43391,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43424,8 +43424,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43459,8 +43459,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43492,8 +43492,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43527,8 +43527,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43560,8 +43560,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43597,8 +43597,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43635,8 +43635,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43669,8 +43669,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43707,8 +43707,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43741,8 +43741,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43775,8 +43775,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43810,8 +43810,8 @@ export interface operations {
                 site_id: string;
                 change_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43849,8 +43849,8 @@ export interface operations {
                 site_id: string;
                 change_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43883,8 +43883,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43917,8 +43917,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43955,8 +43955,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -43993,8 +43993,8 @@ export interface operations {
             path: {
                 site_id: string;
                 change_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44026,8 +44026,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44059,8 +44059,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44096,8 +44096,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44130,8 +44130,8 @@ export interface operations {
             path: {
                 site_id: string;
                 ref: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44166,8 +44166,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44199,8 +44199,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44232,8 +44232,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44270,8 +44270,8 @@ export interface operations {
             path: {
                 site_id: string;
                 suggestion_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44305,8 +44305,8 @@ export interface operations {
                 site_id: string;
                 suggestion_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44340,8 +44340,8 @@ export interface operations {
                 site_id: string;
                 suggestion_id: string;
                 index: number;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44377,8 +44377,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44410,8 +44410,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44447,8 +44447,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44484,8 +44484,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44521,8 +44521,8 @@ export interface operations {
             header?: never;
             path: {
                 site_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44559,8 +44559,8 @@ export interface operations {
             path: {
                 site_id: string;
                 zone_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44594,8 +44594,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44627,8 +44627,8 @@ export interface operations {
             header?: never;
             path: {
                 check_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44668,8 +44668,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44700,8 +44700,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44736,8 +44736,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44774,8 +44774,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44807,8 +44807,8 @@ export interface operations {
             header?: never;
             path: {
                 strategy_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44840,8 +44840,8 @@ export interface operations {
             header?: never;
             path: {
                 strategy_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44877,8 +44877,8 @@ export interface operations {
             header?: never;
             path: {
                 strategy_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44916,8 +44916,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44948,8 +44948,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -44985,8 +44985,8 @@ export interface operations {
             header?: never;
             path: {
                 translation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45018,8 +45018,8 @@ export interface operations {
             header?: never;
             path: {
                 translation_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45054,8 +45054,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45089,8 +45089,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45121,8 +45121,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45158,8 +45158,8 @@ export interface operations {
             header?: never;
             path: {
                 trend_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45191,8 +45191,8 @@ export interface operations {
             header?: never;
             path: {
                 trend_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45228,8 +45228,8 @@ export interface operations {
             header?: never;
             path: {
                 trend_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45267,8 +45267,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45302,8 +45302,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45335,8 +45335,8 @@ export interface operations {
             header?: never;
             path: {
                 job_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45367,8 +45367,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45399,8 +45399,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45436,8 +45436,8 @@ export interface operations {
             header?: never;
             path: {
                 plan_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45468,8 +45468,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45500,8 +45500,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45537,8 +45537,8 @@ export interface operations {
             header?: never;
             path: {
                 theme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45570,8 +45570,8 @@ export interface operations {
             header?: never;
             path: {
                 theme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45607,8 +45607,8 @@ export interface operations {
             header?: never;
             path: {
                 theme_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45640,8 +45640,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45676,8 +45676,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45711,8 +45711,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45743,8 +45743,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45780,8 +45780,8 @@ export interface operations {
             header?: never;
             path: {
                 review_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45816,8 +45816,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45848,8 +45848,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45885,8 +45885,8 @@ export interface operations {
             header?: never;
             path: {
                 broadcast_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45918,8 +45918,8 @@ export interface operations {
             header?: never;
             path: {
                 broadcast_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45955,8 +45955,8 @@ export interface operations {
             header?: never;
             path: {
                 broadcast_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -45988,8 +45988,8 @@ export interface operations {
             header?: never;
             path: {
                 broadcast_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46021,8 +46021,8 @@ export interface operations {
             header?: never;
             path: {
                 broadcast_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46064,8 +46064,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46096,8 +46096,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46133,8 +46133,8 @@ export interface operations {
             header?: never;
             path: {
                 template_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46168,8 +46168,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46204,8 +46204,8 @@ export interface operations {
                 "last-event-id"?: string | null;
             };
             path: {
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46237,8 +46237,8 @@ export interface operations {
             header?: never;
             path: {
                 run_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46270,8 +46270,8 @@ export interface operations {
             header?: never;
             path: {
                 run_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };
@@ -46307,8 +46307,8 @@ export interface operations {
             header?: never;
             path: {
                 run_id: string;
-                brand_id: string;
                 org_id: string;
+                brand_id: string;
             };
             cookie?: never;
         };

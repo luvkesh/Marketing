@@ -20,31 +20,20 @@ export default async function Trends({
   const brandBase = `/o/${org}/b/${brand}`;
   const client = await api(`${brandBase}/trends`);
   const path = { org_id: org, brand_id: brand };
-  const trends = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trends", {
-      params: { path, query: { limit: 100 } },
-    }),
-  );
-  const pages = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-pages", {
-      params: { path },
-    }),
-  );
-  const opportunities = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
-      params: { path, query: { status: "all", limit: 200 } },
-    }),
-  );
-  const sites = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
-      params: { path },
-    }),
-  );
-  const objectives = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
-      params: { path },
-    }),
-  );
+  // One round of reads at once: none depends on another.
+  const [trends, pages, opportunities, sites, objectives] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trends", { params: { path, query: { limit: 100 } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-pages", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
+        params: { path, query: { status: "all", limit: 200 } },
+      })
+      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+  ]);
   const byTrend = new Map(
     opportunities
       .filter((o) => o.kind === "trend")

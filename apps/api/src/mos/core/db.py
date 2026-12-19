@@ -132,7 +132,10 @@ def limit_statement_time(engine: AsyncEngine, seconds: float) -> AsyncEngine:
     def _limit(dbapi_connection: Any, _record: Any) -> None:
         cursor = dbapi_connection.cursor()
         try:
-            cursor.execute(f"SET statement_timeout = {milliseconds}")
+            # For the session, not the transaction: it holds for the connection's life.
+            cursor.execute(
+                "SELECT set_config('statement_timeout', $1, false)", (str(milliseconds),)
+            )
         finally:
             cursor.close()
 

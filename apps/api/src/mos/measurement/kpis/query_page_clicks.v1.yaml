@@ -1,0 +1,15 @@
+key: query_page_clicks
+version: 1
+name: Search query and page clicks
+category: search
+unit: count
+direction: higher_is_better
+formula: query_page_clicks
+inputs:
+  query_page_clicks: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Clicks of the query and page pairs Search Console lists, one row per pair and day (the day's top 1,000 pairs by clicks; Google leaves out anonymized queries and drops some rows when grouping by query and page), so totals are lower than search query clicks and page clicks. Never add it to either.

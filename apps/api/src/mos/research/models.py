@@ -44,6 +44,8 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 # search_query_report: Search Console queries over a period, as measurement computed them.
 # trend_signal: a trend computed in code from stored numbers (``mos.research.trends``).
 # page_refresh_signal: a page that lost search clicks or position (``mos.research.refreshes``).
+# query_page_signal: a query the site's pages compete for, or no page fits
+# (``mos.research.query_pages``).
 SOURCE_KINDS = (
     "reference",
     "knowledge_document",
@@ -52,6 +54,7 @@ SOURCE_KINDS = (
     "search_query_report",
     "trend_signal",
     "page_refresh_signal",
+    "query_page_signal",
 )
 # A strongest; D weakest. A finding cannot be graded above its best source's cap.
 GRADES = ("A", "B", "C", "D")
@@ -92,6 +95,10 @@ TREND_STATUSES = ("new", "dismissed", "used")
 # Pages that lost search clicks or position (backlog 6.10.2): same statuses as trends.
 REFRESH_SOURCES = ("search_console",)
 REFRESH_STATUSES = TREND_STATUSES
+# Queries and the site's pages (backlog 6.10.3): overlap (two or more pages compete) or gap
+# (impressions but no page that fits); same statuses as trends.
+QUERY_PAGE_KINDS = ("overlap", "gap")
+QUERY_PAGE_STATUSES = TREND_STATUSES
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -127,9 +134,21 @@ class ResearchSource(IdMixin, Base):
                 "page_refresh_signal.id",
             ],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "query_page_signal_id"],
+            [
+                "query_page_signal.organization_id",
+                "query_page_signal.brand_id",
+                "query_page_signal.id",
+            ],
+        ),
         CheckConstraint(_in("kind", SOURCE_KINDS), name="kind_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
+        CheckConstraint(
+            "(kind = 'query_page_signal') = (query_page_signal_id IS NOT NULL)",
+            name="query_page_kind_has_signal",
+        ),
         CheckConstraint(
             "(kind = 'knowledge_document') = (knowledge_document_id IS NOT NULL)",
             name="document_kind_has_document",
@@ -179,6 +198,7 @@ class ResearchSource(IdMixin, Base):
     search_query_report_id: Mapped[UUID | None]
     trend_signal_id: Mapped[UUID | None]
     page_refresh_signal_id: Mapped[UUID | None]
+    query_page_signal_id: Mapped[UUID | None]
     # A web page: the bytes as fetched, and the text read from them (object storage; the
     # purge deletes both through these *_storage_key columns).
     snapshot_storage_key: Mapped[str | None] = mapped_column(String(500))
@@ -623,6 +643,68 @@ class PageRefreshSignal(IdMixin, Base):
     position_change_reason: Mapped[str | None] = mapped_column(String(40))
     # {"before": [MetricValue...], "after": [MetricValue...]}, as measurement gave them.
     values: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    provisional: Mapped[bool] = mapped_column(Boolean)
+    methodology: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(10), default="new")
+    status_reason: Mapped[str | None] = mapped_column(String(500))
+    status_changed_by: Mapped[UUID | None]
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class QueryPageSignal(IdMixin, Base):
+    """A query two or more of the site's pages compete for (``overlap``), or that has
+    impressions but no page that fits it (``gap``), computed in code (``mos.research.
+    query_pages``, methodology in ``mos.measurement.query_overlaps``) from the listed
+    Search Console rows per query and page: the query's totals and each listed page's
+    numbers as ``MetricValue``s. Never changed except its status; one per source, query and
+    window."""
+
+    __tablename__ = "query_page_signal"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "data_source_id", "query", "window_end"),
+        ForeignKeyConstraint(
+            ["organization_id", "data_source_id"],
+            ["data_source.organization_id", "data_source.id"],
+        ),
+        CheckConstraint(_in("source", REFRESH_SOURCES), name="source_valid"),
+        CheckConstraint(_in("kind", QUERY_PAGE_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", QUERY_PAGE_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("window_start <= window_end", name="window_valid"),
+        CheckConstraint("impressions >= 0 AND clicks >= 0", name="counted"),
+        CheckConstraint("jsonb_array_length(pages) >= 1", name="names_pages"),
+        CheckConstraint(
+            "kind <> 'overlap' OR jsonb_array_length(pages) >= 2", name="overlap_two_pages"
+        ),
+        CheckConstraint("status <> 'dismissed' OR status_reason IS NOT NULL", name="dismissed_why"),
+        Index("ix_query_page_signal_brand", "brand_id", "status", "window_end"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    source: Mapped[str] = mapped_column(String(20))
+    data_source_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(10))
+    # The search query as the source listed it.
+    query: Mapped[str] = mapped_column(String(200))
+    window_start: Mapped[date] = mapped_column(Date)
+    window_end: Mapped[date] = mapped_column(Date)
+    # Of the listed rows only: at least these numbers.
+    impressions: Mapped[int] = mapped_column(BigInteger)
+    clicks: Mapped[int] = mapped_column(BigInteger)
+    # The best average position of a listed page; NULL when none is known.
+    best_position: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    # The query's clicks, impressions and position as MetricValues.
+    totals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # Each listed page: url, days listed, share of the query's impressions, competes, and
+    # its values (MetricValues); most impressions first.
+    pages: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     provisional: Mapped[bool] = mapped_column(Boolean)
     methodology: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(10), default="new")

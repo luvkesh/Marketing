@@ -16,6 +16,7 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.opportunities import query_pages as from_query_pages
 from mos.opportunities import refreshes as from_refreshes
 from mos.opportunities import scoring, suggestions
 from mos.opportunities import service as svc
@@ -33,7 +34,7 @@ Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
 Rating = Annotated[int, Field(ge=1, le=5)]
 Status = Literal["new", "accepted", "rejected", "planned"]
-Kind = Literal["topic", "trend", "refresh"]
+Kind = Literal["topic", "trend", "refresh", "overlap", "gap"]
 FactorKey = Literal[
     "objective_alignment", "audience_fit", "evidence_strength", "demand_signal", "effort", "risk"
 ]
@@ -119,6 +120,9 @@ class OpportunityOut(BaseModel):
     trend_signal_id: UUID | None = Field(description="The trend it was made from (kind trend).")
     page_refresh_signal_id: UUID | None = Field(
         description="The page refresh proposal it was made from (kind refresh)."
+    )
+    query_page_signal_id: UUID | None = Field(
+        description="The search query it was made from (kind overlap or gap)."
     )
     topic: str
     description: str | None
@@ -229,6 +233,7 @@ def _out(d: svc.Detail) -> OpportunityOut:
         kind=cast(Kind, o.kind),
         trend_signal_id=o.trend_signal_id,
         page_refresh_signal_id=o.page_refresh_signal_id,
+        query_page_signal_id=o.query_page_signal_id,
         topic=o.topic,
         description=o.description,
         risks=o.risks,
@@ -391,6 +396,41 @@ async def opportunity_from_page_refresh(
             s.ctx,
             s.brand_id,
             refresh_id,
+            relevance=body.relevance,
+            objective_ids=body.objective_ids,
+            segment_ids=body.audience_segment_ids,
+            audience_fit=body.audience_fit,
+            effort=body.effort,
+            risk_level=body.risk_level,
+            now=datetime.now(UTC),
+        )
+        return await _one(session, s, made.opportunity)
+
+
+class QueryPageOpportunityIn(TrendOpportunityIn):
+    relevance: Decimal = Field(
+        ge=0,
+        le=1,
+        max_digits=3,
+        decimal_places=2,
+        description="A person's judgment of how much the search matters to the brand, 0 to 1.",
+    )
+
+
+@router.post(
+    "/query-pages/{query_page_id}/opportunity", response_model=OpportunityOut, status_code=201
+)
+async def opportunity_from_query_page(
+    query_page_id: UUID, body: QueryPageOpportunityIn, s: Write, maker: Maker
+) -> OpportunityOut:
+    """Cites the query and its pages as research (a source and a finding) and makes an
+    ``overlap`` or ``gap`` opportunity linked to that finding; the signal becomes ``used``."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await from_query_pages.make(
+            session,
+            s.ctx,
+            s.brand_id,
+            query_page_id,
             relevance=body.relevance,
             objective_ids=body.objective_ids,
             segment_ids=body.audience_segment_ids,

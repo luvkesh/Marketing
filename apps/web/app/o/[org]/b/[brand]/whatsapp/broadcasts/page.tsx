@@ -32,7 +32,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
     <>
       <PageHeader
         title="WhatsApp broadcasts"
-        description="A template Meta approved, sent to the contacts who agreed to WhatsApp messages. Before anything goes, the most it can cost is held in your budgets; as Meta reports what it delivered, the budgets count what it charged."
+        description="A Meta-approved template, sent to contacts who agreed to WhatsApp. The most it can cost is held in your budgets first; afterwards they count what Meta charged."
       />
       <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp`}>
         Templates

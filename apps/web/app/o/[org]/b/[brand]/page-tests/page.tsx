@@ -74,7 +74,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title="Page tests"
-        description="Try a new version of a page of your site against the one you have now, and see which brings more enquiries or bookings."
+        description="Pit a new version of a page against the one you have, and see which brings more enquiries or bookings."
       />
       <Disclosure label="How a page test works" openLabel="Hide how a page test works" className="mb-4">
         <ol className="flex max-w-2xl list-decimal flex-col gap-1 pl-5 text-[13px] text-fg-muted">

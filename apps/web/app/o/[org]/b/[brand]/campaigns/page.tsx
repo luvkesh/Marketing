@@ -77,7 +77,7 @@ export default async function Campaigns({
     <>
       <PageHeader
         title="Campaigns"
-        description="Your campaigns, from a year-long programme down to a short burst inside it, up to four levels. A campaign inside another runs within its dates, and each names the goals it serves and the numbers that show if it works."
+        description="Your campaigns, from a year-long programme to a short burst inside it. Each names its goals and the numbers that prove it works."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-4">

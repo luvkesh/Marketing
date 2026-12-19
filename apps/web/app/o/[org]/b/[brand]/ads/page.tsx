@@ -81,7 +81,7 @@ export default async function Ads({
     <>
       <PageHeader
         title="Ads"
-        description="Paid ads on Google and Meta, made from posts you approved. Each launch, pause, restart or budget change says why and what it should achieve by when. Your rules and budgets are checked before anything changes, and the result is judged from the numbers afterwards."
+        description="Ads on Google and Meta, built from posts you approved. Every change says why, and none can pass your rules or budgets."
       />
       {campaigns.length === 0 ? (
         <Card className="mb-4">

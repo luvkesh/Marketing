@@ -38,7 +38,7 @@ export default async function Workflows({
     <>
       <PageHeader
         title="Review steps"
-        description="Work that happens in several steps, such as the weekly review: who does each step, in what order, and where each one stands. Open one to see its steps or to pause it."
+        description="Work done in several steps, such as the weekly review: who does what, in what order, and where it stands. Open one to see its steps or pause it."
       />
       <LiveRefresh url={eventsUrl(org, brand)} />
       <nav aria-label="Run status" className="mb-6 flex gap-1 border-b border-border">

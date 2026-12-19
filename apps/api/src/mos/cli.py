@@ -125,6 +125,21 @@ async def _global_pause(active: bool, reason: str, actor: str) -> str:
         await engine.dispose()
 
 
+async def _plans_sync(actor: str) -> str:
+    """Add the price list's plans to the plan catalogue, as the platform role."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from mos.plans import price_list  # imported here so other commands skip it
+
+    engine = create_async_engine(str(get_settings().platform_database_url))
+    try:
+        async with AsyncSession(engine) as session, session.begin():
+            done = await price_list.sync(session, admin=actor)
+    finally:
+        await engine.dispose()
+    return f"added {', '.join(done.added) or '-'}; already there {', '.join(done.present) or '-'}"
+
+
 def _agents_lock() -> None:
     """Adds new agent definition versions to the lock; published versions never change."""
     from mos.agents.registry import LOCK_FILE, load, lock_entries, lock_problems
@@ -339,7 +354,12 @@ def main() -> None:
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("--reason", required=True)
         cmd.add_argument("--actor", required=True, help="who is doing this (for the record)")
+    plans_sync = sub.add_parser("plans-sync", help="add the price list's plans to the catalogue")
+    plans_sync.add_argument("--actor", required=True, help="who is doing this (for the record)")
     args = parser.parse_args()
+
+    if args.command == "plans-sync":
+        sys.stdout.write(asyncio.run(_plans_sync(args.actor)) + "\n")
 
     if args.command == "migrate":
         sys.exit(subprocess.call(["alembic", "upgrade", "head"]))  # noqa: S607

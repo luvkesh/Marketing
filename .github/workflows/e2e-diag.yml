@@ -1,0 +1,74 @@
+name: E2E diagnosis (temporary)
+
+# Temporary: runs the browser tests six times at once and keeps what failed specs saw.
+# Removed before merge.
+on:
+  pull_request:
+    paths: [".github/workflows/e2e-diag.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E diag ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mos
+          POSTGRES_PASSWORD: mos
+          POSTGRES_DB: mos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mos -d mos" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      MOS_ENVIRONMENT: ci
+      MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
+      MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
+      MOS_REDIS_URL: redis://localhost:6379/0
+      MOS_AUTH_DEV_SECRET: ci-e2e-dev-secret-0123456789abcdef
+      MOS_SESSION_SECRET: ci-e2e-session-secret-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --frozen
+      - name: Migrate and create the app and platform admin roles
+        working-directory: apps/api
+        run: >-
+          uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
+          && uv run python -m mos.cli db-bootstrap --role platform
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mos/web build
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @mos/web exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm --filter @mos/web e2e
+      - name: Keep what a failed spec saw
+        # Each failed spec leaves error-context.md (the page's accessibility tree when it
+        # failed) and a screenshot, so a failure on CI can be read without a re-run.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures-${{ matrix.n }}
+          path: apps/web/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+

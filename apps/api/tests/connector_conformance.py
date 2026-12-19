@@ -23,6 +23,8 @@ from mos.connectors.sdk import (
     AdsConnector,
     ApprovedAction,
     Connector,
+    CrmRecord,
+    CrmWriter,
     EmailMessage,
     EmailSender,
     ExecutionResult,
@@ -632,6 +634,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
     if "community.external_reply" in connector.profile.actions:
         await check_external_reply(connector, account)
         return
+    if "integration.crm_sync" in connector.profile.actions:
+        await check_crm(cast("CrmWriter", connector), account)
+        return
     if "website.sitemap_submit" in connector.profile.actions:
         await check_sitemap_submit(connector, replace(account, account_ref="conformance.example"))
         return
@@ -645,6 +650,23 @@ async def check_execute(connector: Connector, account: Account) -> None:
         assert again.platform_ref == first.platform_ref
         verified = await connector.verify_execution(account, action, first)
         assert verified.verified, verified.detail
+
+
+async def check_crm(connector: CrmWriter, account: Account) -> None:
+    """A CRM upsert matches by email: the same record twice is the same CRM contact, a
+    result comes back for every record in order, and nothing is written outside demo."""
+    action = approved("integration.crm_sync", key="conformance-crm")
+    records = tuple(
+        CrmRecord(f"k{i}", f"lead{i}@example.com", f"Lead {i}", None, 40 + i, "warm")
+        for i in range(3)
+    )
+    first = await connector.upsert_contacts(account, action, records)
+    assert [r.key for r in first] == ["k0", "k1", "k2"]
+    assert all(r.status == "sent" and r.provider_ref for r in first)
+    again = await connector.upsert_contacts(account, action, records)
+    assert [r.provider_ref for r in again] == [r.provider_ref for r in first]
+    with pytest.raises(PermanentError):
+        await connector.upsert_contacts(replace(account, realm="live"), action, records)
 
 
 def recent_window(days: int = 14) -> SyncWindow:

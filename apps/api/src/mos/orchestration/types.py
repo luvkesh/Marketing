@@ -762,6 +762,44 @@ class ReplyReport(BaseModel):
     attempts: int = 0
 
 
+CRM_SYNC_CHANGED = "crm_sync_changed"
+
+
+class CrmSyncRequest(BaseModel):
+    """Send one sync of scored leads to a CRM (``CrmSync``, growth backlog EG.5). Started by
+    the outbox relay when a person asks for it."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    sync_id: UUID
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"crm-sync:{self.sync_id}"
+
+
+REVIEW_REPLY_CHANGED = "review_reply_changed"
+
+
+class ReviewReplyRequest(BaseModel):
+    """Send one reply to a review (``ReviewReply``, growth backlog G.2.4). Started by the
+    outbox relay when a person asks for a reply."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    reply_id: UUID
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"review-reply:{self.reply_id}"
+
+
 class PublicationChangeRequest(BaseModel):
     """Send one change to a published post (``PublicationChange``, backlog 5.3.3). Started
     by the outbox relay when a person asks to edit or delete a post."""

@@ -27,7 +27,7 @@ test("assets: upload, license, filter and generate without paying twice", async 
   // A stock licence that has already ended shows as expired.
   await beach.getByRole("link", { name: "Goa beach" }).click();
   await expect(page.getByTestId("asset-version")).toHaveCount(1);
-  await expect(page.getByTestId("asset-version").getByText("uploaded", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("asset-version").getByText("Uploaded", { exact: true })).toBeVisible();
   await page.getByText("Record the right to use").click();
   await page.getByLabel("How you have the right").selectOption("licensed");
   await page.getByLabel("Who gave the right").fill("Stock Co");

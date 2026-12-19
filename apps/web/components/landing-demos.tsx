@@ -3,6 +3,7 @@
 import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
+import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
 import {
   BUDGET_DAYS,
@@ -76,12 +77,15 @@ const CHANNEL_ICON: Record<string, string> = {
 
 const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins", sales: "shopping-bag" };
 
+/** A channel shows its official logo; everything else a 3D picture from the app's set. */
 function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
+  if (hasChannelLogo(id)) return <ChannelLogo channel={id} size={size - 8} className="sgd-logo" />;
   const name = OPTION_ICON[id];
   return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
 function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
+  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 8} className="sgd-logo" />;
   const art = CHANNEL_ICON[name];
   return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
 }
@@ -237,7 +241,7 @@ function Draft({ text, format, animate }: { text: string; format: FormatId; anim
             className={`sg-badge sgd-check ${done ? "sgd-check-on" : ""}`}
             style={{ transitionDelay: `${i * 140}ms` }}
           >
-            <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> {c}
+            <Icon3D name="badge-check" size={20} className="sgd-art" /> {c}
           </li>
         ))}
       </ul>
@@ -515,7 +519,10 @@ export function ControlDemo() {
                   <div className="sgd-control-head">
                     <span className="sgd-control-name">{r.label}</span>
                     {r.locked ? (
-                      <span className="sgd-locked">{r.locked}</span>
+                      <span className="sgd-locked">
+                        <Icon3D name="users" size={20} className="sgd-art" />
+                        {r.locked}
+                      </span>
                     ) : (
                       <div role="group" aria-label={r.label} className="sgd-seg sgd-seg-sm">
                         {MODES.map((m) => (

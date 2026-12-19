@@ -40,7 +40,8 @@ export const TEAM: Specialist[] = [
   { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot" },
 ];
 
-export type Detail = { title: string; body: string };
+/** `icon` names a picture in the app's 3D set (public/art/icons). */
+export type Detail = { title: string; body: string; icon: string };
 /** `lead` is the big line, one entry per line on a wide screen. */
 export type Chapter = { lead: string[]; details: Detail[] };
 
@@ -55,14 +56,17 @@ export const CHAPTERS: Record<Art, Chapter> = {
     details: [
       {
         title: "It does the homework",
+        icon: "binoculars",
         body: "Your market, your rivals and what people are searching for, studied before a single post is planned.",
       },
       {
         title: "It knows the calendar",
+        icon: "calendar",
         body: "Festivals, seasons and sale dates are spotted early, each with a start date, so nothing is ever rushed.",
       },
       {
         title: "Every post earns its place",
+        icon: "target",
         body: "Nothing is posted to fill a gap. Each item on the calendar says which of your goals it serves.",
       },
     ],
@@ -72,14 +76,17 @@ export const CHAPTERS: Record<Art, Chapter> = {
     details: [
       {
         title: "It learns how you sound",
+        icon: "palette",
         body: "Give it your website and your guidelines. It picks up your tone, your words, and the things you never say.",
       },
       {
         title: "One idea, every format",
+        icon: "images",
         body: "A single piece becomes a post, an email, a web page and a WhatsApp message, each shaped for its place.",
       },
       {
         title: "Checked before you see it",
+        icon: "shield-check",
         body: "Every draft is tested against your brand rules, and makes only the statements you approved.",
       },
     ],
@@ -89,14 +96,17 @@ export const CHAPTERS: Record<Art, Chapter> = {
     details: [
       {
         title: "Everywhere your customers are",
+        icon: "globe",
         body: "Social media, your website, email and WhatsApp, from one calendar instead of five logins.",
       },
       {
         title: "On the dot",
+        icon: "alarm-clock",
         body: "Scheduled for the day and the hour, and sent without a reminder, a late night or a missed week.",
       },
       {
         title: "Live means proven live",
+        icon: "badge-check",
         body: "It waits for each platform to confirm. Until then it says waiting, never done.",
       },
     ],
@@ -106,14 +116,17 @@ export const CHAPTERS: Record<Art, Chapter> = {
     details: [
       {
         title: "A limit that holds",
+        icon: "wallet",
         body: "You set the ceiling. It is checked in code before any money moves, so no clever idea can spend past it.",
       },
       {
         title: "Money follows what works",
+        icon: "banknote-arrow-up",
         body: "It watches what each ad brings back and proposes where the money would work harder, inside your limit.",
       },
       {
         title: "Nothing happens in the dark",
+        icon: "scroll-text",
         body: "Every budget change is written down: what changed, when, and why. Read it any time.",
       },
     ],
@@ -123,14 +136,17 @@ export const CHAPTERS: Record<Art, Chapter> = {
     details: [
       {
         title: "Straight from the source",
+        icon: "plug",
         body: "Results are read from your own accounts and your own orders, not from a platform grading its own work.",
       },
       {
         title: "Tap any number",
+        icon: "search",
         body: "See where it came from and how it was worked out. If you can't check it, it isn't shown as fact.",
       },
       {
         title: "Missing is never zero",
+        icon: "clipboard-list",
         body: "When a number can't be known, it says so, tells you why, and tells you how to fix it.",
       },
     ],

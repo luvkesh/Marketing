@@ -77,7 +77,8 @@ describe("landing page showcase", () => {
   });
 
   it("has a picture for every card", () => {
-    for (const icon of [...TEAM, ...POWERS, ...STEPS].map((x) => x.icon)) {
+    const details = Object.values(CHAPTERS).flatMap((c) => c.details);
+    for (const icon of [...TEAM, ...POWERS, ...STEPS, ...details].map((x) => x.icon)) {
       expect(existsSync(join(ROOT, "public", "art", "icons", `${icon}.webp`)), icon).toBe(true);
     }
   });

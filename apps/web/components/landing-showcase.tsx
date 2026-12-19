@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
@@ -128,9 +128,7 @@ export function Chapter({
       <ul className="mx-auto mt-10 grid max-w-5xl gap-4 md:mt-12 md:grid-cols-3 md:gap-6">
         {chapter.details.map((d) => (
           <li key={d.title} className="sg-detail sg-rise">
-            <span className="sg-tick" aria-hidden="true">
-              <Check className="size-3.5" strokeWidth={3} />
-            </span>
+            <Icon3D name={d.icon} size={64} className="sg-detail-icon" />
             <h4 className="sg-detail-title">{d.title}</h4>
             <p className="sg-detail-body">{d.body}</p>
           </li>
@@ -198,9 +196,7 @@ export function VersusSection() {
           <ul className="mt-6 flex flex-col gap-5">
             {VERSUS.map((v) => (
               <li key={v.after} className="sg-versus-row">
-                <span className="sg-tick sg-tick-light" aria-hidden="true">
-                  <Check className="size-3.5" strokeWidth={3} />
-                </span>
+                <Icon3D name="badge-check" size={30} className="sg-versus-icon" />
                 {v.after}
               </li>
             ))}

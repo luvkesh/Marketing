@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { type DragEvent, useOptimistic, useState, useTransition } from "react";
 
+import { ChannelIcon } from "@/components/channel-icon";
 import {
   byDay,
   channelColour,
@@ -66,6 +67,7 @@ function Chip({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
+      <ChannelIcon channel={e.channel} className="cal-icon" />
       <span className="cal-chip-time">{timeOf(e)}</span>
       <span className="cal-chip-topic">
         {e.topic}
@@ -90,10 +92,10 @@ function Chip({
 }
 
 /**
- * The month as a grid of days, each entry a chip in its channel's colour. Dragging a chip to
+ * The month as a grid of days, each entry a chip with its channel's logo and brand colour. Dragging a chip to
  * another day moves the entry there at the same time (the change is kept in its history, like
  * an edit on its page, which is also the way to move one without a mouse). On a phone the days
- * show dots and the chosen day's entries are listed below the grid.
+ * show the logos and the chosen day's entries are listed below the grid.
  */
 export function MonthView({
   anchor,
@@ -168,6 +170,7 @@ export function MonthView({
                 })
               }
             >
+              <ChannelIcon channel={c} className="cal-icon" />
               {channelLabel(c)}
             </button>
           ))}
@@ -249,9 +252,11 @@ export function MonthView({
                         </span>
                       </div>
                       {list.length > 0 ? (
-                        <div aria-hidden="true" className="flex flex-wrap justify-center gap-0.5 sm:hidden">
+                        <div aria-hidden="true" className="flex flex-wrap justify-center gap-[3px] sm:hidden">
                           {list.slice(0, 4).map((e) => (
-                            <span key={e.id} className="cal-dot" data-channel={channelColour(e.channel)} data-status={e.status} />
+                            <span key={e.id} className="cal-dot" data-channel={channelColour(e.channel)} data-status={e.status}>
+                              <ChannelIcon channel={e.channel} className="size-full" />
+                            </span>
                           ))}
                         </div>
                       ) : null}

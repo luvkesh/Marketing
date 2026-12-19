@@ -45,3 +45,29 @@ test("approvals: a person rejects with a reason and approves the exact content",
   await page.getByRole("link", { name: "Approved", exact: true }).click();
   await expect(page.getByText("Weekend getaways to Jaipur")).toBeVisible();
 });
+
+test("approvals: ticked low-risk requests are approved together", async ({ browser }) => {
+  const page = await onboard(browser, `appr-many-${Date.now()}@example.test`, "Batch Co", "Main");
+  for (const text of ["Diwali fares to Dubai", "Long weekend in Coorg", "Visa tips for Thailand"]) {
+    seedApproval(page, text);
+  }
+  await openPage(page, "Approvals");
+  const together = page.getByRole("region", { name: "Approve several at once" });
+  await together.getByRole("button", { name: "Approve the ticked requests" }).click();
+  await expect(together.getByText("Tick at least one request first.")).toBeVisible();
+
+  const requests = page.getByRole("region", { name: "Publish content request" });
+  await expect(requests).toHaveCount(3);
+  for (const text of ["Diwali fares to Dubai", "Visa tips for Thailand"]) {
+    await requests.filter({ hasText: text }).getByLabel("Tick to approve with others").check();
+  }
+  await together.getByRole("button", { name: "Approve the ticked requests" }).click();
+  await expect(page.getByText("2 requests approved. Each can now go ahead exactly as shown.")).toBeVisible();
+  // One request is left, so there is nothing to tick any more.
+  await expect(requests).toHaveCount(1);
+  await expect(requests.getByText("Long weekend in Coorg")).toBeVisible();
+  await expect(together).toHaveCount(0);
+  await page.getByRole("link", { name: "Approved", exact: true }).click();
+  await expect(page.getByText("Diwali fares to Dubai")).toBeVisible();
+  await expect(page.getByText("Visa tips for Thailand")).toBeVisible();
+});

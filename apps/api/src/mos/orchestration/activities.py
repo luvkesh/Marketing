@@ -43,6 +43,7 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
+from mos.leads import crm as crm_syncs
 from mos.measurement import service as measurement
 from mos.optimization import outcomes as optimization_outcomes
 from mos.orchestration import (
@@ -128,6 +129,8 @@ from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.recovery import sending as recovery_sending
+from mos.reputation import replies as review_replies
+from mos.reputation import service as reputation
 from mos.research import brand_scan as brand_scans
 from mos.research import capture as captures
 from mos.research import query_pages, refreshes, trends
@@ -220,6 +223,10 @@ class SyncActivities:
                 if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
                     # Broadcasts whose last reserved day passed settle to what was charged.
                     await whatsapp_costs.sweep(session, ctx, row.id)
+                if outcome.ingest is not None and outcome.reviews:
+                    await reputation.ingest(
+                        session, ctx, row, outcome.ingest.run.id, outcome.reviews
+                    )
                 if outcome.ingest is not None and request.resource == SEARCH_QUERIES:
                     await trends.detect_after_sync(
                         session, ctx, row.brand_id, outcome.ingest.run.data_source_id
@@ -1221,6 +1228,84 @@ class ReplyActivities:
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
             )
         return _reply_state(found)
+
+
+def _crm_sync_state(found: crm_syncs.Attempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class CrmSyncCheckActivities:
+    """Where a CRM sync stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="crm_sync_check")
+    async def check(self, org_id: UUID, sync_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _crm_sync_state(await crm_syncs.check(session, sync_id))
+
+
+@dataclass
+class CrmSyncActivities:
+    """One attempt to write a CRM sync (connectors pool, like replies)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="crm_sync_attempt")
+    async def attempt(self, org_id: UUID, sync_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await crm_syncs.attempt(
+                session, ctx, self.store, self.tokens, sync_id, self.limiter
+            )
+        return _crm_sync_state(found)
+
+
+def _review_reply_state(found: review_replies.Attempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class ReviewReplyCheckActivities:
+    """Where a review reply stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="review_reply_check")
+    async def check(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _review_reply_state(await review_replies.check(session, reply_id))
+
+
+@dataclass
+class ReviewReplyActivities:
+    """One attempt to send a reply to a review (connectors pool, like comment replies)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="review_reply_attempt")
+    async def attempt(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await review_replies.attempt(
+                session, ctx, self.store, self.tokens, reply_id, self.limiter
+            )
+        return _review_reply_state(found)
 
 
 def _change_state(found: post_changes.ChangeAttempt) -> ChangeState:

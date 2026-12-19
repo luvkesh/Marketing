@@ -101,6 +101,10 @@ cases:
     - key: calendar
       description: 'Calendar: what will be posted or sent, and when.'
       record: true
+    - key: festivals
+      description: 'Festivals and seasons: holidays, festivals, travel seasons and sales to plan
+        posts around, and when to start.'
+      record: false
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true
@@ -123,12 +127,21 @@ cases:
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
+    - key: reviews
+      description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
+      record: false
+    - key: creators
+      description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: page-tests
+      description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
+      record: false
     - key: website/seo
       description: 'Search suggestions for one site: better page titles and descriptions for Google (SEO,
         search engine optimisation).'
@@ -137,6 +150,9 @@ cases:
       description: 'Contacts: people''s email addresses and phone numbers, and whether they agreed to
         hear from you.'
       record: true
+    - key: leads
+      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
       record: true
@@ -159,6 +175,9 @@ cases:
     - key: money
       description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
       record: false
+    - key: voice
+      description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
+      record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
@@ -168,6 +187,9 @@ cases:
       record: false
     - key: team
       description: 'Team: who has access and their roles; invite people.'
+      record: false
+    - key: alerts
+      description: 'Alerts: what is waiting for you, and how to add the app to your phone.'
       record: false
     - key: preferences
       description: 'Preferences: light, dark or auto theme, the app''s language, and the organization''s
@@ -613,6 +635,10 @@ cases:
     - key: calendar
       description: 'Calendar: what will be posted or sent, and when.'
       record: true
+    - key: festivals
+      description: 'Festivals and seasons: holidays, festivals, travel seasons and sales to plan
+        posts around, and when to start.'
+      record: false
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true
@@ -635,12 +661,21 @@ cases:
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
+    - key: reviews
+      description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
+      record: false
+    - key: creators
+      description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
+    - key: page-tests
+      description: 'Page tests: a page of your site against new versions, and which gets more enquiries.'
+      record: false
     - key: website/seo
       description: 'Search suggestions for one site: better page titles and descriptions for Google (SEO,
         search engine optimisation).'
@@ -649,6 +684,9 @@ cases:
       description: 'Contacts: people''s email addresses and phone numbers, and whether they agreed to
         hear from you.'
       record: true
+    - key: leads
+      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
       record: true
@@ -671,6 +709,9 @@ cases:
     - key: money
       description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
       record: false
+    - key: voice
+      description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
+      record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
@@ -680,6 +721,9 @@ cases:
       record: false
     - key: team
       description: 'Team: who has access and their roles; invite people.'
+      record: false
+    - key: alerts
+      description: 'Alerts: what is waiting for you, and how to add the app to your phone.'
       record: false
     - key: preferences
       description: 'Preferences: light, dark or auto theme, the app''s language, and the organization''s

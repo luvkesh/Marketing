@@ -120,6 +120,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["roas", "mer", "cac", "return on ad spend", "ad spend", "profit", "commercial", "contribution"],
   },
   {
+    segment: "payment-links",
+    label: "Payment links",
+    group: "results",
+    aliases: ["upi", "qr code", "payment qr", "pay link", "collect payment", "upi link"],
+  },
+  {
     segment: "voice",
     label: "What customers say",
     group: "results",

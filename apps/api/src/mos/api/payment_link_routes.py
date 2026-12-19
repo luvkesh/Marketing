@@ -7,12 +7,14 @@ The public page of a link has no sign-in: its signed token is the only credentia
 grants nothing but reading what the page shows and counting the open.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.core.config import Settings
@@ -21,6 +23,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
 from mos.paylinks import payments, qr, service, tokens
 from mos.paylinks.models import PaymentLink, PaymentLinkPayment, PaymentPayee
+from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["payment links"])
@@ -331,16 +334,34 @@ async def payment_links_summary(
     maker: Maker,
     start: Annotated[datetime | None, Query(description="Inclusive; paid at or after.")] = None,
     end: Annotated[datetime | None, Query(description="Exclusive.")] = None,
+    first_day: Annotated[
+        date | None,
+        Query(
+            description="With last_day, instead of start and end: full days in the brand's zone."
+        ),
+    ] = None,
+    last_day: Annotated[date | None, Query(description="Included.")] = None,
 ) -> SummaryOut:
     """Money received per link from payments paid in the window (all time without one).
     These payments are also first-party orders, so they are already inside Sales and the
     Money page's totals: never add this to those."""
-    if start is not None and end is not None and end <= start:
-        raise ProblemError(422, "invalid_window", "end is after start")
+    days = first_day is not None or last_day is not None
+    if days and (first_day is None or last_day is None or start is not None or end is not None):
+        raise ProblemError(
+            422, "invalid_window", "give first_day and last_day together, without start or end"
+        )
     for value in (start, end):
         if value is not None and value.tzinfo is None:
             raise ProblemError(422, "invalid_window", "times need a time zone")
     async with tenant_session(s.ctx, maker) as session:
+        if first_day is not None and last_day is not None:
+            zone = ZoneInfo(
+                await session.scalar(select(Brand.timezone).where(Brand.id == s.brand_id)) or "UTC"
+            )
+            start = datetime.combine(first_day, time(), zone)
+            end = datetime.combine(last_day + timedelta(days=1), time(), zone)
+        if start is not None and end is not None and end <= start:
+            raise ProblemError(422, "invalid_window", "end is after start")
         totals = await payments.totals(session, s.brand_id, start=start, end=end)
         rows = await service.by_ids(session, s.brand_id, list(totals))
     context = {

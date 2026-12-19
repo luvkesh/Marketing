@@ -40550,6 +40550,10 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive. */
                 end?: string | null;
+                /** @description With last_day, instead of start and end: full days in the brand's zone. */
+                first_day?: string | null;
+                /** @description Included. */
+                last_day?: string | null;
             };
             header?: never;
             path: {

@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qsl, quote, urlsplit
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient, Response
@@ -518,6 +519,13 @@ async def test_the_summary_adds_up_links_in_a_window_and_is_unavailable_without_
     start = quote((NOW - timedelta(days=7)).isoformat())
     recent = await t.made("viewer", "GET", f"/payment-links-summary?start={start}", None)
     assert (recent["payments"], recent["received"]["value"]) == (2, "100000")
+    # The Money page's window: full days in the brand's time zone.
+    today = NOW.astimezone(ZoneInfo("Asia/Kolkata")).date()
+    days = f"first_day={today - timedelta(days=6)}&last_day={today}"
+    week = await t.made("viewer", "GET", f"/payment-links-summary?{days}", None)
+    assert (week["payments"], week["received"]["value"]) == (2, "100000")
+    half = await t.call("viewer", "GET", f"/payment-links-summary?first_day={today}")
+    assert (half.status_code, half.json()["code"]) == (422, "invalid_window")
     bad = await t.call("viewer", "GET", "/payment-links-summary?start=2026-12-01T00:00:00")
     assert (bad.status_code, bad.json()["code"]) == (422, "invalid_window")
 

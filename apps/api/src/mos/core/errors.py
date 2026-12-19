@@ -1,17 +1,34 @@
 """RFC 9457 problem+json errors with stable machine-readable codes."""
 
+import json
 import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 
 from mos.core.observability import current_trace_id
 
 logger = logging.getLogger("mos.errors")
 UNIQUE_VIOLATION = "23505"
+# Text Postgres cannot store: a NUL character in a text value (character_not_in_repertoire)
+# or in JSON (untranslatable_character).
+UNSTORABLE_TEXT = frozenset({"22021", "22P05"})
+
+
+class ProblemResponse(JSONResponse):
+    """A problem document that can always be written: a title may quote what the caller
+    sent, and text that is not valid Unicode (a lone surrogate) has no UTF-8 form, so
+    everything outside ASCII is escaped."""
+
+    media_type = "application/problem+json"
+
+    def render(self, content: Any) -> bytes:
+        return json.dumps(
+            content, ensure_ascii=True, allow_nan=False, separators=(",", ":")
+        ).encode("ascii")
 
 
 def _safe_errors(exc: RequestValidationError) -> list[dict[str, Any]]:
@@ -62,10 +79,9 @@ def _body(status: int, code: str, title: str, detail: Any = None) -> dict[str, A
 def install_handlers(app: FastAPI) -> None:
     async def problem(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, ProblemError)  # noqa: S101
-        return JSONResponse(
+        return ProblemResponse(
             _body(exc.status, exc.code, exc.title, exc.detail),
             status_code=exc.status,
-            media_type="application/problem+json",
             headers=exc.headers,
         )
 
@@ -98,6 +114,24 @@ def install_handlers(app: FastAPI) -> None:
             media_type="application/problem+json",
         )
 
+    async def unstorable(request: Request, exc: Exception) -> JSONResponse:
+        """Text with a NUL character, or that is not valid Unicode, passes the request's
+        own checks and is refused when it is stored. Nothing was written: the caller is
+        told what is wrong with the text (422) instead of a server error."""
+        assert isinstance(exc, DataError)  # noqa: S101
+        cause = getattr(exc.orig, "__cause__", None)
+        not_unicode = isinstance(getattr(cause, "__cause__", None) or cause, UnicodeError)
+        if getattr(exc.orig, "sqlstate", None) not in UNSTORABLE_TEXT and not not_unicode:
+            return await unhandled(request, exc)
+        return ProblemResponse(
+            _body(
+                422,
+                "invalid_text",
+                "text cannot contain the NUL character or characters that are not valid Unicode",
+            ),
+            status_code=422,
+        )
+
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:
         # Logged with its stack and trace id; the caller gets ids to quote, never internals.
         logger.error("unhandled error", exc_info=exc)
@@ -117,4 +151,5 @@ def install_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ProblemError, problem)
     app.add_exception_handler(RequestValidationError, validation)
     app.add_exception_handler(IntegrityError, integrity)
+    app.add_exception_handler(DataError, unstorable)
     app.add_exception_handler(Exception, unhandled)

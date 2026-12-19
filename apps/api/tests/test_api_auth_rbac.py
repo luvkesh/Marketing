@@ -275,3 +275,14 @@ async def test_a_second_brand_with_the_same_name_is_a_conflict(client: AsyncClie
     assert (again.status_code, again.json()["code"]) == (409, "brand_name_taken")
     listed = (await client.get(brands, headers=auth(owner))).json()
     assert sorted(b["name"] for b in listed) == ["Main", "Second"]
+
+
+async def test_a_nul_character_in_text_is_refused_not_a_server_error(client: AsyncClient) -> None:
+    # Regression: Postgres stores no NUL in text, so any text field answered 500.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    made = await client.post(brands, json={"name": "Sec\x00ond"}, headers=auth(owner))
+    assert (made.status_code, made.json()["code"]) == (422, "invalid_text")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert [b["name"] for b in listed] == ["Main"]

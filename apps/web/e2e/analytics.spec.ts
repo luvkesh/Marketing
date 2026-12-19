@@ -103,7 +103,7 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   // The stored point is the same number, with its records one click away.
   const result = page.getByRole("region", { name: "Your result" });
   await expect(result.getByText(shown, { exact: true })).toBeVisible();
-  await expect(result.getByText(/^2026-11-02 to 2026-11-08 · Calculated · demo numbers$/)).toBeVisible();
+  await expect(result.getByText(/^2 Nov 2026 to 8 Nov 2026 · Calculated · demo numbers$/)).toBeVisible();
   await result.getByRole("button", { name: "How it was worked out" }).click();
   const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("Readings from your accounts (14)")).toBeVisible();

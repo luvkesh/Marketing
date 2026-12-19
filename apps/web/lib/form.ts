@@ -116,6 +116,13 @@ const MESSAGES: Record<string, string> = {
   reason_required: "Say why.",
   weights_must_cover_factors: "Give every factor a weight.",
   invalid_period: "The end date must come after the start date.",
+  address_required: "Give an email address, a phone number or both.",
+  contact_exists: "This brand already has a contact with that address.",
+  invalid_phone: "Write the phone number with its country code, such as +91 98765 43210.",
+  invalid_email: "That does not look like an email address.",
+  consent_in_future: "An agreement cannot be dated in the future.",
+  theme_exists: "You already count a theme with that name.",
+  too_many_points: "That is too many points to draw. Choose weeks or months, or a shorter period.",
   strategy_in_progress: "A version of this period is already being written or reviewed. Work on that one.",
   strategy_not_draft: "Only drafts can be edited. Start the next version instead.",
   creator_cannot_approve: "You wrote this version, so someone else must approve it.",
@@ -259,12 +266,26 @@ const MESSAGES: Record<string, string> = {
 };
 
 /** Turns an API problem into a message a person can act on. */
+/**
+ * The API's own words for a refusal with no message here, as a sentence: its titles are
+ * written for logs ("a theme with this name exists"), and a form should not show one bare.
+ */
+export function sentence(title: string): string {
+  const words = title.trim();
+  if (!words) return words;
+  const first = words.charAt(0).toUpperCase() + words.slice(1);
+  return /[.!?…]$/.test(first) ? first : `${first}.`;
+}
+
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   if (!isProblem(error)) return { error: fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
-  return { error: MESSAGES[error.code] ?? error.title ?? fallback, details: problemDetails(error.code, error.detail) };
+  return {
+    error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
+    details: problemDetails(error.code, error.detail),
+  };
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */

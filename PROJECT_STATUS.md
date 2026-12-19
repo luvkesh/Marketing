@@ -12,6 +12,11 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "AI search visibility: what to fix" (backlog AS.3; no migration).
+  - `GET /ai-search/advice?realm=` (`knowledge.read`) reads the newest finished check and finds, in code (`mos.ai_search.advice`, `ai_search_advice@1`), what to fix per question: `make_page` (an assistant did not name the business and none of its own pages read into research is about the question), `improve_page` (a page matches: at least two of the question's words in its title or address; that page's open site-audit issues are listed), `get_listed` (the outside sites the answers that left it out were built from, most cited first, and the competitors they named), `fix_cited_page` (assistants cited one of its pages that has open audit issues).
+  - Each suggestion names the answers it rests on and the assistants that left the business out. Questions most assistants missed come first. A question no assistant answered gives no suggestion. Nothing is stored and no model writes a suggestion; the text says what the sampled answers show, never that a fix earns a mention.
+  - Verified: `tests/test_ai_search.py` (15).
+  - Not done: turning a suggestion into a content brief or an idea in one click.
 - PR "AI search visibility: live ChatGPT, Gemini and Perplexity readers in the worker" (backlog AS.2; no migration).
   - `mos.connectors.ai_search` gains a live reader per provider, written from the official docs read 2026-12-19: OpenAI Responses API with the `web_search` tool (a search required, approximate location in the brand's country), Gemini `generateContent` with `google_search` (the source's site is the title Google gives, because the link is a redirect; the Search Suggestions markup is kept to show with the answer), Perplexity Agent API (`effort` and `input`). Gemini's and Perplexity's documented requests have no location, so the country is not sent to them.
   - Keys are the platform's own, from settings (`MOS_OPENAI_API_KEY`, `MOS_GEMINI_API_KEY`, `MOS_PERPLEXITY_API_KEY`; models in `MOS_AI_SEARCH_*`). An assistant without a key stays unavailable with what it needs. Error text never contains a key.

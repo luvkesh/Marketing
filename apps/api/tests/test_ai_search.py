@@ -6,6 +6,8 @@ import asyncio
 import json
 import os
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import httpx
@@ -17,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
+from mos.ai_search import advice as advising
 from mos.ai_search import detect, service
 from mos.ai_search.models import AiSearchAnswer
 from mos.api.ai_search_routes import tally_out
@@ -32,6 +35,7 @@ from mos.orchestration.relay import Relay
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
+from mos.research.models import ResearchSource
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
@@ -547,3 +551,125 @@ async def test_the_workers_ask_a_live_check(
     (answer,) = [a for a in done["answers"] if a["provider"] == "chatgpt"]
     assert (answer["status"], answer["model"]) == ("answered", "gpt-6.3-astra")
     assert answer["sources"][0]["domain"] == "hillside.example"
+
+
+# --- what to fix (AS.3) ------------------------------------------------------------------------
+
+
+def _a(n: int, provider: str, named: bool, **more: Any) -> advising.Answer:
+    base: dict[str, Any] = {"cited": False, "sources": [], "competitors": []}
+    return advising.Answer(
+        id=f"a{n}",
+        question_id=more.pop("q", "q1"),
+        question=more.pop("question", "cheap Goa holiday packages"),
+        provider=provider,
+        named=named,
+        **{**base, **more},
+    )
+
+
+def test_what_to_fix_is_found_in_code() -> None:
+    names = dict(assistants.NAMES)
+    outside = [
+        {"url": "https://citymag.example/top", "domain": "citymag.example", "own": False},
+        {"url": "https://rivaltrips.example/", "domain": "rivaltrips.example", "own": False},
+    ]
+    rival = [{"competitor_id": "c1", "name": "RivalTrips", "named": True, "cited": True}]
+    answers = [
+        _a(1, "chatgpt", False, sources=outside, competitors=rival),
+        _a(2, "gemini", False, sources=outside[:1]),
+        _a(3, "perplexity", True),
+    ]
+    # No page of the site is about it: make one, and get listed where the answers came from.
+    make, listed = advising.advise(answers, [], {}, names)
+    assert (make.kind, make.missing, make.answer_ids) == (
+        "make_page",
+        ["chatgpt", "gemini"],
+        ["a1", "a2"],
+    )
+    assert make.text.startswith("ChatGPT and Gemini did not name you")
+    assert listed.kind == "get_listed"
+    assert listed.sources == [
+        {"domain": "citymag.example", "answers": 2},
+        {"domain": "rivaltrips.example", "answers": 1},
+    ]
+    assert listed.competitors == ["RivalTrips"]
+
+    pages = [
+        advising.Page("https://hillside.example/about", "About us"),
+        advising.Page("https://hillside.example/goa-packages/", "Goa holiday packages from Delhi"),
+        advising.Page("https://hillside.example/goa", "Goa"),
+    ]
+    issues = {"hillside.example/goa-packages": ["The page has no description."]}
+    improve = advising.advise(answers, pages, issues, names)[0]
+    assert (improve.kind, improve.page_url) == (
+        "improve_page",
+        "https://hillside.example/goa-packages/",
+    )
+    assert improve.issues == ["The page has no description."]
+    # One matching word is not enough to call a page a match.
+    assert advising.closest("cheap Goa holiday packages", pages[:1] + pages[2:]) is None
+
+    # Named everywhere: nothing to fix, unless a cited page of its own has open problems.
+    own = [{"url": "https://www.hillside.example/goa-packages", "domain": "x", "own": True}]
+    fine = [_a(4, "chatgpt", True, cited=True, sources=own)]
+    assert advising.advise(fine, pages, {}, names) == []
+    (fix,) = advising.advise(fine, pages, issues, names)
+    assert (fix.kind, fix.answer_ids, fix.missing) == ("fix_cited_page", ["a4"], [])
+
+    # The question most assistants missed comes first.
+    mixed = [*answers, _a(5, "chatgpt", False, q="q0", question="visa help for Europe trips")]
+    assert [s.question_id for s in advising.advise(mixed, [], {}, names)] == ["q1", "q1", "q0"]
+
+
+@pytest.mark.integration
+async def test_advice_rests_on_the_newest_check(t: Team, test_db: DbHandles) -> None:
+    empty = (await t.call("viewer", "GET", "/ai-search/advice?realm=demo")).json()
+    assert (empty["check_id"], empty["suggestions"], empty["sampled"]) == (None, [], True)
+    await t.made(
+        "marketer", "PUT", "/ai-search/profile", {"domains": ["hillside.example"], "country": "IN"}
+    )
+    for text in ("cheap Goa holiday packages", "best travel agent in Delhi", "visa help [fail]"):
+        await t.made("marketer", "POST", "/ai-search-questions", {"text": text})
+    org, brand = UUID(t.org), UUID(t.brand)
+    ctx = OrgContext(org_id=org, actor_type="system", actor_id=org)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            ResearchSource(
+                id=uuid7(),
+                organization_id=org,
+                brand_id=brand,
+                kind="web_page",
+                title="Goa holiday packages",
+                url="https://www.hillside.example/goa-packages",
+                retrieved_at=datetime.now(UTC),
+                content_hash="0" * 64,
+                snapshot_storage_key="test/goa.html",
+                text_storage_key="test/goa.txt",
+                max_grade="C",
+                data_realm="live",
+                created_by_type="agent",
+            )
+        )
+    check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    got = (await t.call("viewer", "GET", "/ai-search/advice?realm=demo")).json()
+    assert (got["check_id"], got["method"], got["pages_known"]) == (
+        check["id"],
+        "ai_search_advice@1",
+        1,
+    )
+    answers = {a["id"]: a for a in check["answers"]}
+    missed = {
+        a["question"] for a in answers.values() if a["status"] == "answered" and not a["named"]
+    }
+    kinds = {(s["question"], s["kind"]) for s in got["suggestions"]}
+    assert {q for q, _ in kinds} == missed  # the failed question says nothing
+    for s in got["suggestions"]:
+        assert s["answer_ids"]
+        assert all(answers[i]["named"] is False for i in s["answer_ids"])
+        assert s["missing"] == sorted({answers[i]["provider"] for i in s["answer_ids"]})
+    if "cheap Goa holiday packages" in missed:
+        assert ("cheap Goa holiday packages", "improve_page") in kinds
+    if "best travel agent in Delhi" in missed:
+        assert ("best travel agent in Delhi", "make_page") in kinds
+    assert (await t.call("viewer", "GET", "/ai-search/advice")).json()["check_id"] is None

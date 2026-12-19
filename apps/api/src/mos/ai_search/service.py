@@ -28,6 +28,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.ai_search import advice as advising
 from mos.ai_search import detect
 from mos.ai_search.models import (
     MAX_ACTIVE_QUESTIONS,
@@ -48,8 +49,9 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.outbox import service as outbox
+from mos.research.models import ResearchSource
 from mos.tenancy.models import Brand
-from mos.website.models import Site
+from mos.website.models import Site, SiteAuditIssue
 
 DEFAULT_COUNTRY = "IN"
 CHECK_REQUESTED = "ai_search.check_requested"
@@ -600,3 +602,73 @@ def rivals_named(rows: list[AiSearchAnswer]) -> list[dict[str, Any]]:
             )
             entry["answers"] += 1
     return sorted(count.values(), key=lambda e: (-e["answers"], e["name"]))
+
+
+# --- what to fix -------------------------------------------------------------------------
+
+MAX_PAGES = 500
+
+
+@dataclass(frozen=True)
+class Advice:
+    check: AiSearchCheck | None
+    suggestions: list[advising.Suggestion]
+    # How many pages of the brand's own site were looked at for a match.
+    pages_known: int
+
+
+async def advice(session: AsyncSession, brand_id: UUID, realm: str) -> Advice:
+    """Suggestions from the newest finished check of this realm (``mos.ai_search.advice``)."""
+    check = await session.scalar(
+        select(AiSearchCheck)
+        .where(
+            AiSearchCheck.brand_id == brand_id,
+            AiSearchCheck.data_realm == realm,
+            AiSearchCheck.status == "done",
+        )
+        .order_by(AiSearchCheck.checked_on.desc(), AiSearchCheck.id.desc())
+        .limit(1)
+    )
+    if check is None:
+        return Advice(None, [], 0)
+    rows = [r for r in await answers(session, [check.id]) if r.status == "answered"]
+    domains = list(check.domains)
+    pages: dict[str, advising.Page] = {}
+    if domains:
+        found = await session.execute(
+            select(ResearchSource.url, ResearchSource.title)
+            .where(ResearchSource.brand_id == brand_id, ResearchSource.kind == "web_page")
+            .order_by(ResearchSource.retrieved_at.desc(), ResearchSource.id.desc())
+            .limit(MAX_PAGES * 4)
+        )
+        for url, title in found:
+            if url and detect.on_domain(url, domains) and len(pages) < MAX_PAGES:
+                pages.setdefault(advising.page_key(url), advising.Page(url, title))
+    issues: dict[str, list[str]] = {}
+    open_issues = await session.execute(
+        select(SiteAuditIssue.url, SiteAuditIssue.detail)
+        .where(SiteAuditIssue.brand_id == brand_id, SiteAuditIssue.status == "open")
+        .order_by(SiteAuditIssue.severity, SiteAuditIssue.kind, SiteAuditIssue.id)
+        .limit(2000)
+    )
+    for url, detail in open_issues:
+        issues.setdefault(advising.page_key(url), []).append(detail)
+    suggestions = advising.advise(
+        [
+            advising.Answer(
+                id=str(r.id),
+                question_id=str(r.question_id),
+                question=r.question,
+                provider=r.provider,
+                named=bool(r.named),
+                cited=bool(r.cited),
+                sources=list(r.sources),
+                competitors=list(r.competitors),
+            )
+            for r in rows
+        ],
+        list(pages.values()),
+        issues,
+        dict(assistants.NAMES),
+    )
+    return Advice(check, suggestions, len(pages))

@@ -7,10 +7,18 @@ delivered, so a crash or a failed delivery leaves the whole batch pending and it
 delivered again; consumers deduplicate on the event id. Rows are locked with SKIP LOCKED, so
 two relays never hold the same event, but consumers must not rely on order between events:
 an event whose transaction commits late is delivered after events with later ids.
+
+An event that can never be delivered (``UndeliverableError``: its own content is what
+fails, so trying again fails the same way) is set aside instead: marked with the reason in
+``relay_error`` (migration 0152) and logged as an error, so it does not hold every later
+event of every organization behind it forever. Nothing is lost: the row stays, and an
+operator who has fixed the cause clears ``relayed_at`` and ``relay_error`` to deliver it.
 """
 
+import logging
 from collections.abc import Awaitable, Callable
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -18,6 +26,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from mos.outbox.models import OutboxEvent
 
 Deliver = Callable[[OutboxEvent], Awaitable[None]]
+logger = logging.getLogger("mos.outbox")
+MAX_REASON = 300
+
+
+class UndeliverableError(Exception):
+    """This event can never be delivered as it is; delivering it again would fail again."""
 
 
 def envelope(event: OutboxEvent) -> dict[str, Any]:
@@ -40,7 +54,8 @@ async def relay_batch(
     maker: async_sessionmaker[AsyncSession], deliver: Deliver, *, limit: int = 100
 ) -> int:
     """Deliver up to ``limit`` pending events in id order and mark them. Returns how many
-    were relayed. Any delivery error rolls the batch back and propagates."""
+    were relayed or set aside. Any other delivery error rolls the batch back and
+    propagates."""
     async with maker() as session, session.begin():
         events = (
             await session.scalars(
@@ -51,13 +66,34 @@ async def relay_batch(
                 .with_for_update(skip_locked=True)
             )
         ).all()
+        set_aside: dict[UUID, str] = {}
         for event in events:
-            await deliver(event)
-        if events:
+            try:
+                await deliver(event)
+            except UndeliverableError as exc:
+                set_aside[event.id] = str(exc)[:MAX_REASON] or type(exc).__name__
+                logger.error(
+                    "outbox event set aside: it cannot be delivered",
+                    extra={
+                        "event_id": str(event.id),
+                        "event_type": event.event_type,
+                        "organization_id": str(event.organization_id),
+                        "reason": set_aside[event.id],
+                    },
+                )
+        delivered = [event.id for event in events if event.id not in set_aside]
+        if delivered:
             await session.execute(
                 update(OutboxEvent)
-                .where(OutboxEvent.id.in_([event.id for event in events]))
+                .where(OutboxEvent.id.in_(delivered))
                 .values(relayed_at=func.now())
+                .execution_options(synchronize_session=False)
+            )
+        for event_id, reason in set_aside.items():
+            await session.execute(
+                update(OutboxEvent)
+                .where(OutboxEvent.id == event_id)
+                .values(relayed_at=func.now(), relay_error=reason)
                 .execution_options(synchronize_session=False)
             )
     return len(events)

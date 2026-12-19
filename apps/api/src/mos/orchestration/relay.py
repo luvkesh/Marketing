@@ -204,7 +204,7 @@ from mos.orchestration.workflows import (
 )
 from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
-from mos.outbox.relay import relay_batch
+from mos.outbox.relay import UndeliverableError, relay_batch
 from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
@@ -274,8 +274,20 @@ class Relay:
     async def deliver(self, event: OutboxEvent) -> None:
         await stream.publish(self._redis, event, self._maxlen)
         handler = self._handlers.get(event.event_type)
-        if handler is not None:
+        if handler is None:
+            return
+        try:
             await handler(event)
+        except (KeyError, TypeError, ValueError) as exc:
+            # The event's own content does not make a request (a missing brand or field, a
+            # value that is not an id or a date): the same every time it is tried.
+            raise UndeliverableError(f"{type(exc).__name__}: {exc}") from exc
+        except RPCError as exc:
+            # Temporal refused the call itself as malformed; an outage or a timeout is
+            # another status and is tried again with the batch.
+            if exc.status != RPCStatusCode.INVALID_ARGUMENT:
+                raise
+            raise UndeliverableError(f"Temporal refused the request: {exc.message}") from exc
 
     async def _start_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)

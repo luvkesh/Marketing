@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { SITE_NAME } from "@/lib/site";
+
 /**
  * The installable web app (growth backlog G.7.1): added to the Home Screen it opens on its
  * own, without the browser's bars. iPhone and iPad are supported from iOS 17 (the owner's
@@ -7,8 +9,8 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AI Marketing & Growth OS",
-    short_name: "Marketing OS",
+    name: SITE_NAME,
+    short_name: "Super Grow",
     description:
       "Your AI marketing team: approvals, alerts and results on your phone.",
     start_url: "/",

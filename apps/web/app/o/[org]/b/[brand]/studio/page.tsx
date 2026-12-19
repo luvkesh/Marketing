@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
+import { dayLabel } from "@/lib/periods";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 
 import { startBrief } from "./actions";
@@ -88,7 +89,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                     <td className="px-4 py-2">
                       <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
                     </td>
-                    <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ?? "–"}</td>
+                    <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
                   </tr>
                 ))}
               </tbody>

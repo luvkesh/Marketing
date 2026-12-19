@@ -47,7 +47,7 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
       </p>
       <PageHeader
         title="Ideas from the AI"
-        description="The AI ideas analyst reads your active research findings and suggests ideas, each resting on the findings behind it. You decide which to keep; it never scores them. An idea you accept is scored by the same fixed rules as any other."
+        description="Ideas from your AI analyst, each resting on your research. You choose which to keep. Scoring is done by fixed rules, never by the AI."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

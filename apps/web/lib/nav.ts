@@ -9,7 +9,7 @@
  * at the top.
  */
 
-/** Lucide icon names; the sidebar maps them to components (functions can't cross to the client). */
+/** Menu picture names; the sidebar maps them to 3D pictures (lib/art.ts NAV_ART). */
 export type NavIcon =
   | "home"
   | "approvals"
@@ -149,6 +149,7 @@ export const NAV: readonly NavItem[] = [
     group: "settings",
     aliases: ["theme", "dark mode", "light mode", "appearance", "language", "hindi", "currency"],
   },
+  { segment: "plan", label: "Plan & usage", group: "settings", aliases: ["plan", "limits", "seats", "billing", "usage"] },
   { segment: "export", label: "Export & delete", group: "settings", roles: ["owner"], aliases: ["download", "delete organization"] },
   {
     segment: "audit",

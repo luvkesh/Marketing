@@ -39,7 +39,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Email"
-        description="Send an approved email to the contacts who agreed to get email. Your rules are checked once per campaign; each batch checks permission and the do-not-email list again, and every email carries its own unsubscribe link."
+        description="Send approved emails to people who agreed to hear from you. Every batch re-checks permission, and every email carries its own unsubscribe link."
       />
       {campaigns.length === 0 ? (
         <Card className="mb-4">

@@ -38,7 +38,7 @@ export default async function SavedReports({
     <>
       <PageHeader
         title="Saved reports"
-        description="Results summaries your scheduled tasks saved, newest period first. Each number is kept exactly as it was worked out then, with how it was classified; a missing one says why instead of showing zero."
+        description="Summaries your scheduled tasks saved, newest first. Each number is kept exactly as it was worked out; a missing one says why instead of showing zero."
       />
       {filtered ? (
         <p className="mb-4 text-[13px] text-fg-muted">

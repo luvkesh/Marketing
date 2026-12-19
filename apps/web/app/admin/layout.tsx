@@ -7,7 +7,7 @@ import { readAdminSession } from "@/lib/admin";
 import { signOutAdmin } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Platform admin · AI Marketing & Growth OS",
+  title: "Platform admin",
   robots: { index: false, follow: false },
 };
 

@@ -44,7 +44,7 @@ export default async function DraftChange({
     <>
       <PageHeader
         title={title}
-        description="A draft changes nothing on the site. Sending it for review runs its checks; someone who did not write it approves it, and only then can it be published."
+        description="A draft changes nothing on your site. It is checked, approved by someone who did not write it, and only then published."
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={back}>

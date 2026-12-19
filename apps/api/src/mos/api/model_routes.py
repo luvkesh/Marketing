@@ -24,8 +24,9 @@ class QuotaOut(BaseModel):
     period: Literal["day", "month"]
     limit_minor: int = Field(description="Minor units of currency (cents for USD).")
     currency: str
-    source: Literal["default", "organization"] = Field(
-        description="default: the platform limit, until an owner sets one."
+    source: Literal["default", "organization", "plan"] = Field(
+        description="default: the platform limit, until an owner sets one; plan: the "
+        "organization's plan allows less than that (monthly only)."
     )
     used_nanos: int = Field(
         description="Model spend since starts_at in billionths of the currency (ADR-018)."

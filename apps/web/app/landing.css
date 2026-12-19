@@ -2019,3 +2019,63 @@
 .sg-night .sg-3d {
   filter: drop-shadow(0 0 22px rgb(52 211 153 / 0.35));
 }
+
+/* Plan calendar, redrawn (owner, 2026-12-19: "appears broken"): every day is the same square
+   with its number in the middle; a planned day is a filled tile with its channel's icon. */
+.sgd-cal {
+  gap: 6px;
+  padding: 10px 24px 24px;
+}
+.sgd-cal .sg-cal-head {
+  padding-bottom: 4px;
+}
+.sgd-cal .sg-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 14px;
+  text-align: center;
+}
+.sgd-cal .sg-cal-day {
+  position: static;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--sg-dim);
+}
+.sgd-cal .sgd-cal-on {
+  background: linear-gradient(135deg, #5b8def, #9b72cb);
+  box-shadow: 0 8px 18px -10px rgb(91 110 220 / 0.8);
+}
+.sgd-cal .sgd-cal-on .sg-cal-day {
+  font-weight: 700;
+  color: #ffffff;
+}
+.sgd-cal .sgd-cal-chip {
+  margin: 0;
+  color: #ffffff;
+}
+.sgd-cal .sgd-cal-on[aria-pressed="true"] {
+  background: linear-gradient(135deg, #1f1f1f, #3a3357);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--sg-violet) 45%, transparent),
+    0 8px 18px -10px rgb(20 20 40 / 0.8);
+}
+@media (max-width: 480px) {
+  .sgd-cal {
+    gap: 4px;
+    padding-inline: 14px;
+  }
+  .sgd-cal .sg-cal-cell {
+    border-radius: 11px;
+  }
+  .sgd-cal .sg-cal-day {
+    font-size: 12.5px;
+  }
+}

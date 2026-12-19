@@ -84,7 +84,7 @@ jobs:
           # This repository is public: print only error lines, with emails, tokens and long
           # ids masked, so the log shows what broke without user data or credentials.
           start=$(( ($(date +%s) - 3600) * 1000 ))
-          for svc in web api; do
+          for svc in web api migrate; do
             echo "=== $svc"
             aws logs filter-log-events --log-group-name "/mos-staging/$svc" --start-time "$start" \
               --filter-pattern '?refused ?error ?Error ?ERROR ?Traceback ?exception ?Exception ?digest ?" 500 "' \

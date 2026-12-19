@@ -1,0 +1,250 @@
+/*
+ * The "best time to post" card in the calendar's entry form (calendar/best-time-hint.tsx).
+ * A soft glass tile in the gold and emerald of the 3D icons. Colours that must flip with the
+ * theme are --bt-* tokens; the two dark blocks below must stay identical.
+ */
+.bt-card {
+  --bt-a: #0a7a55;
+  --bt-b: #b77400;
+  --bt-tint-a: rgb(16 160 110 / 0.14);
+  --bt-tint-b: rgb(240 180 40 / 0.18);
+  --bt-glass: rgb(255 255 255 / 0.72);
+  --bt-line: rgb(10 122 85 / 0.16);
+  --bt-bar: rgb(10 122 85 / 0.28);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 22px;
+  border: 1px solid var(--bt-line);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--bt-tint-a), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, var(--bt-tint-b), transparent 55%), var(--mos-surface);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 18px 40px -24px rgb(10 122 85 / 0.45);
+}
+:root[data-theme="dark"] .bt-card {
+  --bt-a: #4fd6a4;
+  --bt-b: #f2c14e;
+  --bt-tint-a: rgb(40 200 140 / 0.16);
+  --bt-tint-b: rgb(240 180 40 / 0.14);
+  --bt-glass: rgb(255 255 255 / 0.06);
+  --bt-line: rgb(79 214 164 / 0.22);
+  --bt-bar: rgb(79 214 164 / 0.32);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bt-card {
+    --bt-a: #4fd6a4;
+    --bt-b: #f2c14e;
+    --bt-tint-a: rgb(40 200 140 / 0.16);
+    --bt-tint-b: rgb(240 180 40 / 0.14);
+    --bt-glass: rgb(255 255 255 / 0.06);
+    --bt-line: rgb(79 214 164 / 0.22);
+    --bt-bar: rgb(79 214 164 / 0.32);
+  }
+}
+
+.bt-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.bt-art {
+  flex: none;
+  filter: drop-shadow(0 12px 14px rgb(10 80 55 / 0.28));
+  animation: bt-float 5s ease-in-out infinite;
+}
+@keyframes bt-float {
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+.bt-title {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.bt-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bt-a);
+}
+.bt-time {
+  margin-top: 0.15rem;
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(100deg, var(--bt-a), var(--bt-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bt-time-plain {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--mos-text);
+}
+.bt-line {
+  margin-top: 0.4rem;
+  color: var(--mos-text-muted);
+}
+.bt-use {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(100deg, #0a7a55, #0f9a6c);
+  box-shadow: 0 10px 22px -10px rgb(10 122 85 / 0.8);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.bt-use:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -10px rgb(10 122 85 / 0.9);
+}
+.bt-use:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
+}
+.bt-use[data-used="true"] {
+  background: var(--bt-glass);
+  color: var(--bt-a);
+  box-shadow: inset 0 0 0 1px var(--bt-line);
+}
+
+/* The day as 24 slim columns; a bar where posts went out. */
+.bt-chart {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 5.5rem;
+  padding: 0.75rem 0.75rem 0;
+  border-radius: 16px;
+  background: var(--bt-glass);
+  box-shadow: inset 0 0 0 1px var(--bt-line);
+  backdrop-filter: blur(12px);
+}
+.bt-slot {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+.bt-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--bt-bar);
+}
+.bt-bar[data-kind="none"] {
+  height: 3px;
+  border-radius: 3px;
+  opacity: 0.35;
+}
+.bt-bar[data-kind="thin"] {
+  background: repeating-linear-gradient(0deg, var(--bt-bar) 0 3px, transparent 3px 6px);
+}
+.bt-bar[data-kind="best"] {
+  background: linear-gradient(180deg, var(--bt-b), var(--bt-a));
+  box-shadow: 0 0 18px -2px var(--bt-b);
+}
+.bt-axis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 0.35rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  color: var(--mos-text-muted);
+}
+
+.bt-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.bt-stat {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--bt-glass);
+  box-shadow: inset 0 0 0 1px var(--bt-line);
+  backdrop-filter: blur(12px);
+}
+.bt-stat-value {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mos-text);
+}
+.bt-stat[data-strong="true"] .bt-stat-value {
+  color: var(--bt-a);
+}
+.bt-stat-label {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--mos-text-muted);
+}
+.bt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--mos-text-muted);
+}
+
+/* How far along the business is to a first suggestion. */
+.bt-progress {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--bt-glass);
+  box-shadow: inset 0 0 0 1px var(--bt-line);
+  overflow: hidden;
+}
+.bt-progress > span {
+  display: block;
+  height: 100%;
+  min-width: 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bt-a), var(--bt-b));
+}
+
+@media (max-width: 520px) {
+  .bt-card {
+    padding: 1.1rem;
+  }
+  .bt-use {
+    width: 100%;
+    justify-content: center;
+  }
+  .bt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bt-stat:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt-art {
+    animation: none;
+  }
+  .bt-use {
+    transition: none;
+  }
+}

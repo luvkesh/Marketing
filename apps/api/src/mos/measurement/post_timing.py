@@ -11,7 +11,9 @@ median rate, and it is only made when the numbers can carry it:
   (one hour alone has nothing to be compared with);
 - the best hour's median is above the median of the posts at every other time.
 
-Otherwise there is no suggestion, with the reason in plain words. Nothing falls back to
+Otherwise there is no suggestion, with the reason in plain words. Each hour posts went
+out in is listed with its count and median for a chart of the day; an hour with fewer
+than 3 posts has no median (unavailable, with the reason). Nothing falls back to
 a general "best time": this product has no measured source for one. Missing is never
 zero: a post whose rate is unavailable is left out. A post younger than two days is left
 out too, since its numbers are still arriving. Demo and live posts are never mixed (the
@@ -56,6 +58,16 @@ class TimedPost:
 
 
 @dataclass(frozen=True)
+class HourRate:
+    """One hour of day that posts went out in: how many, and their median rate (unavailable
+    with the reason when the hour has too few posts to judge)."""
+
+    hour: int
+    posts: int
+    rate: MetricValue
+
+
+@dataclass(frozen=True)
 class BestHour:
     channel: str
     # The suggested hour of day (0 to 23, brand time zone), when there is one.
@@ -71,6 +83,8 @@ class BestHour:
     hour_rate: MetricValue
     other_rate: MetricValue
     window: tuple[date, date]
+    # Every hour that posts went out in, earliest first, for a chart of the day.
+    hours: tuple[HourRate, ...] = ()
 
 
 def window(today: date) -> tuple[date, date]:
@@ -132,6 +146,27 @@ def best_hour(channel: str, realm: str, posts: Sequence[TimedPost], *, today: da
             f"other times: a suggestion needs {MIN_HOUR_POSTS} posts at each of "
             f"{MIN_HOURS} hours."
         )
+    hours = tuple(
+        HourRate(
+            h,
+            len(values),
+            _envelope(
+                channel,
+                realm,
+                span,
+                over=f"posts sent {h:02d}:00 to {h:02d}:59",
+                values=values,
+                reason=None
+                if h in counted
+                else (
+                    f"Only {len(values)} {'post' if len(values) == 1 else 'posts'} went out "
+                    f"at this time; an hour is judged from {MIN_HOUR_POSTS}."
+                ),
+                provisional=any(p.provisional for p in posts if p.hour == h),
+            ),
+        )
+        for h, values in sorted(by_hour.items())
+    )
     hour: int | None = None
     if reason is None:
         # Highest median first; then the hour with more posts behind it; then the earlier.
@@ -145,7 +180,7 @@ def best_hour(channel: str, realm: str, posts: Sequence[TimedPost], *, today: da
             )
     if hour is None:
         none = _envelope(channel, realm, span, over="", values=[], reason=reason, provisional=False)
-        return BestHour(channel, None, reason, len(posts), MIN_POSTS, 0, none, none, span)
+        return BestHour(channel, None, reason, len(posts), MIN_POSTS, 0, none, none, span, hours)
     at_hour = [p for p in posts if p.hour == hour]
     others = [p for p in posts if p.hour != hour]
     return BestHour(
@@ -174,4 +209,5 @@ def best_hour(channel: str, realm: str, posts: Sequence[TimedPost], *, today: da
             provisional=any(p.provisional for p in others),
         ),
         span,
+        hours,
     )

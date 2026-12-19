@@ -20,6 +20,8 @@ test("best time to post: a new business gets no made-up time, only why there is 
   // The time stays what the person typed: nothing is filled in for them.
   await expect(plan.getByLabel("Time")).toHaveValue("10:00");
   await expect(plan.getByRole("button", { name: /^Use / })).toHaveCount(0);
+  await expect(hint.getByRole("progressbar", { name: "Posts with results" })).toHaveAttribute("aria-valuenow", "0");
+  await expect(hint).toContainText("0 of 12 posts with results");
 
   // Channels whose results are not read as posts get no hint at all.
   await plan.getByLabel("Channel and format").selectOption({ label: "Email newsletter" });

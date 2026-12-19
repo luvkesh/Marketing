@@ -11275,6 +11275,18 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** BestTimeHourOut */
+        BestTimeHourOut: {
+            /**
+             * Hour
+             * @description Hour of day, 0 to 23, in the brand's time zone.
+             */
+            hour: number;
+            /** Posts */
+            posts: number;
+            /** @description Median rate; unavailable under three posts. */
+            rate: components["schemas"]["MetricValue"];
+        };
         /**
          * BestTimeOut
          * @description The hour of day the brand's own posts on a channel did best at (``best_time@1``),
@@ -11308,6 +11320,11 @@ export interface components {
             hour_posts: number;
             /** @description Median engagement rate of those posts. */
             hour_rate: components["schemas"]["MetricValue"];
+            /**
+             * Hours
+             * @description Every hour posts went out in.
+             */
+            hours: components["schemas"]["BestTimeHourOut"][];
             /** Method */
             method: string;
             /**

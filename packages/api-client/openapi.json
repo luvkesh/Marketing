@@ -4804,6 +4804,30 @@
         "title": "BeforeOut",
         "type": "object"
       },
+      "BestTimeHourOut": {
+        "properties": {
+          "hour": {
+            "description": "Hour of day, 0 to 23, in the brand's time zone.",
+            "title": "Hour",
+            "type": "integer"
+          },
+          "posts": {
+            "title": "Posts",
+            "type": "integer"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Median rate; unavailable under three posts."
+          }
+        },
+        "required": [
+          "hour",
+          "posts",
+          "rate"
+        ],
+        "title": "BestTimeHourOut",
+        "type": "object"
+      },
       "BestTimeOut": {
         "description": "The hour of day the brand's own posts on a channel did best at (``best_time@1``),\nor why there is no suggestion yet.",
         "properties": {
@@ -4846,6 +4870,14 @@
           "hour_rate": {
             "$ref": "#/components/schemas/MetricValue",
             "description": "Median engagement rate of those posts."
+          },
+          "hours": {
+            "description": "Every hour posts went out in.",
+            "items": {
+              "$ref": "#/components/schemas/BestTimeHourOut"
+            },
+            "title": "Hours",
+            "type": "array"
           },
           "method": {
             "title": "Method",
@@ -4927,6 +4959,7 @@
           "hour_posts",
           "hour_rate",
           "other_rate",
+          "hours",
           "window_start",
           "window_end",
           "data_realm"

@@ -530,6 +530,12 @@ async def refresh_hero_posts(s: Analytics, maker: Maker) -> Any:
         return [_hero_out(h, p) for h, p in rows]
 
 
+class BestTimeHourOut(BaseModel):
+    hour: int = Field(description="Hour of day, 0 to 23, in the brand's time zone.")
+    posts: int
+    rate: MetricValue = Field(description="Median rate; unavailable under three posts.")
+
+
 class BestTimeOut(BaseModel):
     """The hour of day the brand's own posts on a channel did best at (``best_time@1``),
     or why there is no suggestion yet."""
@@ -550,6 +556,7 @@ class BestTimeOut(BaseModel):
     hour_posts: int = Field(description="Of them, posts that went out in the suggested hour.")
     hour_rate: MetricValue = Field(description="Median engagement rate of those posts.")
     other_rate: MetricValue = Field(description="Median rate of posts at any other time.")
+    hours: list[BestTimeHourOut] = Field(description="Every hour posts went out in.")
     window_start: date
     window_end: date
     data_realm: str
@@ -577,6 +584,7 @@ async def best_times(s: Read, maker: Maker) -> Any:
                 hour_posts=b.hour_posts,
                 hour_rate=b.hour_rate,
                 other_rate=b.other_rate,
+                hours=[BestTimeHourOut(hour=h.hour, posts=h.posts, rate=h.rate) for h in b.hours],
                 window_start=b.window[0],
                 window_end=b.window[1],
                 data_realm=b.hour_rate.data_realm or "",

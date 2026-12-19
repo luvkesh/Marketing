@@ -64,6 +64,16 @@ def test_the_hour_with_the_highest_median_is_suggested_with_what_it_rests_on() -
         "over": "posts sent 18:00 to 18:59",
     }
     assert rate.notes == [post_timing.CAVEAT]
+    # Every hour for the chart of the day; the thin hour has a count but no median.
+    assert [(h.hour, h.posts, h.rate.value) for h in found.hours] == [
+        (9, 4, "2.00"),
+        (13, 4, "3.00"),
+        (18, 4, "4.75"),
+        (21, 2, None),
+    ]
+    assert found.hours[3].rate.reason == (
+        "Only 2 posts went out at this time; an hour is judged from 3."
+    )
     # The comparison is every other post, the two at 21:00 included.
     assert (found.other_rate.value, found.other_rate.rows) == ("3.00", 10)
 
@@ -80,6 +90,8 @@ def test_too_few_posts_or_too_few_times_give_no_suggestion_and_say_why() -> None
     assert (few.hour_rate.status, few.hour_rate.value) == ("unavailable", None)
     assert few.hour_rate.classification == "unavailable"
     assert few.hour_rate.reason == few.reason
+    # What there is so far still shows on the chart.
+    assert [(h.hour, h.posts, h.rate.value) for h in few.hours] == [(9, 3, "2.00"), (18, 3, "5.00")]
     none = best_hour("x", "live", [], today=TODAY)
     assert str(none.reason).startswith("None of your posts here")
     one = best_hour("x", "live", posts((9, ["1"])), today=TODAY)
@@ -228,6 +240,7 @@ async def test_the_suggestion_comes_from_the_brands_own_verified_posts_in_brand_
     assert (ig["hour_rate"]["rows"], ig["other_rate"]["rows"]) == (4, 8)
     assert Decimal(ig["hour_rate"]["value"]) > Decimal(ig["other_rate"]["value"])
     assert "not a tested cause" in ig["caveat"]
+    assert [(h["hour"], h["posts"]) for h in ig["hours"]] == [(9, 4), (13, 4), (18, 4)]
     # Other channels have no posts: no suggestion borrowed from Instagram.
     assert found["facebook"]["status"] == "not_enough"
 

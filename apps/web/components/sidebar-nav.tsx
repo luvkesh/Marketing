@@ -11,7 +11,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { Art } from "@/components/art";
 import { NAV_ART } from "@/lib/art";
 import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
-import { choose, forget, groupsSnapshot, isOpen, parseChoices, serverSnapshot, subscribe } from "@/lib/nav-state";
+import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
   "relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 ease-soft";
@@ -26,6 +26,7 @@ export function SidebarNav({
   base,
   items,
   groups,
+  savedGroups,
   compact = false,
   onWiden,
   onNavigate,
@@ -33,6 +34,8 @@ export function SidebarNav({
   base: string;
   items: readonly NavItem[];
   groups: readonly NavGroup[];
+  /** The groups cookie the server rendered with (lib/nav-state.ts). */
+  savedGroups: string;
   compact?: boolean;
   onWiden?: () => void;
   onNavigate?: () => void;
@@ -40,7 +43,7 @@ export function SidebarNav({
   const pathname = usePathname();
   const current = segmentOf(pathname, base);
   const currentGroup = groupOf(current);
-  const raw = useSyncExternalStore(subscribe, groupsSnapshot, serverSnapshot);
+  const raw = useSyncExternalStore(subscribe, groupsSnapshot, () => savedGroups);
   const choices = useMemo(() => parseChoices(raw), [raw]);
 
   useEffect(() => {

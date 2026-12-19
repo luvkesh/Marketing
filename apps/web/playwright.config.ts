@@ -35,7 +35,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   timeout: 60_000,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:3000", trace: "off" },
+  use: { baseURL: "http://localhost:3000", trace: "off", screenshot: "only-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {

@@ -1,4 +1,4 @@
-"""Monthly partitions of ``metric_observation`` (backlog 9.5.3, migration 0140).
+"""Monthly partitions of ``metric_observation`` (backlog 9.5.3, migration 0148).
 
 ``ensure`` makes the partitions from ``months_back`` before to ``months_ahead`` after the
 current month, by calling the database function the migration created. A month whose rows sat

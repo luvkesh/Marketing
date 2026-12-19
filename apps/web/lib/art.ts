@@ -1,0 +1,178 @@
+/**
+ * The app's icons: our own gold-on-emerald set (scripts/make-art.mjs draws them as SVG in
+ * public/art/icons; symbols from Lucide, ISC). Which icon each menu group, page, setup
+ * step and quick goal shows. Icons are decoration only (alt=""), so nothing here carries
+ * meaning a screen reader would miss.
+ */
+import type { NavIcon } from "@/lib/nav";
+
+export const ART = [
+  "alarm-clock",
+  "archive",
+  "badge-check",
+  "banknote-arrow-up",
+  "bell",
+  "binoculars",
+  "bot",
+  "building",
+  "calendar",
+  "chart-column",
+  "circle-pause",
+  "clapperboard",
+  "clipboard-list",
+  "coins",
+  "compass",
+  "contact",
+  "flame",
+  "flask-conical",
+  "gift",
+  "globe",
+  "handshake",
+  "history",
+  "hourglass",
+  "house",
+  "images",
+  "inbox",
+  "key",
+  "library",
+  "lightbulb",
+  "list-checks",
+  "magnet",
+  "mail",
+  "megaphone",
+  "message-circle",
+  "message-quote",
+  "messages-square",
+  "notebook-pen",
+  "package",
+  "paintbrush",
+  "palette",
+  "party-popper",
+  "plug",
+  "receipt",
+  "rocket",
+  "scroll-text",
+  "search",
+  "settings",
+  "shield-check",
+  "shopping-bag",
+  "smartphone",
+  "sparkles",
+  "sprout",
+  "star",
+  "target",
+  "trending-up",
+  "users",
+  "wallet",
+] as const;
+
+export type ArtName = (typeof ART)[number];
+
+/** Menu icons. */
+export const NAV_ART: Record<NavIcon, ArtName> = {
+  home: "house",
+  approvals: "inbox",
+  ask: "sparkles",
+  plan: "target",
+  create: "palette",
+  reach: "megaphone",
+  results: "trending-up",
+  business: "building",
+  controls: "shield-check",
+  settings: "settings",
+};
+
+/** The icon beside each brand page's title and in its empty states, by first path segment. */
+export const PAGE_ART: Record<string, ArtName> = {
+  home: "house",
+  approvals: "inbox",
+  ask: "sparkles",
+  setup: "sprout",
+  palette: "palette",
+
+  objectives: "target",
+  opportunities: "lightbulb",
+  strategy: "compass",
+  campaigns: "rocket",
+  calendar: "calendar",
+  competitors: "binoculars",
+  schedules: "alarm-clock",
+  festivals: "gift",
+
+  studio: "palette",
+  trends: "flame",
+  assets: "images",
+  research: "search",
+  knowledge: "library",
+
+  website: "globe",
+  "page-tests": "flask-conical",
+  community: "messages-square",
+  conversations: "message-circle",
+  reviews: "star",
+  email: "mail",
+  whatsapp: "smartphone",
+  creators: "clapperboard",
+  ads: "megaphone",
+  contacts: "contact",
+  leads: "magnet",
+
+  analytics: "trending-up",
+  reports: "clipboard-list",
+  sales: "shopping-bag",
+  money: "wallet",
+  voice: "message-quote",
+  budgets: "coins",
+  costs: "receipt",
+
+  company: "building",
+  catalog: "package",
+  audiences: "users",
+  guidelines: "paintbrush",
+  claims: "badge-check",
+
+  autonomy: "bot",
+  pauses: "circle-pause",
+  policies: "scroll-text",
+  workflows: "list-checks",
+  workforce: "bot",
+
+  integrations: "plug",
+  team: "handshake",
+  alerts: "bell",
+  preferences: "settings",
+  export: "archive",
+  audit: "history",
+};
+
+/** Setup steps; a step added later falls back to sparkles. */
+export const STEP_ART: Record<string, ArtName> = {
+  business: "building",
+  website: "globe",
+  goals: "target",
+  competitors: "binoculars",
+  ads: "megaphone",
+  accounts: "plug",
+  done: "party-popper",
+};
+
+/** Quick goals on the setup step, by their name. */
+export const GOAL_ART: Record<string, ArtName> = {
+  "More sales": "shopping-bag",
+  "More enquiries": "messages-square",
+  "More website visitors": "globe",
+  "Get better known": "megaphone",
+  "Show up in Google search": "search",
+  "Keep customers coming back": "handshake",
+  "Launch something new": "rocket",
+};
+
+export function artSrc(name: ArtName): string {
+  return `/art/icons/${name}.svg`;
+}
+
+/** The CSS value the app shell sets as --page-art for a page, or undefined for none. */
+export function pageArtUrl(segment: string | undefined): string | undefined {
+  const name = segment ? PAGE_ART[segment] : undefined;
+  return name ? `url("${artSrc(name)}")` : undefined;
+}

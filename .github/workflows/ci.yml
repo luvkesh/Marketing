@@ -187,6 +187,20 @@ jobs:
         run: pnpm --filter @mos/web exec playwright install --with-deps chromium
       - name: Browser tests
         run: pnpm --filter @mos/web e2e
+      - name: Show what a failed spec saw
+        if: failure()
+        working-directory: apps/web
+        run: find test-results -name error-context.md -exec sh -c 'echo "::group::$1"; cat "$1"; echo "::endgroup::"' _ {} \;
+      - name: Keep what a failed spec saw
+        # Each failed spec leaves error-context.md (the page's accessibility tree when it
+        # failed) and a screenshot, so a failure on CI can be read without a re-run.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: apps/web/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
 
   sast:
     name: SAST (Semgrep)

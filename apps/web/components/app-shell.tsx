@@ -39,7 +39,7 @@ import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-pick
 import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
-import { compactSnapshot, serverSnapshot, setCompact, subscribe } from "@/lib/nav-state";
+import { compactSnapshot, type SavedNav, setCompact, subscribe } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
 export interface ShellBrand {
@@ -73,6 +73,7 @@ export function AppShell({
   email,
   role,
   theme: initialTheme,
+  savedNav,
   labels,
   children,
 }: {
@@ -90,13 +91,15 @@ export function AppShell({
   role: string;
   /** The theme the server rendered with (the person's cookie). */
   theme: Theme;
+  /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
+  savedNav: SavedNav;
   /** Account-menu words in the person's language. */
   labels: { theme: ThemeLabels; preferences: string };
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const theme = useTheme(initialTheme);
-  const compact = useSyncExternalStore(subscribe, compactSnapshot, serverSnapshot) === "1";
+  const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -161,7 +164,14 @@ export function AppShell({
               <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
             </div>
           ) : null}
-          <SidebarNav base={base} items={items} groups={groups} compact={compact} onWiden={() => setCompact(false)} />
+          <SidebarNav
+            base={base}
+            items={items}
+            groups={groups}
+            savedGroups={savedNav.groups}
+            compact={compact}
+            onWiden={() => setCompact(false)}
+          />
           <div className="mt-auto pt-2">
             <Button
               type="button"
@@ -195,7 +205,13 @@ export function AppShell({
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
                 {brandBlock(false)}
                 {demo ? <Badge tone="warning">Demo data</Badge> : null}
-                <SidebarNav base={base} items={items} groups={groups} onNavigate={() => setMenuOpen(false)} />
+                <SidebarNav
+                  base={base}
+                  items={items}
+                  groups={groups}
+                  savedGroups={savedNav.groups}
+                  onNavigate={() => setMenuOpen(false)}
+                />
               </SheetContent>
             </Sheet>
             <div className="w-full max-w-sm">

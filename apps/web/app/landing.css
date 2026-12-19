@@ -1,6 +1,9 @@
 /*
- * The public landing page has its own look: light, airy and soft, with a blue-violet-rose
- * gradient as its one accent. It ignores the in-app theme. Colours live here as landing tokens.
+ * The public landing page has its own look: airy and soft, with a blue-violet-rose gradient
+ * as its one accent. Colours live here as landing tokens, light first and dark below. It
+ * follows the same choice as the app (lib/preferences.ts): data-theme="light" or "dark" on
+ * <html>, or neither for auto, which follows the device. Use a token for any colour that
+ * should change with the theme; a plain colour stays the same in both.
  */
 .sg {
   --sg-bg: #ffffff;
@@ -9,16 +12,96 @@
   --sg-line: #e3e7ee;
   --sg-fg: #1f1f1f;
   --sg-muted: #444746;
-  --sg-dim: #747775;
+  --sg-dim: #5f6368;
+  --sg-surface: #ffffff;
+  --sg-header: rgb(255 255 255 / 0.8);
+  --sg-tour: rgb(255 255 255 / 0.94);
+  --sg-on-fg: #ffffff;
+  --sg-fg-strong: #000000;
+  --sg-skeleton: #d9dde6;
+  --sg-switch-off: #d4d7de;
+  --sg-bar-end: #d9cdf0;
+  --sg-good: #137333;
+  --sg-good-soft: #e6f4ea;
+  --sg-stop: #b3261e;
+  --sg-stop-soft: #fce8e6;
+  --sg-glow: 1;
+  --sg-stage-plan: linear-gradient(135deg, #dfe9ff, #eef0ff 60%, #f6eefe);
+  --sg-stage-create: linear-gradient(135deg, #f6ecfd, #fdf0f3 60%, #fff4ea);
+  --sg-stage-publish: linear-gradient(135deg, #e5f3ff, #eaf0ff 50%, #f3ecfd);
+  --sg-stage-ads: linear-gradient(135deg, #fff1e6, #fdeef2 55%, #f3ecfd);
+  --sg-stage-results: linear-gradient(135deg, #e8f7ef, #e9f1ff 55%, #f3ecfd);
+  --sg-shimmer: linear-gradient(120deg, #c9dbff, #e3d3f7, #f8d3d8, #c9dbff);
   --sg-blue: #4285f4;
   --sg-violet: #9b72cb;
   --sg-rose: #d96570;
   --sg-gradient: linear-gradient(90deg, var(--sg-blue) 0%, var(--sg-violet) 50%, var(--sg-rose) 100%);
   background: var(--sg-bg);
   color: var(--sg-fg);
-  color-scheme: light;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+/*
+ * Dark tokens. The two blocks below must stay identical (test/landing-theme.test.ts).
+ */
+:root[data-theme="dark"] .sg {
+  --sg-bg: #0d0e12;
+  --sg-soft: #191b22;
+  --sg-soft-2: #22252e;
+  --sg-line: #2a2c35;
+  --sg-fg: #ececf1;
+  --sg-muted: #c3c6d1;
+  --sg-dim: #9a9dab;
+  --sg-surface: #1a1b22;
+  --sg-header: rgb(13 14 18 / 0.8);
+  --sg-tour: rgb(26 27 34 / 0.94);
+  --sg-on-fg: #0d0e12;
+  --sg-fg-strong: #ffffff;
+  --sg-skeleton: #3a3d49;
+  --sg-switch-off: #4a4d5a;
+  --sg-bar-end: #3b3357;
+  --sg-good: #81c995;
+  --sg-good-soft: rgb(30 142 62 / 0.22);
+  --sg-stop: #f28b82;
+  --sg-stop-soft: rgb(217 48 37 / 0.2);
+  --sg-glow: 0.7;
+  --sg-stage-plan: linear-gradient(135deg, #17203a, #1b1c36 60%, #251b36);
+  --sg-stage-create: linear-gradient(135deg, #251b36, #2e1b26 60%, #30241a);
+  --sg-stage-publish: linear-gradient(135deg, #15253a, #1a2038 50%, #241c36);
+  --sg-stage-ads: linear-gradient(135deg, #30231a, #2e1b24 55%, #241c36);
+  --sg-stage-results: linear-gradient(135deg, #152a22, #18213a 55%, #241c36);
+  --sg-shimmer: linear-gradient(120deg, #2b3f6e, #4a3566, #6b3640, #2b3f6e);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sg {
+    --sg-bg: #0d0e12;
+    --sg-soft: #191b22;
+    --sg-soft-2: #22252e;
+    --sg-line: #2a2c35;
+    --sg-fg: #ececf1;
+    --sg-muted: #c3c6d1;
+    --sg-dim: #9a9dab;
+    --sg-surface: #1a1b22;
+    --sg-header: rgb(13 14 18 / 0.8);
+    --sg-tour: rgb(26 27 34 / 0.94);
+    --sg-on-fg: #0d0e12;
+    --sg-fg-strong: #ffffff;
+    --sg-skeleton: #3a3d49;
+    --sg-switch-off: #4a4d5a;
+    --sg-bar-end: #3b3357;
+    --sg-good: #81c995;
+    --sg-good-soft: rgb(30 142 62 / 0.22);
+    --sg-stop: #f28b82;
+    --sg-stop-soft: rgb(217 48 37 / 0.2);
+    --sg-glow: 0.7;
+    --sg-stage-plan: linear-gradient(135deg, #17203a, #1b1c36 60%, #251b36);
+    --sg-stage-create: linear-gradient(135deg, #251b36, #2e1b26 60%, #30241a);
+    --sg-stage-publish: linear-gradient(135deg, #15253a, #1a2038 50%, #241c36);
+    --sg-stage-ads: linear-gradient(135deg, #30231a, #2e1b24 55%, #241c36);
+    --sg-stage-results: linear-gradient(135deg, #152a22, #18213a 55%, #241c36);
+    --sg-shimmer: linear-gradient(120deg, #2b3f6e, #4a3566, #6b3640, #2b3f6e);
+  }
 }
 
 .sg-muted {
@@ -34,7 +117,50 @@
   color: var(--sg-violet);
 }
 .sg-header {
-  background: rgb(255 255 255 / 0.8);
+  background: var(--sg-header);
+}
+
+/* Light, dark or auto in the header: three small buttons, or one that steps through them on a phone. */
+.sg-theme {
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sg-soft);
+}
+.sg-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: var(--sg-dim);
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.sg-theme-btn:hover {
+  color: var(--sg-fg);
+}
+.sg-theme-btn[aria-checked="true"] {
+  background: var(--sg-surface);
+  color: var(--sg-fg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+}
+.sg-theme-step {
+  width: 36px;
+  height: 36px;
+  color: var(--sg-muted);
+  background: var(--sg-soft);
+}
+@media (min-width: 640px) {
+  .sg-theme {
+    display: inline-flex;
+  }
+  .sg-theme-step {
+    display: none;
+  }
 }
 
 .sg-title {
@@ -67,6 +193,7 @@
     radial-gradient(35% 60% at 50% 45%, rgb(155 114 203 / 0.28), transparent 70%),
     radial-gradient(35% 60% at 75% 55%, rgb(217 101 112 / 0.24), transparent 70%);
   filter: blur(60px);
+  opacity: var(--sg-glow);
 }
 
 .sg-pill {
@@ -90,10 +217,10 @@
 }
 .sg-btn-primary {
   background: var(--sg-fg);
-  color: #ffffff;
+  color: var(--sg-on-fg);
 }
 .sg-btn-primary:hover {
-  background: #000000;
+  background: var(--sg-fg-strong);
   box-shadow: 0 6px 20px -6px rgb(155 114 203 / 0.6);
   transform: translateY(-1px);
 }
@@ -137,7 +264,7 @@
 }
 .sg-frame {
   box-shadow: 0 0 0 1px var(--sg-line);
-  background: #ffffff;
+  background: var(--sg-surface);
 }
 .sg-icon {
   display: inline-flex;
@@ -256,19 +383,19 @@
   justify-content: center;
 }
 .sg-stage-plan {
-  background: linear-gradient(135deg, #dfe9ff, #eef0ff 60%, #f6eefe);
+  background: var(--sg-stage-plan);
 }
 .sg-stage-create {
-  background: linear-gradient(135deg, #f6ecfd, #fdf0f3 60%, #fff4ea);
+  background: var(--sg-stage-create);
 }
 .sg-stage-publish {
-  background: linear-gradient(135deg, #e5f3ff, #eaf0ff 50%, #f3ecfd);
+  background: var(--sg-stage-publish);
 }
 .sg-stage-ads {
-  background: linear-gradient(135deg, #fff1e6, #fdeef2 55%, #f3ecfd);
+  background: var(--sg-stage-ads);
 }
 .sg-stage-results {
-  background: linear-gradient(135deg, #e8f7ef, #e9f1ff 55%, #f3ecfd);
+  background: var(--sg-stage-results);
 }
 .sg-stage-control {
   background: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
@@ -286,7 +413,7 @@
   width: 100%;
   max-width: 440px;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--sg-surface);
   box-shadow: 0 30px 60px -24px rgb(40 44 90 / 0.35), 0 0 0 1px rgb(20 20 40 / 0.04);
   overflow: hidden;
   text-align: left;
@@ -381,7 +508,7 @@
 .sg-create-image {
   height: 130px;
   border-radius: 14px;
-  background: linear-gradient(120deg, #c9dbff, #e3d3f7, #f8d3d8, #c9dbff);
+  background: var(--sg-shimmer);
   background-size: 300% 100%;
   animation: sg-shimmer 6s linear infinite;
 }
@@ -399,7 +526,7 @@
   display: block;
   height: 10px;
   border-radius: 5px;
-  background: #d9dde6;
+  background: var(--sg-skeleton);
   transform-origin: left;
   animation: sg-type 6s ease-out infinite both;
 }
@@ -431,8 +558,8 @@
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #e6f4ea;
-  color: #137333;
+  background: var(--sg-good-soft);
+  color: var(--sg-good);
 }
 .sg-badge-strong {
   align-self: flex-start;
@@ -459,7 +586,7 @@
   gap: 6px;
   padding: 18px 22px;
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--sg-surface);
   font-size: 13px;
   font-weight: 600;
   box-shadow: 0 30px 60px -24px rgb(40 44 90 / 0.35);
@@ -489,13 +616,13 @@
   gap: 6px;
   padding: 10px 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--sg-surface);
   font-size: 14px;
   font-weight: 600;
   box-shadow: 0 16px 30px -16px rgb(40 44 90 / 0.4);
 }
 .sg-node-card b {
-  color: #1e8e3e;
+  color: var(--sg-good);
 }
 .sg-wires {
   position: absolute;
@@ -563,7 +690,7 @@
 .sg-bar {
   flex: 1;
   border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, var(--sg-violet), #d9cdf0);
+  background: linear-gradient(180deg, var(--sg-violet), var(--sg-bar-end));
   transform-origin: bottom;
   animation: sg-grow 6s ease-out infinite both;
 }
@@ -679,7 +806,7 @@
   width: 40px;
   height: 24px;
   border-radius: 999px;
-  background: #d4d7de;
+  background: var(--sg-switch-off);
 }
 .sg-switch span {
   position: absolute;
@@ -706,8 +833,8 @@
   padding: 14px;
   border-radius: 14px;
   font-weight: 600;
-  color: #b3261e;
-  background: #fce8e6;
+  color: var(--sg-stop);
+  background: var(--sg-stop-soft);
 }
 .sg-pause-dot {
   width: 10px;
@@ -749,7 +876,7 @@
 }
 .sg-btn-white {
   background: #ffffff;
-  color: var(--sg-fg);
+  color: #1f1f1f;
   box-shadow: 0 16px 40px -12px rgb(20 18 43 / 0.5);
 }
 .sg-btn-white:hover {
@@ -767,7 +894,7 @@
   overflow: hidden;
   border: 1px solid var(--sg-line);
   border-radius: 1.25rem;
-  background: rgb(255 255 255 / 0.94);
+  background: var(--sg-tour);
   backdrop-filter: blur(16px);
   box-shadow: 0 24px 60px -20px rgb(20 18 43 / 0.45);
   padding: 1.1rem 1rem 0.8rem 1.25rem;
@@ -805,10 +932,10 @@
 }
 .sg-tour-btn-main {
   background: var(--sg-fg);
-  color: #ffffff;
+  color: var(--sg-on-fg);
 }
 .sg-tour-btn-main:hover:not(:disabled) {
-  background: #000000;
+  background: var(--sg-fg-strong);
 }
 
 /* Still images for people who turn motion off: every illustration shows its finished state. */

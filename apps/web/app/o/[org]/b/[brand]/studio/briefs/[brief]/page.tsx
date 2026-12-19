@@ -5,8 +5,11 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
+import { dayLabel } from "@/lib/periods";
 import { BRIEF_TONE, CONTENT_TONE, PRODUCTION_LABEL, PRODUCTION_TONE, STATUS_LABEL } from "@/lib/studio";
+import { dateTime } from "@/lib/when";
 
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
 
@@ -23,7 +26,8 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path: { ...path, brief_id: briefId } },
     })
     .then((r) => data(r));
-  const [brief, history, allClaims, masters, productions, kpis] = await Promise.all([
+  const [timeZone, brief, history, allClaims, masters, productions, kpis] = await Promise.all([
+    brandTimeZone(org, brand),
     loadBrief,
     loadBrief.then((b) =>
       client
@@ -55,7 +59,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title={brief.topic}
-        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${brief.due_on}` : ""}`}
+        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
         actions={<Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{STATUS_LABEL[brief.status] ?? brief.status}</Badge>}
       />
       <p className="mb-4 text-[13px]">
@@ -88,7 +92,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   {brief.claims.map((c) => (
                     <li key={c.id}>
                       {c.claim_text}
-                      {c.valid_to ? <span className="text-fg-muted"> (valid to {c.valid_to})</span> : null}
+                      {c.valid_to ? <span className="text-fg-muted"> (valid to {dayLabel(c.valid_to)})</span> : null}
                     </li>
                   ))}
                 </ul>
@@ -197,7 +201,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                     {productions.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2" data-testid="production">
                         <span>
-                          {new Date(p.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                          {dateTime(p.created_at, timeZone)}
                           {p.cycles ? ` · ${p.cycles} round${p.cycles > 1 ? "s" : ""} of edits` : ""}
                           {p.reason ? <span className="block text-fg-muted">{p.reason}</span> : null}
                         </span>

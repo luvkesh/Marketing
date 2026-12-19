@@ -60,7 +60,7 @@ export function SitePagePanel({
                 {c.status === "published" && c.url && c.verified_at ? (
                   <span className="text-fg-muted">
                     Verified live at{" "}
-                    <a className="text-accent hover:underline" href={c.url} rel="noreferrer" target="_blank">
+                    <a className="break-all text-accent hover:underline" href={c.url} rel="noreferrer" target="_blank">
                       {c.url}
                     </a>{" "}
                     on {when(c.verified_at, timeZone)}.

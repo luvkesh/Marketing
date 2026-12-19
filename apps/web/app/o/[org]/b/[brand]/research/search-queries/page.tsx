@@ -43,7 +43,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
           {reports.length === 0 ? (
             <EmptyState title="No reports yet">
               {consoles.length === 0
-                ? "Connect a Search Console property under Integrations; its queries arrive with each sync."
+                ? "Connect Google Search Console under Connected accounts. Its searches arrive with each sync."
                 : "Make a report for a period to see the brand's search queries."}
             </EmptyState>
           ) : (

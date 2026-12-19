@@ -202,14 +202,14 @@ async def _send(
     asked = submitted.request
     if asked.decision != "allow":
         reasons = "; ".join(str(r.get("message")) for r in asked.reasons) or asked.decision
-        what = "refused it" if asked.decision == "deny" else "wants an approval for it"
+        what = "stopped it" if asked.decision == "deny" else "want an approval for it"
         await _record(
             session,
             ctx,
             row,
             step,
             "held",
-            f"The Action Gateway {what}, so it was not sent: {reasons}",
+            f"Your controls {what}, so it was not sent: {reasons}",
             account=account,
             action_request_id=asked.id,
         )

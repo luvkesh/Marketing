@@ -60,7 +60,7 @@ export default async function Alerts({
           </div>
           {view.alerts.length === 0 ? (
             <EmptyState icon={Bell} title="No alerts yet">
-              When something needs you, it shows here.
+              You&apos;re all caught up. When something needs you, it shows here.
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-2">

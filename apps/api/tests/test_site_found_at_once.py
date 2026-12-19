@@ -381,7 +381,7 @@ async def test_notifications_held_by_a_policy_rule_are_recorded_not_sent(
     found = await follow_ups(t, site, change["id"])
     for step in ("search_console", "indexnow"):
         assert found[step]["outcome"] == "held"
-        assert found[step]["detail"].startswith("The Action Gateway wants an approval for it")
+        assert found[step]["detail"].startswith("Your controls want an approval for it")
     host = site["base_url"].removeprefix("https://")
     assert all(r["host"] != host for r in wordpress().indexnow.received)
     assert search_console().submitted(site["domain"]) == {}

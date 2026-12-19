@@ -25,9 +25,9 @@ export const KIND_LABEL: Record<HitKind, string> = {
   product: "Product",
   market: "Market",
   competitor: "Competitor",
-  audience: "Audience",
-  objective: "Objective",
-  claim: "Claim",
+  audience: "Customer group",
+  objective: "Goal",
+  claim: "Approved statement",
   document: "Document",
   fact: "Fact",
 };

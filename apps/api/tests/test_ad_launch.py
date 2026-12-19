@@ -317,7 +317,7 @@ async def test_a_refused_launch_leaves_a_draft_to_launch_again(
     assert r.status_code == 200, r.text
     back = r.json()
     assert (back["status"], back["launch_state"]) == ("draft", None)
-    assert back["reason"].startswith("The Action Gateway refused it")
+    assert back["reason"].startswith("Your controls stopped it")
     [refused] = await requests_of(test_db, t, c)
     assert (refused.decision, refused.reasons[-1]["code"]) == ("deny", "no_budget")
     decisions = await many(t, f"/ad-campaigns/{c['id']}/decisions")

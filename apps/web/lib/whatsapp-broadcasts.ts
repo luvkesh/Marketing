@@ -81,7 +81,7 @@ export function countedNote(cost: BroadcastCost): string {
 
 /** What the Action Gateway said when the send was asked. */
 export function outcomeOf(b: Pick<Broadcast, "status" | "reason" | "recipient_count">): { tone: "success" | "warning" | "danger"; text: string } {
-  if (b.status === "failed") return { tone: "danger", text: b.reason ?? "The Action Gateway did not allow this send." };
+  if (b.status === "failed") return { tone: "danger", text: b.reason ?? "Your controls did not allow this send." };
   if (b.status === "awaiting_approval") return { tone: "warning", text: "Waiting for approval: it goes once someone approves it." };
   return {
     tone: "success",

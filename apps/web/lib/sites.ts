@@ -137,13 +137,13 @@ export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | 
     case "in_review":
       return "Waiting for a person who did not write it to approve or reject it.";
     case "approved":
-      return "Approved. Publishing sends it through the Action Gateway as you.";
+      return "Approved. Publishing sends it out as you, after your controls check it.";
     case "rejected":
       return "Rejected. Draft the page again to try another change.";
     case "superseded":
       return "A newer draft of this page took its place.";
     case "queued":
-      return "On its way: the change workflow sends it through the Action Gateway.";
+      return "On its way: your controls check it, then it goes to the site.";
     case "awaiting_approval":
       return "A policy rule asked for an approval before it goes out.";
     case "unknown":

@@ -46,7 +46,7 @@ export default async function Objectives({
             <h2 className="mb-4 font-medium">Your goals</h2>
             {objectives.length === 0 ? (
               <EmptyState title="No goals yet" icon={Target}>
-                Add your first goal with the form, for example more bookings this year.
+                Add your first goal with the form, such as more bookings this year. Everything else is planned around it.
               </EmptyState>
             ) : (
               <ul className="flex flex-col divide-y divide-border">

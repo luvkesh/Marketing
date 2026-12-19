@@ -39,8 +39,8 @@ export function view(value: string | undefined): View {
 
 /** Why a factor or a score is unavailable (mos.opportunities.scoring reasons). */
 const REASON: Record<string, string> = {
-  no_objective_linked: "Not linked to an objective.",
-  objective_weights_not_set: "The brand has not weighted its objectives yet.",
+  no_objective_linked: "Not linked to a goal.",
+  objective_weights_not_set: "You have not said which goals matter most yet.",
   not_rated: "Audience fit not rated.",
   no_active_finding: "No active research finding behind it.",
   no_search_demand_data: "Search demand is not measured yet.",

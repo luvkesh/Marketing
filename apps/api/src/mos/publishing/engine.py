@@ -226,7 +226,7 @@ async def attempt(
         return _final(row)
     if request.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in request.reasons)
-        await _set(session, ctx, row, "held", f"The Action Gateway refused it: {reasons}")
+        await _set(session, ctx, row, "held", f"Your controls stopped it: {reasons}")
         return _final(row)
     cleared = await _approval(session, request)
     if cleared.state == "waiting":

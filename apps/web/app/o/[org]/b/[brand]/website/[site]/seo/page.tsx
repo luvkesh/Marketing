@@ -57,7 +57,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
             Requests
           </h2>
           {asked.length === 0 ? (
-            <EmptyState title="No suggestions yet">Requests and the strategist&rsquo;s suggestions appear here, newest first.</EmptyState>
+            <EmptyState title="No suggestions yet">Your requests and the AI strategist&rsquo;s suggestions appear here, newest first.</EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
               {asked.map((s) => (

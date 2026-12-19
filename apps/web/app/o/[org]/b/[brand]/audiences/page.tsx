@@ -25,7 +25,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
         <div className="flex flex-col gap-3">
           {audiences.length === 0 ? (
             <Card>
-              <EmptyState title="No customer groups yet">Describe the people the brand serves.</EmptyState>
+              <EmptyState title="No customer groups yet">Describe the people you serve, and your content is written for them.</EmptyState>
             </Card>
           ) : null}
           {audiences.map((a) => (

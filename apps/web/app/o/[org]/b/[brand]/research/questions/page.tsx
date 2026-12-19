@@ -58,7 +58,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
             Questions
           </h2>
           {asked.length === 0 ? (
-            <EmptyState title="No questions yet">Questions and the agent&rsquo;s answers appear here, newest first.</EmptyState>
+            <EmptyState title="No questions yet">Your questions and the AI researcher&rsquo;s answers appear here, newest first.</EmptyState>
           ) : (
             asked.map((q) => <QuestionCard key={q.id} q={q} href={`${returnTo}/${q.id}`} />)
           )}

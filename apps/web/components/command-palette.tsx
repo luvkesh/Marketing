@@ -179,7 +179,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             autoComplete="off"
-            placeholder="Go to a page, or find a product, objective, document…"
+            placeholder="Go to a page, or find a product, goal, document…"
             className="w-full bg-transparent text-sm outline-none"
             value={query}
             onChange={(event) => {

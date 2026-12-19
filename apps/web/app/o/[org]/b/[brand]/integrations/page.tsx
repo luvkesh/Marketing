@@ -38,7 +38,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           {accounts.length === 0 ? (
             <Card>
               <EmptyState icon={Plug} title="No accounts connected">
-                Connect an account so the AI can read its numbers and, with your permission, post to it.
+                Connect an account, and your AI team can read its numbers and, only with your permission, post to it.
               </EmptyState>
             </Card>
           ) : null}

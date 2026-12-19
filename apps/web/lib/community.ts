@@ -23,7 +23,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   escalate: "Escalate",
 };
 
-const BY: Record<string, string> = { rule: "by a rule", agent: "suggested by an agent", person: "by a person" };
+const BY: Record<string, string> = { rule: "by a rule", agent: "suggested by the AI", person: "by a person" };
 
 /** Roles that can decide about a comment (the permission community.reply will need). */
 export const COMMUNITY_ROLES: readonly string[] = ["owner", "admin", "marketer"];

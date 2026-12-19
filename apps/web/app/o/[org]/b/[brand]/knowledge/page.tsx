@@ -33,7 +33,7 @@ export default async function KnowledgeDocuments({
         <Card className="overflow-x-auto p-0">
           {documents.length === 0 ? (
             <div className="p-5">
-              <EmptyState title="No documents yet">Upload brochures, FAQs, policies or product sheets.</EmptyState>
+              <EmptyState title="No documents yet">Upload brochures, FAQs, policies or product sheets, and your AI team writes from them.</EmptyState>
             </div>
           ) : (
             <table className="w-full text-sm">

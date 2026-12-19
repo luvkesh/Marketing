@@ -91,8 +91,8 @@ export function SitePagePanel({
         <ActionForm action={draftPageFromContent.bind(null, org, brand, adaptation.id)} submitLabel="Draft as a new page">
           <p className="text-[13px] text-fg-muted">
             The title, the text and the description become the page&apos;s. The draft changes nothing on the site: its
-            checks run when it is sent for review, someone who did not write it approves it, and it goes live through the
-            Action Gateway.
+            checks run when it is sent for review, someone who did not write it approves it, and it goes live only
+            after your controls check it.
           </p>
           <Field id="site_id" label="Site">
             <Select id="site_id" name="site_id" defaultValue={usable[0]?.id}>

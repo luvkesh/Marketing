@@ -14,9 +14,9 @@ const root = (org: string, brand: string) => `/o/${org}/b/${brand}/whatsapp`;
 // Codes other modules share, said here for templates.
 const TEMPLATE_MESSAGES: Record<string, string> = {
   adaptation_not_approved: "Only an approved broadcast can become a template.",
-  qa_not_passed: "The broadcast's newest QA has not passed.",
+  qa_not_passed: "The broadcast's newest checks have not passed.",
   realm_mismatch: "Content made on sample data goes only to a simulated WhatsApp account.",
-  account_not_connected: "The WhatsApp account is not connected. Reconnect it under Integrations.",
+  account_not_connected: "The WhatsApp account is not connected. Reconnect it under Connected accounts.",
   template_exists: "The account has a template with this name in this language. Choose another name.",
   invalid_name: "A template name is lower-case letters, digits and _.",
   invalid_language: "Choose a language such as en, en_US or hi.",
@@ -60,7 +60,7 @@ const BROADCAST_MESSAGES: Record<string, string> = {
   template_not_approved: "Only a template Meta approved is sent.",
   category_not_sent: "Only marketing and utility templates are broadcast.",
   template_changed: "Meta moved the template to another category, which is priced otherwise: write the broadcast again.",
-  account_not_connected: "The WhatsApp account is not connected. Reconnect it under Integrations.",
+  account_not_connected: "The WhatsApp account is not connected. Reconnect it under Connected accounts.",
   no_recipients: "Nobody in this audience agrees to WhatsApp messages now.",
   too_many_recipients: "A broadcast goes to at most 100,000 people.",
   already_sent: "This broadcast was already sent.",

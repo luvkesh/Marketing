@@ -29,7 +29,7 @@ from mos.connectors.sdk import (
     SyncWindow,
     TransientError,
 )
-from mos.connectors.search_console import SearchConsole, parse
+from mos.connectors.search_console import SearchConsole, parse, query_page_ref
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.integrations.credentials import CredentialAccess
@@ -81,6 +81,30 @@ BY_DAY = {
     "2026-11-03": rows(("cheap flights delhi to goa", 0.0, 15.0, 11.2)),
 }
 
+GOA = "https://www.example.com/goa"
+DEALS = "https://www.example.com/deals"
+
+
+def pairs(*rows_: tuple[str, str, float, float, float]) -> dict[str, Any]:
+    return {
+        "rows": [
+            {"keys": [q, pg], "clicks": c, "impressions": i, "ctr": c / i, "position": p}
+            for q, pg, c, i, p in rows_
+        ],
+        "responseAggregationType": "byPage",
+    }
+
+
+# Top query and page pairs by clicks, one answer per day; 2026-11-03 has none listed.
+BY_PAIR = {
+    "2026-11-01": pairs(
+        ("goa packages", GOA, 4.0, 80.0, 3.0),
+        ("goa packages", DEALS, 1.0, 60.0, 7.5),
+        (LONG_QUERY, GOA, 1.0, 2.0, 4.0),
+    ),
+    "2026-11-02": pairs(("goa packages", GOA, 2.0, 50.0, 4.0)),
+}
+
 
 @dataclass
 class Google:
@@ -90,6 +114,7 @@ class Google:
         )
     )
     by_day: dict[str, dict[str, Any]] = field(default_factory=lambda: dict(BY_DAY))
+    by_pair: dict[str, dict[str, Any]] = field(default_factory=lambda: dict(BY_PAIR))
     status: int = 200
     headers: dict[str, str] = field(default_factory=dict)
     requests: list[httpx.Request] = field(default_factory=list)
@@ -118,6 +143,9 @@ class Google:
                 json={"error": {"code": self.status, "status": "PERMISSION_DENIED"}},
             )
         body = json.loads(request.content)
+        if body.get("dimensions") == ["query", "page"]:
+            assert body["startDate"] == body["endDate"]
+            return httpx.Response(200, json=self.by_pair.get(body["startDate"], {"rows": []}))
         if body.get("dimensions") == ["query"]:
             assert body["startDate"] == body["endDate"]
             return httpx.Response(200, json=self.by_day.get(body["startDate"], {"rows": []}))
@@ -283,6 +311,62 @@ async def test_queries_are_read_one_day_at_a_time() -> None:
         Decimal("40.000000"),
         Decimal("168.000000"),
     ]
+
+
+async def test_query_and_page_pairs_are_read_one_day_at_a_time() -> None:
+    google = Google()
+    gsc = connector(google)
+    result = await gsc.sync(account(), "search_query_pages", WINDOW)
+    check_sync(result, gsc, WINDOW)
+
+    sent = [json.loads(q.content) for q in google.queries()]
+    assert sent == [
+        {
+            "startDate": day,
+            "endDate": day,
+            "dimensions": ["query", "page"],
+            "type": "web",
+            "dataState": "final",
+            "rowLimit": 1000,
+            "aggregationType": "auto",
+        }
+        for day in ("2026-11-01", "2026-11-02", "2026-11-03")
+    ]
+    drafts = list(result.observations)
+    assert drafts == parse(result.raw, "organic_search")
+    assert {(d.entity_type, d.value_status) for d in drafts} == {("search_query_page", "present")}
+    # A pair not listed on a day has no observation (missing, not zero); long queries are left
+    # out. The entity is the pair's hash; the texts are its dimensions.
+    clicks = [
+        (d.period_start, d.dimensions["query"], d.dimensions["page"], d.value)
+        for d in drafts
+        if d.metric_key == "query_page_clicks"
+    ]
+    assert clicks == [
+        (date(2026, 11, 1), "goa packages", GOA, 4),
+        (date(2026, 11, 1), "goa packages", DEALS, 1),
+        (date(2026, 11, 2), "goa packages", GOA, 2),
+    ]
+    assert drafts[0].entity_id == query_page_ref("goa packages", GOA)
+    assert len({d.entity_id for d in drafts}) == 2
+    weighted = [d.value for d in drafts if d.metric_key == "query_page_position_impressions"]
+    assert weighted == [Decimal("240.000000"), Decimal("450.000000"), Decimal("200.000000")]
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"rows": [{"keys": ["a"], "clicks": 1, "impressions": 2}]}, "a query and page"),
+        (pairs(("a", GOA, 1.0, 2.0, 1.0), ("a", GOA, 1.0, 2.0, 1.0)), "page twice"),
+        (pairs(("a", GOA, 0.5, 2.0, 1.0)), "not whole"),
+    ],
+)
+async def test_unreadable_query_page_answers_are_refused(
+    answer: dict[str, Any], message: str
+) -> None:
+    google = Google(by_pair={"2026-11-02": answer})
+    with pytest.raises(PermanentError, match=message):
+        await connector(google).sync(account(), "search_query_pages", WINDOW)
 
 
 @pytest.mark.parametrize(

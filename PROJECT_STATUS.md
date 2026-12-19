@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Picture edits in the media gateway" (Snap a photo, get a post, backlog S.1; the owner chose the feature 2026-12-19; no migration).
+  - `MediaGateway.edit` beside `image`: `remove_background` and `inpaint` (a prompt and a mask), on Stability AI Image Services on Bedrock (`us.stability.stable-image-remove-background-v1:0`, `us.stability.stable-image-inpaint-v1:0`, US geographic inference profile, $0.07 an output image each; ADR-026, media price table v3). Quotas, the request's spend limit, fallback and the ledger work as for a generated image (task type `media.image_edit`). The fake provider edits deterministically for local and CI. Staging Terraform allows the task role the two profiles.
+  - Verified: `tests/test_media_gateway.py`, `tests/test_bedrock_media.py` (stubbed AWS client: request bodies as the docs give them), `tests/test_generated_assets.py`.
+  - Not done: nothing calls it yet (S.2 studio pictures, S.3 the screen, S.4 caption for approval, S.5 video). Never called against live Bedrock: an account administrator must subscribe to Stability AI Image Services once.
 - PR "Faster pages: parallel reads and fewer database trips per request" (owner asked 2026-12-19 for a speed test of every page). Measured all 43 menu pages (full load and menu clicks) against a local stack with a simulated network database (about 2 ms per round trip).
   - API: a brand route's checks (membership, organization status, permission, brand) now run in one transaction instead of two, and the caller's user row is read, not upserted, when it exists. A typical brand request sends 20 database statements instead of 25 (one fewer transaction and its pool check, no insert): 57 ms to 43 ms alone, 74 to 95 requests a second on one worker. Checks and their order are unchanged.
   - Web: trends, competitors, studio, brief, assets, asset, audit and sales pages read in parallel instead of one after another (trends 397 to 191 ms, competitors 274 to 171 ms, studio 245 to 161 ms full load).

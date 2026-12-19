@@ -8,6 +8,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
+import {
+  ChannelStrip,
+  FeaturePoints,
+  PowersGrid,
+  StepsSection,
+  TeamBand,
+  VersusSection,
+} from "@/components/landing-showcase";
 import { LandingTour } from "@/components/landing-tour";
 import { readSession } from "@/lib/auth";
 import {
@@ -88,8 +96,11 @@ export default async function Landing({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
           <nav aria-label="Main" className="hidden items-center gap-8 text-sm md:flex">
+            <a href="#team" className="sg-link">
+              AI team
+            </a>
             <a href="#product" className="sg-link">
-              Product
+              Features
             </a>
             <a href="#control" className="sg-link">
               Control
@@ -170,6 +181,8 @@ export default async function Landing({
           </div>
         </section>
 
+        <ChannelStrip />
+
         <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <h2 id="pain-title" className="sg-title text-4xl font-semibold md:text-5xl">
             Marketing is a full-time job.
@@ -189,8 +202,19 @@ export default async function Landing({
           </p>
         </section>
 
-        <section id="product" aria-label="What it does" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <div className="flex flex-col gap-24 md:gap-32">
+        <TeamBand />
+
+        <section id="product" aria-labelledby="product-title" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-4xl text-center">
+            <p className="sg-eyebrow">What it does</p>
+            <h2 id="product-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+              Five jobs. <span className="sg-gradient">Done for you.</span>
+            </h2>
+            <p className="sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+              From the first idea to the final number, without you lifting a finger.
+            </p>
+          </div>
+          <div className="mt-20 flex flex-col gap-24 md:mt-28 md:gap-36">
             {FEATURES.map((f, i) => (
               <article
                 key={f.title}
@@ -198,16 +222,15 @@ export default async function Landing({
                 className={`flex flex-col items-center gap-10 md:gap-16 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
               >
                 <div className="md:w-[44%]">
-                  <p className="sg-eyebrow">{f.eyebrow}</p>
-                  <h2 className="sg-title mt-3 text-4xl font-semibold lg:text-5xl">{f.title}</h2>
-                  <p className="sg-muted mt-5 text-lg leading-relaxed">{f.body}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {f.chips.map((c) => (
-                      <li key={c} className="sg-chip">
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="flex items-center gap-3">
+                    <span className="sg-num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="sg-eyebrow">{f.eyebrow}</span>
+                  </p>
+                  <h3 className="sg-title mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{f.title}</h3>
+                  <p className="sg-muted mt-5 text-lg leading-relaxed md:text-xl">{f.body}</p>
+                  <FeaturePoints art={f.art} />
                 </div>
                 <div className="w-full md:w-[56%]">
                   <FeatureArt art={f.art} icon={f.icon} />
@@ -216,6 +239,10 @@ export default async function Landing({
             ))}
           </div>
         </section>
+
+        <PowersGrid />
+
+        <VersusSection />
 
         <section id="control" aria-labelledby="control-title" className="sg-band px-5 py-24 md:py-32">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
@@ -240,6 +267,8 @@ export default async function Landing({
             </div>
           </div>
         </section>
+
+        <StepsSection signIn={SIGN_IN} />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">

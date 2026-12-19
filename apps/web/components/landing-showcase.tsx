@@ -1,0 +1,200 @@
+import { ArrowRight, Check, X } from "lucide-react";
+
+import { Icon3D } from "@/components/landing-art";
+import type { Art } from "@/lib/site";
+import { CHANNELS, FEATURE_POINTS, POWERS, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
+
+/**
+ * The landing page's showcase sections (owner, 2026-12-19: market the features "in a much
+ * grander way"). Words and counts come from lib/site-showcase.ts; styles are in
+ * app/landing.css under "Showcase". All of it is drawn on the server: no script is added.
+ */
+
+/** A moving line of the accounts the app connects with. The second copy only fills the loop. */
+export function ChannelStrip() {
+  return (
+    <section aria-labelledby="channels-title" className="px-5 pt-16 md:pt-20">
+      <h2 id="channels-title" className="sg-dim text-center text-sm font-medium">
+        Connects with the accounts you already use
+      </h2>
+      <div className="sg-marquee mx-auto mt-6 max-w-5xl">
+        <ul className="sg-marquee-track">
+          {CHANNELS.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+          {CHANNELS.map((c) => (
+            <li key={`again-${c}`} aria-hidden="true">
+              {c}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The AI team on a dark, gold-lit band, with the product's own counts underneath. */
+export function TeamBand() {
+  return (
+    <section id="team" aria-labelledby="team-title" className="sg-night mt-28 px-5 py-24 md:mt-36 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="sg-eyebrow sg-eyebrow-gold">Your AI team</p>
+          <h2 id="team-title" className="sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+            Don&apos;t hire a marketing team.
+            <br />
+            <span className="sg-gold">Switch one on.</span>
+          </h2>
+          <p className="sg-night-sub mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
+            {TEAM.length} AI specialists, each with one job, working together around the clock.
+          </p>
+        </div>
+
+        <ul className="mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {TEAM.map((t) => (
+            <li key={t.role} className="sg-member sg-rise">
+              <Icon3D name={t.icon} size={72} className="sg-member-icon" />
+              <p className="sg-member-role">
+                <span className="sg-live" aria-hidden="true" />
+                {t.role}
+              </p>
+              <p className="sg-member-does">{t.does}</p>
+            </li>
+          ))}
+          <li className="sg-member sg-member-you sg-rise">
+            <Icon3D name="badge-check" size={72} className="sg-member-icon" />
+            <p className="sg-member-role">And you</p>
+            <p className="sg-member-does">The boss. Nothing goes out against your rules.</p>
+          </li>
+        </ul>
+
+        <dl className="sg-stats mt-16 grid grid-cols-2 gap-y-10 md:mt-20 md:grid-cols-4">
+          {stats().map((s) => (
+            <div key={s.label} className="flex flex-col-reverse text-center">
+              <dt className="sg-stat-label">{s.label}</dt>
+              <dd className="sg-stat-value">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/** The ticked list under each feature panel's words. */
+export function FeaturePoints({ art }: { art: Art }) {
+  return (
+    <ul className="mt-7 flex flex-col gap-3">
+      {FEATURE_POINTS[art].map((p) => (
+        <li key={p} className="sg-point">
+          <span className="sg-tick" aria-hidden="true">
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
+          {p}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The wider set of tools, as a grid of cards with two wide ones. */
+export function PowersGrid() {
+  return (
+    <section id="more" aria-labelledby="more-title" className="sg-soft-band px-5 py-24 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="sg-eyebrow">And much more</p>
+          <h2 id="more-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
+            That was five.
+            <br />
+            <span className="sg-gradient">There are dozens more.</span>
+          </h2>
+          <p className="sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed">
+            Everything a marketing department uses, already built in and already talking to each other.
+          </p>
+        </div>
+        <ul className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {POWERS.map((p) => (
+            <li key={p.title} className={`sg-power sg-rise ${p.wide ? "sg-power-wide sm:col-span-2" : ""}`}>
+              <Icon3D name={p.icon} size={p.wide ? 96 : 64} className="sg-power-icon" />
+              <div>
+                <h3 className="sg-power-title">{p.title}</h3>
+                <p className="sg-power-body">{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Marketing the old way, crossed out, beside the new way. */
+export function VersusSection() {
+  return (
+    <section aria-labelledby="versus-title" className="mx-auto max-w-5xl px-5 py-24 md:py-32">
+      <h2 id="versus-title" className="sg-title text-center text-4xl font-semibold sm:text-5xl md:text-6xl">
+        The old way is <span className="sg-gradient">over.</span>
+      </h2>
+      <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
+        <div className="sg-versus sg-versus-old sg-rise">
+          <h3 className="sg-versus-head">Marketing before</h3>
+          <ul className="mt-6 flex flex-col gap-5">
+            {VERSUS.map((v) => (
+              <li key={v.before} className="sg-versus-row">
+                <span className="sg-cross" aria-hidden="true">
+                  <X className="size-3.5" strokeWidth={3} />
+                </span>
+                {v.before}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="sg-versus sg-versus-new sg-rise">
+          <h3 className="sg-versus-head">Marketing on autopilot</h3>
+          <ul className="mt-6 flex flex-col gap-5">
+            {VERSUS.map((v) => (
+              <li key={v.after} className="sg-versus-row">
+                <span className="sg-tick sg-tick-light" aria-hidden="true">
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+                {v.after}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Three steps to start, ending in the sign-up button. */
+export function StepsSection({ signIn }: { signIn: string }) {
+  return (
+    <section id="start" aria-labelledby="start-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+      <div className="mx-auto max-w-3xl text-center">
+        <p className="sg-eyebrow">Getting started</p>
+        <h2 id="start-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
+          Three steps. <span className="sg-gradient">Then it runs.</span>
+        </h2>
+      </div>
+      <ol className="mt-14 grid gap-4 md:grid-cols-3 md:gap-6">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="sg-step sg-rise">
+            <span className="sg-step-n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <Icon3D name={s.icon} size={88} className="sg-float" />
+            <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.title}</h3>
+            <p className="sg-muted mt-2 text-[15px] leading-relaxed">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-12 text-center">
+        <a href={signIn} className="sg-btn sg-btn-primary h-14 px-8 text-base">
+          Start growing <ArrowRight className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}

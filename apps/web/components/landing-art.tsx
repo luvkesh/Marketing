@@ -11,7 +11,7 @@ import type { Art } from "@/lib/site";
 export function Icon3D({ name, size = 64, className = "" }: { name: string; size?: number; className?: string }) {
   return (
     <Image
-      src={`/landing/icons/${name}.webp`}
+      src={`/art/icons/${name}.svg`}
       alt=""
       width={size}
       height={size}
@@ -200,7 +200,7 @@ export function FeatureArt({ art, icon }: { art: Art; icon: string }) {
 export function ControlArt() {
   return (
     <div className="sg-stage sg-stage-control">
-      <Icon3D name="shield" size={112} className="sg-float sg-stage-icon" />
+      <Icon3D name="shield-check" size={112} className="sg-float sg-stage-icon" />
       <div className="sg-window">
         <div className="sg-window-bar">
           <span>AI controls</span>

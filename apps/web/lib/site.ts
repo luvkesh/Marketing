@@ -55,10 +55,10 @@ export type Pain = { pain: string; icon: string };
 
 /** Common marketing pains for owners and CMOs. A few words each: people skim. */
 export const PAINS: Pain[] = [
-  { pain: "Marketing keeps slipping", icon: "hourglass-not-done" },
-  { pain: "Ad spend you can't track", icon: "money-with-wings" },
-  { pain: "Reports you can't trust", icon: "magnifying-glass-tilted-left" },
-  { pain: "A team you can't afford", icon: "money-bag" },
+  { pain: "Marketing keeps slipping", icon: "hourglass" },
+  { pain: "Ad spend you can't track", icon: "banknote-arrow-up" },
+  { pain: "Reports you can't trust", icon: "search" },
+  { pain: "A team you can't afford", icon: "wallet" },
 ];
 
 export type Art = "plan" | "create" | "publish" | "ads" | "results";
@@ -78,7 +78,7 @@ export const FEATURES: Feature[] = [
     eyebrow: "Plan",
     title: "Your month, planned before Monday.",
     body: "Research, ideas and a full content calendar, each tied to your goals.",
-    icon: "spiral-calendar",
+    icon: "calendar",
     art: "plan",
     chips: ["Market research", "Growth ideas", "Content calendar"],
   },
@@ -86,7 +86,7 @@ export const FEATURES: Feature[] = [
     eyebrow: "Create",
     title: "Content that sounds like you.",
     body: "Posts, emails, pages and ads from one brief, checked against your brand rules.",
-    icon: "memo",
+    icon: "notebook-pen",
     art: "create",
     chips: ["Your brand voice", "Brand checks", "Approved claims"],
   },
@@ -110,7 +110,7 @@ export const FEATURES: Feature[] = [
     eyebrow: "Measure",
     title: "Numbers you can trust.",
     body: "Results from your own accounts, with the source behind every number.",
-    icon: "chart-increasing",
+    icon: "trending-up",
     art: "results",
     chips: ["Your own data", "Source on every number", "No guesses"],
   },
@@ -119,8 +119,8 @@ export const FEATURES: Feature[] = [
 export type Guardrail = { title: string; icon: string };
 
 export const GUARDRAILS: Guardrail[] = [
-  { title: "You set what needs approval", icon: "shield" },
-  { title: "Pause everything in one tap", icon: "pause-button" },
+  { title: "You set what needs approval", icon: "shield-check" },
+  { title: "Pause everything in one tap", icon: "circle-pause" },
   { title: "Your passwords stay yours", icon: "key" },
 ];
 

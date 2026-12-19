@@ -167,7 +167,7 @@
 
 /* ---------- 3D icons, eyebrows, chips ---------- */
 .sg-3d {
-  filter: drop-shadow(0 18px 24px rgb(66 72 140 / 0.25));
+  filter: drop-shadow(0 8px 14px rgb(4 60 42 / 0.28));
   user-select: none;
 }
 .sg-float {

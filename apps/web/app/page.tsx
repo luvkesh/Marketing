@@ -62,7 +62,7 @@ function Logo({ id }: { id: string }) {
 /** 3D icons floating around the hero headline, on wide screens only. */
 const HERO_ICONS = [
   { name: "rocket", className: "left-[6%] top-[18%]", size: 96, delay: "0s" },
-  { name: "chart-increasing", className: "right-[7%] top-[14%]", size: 104, delay: "1.2s" },
+  { name: "trending-up", className: "right-[7%] top-[14%]", size: 104, delay: "1.2s" },
   { name: "megaphone", className: "left-[11%] top-[52%]", size: 84, delay: "0.6s" },
   { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, delay: "1.8s" },
 ];

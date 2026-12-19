@@ -1,8 +1,8 @@
 name: Deploy staging
 
-# Every merge to main deploys to staging (backlog 1.1.4). Does nothing until the
-# repository's "staging" environment has the AWS_DEPLOY_ROLE_ARN variable
-# (output of infra/terraform/bootstrap). No AWS keys are stored: the job exchanges
+# Every merge to main deploys to staging (backlog 1.1.4). Needs the "staging" environment's
+# AWS_DEPLOY_ROLE_ARN variable (output of infra/terraform/bootstrap). Environment variables
+# are not visible to a job-level `if`, so the job always runs and fails fast without it. No AWS keys are stored: the job exchanges
 # GitHub's OIDC token for a short-lived role session.
 on:
   push:
@@ -20,7 +20,6 @@ concurrency:
 jobs:
   deploy:
     name: Build, scan, migrate, roll out
-    if: vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
     environment: staging
     env:

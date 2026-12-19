@@ -1,11 +1,41 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
+import "@/app/ai-search.css";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
-import { SUGGESTION_TITLE, heard, outsideLink, type Tally } from "@/lib/ai-search";
+import { SUGGESTION_TITLE, counts, heard, outsideLink, topSources } from "@/lib/ai-search";
 
 import { addQuestion, checkWeekly, saveProfile, setQuestionStatus, startCheck } from "./actions";
+
+const FIX_ICON: Record<keyof typeof SUGGESTION_TITLE, LucideIcon> = {
+  make_page: FilePlus2,
+  improve_page: PencilLine,
+  get_listed: Megaphone,
+  fix_cited_page: FileSearch,
+};
+
+const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+/** A coloured tile with the assistant's first letter; its name is always written beside it. */
+function Avatar({ provider, name, size }: { provider: string; name: string; size?: "sm" }) {
+  return (
+    <span className="ais-avatar" data-provider={provider} data-size={size} aria-hidden="true">
+      {name.charAt(0)}
+    </span>
+  );
+}
+
+/** A share as a bar. The words beside it carry the value. */
+function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "muted" }) {
+  const width = whole > 0 ? Math.round((part / whole) * 100) : 0;
+  return (
+    <div className="ais-meter" aria-hidden="true">
+      <span data-tone={tone} style={{ width: `${width}%` }} />
+    </div>
+  );
+}
 
 /**
  * AI search (backlog AS.5): whether ChatGPT, Gemini and Perplexity name the business when
@@ -39,10 +69,16 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
       ])
     : [null, null];
   const nameOf = new Map<string, string>(assistants.map((a) => [a.key, a.name]));
-  const connected = assistants.filter((a) => a.available);
   const active = questions.filter((q) => q.status === "active");
   const demo = latest?.data_realm === "demo";
   const asked = detail ? [...new Set(detail.answers.map((a) => a.question))] : [];
+  const all = latest?.tallies.find((t) => t.provider === null) ?? null;
+  const total = all ? counts(all) : null;
+  const ring = 2 * Math.PI * 52;
+  const history = latest ? checks.filter((c) => c.data_realm === latest.data_realm).reverse() : [];
+  const sources = detail ? topSources(detail.answers.filter((a) => a.status === "answered")) : [];
+  const rivals = latest ? latest.competitors.filter((c) => c.answers > 0) : [];
+  const answeredTotal = total?.answered ?? 0;
 
   return (
     <>
@@ -52,139 +88,249 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
       />
       {latest?.status === "running" ? <PollRefresh seconds={5} /> : null}
 
-      <section aria-label="Latest check" className="mb-8">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <h2 className="font-medium">Latest check</h2>
-          {latest ? (
-            <span className="text-[13px] text-fg-muted">
-              {new Date(latest.checked_on).toLocaleDateString("en-IN", { dateStyle: "medium" })}
-            </span>
-          ) : null}
-          {demo ? <Badge tone="warning">demo</Badge> : null}
-          {latest?.status === "running" ? <Badge tone="info">asking…</Badge> : null}
-        </div>
-        {latest === null ? (
-          <Card>
-            <EmptyState title="No check yet">
-              Add the questions your customers ask, then press Check now.
-            </EmptyState>
-          </Card>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {latest.tallies.map((t: Tally) => (
-              <Card key={t.provider ?? "all"} data-testid="ai-search-tally">
-                <h3 className="text-[13px] text-fg-muted">
-                  {t.provider ? (nameOf.get(t.provider) ?? t.provider) : "All assistants"}
-                </h3>
-                <p className="mt-1 font-medium">{heard(t)}</p>
-                <p className="mt-1 text-[12px] text-fg-muted">
-                  {t.cited.status === "ok" ? `Your site was a source in ${t.cited.value}.` : (t.named.reason ?? "")}
+      <section aria-label="Latest check" className="mb-10">
+        <div className="ais-hero">
+          <div className="ais-score">
+            {latest === null ? (
+              <EmptyState title="No check yet">Add the questions your customers ask, then press Check now.</EmptyState>
+            ) : (
+              <>
+                <div className="ais-ring">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle className="ais-ring-track" cx="60" cy="60" r="52" />
+                    {total ? (
+                      <circle
+                        className="ais-ring-fill"
+                        cx="60"
+                        cy="60"
+                        r="52"
+                        strokeDasharray={ring}
+                        strokeDashoffset={ring * (1 - total.named / total.answered)}
+                      />
+                    ) : null}
+                  </svg>
+                  <div className="ais-ring-text">
+                    <span className="ais-ring-number">{total ? total.named : "—"}</span>
+                    <span className="ais-ring-of">{total ? `of ${total.answered}` : "no answers yet"}</span>
+                  </div>
+                </div>
+                <p className="font-medium" data-testid="ai-search-tally">
+                  {all ? heard(all) : "No answers yet"}
                 </p>
-              </Card>
-            ))}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="ais-pill">Latest check, {day(latest.checked_on)}</span>
+                  {demo ? <Badge tone="warning">demo</Badge> : null}
+                  {latest.status === "running" ? <Badge tone="info">asking…</Badge> : null}
+                </div>
+              </>
+            )}
           </div>
-        )}
-        <div className="mt-3 flex flex-wrap items-start gap-3">
-          <ActionForm
-            action={startCheck.bind(null, org, brand, "live")}
-            submitLabel="Check now"
-            pendingLabel="Asking…"
-          />
-          <ActionForm
-            action={startCheck.bind(null, org, brand, "demo")}
-            submitLabel="Try with test data"
-            variant="secondary"
-            pendingLabel="Asking…"
-          />
-          {weekly ? null : (
-            <ActionForm
-              action={checkWeekly.bind(null, org, brand)}
-              submitLabel="Check every week"
-              variant="secondary"
-            />
-          )}
+
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="ais-assistants">
+              {assistants.map((a) => {
+                const tally = latest?.tallies.find((t) => t.provider === a.key) ?? null;
+                const n = tally ? counts(tally) : null;
+                return (
+                  <div key={a.key} className="ais-glass" data-testid={tally ? "ai-search-tally" : undefined}>
+                    <div className="flex items-center gap-2.5">
+                      <Avatar provider={a.key} name={a.name} />
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[15px] font-semibold">{a.name}</h3>
+                        <span className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                          <span className="ais-dot" data-on={a.available} />
+                          {a.available ? "Connected" : "Not connected yet"}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="ais-big mt-3">
+                      {n ? n.named : "—"}
+                      {n ? <span className="text-[15px] font-medium text-fg-muted"> of {n.answered}</span> : null}
+                    </p>
+                    <div className="mt-2">
+                      <Meter part={n?.named ?? 0} whole={n?.answered ?? 0} />
+                    </div>
+                    <p className="mt-2 text-[12px] text-fg-muted">
+                      {tally ? heard(tally) : "Not asked yet"}
+                      {n ? `. Your site was a source in ${n.cited}.` : ""}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-start gap-3">
+              <ActionForm action={startCheck.bind(null, org, brand, "live")} submitLabel="Check now" pendingLabel="Asking…" />
+              <ActionForm
+                action={startCheck.bind(null, org, brand, "demo")}
+                submitLabel="Try with test data"
+                variant="secondary"
+                pendingLabel="Asking…"
+              />
+              {weekly ? (
+                <a
+                  className="ais-pill self-center"
+                  data-testid="ai-search-weekly"
+                  href={`/o/${org}/b/${brand}/schedules`}
+                >
+                  <CalendarClock className="size-3.5" aria-hidden="true" />
+                  Checked every week. Change the schedule
+                </a>
+              ) : (
+                <ActionForm action={checkWeekly.bind(null, org, brand)} submitLabel="Check every week" variant="secondary" />
+              )}
+            </div>
+            {assistants.some((a) => !a.available) ? (
+              <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
+                Not connected yet:{" "}
+                {assistants
+                  .filter((a) => !a.available)
+                  .map((a) => a.name)
+                  .join(", ")}
+                . Until they are, a check with test data shows how this page works. Test answers are made up.
+              </p>
+            ) : null}
+          </div>
         </div>
-        {weekly ? (
-          <p className="mt-2 text-[13px] text-fg-muted" data-testid="ai-search-weekly">
-            Checked on a schedule.{" "}
-            <a className="underline" href={`/o/${org}/b/${brand}/schedules`}>
-              See or change the schedule
-            </a>
-          </p>
-        ) : null}
-        {connected.length < assistants.length ? (
-          <p className="mt-2 text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
-            Not connected yet: {assistants.filter((a) => !a.available).map((a) => a.name).join(", ")}. Until
-            they are, a check with test data shows how this page works. Test answers are made up.
-          </p>
-        ) : null}
-        {checks.length > 1 ? (
-          <Disclosure label="Earlier checks" openLabel="Hide earlier checks">
-            <ul className="mt-2 divide-y divide-border text-[13px]">
-              {checks.slice(1).map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 py-2">
-                  <span>{new Date(c.checked_on).toLocaleDateString("en-IN", { dateStyle: "medium" })}</span>
-                  {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
-                  <span className="text-fg-muted">{c.tallies[0] ? heard(c.tallies[0]) : ""}</span>
-                </li>
-              ))}
-            </ul>
-          </Disclosure>
-        ) : null}
       </section>
 
-      {advice && advice.suggestions.length > 0 ? (
-        <section aria-label="What to fix" className="mb-8">
-          <h2 className="mb-2 font-medium">What to fix</h2>
-          <div className="flex flex-col gap-2">
-            {advice.suggestions.map((s, i) => (
-              <Card key={`${s.question_id}-${s.kind}-${i}`} data-testid="ai-search-suggestion">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-medium">{SUGGESTION_TITLE[s.kind]}</span>
-                  {demo ? <Badge tone="warning">demo</Badge> : null}
-                </div>
-                <p className="mt-1 text-[13px] text-fg-muted">For “{s.question}”</p>
-                <p className="mt-1 text-[14px]">{s.text}</p>
-                {s.page_url && outsideLink(s.page_url) ? (
-                  <a
-                    className="mt-1 inline-block break-all text-[13px] underline"
-                    href={s.page_url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                  >
-                    {s.page_url}
-                  </a>
-                ) : null}
-              </Card>
-            ))}
+      {latest && (history.length > 1 || sources.length > 0 || rivals.length > 0) ? (
+        <section aria-label="At a glance" className="mb-10 grid gap-4 lg:grid-cols-3">
+          <div className="ais-panel">
+            <h2 className="font-semibold">Over time</h2>
+            <p className="mb-3 text-[12px] text-fg-muted">Sampled answers that named you, check by check.</p>
+            <div className="ais-bars">
+              {history.map((c) => {
+                const t = c.tallies.find((x) => x.provider === null);
+                const n = t ? counts(t) : null;
+                return (
+                  <div key={c.id} className="ais-bar-row">
+                    <span>{day(c.checked_on)}</span>
+                    <Meter part={n?.named ?? 0} whole={n?.answered ?? 0} />
+                    <span className="tabular-nums text-fg-muted">{n ? `${n.named} of ${n.answered}` : "no answers"}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {history.length < 2 ? (
+              <p className="mt-3 text-[12px] text-fg-muted">One check so far. The next ones line up here.</p>
+            ) : null}
           </div>
-          <p className="mt-2 text-[12px] text-fg-muted">
-            These are the gaps the sampled answers show. No fix can promise a mention.
+          <div className="ais-panel">
+            <h2 className="font-semibold">Where the answers come from</h2>
+            <p className="mb-3 text-[12px] text-fg-muted">Sites the sampled answers used as a source.</p>
+            {sources.length === 0 ? (
+              <p className="text-[13px] text-fg-muted">No sources in this check.</p>
+            ) : (
+              <div className="ais-bars">
+                {sources.map((s) => (
+                  <div key={s.domain} className="ais-bar-row">
+                    <span className="truncate">
+                      {s.domain}
+                      {s.own ? " (yours)" : ""}
+                    </span>
+                    <Meter part={s.answers} whole={answeredTotal} tone={s.own ? undefined : "muted"} />
+                    <span className="tabular-nums text-fg-muted">
+                      {s.answers} of {answeredTotal}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ais-panel">
+            <h2 className="font-semibold">Who else is named</h2>
+            <p className="mb-3 text-[12px] text-fg-muted">Competitors on your list that the sampled answers named.</p>
+            {rivals.length === 0 ? (
+              <p className="text-[13px] text-fg-muted">
+                None of the competitors on your list was named.{" "}
+                <a className="underline" href={`/o/${org}/b/${brand}/competitors`}>
+                  See your competitors
+                </a>
+              </p>
+            ) : (
+              <div className="ais-bars">
+                {rivals.map((r) => (
+                  <div key={r.competitor_id} className="ais-bar-row">
+                    <span className="truncate">{r.name}</span>
+                    <Meter part={r.answers} whole={answeredTotal} tone="muted" />
+                    <span className="tabular-nums text-fg-muted">
+                      {r.answers} of {answeredTotal}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {advice && advice.suggestions.length > 0 ? (
+        <section aria-label="What to fix" className="mb-10">
+          <h2 className="mb-1 text-lg font-semibold tracking-tight">What to fix</h2>
+          <p className="mb-3 text-[13px] text-fg-muted">
+            The gaps the sampled answers show, biggest first. No fix can promise a mention.
           </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {advice.suggestions.map((s, i) => {
+              const Icon = FIX_ICON[s.kind];
+              return (
+                <div key={`${s.question_id}-${s.kind}-${i}`} className="ais-panel ais-fix" data-testid="ai-search-suggestion">
+                  <span className="ais-fix-icon">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold">{SUGGESTION_TITLE[s.kind]}</h3>
+                      {demo ? <Badge tone="warning">demo</Badge> : null}
+                    </div>
+                    <p className="mt-1 text-[13px] text-fg-muted">For “{s.question}”</p>
+                    <p className="mt-2 text-[14px] leading-relaxed">{s.text}</p>
+                    {s.missing.length > 0 ? (
+                      <p className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+                        Left you out:
+                        {s.missing.map((m) => (
+                          <span key={m} className="inline-flex items-center gap-1.5">
+                            <Avatar provider={m} name={nameOf.get(m) ?? m} size="sm" />
+                            {nameOf.get(m) ?? m}
+                          </span>
+                        ))}
+                      </p>
+                    ) : null}
+                    {s.page_url && outsideLink(s.page_url) ? (
+                      <a className="ais-source mt-3" href={s.page_url} target="_blank" rel="noopener noreferrer nofollow">
+                        <span className="truncate">{s.page_url}</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       ) : null}
 
       {detail && asked.length > 0 ? (
-        <section aria-label="Answers" className="mb-8">
-          <h2 className="mb-2 font-medium">Answers</h2>
-          <div className="flex flex-col gap-3">
+        <section aria-label="Answers" className="mb-10">
+          <h2 className="mb-1 text-lg font-semibold tracking-tight">Answers</h2>
+          <p className="mb-3 text-[13px] text-fg-muted">What each assistant said, with the sites it used.</p>
+          <div className="grid items-start gap-4 xl:grid-cols-2">
             {asked.map((question) => (
-              <Card key={question} data-testid="ai-search-question-answers">
-                <h3 className="font-medium">{question}</h3>
-                <ul className="mt-2 divide-y divide-border">
+              <div key={question} className="ais-panel" data-testid="ai-search-question-answers">
+                <h3 className="text-[17px] font-semibold tracking-tight">“{question}”</h3>
+                <ul className="mt-3 flex flex-col gap-3">
                   {detail.answers
                     .filter((a) => a.question === question)
                     .map((a) => (
-                      <li key={a.id} className="py-2 text-[13px]" data-testid="ai-search-answer">
+                      <li key={a.id} className="text-[13px]" data-testid="ai-search-answer">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="w-24 font-medium">{nameOf.get(a.provider) ?? a.provider}</span>
+                          <Avatar provider={a.provider} name={nameOf.get(a.provider) ?? a.provider} size="sm" />
+                          <span className="w-20 font-medium">{nameOf.get(a.provider) ?? a.provider}</span>
                           {a.status === "answered" ? (
                             <>
-                              <Badge tone={a.named ? "success" : "neutral"}>
-                                {a.named ? "Named you" : "Did not name you"}
-                              </Badge>
+                              <Badge tone={a.named ? "success" : "neutral"}>{a.named ? "Named you" : "Did not name you"}</Badge>
                               {a.cited ? <Badge tone="info">Used your site</Badge> : null}
-                              {a.competitors.filter((c) => c.named).length > 0 ? (
+                              {a.competitors.some((c) => c.named) ? (
                                 <span className="text-fg-muted">
                                   Named{" "}
                                   {a.competitors
@@ -204,25 +350,25 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                         </div>
                         {a.status === "answered" && a.answer ? (
                           <Disclosure label="Read the answer" openLabel="Hide the answer">
-                            <p className="mt-2 whitespace-pre-wrap">{a.answer}</p>
+                            <p className="ais-bubble mt-2">{a.answer}</p>
                             {a.sources.length > 0 ? (
-                              <ul className="mt-2 list-disc pl-5" aria-label="Sources">
+                              <ul className="mt-2 flex flex-wrap gap-2" aria-label="Sources">
                                 {a.sources.map((s) => (
-                                  <li key={s.url}>
+                                  <li key={s.url} className="max-w-full">
                                     {outsideLink(s.url) ? (
                                       <a
-                                        className="break-all underline"
+                                        className="ais-source"
+                                        data-own={s.own}
                                         href={s.url}
                                         target="_blank"
                                         rel="noopener noreferrer nofollow"
                                       >
-                                        {s.title || s.domain}
+                                        <span className="truncate">{s.title || s.domain}</span>
+                                        <span className="text-fg-muted">{s.own ? "yours" : s.domain}</span>
                                       </a>
                                     ) : (
-                                      <span>{s.title || s.domain}</span>
-                                    )}{" "}
-                                    <span className="text-fg-muted">{s.domain}</span>
-                                    {s.own ? <Badge tone="info">yours</Badge> : null}
+                                      <span className="ais-source">{s.title || s.domain}</span>
+                                    )}
                                   </li>
                                 ))}
                               </ul>
@@ -244,70 +390,79 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                       </li>
                     ))}
                 </ul>
-              </Card>
+              </div>
             ))}
           </div>
         </section>
       ) : null}
 
-      <section aria-label="Your questions" className="mb-8">
-        <h2 className="mb-2 font-medium">Your questions</h2>
-        {questions.length === 0 ? (
-          <Card>
-            <EmptyState title="No questions yet">
-              Write what a customer would type, such as “best travel agent in Delhi for Europe trips”.
-            </EmptyState>
-          </Card>
-        ) : (
-          <Card>
-            <ul className="divide-y divide-border" aria-label="Questions asked">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section aria-label="Your questions" className="ais-panel">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-semibold tracking-tight">Your questions</h2>
+            <span className="ais-pill">{active.length} of 20 in use</span>
+          </div>
+          {questions.length === 0 ? (
+            <p className="mt-2 text-[13px] text-fg-muted">
+              No questions yet. Write what a customer would type, such as “best travel agent in Delhi for Europe trips”.
+            </p>
+          ) : (
+            <ul className="mt-2 divide-y divide-border" aria-label="Questions asked">
               {questions.map((q) => (
-                <li key={q.id} className="flex flex-wrap items-center gap-3 py-2 text-[13px]" data-testid="ai-search-question">
+                <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[14px]" data-testid="ai-search-question">
                   <span className="min-w-0 flex-1">{q.text}</span>
                   {q.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                   <ActionForm
                     action={setQuestionStatus.bind(null, org, brand, q.id, q.status === "active" ? "paused" : "active")}
                     submitLabel={q.status === "active" ? "Pause" : "Ask again"}
                     variant="secondary"
+                    className="flex items-center gap-2"
                   />
                 </li>
               ))}
             </ul>
-          </Card>
-        )}
-        <Card className="mt-3">
+          )}
           <ActionForm
             action={addQuestion.bind(null, org, brand)}
             submitLabel="Add question"
             resetOnSuccess
-            className="flex flex-col gap-3"
+            className="mt-4 flex flex-col gap-3"
           >
             <Field
               id="ai-question"
               label="A question customers ask"
-              hint={`Leave your business name out: the point is whether the assistant brings it up. ${active.length} of 20 in use.`}
+              hint="Leave your business name out: the point is whether the assistant brings it up."
             >
-              <Input id="ai-question" name="text" required minLength={5} maxLength={300} />
+              <Input id="ai-question" name="text" required minLength={5} maxLength={300} placeholder="best travel agent for Europe trips" />
             </Field>
           </ActionForm>
-        </Card>
-      </section>
+        </section>
 
-      <section aria-label="What counts as you">
-        <h2 className="mb-2 font-medium">What counts as you</h2>
-        <Card>
-          <p className="text-[13px] text-fg-muted">
-            An answer names you when it has one of these names as whole words: {profile.names.join(", ")}.
+        <section aria-label="What counts as you" className="ais-panel">
+          <h2 className="text-lg font-semibold tracking-tight">What counts as you</h2>
+          <p className="mt-1 text-[13px] text-fg-muted">An answer names you when it has one of these names as whole words.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {profile.names.map((n) => (
+              <span key={n} className="ais-source">
+                {n}
+              </span>
+            ))}
+          </div>
+          <p className="mt-4 text-[13px] text-fg-muted">
             {profile.domains.length > 0
-              ? ` It uses your site when a source is on ${profile.domains.join(", ")}.`
-              : " Add your website below to see when an answer uses it as a source."}
+              ? "It uses your site when a source is on one of these."
+              : "Add your website to see when an answer uses it as a source."}
           </p>
-          <Disclosure label="Change names and websites" openLabel="Close" keepMounted>
-            <ActionForm
-              action={saveProfile.bind(null, org, brand)}
-              submitLabel="Save"
-              className="mt-3 grid gap-3 sm:grid-cols-2"
-            >
+          <div className="mt-3 flex flex-wrap gap-2">
+            {profile.domains.map((d) => (
+              <span key={d} className="ais-source" data-own="true">
+                {d}
+              </span>
+            ))}
+            <span className="ais-pill">Asked for {profile.country}</span>
+          </div>
+          <Disclosure label="Change names and websites" openLabel="Close" keepMounted className="mt-3">
+            <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save" className="mt-3 grid gap-3">
               <Field id="ai-names" label="Other spellings of your name (comma separated)">
                 <Input id="ai-names" name="names" defaultValue={profile.extra_names.join(", ")} />
               </Field>
@@ -319,8 +474,8 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
               </Field>
             </ActionForm>
           </Disclosure>
-        </Card>
-      </section>
+        </section>
+      </div>
     </>
   );
 }

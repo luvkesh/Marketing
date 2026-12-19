@@ -40,3 +40,28 @@ export function outsideLink(url: string): boolean {
     return false;
   }
 }
+
+/** Named and answered counts of a tally as numbers; null when the assistant gave no answer. */
+export function counts(t: Tally): { named: number; answered: number; cited: number } | null {
+  if (t.named.status !== "ok" || t.answered.status !== "ok") return null;
+  const answered = Number(t.answered.value);
+  if (!Number.isFinite(answered) || answered <= 0) return null;
+  return { named: Number(t.named.value), answered, cited: t.cited.status === "ok" ? Number(t.cited.value) : 0 };
+}
+
+/** The sites the sampled answers were built from, most used first: one count per answer. */
+export function topSources(
+  answers: readonly { sources: readonly { domain: string; own: boolean }[] }[],
+  limit = 6,
+): { domain: string; own: boolean; answers: number }[] {
+  const seen = new Map<string, { domain: string; own: boolean; answers: number }>();
+  for (const answer of answers) {
+    const domains = new Map(answer.sources.map((s) => [s.domain, s.own]));
+    for (const [domain, own] of domains) {
+      const row = seen.get(domain) ?? { domain, own, answers: 0 };
+      row.answers += 1;
+      seen.set(domain, row);
+    }
+  }
+  return [...seen.values()].sort((a, b) => b.answers - a.answers || a.domain.localeCompare(b.domain)).slice(0, limit);
+}

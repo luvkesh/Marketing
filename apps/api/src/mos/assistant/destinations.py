@@ -167,6 +167,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="calendar/{id}",
         ),
         _d(
+            "festivals",
+            "Festivals and seasons: holidays, festivals, travel seasons and sales to plan "
+            "posts around, and when to start.",
+        ),
+        _d(
             "calendar/plans",
             "Monthly plans: calendar plans the AI drafted, waiting for a person to approve.",
             record_path="calendar/plans/{id}",
@@ -189,13 +194,22 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Community: comments people left on your posts, with suggested replies.",
         ),
         _d(
+            "reviews",
+            "Reviews: what customers say on Google and the app stores, and your replies.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
+        _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",
             record_path="website/{id}",
+        ),
+        _d(
+            "page-tests",
+            "Page tests: a page of your site against new versions, and which gets more enquiries.",
         ),
         _d(
             "website/seo",
@@ -210,6 +224,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "hear from you.",
             roles=_PEOPLE_DATA,
             record_path="contacts/{id}",
+        ),
+        _d(
+            "leads",
+            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            roles=_PEOPLE_DATA,
         ),
         _d(
             "email",
@@ -247,6 +266,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
             "after costs.",
         ),
+        _d(
+            "voice",
+            "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
+        ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(
             "plan",
@@ -259,6 +282,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "and email.",
         ),
         _d("team", "Team: who has access and their roles; invite people."),
+        _d("alerts", "Alerts: what is waiting for you, and how to add the app to your phone."),
         _d(
             "preferences",
             "Preferences: light, dark or auto theme, the app's language, and the "

@@ -35,6 +35,7 @@ from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
 from mos.ads.models import AdReview
+from mos.alerts import service as alerts
 from mos.core.config import Settings
 from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
@@ -76,6 +77,8 @@ from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_query_pages import query_page_rows
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
+from tests.test_site_changes import page_at
+from tests.test_site_publishing import site_at
 from tests.test_trends import weeks as trend_weeks
 from tests.test_video_plans import posted as video_post
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
@@ -94,8 +97,10 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "alerts/": "alert",
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
+    "season-events/": "season_event",
     "scheduled-tasks/": "scheduled_task",
     "video-jobs/": "video_job",
     "assistant/messages/": "assistant_message",
@@ -117,14 +122,21 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "reviews/": "review",
+    "review-replies/": "review_reply",
     "competitor-watches/": "competitor_watch",
+    "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
     "external-replies/": "community_external_reply",
     "competitors/": "competitor",
-    "ad-account-details/": "ad_account_detail",
+    "creator-outreach/": "creator_outreach",
+    "creators/": "creator",
     "contacts/": "contact",
+    "leads/": "contact",
+    "crm-syncs/": "crm_sync",
+    "ad-account-details/": "ad_account_detail",
     "customer-groups/snapshots/": "customer_group_snapshot",
     "referral-programmes/": "referral_programme",
     "checkouts/": "checkout",
@@ -159,6 +171,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
     "page-refreshes/": "page_refresh_signal",
+    "page-tests/": "page_test",
     "query-pages/": "query_page_signal",
     "pauses/": "pause_switch",
     "products/": "product",
@@ -513,6 +526,7 @@ SEED: dict[str, dict[str, Any]] = {
         "target": "https://www.facebook.com/ads/library/?id=1",
         "realm": "demo",
     },
+    "POST /voc-themes": {"name": "Price", "terms": ["price"]},
     "POST /experiments": {
         "kpi_key": "ctr",
         "baseline": "5",
@@ -527,6 +541,8 @@ SEED: dict[str, dict[str, Any]] = {
     },
     "POST /ad-account-details": {"platform": "meta_ads", "account_ref": "1234567890"},
     "POST /contacts": {"email": "b-contact@example.test"},
+    "POST /season-events": {"name": "b-sale", "kind": "sale", "starts_on": "2027-06-01"},
+    "POST /season-events/starter": {"list": "india_holidays_2027"},
     "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
     "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
     "POST /integrations": {"platform": "simulated_social"},
@@ -553,6 +569,7 @@ SEED: dict[str, dict[str, Any]] = {
     },
     "POST /sites/{site_id}/zones": {"kind": "path", "pattern": "/offers/**"},
     "POST /sites": {"base_url": "https://example.test"},
+    "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
 }
 
@@ -681,6 +698,24 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     submitted = await submit_template(t, await wa_broadcast(t, test_db), wa)
     assert submitted.status_code == 201, submitted.text
 
+    # Reviews of an app, read by a sync, with a reply queued to one of them.
+    play = await connect(t, "simulated_google_play", f"b-play-{uuid4().hex[:8]}")
+    today = datetime.now(UTC).date()
+    window = {"resource": "reviews", "window_start": str(today - timedelta(days=7)),
+              "window_end": str(today)}  # fmt: skip
+    read = await client.post(
+        f"{t.base}/integrations/{play['id']}/sync", json=window, headers=auth(t.subs["owner"])
+    )
+    assert read.status_code == 201, read.text
+    assert read.json()["reviews_new"], read.text
+    review = (await client.get(f"{t.base}/reviews", headers=auth(t.subs["owner"]))).json()[0]
+    replied = await client.post(
+        f"{t.base}/reviews/{review['id']}/replies",
+        json={"text": MARKER, "idempotency_key": f"b-reply-{uuid4()}"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert replied.status_code == 201, replied.text
+
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
@@ -758,6 +793,23 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     started = await t.made("owner", "POST", f"/experiments/{experiment['id']}/start", None)
     assert started["decision"] == "allow", started
     await t.made("owner", "POST", f"/experiments/{experiment['id']}/analyses", None)
+    # A landing page test of the /about page of a simulated WordPress site.
+    cms_site = await site_at(t, f"b-wp-{uuid4().hex[:8]}")
+    about = await page_at(t, cms_site, "/about")
+    await t.made(
+        "marketer",
+        "POST",
+        "/page-tests",
+        {
+            "name": "b-test",
+            "hypothesis": MARKER,
+            "site_id": cms_site["id"],
+            "page_ref": about["ref"],
+            "kpi_key": "landing_key_event_rate",
+            "baseline": "5",
+            "minimum_detectable_effect": "2",
+        },
+    )
     await learning(test_db, t.org)
 
     manual = await data_source(client, t.base, t.subs["owner"])
@@ -778,6 +830,32 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
     assert ran.status_code == 201, ran.text
     assert ran.json()["result_ref_type"] == "results_report", ran.text
+    # A scored lead sent to a CRM twin.
+    hubspot = await connect(t, "simulated_hubspot", f"b-hub-{uuid4().hex[:8]}")
+    opt_in = {
+        "channel": "email",
+        "status": "opted_in",
+        "method": "double_opt_in",
+        "evidence": "Confirmed by link",
+        "notice_version": "privacy-1",
+    }
+    body = {"email": "b-lead@example.test", "data_realm": "demo", "consent": [opt_in]}
+    await t.made("owner", "POST", "/contacts", body)
+    sync = {"integration_account_id": hubspot["id"], "idempotency_key": f"b-crm-{uuid4()}"}
+    await t.made("owner", "POST", "/crm-syncs", sync)
+    # An alert for B's owner (as an approval waiting would make one).
+    system = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(system, test_db.app_maker) as session:
+        await alerts.notify(
+            session,
+            system,
+            users=[await user_id_of(client, t.subs["owner"])],
+            kind="summary",
+            title=MARKER,
+            body=MARKER,
+            link_path="/",
+            source_key=f"b-alert-{uuid4()}",
+        )
 
     # A started checkout, as the brand's systems send it (signed orders API).
     shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])

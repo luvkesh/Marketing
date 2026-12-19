@@ -75,6 +75,7 @@ export const NAV: readonly NavItem[] = [
     group: "plan",
     aliases: ["automation", "recurring", "routine", "repeat", "cron", "every week"],
   },
+  { segment: "festivals", label: "Festivals & seasons", group: "plan", aliases: ["holidays", "festival planner", "travel seasons", "sales dates"] },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
@@ -83,6 +84,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
+  { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
     segment: "community",
     label: "Comments & messages",
@@ -95,10 +97,13 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["threads", "reddit", "discord", "forums"],
   },
+  { segment: "reviews", label: "Reviews", group: "reach", aliases: ["reputation", "ratings", "google reviews", "app reviews", "play store"] },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
+  { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
+  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
   {
@@ -107,12 +112,18 @@ export const NAV: readonly NavItem[] = [
     group: "results",
     aliases: ["results summary", "weekly report", "monthly report", "summaries"],
   },
-  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
+  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "attribution"] },
   {
     segment: "money",
     label: "Money",
     group: "results",
     aliases: ["roas", "mer", "cac", "return on ad spend", "ad spend", "profit", "commercial", "contribution"],
+  },
+  {
+    segment: "voice",
+    label: "What customers say",
+    group: "results",
+    aliases: ["voice of customer", "feedback", "customer themes", "what people say"],
   },
   { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits"] },
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
@@ -131,6 +142,7 @@ export const NAV: readonly NavItem[] = [
 
   { segment: "integrations", label: "Connected accounts", group: "settings", aliases: ["integrations", "connect", "google", "meta"] },
   { segment: "team", label: "Team", group: "settings", aliases: ["members", "invite", "people"] },
+  { segment: "alerts", label: "Alerts", group: "settings", aliases: ["notifications", "phone app", "mobile app", "install the app"] },
   {
     segment: "preferences",
     label: "Preferences",

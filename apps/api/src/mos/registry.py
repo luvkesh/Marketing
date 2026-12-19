@@ -2,6 +2,7 @@
 
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
+from mos.alerts import models as alerts_models
 from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
 from mos.audit import models as audit_models
@@ -18,6 +19,7 @@ from mos.competitors import models as competitors_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
 from mos.creative import video_models as creative_video_models
+from mos.creators import models as creators_models
 from mos.customers import models as customers_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
@@ -27,6 +29,7 @@ from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.leads import models as leads_models
 from mos.learnings import models as learnings_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
@@ -35,16 +38,20 @@ from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
 from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
+from mos.page_tests import models as page_tests_models
 from mos.planning import models as planning_models
 from mos.plans import models as plans_models
 from mos.publishing import models as publishing_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
+from mos.reputation import models as reputation_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
+from mos.seasons import models as seasons_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
 from mos.video import models as video_models
+from mos.voc import models as voc_models
 from mos.website import models as website_models
 from mos.whatsapp import models as whatsapp_models
 from mos.workflow import models as workflow_models
@@ -52,6 +59,7 @@ from mos.workflow import models as workflow_models
 __all__ = [
     "ads_models",
     "agents_models",
+    "alerts_models",
     "assistant_models",
     "audience_models",
     "audit_models",
@@ -68,6 +76,7 @@ __all__ = [
     "contacts_models",
     "creative_models",
     "creative_video_models",
+    "creators_models",
     "customers_models",
     "data_rights_models",
     "email_models",
@@ -77,6 +86,7 @@ __all__ = [
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "leads_models",
     "learnings_models",
     "marketing_review_models",
     "measurement_models",
@@ -85,16 +95,20 @@ __all__ = [
     "opportunities_models",
     "optimization_models",
     "outbox_models",
+    "page_tests_models",
     "planning_models",
     "plans_models",
     "publishing_models",
     "recovery_models",
     "reports_models",
+    "reputation_models",
     "research_models",
     "scheduled_tasks_models",
+    "seasons_models",
     "tenancy_models",
     "vault_models",
     "video_models",
+    "voc_models",
     "website_models",
     "whatsapp_models",
     "workflow_models",

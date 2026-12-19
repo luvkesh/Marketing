@@ -1,6 +1,32 @@
 "use client";
 
-import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
+import {
+  Camera,
+  Check,
+  CirclePause,
+  Coffee,
+  Gem,
+  Globe,
+  Hand,
+  IndianRupee,
+  Megaphone,
+  MousePointerClick,
+  ThumbsUp,
+  Heart,
+  Lightbulb,
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  PartyPopper,
+  Plane,
+  Play,
+  RotateCcw,
+  Scissors,
+  Shirt,
+  ShoppingBag,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import {
@@ -41,6 +67,48 @@ import type { Art } from "@/lib/site";
  * keeps anything: it is all in the page's own state.
  */
 
+/** A small picture for each option in a picker, by the option's id. */
+const OPTION_ICON: Record<string, LucideIcon> = {
+  travel: Plane,
+  cafe: Coffee,
+  boutique: Shirt,
+  salon: Scissors,
+  sales: ShoppingBag,
+  enquiries: MessagesSquare,
+  visits: Globe,
+  warm: Heart,
+  premium: Gem,
+  playful: PartyPopper,
+  instagram: Camera,
+  email: Mail,
+  whatsapp: MessageCircle,
+  suggest: Lightbulb,
+  ask: Hand,
+  alone: Zap,
+};
+
+/** A small picture for each channel named in the examples. */
+const CHANNEL_ICON: Record<string, LucideIcon> = {
+  Instagram: Camera,
+  Facebook: ThumbsUp,
+  Website: Globe,
+  Email: Mail,
+  WhatsApp: MessageCircle,
+  Ads: Megaphone,
+};
+
+function ChannelIcon({ name, className = "size-4" }: { name: string; className?: string }) {
+  const Icon = CHANNEL_ICON[name];
+  return Icon ? <Icon className={className} aria-hidden="true" /> : null;
+}
+
+const PROOF_ICON: Record<string, LucideIcon> = { visits: MousePointerClick, cost: IndianRupee, sales: ShoppingBag };
+
+function OptionIcon({ id }: { id: string }) {
+  const Icon = OPTION_ICON[id];
+  return Icon ? <Icon className="sgd-seg-icon" aria-hidden="true" /> : null;
+}
+
 function Choice<T extends string>({
   label,
   options,
@@ -66,6 +134,7 @@ function Choice<T extends string>({
             className="sgd-seg-btn"
             onClick={() => onChange(o.id)}
           >
+            <OptionIcon id={o.id} />
             {o.label}
           </button>
         ))}
@@ -137,13 +206,16 @@ function PlanDemo() {
                   onClick={() => setPicked(index)}
                 >
                   <span className="sg-cal-day">{day}</span>
-                  <span className="sgd-cal-chip">{p.channel}</span>
+                  <span className="sgd-cal-chip">
+                    <ChannelIcon name={p.channel} className="size-3.5" />
+                  </span>
                 </button>
               );
             })}
           </div>
           <div className="sgd-plan-item" aria-live="polite">
             <p className="sgd-plan-when">
+              <ChannelIcon name={item.channel} />
               Day {item.day} · {item.channel}
             </p>
             <p className="sgd-plan-title">{item.title}</p>
@@ -249,7 +321,10 @@ function PublishDemo() {
               const stage = publishStage(tick, i);
               return (
                 <li key={c} className={`sgd-publish-row sgd-stage-${stage}`}>
-                  <span className="sgd-publish-name">{c}</span>
+                  <span className="sgd-publish-name">
+                    <ChannelIcon name={c} />
+                    {c}
+                  </span>
                   <span className="sgd-track" aria-hidden="true">
                     <span style={{ width: `${(stage / (PUBLISH_STAGES.length - 1)) * 100}%` }} />
                   </span>
@@ -391,6 +466,11 @@ function BudgetDemo() {
 
 /* ---------- Measure ---------- */
 
+function ProofIcon({ id }: { id: string }) {
+  const Icon = PROOF_ICON[id];
+  return Icon ? <Icon className="size-4" aria-hidden="true" /> : null;
+}
+
 function ProofDemo() {
   const [open, setOpen] = useState(PROOFS[0]!.id);
   const proof = PROOFS.find((p) => p.id === open) ?? PROOFS[0]!;
@@ -407,7 +487,10 @@ function ProofDemo() {
                 aria-pressed={p.id === open}
                 onClick={() => setOpen(p.id)}
               >
-                <span className="sgd-proof-label">{p.label}</span>
+                <span className="sgd-proof-label">
+                  <ProofIcon id={p.id} />
+                  {p.label}
+                </span>
                 <span className="sgd-proof-value">{p.value}</span>
                 <span className="sgd-proof-kind">{p.kind}</span>
               </button>
@@ -467,6 +550,7 @@ export function ControlDemo() {
                             disabled={paused}
                             onClick={() => setModes((all) => ({ ...all, [r.id]: m.id }))}
                           >
+                            <OptionIcon id={m.id} />
                             {m.label}
                           </button>
                         ))}

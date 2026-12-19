@@ -1317,6 +1317,9 @@
   box-shadow: 0 0 0 1px rgb(20 20 40 / 0.06);
 }
 .sgd-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 8px 14px;
   border-radius: 999px;
   font-size: 14px;
@@ -1326,7 +1329,8 @@
     background 150ms,
     color 150ms;
 }
-.sgd-seg-btn:hover:not(:disabled) {
+/* Not the chosen one: its dark pill must stay dark under the pointer. */
+.sgd-seg-btn:hover:not(:disabled):not([aria-pressed="true"]) {
   background: rgb(20 20 40 / 0.06);
 }
 .sgd-seg-btn[aria-pressed="true"] {
@@ -1881,4 +1885,132 @@
   box-shadow:
     0 30px 60px -28px rgb(40 60 120 / 0.4),
     0 0 0 1px rgb(20 20 40 / 0.04);
+}
+
+.sgd-seg-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.sgd-seg-sm .sgd-seg-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- One surface per example (owner, 2026-12-19: "Why is there a box in a box?") ---------- */
+/* The example's window is the only tile: no stage around it, no cards inside it. */
+.sg-sky .sgd-stage,
+.sgd-stage.sg-stage-control {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sg-sky .sgd-window {
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--sg-surface, #ffffff) 72%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sg-surface, #ffffff) 80%, transparent),
+    0 30px 70px -36px rgb(40 60 120 / 0.45);
+}
+.sgd-window .sg-window-bar {
+  border-bottom-color: transparent;
+  padding: 20px 24px 6px;
+  font-size: 15px;
+}
+.sgd-example {
+  background: none;
+  padding: 0;
+  color: var(--sg-dim);
+}
+/* Plan: plain days, and a soft tint only on the days that hold something. */
+.sgd-cal .sg-cal-cell:not(.sgd-cal-on) {
+  background: none;
+}
+.sgd-cal-chip {
+  display: flex;
+  margin-top: 4px;
+}
+.sgd-plan-when {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* Create: the brief is a line of text, not a card. */
+.sgd-brief {
+  padding: 0 0 14px;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgd-voice,
+.sgd-budget,
+.sgd-proof {
+  padding: 12px 24px 26px;
+}
+.sgd-publish {
+  padding: 4px 24px 26px;
+}
+.sgd-publish-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 599px) {
+  .sgd-publish-row {
+    grid-template-columns: 116px 1fr;
+  }
+}
+/* Measure: three numbers side by side with hairlines between, and the receipt as plain text. */
+.sgd-proof-tiles {
+  gap: 0;
+}
+.sgd-proof-tile {
+  padding: 14px 18px 16px;
+  border-radius: 0;
+  background: none;
+  border-bottom: 3px solid transparent;
+}
+.sgd-proof-tile:hover {
+  transform: none;
+}
+.sgd-proof-tile[aria-pressed="true"] {
+  box-shadow: none;
+  border-bottom-color: var(--sg-violet);
+}
+.sgd-proof-tile:not([aria-pressed="true"]) {
+  border-bottom-color: var(--sg-line);
+}
+@media (min-width: 600px) {
+  .sgd-proof-tile + .sgd-proof-tile {
+    border-left: 1px solid var(--sg-line);
+  }
+}
+.sgd-proof-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sgd-proof-value {
+  font-size: 38px;
+}
+.sgd-receipt {
+  margin: 20px 0 12px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  min-height: 132px;
+}
+.sgd-log li {
+  padding: 0;
+  background: none;
+}
+.sgd-log {
+  min-height: 60px;
+}
+.sgd-control {
+  padding: 0 24px 22px;
 }

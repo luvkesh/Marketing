@@ -20,8 +20,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --package mos-api --no-editable
 
 FROM python:3.12-slim AS runtime
+# perl-base is only there for Debian's package tools; the API never runs Perl. Removing it
+# drops critical findings that have no Debian fix yet (deploy gate, ECR scan).
 RUN groupadd --system --gid 10001 mos \
- && useradd --system --uid 10001 --gid mos --home-dir /app --shell /usr/sbin/nologin mos
+ && useradd --system --uid 10001 --gid mos --home-dir /app --shell /usr/sbin/nologin mos \
+ && dpkg --purge --force-remove-essential --force-depends perl-base
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY apps/api/alembic.ini ./alembic.ini

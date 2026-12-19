@@ -38,7 +38,7 @@ SAMPLED = (
 )
 
 
-class ProfileIn(BaseModel):
+class AiSearchProfileIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     names: list[Annotated[str, Field(max_length=120)]] = Field(
         default_factory=list,
@@ -53,7 +53,7 @@ class ProfileIn(BaseModel):
     country: str = Field("IN", min_length=2, max_length=2, description="ISO 3166-1 alpha-2.")
 
 
-class ProfileOut(BaseModel):
+class AiSearchProfileOut(BaseModel):
     names: list[str] = Field(description="Every name counted: the brand's name first.")
     domains: list[str] = Field(description="Every domain counted as the business's own.")
     country: str
@@ -61,7 +61,7 @@ class ProfileOut(BaseModel):
     extra_domains: list[str]
 
 
-class QuestionIn(BaseModel):
+class AiSearchQuestionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(
         min_length=5,
@@ -71,12 +71,12 @@ class QuestionIn(BaseModel):
     )
 
 
-class QuestionChangeIn(BaseModel):
+class AiSearchQuestionChangeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: QuestionStatus
 
 
-class QuestionOut(BaseModel):
+class AiSearchQuestionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     text: str
@@ -85,7 +85,7 @@ class QuestionOut(BaseModel):
     created_at: datetime
 
 
-class ProviderOut(BaseModel):
+class AiSearchProviderOut(BaseModel):
     key: ProviderKey
     name: str
     available: bool
@@ -93,12 +93,12 @@ class ProviderOut(BaseModel):
     needs: str | None = Field(description="What the platform needs before it can be asked.")
 
 
-class CheckIn(BaseModel):
+class AiSearchCheckIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     realm: Realm = "live"
 
 
-class SourceOut(BaseModel):
+class AiSearchSourceOut(BaseModel):
     url: str
     title: str
     domain: str
@@ -106,14 +106,14 @@ class SourceOut(BaseModel):
     competitor_id: UUID | None
 
 
-class CompetitorSeenOut(BaseModel):
+class AiSearchCompetitorSeenOut(BaseModel):
     competitor_id: UUID
     name: str
     named: bool
     cited: bool
 
 
-class AnswerOut(BaseModel):
+class AiSearchAnswerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     check_id: UUID
@@ -128,15 +128,15 @@ class AnswerOut(BaseModel):
     named: bool | None = Field(description="Null until answered.")
     named_as: str | None
     cited: bool | None
-    sources: list[SourceOut]
-    competitors: list[CompetitorSeenOut]
+    sources: list[AiSearchSourceOut]
+    competitors: list[AiSearchCompetitorSeenOut]
     suggestions_html: str | None = Field(
         description="Gemini's Search Suggestions markup; show it with the answer."
     )
     data_realm: str
 
 
-class TallyOut(BaseModel):
+class AiSearchTallyOut(BaseModel):
     provider: ProviderKey | None = Field(description="Null: every assistant together.")
     asked: int
     answered: MetricValue
@@ -145,13 +145,13 @@ class TallyOut(BaseModel):
     named_share: MetricValue = Field(description="Percent of the sampled answers.")
 
 
-class RivalOut(BaseModel):
+class AiSearchRivalOut(BaseModel):
     competitor_id: UUID
     name: str
     answers: int = Field(description="Sampled answers that named this competitor.")
 
 
-class CheckOut(BaseModel):
+class AiSearchCheckOut(BaseModel):
     id: UUID
     checked_on: date
     status: Literal["running", "done"]
@@ -164,12 +164,12 @@ class CheckOut(BaseModel):
     created_at: datetime
     method: str = detect.METHOD
     sampled: bool = True
-    tallies: list[TallyOut]
-    competitors: list[RivalOut]
+    tallies: list[AiSearchTallyOut]
+    competitors: list[AiSearchRivalOut]
 
 
-class CheckDetailOut(CheckOut):
-    answers: list[AnswerOut]
+class AiSearchCheckDetailOut(AiSearchCheckOut):
+    answers: list[AiSearchAnswerOut]
 
 
 def _mv(kpi: str, value: Any, unit: str, realm: str, kind: str, reason: str) -> MetricValue:
@@ -196,11 +196,11 @@ def _mv(kpi: str, value: Any, unit: str, realm: str, kind: str, reason: str) -> 
     )
 
 
-def tally_out(t: service.Tally, realm: str) -> TallyOut:
+def tally_out(t: service.Tally, realm: str) -> AiSearchTallyOut:
     none = t.answered == 0
     why = "no assistant answered in this check" if t.asked else "nothing was asked"
     share = None if none else f"{100 * t.named / t.answered:.1f}"
-    out = TallyOut(
+    out = AiSearchTallyOut(
         provider=t.provider,
         asked=t.asked,
         answered=_mv(
@@ -233,8 +233,8 @@ def check_out(row: AiSearchCheck, rows: list[AiSearchAnswer]) -> dict[str, Any]:
     }
 
 
-def _profile(o: service.Own) -> ProfileOut:
-    return ProfileOut(
+def _profile(o: service.Own) -> AiSearchProfileOut:
+    return AiSearchProfileOut(
         names=o.names,
         domains=o.domains,
         country=o.country,
@@ -243,15 +243,15 @@ def _profile(o: service.Own) -> ProfileOut:
     )
 
 
-@router.get("/ai-search/profile", response_model=ProfileOut)
+@router.get("/ai-search/profile", response_model=AiSearchProfileOut)
 async def get_profile(s: Read, maker: Maker) -> Any:
     """The names and domains counted as the business in an answer."""
     async with tenant_session(s.ctx, maker) as session:
         return _profile(await service.own(session, s.brand_id))
 
 
-@router.put("/ai-search/profile", response_model=ProfileOut)
-async def put_profile(body: ProfileIn, s: Write, maker: Maker) -> Any:
+@router.put("/ai-search/profile", response_model=AiSearchProfileOut)
+async def put_profile(body: AiSearchProfileIn, s: Write, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return _profile(
             await service.set_profile(
@@ -265,46 +265,48 @@ async def put_profile(body: ProfileIn, s: Write, maker: Maker) -> Any:
         )
 
 
-@router.get("/ai-search/assistants", response_model=list[ProviderOut])
+@router.get("/ai-search/assistants", response_model=list[AiSearchProviderOut])
 async def list_assistants(s: Read, realm: Realm = "live") -> Any:
     """Which assistants a check can ask, and what a missing one needs."""
     return [
-        ProviderOut(
+        AiSearchProviderOut(
             key=p.key, name=p.name, available=p.available, simulated=p.simulated, needs=p.needs
         )
         for p in service.providers(realm)
     ]
 
 
-@router.get("/ai-search-questions", response_model=list[QuestionOut])
+@router.get("/ai-search-questions", response_model=list[AiSearchQuestionOut])
 async def list_questions(s: Read, maker: Maker, status: QuestionStatus | None = None) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await service.questions(session, s.brand_id, status)
 
 
-@router.post("/ai-search-questions", response_model=QuestionOut, status_code=201)
-async def add_question(body: QuestionIn, s: Write, maker: Maker) -> Any:
+@router.post("/ai-search-questions", response_model=AiSearchQuestionOut, status_code=201)
+async def add_question(body: AiSearchQuestionIn, s: Write, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.add_question(session, s.ctx, s.brand_id, body.text)
         await session.refresh(row)
         return row
 
 
-@router.get("/ai-search-questions/{question_id}", response_model=QuestionOut)
+@router.get("/ai-search-questions/{question_id}", response_model=AiSearchQuestionOut)
 async def get_question(question_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await service.get_question(session, s.brand_id, question_id)
 
 
-@router.patch("/ai-search-questions/{question_id}", response_model=QuestionOut)
-async def change_question(question_id: UUID, body: QuestionChangeIn, s: Write, maker: Maker) -> Any:
+@router.patch("/ai-search-questions/{question_id}", response_model=AiSearchQuestionOut)
+async def change_question(
+    question_id: UUID, body: AiSearchQuestionChangeIn, s: Write, maker: Maker
+) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         row = await service.change_question(session, s.ctx, s.brand_id, question_id, body.status)
         await session.refresh(row)
         return row
 
 
-@router.get("/ai-search-checks", response_model=list[CheckOut])
+@router.get("/ai-search-checks", response_model=list[AiSearchCheckOut])
 async def list_checks(
     s: Read,
     maker: Maker,
@@ -318,8 +320,8 @@ async def list_checks(
         return [check_out(c, [r for r in rows if r.check_id == c.id]) for c in found]
 
 
-@router.post("/ai-search-checks", response_model=CheckDetailOut, status_code=201)
-async def start_check(body: CheckIn, s: Write, maker: Maker) -> Any:
+@router.post("/ai-search-checks", response_model=AiSearchCheckDetailOut, status_code=201)
+async def start_check(body: AiSearchCheckIn, s: Write, maker: Maker) -> Any:
     """Asks every active question to every assistant that can be reached. One a day."""
     async with tenant_session(s.ctx, maker) as session:
         check = await service.start_check(session, s.ctx, s.brand_id, realm=body.realm)
@@ -328,7 +330,7 @@ async def start_check(body: CheckIn, s: Write, maker: Maker) -> Any:
         return {**check_out(check, rows), "answers": rows}
 
 
-@router.get("/ai-search-checks/{check_id}", response_model=CheckDetailOut)
+@router.get("/ai-search-checks/{check_id}", response_model=AiSearchCheckDetailOut)
 async def get_check(check_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         check = await service.get_check(session, s.brand_id, check_id)

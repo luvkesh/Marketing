@@ -10503,6 +10503,339 @@ export interface components {
             currency: string;
             value: components["schemas"]["MetricValue"];
         };
+        /** AiSearchAnswerOut */
+        AiSearchAnswerOut: {
+            /** Answer */
+            answer: string | null;
+            /** Asked At */
+            asked_at: string | null;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /** Cited */
+            cited: boolean | null;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchCompetitorSeenOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Named
+             * @description Null until answered.
+             */
+            named: boolean | null;
+            /** Named As */
+            named_as: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "chatgpt" | "gemini" | "perplexity";
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Sources */
+            sources: components["schemas"]["AiSearchSourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "answered" | "failed" | "unavailable";
+            /**
+             * Suggestions Html
+             * @description Gemini's Search Suggestions markup; show it with the answer.
+             */
+            suggestions_html: string | null;
+        };
+        /** AiSearchCheckDetailOut */
+        AiSearchCheckDetailOut: {
+            /** Answers */
+            answers: components["schemas"]["AiSearchAnswerOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCheckIn */
+        AiSearchCheckIn: {
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** AiSearchCheckOut */
+        AiSearchCheckOut: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCompetitorSeenOut */
+        AiSearchCompetitorSeenOut: {
+            /** Cited */
+            cited: boolean;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+            /** Named */
+            named: boolean;
+        };
+        /** AiSearchProfileIn */
+        AiSearchProfileIn: {
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            country: string;
+            /**
+             * Domains
+             * @description The business's own domains, besides its active sites'.
+             */
+            domains?: string[];
+            /**
+             * Names
+             * @description Other spellings of the business's name to count, besides the brand's name.
+             */
+            names?: string[];
+        };
+        /** AiSearchProfileOut */
+        AiSearchProfileOut: {
+            /** Country */
+            country: string;
+            /**
+             * Domains
+             * @description Every domain counted as the business's own.
+             */
+            domains: string[];
+            /** Extra Domains */
+            extra_domains: string[];
+            /** Extra Names */
+            extra_names: string[];
+            /**
+             * Names
+             * @description Every name counted: the brand's name first.
+             */
+            names: string[];
+        };
+        /** AiSearchProviderOut */
+        AiSearchProviderOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "chatgpt" | "gemini" | "perplexity";
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What the platform needs before it can be asked.
+             */
+            needs: string | null;
+            /** Simulated */
+            simulated: boolean;
+        };
+        /** AiSearchQuestionChangeIn */
+        AiSearchQuestionChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** AiSearchQuestionIn */
+        AiSearchQuestionIn: {
+            /**
+             * Text
+             * @description A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.
+             */
+            text: string;
+        };
+        /** AiSearchQuestionOut */
+        AiSearchQuestionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Text */
+            text: string;
+        };
+        /** AiSearchRivalOut */
+        AiSearchRivalOut: {
+            /**
+             * Answers
+             * @description Sampled answers that named this competitor.
+             */
+            answers: number;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+        };
+        /** AiSearchSourceOut */
+        AiSearchSourceOut: {
+            /** Competitor Id */
+            competitor_id: string | null;
+            /** Domain */
+            domain: string;
+            /**
+             * Own
+             * @description On one of the business's own domains.
+             */
+            own: boolean;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** AiSearchTallyOut */
+        AiSearchTallyOut: {
+            answered: components["schemas"]["MetricValue"];
+            /** Asked */
+            asked: number;
+            /** @description Sampled answers that cited the business's site. */
+            cited: components["schemas"]["MetricValue"];
+            /** @description Sampled answers that named the business. */
+            named: components["schemas"]["MetricValue"];
+            /** @description Percent of the sampled answers. */
+            named_share: components["schemas"]["MetricValue"];
+            /**
+             * Provider
+             * @description Null: every assistant together.
+             */
+            provider: ("chatgpt" | "gemini" | "perplexity") | null;
+        };
         /** AlertsOut */
         AlertsOut: {
             /** Alerts */
@@ -10595,64 +10928,6 @@ export interface components {
             /** Sync Run Id */
             sync_run_id: string | null;
             value: components["schemas"]["MetricValue"];
-        };
-        /** AnswerOut */
-        AnswerOut: {
-            /** Answer */
-            answer: string | null;
-            /** Asked At */
-            asked_at: string | null;
-            /**
-             * Check Id
-             * Format: uuid
-             */
-            check_id: string;
-            /** Cited */
-            cited: boolean | null;
-            /** Competitors */
-            competitors: components["schemas"]["CompetitorSeenOut"][];
-            /** Data Realm */
-            data_realm: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Model */
-            model: string | null;
-            /**
-             * Named
-             * @description Null until answered.
-             */
-            named: boolean | null;
-            /** Named As */
-            named_as: string | null;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "chatgpt" | "gemini" | "perplexity";
-            /** Question */
-            question: string;
-            /**
-             * Question Id
-             * Format: uuid
-             */
-            question_id: string;
-            /** Reason */
-            reason: string | null;
-            /** Sources */
-            sources: components["schemas"]["mos__api__ai_search_routes__SourceOut"][];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "waiting" | "answered" | "failed" | "unavailable";
-            /**
-             * Suggestions Html
-             * @description Gemini's Search Suggestions markup; show it with the answer.
-             */
-            suggestions_html: string | null;
         };
         /** ApprovalOut */
         ApprovalOut: {
@@ -13294,69 +13569,6 @@ export interface components {
             /** Rate */
             rate: string;
         };
-        /** CheckDetailOut */
-        CheckDetailOut: {
-            /** Answers */
-            answers: components["schemas"]["AnswerOut"][];
-            /**
-             * Checked On
-             * Format: date
-             */
-            checked_on: string;
-            /** Competitors */
-            competitors: components["schemas"]["RivalOut"][];
-            /** Country */
-            country: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /** Domains */
-            domains: string[];
-            /** Finished At */
-            finished_at: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Method
-             * @default ai_search@1
-             */
-            method: string;
-            /** Names */
-            names: string[];
-            /**
-             * Requested By
-             * Format: uuid
-             */
-            requested_by: string;
-            /**
-             * Sampled
-             * @default true
-             */
-            sampled: boolean;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "running" | "done";
-            /** Tallies */
-            tallies: components["schemas"]["TallyOut"][];
-        };
-        /** CheckIn */
-        CheckIn: {
-            /**
-             * Realm
-             * @default live
-             * @enum {string}
-             */
-            realm: "live" | "demo";
-        };
         /** CheckoutBody */
         CheckoutBody: {
             /** Currency */
@@ -14069,7 +14281,7 @@ export interface components {
              * @description The platform responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
+            source: components["schemas"]["SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -14385,20 +14597,6 @@ export interface components {
             social_handles: {
                 [key: string]: string;
             };
-        };
-        /** CompetitorSeenOut */
-        CompetitorSeenOut: {
-            /** Cited */
-            cited: boolean;
-            /**
-             * Competitor Id
-             * Format: uuid
-             */
-            competitor_id: string;
-            /** Name */
-            name: string;
-            /** Named */
-            named: boolean;
         };
         /** ConnectIn */
         ConnectIn: {
@@ -15879,7 +16077,7 @@ export interface components {
              * @description The provider responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
+            source: components["schemas"]["SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -16470,7 +16668,7 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["SyncRunOut"][];
             /** Sources */
-            sources: components["schemas"]["mos__api__measurement_routes__SourceOut"][];
+            sources: components["schemas"]["SourceOut"][];
         };
         /** FactIn */
         FactIn: {
@@ -19953,7 +20151,7 @@ export interface components {
              * @description The platform responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
+            source: components["schemas"]["SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -20139,44 +20337,6 @@ export interface components {
             from_version: number;
             /** To Version */
             to_version: number;
-        };
-        /** ProfileIn */
-        ProfileIn: {
-            /**
-             * Country
-             * @description ISO 3166-1 alpha-2.
-             * @default IN
-             */
-            country: string;
-            /**
-             * Domains
-             * @description The business's own domains, besides its active sites'.
-             */
-            domains?: string[];
-            /**
-             * Names
-             * @description Other spellings of the business's name to count, besides the brand's name.
-             */
-            names?: string[];
-        };
-        /** ProfileOut */
-        ProfileOut: {
-            /** Country */
-            country: string;
-            /**
-             * Domains
-             * @description Every domain counted as the business's own.
-             */
-            domains: string[];
-            /** Extra Domains */
-            extra_domains: string[];
-            /** Extra Names */
-            extra_names: string[];
-            /**
-             * Names
-             * @description Every name counted: the brand's name first.
-             */
-            names: string[];
         };
         /** ProfileVersionOut */
         ProfileVersionOut: {
@@ -20387,25 +20547,6 @@ export interface components {
             /** Protected */
             protected: boolean;
             zone: components["schemas"]["ZoneOut"] | null;
-        };
-        /** ProviderOut */
-        ProviderOut: {
-            /** Available */
-            available: boolean;
-            /**
-             * Key
-             * @enum {string}
-             */
-            key: "chatgpt" | "gemini" | "perplexity";
-            /** Name */
-            name: string;
-            /**
-             * Needs
-             * @description What the platform needs before it can be asked.
-             */
-            needs: string | null;
-            /** Simulated */
-            simulated: boolean;
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -20877,47 +21018,6 @@ export interface components {
              * Format: date
              */
             window_start: string;
-        };
-        /** QuestionChangeIn */
-        QuestionChangeIn: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "paused";
-        };
-        /** QuestionIn */
-        QuestionIn: {
-            /**
-             * Text
-             * @description A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.
-             */
-            text: string;
-        };
-        /** QuestionOut */
-        QuestionOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Created By
-             * Format: uuid
-             */
-            created_by: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "paused";
-            /** Text */
-            text: string;
         };
         /** QuotaIn */
         QuotaIn: {
@@ -22620,21 +22720,6 @@ export interface components {
              * @description fixed: minor units; percent: basis points.
              */
             value: number;
-        };
-        /** RivalOut */
-        RivalOut: {
-            /**
-             * Answers
-             * @description Sampled answers that named this competitor.
-             */
-            answers: number;
-            /**
-             * Competitor Id
-             * Format: uuid
-             */
-            competitor_id: string;
-            /** Name */
-            name: string;
         };
         /** RoasOut */
         RoasOut: {
@@ -24584,6 +24669,50 @@ export interface components {
              */
             settlement_days: number;
         };
+        /** SourceOut */
+        SourceOut: {
+            /** Account Ref */
+            account_ref: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Connector */
+            connector: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Freshness
+             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
+             * @enum {string}
+             */
+            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
+            /** Freshness Sla Hours */
+            freshness_sla_hours: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Name */
+            name: string;
+            /** Settlement Days */
+            settlement_days: number;
+            /**
+             * Stale Since
+             * @description The last sync plus the SLA, when stale.
+             */
+            stale_since: string | null;
+            /** Status */
+            status: string;
+        };
         /** SpendCheckOut */
         SpendCheckOut: {
             /** Acknowledged At */
@@ -25146,23 +25275,6 @@ export interface components {
              * Format: date
              */
             window_start: string;
-        };
-        /** TallyOut */
-        TallyOut: {
-            answered: components["schemas"]["MetricValue"];
-            /** Asked */
-            asked: number;
-            /** @description Sampled answers that cited the business's site. */
-            cited: components["schemas"]["MetricValue"];
-            /** @description Sampled answers that named the business. */
-            named: components["schemas"]["MetricValue"];
-            /** @description Percent of the sampled answers. */
-            named_share: components["schemas"]["MetricValue"];
-            /**
-             * Provider
-             * @description Null: every assistant together.
-             */
-            provider: ("chatgpt" | "gemini" | "perplexity") | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -27205,74 +27317,6 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
-        /** CheckOut */
-        mos__api__ai_search_routes__CheckOut: {
-            /**
-             * Checked On
-             * Format: date
-             */
-            checked_on: string;
-            /** Competitors */
-            competitors: components["schemas"]["RivalOut"][];
-            /** Country */
-            country: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /** Domains */
-            domains: string[];
-            /** Finished At */
-            finished_at: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Method
-             * @default ai_search@1
-             */
-            method: string;
-            /** Names */
-            names: string[];
-            /**
-             * Requested By
-             * Format: uuid
-             */
-            requested_by: string;
-            /**
-             * Sampled
-             * @default true
-             */
-            sampled: boolean;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "running" | "done";
-            /** Tallies */
-            tallies: components["schemas"]["TallyOut"][];
-        };
-        /** SourceOut */
-        mos__api__ai_search_routes__SourceOut: {
-            /** Competitor Id */
-            competitor_id: string | null;
-            /** Domain */
-            domain: string;
-            /**
-             * Own
-             * @description On one of the business's own domains.
-             */
-            own: boolean;
-            /** Title */
-            title: string;
-            /** Url */
-            url: string;
-        };
         /** AlertOut */
         mos__api__alert_routes__AlertOut: {
             /** Body */
@@ -27816,50 +27860,6 @@ export interface components {
             label: string;
             /** Points */
             points: string;
-        };
-        /** SourceOut */
-        mos__api__measurement_routes__SourceOut: {
-            /** Account Ref */
-            account_ref: string | null;
-            /** Channel */
-            channel: string | null;
-            /** Connector */
-            connector: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /**
-             * Freshness
-             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
-             * @enum {string}
-             */
-            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
-            /** Freshness Sla Hours */
-            freshness_sla_hours: number | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Last Synced At */
-            last_synced_at: string | null;
-            /** Name */
-            name: string;
-            /** Settlement Days */
-            settlement_days: number;
-            /**
-             * Stale Since
-             * @description The last sync plus the SLA, when stale.
-             */
-            stale_since: string | null;
-            /** Status */
-            status: string;
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -30424,7 +30424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["mos__api__ai_search_routes__CheckOut"][];
+                    "application/json": components["schemas"]["AiSearchCheckOut"][];
                 };
             };
             /** @description Validation Error */
@@ -30450,7 +30450,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CheckIn"];
+                "application/json": components["schemas"]["AiSearchCheckIn"];
             };
         };
         responses: {
@@ -30460,7 +30460,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CheckDetailOut"];
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -30493,7 +30493,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CheckDetailOut"];
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -30527,7 +30527,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionOut"][];
+                    "application/json": components["schemas"]["AiSearchQuestionOut"][];
                 };
             };
             /** @description Validation Error */
@@ -30553,7 +30553,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["QuestionIn"];
+                "application/json": components["schemas"]["AiSearchQuestionIn"];
             };
         };
         responses: {
@@ -30563,7 +30563,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionOut"];
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
                 };
             };
             /** @description Validation Error */
@@ -30596,7 +30596,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionOut"];
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
                 };
             };
             /** @description Validation Error */
@@ -30623,7 +30623,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["QuestionChangeIn"];
+                "application/json": components["schemas"]["AiSearchQuestionChangeIn"];
             };
         };
         responses: {
@@ -30633,7 +30633,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionOut"];
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
                 };
             };
             /** @description Validation Error */
@@ -30667,7 +30667,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProviderOut"][];
+                    "application/json": components["schemas"]["AiSearchProviderOut"][];
                 };
             };
             /** @description Validation Error */
@@ -30699,7 +30699,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileOut"];
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
                 };
             };
             /** @description Validation Error */
@@ -30725,7 +30725,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProfileIn"];
+                "application/json": components["schemas"]["AiSearchProfileIn"];
             };
         };
         responses: {
@@ -30735,7 +30735,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileOut"];
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
                 };
             };
             /** @description Validation Error */
@@ -38982,7 +38982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"][];
+                    "application/json": components["schemas"]["SourceOut"][];
                 };
             };
             /** @description Validation Error */
@@ -39018,7 +39018,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"];
+                    "application/json": components["schemas"]["SourceOut"];
                 };
             };
             /** @description Validation Error */

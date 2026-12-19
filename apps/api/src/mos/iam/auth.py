@@ -4,6 +4,7 @@ The verifier only needs the issuer, the audience and a way to resolve signing ke
 switching between WorkOS, Clerk, Auth0 or Keycloak is configuration, not code.
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -16,6 +17,18 @@ from mos.core.errors import ProblemError
 from mos.iam.step_up import UNKNOWN, Authentication, parse_amr
 
 KeyResolver = Callable[[str], Any]  # token -> verification key
+
+log = logging.getLogger(__name__)
+
+
+def _shape(token: str) -> dict[str, Any]:
+    """What a refused token looked like, without its signature or personal values: the
+    claim names, and the issuer and audience (configuration, not personal data)."""
+    try:
+        payload = jwt.decode(token, options={"verify_signature": False})
+    except jwt.PyJWTError:
+        return {"decodable": False}
+    return {"claims": sorted(payload), "iss": payload.get("iss"), "aud": payload.get("aud")}
 
 
 @dataclass(frozen=True)
@@ -57,9 +70,18 @@ class TokenVerifier:
                 options={"require": ["exp", "iat", "iss", "aud", "sub"]},
             )
         except jwt.PyJWTError as exc:
+            log.warning(
+                "token refused",
+                extra={
+                    "reason": type(exc).__name__,
+                    "expected_aud": self.audience,
+                    **_shape(token),
+                },
+            )
             raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
         email = payload.get("email")
         if not isinstance(email, str) or "@" not in email:
+            log.warning("token refused", extra={"reason": "no email claim", **_shape(token)})
             raise ProblemError(401, "unauthenticated", "token has no email claim")
         name = payload.get("name")
         auth_time = payload.get("auth_time")

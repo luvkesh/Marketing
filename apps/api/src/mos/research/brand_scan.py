@@ -26,7 +26,7 @@ import colorsys
 import re
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 from urllib.parse import urlsplit
@@ -43,6 +43,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import to_minor
 from mos.core.storage import ObjectStore
+from mos.outbox import service as outbox
 from mos.research import brand_facts
 from mos.research import service as svc
 from mos.research.brand_facts import BrandFacts, FactsError
@@ -63,6 +64,7 @@ THEME_WEIGHT: Final = 1000
 _LOGO_RANK: Final = {"jsonld": 0, "img": 1, "touch_icon": 2, "icon": 3}
 _IMAGE_RANK: Final = {"og_image": 0, "twitter_image": 1, "img": 2}
 NO_PAGES: Final = "no_pages"
+MEDIA_REQUESTED: Final = "research.brand_scan_media_requested"
 
 ReadFacts = Callable[[bytes, str, str], Awaitable[BrandFacts]]
 
@@ -428,6 +430,10 @@ class Picks:
     fonts: list[str]
     logos: list[str]
     products: list[str]
+    # Photos to copy into the media library, by address (logos kept are copied too).
+    images: list[str] = field(default_factory=list)
+    # The person says the pictures are the business's own: they get an "owned" licence.
+    pictures_owned: bool = False
 
 
 @dataclass(frozen=True)
@@ -436,6 +442,7 @@ class Kept:
     sections: list[str]
     products_added: int
     products_updated: int
+    pictures: int = 0
 
 
 def _picked(found: dict[str, Any], kind: str, wanted: list[str]) -> list[dict[str, Any]]:
@@ -510,7 +517,10 @@ async def keep(
     fonts = _picked(found, "fonts", picks.fonts)
     logos = _picked(found, "logos", picks.logos)
     products = _picked(found, "products", picks.products)
-    if not (colors or fonts or logos or products):
+    images = _picked(found, "images", picks.images)
+    if (images or logos) and "creative.write" not in ctx.permissions:
+        raise ProblemError(403, "forbidden", "copying pictures needs creative.write")
+    if not (colors or fonts or logos or products or images):
         raise ProblemError(422, "nothing_picked", "pick at least one thing to keep")
     sections: list[str] = []
     for section, items, text in (
@@ -577,6 +587,17 @@ async def keep(
             key = LISTS[kind]
             previous = [str(v) for v in kept.get(kind) or []]
             kept[kind] = previous + [str(x[key]) for x in items if str(x[key]) not in previous]
+    asked = {str(m.get("url")) for m in kept.get("media") or []}
+    media = [
+        {"url": x["url"], "kind": kind, "alt": x.get("alt"), "owned": picks.pictures_owned}
+        for kind, items in (("logo", logos), ("image", images))
+        for x in items
+        if str(x["url"]) not in asked
+    ]
+    for m in media:
+        m["status"] = "requested"
+    if media:
+        kept["media"] = [*(kept.get("media") or []), *media]
     row.applied = kept
     row.applied_by = ctx.user_id or ctx.actor_id
     row.applied_at = datetime.now(UTC)
@@ -592,6 +613,18 @@ async def keep(
             "sections": sections,
             "products_added": added,
             "products_updated": updated,
+            "pictures": len(media),
         },
     )
-    return Kept(row, sections, added, updated)
+    if media:
+        # Copied into the media library by the BrandScanMedia workflow (mos.creative.site_media).
+        await outbox.emit(
+            session,
+            ctx,
+            MEDIA_REQUESTED,
+            "brand_scan",
+            row.id,
+            {"pictures": len(media)},
+            brand_id=brand_id,
+        )
+    return Kept(row, sections, added, updated, len(media))

@@ -11471,11 +11471,23 @@ export interface components {
              */
             fonts: string[];
             /**
+             * Images
+             * @description Photo addresses to copy into the media library.
+             * @default []
+             */
+            images: string[];
+            /**
              * Logos
              * @description Logo addresses.
              * @default []
              */
             logos: string[];
+            /**
+             * Pictures Owned
+             * @description The business owns these pictures: they get an 'owned' licence. Logos kept are copied into the media library too.
+             * @default false
+             */
+            pictures_owned: boolean;
             /**
              * Products
              * @description Product keys.
@@ -11485,6 +11497,11 @@ export interface components {
         };
         /** BrandScanKeptOut */
         BrandScanKeptOut: {
+            /**
+             * Pictures
+             * @description Photos and logos queued to copy into the media library.
+             */
+            pictures: number;
             /** Products Added */
             products_added: number;
             /** Products Updated */

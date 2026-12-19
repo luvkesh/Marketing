@@ -5626,6 +5626,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/razorpay-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Razorpay Qr
+         * @description Name the QR code the brand made for this link in its Razorpay account: payments
+         *     Razorpay reports on it are counted here (owners). 409 ``qr_taken``; 422
+         *     ``invalid_qr_id``.
+         */
+        put: operations["set_razorpay_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__razorpay_qr_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee": {
         parameters: {
             query?: never;
@@ -5647,6 +5669,48 @@ export interface paths {
          */
         put: operations["set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Payment Provider
+         * @description How the brand's own Razorpay account reports payments to us, and whether it has.
+         */
+        get: operations["get_payment_provider_api_v1_orgs__org_id__brands__brand_id__payment_provider_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Payment Provider Secret
+         * @description A new webhook secret, shown once (owners, with a second factor used in the last
+         *     minutes: whoever holds it can report payments). It replaces the current one, which
+         *     keeps working for a day.
+         */
+        post: operations["make_payment_provider_secret_api_v1_orgs__org_id__brands__brand_id__payment_provider_secret_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9484,6 +9548,29 @@ export interface paths {
         put?: never;
         /** Close Month */
         post: operations["close_month_api_v1_orgs__org_id__usage_statements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/hooks/razorpay/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Razorpay Webhook
+         * @description Where a brand's Razorpay account sends its events. The signature
+         *     (``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook
+         *     secret before anything is read: 401 without a good one. A repeated event changes
+         *     nothing. 404 for an address that is not ours.
+         */
+        post: operations["razorpay_webhook_api_v1_pay_hooks_razorpay__token__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16981,6 +17068,16 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** HookOut */
+        HookOut: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "counted" | "already_counted" | "unmatched" | "ignored" | "refused";
+            /** Repeated */
+            repeated: boolean;
+        };
         /**
          * ImageGenerationIn
          * @description A new version of the image asset ``asset_id``, or the first of a new asset named
@@ -17665,6 +17762,11 @@ export interface components {
              * @enum {string}
              */
             placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            /**
+             * Razorpay Qr Id
+             * @description The brand's Razorpay QR code whose payments are counted on this link.
+             */
+            razorpay_qr_id: string | null;
             /** @description Money received; unavailable with no payment. */
             received: components["schemas"]["MetricValue"];
             /**
@@ -19881,9 +19983,10 @@ export interface components {
             reference: string;
             /**
              * Source
-             * @constant
+             * @description manual: a person recorded it; razorpay: the Razorpay account reported it.
+             * @enum {string}
              */
-            source: "manual";
+            source: "manual" | "razorpay";
             /**
              * Status
              * @enum {string}
@@ -20559,6 +20662,65 @@ export interface components {
             protected: boolean;
             zone: components["schemas"]["ZoneOut"] | null;
         };
+        /** ProviderEventOut */
+        ProviderEventOut: {
+            /** Detail */
+            detail: string | null;
+            /** Event */
+            event: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "counted" | "already_counted" | "unmatched" | "ignored" | "refused";
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /**
+             * Events
+             * @description The events to tick for the webhook in Razorpay.
+             */
+            events: string[];
+            /** @description The last event Razorpay sent with a good signature, and what we did. */
+            last_event: components["schemas"]["ProviderEventOut"] | null;
+            /**
+             * Provider
+             * @constant
+             */
+            provider: "razorpay";
+            /**
+             * Secret Made At
+             * @description When the current webhook secret was made; null: none yet.
+             */
+            secret_made_at: string | null;
+            /**
+             * Webhook Url
+             * @description The address to enter as the webhook in Razorpay.
+             */
+            webhook_url: string;
+        };
+        /** ProviderSecretOut */
+        ProviderSecretOut: {
+            /** Events */
+            events: string[];
+            /**
+             * Previous Works Until
+             * @description The secret this one replaces still works until then.
+             */
+            previous_works_until: string | null;
+            /**
+             * Secret
+             * @description Shown once: enter it as the webhook's secret in Razorpay.
+             */
+            secret: string;
+            /** Webhook Url */
+            webhook_url: string;
+        };
         /** PublicLinkOut */
         PublicLinkOut: {
             /**
@@ -21119,6 +21281,14 @@ export interface components {
              * @description Model spend since starts_at in billionths of the currency (ADR-018).
              */
             used_nanos: number;
+        };
+        /** RazorpayQrIn */
+        RazorpayQrIn: {
+            /**
+             * Qr Id
+             * @description The QR code's id in Razorpay (qr_...); null forgets it.
+             */
+            qr_id: string | null;
         };
         /** ReadAllOut */
         ReadAllOut: {
@@ -40799,6 +40969,43 @@ export interface operations {
             };
         };
     };
+    set_razorpay_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__razorpay_qr_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RazorpayQrIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get: {
         parameters: {
             query?: never;
@@ -40854,6 +41061,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_payment_provider_api_v1_orgs__org_id__brands__brand_id__payment_provider_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_payment_provider_secret_api_v1_orgs__org_id__brands__brand_id__payment_provider_secret_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderSecretOut"];
                 };
             };
             /** @description Validation Error */
@@ -49298,6 +49569,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    razorpay_webhook_api_v1_pay_hooks_razorpay__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HookOut"];
                 };
             };
             /** @description Validation Error */

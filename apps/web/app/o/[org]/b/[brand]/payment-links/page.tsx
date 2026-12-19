@@ -4,9 +4,10 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
-import { LINK_ROLES, PAYEE_ROLES, PLACEMENTS, amountLine, placementLabel } from "@/lib/payment-links";
+import { CopyField } from "@/components/copy-field";
+import { LINK_ROLES, PAYEE_ROLES, PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, placementLabel } from "@/lib/payment-links";
 
-import { makeLink, savePayee } from "./actions";
+import { makeLink, makeRazorpaySecret, savePayee } from "./actions";
 
 /** Tracked UPI payment links: where money goes, each link and what it brought in (P.1.3). */
 export default async function PaymentLinks({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -14,13 +15,14 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
   const base = `/o/${org}/b/${brand}/payment-links`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [role, payee, links] = await Promise.all([
+  const [role, payee, links, provider] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
       .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer"),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", { params: { path } }).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider", { params: { path } }).then((r) => data(r, base)),
   ]);
   const canSetPayee = PAYEE_ROLES.includes(role);
   const canMake = LINK_ROLES.includes(role);
@@ -159,8 +161,47 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
           </div>
         )}
         <p className="text-[13px] text-fg-muted">
-          UPI does not tell this app when someone pays. Money shows here once a payment is recorded against its link, and
-          stays empty, never zero, until then.
+          UPI does not tell this app when someone pays. Money shows here once a payment is recorded against its link, or
+          your Razorpay account reports it (below), and stays empty, never zero, until then.
+        </p>
+      </Card>
+
+      <Card role="region" aria-labelledby="auto-count" className="mt-4 flex flex-col gap-3">
+        <h2 id="auto-count" className="font-medium">
+          Count payments by themselves with Razorpay
+        </h2>
+        <p className="text-sm">
+          If you take payments through your own Razorpay account, it can tell this app about each payment, so nobody has to
+          type them in. The money still goes straight to you.
+        </p>
+        <p className="text-sm" data-testid="razorpay-state">
+          {provider.last_event
+            ? `Connected. Last message from Razorpay: ${indiaTime(provider.last_event.received_at)} (${RAZORPAY_OUTCOMES[provider.last_event.outcome]}).`
+            : provider.secret_made_at
+              ? "Secret made. Nothing has arrived from Razorpay yet."
+              : "Not set up yet."}
+        </p>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
+          <li>In Razorpay, open Account &amp; Settings, then Webhooks, and add a webhook with the address below.</li>
+          <li>
+            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "An owner makes a secret here and pastes it as the webhook's Secret."}
+          </li>
+          <li>
+            Tick the event <span className="font-medium">{provider.events.join(", ")}</span> and save.
+          </li>
+          <li>Make a QR code in Razorpay for a link, then enter its id (it starts with qr_) on that link&apos;s page here.</li>
+        </ol>
+        <CopyField label="Webhook address" value={provider.webhook_url} />
+        {canSetPayee ? (
+          <ActionForm
+            action={makeRazorpaySecret.bind(null, org, brand)}
+            submitLabel={provider.secret_made_at ? "Make a new secret" : "Make the secret"}
+            variant="secondary"
+            className="flex flex-col gap-3"
+          />
+        ) : null}
+        <p className="text-[13px] text-fg-muted">
+          Razorpay must turn on UPI QR codes for your account first: ask Razorpay Support if you do not see them.
         </p>
       </Card>
     </>

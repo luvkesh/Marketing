@@ -96,3 +96,39 @@ export async function undoPayment(
   revalidatePath(root(org, brand));
   return { ok: "Undone. It no longer counts." };
 }
+
+/** A new webhook secret for the brand's Razorpay account, shown once (owners). */
+export async function makeRazorpaySecret(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider/secret", {
+    params: { path: { org_id: org, brand_id: brand } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return {
+    ok: result.data.previous_works_until
+      ? "New secret made. The old one keeps working for a day, so change it in Razorpay today."
+      : "Secret made. Paste it into Razorpay now.",
+    reveal: {
+      label: "Webhook secret",
+      value: result.data.secret,
+      hint: "Shown only this once. Paste it as the Secret of the webhook in Razorpay.",
+    },
+  };
+}
+
+/** The Razorpay QR code whose payments count on this link (owners); empty forgets it. */
+export async function saveRazorpayQr(org: string, brand: string, link: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const qrId = text(form, "qr_id");
+  if (qrId !== "" && !/^qr_[A-Za-z0-9]{6,36}$/.test(qrId)) {
+    return { error: "A Razorpay QR code id starts with qr_ and then has letters and digits." };
+  }
+  const client = await api(root(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/razorpay-qr", {
+    params: { path: { org_id: org, brand_id: brand, link_id: link } },
+    body: { qr_id: qrId === "" ? null : qrId },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${link}`);
+  return { ok: qrId === "" ? "Removed. Payments on that QR code are no longer counted here." : "Saved. Payments on that QR code are now counted here by themselves." };
+}

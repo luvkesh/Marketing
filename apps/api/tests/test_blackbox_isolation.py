@@ -253,6 +253,7 @@ UNSCOPED = {
     "GET /api/v1/pay/{token}",
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",
+    "POST /api/v1/pay/hooks/razorpay/{token}",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",

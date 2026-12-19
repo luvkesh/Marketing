@@ -93,6 +93,101 @@ async def _link(session: AsyncSession, brand_id: UUID, link_id: UUID) -> Payment
     return row
 
 
+@dataclass(frozen=True)
+class Paid:
+    """One payment to count: by whom it was told to us and what identifies it."""
+
+    amount_minor: int
+    paid_at: datetime
+    reference: str
+    source: str = "manual"
+    provider_payment_id: str | None = None
+
+
+async def reference_taken(session: AsyncSession, brand_id: UUID, reference: str) -> bool:
+    taken = await session.scalar(
+        select(PaymentLinkPayment.id).where(
+            PaymentLinkPayment.brand_id == brand_id, PaymentLinkPayment.reference == reference
+        )
+    )
+    return taken is not None
+
+
+async def count(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    link: PaymentLink,
+    paid: Paid,
+    *,
+    now: datetime,
+) -> PaymentLinkPayment:
+    """Stores one payment on a link as a first-party order and audits it. The caller has
+    checked that the reference is new for the brand."""
+    params: dict[str, str | None] = {
+        "utm_source": link.placement,
+        "utm_medium": MEDIUM,
+        "utm_content": link.code,
+    }
+    if link.campaign_id is not None:
+        params["utm_campaign"] = utm.ref(link.campaign_id)
+    received = await ingest.orders(
+        session,
+        ctx,
+        keyring,
+        link.brand_id,
+        [
+            ingest.OrderIn(
+                external_id=external_id(link.code, paid.reference),
+                ordered_at=paid.paid_at,
+                currency=upi.CURRENCY,
+                value_minor=paid.amount_minor,
+                touchpoints=[ingest.TouchpointRaw(paid.paid_at, params)],
+            )
+        ],
+        ingest.Received("paylink", "live", imported_by=ctx.user_id),
+        now=now,
+    )
+    result = received.results[0]
+    if result.outcome != "created" or result.id is None:
+        raise _refused(result)
+    row = PaymentLinkPayment(
+        organization_id=ctx.org_id,
+        brand_id=link.brand_id,
+        link_id=link.id,
+        amount_minor=paid.amount_minor,
+        currency=upi.CURRENCY,
+        paid_at=paid.paid_at,
+        reference=paid.reference,
+        source=paid.source,
+        status="counted",
+        order_id=result.id,
+        recorded_by=ctx.user_id,
+        provider_payment_id=paid.provider_payment_id,
+    )
+    session.add(row)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "payment_link.payment_recorded",
+        "payment_link_payment",
+        row.id,
+        {
+            "brand_id": str(link.brand_id),
+            "link_id": str(link.id),
+            "code": link.code,
+            "amount_minor": row.amount_minor,
+            "reference": paid.reference,
+            "source": paid.source,
+            "provider_payment_id": paid.provider_payment_id,
+            "order_id": str(result.id),
+        },
+    )
+    await session.refresh(row)
+    return row
+
+
 async def record(
     session: AsyncSession,
     ctx: OrgContext,
@@ -107,12 +202,7 @@ async def record(
     409 ``reference_taken`` when the brand already has a payment with this reference."""
     link = await _link(session, brand_id, link_id)
     reference = _reference(body.reference)
-    taken = await session.scalar(
-        select(PaymentLinkPayment.id).where(
-            PaymentLinkPayment.brand_id == brand_id, PaymentLinkPayment.reference == reference
-        )
-    )
-    if taken is not None:
+    if await reference_taken(session, brand_id, reference):
         raise ProblemError(
             409, "reference_taken", "a payment with this reference number is already recorded"
         )
@@ -120,65 +210,9 @@ async def record(
         raise ProblemError(
             422, "amount_mismatch", "this link takes a fixed amount; the payment must match it"
         )
-    params: dict[str, str | None] = {
-        "utm_source": link.placement,
-        "utm_medium": MEDIUM,
-        "utm_content": link.code,
-    }
-    if link.campaign_id is not None:
-        params["utm_campaign"] = utm.ref(link.campaign_id)
-    received = await ingest.orders(
-        session,
-        ctx,
-        keyring,
-        brand_id,
-        [
-            ingest.OrderIn(
-                external_id=external_id(link.code, reference),
-                ordered_at=body.paid_at,
-                currency=upi.CURRENCY,
-                value_minor=body.amount_minor,
-                touchpoints=[ingest.TouchpointRaw(body.paid_at, params)],
-            )
-        ],
-        ingest.Received("paylink", "live", imported_by=ctx.user_id),
-        now=now,
+    return await count(
+        session, ctx, keyring, link, Paid(body.amount_minor, body.paid_at, reference), now=now
     )
-    result = received.results[0]
-    if result.outcome != "created" or result.id is None:
-        raise _refused(result)
-    row = PaymentLinkPayment(
-        organization_id=ctx.org_id,
-        brand_id=brand_id,
-        link_id=link.id,
-        amount_minor=body.amount_minor,
-        currency=upi.CURRENCY,
-        paid_at=body.paid_at,
-        reference=reference,
-        source="manual",
-        status="counted",
-        order_id=result.id,
-        recorded_by=ctx.user_id,
-    )
-    session.add(row)
-    await session.flush()
-    await audit.record(
-        session,
-        ctx,
-        "payment_link.payment_recorded",
-        "payment_link_payment",
-        row.id,
-        {
-            "brand_id": str(brand_id),
-            "link_id": str(link.id),
-            "code": link.code,
-            "amount_minor": row.amount_minor,
-            "reference": reference,
-            "order_id": str(result.id),
-        },
-    )
-    await session.refresh(row)
-    return row
 
 
 async def undo(

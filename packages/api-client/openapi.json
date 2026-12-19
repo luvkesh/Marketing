@@ -18926,6 +18926,31 @@
         "title": "HoldIn",
         "type": "object"
       },
+      "HookOut": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "counted",
+              "already_counted",
+              "unmatched",
+              "ignored",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "repeated": {
+            "title": "Repeated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "repeated"
+        ],
+        "title": "HookOut",
+        "type": "object"
+      },
       "ImageGenerationIn": {
         "additionalProperties": false,
         "description": "A new version of the image asset ``asset_id``, or the first of a new asset named\n``title``. The same request (prompts, ratio, seed, format) on the same model returns\nthe version already made, at no cost; give another seed for another take.",
@@ -20688,6 +20713,18 @@
             "title": "Placement",
             "type": "string"
           },
+          "razorpay_qr_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's Razorpay QR code whose payments are counted on this link.",
+            "title": "Razorpay Qr Id"
+          },
           "received": {
             "$ref": "#/components/schemas/MetricValue",
             "description": "Money received; unavailable with no payment."
@@ -20722,6 +20759,7 @@
           "opens",
           "payments",
           "received",
+          "razorpay_qr_id",
           "created_by",
           "created_at",
           "archived_at"
@@ -26423,7 +26461,11 @@
             "type": "string"
           },
           "source": {
-            "const": "manual",
+            "description": "manual: a person recorded it; razorpay: the Razorpay account reported it.",
+            "enum": [
+              "manual",
+              "razorpay"
+            ],
             "title": "Source",
             "type": "string"
           },
@@ -28281,6 +28323,145 @@
         "title": "ProtectionOut",
         "type": "object"
       },
+      "ProviderEventOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "counted",
+              "already_counted",
+              "unmatched",
+              "ignored",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "outcome",
+          "detail",
+          "received_at"
+        ],
+        "title": "ProviderEventOut",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "events": {
+            "description": "The events to tick for the webhook in Razorpay.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "last_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderEventOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last event Razorpay sent with a good signature, and what we did."
+          },
+          "provider": {
+            "const": "razorpay",
+            "title": "Provider",
+            "type": "string"
+          },
+          "secret_made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the current webhook secret was made; null: none yet.",
+            "title": "Secret Made At"
+          },
+          "webhook_url": {
+            "description": "The address to enter as the webhook in Razorpay.",
+            "title": "Webhook Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "webhook_url",
+          "events",
+          "secret_made_at",
+          "last_event"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
+      "ProviderSecretOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "previous_works_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The secret this one replaces still works until then.",
+            "title": "Previous Works Until"
+          },
+          "secret": {
+            "description": "Shown once: enter it as the webhook's secret in Razorpay.",
+            "title": "Secret",
+            "type": "string"
+          },
+          "webhook_url": {
+            "title": "Webhook Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "webhook_url",
+          "events",
+          "previous_works_until"
+        ],
+        "title": "ProviderSecretOut",
+        "type": "object"
+      },
       "PublicLinkOut": {
         "properties": {
           "active": {
@@ -29635,6 +29816,28 @@
           "reason"
         ],
         "title": "QuotaOut",
+        "type": "object"
+      },
+      "RazorpayQrIn": {
+        "properties": {
+          "qr_id": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The QR code's id in Razorpay (qr_...); null forgets it.",
+            "title": "Qr Id"
+          }
+        },
+        "required": [
+          "qr_id"
+        ],
+        "title": "RazorpayQrIn",
         "type": "object"
       },
       "ReadAllOut": {
@@ -74607,6 +74810,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/razorpay-qr": {
+      "put": {
+        "description": "Name the QR code the brand made for this link in its Razorpay account: payments\nRazorpay reports on it are counted here (owners). 409 ``qr_taken``; 422\n``invalid_qr_id``.",
+        "operationId": "set_razorpay_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__razorpay_qr_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RazorpayQrIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Razorpay Qr",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee": {
       "get": {
         "description": "Where the brand's UPI payments go; null until an owner sets it.",
@@ -74736,6 +75018,124 @@
           }
         ],
         "summary": "Set Payee",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider": {
+      "get": {
+        "description": "How the brand's own Razorpay account reports payments to us, and whether it has.",
+        "operationId": "get_payment_provider_api_v1_orgs__org_id__brands__brand_id__payment_provider_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Payment Provider",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider/secret": {
+      "post": {
+        "description": "A new webhook secret, shown once (owners, with a second factor used in the last\nminutes: whoever holds it can report payments). It replaces the current one, which\nkeeps working for a day.",
+        "operationId": "make_payment_provider_secret_api_v1_orgs__org_id__brands__brand_id__payment_provider_secret_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderSecretOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Payment Provider Secret",
         "tags": [
           "payment links"
         ]
@@ -92666,6 +93066,52 @@
         "summary": "Close Month",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/api/v1/pay/hooks/razorpay/{token}": {
+      "post": {
+        "description": "Where a brand's Razorpay account sends its events. The signature\n(``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook\nsecret before anything is read: 401 without a good one. A repeated event changes\nnothing. 404 for an address that is not ours.",
+        "operationId": "razorpay_webhook_api_v1_pay_hooks_razorpay__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Razorpay Webhook",
+        "tags": [
+          "payment links"
         ]
       }
     },

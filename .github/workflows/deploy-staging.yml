@@ -73,6 +73,11 @@ jobs:
             critical=$(aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
               --image-id imageTag="$TAG" --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`')
             echo "$app: $critical critical findings"
+            if [ "$critical" != "0" ]; then
+              aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
+                --image-id imageTag="$TAG" --output table \
+                --query 'imageScanFindings.findings[?severity==`CRITICAL`].{cve: name, package: attributes[?key==`package_name`].value | [0], version: attributes[?key==`package_version`].value | [0], link: uri}'
+            fi
             test "$critical" = "0"
           done
       - name: Register task definitions with the new images

@@ -65,7 +65,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       </p>
       <PageHeader
         title="Our website"
-        description="Read the brand's own website into research, then ask the AI brand profiler to propose guideline sections from its pages. Pages are read one at a time, and only those the site's reading rules (robots.txt) allow. Every proposal waits on the Guidelines page: nothing changes until a person confirms it."
+        description="Read your own website into research, then let the AI propose brand guidelines from it. Only pages your site's reading rules (robots.txt) allow are read, and nothing changes until a person confirms."
       />
       {working(reads, drafts) ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

@@ -34,7 +34,7 @@ export default async function KnowledgeSearch({
       : null;
   return (
     <>
-      <PageHeader title="Knowledge" description="Search this brand's documents by words and by meaning." />
+      <PageHeader title="Knowledge" description="Search your documents by words or by meaning." />
       <KnowledgeTabs base={base} active="/search" />
       <form className="mb-6 flex flex-wrap gap-2" role="search">
         <Input name="q" defaultValue={query} placeholder="e.g. cancellation policy" aria-label="Search" className="max-w-md" />

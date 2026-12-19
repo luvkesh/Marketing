@@ -51,7 +51,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Leads"
-        description="The contacts most likely to buy, from what they did recently: signing up, messaging you on WhatsApp and reading your broadcasts."
+        description="The people most likely to buy, ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts."
       />
       <Disclosure label="How the score works" openLabel="Hide how the score works" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">

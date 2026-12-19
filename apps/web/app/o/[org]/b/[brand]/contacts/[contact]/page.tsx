@@ -30,7 +30,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
     <>
       <PageHeader
         title={found.name || found.email || found.phone || "Contact"}
-        description="Agreements are added, never edited: the newest one for a channel decides. Asking to stop also puts the address on the do-not-contact list for good."
+        description="Agreements are added, never edited: the newest one for a channel decides. A request to stop is kept for good."
       />
       <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
         All contacts

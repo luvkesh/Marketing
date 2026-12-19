@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { FAQS, PRIVATE_PATHS, SITE_DESCRIPTION, SITE_TITLE, jsonLd, siteUrl, structuredData } from "@/lib/site";
+
+describe("landing page search data", () => {
+  it("uses the deploy URL and refuses anything that is not a bare origin", () => {
+    expect(siteUrl({ MOS_WEB_URL: "https://marketing.example.com/" })).toBe("https://marketing.example.com");
+    expect(siteUrl({ MOS_WEB_URL: "javascript:alert(1)" })).toBe("http://localhost:3000");
+    expect(siteUrl({})).toBe("http://localhost:3000");
+  });
+
+  it("keeps the title and description within what search results show", () => {
+    expect(SITE_TITLE.length).toBeLessThanOrEqual(70);
+    expect(SITE_DESCRIPTION.length).toBeGreaterThanOrEqual(120);
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(230);
+  });
+
+  it("describes the software and every FAQ answer in structured data", () => {
+    const data = structuredData("https://marketing.example.com") as { "@graph": { "@type": string }[] };
+    const types = data["@graph"].map((n) => n["@type"]);
+    expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication", "FAQPage"]);
+    const faq = data["@graph"][3] as unknown as { mainEntity: unknown[] };
+    expect(faq.mainEntity).toHaveLength(FAQS.length);
+    // No invented ratings or customer counts.
+    expect(JSON.stringify(data)).not.toMatch(/"(aggregateRating|review|offers)":/);
+  });
+
+  it("cannot close its script tag", () => {
+    expect(jsonLd({ a: "</script><script>x()</script>" })).not.toContain("</script>");
+  });
+
+  it("lets crawlers index the landing page only", () => {
+    process.env.MOS_WEB_URL = "https://marketing.example.com";
+    const r = robots();
+    const rules = Array.isArray(r.rules) ? r.rules[0] : r.rules;
+    expect(rules?.allow).toBe("/");
+    expect(rules?.disallow).toEqual(PRIVATE_PATHS);
+    expect(PRIVATE_PATHS).toEqual(expect.arrayContaining(["/o/", "/admin/", "/auth/"]));
+    expect(r.sitemap).toBe("https://marketing.example.com/sitemap.xml");
+    expect(sitemap().map((e) => e.url)).toEqual(["https://marketing.example.com/"]);
+    delete process.env.MOS_WEB_URL;
+  });
+});

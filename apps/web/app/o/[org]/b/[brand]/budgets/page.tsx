@@ -75,7 +75,7 @@ export default async function Budgets({
     <>
       <PageHeader
         title="Budgets"
-        description="Spending limits for ads, paid messages and anything else that costs money. Before anything that costs money runs, the most it could cost is set aside from every budget that covers it, and it is stopped if a hard limit would be passed. Only owners make, raise or retire a budget, after confirming it's them; owners and admins can lower one."
+        description="Your spending limits. Money is set aside before anything runs, and a hard limit is never passed. Only owners create, raise or retire a budget; owners and admins can lower one."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         <Card

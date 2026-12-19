@@ -23,7 +23,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
     <>
       <PageHeader
         title="Approved statements"
-        description="The only facts and promises your content may state about the business. Each needs evidence, or a note that there is none, before a person approves it."
+        description="The only facts and promises your content may state. Each needs evidence, or a note that there is none, before a person approves it."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-3">

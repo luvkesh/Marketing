@@ -69,7 +69,7 @@ export default async function PauseSwitches({
     <>
       <PageHeader
         title="Pause"
-        description="Stop anything new from reaching the outside world: posts, replies, messages, ads and budget changes, whether the AI or a person asks. Work already under way stops at its next step. Lifting a pause asks you to confirm it's you with your sign-in code."
+        description="Stop anything new from going out: posts, replies, messages, ads and budget changes, whoever asks. Work under way stops at its next step. Lifting a pause needs your sign-in code."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         {view.global_pause ? (

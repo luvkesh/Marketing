@@ -83,7 +83,7 @@ export default async function Money({
     <>
       <PageHeader
         title="Money"
-        description="What your ads cost, what you sold, and what each rupee of marketing brought back. Sales come from your own orders, after refunds; ad platforms' own counts are never used or added together."
+        description="What you spent, what you sold, and what each rupee of marketing brought back. Sales come from your own orders, after refunds, never from ad platforms' counts."
       />
       <Card role="region" aria-labelledby="money-window" className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">

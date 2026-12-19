@@ -29,7 +29,7 @@ export default async function AuditLog({
     <>
       <PageHeader
         title="Activity history"
-        description="Every change made by people and by the AI. Entries cannot be edited or removed, and each is linked to the one before it, so any tampering shows."
+        description="Every change, by people and by the AI. Entries can't be edited or removed, and each links to the one before, so tampering shows."
         actions={
           <Button asChild variant="secondary" size="sm">
             <Link href={`${base}?verify=1`}>Check nothing was altered</Link>

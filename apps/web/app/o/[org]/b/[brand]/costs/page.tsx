@@ -55,7 +55,7 @@ export default async function Costs({
     <>
       <PageHeader
         title="Costs"
-        description="What the AI cost, split by the team, AI team member and task that used it. Every try is counted, retries included, so each way of grouping adds up to the same total."
+        description="What the AI cost you, by team, AI team member and task. Every try is counted, so every view adds up to the same total."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-4">

@@ -59,7 +59,7 @@ export default async function WhatsApp({
     <>
       <PageHeader
         title="WhatsApp"
-        description="WhatsApp only lets businesses start a conversation with a message Meta has approved first. Send an approved broadcast to Meta for review here; the answer arrives with the next hourly check, along with any templates made in WhatsApp Manager. Only a template Meta approved is ever sent."
+        description="WhatsApp lets a business start a chat only with a message Meta approved. Send yours for review here; the answer arrives with the next hourly check. Only an approved template is ever sent."
       />
       <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp/broadcasts`}>
         Broadcasts

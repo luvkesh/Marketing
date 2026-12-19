@@ -40,17 +40,22 @@ export default async function Sales({
   const base = `/o/${org}/b/${brand}/sales`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const me = await client.GET("/api/v1/me").then((r) => data(r, base));
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canImport = IMPORT_ROLES.includes(role);
-  const [revenue, orders, keys, credit, platforms] = await Promise.all([
+  // Only the import keys wait for the caller's role; everything else is read at once.
+  const loadRole = client
+    .GET("/api/v1/me")
+    .then((r) => data(r, base))
+    .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer");
+  const [role, revenue, orders, keys, credit, platforms] = await Promise.all([
+    loadRole,
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } }).then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", { params: { path, query: { data_realm: realm, limit: 50 } } })
       .then((r) => data(r, base)),
-    canImport
-      ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
-      : Promise.resolve([]),
+    loadRole.then((r) =>
+      IMPORT_ROLES.includes(r)
+        ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
+        : [],
+    ),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/attribution", { params: { path, query: { model, data_realm: realm } } })
       .then((r) => data(r, base)),
@@ -60,6 +65,7 @@ export default async function Sales({
       })
       .then((r) => data(r, base)),
   ]);
+  const canImport = IMPORT_ROLES.includes(role);
   const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
   return (
     <>

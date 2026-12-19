@@ -40,12 +40,12 @@ export default async function AssetDetail({
   const base = `/o/${org}/b/${brand}/assets`;
   const client = await api(`${base}/${assetId}`);
   const path = { org_id: org, brand_id: brand, asset_id: assetId };
-  const asset = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }),
-  );
-  const licences = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } }),
-  );
+  const [asset, licences] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } })
+      .then((r) => data(r)),
+  ]);
   const current = asset.current_version;
   // Where each checked version was shown, and how QA judged it there.
   const shown = asset.versions.filter((v) => VIEWABLE.has(v.status));

@@ -56,21 +56,23 @@ export default async function AssetLibrary({
   const licence = pick(search.licence, LICENCE_STATES);
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
-  const assets = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
-      params: {
-        path: { org_id: org, brand_id: brand },
-        query: { q, kind, licence, status, limit: 100 },
-      },
-    }),
-  );
-  const filtered = Boolean(q || kind || licence || status !== "active");
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const jobs = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs", {
-      params: { path: { org_id: org, brand_id: brand }, query: { limit: 20 } },
-    }),
-  );
+  const [assets, jobs] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
+        params: {
+          path: { org_id: org, brand_id: brand },
+          query: { q, kind, licence, status, limit: 100 },
+        },
+      })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs", {
+        params: { path: { org_id: org, brand_id: brand }, query: { limit: 20 } },
+      })
+      .then((r) => data(r)),
+  ]);
+  const filtered = Boolean(q || kind || licence || status !== "active");
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
   const frames = assets.filter(
     (a) =>

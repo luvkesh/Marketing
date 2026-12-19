@@ -15,22 +15,25 @@ export default async function Studio({ params }: { params: Promise<{ org: string
   const base = `/o/${org}/b/${brand}/studio`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const briefs = byAttention(
-    data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })),
-  );
   const window = entryWindow(new Date());
-  const entries = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
-      params: {
-        path,
-        query: {
-          from: window.from,
-          to: window.to,
-          status: ["idea", "planned", "in_production"],
+  const [allBriefs, entries] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+        params: {
+          path,
+          query: {
+            from: window.from,
+            to: window.to,
+            status: ["idea", "planned", "in_production"],
+          },
         },
-      },
-    }),
-  );
+      })
+      .then((r) => data(r)),
+  ]);
+  const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
   return (

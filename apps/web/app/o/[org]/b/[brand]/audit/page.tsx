@@ -17,14 +17,16 @@ export default async function AuditLog({
   const afterSeq = Math.max(0, Number.parseInt(after ?? "0", 10) || 0);
   const base = `/o/${org}/b/${brand}/audit`;
   const client = await api(base);
-  const page = data(
-    await client.GET("/api/v1/orgs/{org_id}/audit", {
-      params: { path: { org_id: org }, query: { after_seq: afterSeq, limit: 50 } },
-    }),
-  );
-  const report = verify
-    ? data(await client.GET("/api/v1/orgs/{org_id}/audit/verify", { params: { path: { org_id: org } } }))
-    : null;
+  const [page, report] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/audit", {
+        params: { path: { org_id: org }, query: { after_seq: afterSeq, limit: 50 } },
+      })
+      .then((r) => data(r)),
+    verify
+      ? client.GET("/api/v1/orgs/{org_id}/audit/verify", { params: { path: { org_id: org } } }).then((r) => data(r))
+      : null,
+  ]);
   return (
     <>
       <PageHeader

@@ -12,6 +12,12 @@ Last updated: 2026-12-18 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Faster pages: parallel reads and fewer database trips per request" (owner asked 2026-12-19 for a speed test of every page). Measured all 43 menu pages (full load and menu clicks) against a local stack with a simulated network database (about 2 ms per round trip).
+  - API: a brand route's checks (membership, organization status, permission, brand) now run in one transaction instead of two, and the caller's user row is read, not upserted, when it exists. A typical brand request went from 23 database round trips to 14: 57 ms to 43 ms alone, 74 to 95 requests a second on one worker. Checks and their order are unchanged.
+  - Web: trends, competitors, studio, brief, assets, asset, audit and sales pages read in parallel instead of one after another (trends 397 to 191 ms, competitors 274 to 171 ms, studio 245 to 161 ms full load).
+  - All pages: full load median 180 to 164 ms, menu click median 129 to 117 ms; no page slower. A brand-wide loading skeleton was tried and dropped: React holds a shown skeleton for at least 300 ms, so fast pages appeared later (about 350 ms instead of 120 ms).
+  - Verified: auth, isolation, platform admin, step-up, BI and brand safety API tests (582), web vitest (372), e2e trends, sales, studio, assets.
+  - Not done: Home and Calendar still make 20 API calls each; FastAPI route matching is about a fifth of each request's CPU; the pool's pre-ping costs three round trips per transaction (kept for failover safety).
 - PR "Theme, language and currency settings" (owner asked 2026-12-18 for light/dark/auto mode across the app, and language and currency settings): Settings → Preferences (`/preferences`).
   - Theme: light, dark or auto per person, on Preferences and in the account menu; a `mos.theme` cookie the root layout renders as `data-theme` on `<html>` (right on first paint, every page); dark tokens in `packages/ui/src/styles.css` apply when chosen or when the device is dark under auto. Setup steps' done marker no longer uses fixed white text.
   - Language: English (India) or Hindi (preview) per person (`mos.locale` cookie); sets `<html lang>`, translates the menu, account menu and the Preferences page. Other signed-in pages stay English until converted (9.4.1).

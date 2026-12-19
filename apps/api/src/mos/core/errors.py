@@ -16,6 +16,8 @@ UNIQUE_VIOLATION = "23505"
 # Text Postgres cannot store: a NUL character in a text value (character_not_in_repertoire)
 # or in JSON (untranslatable_character).
 UNSTORABLE_TEXT = frozenset({"22021", "22P05"})
+# A number too large for its column, or date arithmetic past the calendar's ends.
+OUT_OF_RANGE = frozenset({"22003", "22008"})
 
 
 class ProblemResponse(JSONResponse):
@@ -76,6 +78,10 @@ def _body(status: int, code: str, title: str, detail: Any = None) -> dict[str, A
     return body
 
 
+def _out_of_range() -> dict[str, Any]:
+    return _body(422, "out_of_range", "a number or a date in the request is out of range")
+
+
 def install_handlers(app: FastAPI) -> None:
     async def problem(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, ProblemError)  # noqa: S101
@@ -115,22 +121,33 @@ def install_handlers(app: FastAPI) -> None:
         )
 
     async def unstorable(request: Request, exc: Exception) -> JSONResponse:
-        """Text with a NUL character, or that is not valid Unicode, passes the request's
-        own checks and is refused when it is stored. Nothing was written: the caller is
-        told what is wrong with the text (422) instead of a server error."""
+        """A value that passes the request's own checks and is refused when it is stored
+        or used in a query: text with a NUL character or that is not valid Unicode, or a
+        number too large for its column (an ``offset`` beyond 64 bits). Nothing was
+        written: the caller is told what is wrong (422) instead of a server error."""
         assert isinstance(exc, DataError)  # noqa: S101
+        sqlstate = getattr(exc.orig, "sqlstate", None)
         cause = getattr(exc.orig, "__cause__", None)
-        not_unicode = isinstance(getattr(cause, "__cause__", None) or cause, UnicodeError)
-        if getattr(exc.orig, "sqlstate", None) not in UNSTORABLE_TEXT and not not_unicode:
-            return await unhandled(request, exc)
-        return ProblemResponse(
-            _body(
-                422,
-                "invalid_text",
-                "text cannot contain the NUL character or characters that are not valid Unicode",
-            ),
-            status_code=422,
-        )
+        cause = getattr(cause, "__cause__", None) or cause
+        if sqlstate in UNSTORABLE_TEXT or isinstance(cause, UnicodeError):
+            return ProblemResponse(
+                _body(
+                    422,
+                    "invalid_text",
+                    "text cannot contain the NUL character or characters that are not valid "
+                    "Unicode",
+                ),
+                status_code=422,
+            )
+        if sqlstate in OUT_OF_RANGE or isinstance(cause, OverflowError):
+            return ProblemResponse(_out_of_range(), status_code=422)
+        return await unhandled(request, exc)
+
+    async def overflow(_: Request, exc: Exception) -> JSONResponse:
+        """Arithmetic on a date at the edge of the calendar (year 1 or 9999) or a number
+        beyond what Python's dates and times take: the request's values, not a fault."""
+        logger.warning("out of range value answered 422", exc_info=exc)
+        return ProblemResponse(_out_of_range(), status_code=422)
 
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:
         # Logged with its stack and trace id; the caller gets ids to quote, never internals.
@@ -152,4 +169,5 @@ def install_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, validation)
     app.add_exception_handler(IntegrityError, integrity)
     app.add_exception_handler(DataError, unstorable)
+    app.add_exception_handler(OverflowError, overflow)
     app.add_exception_handler(Exception, unhandled)

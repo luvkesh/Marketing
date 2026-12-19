@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
+from typing import Any, ClassVar
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, event, func, text
@@ -40,6 +41,11 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Values the database sets on a write (``updated_at``'s ``onupdate``, server defaults)
+    # come back with the statement. Otherwise an UPDATE leaves them expired, and reading
+    # one afterwards is a lazy load, which an async session cannot do: the route that
+    # returns ``updated_at`` after changing a row failed with ``MissingGreenlet`` (500).
+    __mapper_args__: ClassVar[dict[str, Any]] = {"eager_defaults": True}
 
 
 class IdMixin:

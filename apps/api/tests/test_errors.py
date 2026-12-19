@@ -1,5 +1,7 @@
 """How errors nobody handled are answered (``mos.core.errors``)."""
 
+from datetime import date, timedelta
+
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.exc import DataError, IntegrityError
@@ -30,7 +32,13 @@ def _app() -> FastAPI:
                 "\ud800".encode()
             except UnicodeEncodeError as exc:
                 error.__cause__ = exc
+        if sqlstate == "overflow":
+            error.__cause__ = OverflowError("value out of int64 range")
         raise DataError("INSERT INTO thing …", {"secret": "value"}, error)
+
+    @app.get("/dates")
+    async def dates() -> str:
+        return (date.max + timedelta(days=1)).isoformat()
 
     @app.get("/quoted")
     async def quoted() -> None:
@@ -63,8 +71,13 @@ async def test_text_the_database_cannot_store_is_the_callers_error() -> None:
             assert (refused.status_code, refused.json()["code"]) == (422, "invalid_text")
             assert "INSERT" not in refused.text
             assert "secret" not in refused.text
-        overflow = await client.post("/texts/22003")
-        assert (overflow.status_code, overflow.json()["code"]) == (500, "internal_error")
+        # A number too large for its column, or a date past the calendar's ends.
+        for kind in ("22003", "22008", "overflow"):
+            beyond = await client.post(f"/texts/{kind}")
+            assert (beyond.status_code, beyond.json()["code"]) == (422, "out_of_range")
+        assert (await client.get("/dates")).json()["code"] == "out_of_range"
+        other = await client.post("/texts/22012")
+        assert (other.status_code, other.json()["code"]) == (500, "internal_error")
         # A problem that quotes such text can still be written.
         quoted = await client.get("/quoted")
         assert (quoted.status_code, quoted.json()["code"]) == (422, "unknown_kpi")

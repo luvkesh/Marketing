@@ -279,6 +279,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d("team", "Team: who has access and their roles; invite people."),
         _d("alerts", "Alerts: what is waiting for you, and how to add the app to your phone."),
         _d(
+            "preferences",
+            "Preferences: light, dark or auto theme, the app's language, and the "
+            "organization's default currency.",
+        ),
+        _d(
             "export",
             "Export & delete: download all your data, or delete the organization.",
             roles=_OWNER,

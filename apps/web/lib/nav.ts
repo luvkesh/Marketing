@@ -143,6 +143,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "integrations", label: "Connected accounts", group: "settings", aliases: ["integrations", "connect", "google", "meta"] },
   { segment: "team", label: "Team", group: "settings", aliases: ["members", "invite", "people"] },
   { segment: "alerts", label: "Alerts", group: "settings", aliases: ["notifications", "phone app", "mobile app", "install the app"] },
+  {
+    segment: "preferences",
+    label: "Preferences",
+    group: "settings",
+    aliases: ["theme", "dark mode", "light mode", "appearance", "language", "hindi", "currency"],
+  },
   { segment: "export", label: "Export & delete", group: "settings", roles: ["owner"], aliases: ["download", "delete organization"] },
   {
     segment: "audit",

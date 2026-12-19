@@ -46,6 +46,7 @@ with workflow.unsafe.imports_passed_through():
         ProfileDraftActivities,
         PublishActivities,
         PublishCheckActivities,
+        RecoveryActivities,
         ReleaseActivities,
         ReplyActivities,
         ReplyCheckActivities,
@@ -140,6 +141,8 @@ with workflow.unsafe.imports_passed_through():
         PublicationState,
         PublishReport,
         PublishRequest,
+        RecoveryReport,
+        RecoveryRound,
         ReplyReport,
         ReplyRequest,
         ReplyState,
@@ -1322,6 +1325,46 @@ class ScheduledTasksWorkflow:
                     report.skipped += 1
                 else:
                     report.failed += 1
+        return report
+
+
+RECOVERY_WORKFLOW = "BookingRecovery"
+RECOVERY_ROUND_TIMEOUT = timedelta(minutes=5)
+
+
+@workflow.defn(name=RECOVERY_WORKFLOW)
+class RecoveryWorkflow:
+    """Sends the booking follow-ups that are due (``mos.recovery.sending``). A Temporal
+    schedule starts it every ``recovery_interval_minutes``; a run still going when the next
+    is due makes the next one skip. Per organization with an active rule it runs one round
+    in the connectors pool: settle what was sent, plan what is new, and ask the Action
+    Gateway to send what is due. A round that keeps failing is counted and tried again at
+    the next look."""
+
+    @workflow.run
+    async def run(self) -> RecoveryReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            RecoveryActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        report = RecoveryReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            try:
+                done: RecoveryRound = await workflow.execute_activity_method(
+                    RecoveryActivities.round,
+                    org_id,
+                    task_queue=connectors,
+                    start_to_close_timeout=RECOVERY_ROUND_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            except ActivityError:
+                report.failed_rounds += 1
+                continue
+            report.rules += done.rules
+            report.requested += done.requested
+            report.sent += done.sent
         return report
 
 

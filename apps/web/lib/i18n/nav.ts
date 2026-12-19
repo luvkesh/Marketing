@@ -1,0 +1,92 @@
+/**
+ * The menu's words by language (backlog 9.4.1). English labels live in lib/nav.ts, next to
+ * each page; the other languages name every page and group here (test/i18n.test.ts checks
+ * none is missing). Hindi is drafted by the AI and offered as a preview until a native
+ * speaker reviews it (docs/UI_UX_DESIGN_SYSTEM.md, Localization).
+ */
+import type { NavGroup, NavItem } from "@/lib/nav";
+
+import type { Locale } from "./index";
+
+export const HI_GROUPS: Record<string, string> = {
+  plan: "योजना",
+  create: "बनाएँ",
+  reach: "ग्राहकों तक पहुँचें",
+  results: "नतीजे और पैसा",
+  business: "आपका व्यवसाय",
+  controls: "AI नियंत्रण",
+  settings: "सेटिंग्स",
+};
+
+export const HI_PAGES: Record<string, string> = {
+  home: "होम",
+  approvals: "मंज़ूरियाँ",
+  ask: "पूछें",
+  objectives: "लक्ष्य",
+  opportunities: "आइडिया",
+  strategy: "रणनीति",
+  campaigns: "कैंपेन",
+  calendar: "कैलेंडर",
+  competitors: "प्रतिस्पर्धी",
+  festivals: "त्योहार और मौसम",
+  "page-tests": "पेज टेस्ट",
+  reviews: "समीक्षाएं",
+  creators: "क्रिएटर",
+  leads: "संभावित ग्राहक",
+  voice: "ग्राहक क्या कहते हैं",
+  alerts: "सूचनाएं",
+  schedules: "तय किए गए काम",
+  studio: "स्टूडियो",
+  trends: "ट्रेंड",
+  assets: "मीडिया लाइब्रेरी",
+  research: "रिसर्च",
+  knowledge: "जानकारी",
+  website: "वेबसाइट",
+  community: "कमेंट और मैसेज",
+  conversations: "कम्युनिटी चर्चाएँ",
+  email: "ईमेल",
+  whatsapp: "WhatsApp",
+  ads: "विज्ञापन",
+  contacts: "संपर्क",
+  analytics: "नतीजे",
+  reports: "सेव की गई रिपोर्ट",
+  sales: "बिक्री",
+  money: "पैसा",
+  budgets: "बजट",
+  costs: "लागत",
+  company: "कंपनी प्रोफ़ाइल",
+  catalog: "प्रोडक्ट",
+  audiences: "ग्राहक समूह",
+  guidelines: "ब्रैंड दिशानिर्देश",
+  claims: "मंज़ूर किए गए कथन",
+  autonomy: "AI अनुमतियाँ",
+  pauses: "रोकें",
+  policies: "नियम",
+  workflows: "समीक्षा के चरण",
+  workforce: "AI टीम",
+  integrations: "जुड़े हुए अकाउंट",
+  team: "टीम",
+  preferences: "प्राथमिकताएँ",
+  export: "एक्सपोर्ट और डिलीट",
+  audit: "गतिविधि इतिहास",
+};
+
+/**
+ * The menu in the person's language. Search keeps finding a page by its English name:
+ * that name joins the page's other words.
+ */
+export function localizeNav(
+  items: readonly NavItem[],
+  groups: readonly NavGroup[],
+  locale: Locale,
+): { items: NavItem[]; groups: NavGroup[] } {
+  if (locale === "en-IN") return { items: [...items], groups: [...groups] };
+  return {
+    items: items.map((item) => ({
+      ...item,
+      label: HI_PAGES[item.segment] ?? item.label,
+      aliases: [item.label, ...(item.aliases ?? [])],
+    })),
+    groups: groups.map((group) => ({ ...group, label: HI_GROUPS[group.id] ?? group.label })),
+  };
+}

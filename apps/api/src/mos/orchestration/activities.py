@@ -98,6 +98,7 @@ from mos.orchestration.types import (
     ProfileDraftRunRequest,
     ProfileDraftStep,
     PublicationState,
+    RecoveryRound,
     ReplyState,
     ResearchQuestionRunRequest,
     ResearchQuestionStep,
@@ -124,6 +125,7 @@ from mos.orchestration.types import (
 from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
+from mos.recovery import sending as recovery_sending
 from mos.reputation import replies as review_replies
 from mos.reputation import service as reputation
 from mos.research import capture as captures
@@ -1701,3 +1703,35 @@ class ScheduledTaskActivities:
             return ScheduledRunReport(
                 run_id=done.id, status=done.status, reason_code=done.reason_code
             )
+
+
+@dataclass
+class RecoveryActivities:
+    """The booking recovery sender's steps. ``due`` is database work only (orchestration
+    pool); ``round`` runs in the connectors pool, because asking to send a WhatsApp
+    broadcast reads the number's limits and rates from the platform, which needs the
+    credentials only that worker holds. A round commits what it asked with the follow-ups
+    it marked, so running it again finds them sending."""
+
+    maker: async_sessionmaker[AsyncSession]
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="recovery_due")
+    async def due(self) -> DueOrganizations:
+        async with self.maker() as session, session.begin():
+            return DueOrganizations(org_ids=await recovery_sending.due_orgs(session))
+
+    @activity.defn(name="recovery_round")
+    async def round(self, org_id: UUID) -> RecoveryRound:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await recovery_sending.run(session, ctx, credentials=self.credentials)
+        return RecoveryRound(
+            rules=done.rules,
+            planned=done.planned,
+            requested=done.requested,
+            skipped=done.skipped,
+            failed=done.failed,
+            sent=done.sent,
+            paused=len(done.paused),
+        )

@@ -11,6 +11,7 @@ from pydantic import SecretStr
 
 from mos.core.config import Settings
 from mos.iam.auth import verifier_from_settings
+from mos.iam.permissions import OWNER_ONLY_PERMISSIONS, ROLE_PERMISSIONS
 from tests.conftest import DbHandles
 from tests.helpers import OTHER_KEY, add_member, auth, make_client, new_org, token, user_id_of
 from tests.helpers import new_sub as _sub
@@ -149,13 +150,32 @@ ROLE_EXPECTATIONS = {
 }
 
 
+@pytest.mark.parametrize("custom", [False, True], ids=["built_in", "custom_copy"])
 @pytest.mark.parametrize("role", list(ROLE_EXPECTATIONS))
-async def test_role_matrix(client: AsyncClient, test_db: DbHandles, role: str) -> None:
+async def test_role_matrix(
+    client: AsyncClient, test_db: DbHandles, role: str, custom: bool
+) -> None:
+    """Each built-in role, and a custom role with the same permissions (backlog 9.1.2;
+    an owner's copy drops the owner-only ones, which none of these calls needs)."""
     owner = _sub()
     org = await new_org(client, owner)
     org_id = UUID(org["id"])
     owner_id = await user_id_of(client, owner)
-    sub, _ = await add_member(test_db, org_id, owner_id, role)
+    if custom:
+        made = await client.post(
+            f"/api/v1/orgs/{org_id}/roles",
+            json={
+                "name": f"Copy of {role}",
+                "permissions": sorted(ROLE_PERMISSIONS[role] - OWNER_ONLY_PERMISSIONS),
+            },
+            headers=auth(owner, mfa=True),
+        )
+        assert made.status_code == 201, made.text
+        sub, _ = await add_member(
+            test_db, org_id, owner_id, "custom", custom_role_id=UUID(made.json()["id"])
+        )
+    else:
+        sub, _ = await add_member(test_db, org_id, owner_id, role)
     _, target = await add_member(test_db, org_id, owner_id, "viewer")
     base = f"/api/v1/orgs/{org_id}"
     h = auth(sub)

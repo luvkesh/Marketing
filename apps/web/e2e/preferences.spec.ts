@@ -1,0 +1,48 @@
+import { expect, test } from "@playwright/test";
+
+import { onboard, openPage } from "./helpers";
+
+test("preferences: theme, language and the organization's currency", async ({ browser }) => {
+  const page = await onboard(browser, `prefs-${Date.now()}@example.test`, "Prism Travel", "Main");
+  const html = page.locator("html");
+  await openPage(page, "Preferences");
+  await expect(page.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();
+
+  // Theme: applies at once, survives a reload (rendered by the server), and auto follows the device.
+  await expect(html).not.toHaveAttribute("data-theme");
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+  // The account menu offers the same choice on every page.
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.getByRole("menuitemradio", { name: "Auto" }).click();
+  await expect(html).not.toHaveAttribute("data-theme");
+  await page.keyboard.press("Escape");
+
+  // Currency: the organization's default pre-fills new budgets.
+  const currency = page.getByRole("region", { name: "Currency" });
+  await currency.getByLabel("Default currency").selectOption("USD");
+  await currency.getByRole("button", { name: "Save" }).click();
+  await expect(currency.getByText("The default currency is now USD.")).toBeVisible();
+  await openPage(page, "Budgets");
+  await expect(page.locator("#currency")).toHaveValue("USD");
+  await openPage(page, "Preferences");
+
+  // Language: Hindi changes the page language, the menu and this page.
+  const language = page.getByRole("region", { name: "Language" });
+  await language.getByLabel("Language").selectOption("hi-IN");
+  await language.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "प्राथमिकताएँ", exact: true })).toBeVisible();
+  await expect(html).toHaveAttribute("lang", "hi-IN");
+  const menu = page.getByRole("navigation", { name: "Modules" });
+  await expect(menu.getByRole("link", { name: "प्राथमिकताएँ", exact: true })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "सेटिंग्स", exact: true })).toBeVisible();
+  await page.getByRole("region", { name: "भाषा" }).getByLabel("भाषा").selectOption("en-IN");
+  await page.getByRole("region", { name: "भाषा" }).getByRole("button", { name: "सेव करें" }).click();
+  await expect(page.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();
+  await expect(html).toHaveAttribute("lang", "en-IN");
+});

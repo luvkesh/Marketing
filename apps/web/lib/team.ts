@@ -6,7 +6,8 @@ import type { components } from "@mos/api-client";
 
 export type Member = components["schemas"]["MemberOut"];
 export type Invitation = components["schemas"]["InvitationOut"];
-export type Role = Member["role"];
+/** A built-in role, the ones this page grants (custom roles, backlog 9.1.2, are not shown yet). */
+export type Role = components["schemas"]["InvitationOut"]["role"];
 
 /** Roles with `members.manage` (mos.iam.permissions). */
 export const MANAGING_ROLES: readonly string[] = ["owner", "admin"];

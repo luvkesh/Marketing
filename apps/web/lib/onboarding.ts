@@ -8,7 +8,7 @@ import type { Schemas } from "@mos/api-client";
 
 import type { Category } from "./objectives";
 
-export type StepKey = "business" | "goals" | "competitors" | "accounts" | "done";
+export type StepKey = "business" | "goals" | "competitors" | "ads" | "accounts" | "done";
 
 export interface OnboardingStep {
   key: Exclude<StepKey, "done">;
@@ -32,6 +32,12 @@ export const STEPS: readonly OnboardingStep[] = [
     key: "competitors",
     label: "Your competitors",
     intro: "Name the businesses you compete with, so the AI can compare you with them and find gaps.",
+  },
+  {
+    key: "ads",
+    label: "Your ads",
+    intro:
+      "If you advertise on Facebook, Instagram or Google, tell us which ad accounts are yours. Only the account numbers: you never share a password here, and the AI spends nothing until the accounts are connected and you set a budget.",
   },
   {
     key: "accounts",
@@ -62,6 +68,7 @@ export interface Progress {
   business: boolean;
   goals: boolean;
   competitors: boolean;
+  ads: boolean;
   accounts: boolean;
 }
 
@@ -69,12 +76,14 @@ export function progressOf(input: {
   profile: unknown;
   objectives: readonly unknown[];
   competitors: readonly unknown[];
+  adAccounts: readonly unknown[];
   accounts: readonly { status: string }[];
 }): Progress {
   return {
     business: input.profile !== null && input.profile !== undefined,
     goals: input.objectives.length > 0,
     competitors: input.competitors.length > 0,
+    ads: input.adAccounts.length > 0,
     accounts: input.accounts.some((a) => a.status === "connected"),
   };
 }
@@ -161,4 +170,31 @@ export function instagramHandleOf(value: string): string | null {
   handle = handle.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^instagram\.com\//i, "");
   handle = handle.replace(/^@/, "").split(/[/?#]/)[0] ?? "";
   return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle.toLowerCase() : null;
+}
+
+// --- the ads step -------------------------------------------------------------------------------
+
+export type AdPlatform = "meta_ads" | "google_ads";
+
+export const AD_PLATFORMS: readonly { key: AdPlatform; label: string; account: string; manager: string }[] = [
+  {
+    key: "meta_ads",
+    label: "Meta (Facebook and Instagram ads)",
+    account: "Meta: the number next to the account's name in Ads Manager.",
+    manager: "Meta: your business portfolio ID, in Business Settings.",
+  },
+  {
+    key: "google_ads",
+    label: "Google Ads",
+    account: "Google: the 10-digit customer ID at the top of Google Ads.",
+    manager: "Google: the manager account ID, if an agency looks after it.",
+  },
+];
+
+export const adPlatformLabel = (key: string): string =>
+  key === "meta_ads" ? "Meta ads" : key === "google_ads" ? "Google Ads" : key;
+
+/** "1234567890" → "123-456-7890" for Google Ads IDs; Meta IDs are shown as they are. */
+export function adAccountShown(platform: string, ref: string): string {
+  return platform === "google_ads" && /^\d{10}$/.test(ref) ? `${ref.slice(0, 3)}-${ref.slice(3, 6)}-${ref.slice(6)}` : ref;
 }

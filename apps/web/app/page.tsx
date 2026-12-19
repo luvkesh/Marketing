@@ -150,13 +150,13 @@ export default async function Landing({
             id="hero-title"
             className="sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
           >
-            Grow faster.
+            Your marketing.
             <br />
-            <span className="sg-gradient">Without a bigger team.</span>
+            <span className="sg-gradient">On autopilot.</span>
           </h1>
           <p className="sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
-            {SITE_NAME} is the AI marketing team that plans, writes, publishes, runs ads and reports every day, inside
-            the budget and rules you set. You stay the boss.
+            Give it a goal and a budget. {SITE_NAME} researches, plans, creates, publishes, runs your ads and
+            optimizes, around the clock, on its own. You just watch the results.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
@@ -294,7 +294,7 @@ export default async function Landing({
               <span className="sg-gradient">Start growing.</span>
             </h2>
             <p className="sg-muted mx-auto mt-5 max-w-md text-lg">
-              Set up your business in four short steps. You approve what goes out.
+              Set up your business in four short steps. Then let it run.
             </p>
             <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-10 h-12 px-7 text-[15px]">
               Get started <ArrowRight className="size-4" aria-hidden="true" />

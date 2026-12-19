@@ -5,12 +5,11 @@
 
 export const SITE_NAME = "Super Grow OS";
 
-export const SITE_TITLE = "Super Grow OS: an AI marketing team for growing businesses";
+export const SITE_TITLE = "Super Grow OS: autonomous AI marketing, on autopilot";
 
 export const SITE_DESCRIPTION =
-  "No time for marketing, ad spend you can't explain, reports you don't trust? Super Grow OS " +
-  "plans, writes, publishes, runs ads and measures results every day, inside the budget and " +
-  "rules you set.";
+  "Give it a goal and a budget. Super Grow OS researches, plans, creates, publishes, runs " +
+  "your ads and optimizes around the clock, on its own, inside the rules you set.";
 
 export const SITE_KEYWORDS = [
   "AI marketing software",

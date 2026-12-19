@@ -4,13 +4,14 @@
  * mos-web-no-browser-storage): which groups they opened or closed, and whether the sidebar
  * is narrowed to icons (lib/preferences.ts adds the theme the same way). Only display choices
  * are stored, nothing about the person or their data.
- * Read through `useSyncExternalStore`, so the server renders the defaults and the browser
- * catches up after hydration without a mismatch.
+ * Read through `useSyncExternalStore`. The server renders from the same cookies
+ * (`navCookies` in lib/preferences-server.ts), so the menu is drawn as the person left it from
+ * the first paint and does not change under their pointer when the page hydrates.
  */
 import type { NavGroupId } from "./nav";
 
-const GROUPS_KEY = "mos.nav.groups";
-const COMPACT_KEY = "mos.nav.compact";
+export const GROUPS_KEY = "mos.nav.groups";
+export const COMPACT_KEY = "mos.nav.compact";
 const EVENT = "mos-nav-state";
 
 /** A group the person opened (true) or closed (false); absent means the default. */
@@ -56,7 +57,12 @@ export function writeCookie(key: string, value: string | null): void {
 /** The raw stored choices: a stable string, as `useSyncExternalStore` needs. */
 export const groupsSnapshot = (): string => read(GROUPS_KEY);
 export const compactSnapshot = (): string => read(COMPACT_KEY);
-export const serverSnapshot = (): string => "";
+
+/** The menu cookies as the server read them, for the first render (raw cookie values). */
+export interface SavedNav {
+  groups: string;
+  compact: string;
+}
 
 export function parseChoices(raw: string): GroupChoices {
   if (!raw) return {};

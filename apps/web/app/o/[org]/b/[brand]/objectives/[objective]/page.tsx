@@ -1,13 +1,22 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
-import { human } from "@/lib/objectives";
+import {
+  byName,
+  CATEGORIES,
+  CONSTRAINT_KINDS,
+  human,
+  OBJECTIVE_STATUS_HINT,
+  OBJECTIVE_STATUSES,
+  targetValue,
+} from "@/lib/objectives";
+import { dateRange } from "@/lib/periods";
 
-import { saveTarget } from "../actions";
+import { saveObjective, saveTarget } from "../actions";
 
 export default async function ObjectiveDetail({
   params,
@@ -31,7 +40,11 @@ export default async function ObjectiveDetail({
       <Link href={base} className="text-[13px] text-fg-muted hover:text-fg">
         ← Goals
       </Link>
-      <PageHeader title={o.name} description={o.description ?? undefined} />
+      <PageHeader
+        actions={o.status !== "active" ? <Badge>{human(o.status)}</Badge> : undefined}
+        title={o.name}
+        description={`${human(o.category)} · ${dateRange(o.timeframe_start, o.timeframe_end)}${o.description ? ` · ${o.description}` : ""}`}
+      />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <Card>
           <h2 className="mb-1 font-medium">Targets</h2>
@@ -63,9 +76,11 @@ export default async function ObjectiveDetail({
                       {t.is_primary ? <Badge tone="accent">Main number</Badge> : null}
                     </td>
                     <td className="py-2 tabular-nums">
-                      {t.baseline_value ?? (
+                      {t.baseline_value !== null && t.baseline_value !== undefined ? (
+                        targetValue(t.baseline_value, kpiName.get(t.kpi_key)?.unit, t.currency)
+                      ) : (
                         <span className="text-fg-muted" title={t.baseline_unavailable_reason ?? undefined}>
-                          — unavailable
+                          Not known
                           {t.baseline_unavailable_reason ? (
                             <span className="block text-[12px]">{t.baseline_unavailable_reason}</span>
                           ) : null}
@@ -73,9 +88,9 @@ export default async function ObjectiveDetail({
                       )}
                     </td>
                     <td className="py-2 tabular-nums">
-                      {t.target_value} {t.currency ?? ""}
+                      {targetValue(t.target_value, kpiName.get(t.kpi_key)?.unit, t.currency)}
                     </td>
-                    <td className="py-2 tabular-nums">{t.floor_value ?? "—"}</td>
+                    <td className="py-2 tabular-nums">{t.floor_value ? targetValue(t.floor_value, kpiName.get(t.kpi_key)?.unit, t.currency) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -94,14 +109,15 @@ export default async function ObjectiveDetail({
             </>
           ) : null}
         </Card>
+        <div className="flex flex-col gap-6">
         <Card>
           <h2 className="mb-4 font-medium">Set a target</h2>
           <ActionForm action={saveTarget.bind(null, org, brand, objective)} submitLabel="Save target">
             <Field id="kpi_key" label="Number to track">
               <Select id="kpi_key" name="kpi_key">
-                {kpis.map((k) => (
+                {byName(kpis).map((k) => (
                   <option key={k.key} value={k.key}>
-                    {k.name} ({k.unit}, {k.direction.replaceAll("_", " ")})
+                    {k.name} ({k.direction.replaceAll("_", " ")})
                   </option>
                 ))}
               </Select>
@@ -132,6 +148,78 @@ export default async function ObjectiveDetail({
             </label>
           </ActionForm>
         </Card>
+        <Card role="region" aria-labelledby="edit-goal">
+          <h2 id="edit-goal" className="mb-1 font-medium">
+            Change this goal
+          </h2>
+          <p className="mb-3 text-[13px] text-fg-muted">Rename it, move its dates, pause it, or set the limits to respect.</p>
+          <Disclosure keepMounted label="Change the goal" openLabel="Hide">
+            <ActionForm action={saveObjective.bind(null, org, brand, objective)} submitLabel="Save goal">
+              <Field id="edit-name" label="Name">
+                <Input id="edit-name" name="name" required maxLength={200} defaultValue={o.name} />
+              </Field>
+              <Field id="edit-category" label="Kind of goal">
+                <Select id="edit-category" name="category" defaultValue={o.category}>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {human(c)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="edit-status" label="Status">
+                <Select id="edit-status" name="status" defaultValue={o.status}>
+                  {OBJECTIVE_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {OBJECTIVE_STATUS_HINT[st]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field id="edit-start" label="From">
+                  <Input id="edit-start" name="timeframe_start" type="date" required defaultValue={o.timeframe_start} />
+                </Field>
+                <Field id="edit-end" label="To">
+                  <Input id="edit-end" name="timeframe_end" type="date" required defaultValue={o.timeframe_end} />
+                </Field>
+              </div>
+              <Field id="edit-priority" label="Priority" hint="1 is the most important.">
+                <Select id="edit-priority" name="priority" defaultValue={String(o.priority)}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="edit-description" label="Description (optional)">
+                <Textarea id="edit-description" name="description" maxLength={2000} defaultValue={o.description ?? ""} />
+              </Field>
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-1 text-[13px] font-medium">Limits to respect</legend>
+                <p className="text-[12px] text-fg-muted">Such as a monthly budget or a legal rule. Clear a limit to remove it.</p>
+                {[...o.constraints, { kind: "budget", description: "" }].map((c, i) => (
+                  <div key={i} className="grid grid-cols-[8rem_1fr] gap-2">
+                    <Select aria-label={`Kind of limit ${i + 1}`} name="constraint_kind" defaultValue={String(c.kind)}>
+                      {CONSTRAINT_KINDS.map((k) => (
+                        <option key={k} value={k}>
+                          {human(k)}
+                        </option>
+                      ))}
+                    </Select>
+                    <Input
+                      aria-label={`Limit ${i + 1}`}
+                      name="constraint"
+                      maxLength={1000}
+                      defaultValue={String(c.description)}
+                      placeholder={i === o.constraints.length ? "Add a limit" : undefined}
+                    />
+                  </div>
+                ))}
+              </fieldset>
+            </ActionForm>
+          </Disclosure>
+        </Card>
+        </div>
       </div>
     </>
   );

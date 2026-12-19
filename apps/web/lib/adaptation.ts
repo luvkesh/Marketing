@@ -23,6 +23,15 @@ export const MODES = [
   { value: "original", label: "Made for the channel" },
 ] as const;
 
+/** The same choices as a finished piece describes itself: "Converted to another form". */
+export const MODE_DONE: Record<string, string> = {
+  reuse: "The main version, reused as is",
+  minor: "The main version with small edits",
+  convert: "The main version, converted to another form",
+  redevelop: "Rewritten for the channel",
+  original: "Made for the channel",
+};
+
 const FIELD_LABEL: Record<string, string> = {
   text: "Text",
   title: "Title",

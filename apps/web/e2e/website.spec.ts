@@ -65,7 +65,7 @@ test("our website: an owner has it read, and the profiler's proposals wait for a
   await expect(proposals).toContainText("“About us” (About us)");
   await expect(page.getByText("The site shows no content examples.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Confirm or reject them on the Guidelines page" }).click();
+  await page.getByRole("link", { name: "Confirm or reject them on the Brand guidelines page" }).click();
   await expect(page.getByRole("heading", { name: "Brand guidelines", level: 1 })).toBeVisible();
   const positioning = page.locator("details", { hasText: "Positioning" }).first();
   await expect(positioning).toContainText("1 AI suggestion(s)");

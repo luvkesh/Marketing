@@ -63,7 +63,7 @@ export default async function Trends({
           {pages.length === 0 ? (
             <div className="p-5">
               <EmptyState title="No pages yet">
-                Make a trend an opportunity, then plan a page for it below.
+                Turn a trend into an idea, then plan a page for it below.
               </EmptyState>
             </div>
           ) : (
@@ -204,7 +204,7 @@ export default async function Trends({
                     {t.status === "new" ? (
                       <ActionForm
                         action={makeOpportunity.bind(null, org, brand, t.id)}
-                        submitLabel="Make it an opportunity"
+                        submitLabel="Make it an idea"
                         className="flex flex-wrap items-end gap-3"
                       >
                         <Field
@@ -261,7 +261,7 @@ export default async function Trends({
                               ))}
                             </Select>
                           </Field>
-                          <Field id={`objective-${t.id}`} label="Objective">
+                          <Field id={`objective-${t.id}`} label="Goal">
                             <Select
                               id={`objective-${t.id}`}
                               name="objective_id"

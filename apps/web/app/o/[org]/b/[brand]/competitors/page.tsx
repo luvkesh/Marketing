@@ -90,7 +90,7 @@ export default async function Competitors({
         {competitors.length === 0 ? (
           <Card>
             <EmptyState title="No competitors yet">
-              Add a competitor and its website below.
+              Add a competitor and its website below, and the watching starts.
             </EmptyState>
           </Card>
         ) : (

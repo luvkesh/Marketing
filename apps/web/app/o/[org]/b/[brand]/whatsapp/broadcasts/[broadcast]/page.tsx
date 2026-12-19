@@ -200,7 +200,7 @@ export default async function BroadcastPage({
               pendingLabel="Asking…"
             >
               <p className="text-[13px] text-fg-muted">
-                The people are chosen now and the Action Gateway decides once: a budget it would pass refuses it, and a
+                The people are chosen now and your controls decide once: a budget it would pass refuses it, and a
                 policy rule can ask for an approval first. Anyone who opts out before their batch goes is skipped.
               </p>
             </ActionForm>

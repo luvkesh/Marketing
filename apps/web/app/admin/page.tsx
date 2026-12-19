@@ -51,7 +51,7 @@ export default async function PlatformAdmin({
     <main className="mx-auto max-w-6xl px-4 py-8">
       <PageHeader
         title="Organizations"
-        description="Every organization on the platform. Suspending one shuts its members out and stops the Action Gateway from allowing anything for it; resuming restores access. Both are recorded in the organization's audit log with your reason."
+        description="Every organization on the platform. Suspending one shuts its members out and stops anything from going out for it; resuming restores access. Both are recorded in the organization's audit log with your reason."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Find organizations">
         <Field id="q" label="Name or ID">

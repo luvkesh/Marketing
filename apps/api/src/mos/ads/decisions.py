@@ -407,7 +407,7 @@ async def _executed(session: AsyncSession, ctx: OrgContext, c: AdCampaign, d: Ad
 
 def _refusal(asked: ActionRequest) -> str:
     reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
-    return f"The Action Gateway refused it: {reasons}"
+    return f"Your controls stopped it: {reasons}"
 
 
 async def _in_flight(session: AsyncSession, c: AdCampaign) -> AdDecision | None:

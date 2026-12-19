@@ -72,7 +72,7 @@ export default async function Reviews({
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No reviews read yet: connect a listing or app under Integrations.</p>
+          <p className="text-[13px] text-fg-muted">No reviews read yet: connect a listing or app under Connected accounts.</p>
         ) : (
           <ul className="flex flex-col gap-2 text-[13px]">
             {numbers.map((n) => (
@@ -110,8 +110,8 @@ export default async function Reviews({
       {reviews.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No reviews here" : "No reviews yet"}>
-            Connect your Google business listing, Google Play app or App Store app under Integrations; reviews appear
-            after its next sync.
+            Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews arrive
+            with its next sync.
           </EmptyState>
         </Card>
       ) : (

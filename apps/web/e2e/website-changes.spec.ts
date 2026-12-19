@@ -108,7 +108,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   await writer.reload();
   await writer.getByRole("button", { name: "Publish" }).click();
   await expect(status.getByText("Queued", { exact: true })).toBeVisible();
-  await expect(status.getByText("On its way: the change workflow sends it through the Action Gateway.")).toBeVisible();
+  await expect(status.getByText("On its way: your controls check it, then it goes to the site.")).toBeVisible();
 
   expect(siteChanges(writer, "publish")).toEqual({ [changeId]: "published" });
   await writer.reload();

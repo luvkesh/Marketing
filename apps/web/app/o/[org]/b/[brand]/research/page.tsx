@@ -184,7 +184,7 @@ export default async function Research({
             {sources.length === 0 ? (
               <div className="p-4">
                 <EmptyState title="No sources yet">
-                  Capture a web page, add a reference, cite a knowledge document, or cite a KPI from Analytics.
+                  Capture a web page, add a reference, cite a knowledge document, or cite a number from Results.
                 </EmptyState>
               </div>
             ) : (

@@ -86,8 +86,7 @@ export default async function Budgets({
           <h2 className="font-medium">Budgets that cover {here}</h2>
           {budgets.length === 0 ? (
             <EmptyState title="No budgets yet">
-              Without a budget in its currency, every spend is refused: nothing
-              can buy ads or send paid messages.
+              Nothing can be spent until a budget exists in that currency: no ads, no paid messages.
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">

@@ -39,7 +39,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
           <Card className="overflow-x-auto p-0">
             {active.length === 0 ? (
               <div className="p-5">
-                <EmptyState title="No products yet">Add them one by one or import a spreadsheet (CSV).</EmptyState>
+                <EmptyState title="No products yet">Add them one by one, or import a spreadsheet (CSV).</EmptyState>
               </div>
             ) : (
               <table className="w-full text-sm">

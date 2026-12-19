@@ -212,7 +212,7 @@ async def _ask(
 
 def _refusal(asked: ActionRequest) -> str:
     reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
-    return f"The Action Gateway refused it: {reasons}"
+    return f"Your controls stopped it: {reasons}"
 
 
 async def _back_to_draft(

@@ -89,7 +89,7 @@ export default async function PauseSwitches({
           <h2 className="font-medium">Active pauses</h2>
           {view.pauses.length === 0 ? (
             <EmptyState icon={CirclePause} title="Nothing is paused">
-              The AI works within its permissions and your rules.
+              Your AI team is working, inside its permissions and your rules.
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">

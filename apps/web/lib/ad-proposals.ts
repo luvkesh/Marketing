@@ -43,7 +43,7 @@ export const outdated = (d: Pick<AdDecision, "agent_notes">, version: number): b
 };
 
 export const CONFIDENCE_LABEL: Record<NonNullable<AgentNotes["confidence"]>, string> = {
-  low: "The agent is not very sure",
-  medium: "The agent is fairly sure",
-  high: "The agent is sure",
+  low: "The AI is not very sure",
+  medium: "The AI is fairly sure",
+  high: "The AI is sure",
 };

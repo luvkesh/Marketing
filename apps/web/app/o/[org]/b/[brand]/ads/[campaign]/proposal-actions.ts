@@ -8,9 +8,9 @@ import { type FormState, problemState, text } from "@/lib/form";
 
 // Codes said here for the paid media agent's proposals.
 const MESSAGES: Record<string, string> = {
-  proposal_outdated: "The campaign changed since the agent suggested this, so it can no longer be approved.",
+  proposal_outdated: "The campaign changed since the AI suggested this, so it can no longer be approved.",
   already_decided: "Someone already decided on this suggestion. Refresh the page.",
-  not_a_proposal: "Only the agent's suggestions are approved or rejected here.",
+  not_a_proposal: "Only the AI's suggestions are approved or rejected here.",
   version_conflict: "Someone changed this campaign since the page loaded. Refresh the page and try again.",
   people_only: "Only a person approves or rejects a suggestion.",
   decision_in_flight: "Another decision on this campaign is still running. Wait for it to finish.",
@@ -48,7 +48,7 @@ export async function approveProposal(
   if (result.error) return problem(result.error);
   revalidatePath(page);
   const d = result.data;
-  if (d.status === "rejected") return { error: d.reason ?? "The Action Gateway did not allow this decision." };
+  if (d.status === "rejected") return { error: d.reason ?? "Your controls did not allow this decision." };
   return { ok: "Approved and asked: the platform's campaign is changed and read back next." };
 }
 

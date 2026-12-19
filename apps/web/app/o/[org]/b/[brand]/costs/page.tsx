@@ -4,7 +4,7 @@ import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader,
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
-import { costQuery, formatNanos, GROUP_LABEL, GROUPS, keyLabel, share } from "@/lib/costs";
+import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 
 import { setLimit } from "./actions";
@@ -49,7 +49,7 @@ export default async function Costs({
   const owner = me.memberships.find((m) => m.organization_id === org)?.role === "owner";
   const totals = new Map(report.totals.map((t) => [t.currency, t]));
   const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the organization";
-  const caption = `Costs by ${GROUP_LABEL[query.groupBy].toLowerCase()}`;
+  const caption = groupCaption(query.groupBy);
 
   return (
     <>

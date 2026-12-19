@@ -255,7 +255,7 @@ async def _one(
         asked.append((request, None))
     if request.decision != "allow":
         reasons = "; ".join(str(r.get("message")) for r in request.reasons)
-        why = f"the Action Gateway refused it: {reasons}"
+        why = f"your controls stopped it: {reasons}"
         return await _failed(session, ctx, c, asker, why), None
     token = execution.issue(tokens.key, ctx, request, tokens.ttl_seconds, None)
     try:

@@ -18,115 +18,115 @@ const MAX_AGE = 60 * 60 * 24 * 365;
 
 /** What the guide says on each brand page, by the page's first path segment. */
 export const VOICE_GUIDE: Readonly<Record<string, string>> = {
-  home: "This is Home. It shows what needs you today, how your marketing is doing, and what the AI team did lately. Start with anything marked as waiting for you.",
+  home:
+    "This is Home. See what needs you today, how your marketing is doing, and what your AI team did lately. Start with anything marked waiting for you.",
   approvals:
-    "This is Approvals. Anything the AI team wants to publish, send or spend waits here until a person says yes. Open an item, read it, then approve or reject it.",
-  ask: "This is Ask. Type a question or an instruction in plain words, such as show me last week's results. The assistant shows what it will do, and nothing happens until you press Confirm.",
+    "This is Approvals. Anything your AI team wants to publish, send or spend waits here for your yes. Open a request, read it, then approve or reject it.",
+  ask:
+    "This is Ask. Type a question or a request in your own words, such as, show me last week's results. You see what will happen first, and nothing happens until you press Confirm.",
   setup:
-    "This is guided setup. Answer a few questions about your business, your goals and your accounts, one step at a time. You can skip a step and come back to it later.",
-
+    "This is guided setup. A few short questions about your business, your goals and your accounts. Skip any step and come back to it later.",
   objectives:
-    "This is Goals. Say what you want marketing to achieve, such as more bookings or more visitors, and how much each goal matters. The AI team plans its work around these goals.",
+    "This is Goals. Say what you want from marketing, such as more bookings or more visitors, and which goal matters most. Your AI team plans everything around them.",
   opportunities:
-    "This is Ideas. The AI team suggests topics and chances to reach more customers, with the reason for each. Keep the ideas you like, and reject the rest.",
+    "This is Ideas. Topics worth posting about, ranked by how well they fit your goals. Keep the ones you like and reject the rest.",
   strategy:
-    "This is Strategy. It sets out who you are speaking to, what makes you different, and the main themes you talk about. Review it, and change anything that does not sound like your business.",
+    "This is Strategy. Your plan for the coming months: what you will do, why, and the themes you talk about. Someone other than the writer approves it.",
   campaigns:
-    "This is Campaigns. A campaign groups the posts, emails and ads for one push, such as a holiday sale. Open one to see its plan, its content and how it is doing.",
+    "This is Campaigns. A campaign gathers everything for one push, such as a holiday sale. Open one to see its goals, its dates and how it is doing.",
   calendar:
-    "This is the Calendar. It shows what is planned to go out, and when. Switch between month, week and list views, and open an item to see or change it.",
+    "This is the Calendar. See what goes out, where and when. Switch between month, week and list, and open any entry to change it.",
   festivals:
-    "This is Festivals and seasons. It lists holidays and busy seasons for your business, so the AI team can plan posts and offers ahead. Add or edit dates that matter to you.",
+    "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "page-tests":
-    "This is Page tests. Try two versions of a web page and see which one gets more people to act. Start a test, then wait until the result says it is clear.",
+    "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   reviews:
-    "This is Reviews. Customer reviews from your listings and app stores come here. Read them, and approve the replies the AI team drafts before they are posted.",
+    "This is Reviews. What customers say about you on Google and the app stores, and your replies, in one place.",
   creators:
-    "This is Creators. Find people who make content your customers follow, and keep notes on the ones you might work with. Paid posts must carry a clear ad label.",
+    "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
   leads:
-    "This is Leads. It scores the people who showed interest, so you can see who is most likely to buy. You can send them to your sales system after you confirm.",
+    "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
   voice:
-    "This is What customers say. It groups what customers write in comments and reviews into topics, such as complaints or praise. Add your own topics to watch.",
+    "This is What customers say. Comments, messages and reviews, counted by themes you choose, such as praise or complaints. Add your own themes to watch.",
   alerts:
-    "This is Alerts. Choose what you want to hear about on your phone, such as items waiting for approval. Add the app to your Home Screen to get alerts.",
+    "This is Alerts. Everything that needs you, such as work waiting for your OK. Add the app to your phone's home screen to get alerts there.",
   competitors:
-    "This is Competitors. Watch what other businesses in your market post, advertise and charge. Add a competitor to start following them.",
+    "This is Competitors. See what your competitors charge, post and advertise, and what changed. Add one to start watching.",
   schedules:
-    "This is Scheduled tasks. Set work to repeat on its own, such as a results summary every Monday. You can pause or remove a task at any time.",
-
+    "This is Scheduled tasks. Routine work that runs itself, such as a results summary every Monday. Pause or remove a task any time.",
   studio:
-    "This is the Studio, where content is made. Start from a brief, let the AI team write the post or article, then check it before it goes for approval.",
+    "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
   trends:
-    "This is Trends. It shows searches that are rising in your market right now. Use them to choose timely topics for posts and pages.",
+    "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   assets:
-    "This is the Media library. Keep your images, videos and files here, so the AI team can use them in content. Upload a file to add it.",
+    "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:
-    "This is Research. The AI team collects findings about your market and customers, each with its source. Read a finding, and keep or archive it.",
+    "This is Research. What you know about your market, competitors and customers, each finding with its source. Keep what is useful and archive the rest.",
   knowledge:
-    "This is Knowledge. Upload documents and facts about your business, so the AI team writes from what is true. Search them at any time.",
-
+    "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
   website:
-    "This is Website. See how your site's pages are doing in search, and review changes the AI team suggests before anything goes live.",
+    "This is Website. See how your pages are doing, and review every change before it goes live. Checkout, account and legal pages are never touched.",
   community:
-    "This is Comments and messages. Comments and messages from your social accounts arrive here, with suggested replies. Check a reply before it is sent.",
+    "This is Comments and messages. Comments on your posts and messages to your WhatsApp number, in one place. Replies are written and sent by people.",
   conversations:
-    "This is Community threads. It finds public discussions in forums and communities where your business could help. Nothing is posted without your approval.",
-  email: "This is Email. Write and send email campaigns to people who agreed to hear from you, and see who opened and clicked.",
+    "This is Community threads. Public discussions in forums and communities where your brand could help. A reply always says it comes from you.",
+  email:
+    "This is Email. Send approved emails to people who agreed to hear from you. Every email carries its own unsubscribe link.",
   whatsapp:
-    "This is WhatsApp. Manage your message templates, broadcasts and chats with customers. WhatsApp must approve a template before it can be sent.",
-  ads: "This is Ads. See your Google and Meta ads, what they cost and what they brought in. Changes to ads or budgets ask for approval first.",
+    "This is WhatsApp. Your templates, broadcasts and chats. Meta must approve a template before it can be sent.",
+  ads:
+    "This is Ads. Your Google and Meta ads, what they cost and what they brought in. No change can pass your rules or your budgets.",
   contacts:
-    "This is Contacts. It lists your customers and subscribers, and what each one agreed to receive. Only people who agreed are ever messaged.",
-
+    "This is Contacts. The people you may email or message, and what each one agreed to. Nobody is contacted without their agreement.",
   analytics:
-    "This is Results. It shows how your marketing is doing, measured from your connected accounts. A number that cannot be measured says so, instead of showing zero.",
+    "This is Results. How your numbers moved, measured from your connected accounts. A number that can't be measured says so, instead of showing zero.",
   reports:
-    "This is Saved reports. Summaries of your results, made by hand or on a schedule, are kept here. Open one to read it.",
+    "This is Saved reports. Summaries of your results, saved by your scheduled tasks. Open one to read it.",
   sales:
-    "This is Sales. It shows the orders, revenue and leads that came from your marketing, and which channel brought them.",
+    "This is Sales. Orders and leads from your own shop or booking system, each counted once.",
   money:
-    "This is Money. It compares what you spend on marketing with what it brings back, so you can see what pays for itself.",
+    "This is Money. What you spent, what you sold, and what each rupee of marketing brought back.",
   budgets:
-    "This is Budgets. Set how much may be spent, on what, and for how long. The AI team can never spend more than these limits.",
-  costs: "This is Costs. It shows what the AI team has cost to run so far, and what it is likely to cost this month.",
-
+    "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
+  costs:
+    "This is Costs. What the AI cost you, by team, AI team member and task.",
   company:
-    "This is Company profile. Describe your business in your own words, so the AI team knows who you are. Keep it up to date.",
+    "This is Company profile. Who you are and how you sell, in your own words. Your AI team reads this before it plans or writes. Keep it current.",
   catalog:
-    "This is Products. List what you sell and where you sell it. The AI team uses this list to write about the right things.",
+    "This is Products. What you sell, with prices and costs. Your AI team uses this list to write about the right things.",
   audiences:
-    "This is Customer groups. Describe the kinds of customers you serve, and what each group cares about. Content is written for these groups.",
+    "This is Customer groups. The kinds of people you serve, and what each group cares about. Your content is written for them.",
   guidelines:
-    "This is Brand guidelines. Set how your business should sound, and words to use or avoid. Every piece of content is checked against them.",
+    "This is Brand guidelines. How your business should sound, and the words to use or avoid. Everything written is checked against them.",
   claims:
-    "This is Approved statements. List the facts and promises the AI team may say about you. Anything else is held back for a person to check.",
-
+    "This is Approved statements. The only facts and promises your content may state. Anything else is held back for a person to check.",
   autonomy:
-    "This is AI permissions. Choose what the AI team may do on its own, and what must wait for a person. Changes here ask you to sign in again.",
+    "This is AI permissions. Choose what your AI team may do alone, and what must wait for a person. Changes here ask you to confirm it's you.",
   pauses:
-    "This is Pause. Stop all AI activity, or one channel, at once. Use it if anything looks wrong. You can resume when ready.",
+    "This is Pause. Stop everything, or just one channel, in one tap. Use it the moment anything looks wrong, and resume when you're ready.",
   policies:
-    "This is Rules. Set the things the AI team must always or never do. Every action is checked against these rules before it happens.",
+    "This is Rules. What must always, or never, happen. Every action is checked against your rules before it goes out.",
   workflows:
-    "This is Review steps. It shows who checks each piece of work before it goes out. The person who made something can never be its final reviewer.",
+    "This is Review steps. Work that happens in several steps: who does each one, in what order, and where it stands.",
   workforce:
-    "This is the AI team. See each AI helper, what it does, and how well it has performed. Open one to see its recent work.",
-
+    "This is your AI team. Meet each AI helper, see what it does and what it did lately. They read and suggest; your controls decide what goes out.",
   integrations:
-    "This is Connected accounts. Connect your Google, Meta and other accounts, so the AI team can read results and publish for you. You can disconnect at any time.",
-  team: "This is Team. Invite the people you work with, and choose what each one can do.",
+    "This is Connected accounts. Connect Google, Meta and your other accounts on their own sign-in pages. We never ask for your passwords, and you can disconnect any time.",
+  team:
+    "This is Team. Invite the people you work with, and choose what each one may do.",
   preferences:
-    "This is Preferences. Choose light, dark or auto for how the app looks, and the language of the menu. Owners and admins also set the currency new budgets and ads start in.",
-  plan: "This is Plan and usage. See your plan's limits and how much of each you have used this month.",
+    "This is Preferences. Choose light, dark or auto, and the language of the menu. Owners and admins also set the currency new budgets and ads start in.",
+  plan:
+    "This is Plan and usage. What your plan allows, and how much of it you use now.",
   export:
-    "This is Export and delete. Download a copy of all your data, or delete your organization. Only owners can use this page.",
+    "This is Export and delete. Download a copy of everything, or delete your organization. Only owners can use this page.",
   audit:
-    "This is Activity history. Every change, by a person or the AI team, is recorded here with who did it and when.",
+    "This is Activity history. Every change, by a person or by the AI, with who made it and when. Nothing here can be edited or removed.",
 };
 
 /** Said where a page has no guide of its own yet. */
 export const FALLBACK_GUIDE =
-  "Use the menu on the left to move between pages, or press Ask at the top to get help in plain words.";
+  "Use the menu to move between pages, or press Ask at the top and say what you need in your own words.";
 
 /** The guide text for a path such as `/o/1/b/2/studio/briefs/9`, by its first segment under `base`. */
 export function guideFor(pathname: string, base: string): string {

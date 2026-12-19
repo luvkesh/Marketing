@@ -7,17 +7,32 @@ import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
 import {
   ASPECT_RATIOS,
+  JOB_LABEL,
+  JOB_TONE,
   KINDS,
   LICENCE_LABEL,
   LICENCE_STATES,
   LICENCE_TONE,
+  OPEN_JOBS,
+  VIDEO_RATIOS,
+  VIDEO_RESOLUTIONS,
+  VIDEO_SECONDS,
   VIEWABLE,
   dimensions,
+  isVideo,
   provenance,
 } from "@/lib/assets";
 import { formatBytes } from "@/lib/knowledge";
+import { formatNanos } from "@/lib/costs";
 
-import { assetVersionStatus, completeAssetUpload, generateImage, refreshAssets, startAssetUpload } from "./actions";
+import {
+  assetVersionStatus,
+  completeAssetUpload,
+  generateImage,
+  generateVideo,
+  refreshAssets,
+  startAssetUpload,
+} from "./actions";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -43,15 +58,33 @@ export default async function AssetLibrary({
   const client = await api(base);
   const assets = data(
     await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
-      params: { path: { org_id: org, brand_id: brand }, query: { q, kind, licence, status, limit: 100 } },
+      params: {
+        path: { org_id: org, brand_id: brand },
+        query: { q, kind, licence, status, limit: 100 },
+      },
     }),
   );
   const filtered = Boolean(q || kind || licence || status !== "active");
+  // Video jobs: shown only where video generation is turned on (the list answers either way).
+  const jobs = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs", {
+      params: { path: { org_id: org, brand_id: brand }, query: { limit: 20 } },
+    }),
+  );
+  const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
+  const frames = assets.filter(
+    (a) =>
+      (a.kind === "image" || a.kind === "logo") &&
+      a.current_version &&
+      VIEWABLE.has(a.current_version.status) &&
+      (a.current_version.width ?? 0) >= 512 &&
+      (a.current_version.height ?? 0) >= 512,
+  );
   return (
     <>
       <PageHeader
         title="Media library"
-        description="The brand's pictures, logos and templates. Every file is checked for its type and for viruses, and a file needs a recorded right to use before content can show it."
+        description="The brand's pictures, videos, logos and templates. Every file is checked for its type and for viruses, and a file needs a recorded right to use before content can show it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">
@@ -109,7 +142,17 @@ export default async function AssetLibrary({
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
                       <div className="relative aspect-[4/3] bg-surface-muted">
-                        {shown ? (
+                        {shown && isVideo(v) ? (
+                          <video
+                            src={`${base}/versions/${v.id}/file`}
+                            controls
+                            muted
+                            playsInline
+                            preload="metadata"
+                            aria-label={a.title}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : shown ? (
                           <Image
                             src={`${base}/versions/${v.id}/file`}
                             alt={a.title}
@@ -153,6 +196,30 @@ export default async function AssetLibrary({
           )}
         </div>
         <div className="flex flex-col gap-6">
+          {recentJobs.length ? (
+            <Card data-testid="video-jobs">
+              <h2 className="mb-3 font-medium">Videos</h2>
+              <ul className="flex flex-col gap-3 text-[13px]">
+                {recentJobs.map((j) => (
+                  <li key={j.id} className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link className="truncate hover:underline" href={`${base}/${j.asset_id}`}>
+                        {String(j.request.prompt ?? "").slice(0, 60)}
+                      </Link>
+                      <Badge tone={JOB_TONE[j.status] ?? "neutral"}>{JOB_LABEL[j.status] ?? j.status}</Badge>
+                    </div>
+                    <p className="text-fg-muted">
+                      {String(j.request.seconds)} s at {String(j.request.resolution)}
+                      {OPEN_JOBS.has(j.status) && j.cost_nanos
+                        ? ` · will cost ${formatNanos(j.cost_nanos, j.currency)} once made`
+                        : ""}
+                      {!OPEN_JOBS.has(j.status) ? " · nothing was charged" : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           <Card>
             <h2 className="mb-4 font-medium">Upload an image or logo</h2>
             <AssetUpload
@@ -168,8 +235,8 @@ export default async function AssetLibrary({
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              Counts toward your AI spending limit. Asking again with the same words gives back the picture already made,
-              at no cost; change the variation number for another take.
+              Counts toward your AI spending limit. Asking again with the same words gives back the picture already
+              made, at no cost; change the variation number for another take.
             </p>
             <ActionForm action={generateImage.bind(null, org, brand)} submitLabel="Generate" pendingLabel="Generating…">
               <Field id="gen-title" label="Title">
@@ -181,30 +248,97 @@ export default async function AssetLibrary({
               <Field id="gen-negative" label="Avoid (optional)">
                 <Input id="gen-negative" name="negative_prompt" maxLength={2000} />
               </Field>
-              <Disclosure label="Shape, variation and file type" openLabel="Hide shape, variation and file type" keepMounted>
-              <div className="mt-3 grid grid-cols-3 gap-3">
-                <Field id="gen-ratio" label="Shape" hint="Width to height.">
-                  <Select id="gen-ratio" name="aspect_ratio" defaultValue="4:5">
-                    {ASPECT_RATIOS.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="gen-seed" label="Variation">
-                  <Input id="gen-seed" name="seed" type="number" min={0} defaultValue={0} />
-                </Field>
-                <Field id="gen-format" label="File type">
-                  <Select id="gen-format" name="output_format" defaultValue="jpeg">
-                    <option value="jpeg">JPEG</option>
-                    <option value="png">PNG</option>
-                  </Select>
-                </Field>
-              </div>
+              <Disclosure
+                label="Shape, variation and file type"
+                openLabel="Hide shape, variation and file type"
+                keepMounted
+              >
+                <div className="mt-3 grid grid-cols-3 gap-3">
+                  <Field id="gen-ratio" label="Shape" hint="Width to height.">
+                    <Select id="gen-ratio" name="aspect_ratio" defaultValue="4:5">
+                      {ASPECT_RATIOS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="gen-seed" label="Variation">
+                    <Input id="gen-seed" name="seed" type="number" min={0} defaultValue={0} />
+                  </Field>
+                  <Field id="gen-format" label="File type">
+                    <Select id="gen-format" name="output_format" defaultValue="jpeg">
+                      <option value="jpeg">JPEG</option>
+                      <option value="png">PNG</option>
+                    </Select>
+                  </Field>
+                </div>
               </Disclosure>
               <Field id="gen-tags" label="Tags (optional)" hint="Separate tags with commas.">
                 <Input id="gen-tags" name="tags" maxLength={500} />
+              </Field>
+            </ActionForm>
+          </Card>
+          <Card>
+            <h2 className="mb-1 font-medium">Make a short video</h2>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
+              it is made (about $7.50 for 5 seconds at 720p, half that at 540p) and counts toward your AI spending
+              limit.
+            </p>
+            <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
+              <Field id="vid-title" label="Title">
+                <Input id="vid-title" name="title" maxLength={200} required />
+              </Field>
+              <Field id="vid-prompt" label="Describe the video">
+                <Textarea id="vid-prompt" name="prompt" maxLength={2000} rows={3} required />
+              </Field>
+              <Field id="vid-frame" label="Start from a picture (optional)">
+                <Select id="vid-frame" name="start_version_id" defaultValue="">
+                  <option value="">No picture</option>
+                  {frames.map((a) => (
+                    <option key={a.id} value={a.current_version?.id}>
+                      {a.title}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Disclosure label="Shape, length and size" openLabel="Hide shape, length and size" keepMounted>
+                <div className="mt-3 grid grid-cols-3 gap-3">
+                  <Field id="vid-ratio" label="Shape">
+                    <Select id="vid-ratio" name="aspect_ratio" defaultValue="9:16">
+                      {VIDEO_RATIOS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="vid-seconds" label="Length">
+                    <Select id="vid-seconds" name="seconds" defaultValue="5">
+                      {VIDEO_SECONDS.map((n) => (
+                        <option key={n} value={n}>
+                          {n} seconds
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="vid-resolution" label="Size">
+                    <Select id="vid-resolution" name="resolution" defaultValue="720p">
+                      {VIDEO_RESOLUTIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+                <label className="mt-3 flex items-center gap-2 text-[13px]">
+                  <input type="checkbox" name="loop" /> Loop smoothly
+                </label>
+              </Disclosure>
+              <Field id="vid-tags" label="Tags (optional)" hint="Separate tags with commas.">
+                <Input id="vid-tags" name="tags" maxLength={500} />
               </Field>
             </ActionForm>
           </Card>

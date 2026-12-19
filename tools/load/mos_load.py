@@ -53,7 +53,9 @@ class Profile:
 PROFILES: dict[str, Profile] = {
     # Small enough for every CI run: a few seconds in process.
     # One request at a time, so an in-process sample is the route's own time.
-    "ci": Profile(orgs=3, days=14, metrics=("clicks", "impressions"), rounds=3, concurrency=1),
+    # 3 orgs x 7 rounds = 21 samples per route: with nearest rank, p95 is then the 20th of
+    # 21, so one pause on a shared CI runner no longer decides it (with 9 it was the max).
+    "ci": Profile(orgs=3, days=14, metrics=("clicks", "impressions"), rounds=7, concurrency=1),
     # The target shape on staging (500 organizations; observations scaled by --days).
     "full": Profile(
         orgs=500,

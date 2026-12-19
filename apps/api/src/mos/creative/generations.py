@@ -36,7 +36,7 @@ from mos.model_gateway import quota
 from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute
 from mos.model_gateway.types import Attribution
 
-GENERATED_KINDS: Final = ("image",)
+GENERATED_KINDS: Final = ("image", "video")
 EXTENSIONS: Final = {"image/png": "png", "image/jpeg": "jpg"}
 _REFUSALS: Final = {
     "rejected": (422, "generation_rejected", "the provider refused to make this image"),
@@ -73,22 +73,24 @@ class Generated:
     currency: str
 
 
-async def _target(
+async def target(
     session: AsyncSession,
     ctx: OrgContext,
     brand_id: UUID,
     asset_id: UUID | None,
     title: str | None,
     tags: list[str],
+    kind: str = "image",
 ) -> CreativeAsset:
+    """The asset to add a generated version of ``kind`` to, or a new one named ``title``."""
     if asset_id is not None:
         asset = await session.get(CreativeAsset, asset_id, with_for_update=True)
         if asset is None or asset.brand_id != brand_id:
             raise not_found("asset")
         if asset.status != "active":
             raise ProblemError(409, "asset_archived", "restore the asset before adding a version")
-        if asset.kind not in GENERATED_KINDS:
-            raise ProblemError(422, "kind_not_generated", "only images are generated for now")
+        if asset.kind != kind:
+            raise ProblemError(422, "kind_not_generated", f"this asset does not take {kind}s")
         return asset
     if title is None or not title.strip():
         raise ProblemError(422, "title_required", "name the new asset, or give an asset_id")
@@ -96,7 +98,7 @@ async def _target(
     asset = CreativeAsset(
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        kind="image",
+        kind=kind,
         title=" ".join(title.split())[:200],
         tags=assets.clean_tags(tags),
         status="active",
@@ -112,12 +114,14 @@ async def _target(
         "creative_asset.created",
         "creative_asset",
         asset.id,
-        {"brand_id": str(brand_id), "kind": "image", "title": asset.title, "tags": asset.tags},
+        {"brand_id": str(brand_id), "kind": kind, "title": asset.title, "tags": asset.tags},
     )
     return asset
 
 
-async def _kept(session: AsyncSession, brand_id: UUID, keys: list[str]) -> AssetVersion | None:
+async def kept_version(
+    session: AsyncSession, brand_id: UUID, keys: list[str]
+) -> AssetVersion | None:
     """The brand's newest generated version with one of the keys, kept or being checked."""
     found: AssetVersion | None = await session.scalar(
         select(AssetVersion)
@@ -154,10 +158,10 @@ async def generate_image(
         raise ProblemError(
             503,
             "no_media_provider",
-            "image generation is not set up yet: the provider is still to be chosen (OD-16)",
+            "image generation is not turned on here (MOS_MEDIA_PROVIDER)",
         )
     keys = [inputs_hash(route, request) for route in media.routes]
-    kept = await _kept(session, brand_id, keys)
+    kept = await kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)
         if asset is None:
@@ -172,7 +176,7 @@ async def generate_image(
         )
         return Generated(asset, kept, True, 0, media.currency)
 
-    asset = await _target(session, ctx, brand_id, asset_id, title, tags or [])
+    asset = await target(session, ctx, brand_id, asset_id, title, tags or [])
     try:
         made = await media.image(
             session,

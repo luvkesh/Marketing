@@ -1,4 +1,4 @@
-"""Static role → permission matrix (v1). Custom roles arrive in P9 (E9.1).
+"""Static role → permission matrix (v1), and the rules custom roles follow (backlog 9.1.2).
 
 Permission keys are ``resource.action``. The matrix is code so it is reviewed, versioned
 and covered by tests; it is never decided by a model.
@@ -38,6 +38,9 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "approvals.decide",
         "analytics.read",
         "data.manage",
+        # Saved report definitions (backlog 9.3.1); reading and running them is
+        # analytics.read.
+        "reports.write",
         "actions.execute",
         "ads.manage",
         "integrations.manage",
@@ -79,7 +82,7 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     # details: approvers, analysts and viewers do not see them.
     "marketer": _READ
     | _WRITE_CONTENT
-    | {"actions.execute", "ads.manage", "contacts.read", "contacts.manage"},
+    | {"actions.execute", "ads.manage", "contacts.read", "contacts.manage", "reports.write"},
     "approver": _READ
     | {
         "approvals.decide",
@@ -90,7 +93,7 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
         "audit.read",
     },
     # Analysts own measurement inputs: data sources and manual metric uploads.
-    "analyst": _READ | {"audit.read", "data.manage"},
+    "analyst": _READ | {"audit.read", "data.manage", "reports.write"},
     "viewer": _READ,
 }
 
@@ -106,3 +109,27 @@ def permissions_for(role: str) -> frozenset[str]:
         return ROLE_PERMISSIONS[role]
     except KeyError:
         return frozenset()
+
+
+# A member holds either one of the built-in roles or ``custom``: then an organization's
+# own named role (``custom_role``) gives the permissions.
+CUSTOM: Final = "custom"
+MEMBER_ROLES: Final[tuple[str, ...]] = (*ROLES, CUSTOM)
+
+# Held by owners alone: a custom role can never include them, whoever creates it.
+OWNER_ONLY_PERMISSIONS: Final[frozenset[str]] = PERMISSIONS - frozenset().union(
+    *(perms for role, perms in ROLE_PERMISSIONS.items() if role != "owner")
+)
+
+# Held by a privileged built-in role and by no other built-in role. A custom role with any
+# of them is privileged: creating or widening it, and granting it, needs MFA step-up as
+# granting the built-in privileged roles does.
+PRIVILEGED_PERMISSIONS: Final[frozenset[str]] = frozenset().union(
+    *(perms for role, perms in ROLE_PERMISSIONS.items() if role in PRIVILEGED_ROLES)
+) - frozenset().union(
+    *(perms for role, perms in ROLE_PERMISSIONS.items() if role not in PRIVILEGED_ROLES)
+)
+
+
+def privileged(permissions: frozenset[str]) -> bool:
+    return not permissions.isdisjoint(PRIVILEGED_PERMISSIONS)

@@ -55,12 +55,15 @@ from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
 from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
+from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_commerce_ingest import Shop
 from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
 from tests.test_community_external import found as found_threads
+from tests.test_community_mentions import watched as watch_source
 from tests.test_creative_fatigue import TIRING, snapshots
 from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
@@ -73,6 +76,7 @@ from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
+from tests.test_video_plans import posted as video_post
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
 
@@ -92,6 +96,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
     "scheduled-tasks/": "scheduled_task",
+    "video-jobs/": "video_job",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
@@ -117,7 +122,16 @@ RESOURCE_TABLES: dict[str, str] = {
     "community-threads/": "community_thread",
     "external-replies/": "community_external_reply",
     "competitors/": "competitor",
+    "ad-account-details/": "ad_account_detail",
     "contacts/": "contact",
+    "customer-groups/snapshots/": "customer_group_snapshot",
+    "referral-programmes/": "referral_programme",
+    "checkouts/": "checkout",
+    "budget-scenarios/": "budget_scenario",
+    "weekly-reviews/": "marketing_review",
+    "translations/": "content_translation",
+    "safety-alerts/": "safety_alert",
+    "video-plans/": "video_plan",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -129,6 +143,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "ingestion-keys/": "vault_secret",
     "invitations/": "invitation",
     "documents/": "knowledge_document",
+    "learnings/": "learning_record",
     "markets/": "market",
     "master-content/": "master_content",
     "members/": "membership",
@@ -147,6 +162,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "products/": "product",
     "publications/": "publication",
     "replies/": "community_reply",
+    "reports/": "saved_report",
+    "roles/": "custom_role",
     "captures/": "research_capture",
     "findings/": "research_finding",
     "profile-drafts/": "research_profile_draft",
@@ -504,6 +521,7 @@ SEED: dict[str, dict[str, Any]] = {
         "minimum_detectable_effect": "1",
         "evidence_refs": ["kpi:ctr"],
     },
+    "POST /ad-account-details": {"platform": "meta_ads", "account_ref": "1234567890"},
     "POST /contacts": {"email": "b-contact@example.test"},
     "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
     "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
@@ -511,7 +529,19 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /knowledge/documents": {"filename": "b.txt", "content_type": "text/plain"},
     "POST /measurement/calculations": {"kpi": "engaged_sessions"},
     "PUT /opportunity-weights": {"raw": dict.fromkeys(OPPORTUNITY_FACTORS, 1)},
+    "POST /reports": {
+        "brand_id": None,
+        "kpis": [{"key": "engaged_sessions", "version": 1}],
+        "channels": [],
+        "granularity": "total",
+        "range_kind": "rolling",
+        "period_start": None,
+        "period_end": None,
+        "rolling_days": 28,
+        "context": {},
+    },
     "POST /research/findings": {"evidence_grade": "C"},
+    "POST /roles": {"name": "B reviewers", "permissions": ["org.read", "brand.read"]},
     "POST /research/site-reads": {"domain": "example.test", "confirm": True},
     "POST /research/sources": {
         "publisher": "Example Research",
@@ -589,6 +619,25 @@ def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str,
     return ids
 
 
+async def learning(test_db: DbHandles, org_id: str) -> None:
+    """A proposed learning record of B's launch decision, stored directly: through the API
+    it needs an accepted analysis or an evaluated decision (post numbers on a demo
+    organization, or a settled twin sync), which ``mos.learnings`` tests walk."""
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO learning_record (id, organization_id, brand_id, source_kind, "
+                "ad_decision_id, statement, figures, evidence_refs, classification, "
+                "classification_reason, kpi_key, status, created_by_type, data_realm) "
+                "SELECT gen_random_uuid(), organization_id, brand_id, 'decision_outcome', id, "
+                ":s, '{}'::jsonb, jsonb_build_array('ad_decision:' || id), 'observational', "
+                "'seeded', 'cpc', 'proposed', 'system', 'live' FROM ad_decision "
+                "WHERE organization_id = :o ORDER BY created_at, id LIMIT 1"
+            ),
+            {"o": org_id, "s": f"Seeded learning {MARKER}"},
+        )
+
+
 async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
     """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
     with the content chain the schema cannot walk alone, reusing the module tests' own
@@ -597,7 +646,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     draft with its launch decision, a reply approved for a thread in a watched community,
     two weeks of Search Console query rows with the trend signals found in them, two
     windows of page numbers with the page refresh proposals found in them, a manual sync
-    run, a saved results report and a started, analysed experiment."""
+    run, a saved results report, a started, analysed experiment and a learning record."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -608,6 +657,17 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     post = await approved_adaptation(t, test_db)
     scheduled = await schedule(t, post, social)
     assert scheduled.status_code == 201, scheduled.text
+    languages = {"languages": ["en-IN", "hi-IN"], "main_language": "en-IN"}
+    assert (await t.call("marketer", "PUT", "/languages", languages)).status_code == 201
+    hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
+    translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
+    assert translated.status_code == 201, translated.text
+    await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
+    safety_source = str((await watch_source(t, "refund"))["id"])
+    await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
+    assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
+    live_post = await video_post(t, test_db, store)
+    await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)
@@ -686,6 +746,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     started = await t.made("owner", "POST", f"/experiments/{experiment['id']}/start", None)
     assert started["decision"] == "allow", started
     await t.made("owner", "POST", f"/experiments/{experiment['id']}/analyses", None)
+    await learning(test_db, t.org)
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -705,6 +766,39 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
     assert ran.status_code == 201, ran.text
     assert ran.json()["result_ref_type"] == "results_report", ran.text
+
+    # A started checkout, as the brand's systems send it (signed orders API).
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    checkout_sent = await shop.send(
+        await shop.issue(),
+        "checkouts",
+        {
+            "checkouts": [
+                {
+                    "external_id": "b-checkout",
+                    "started_at": "2026-12-10T10:00:00Z",
+                    "currency": "INR",
+                    "value_minor": 100,
+                    "summary": MARKER,
+                }
+            ]
+        },
+    )
+    assert checkout_sent.status_code == 200, checkout_sent.text
+    # A budget planner scenario.
+    planned = await t.call(
+        "marketer",
+        "POST",
+        "/budget-scenarios",
+        {"name": MARKER, "currency": "INR", "plan": [{"channel": "meta_ads", "amount_minor": 1}]},
+    )
+    assert planned.status_code == 201, planned.text
+    # Last week's marketing review.
+    reviewed = await t.call("viewer", "POST", "/weekly-reviews", {})
+    assert reviewed.status_code == 201, reviewed.text
+    # A requested video, queued until a worker makes it.
+    video = await t.call("owner", "POST", "/assets/videos", {"title": "b-video", "prompt": MARKER})
+    assert video.status_code == 202, video.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

@@ -4,13 +4,24 @@ pattern of blocks whose colours and places come from a digest of the model, the 
 and the seed, at the size the common image models give for the aspect ratio. A prompt that
 contains ``[unavailable]`` or ``[rejected]`` makes it fail that way, for tests."""
 
+import base64
 import hashlib
 import io
+import json
 import random
+import struct
+from typing import Any
 
 from PIL import Image, ImageDraw
 
-from mos.model_gateway.media import GeneratedImage, ImageRequest, MediaRoute
+from mos.model_gateway.media import (
+    GeneratedImage,
+    GeneratedVideo,
+    ImageRequest,
+    MediaRoute,
+    VideoJobState,
+    VideoRequest,
+)
 from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableError
 
 # Width and height per aspect ratio, about one megapixel.
@@ -58,3 +69,89 @@ class FakeMediaProvider:
             picture.save(out, "PNG", optimize=False)
             mime = "image/png"
         return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{digest.hex()[:12]}")
+
+    # Video: each job ends at its first check. A prompt with ``[unavailable]`` or
+    # ``[rejected]`` fails the start that way; ``[fails]`` makes the job fail.
+    async def start_video(self, route: MediaRoute, request: VideoRequest, token: str) -> str:
+        if "[unavailable]" in request.prompt:
+            raise ProviderUnavailableError("overloaded", "the fake provider is busy")
+        if "[rejected]" in request.prompt:
+            raise ProviderRejectedError("content_filtered", "the fake provider refused it")
+        return _job(route, request, token)
+
+    async def video_state(self, route: MediaRoute, job: str) -> VideoJobState:
+        if "[fails]" in _facts(job)["p"]:
+            return VideoJobState("failed", "video_failed", "the fake video failed")
+        return VideoJobState("succeeded")
+
+    async def fetch_video(self, route: MediaRoute, job: str, max_bytes: int) -> GeneratedVideo:
+        f = _facts(job)
+        width, height = VIDEO_SIZES[(f["a"], "720p")]
+        if f["r"] == "540p":
+            width, height = width * 3 // 4, height * 3 // 4
+        key = "\n".join((f["m"], f["p"], str(f["s"]), str(f["l"])))
+        content = tiny_mp4(width, height, int(f["s"]), key.encode())
+        return GeneratedVideo(
+            content, "video/mp4", f"fake-{hashlib.sha256(key.encode()).hexdigest()[:12]}"
+        )
+
+    async def discard_video(self, route: MediaRoute, job: str) -> None:
+        return None
+
+
+# --- video -------------------------------------------------------------------------------
+
+VIDEO_SIZES = {
+    ("1:1", "720p"): (720, 720),
+    ("16:9", "720p"): (1280, 720),
+    ("9:16", "720p"): (720, 1280),
+    ("4:3", "720p"): (960, 720),
+    ("3:4", "720p"): (720, 960),
+    ("21:9", "720p"): (1680, 720),
+    ("9:21", "720p"): (720, 1680),
+}
+
+
+def _box(kind: bytes, payload: bytes) -> bytes:
+    return struct.pack(">I", 8 + len(payload)) + kind + payload
+
+
+def tiny_mp4(width: int, height: int, seconds: int, seed: bytes = b"") -> bytes:
+    """An MP4 with the boxes that say its size and length (ftyp, moov with mvhd and one
+    video track's tkhd and hdlr) and a free box carrying ``seed``; no frames. Enough for
+    the asset checks, not for playing."""
+    timescale = 1000
+    mvhd = _box(
+        b"mvhd",
+        b"\x00\x00\x00\x00" + struct.pack(">IIII", 0, 0, timescale, seconds * timescale)
+        + b"\x00" * 80,
+    )  # fmt: skip
+    tkhd = _box(
+        b"tkhd",
+        b"\x00\x00\x00\x07" + struct.pack(">IIIII", 0, 0, 1, 0, seconds * timescale)
+        + b"\x00" * 52 + struct.pack(">II", width << 16, height << 16),
+    )  # fmt: skip
+    hdlr = _box(b"hdlr", b"\x00" * 8 + b"vide" + b"\x00" * 12 + b"fake\x00")
+    trak = _box(b"trak", tkhd + _box(b"mdia", hdlr))
+    ftyp = _box(b"ftyp", b"isom\x00\x00\x02\x00isomiso2mp41")
+    return ftyp + _box(b"moov", mvhd + trak) + _box(b"free", hashlib.sha256(seed).digest())
+
+
+def _job(route: MediaRoute, request: VideoRequest, token: str) -> str:
+    """The fake keeps no state (the API and the workers are separate processes): its job
+    id carries what the video needs."""
+    facts = {
+        "t": token,
+        "m": route.model,
+        "p": request.prompt,
+        "a": request.aspect_ratio,
+        "s": request.seconds,
+        "r": request.resolution,
+        "l": request.loop,
+    }
+    return "fake-video-" + base64.urlsafe_b64encode(json.dumps(facts).encode()).decode()
+
+
+def _facts(job: str) -> dict[str, Any]:
+    facts: dict[str, Any] = json.loads(base64.urlsafe_b64decode(job.removeprefix("fake-video-")))
+    return facts

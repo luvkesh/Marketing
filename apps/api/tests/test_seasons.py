@@ -1,0 +1,160 @@
+"""Festivals and seasons (growth backlog EG.6): starter dates are data a person adds and
+then changes or removes like any other (a removed one is not added again); for events in
+the next 120 days ``season-plan@1`` says when to plan, brief and publish, and counts the
+calendar entries already planned for it; other organizations never see the list."""
+
+from collections.abc import AsyncIterator
+from datetime import date, datetime, timedelta
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+import pytest
+from httpx import AsyncClient
+
+from mos.seasons import service
+from mos.seasons.models import SeasonEvent
+from tests.conftest import DbHandles
+from tests.helpers import make_client
+from tests.test_calendar import Team, problem, team
+
+TODAY = date(2027, 9, 1)
+
+
+def event(starts: date, lead_days: int) -> SeasonEvent:
+    return SeasonEvent(
+        name="Diwali", kind="festival", starts_on=starts, ends_on=starts, lead_days=lead_days
+    )
+
+
+def test_plan_brief_and_publish_days_come_from_the_lead() -> None:
+    diwali = event(date(2027, 10, 29), 60)
+    plan = service.plan_for(diwali, TODAY)
+    assert (plan.plan_from, plan.brief_by, plan.publish_by) == (
+        date(2027, 8, 30),
+        date(2027, 9, 29),
+        date(2027, 10, 22),
+    )
+    assert plan.behind == "plan"  # planning should have started, nothing planned yet
+    assert service.plan_for(diwali, TODAY, planned_entries=2).behind is None
+    assert service.plan_for(diwali, date(2027, 10, 1)).behind == "brief"
+    assert service.plan_for(diwali, date(2027, 10, 25)).behind == "publish"
+    assert service.plan_for(diwali, date(2027, 8, 1)).behind is None
+    # A short lead publishes the day before.
+    short = service.plan_for(event(date(2027, 9, 20), 7), TODAY)
+    assert short.publish_by == date(2027, 9, 19)
+
+
+def test_the_starter_lists_are_data_with_the_2027_holidays() -> None:
+    lists = service.starter_lists()
+    holidays = {e["key"]: e for e in lists["india_holidays_2027"].events}
+    assert holidays["diwali_2027"]["starts"] == date(2027, 10, 29)
+    assert holidays["republic_day_2027"]["starts"] == date(2027, 1, 26)
+    assert len(holidays) == 17
+    seasons = lists["india_travel_seasons_2027"].events
+    assert all(e["kind"] == "travel_season" and e["ends"] >= e["starts"] for e in seasons)
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+@pytest.fixture
+async def t(client: AsyncClient, test_db: DbHandles) -> Team:
+    return await team(client, test_db)
+
+
+@pytest.mark.integration
+async def test_starter_dates_can_be_changed_and_removed_and_stay_removed(t: Team) -> None:
+    body = {"list": "india_holidays_2027"}
+    assert problem(await t.call("viewer", "POST", "/season-events/starter", body)) == (
+        403,
+        "forbidden",
+    )
+    added = await t.made("marketer", "POST", "/season-events/starter", body)
+    assert added == {"added": 17}
+    assert await t.made("marketer", "POST", "/season-events/starter", body) == {"added": 0}
+    listed = (await t.call("viewer", "GET", "/season-events")).json()
+    by_name = {e["name"]: e for e in listed}
+    diwali, holi = by_name["Diwali"], by_name["Holi"]
+    assert (diwali["starts_on"], diwali["source"]) == ("2027-10-29", "starter")
+
+    moved = {"name": "Diwali", "kind": "festival", "starts_on": "2027-10-30", "lead_days": 45}
+    changed = await t.made("marketer", "PUT", f"/season-events/{diwali['id']}", moved)
+    assert (changed["starts_on"], changed["ends_on"], changed["lead_days"]) == (
+        "2027-10-30",
+        "2027-10-30",
+        45,
+    )
+    removed = await t.made("marketer", "POST", f"/season-events/{holi['id']}/remove", {})
+    assert removed["status"] == "removed"
+    assert await t.made("marketer", "POST", "/season-events/starter", body) == {"added": 0}
+    names = [e["name"] for e in (await t.call("viewer", "GET", "/season-events")).json()]
+    assert "Holi" not in names
+    again = await t.call("marketer", "PUT", f"/season-events/{holi['id']}", moved)
+    assert problem(again) == (409, "event_removed")
+
+    bad = {"name": "Sale", "kind": "sale", "starts_on": "2027-05-10", "ends_on": "2027-05-01"}
+    assert problem(await t.call("marketer", "POST", "/season-events", bad)) == (
+        422,
+        "ends_before_start",
+    )
+    unknown = await t.call("marketer", "POST", "/season-events/starter", {"list": "mars"})
+    assert problem(unknown) == (422, "unknown_starter_list")
+
+
+@pytest.mark.integration
+async def test_upcoming_events_count_the_posts_planned_for_them(t: Team) -> None:
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    starts = today + timedelta(days=40)
+    sale = {
+        "name": "Big winter sale",
+        "kind": "sale",
+        "starts_on": starts.isoformat(),
+        "ends_on": (starts + timedelta(days=3)).isoformat(),
+        "lead_days": 30,
+        "regions": ["in", "IN-KL"],
+    }
+    made = await t.made("marketer", "POST", "/season-events", sale)
+    assert made["regions"] == ["IN", "IN-KL"]
+    far = {**sale, "name": "Far away", "starts_on": (today + timedelta(days=200)).isoformat()}
+    far["ends_on"] = far["starts_on"]
+    await t.made("marketer", "POST", "/season-events", far)
+
+    (upcoming,) = (await t.call("viewer", "GET", "/season-events/upcoming")).json()
+    assert upcoming["event"]["id"] == made["id"]
+    plan = upcoming["plan"]
+    assert plan["plan_from"] == (starts - timedelta(days=30)).isoformat()
+    assert plan["publish_by"] == (starts - timedelta(days=7)).isoformat()
+    assert (plan["planned_entries"], plan["behind"], plan["rule"]) == (0, None, "season-plan@1")
+
+    when = f"{(starts - timedelta(days=5)).isoformat()}T10:00:00"
+    planned = await t.plan(topic="Winter sale is coming", planned_local=when)
+    assert planned.status_code == 201, planned.text
+    (upcoming,) = (await t.call("viewer", "GET", "/season-events/upcoming")).json()
+    assert upcoming["plan"]["planned_entries"] == 1
+
+
+@pytest.mark.integration
+async def test_other_organizations_never_see_the_list(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    mine = await t.made(
+        "marketer",
+        "POST",
+        "/season-events",
+        {"name": "Anniversary", "kind": "sale", "starts_on": "2027-06-01"},
+    )
+    other = await team(client, test_db)
+    assert (await other.call("owner", "GET", "/season-events")).json() == []
+    assert problem(await other.call("owner", "GET", f"/season-events/{mine['id']}")) == (
+        404,
+        "not_found",
+    )
+    theirs = await other.call("owner", "POST", f"/season-events/{mine['id']}/remove", {})
+    assert problem(theirs) == (404, "not_found")
+    assert problem(await other.call("owner", "GET", f"/season-events/{uuid4()}")) == (
+        404,
+        "not_found",
+    )

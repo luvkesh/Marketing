@@ -256,6 +256,9 @@ class _Page:
     public_fields: dict[str, str] | None = None
     # Its JSON-LD, served in its head (6.10.4).
     structured_data: str | None = None
+    # A canonical link set in the CMS by a person (an SEO plugin's setting, say): served in
+    # the head, never one of the fields the product writes.
+    seo_canonical: str | None = None
 
 
 @dataclass
@@ -309,6 +312,14 @@ class SimulatedSite:
             raise KeyError(path)
         page.fields.update(fields)
         page.version += 1
+
+    def set_canonical_on_site(self, account_ref: str, path: str, url: str | None) -> None:
+        """A person sets the page's canonical link in the CMS (an SEO plugin's setting), for
+        page tests (growth EG.3): it changes what the page serves, not its fields."""
+        page = self._at(account_ref, site_paths.normalize(path))
+        if page is None:
+            raise KeyError(path)
+        page.seo_canonical = url
 
     def sitemap_xml(self, account_ref: str) -> bytes:
         """The account's sitemap as the CMS serves it: its live pages with their lastmod."""
@@ -426,11 +437,15 @@ class SimulatedSite:
         )
 
     @staticmethod
-    def render(fields: dict[str, str], structured_data: str | None = None) -> str:
-        """The public HTML of a page: its title, description and JSON-LD in the head, its
-        body."""
+    def render(
+        fields: dict[str, str], structured_data: str | None = None, canonical: str | None = None
+    ) -> str:
+        """The public HTML of a page: its title, description, canonical link and JSON-LD in
+        the head, its body."""
         title = html.escape(fields.get("meta_title") or fields.get("title", ""))
         description = html.escape(fields.get("meta_description", ""), quote=True)
+        href = html.escape(canonical or fields.get("canonical", ""), quote=True)
+        link = f'<link rel="canonical" href="{href}">' if href else ""
         script = (
             f'<script type="application/ld+json">{structured_data}</script>'
             if structured_data
@@ -438,7 +453,7 @@ class SimulatedSite:
         )
         return (
             f"<!doctype html><html><head><title>{title}</title>"
-            f'<meta name="description" content="{description}">{script}</head>'
+            f'<meta name="description" content="{description}">{link}{script}</head>'
             f"<body>{fields.get('body', '')}</body></html>"
         )
 
@@ -495,7 +510,11 @@ class SimulatedSite:
         if page is None or page.status != "live":
             return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
         return PublicPage(
-            url, 200, self.render(page.public_fields or page.fields, page.structured_data)
+            url,
+            200,
+            self.render(
+                page.public_fields or page.fields, page.structured_data, page.seo_canonical
+            ),
         )
 
     async def read_sitemap(self, account: Account) -> SitemapRead:
@@ -668,7 +687,10 @@ class SimulatedSite:
         public = await self.fetch_public(account, page.path)
         if public.status_code != 200:
             return Verification(False, f"the public address answered {public.status_code}")
-        if public.body != self.render(dict(page.fields), self._cms.pages[page.ref].structured_data):
+        stored = self._cms.pages[page.ref]
+        if public.body != self.render(
+            dict(page.fields), stored.structured_data, stored.seo_canonical
+        ):
             return Verification(False, "the public address still serves the page as it was")
         return Verification(
             True,

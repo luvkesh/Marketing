@@ -17,6 +17,7 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.alerts import service as alerts
 from mos.audit import service as audit
 from mos.budget import ledger
 from mos.core.db import OrgContext
@@ -108,7 +109,26 @@ async def open_for(
         {**data, "workflow_id": request.workflow_id},
         brand_id=request.brand_id,
     )
+    # Everyone who may decide it, but not whoever asked (creator is not reviewer).
+    page = f"/o/{ctx.org_id}/b/{request.brand_id}/approvals" if request.brand_id else "/"
+    await alerts.notify_permission(
+        session,
+        ctx,
+        REQUIRED_PERMISSION,
+        kind="approval_waiting",
+        title="An approval is waiting for you",
+        body=f"{action_label(request.action_type)} needs a decision.",
+        link_path=page,
+        source_key=f"approval:{row.id}",
+        brand_id=request.brand_id,
+    )
     return row
+
+
+def action_label(action_type: str) -> str:
+    """The action type in words ("Content publish"); an alert names only the kind."""
+    words = action_type.replace(".", " ").replace("_", " ")
+    return words[:1].upper() + words[1:]
 
 
 async def for_request(

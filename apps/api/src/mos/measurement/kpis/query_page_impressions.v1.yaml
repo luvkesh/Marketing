@@ -1,0 +1,15 @@
+key: query_page_impressions
+version: 1
+name: Search query and page impressions
+category: search
+unit: count
+direction: higher_is_better
+formula: query_page_impressions
+inputs:
+  query_page_impressions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Impressions of the query and page pairs Search Console lists, one row per pair and day; lower than search query and page impressions for the same reasons as query and page clicks. Never add it to either.

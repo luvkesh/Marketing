@@ -253,6 +253,15 @@ async def track_change(
         await _add_pages(session, ctx, row, [(change.url, went_live)], datetime.now(UTC).date())
 
 
+async def track_page(
+    session: AsyncSession, ctx: OrgContext, site: Site, url: str, since: date
+) -> None:
+    """A live page of the site that no change made (a page test's original, growth EG.3) is
+    read by the site's accounts from now on, with the days before ``since`` asked for."""
+    for row in await accounts(session, site):
+        await _add_pages(session, ctx, row, [(url, since)], datetime.now(UTC).date())
+
+
 @dataclass(frozen=True)
 class AccountNumbers:
     account: IntegrationAccount

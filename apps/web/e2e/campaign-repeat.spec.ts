@@ -16,8 +16,8 @@ test("campaigns: repeat a campaign on the same dates in a later year", async ({ 
   await expect(form.getByText('Campaign "Monsoon" added.')).toBeVisible();
 
   const old = page.getByRole("article", { name: "Monsoon", exact: true });
-  await old.getByRole("button", { name: "Repeat this campaign" }).click();
-  await expect(old.getByText("Nothing is published")).toBeVisible();
+  await old.getByRole("button", { name: "Repeat", exact: true }).click();
+  await expect(old.getByText("Nothing is published", { exact: false })).toBeVisible();
   await old.getByRole("button", { name: "Repeat it" }).click();
   // The same dates in a later year, named by its year, and it says where it came from.
   await expect(old.getByText(/"Monsoon \(\d{4}\)" added, starting 1 Jan \d{4}\./)).toBeVisible();

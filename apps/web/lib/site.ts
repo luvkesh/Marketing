@@ -149,6 +149,62 @@ export const FAQS: Faq[] = [
   },
 ];
 
+export type TourStep = { target: string; label: string; say: string };
+
+/**
+ * The audio tour (owner, 2026-12-19): a spoken walk through the landing page, started only
+ * when the visitor presses the button. `target` is the id of the part of the page each step
+ * shows. The words follow the page's own copy, so the same honesty rule applies, and each
+ * step is short because some browsers cut off long speech.
+ */
+export const TOUR: TourStep[] = [
+  {
+    target: "hero-title",
+    label: "Welcome",
+    say: "Welcome to Super Grow OS, your AI marketing team. You set a goal and a budget, and it runs your marketing day and night. Here is a short tour.",
+  },
+  {
+    target: "pain-title",
+    label: "The problem",
+    say: "Marketing is a full-time job. There is no time to post, ad money vanishes, and reports are hard to trust. You can hand all of it over.",
+  },
+  {
+    target: "feature-plan",
+    label: "Plan",
+    say: "First, it plans your month. It studies your market, spots what is rising, and fills your calendar, so every post serves a goal.",
+  },
+  {
+    target: "feature-create",
+    label: "Create",
+    say: "Then it writes like you. Posts, emails, pages and ads in your brand's voice, with every claim checked before it goes out.",
+  },
+  {
+    target: "feature-publish",
+    label: "Publish",
+    say: "It ships on time, to social media, your website, email and WhatsApp. Each platform confirms when a post is live.",
+  },
+  {
+    target: "feature-ads",
+    label: "Advertise",
+    say: "It runs your ads with discipline. It tunes them around the clock, and it never spends past the limit you set.",
+  },
+  {
+    target: "feature-results",
+    label: "Measure",
+    say: "And it shows the truth. Real numbers from your own accounts, and every figure shows where it came from.",
+  },
+  {
+    target: "control-title",
+    label: "Control",
+    say: "You stay in charge. You choose what needs your yes, one tap pauses everything, and your passwords stay with you.",
+  },
+  {
+    target: "cta-title",
+    label: "Get started",
+    say: "That is Super Grow OS. A few short steps to set up, and then it runs. Press Start growing when you are ready.",
+  },
+];
+
 /** Structured data for search engines: the organisation, the software and the FAQ. */
 export function structuredData(origin: string): Record<string, unknown> {
   return {

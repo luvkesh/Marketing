@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { FAQS, PRIVATE_PATHS, SITE_DESCRIPTION, SITE_TITLE, jsonLd, siteUrl, structuredData } from "@/lib/site";
+import { FAQS, FEATURES, PRIVATE_PATHS, SITE_DESCRIPTION, SITE_TITLE, TOUR, jsonLd, siteUrl, structuredData } from "@/lib/site";
 
 describe("landing page search data", () => {
   it("uses the deploy URL and refuses anything that is not a bare origin", () => {
@@ -41,5 +41,16 @@ describe("landing page search data", () => {
     expect(r.sitemap).toBe("https://marketing.example.com/sitemap.xml");
     expect(sitemap().map((e) => e.url)).toEqual(["https://marketing.example.com/"]);
     delete process.env.MOS_WEB_URL;
+  });
+
+  it("has an audio tour that covers every feature in short, honest steps", () => {
+    const targets = TOUR.map((s) => s.target);
+    expect(new Set(targets).size).toBe(targets.length);
+    for (const f of FEATURES) expect(targets).toContain(`feature-${f.art}`);
+    for (const step of TOUR) {
+      // Some browsers stop speaking after about fifteen seconds of one utterance.
+      expect(step.say.length).toBeLessThanOrEqual(200);
+      expect(step.say).not.toMatch(/\d|guarantee|best|#1|customers love/i);
+    }
   });
 });

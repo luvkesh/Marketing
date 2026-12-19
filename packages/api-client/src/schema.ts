@@ -1708,6 +1708,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Brand Scans */
+        get: operations["list_brand_scans_api_v1_orgs__org_id__brands__brand_id__brand_scans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Brand Scan
+         * @description The brand's newest scan, or null before its site was first read.
+         */
+        get: operations["latest_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brand Scan */
+        get: operations["get_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/{scan_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep From Brand Scan
+         * @description Keeps what a person picked from a scan as brand knowledge, in their name.
+         */
+        post: operations["keep_from_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
         parameters: {
             query?: never;
@@ -11300,6 +11374,335 @@ export interface components {
             status: string;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * BrandScanChangesOut
+         * @description What changed on the site since the previous scan; a kind that did not change is
+         *     left out.
+         */
+        BrandScanChangesOut: {
+            /**
+             * Colors Added
+             * @default []
+             */
+            colors_added: components["schemas"]["BrandScanColorOut"][];
+            /**
+             * Colors Removed
+             * @default []
+             */
+            colors_removed: components["schemas"]["BrandScanColorOut"][];
+            description?: components["schemas"]["BrandScanTextChangeOut"] | null;
+            /**
+             * Fonts Added
+             * @default []
+             */
+            fonts_added: components["schemas"]["BrandScanFontOut"][];
+            /**
+             * Fonts Removed
+             * @default []
+             */
+            fonts_removed: components["schemas"]["BrandScanFontOut"][];
+            /**
+             * Images Added
+             * @default []
+             */
+            images_added: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Images Removed
+             * @default []
+             */
+            images_removed: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Logos Added
+             * @default []
+             */
+            logos_added: components["schemas"]["BrandScanLogoOut"][];
+            /**
+             * Logos Removed
+             * @default []
+             */
+            logos_removed: components["schemas"]["BrandScanLogoOut"][];
+            name?: components["schemas"]["BrandScanTextChangeOut"] | null;
+            /**
+             * Products Added
+             * @default []
+             */
+            products_added: components["schemas"]["BrandScanProductOut"][];
+            /**
+             * Products Removed
+             * @default []
+             */
+            products_removed: components["schemas"]["BrandScanProductOut"][];
+            /**
+             * Products Repriced
+             * @default []
+             */
+            products_repriced: components["schemas"]["BrandScanProductChangeOut"][];
+            /**
+             * Socials Added
+             * @default []
+             */
+            socials_added: components["schemas"]["BrandScanSocialOut"][];
+            /**
+             * Socials Removed
+             * @default []
+             */
+            socials_removed: components["schemas"]["BrandScanSocialOut"][];
+            tagline?: components["schemas"]["BrandScanTextChangeOut"] | null;
+        };
+        /** BrandScanColorOut */
+        BrandScanColorOut: {
+            /**
+             * Hex
+             * @description As #rrggbb.
+             */
+            hex: string;
+            /**
+             * Role
+             * @description theme: the site names it as its theme colour; neutral: a grey, near white or near black.
+             * @enum {string}
+             */
+            role: "theme" | "brand" | "neutral";
+            /**
+             * Uses
+             * @description How often the site's styles use it.
+             */
+            uses: number;
+        };
+        /** BrandScanFontOut */
+        BrandScanFontOut: {
+            /** Family */
+            family: string;
+            /** Uses */
+            uses: number;
+        };
+        /**
+         * BrandScanFoundOut
+         * @description What the scan read from the site. Empty for a failed scan.
+         */
+        BrandScanFoundOut: {
+            /**
+             * Colors
+             * @default []
+             */
+            colors: components["schemas"]["BrandScanColorOut"][];
+            description?: components["schemas"]["BrandScanTextOut"] | null;
+            /**
+             * Fonts
+             * @default []
+             */
+            fonts: components["schemas"]["BrandScanFontOut"][];
+            /**
+             * Images
+             * @default []
+             */
+            images: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Logos
+             * @default []
+             */
+            logos: components["schemas"]["BrandScanLogoOut"][];
+            name?: components["schemas"]["BrandScanTextOut"] | null;
+            /**
+             * Products
+             * @default []
+             */
+            products: components["schemas"]["BrandScanProductOut"][];
+            /**
+             * Socials
+             * @default []
+             */
+            socials: components["schemas"]["BrandScanSocialOut"][];
+            /**
+             * Stylesheets Read
+             * @default 0
+             */
+            stylesheets_read: number;
+            tagline?: components["schemas"]["BrandScanTextOut"] | null;
+        };
+        /** BrandScanImageOut */
+        BrandScanImageOut: {
+            /** Alt */
+            alt: string | null;
+            /** Page */
+            page: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * BrandScanKeepIn
+         * @description What to keep, by the keys the scan shows. Colours, fonts and logos each replace the
+         *     brand's confirmed guideline section of that kind; products are added to the catalog,
+         *     or update the one with the same SKU.
+         */
+        BrandScanKeepIn: {
+            /**
+             * Colors
+             * @description Hex values, #rrggbb.
+             * @default []
+             */
+            colors: string[];
+            /**
+             * Fonts
+             * @description Font families.
+             * @default []
+             */
+            fonts: string[];
+            /**
+             * Images
+             * @description Photo addresses to copy into the media library.
+             * @default []
+             */
+            images: string[];
+            /**
+             * Logos
+             * @description Logo addresses.
+             * @default []
+             */
+            logos: string[];
+            /**
+             * Pictures Owned
+             * @description The business owns these pictures: they get an 'owned' licence. Logos kept are copied into the media library too.
+             * @default false
+             */
+            pictures_owned: boolean;
+            /**
+             * Products
+             * @description Product keys.
+             * @default []
+             */
+            products: string[];
+        };
+        /** BrandScanKeptOut */
+        BrandScanKeptOut: {
+            /**
+             * Pictures
+             * @description Photos and logos queued to copy into the media library.
+             */
+            pictures: number;
+            /** Products Added */
+            products_added: number;
+            /** Products Updated */
+            products_updated: number;
+            scan: components["schemas"]["BrandScanOut"];
+            /**
+             * Sections
+             * @description The guideline sections confirmed from it.
+             */
+            sections: ("color_palettes" | "typography" | "logos")[];
+        };
+        /** BrandScanLogoOut */
+        BrandScanLogoOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "jsonld" | "img" | "touch_icon" | "icon";
+            /** Page */
+            page: string;
+            /** Url */
+            url: string;
+        };
+        /** BrandScanOut */
+        BrandScanOut: {
+            /** Applied */
+            applied: {
+                [key: string]: unknown;
+            };
+            /** Applied At */
+            applied_at: string | null;
+            /** @description Null for the brand's first scan: there is nothing to compare with. */
+            changes: components["schemas"]["BrandScanChangesOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo" | "test";
+            /** Domain */
+            domain: string;
+            found: components["schemas"]["BrandScanFoundOut"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pages Scanned */
+            pages_scanned: number;
+            /** Previous Scan Id */
+            previous_scan_id: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Site Read Id
+             * Format: uuid
+             */
+            site_read_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scanned" | "failed";
+        };
+        /** BrandScanProductChangeOut */
+        BrandScanProductChangeOut: {
+            after: components["schemas"]["BrandScanProductOut"];
+            before: components["schemas"]["BrandScanProductOut"];
+        };
+        /** BrandScanProductOut */
+        BrandScanProductOut: {
+            /** Currency */
+            currency: string | null;
+            /** Description */
+            description: string | null;
+            /** Image */
+            image: string | null;
+            /**
+             * Key
+             * @description What identifies it between scans: its address, else its name.
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /** Page */
+            page: string;
+            /**
+             * Price Minor
+             * @description In minor units of currency; null if not shown.
+             */
+            price_minor: number | null;
+            /** Sku */
+            sku: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** BrandScanSocialOut */
+        BrandScanSocialOut: {
+            /** Platform */
+            platform: string;
+            /** Url */
+            url: string;
+        };
+        /** BrandScanTextChangeOut */
+        BrandScanTextChangeOut: {
+            /** After */
+            after: string | null;
+            /** Before */
+            before: string | null;
+        };
+        /** BrandScanTextOut */
+        BrandScanTextOut: {
+            /**
+             * Page
+             * @description The page it was read from.
+             */
+            page: string;
+            /** Text */
+            text: string;
         };
         /** BreakGlassIn */
         BreakGlassIn: {
@@ -31054,6 +31457,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_brand_scans_api_v1_orgs__org_id__brands__brand_id__brand_scans_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandScanOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandScanOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandScanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_from_brand_scan_api_v1_orgs__org_id__brands__brand_id__brand_scans__scan_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandScanKeepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandScanKeptOut"];
                 };
             };
             /** @description Validation Error */

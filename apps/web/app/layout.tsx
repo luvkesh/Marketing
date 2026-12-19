@@ -4,6 +4,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { ServiceWorker } from "@/components/service-worker";
 import { themeAttribute } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
@@ -29,6 +30,8 @@ export function generateMetadata(): Metadata {
     },
     twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
     formatDetection: { telephone: false, email: false, address: false },
+    appleWebApp: { capable: true, title: "Super Grow", statusBarStyle: "default" },
+    icons: { apple: "/apple-touch-icon.png" },
   };
 }
 
@@ -46,7 +49,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { theme, locale } = await preferences();
   return (
     <html lang={locale} data-theme={themeAttribute(theme)}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+      <body className="min-h-screen font-sans antialiased">
+        <ServiceWorker />
+        {children}
+      </body>
     </html>
   );
 }

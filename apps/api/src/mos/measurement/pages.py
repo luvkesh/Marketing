@@ -83,6 +83,8 @@ async def page_windows(
                 MetricObservation.grain == "day",
                 MetricObservation.period_start >= min(s for s, _ in windows),
                 MetricObservation.period_end <= max(e for _, e in windows),
+                # An upper bound on the partition key: only the window's months are read.
+                MetricObservation.period_start <= max(e for _, e in windows),
                 ~exists().where(newer.supersedes_id == MetricObservation.id),
             )
             .order_by(MetricObservation.period_start, MetricObservation.id)

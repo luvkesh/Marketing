@@ -1,0 +1,239 @@
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import type { components } from "@mos/api-client";
+
+import { ActionForm } from "@/components/action-form";
+import { MetricValue } from "@/components/metric-value";
+import { api, data } from "@/lib/api";
+import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
+
+import { addCreator, changeMessage, decideCreator, draftMessage, readCreator, searchCreators } from "./actions";
+
+type CreatorOut = components["schemas"]["CreatorOut"];
+type MetricLike = Pick<
+  CreatorOut["engagement_rate"],
+  "value" | "status" | "unit" | "currency" | "classification" | "reason" | "data_realm"
+>;
+type Creator = Omit<CreatorOut, "engagement_rate"> & { engagement_rate: MetricLike };
+type Outreach = components["schemas"]["OutreachOut"];
+type Status = CreatorOut["status"];
+
+const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+
+/** Influencer finder (growth backlog EG.4): creators found or added, their counts as the
+ * platform returns them, a fit worked out in code, and messages for a person to send. */
+export default async function Creators({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { org, brand } = await params;
+  const search = await searchParams;
+  const filter = CREATOR_FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/creators`);
+  const path = { org_id: org, brand_id: brand };
+  const [me, creators, outreach] = await Promise.all([
+    client.GET("/api/v1/me").then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creators", {
+        params: { path, query: { status: (filter || undefined) as Status | undefined } },
+      })
+      .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach", { params: { path } }).then(data),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const canWrite = WRITE_ROLES.includes(role);
+  const messages = new Map<string, Outreach[]>();
+  for (const o of outreach) messages.set(o.creator_id, [...(messages.get(o.creator_id) ?? []), o]);
+  return (
+    <>
+      <PageHeader
+        title="Creators"
+        description="Find influencers who fit your brand, see how engaged their followers are, and write to them yourself."
+      />
+      <Disclosure label="How creators are found and scored" openLabel="Hide how creators are scored" className="mb-4">
+        <p className="max-w-2xl text-[13px] text-fg-muted">
+          Counts come from the platform itself: Instagram for business and creator accounts, YouTube for channels.
+          Engagement is likes and comments per post for every 100 followers. The fit adds topics in common (up to 50),
+          engagement (up to 30) and followers in your markets (up to 20); anything the platform does not share is left
+          out rather than counted as zero. Messages are drafts: you send them from your own account, and paid posts must
+          carry a label such as &quot;Advertisement&quot; at the start, as India&apos;s ASCI guidelines ask.
+        </p>
+      </Disclosure>
+      {canWrite ? (
+        <Card className="mb-4 flex flex-col gap-3">
+          <h2 className="font-medium">Find creators</h2>
+          <ActionForm action={searchCreators.bind(null, org, brand)} submitLabel="Search" className="flex flex-col gap-3">
+            <Field id="cr-keywords" label="Topics" hint="Separated by commas, for example beaches, family trips.">
+              <Input id="cr-keywords" name="keywords" required />
+            </Field>
+            <Disclosure label="More options" openLabel="Fewer options">
+              <div className="flex flex-col gap-3 pt-2">
+                <PlatformField id="cr-platform" />
+                <TestData id="cr-demo" />
+              </div>
+            </Disclosure>
+          </ActionForm>
+          <Disclosure label="Add a creator you know" openLabel="Hide the add form">
+            <ActionForm action={addCreator.bind(null, org, brand)} submitLabel="Add" resetOnSuccess className="flex flex-col gap-3 pt-2">
+              <Field id="cr-handle" label="Handle" hint="As on their profile, for example @goa_trips.">
+                <Input id="cr-handle" name="handle" maxLength={101} required />
+              </Field>
+              <Field id="cr-topics" label="What you would work with them on (optional)">
+                <Input id="cr-topics" name="topics" />
+              </Field>
+              <PlatformField id="cr-add-platform" />
+              <TestData id="cr-add-demo" />
+            </ActionForm>
+          </Disclosure>
+        </Card>
+      ) : null}
+      <nav aria-label="Filter creators" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+        {CREATOR_FILTERS.map((f) =>
+          f.value === filter ? (
+            <span key={f.value} aria-current="page" className="rounded border border-accent px-2 py-1 font-medium">
+              {f.label}
+            </span>
+          ) : (
+            <Link
+              key={f.value}
+              className="rounded border border-border px-2 py-1 hover:bg-surface-muted"
+              href={f.value ? `${base}/creators?status=${f.value}` : `${base}/creators`}
+            >
+              {f.label}
+            </Link>
+          ),
+        )}
+      </nav>
+      {creators.length === 0 ? (
+        <Card>
+          <EmptyState title={filter ? "No creators here" : "No creators yet"}>Search by topic or add a creator you know.</EmptyState>
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-3" data-testid="creators">
+          {creators.map((c) => (
+            <CreatorItem key={c.id} c={c} org={org} brand={brand} messages={messages.get(c.id) ?? []} canWrite={canWrite} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function PlatformField({ id }: { id: string }) {
+  return (
+    <Field id={id} label="Platform">
+      <Select id={id} name="platform" defaultValue="instagram">
+        <option value="instagram">Instagram</option>
+        <option value="youtube">YouTube</option>
+      </Select>
+    </Field>
+  );
+}
+
+function TestData({ id }: { id: string }) {
+  return (
+    <label htmlFor={id} className="flex items-center gap-2 text-[13px]">
+      <input id={id} type="checkbox" name="demo" value="1" />
+      Use test data (simulated creators, badged Demo)
+    </label>
+  );
+}
+
+function CreatorItem({
+  c,
+  org,
+  brand,
+  messages,
+  canWrite,
+}: {
+  c: Creator;
+  org: string;
+  brand: string;
+  messages: Outreach[];
+  canWrite: boolean;
+}) {
+  const status = creatorStatus(c.status);
+  const rate = c.engagement_rate;
+  const draft = messages.find((m) => m.status === "draft");
+  return (
+    <li>
+      <Card className="flex flex-col gap-2" data-testid="creator">
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <Badge tone={status.tone}>{status.label}</Badge>
+          <span className="font-medium">{c.display_name}</span>
+          <span className="text-fg-muted">
+            @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
+          </span>
+          {c.fit_score !== null ? <Badge tone="accent">Fit {c.fit_score} of 100</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+        </div>
+        {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+          <span>{followersText(c.followers)}</span>
+          <span>
+            Engagement:{" "}
+            <MetricValue
+              value={rate.value}
+              status={rate.status}
+              unit={rate.unit}
+              currency={rate.currency ?? null}
+              classification={rate.classification}
+              reason={rate.reason}
+              realm={rate.data_realm}
+            />
+          </span>
+          {c.audience_country ? <span>Followers mostly in {c.audience_country}</span> : null}
+        </div>
+        <Disclosure label="Why this fit" openLabel="Hide why">
+          <ul className="flex flex-col gap-1 pt-1 text-[13px] text-fg-muted">
+            {fitParts(c.fit_detail).map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </Disclosure>
+        {messages
+          .filter((m) => m.status !== "draft")
+          .map((m) => (
+            <p key={m.id} className="border-l-2 border-border pl-3 text-[13px]">
+              <span className="text-fg-muted">{m.status === "sent" ? "You sent: " : "Dismissed: "}</span>
+              {m.message}
+            </p>
+          ))}
+        {canWrite && draft ? (
+          <div className="flex flex-col gap-2 border-t border-border pt-2">
+            <ActionForm action={changeMessage.bind(null, org, brand, draft.id, null)} submitLabel="Save the message">
+              <Field id={`msg-${draft.id}`} label="Message for you to send" hint="Copy it into the platform and send it yourself.">
+                <Textarea id={`msg-${draft.id}`} name="message" rows={4} maxLength={2000} defaultValue={draft.message} />
+              </Field>
+            </ActionForm>
+            <div className="flex flex-wrap gap-2">
+              <ActionForm action={changeMessage.bind(null, org, brand, draft.id, "sent")} submitLabel="I sent it" />
+              <ActionForm action={changeMessage.bind(null, org, brand, draft.id, "dismissed")} submitLabel="Discard" variant="secondary" />
+            </div>
+          </div>
+        ) : null}
+        {canWrite ? (
+          <div className="flex flex-wrap gap-2 border-t border-border pt-2">
+            {!draft && c.status !== "dismissed" ? (
+              <ActionForm action={draftMessage.bind(null, org, brand, c.id)} submitLabel="Write a message" />
+            ) : null}
+            {c.status === "new" ? (
+              <ActionForm action={decideCreator.bind(null, org, brand, c.id, "shortlisted")} submitLabel="Shortlist" variant="secondary" />
+            ) : null}
+            {c.status !== "dismissed" ? (
+              <ActionForm action={decideCreator.bind(null, org, brand, c.id, "dismissed")} submitLabel="Not a fit" variant="secondary" />
+            ) : (
+              <ActionForm action={decideCreator.bind(null, org, brand, c.id, "new")} submitLabel="Back to new" variant="secondary" />
+            )}
+            <ActionForm action={readCreator.bind(null, org, brand, c.id)} submitLabel="Read counts again" variant="secondary" />
+          </div>
+        ) : null}
+      </Card>
+    </li>
+  );
+}

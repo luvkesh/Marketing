@@ -16,6 +16,7 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
+from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
@@ -25,7 +26,8 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
-from mos.research import refreshes, trends
+from mos.reputation import service as reputation
+from mos.research import query_pages, refreshes, trends
 from mos.whatsapp import costs as whatsapp_costs
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
@@ -215,6 +217,7 @@ class SyncOut(BaseModel):
     written: int = Field(description="New or changed observations stored by this run.")
     unchanged: int = Field(description="Numbers the platform reported again unchanged.")
     comments_new: int = Field(0, description="Comments read for the first time (post_comments).")
+    reviews_new: int = Field(0, description="Reviews read for the first time (reviews).")
 
 
 @router.post(
@@ -251,6 +254,10 @@ async def sync(
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+        if outcome.ingest is not None and body.resource == SEARCH_QUERY_PAGES:
+            await query_pages.detect_after_sync(
+                session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
+            )
         if outcome.ingest is not None and body.resource == SEARCH_PAGES:
             await refreshes.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
@@ -258,6 +265,11 @@ async def sync(
         if outcome.ingest is not None and body.resource == whatsapp_costs.MESSAGES:
             # Broadcasts whose last reserved day passed settle to what was charged.
             await whatsapp_costs.sweep(session, s.ctx, row.id)
+        reviews_new = 0
+        if outcome.ingest is not None and outcome.reviews:
+            reviews_new = (
+                await reputation.ingest(session, s.ctx, row, outcome.ingest.run.id, outcome.reviews)
+            ).new
         if outcome.ingest is not None and body.resource == SEARCH_QUERIES:
             await trends.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
@@ -284,6 +296,7 @@ async def sync(
         written=outcome.ingest.written,
         unchanged=outcome.ingest.unchanged,
         comments_new=comments.new if comments is not None else 0,
+        reviews_new=reviews_new,
     )
 
 

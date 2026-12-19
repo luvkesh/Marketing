@@ -72,6 +72,7 @@ from mos.api.research_routes import router as research_router
 from mos.api.review_routes import router as review_router
 from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
+from mos.api.sales_assistant_routes import router as sales_assistant_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
@@ -200,6 +201,7 @@ def create_app(
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
+    app.include_router(sales_assistant_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)
     app.include_router(season_router)

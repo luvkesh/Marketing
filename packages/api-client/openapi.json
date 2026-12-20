@@ -30597,6 +30597,18 @@
             "title": "Requested By",
             "type": "string"
           },
+          "requested_by_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the WhatsApp sales assistant asked for it; requested_by is then the person who had the assistant on.",
+            "title": "Requested By Agent"
+          },
           "status": {
             "enum": [
               "queued",

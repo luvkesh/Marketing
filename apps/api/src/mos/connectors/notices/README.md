@@ -6,7 +6,7 @@ not from each business's accounts.
 
 This is not a brand integration: it has no account row, no sign-in and no vault secret. It
 is called only by the connector worker (`mos.integrations.worker.send_notice`) with an
-approved `notify.approval_digest` action from a redeemed execution token.
+approved `email.approval_digest` action from a redeemed execution token.
 
 ## Docs
 

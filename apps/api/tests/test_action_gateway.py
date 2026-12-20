@@ -98,7 +98,7 @@ def test_catalogue_is_consistent() -> None:
         "integration.connect",
         "integration.revoke",
         # A person's own digest (backlog I.1.3): never asked for by an agent.
-        "notify.approval_digest",
+        "email.approval_digest",
     }
     assert ACTION_TYPES["ads.create_campaign"].never_routine
     assert ACTION_TYPES["strategy.revise"].allow_from_level == 5

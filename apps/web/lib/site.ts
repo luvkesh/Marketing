@@ -174,6 +174,15 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * recordings by the film's own layout, because a recording browser shows no pointer. Record
  * it again after any visible change to the screens it shows.
  *
+ * Of the first story cut the owner said (2026-12-20): "It does not say 'Super Grow OS' after
+ * there's a calmer way", "There are a few gaps in the audio commentary during the video.
+ * There should not be any such gaps. The audio should have fewer gaps with the AI describing
+ * a few more things" and "This still looks like an early V1". So the voice now names the
+ * product right after "There's a calmer way", talks through every scene with no silence
+ * longer than a second, and the picture was redesigned (headline over a floating app window,
+ * designed transitions, sound design). Keep `say` full when a part changes: a part whose
+ * line is much shorter than the part leaves a gap again.
+ *
  * A warm, lively voice talks over quiet music, and each part's short words are written on
  * the picture, so it also works with the sound off, which is how it starts. `mp4` is the
  * sharp file, `width` by `height`, for wide screens; `small` is a lighter copy for phones,
@@ -195,155 +204,171 @@ export const VIDEO_TOUR = {
   poster: "/landing/tour-poster.webp",
   width: 1920,
   height: 1200,
-  seconds: 110,
+  seconds: 115,
   recorded: "2026-12-20",
   parts: [
     // The problem.
-    { start: 0, title: "Marketing never stops.", text: "Every day brings more to do.", say: "Marketing never stops." },
     {
-      start: 2.5,
+      start: 0,
+      title: "Marketing never stops.",
+      text: "Every day brings more to do.",
+      say: "Marketing never stops.",
+    },
+    {
+      start: 1.875,
       title: "So much to do.",
       text: "A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
       say: "A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
     },
     {
-      start: 7.5,
+      start: 6.875,
       title: "Every channel wants something.",
       text: "Every single day.",
       say: "Every channel wants something, every single day.",
     },
     {
-      start: 11.25,
+      start: 10,
       title: "What actually worked?",
       text: "When the month ends, it is hard to say.",
       say: "And when the month ends, it's hard to say what actually worked.",
     },
-    { start: 15, title: "There's a calmer way.", text: SITE_NAME, say: "There's a calmer way." },
+    {
+      start: 13.75,
+      title: "There's a calmer way.",
+      text: `Meet ${SITE_NAME}: an AI marketing team that does the daily work for you.`,
+      say: `There's a calmer way. Meet ${SITE_NAME}: an AI marketing team that does the daily work for you.`,
+    },
     // Step one: set up.
     {
-      start: 17.5,
+      start: 20,
       title: "Step one: set it up, once.",
       text: "A short, guided setup.",
       say: "Step one: set it up, once.",
     },
     {
-      start: 20,
+      start: 22.5,
       title: "Tell it about your business.",
-      text: "What you sell, who buys it and where.",
-      say: "Tell it about your business.",
+      text: "What you sell, who buys it and where. A sentence or two is enough.",
+      say: "Tell it about your business. What you sell, who buys it, and where. A sentence or two is enough, in your own words.",
     },
     {
-      start: 26.875,
+      start: 29.375,
       title: "Pick your goals, in plain words.",
-      text: "Tick what marketing should do for you.",
-      say: "Pick your goals, in plain words.",
+      text: "More sales? More visitors? Just tick them.",
+      say: "Then pick your goals, in plain words. More sales? More visitors? Just tick them.",
     },
     {
-      start: 31.875,
+      start: 34.375,
       title: "Connect the accounts you already use.",
-      text: "It never asks for your passwords.",
-      say: "And connect the accounts you already use. It never asks for your passwords.",
+      text: "You sign in on their own pages. It never sees a password.",
+      say: "Connect the accounts you already use. You sign in on their pages, so it never sees a password.",
     },
     // Step two: how much the AI does alone.
     {
-      start: 37.5,
+      start: 40,
       title: "Step two: your level of control.",
       text: "Decide how much it does on its own.",
       say: "Step two: decide how much it does on its own.",
     },
     {
-      start: 40.625,
+      start: 43.125,
       title: "Start with suggestions only.",
       text: "Or let it prepare the work, and ask you first.",
       say: "Start with suggestions only. Let it prepare the work, and ask you first.",
     },
     {
-      start: 45.25,
+      start: 47.75,
       title: "Or let routine work run by itself.",
       text: "Always inside your rules and budgets.",
       say: "Or let routine work run by itself, inside your rules and budgets.",
     },
     {
-      start: 49.375,
+      start: 51.875,
       title: "See what changes before you save.",
-      text: "A preview comes first, every time.",
-      say: "You see exactly what changes, before anything is saved.",
+      text: "Set a level for each kind of work. A preview comes first, every time.",
+      say: "Set a level for each kind of work. Before anything is saved, you see exactly what it will change. No surprises.",
     },
     {
-      start: 56.25,
+      start: 58.75,
       title: "One button pauses everything.",
       text: "Nothing new goes out until you lift the pause.",
-      say: "And one button pauses everything.",
+      say: "And if you ever want to stop, one button pauses everything.",
     },
     // Step three: every day.
     {
-      start: 60,
+      start: 62.5,
       title: "Step three: your daily check-in.",
       text: "Open Home and see what is waiting.",
       say: "Step three: your daily check-in.",
     },
     {
-      start: 62.5,
+      start: 65,
       title: "Open Home. See what's waiting.",
       text: "Your AI team plans, writes and checks the work.",
       say: "Your AI team plans, writes and checks the work. You open Home, and see what's waiting.",
     },
     {
-      start: 68.125,
+      start: 70.625,
       title: "Approve with one click.",
-      text: "It goes ahead exactly as shown.",
-      say: "Read it, and approve with one click.",
+      text: "Read the post exactly as it will go out. Then off it goes.",
+      say: "Read the post, exactly as it will go out. Happy with it? Approve it with one click, and off it goes.",
     },
     {
-      start: 74.375,
+      start: 76.875,
       title: "Another day? Just drag it.",
-      text: "The post keeps its time.",
-      say: "Want a post on another day? Just drag it.",
+      text: "Drop the post on a new date. It keeps its time.",
+      say: "Want a post on another day? Just drag it to a new date on the calendar. It keeps its time.",
     },
     // Step four: every week.
     {
-      start: 80,
+      start: 82.5,
       title: "Every week: look at the numbers.",
       text: "Each number's trend, week by week.",
       say: "And once a week, look at the numbers.",
     },
     {
-      start: 82.5,
+      start: 85,
+      title: "See what's growing.",
+      text: "Week by week, on one chart.",
+      say: "See what's growing, week by week.",
+    },
+    {
+      start: 87.5,
       title: "Straight from your own accounts.",
       text: "Every number shows how it was worked out.",
-      say: "They come straight from your own accounts, and every one shows how it was worked out.",
+      say: "They come straight from your own accounts, and every single one shows how it was worked out.",
     },
     // The result.
-    { start: 90, title: "The result?", text: "Here is what you get.", say: "The result?" },
-    {
-      start: 91.875,
-      title: "A whole month, planned.",
-      text: "Every post has a day and a channel.",
-      say: "A whole month, planned.",
-    },
+    { start: 92.5, title: "So, what do you get?", text: "Here is the result.", say: "So, what do you get?" },
     {
       start: 94.375,
+      title: "A whole month, planned.",
+      text: "Posts for every week, on your calendar.",
+      say: "A whole month of posts, planned and ready on your calendar.",
+    },
+    {
+      start: 98.125,
       title: "Every post, checked before it goes out.",
       text: "Against your own rules.",
-      say: "Every post, checked before it goes out.",
+      say: "Every post checked against your rules, before it goes out.",
     },
     {
-      start: 97.5,
+      start: 101.875,
       title: "Numbers you can trust.",
-      text: "With how each one was worked out.",
-      say: "Numbers you can trust.",
+      text: "Each one shows where it comes from.",
+      say: "Numbers you can trust, because each one shows where it comes from.",
     },
     {
-      start: 100,
+      start: 105.625,
       title: "A quiet Home that says: all clear.",
-      text: "Nothing needs you right now.",
-      say: "And a quiet Home, that says: all clear.",
+      text: "Nothing waiting for you.",
+      say: "And a quiet Home screen that says: all clear.",
     },
     {
-      start: 103.75,
+      start: 108.75,
       title: "Marketing that runs itself.",
       text: SITE_NAME,
-      say: `${SITE_NAME}. Marketing that runs itself!`,
+      say: `${SITE_NAME}. Marketing that runs itself! Start growing today.`,
     },
   ] satisfies VideoPart[],
 } as const;

@@ -10,6 +10,7 @@ import {
   FEATURES,
   PRIVATE_PATHS,
   SITE_DESCRIPTION,
+  SITE_NAME,
   SITE_TITLE,
   TOUR,
   VIDEO_TOUR,
@@ -75,7 +76,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT110S",
+      duration: "PT115S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-20T00:00:00+05:30",
     });
@@ -132,6 +133,8 @@ describe("landing page search data", () => {
     expect(Math.abs(length(VIDEO_TOUR.mp4) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
     expect(Math.abs(length(VIDEO_TOUR.small) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
 
+    // The owner (2026-12-20): "It does not say 'Super Grow OS' after there's a calmer way."
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "There's a calmer way.")?.say).toContain(`Meet ${SITE_NAME}`);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
@@ -148,13 +151,15 @@ describe("landing page search data", () => {
 
   it("knows which part of the video is on screen", () => {
     expect(videoPartAt(0)?.title).toBe("Marketing never stops.");
-    expect(videoPartAt(2.49)?.title).toBe("Marketing never stops.");
-    expect(videoPartAt(2.5)?.title).toBe("So much to do.");
-    expect(videoPartAt(20)?.title).toBe("Tell it about your business.");
-    expect(videoPartAt(47)?.title).toBe("Or let routine work run by itself.");
-    expect(videoPartAt(70)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(85)?.title).toBe("Straight from your own accounts.");
-    expect(videoPartAt(109.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(1.87)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(1.875)?.title).toBe("So much to do.");
+    expect(videoPartAt(15)?.title).toBe("There's a calmer way.");
+    expect(videoPartAt(23)?.title).toBe("Tell it about your business.");
+    expect(videoPartAt(48)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(72)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(86)?.title).toBe("See what's growing.");
+    expect(videoPartAt(89)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(114.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

@@ -35,6 +35,7 @@ from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
 from mos.email import events as email_events
+from mos.email import proofs as email_proofs
 from mos.email import sending as email_sending
 from mos.email.unsubscribe import MailConfig
 from mos.governance import approvals
@@ -54,6 +55,8 @@ from mos.orchestration import (
     assistant_turn,
     community_triage,
     content_production,
+    draft_notes,
+    month_kit,
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
@@ -89,10 +92,14 @@ from mos.orchestration.types import (
     ContentProductionStep,
     DataExportReport,
     DataExportRequest,
+    DraftNotesRunRequest,
+    DraftNotesStep,
     DueOrganizations,
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    MonthKitRunRequest,
+    MonthKitStep,
     MonthlyPlanRunRequest,
     MonthlyPlanStep,
     OpportunitySuggestionRunRequest,
@@ -467,6 +474,58 @@ class MonthlyPlanActivities:
 
 
 @dataclass
+class MonthKitActivities:
+    """The month kit's database steps (month_kit.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="month_kit_prepare")
+    async def prepare(self, request: MonthKitRunRequest) -> MonthKitStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_strategy")
+    async def strategy(self, request: MonthKitRunRequest) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.strategy(session, ctx, request)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_calendar")
+    async def calendar(self, request: MonthKitRunRequest, task_id: UUID | None) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.calendar(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_finish")
+    async def finish(self, request: MonthKitRunRequest) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.finish(session, ctx, request)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_fail")
+    async def fail(self, request: MonthKitRunRequest, reason: str) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await month_kit.fail(session, ctx, request, reason)
+
+
+@dataclass
 class ContentProductionActivities:
     """The content production's database steps (content_production.py), each its own
     transaction."""
@@ -778,6 +837,41 @@ class OpportunitySuggestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await opportunity_suggestion.fail(session, ctx, request, reason)
+
+
+@dataclass
+class DraftNotesActivities:
+    """The opportunity suggestion's database steps (draft_notes.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="draft_notes_prepare")
+    async def prepare(self, request: DraftNotesRunRequest) -> DraftNotesStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await draft_notes.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="draft_notes_record")
+    async def record(self, request: DraftNotesRunRequest, task_id: UUID) -> DraftNotesStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await draft_notes.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="draft_notes_fail")
+    async def fail(self, request: DraftNotesRunRequest, reason: str) -> DraftNotesStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await draft_notes.fail(session, ctx, request, reason)
 
 
 @dataclass
@@ -1517,6 +1611,41 @@ class EmailCampaignActivities:
             campaign_id,
             self.limiter,
             self.credentials,
+        )
+        return _campaign_state(found)
+
+
+@dataclass
+class EmailTestSendCheckActivities:
+    """Where a test send stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="email_test_check")
+    async def check(self, org_id: UUID, test_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _campaign_state(await email_proofs.check(session, test_id))
+
+
+@dataclass
+class EmailTestSendActivities:
+    """One test send (connectors pool): claimed and committed, then sent through the
+    connector worker."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+    mail: MailConfig | None
+
+    @activity.defn(name="email_test_send")
+    async def send(self, org_id: UUID, test_id: UUID) -> ChangeState:
+        if self.tokens is None or self.mail is None:
+            raise ApplicationError(
+                "execution tokens or unsubscribe links are not configured", type="publish_setup"
+            )
+        found = await email_proofs.attempt(
+            self.maker, _system(org_id), self.store, self.tokens, self.mail, test_id, self.limiter
         )
         return _campaign_state(found)
 

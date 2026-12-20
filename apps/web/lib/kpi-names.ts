@@ -11,6 +11,21 @@ export interface KpiWords {
   explanation: string;
 }
 
+/**
+ * Numbers worked out from the brand's own orders and ad spend on the Money page, never from
+ * readings, so Results cannot check them (the API's `reports.overview.MONEY_KPIS`; a test
+ * compares the two lists).
+ */
+export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
+  "ad_spend",
+  "ai_cost",
+  "cac",
+  "contribution_after_ad_spend",
+  "first_party_revenue",
+  "first_party_roas",
+  "mer",
+]);
+
 export const KPI_WORDS: Record<string, KpiWords> = {
   avg_search_position: {
     plain: "Average place in Google results",
@@ -90,7 +105,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   ad_spend: { plain: "Ad spend", explanation: "What your ad accounts reported spending; the newest days may still change." },
   contribution_after_ad_spend: { plain: "Left after costs", explanation: "The margin your orders made, minus what the ads cost." },
   first_party_roas: {
-    plain: "Sales for every 1 spent on ads",
+    plain: "Your own sales for each unit spent on ads",
     explanation: "Your own sales credited to an ad channel, divided by what that channel spent.",
   },
   first_party_revenue: { plain: "Revenue from your own records", explanation: "Sales as your own systems record them, not as an ad platform claims them." },

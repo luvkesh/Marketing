@@ -42,6 +42,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
+  "how-it-works":
+    "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey.",
   listing:
     "This is Google listing. Post offers, set your opening hours and add photos on your Google Business Profile. It also tells you what needs attention next.",
   reviews:
@@ -70,6 +72,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
   website:
     "This is Website. See how your pages are doing, and review every change before it goes live. Checkout, account and legal pages are never touched.",
+  inbox:
+    "This is Inbox. Comments, WhatsApp messages, reviews and community threads that wait for you, in one queue, most urgent first. Reply or set them aside right here.",
   community:
     "This is Comments and messages. Comments on your posts and messages to your WhatsApp number, in one place. Replies are written and sent by people.",
   conversations:
@@ -90,6 +94,10 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Sales. Orders and leads from your own shop or booking system, each counted once.",
   money:
     "This is Money. What you spent, what you sold, and what each rupee of marketing brought back.",
+  "payment-links":
+    "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
+  "tracked-links":
+    "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
   budgets:
     "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
   costs:

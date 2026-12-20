@@ -1,0 +1,728 @@
+/*
+ * The setup kit (owner, 2026-12-20: "the form is too boring ... should be super interesting",
+ * with travel-planner references): one question per card, big 3D picture tiles that glow when
+ * chosen, chips, a slider, a progress rail, a hand-written hint and a scan orbit. React parts
+ * are in ../setup.tsx and ../setup-client.tsx; every class is shown on /css-lib.
+ *
+ * Colours come from the theme tokens, so light and dark both work. Glows and orbits are
+ * decoration only: text always sits on --mos-surface-raised or the liquid glass, in --mos-text.
+ */
+
+/* --- Progress rail ------------------------------------------------------------------------- */
+
+.mos-rail {
+  border-radius: 24px;
+  padding: 1rem 0.75rem;
+}
+.mos-rail ol {
+  position: relative;
+}
+.mos-rail-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 14px;
+  color: var(--mos-text-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.mos-rail-step:hover {
+  color: var(--mos-text);
+  background: color-mix(in srgb, var(--mos-surface-raised) 70%, transparent);
+}
+.mos-rail-step[aria-current="step"] {
+  color: var(--mos-text);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--mos-surface-raised) 85%, transparent);
+  box-shadow: var(--mos-shadow-xs);
+}
+/* The line that joins one dot to the next. */
+.mos-rail li:not(:last-child) .mos-rail-step::after {
+  content: "";
+  position: absolute;
+  left: calc(0.5rem + 13px);
+  top: calc(100% - 0.35rem);
+  width: 2px;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--mos-border);
+}
+.mos-rail li[data-state="done"]:not(:last-child) .mos-rail-step::after {
+  background: linear-gradient(#0a7d56, #d4a73a);
+}
+/* On a phone the rail is one row of dots; the joining lines are left out. */
+@media (max-width: 1023px) {
+  .mos-rail li .mos-rail-step::after {
+    display: none;
+  }
+  .mos-rail-step {
+    padding: 0.3rem;
+  }
+}
+.mos-rail-dot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid var(--mos-border);
+  background: var(--mos-surface-raised);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mos-text-muted);
+}
+[data-state="done"] > .mos-rail-step .mos-rail-dot {
+  border-color: transparent;
+  background: linear-gradient(145deg, #0a7d56, #055c40);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 0 0 1.5px #d4a73a;
+}
+[data-current]:not([data-state="done"]) > .mos-rail-step .mos-rail-dot {
+  border-color: #0a7d56;
+  color: var(--mos-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #0a7d56 22%, transparent);
+}
+.mos-rail-dot img {
+  width: 20px;
+  height: 20px;
+}
+/* A thin bar of how far along the person is, under the rail's title. */
+.mos-rail-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mos-border) 80%, transparent);
+  overflow: hidden;
+}
+.mos-rail-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0a7d56, #2fb985 60%, #d4a73a);
+  transition: width 500ms ease;
+}
+
+/* --- One question per card ------------------------------------------------------------------ */
+
+/* A card with a second sheet peeking out behind it, like a stack of cards. */
+.mos-question {
+  position: relative;
+  isolation: isolate;
+  border-radius: 28px;
+  padding: 1.5rem;
+  animation: mos-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (min-width: 640px) {
+  .mos-question {
+    padding: 2rem 2.25rem;
+  }
+}
+.mos-question[data-stacked]::after {
+  content: "";
+  position: absolute;
+  inset: 0 18px -14px;
+  z-index: -2;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--mos-surface-raised) 55%, transparent);
+  border: 1px solid var(--mos-liquid-rim);
+  box-shadow: var(--mos-shadow-sm);
+}
+.mos-question + .mos-question {
+  animation-delay: 80ms;
+}
+.mos-question-art {
+  display: block;
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 10px 16px rgb(4 60 42 / 0.22));
+}
+.mos-question-art > img {
+  width: 100%;
+  height: 100%;
+}
+
+/* "From your website": what the AI filled in for the person to check. */
+.mos-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.6rem;
+  padding-inline: 0.6rem 0.7rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mos-text);
+  background:
+    linear-gradient(var(--mos-surface-raised), var(--mos-surface-raised)) padding-box,
+    linear-gradient(120deg, #0a7d56, #d4a73a) border-box;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+.mos-ai-badge > svg {
+  width: 14px;
+  height: 14px;
+  color: #b8860b;
+}
+
+/* --- Big picture tiles ---------------------------------------------------------------------- */
+
+.mos-picture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.5rem)), 1fr));
+  gap: 0.9rem;
+}
+.mos-picture-grid[data-round] {
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.5rem)), 1fr));
+}
+@media (max-width: 639px) {
+  .mos-picture-grid {
+    gap: 0.6rem;
+  }
+  .mos-picture {
+    min-height: 8.5rem;
+  }
+}
+.mos-picture {
+  --glow: rgb(48 209 160 / 0.45);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 10rem;
+  padding: 1.1rem 0.8rem 1rem;
+  border-radius: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-xs);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+[data-round] > .mos-picture {
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 999px;
+}
+[data-round] > .mos-picture .text-\[15px\] {
+  font-size: 14px;
+}
+.mos-picture[data-glow="gold"] {
+  --glow: rgb(255 196 61 / 0.5);
+}
+.mos-picture[data-glow="blue"] {
+  --glow: rgb(10 132 255 / 0.4);
+}
+.mos-picture[data-glow="rose"] {
+  --glow: rgb(255 112 140 / 0.4);
+}
+.mos-picture[data-glow="violet"] {
+  --glow: rgb(191 90 242 / 0.38);
+}
+/* The coloured halo behind the picture; it lights up when the tile is chosen or hovered. */
+.mos-picture::before {
+  content: "";
+  position: absolute;
+  inset: 8% 14% auto;
+  height: 62%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 260ms ease;
+}
+.mos-picture:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--mos-shadow-md);
+}
+.mos-picture:hover::before {
+  opacity: 0.55;
+}
+.mos-picture:has(:checked) {
+  border-color: #0a7d56;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, #30d1a0 12%, var(--mos-surface-raised)), var(--mos-surface-raised)) padding-box;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, #0a7d56 18%, transparent),
+    var(--mos-shadow-md);
+}
+.mos-picture:has(:checked)::before {
+  opacity: 1;
+}
+.mos-picture:has(:focus-visible) {
+  outline: 3px solid var(--mos-focus);
+  outline-offset: 3px;
+}
+.mos-picture:has(:disabled) {
+  cursor: default;
+}
+.mos-picture-art {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mos-picture-art > img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 12px rgb(4 60 42 / 0.2));
+}
+.mos-picture:has(:checked) .mos-picture-art {
+  transform: scale(1.12) rotate(-3deg);
+}
+/* The tick in the corner of a chosen tile: emerald with a gold rim, like the buttons. */
+.mos-picture-tick {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #0a7d56, #055c40);
+  box-shadow: 0 0 0 1.5px #d4a73a;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+[data-round] .mos-picture-tick {
+  top: 8%;
+  right: 12%;
+}
+.mos-picture:has(:checked) .mos-picture-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The real radio button or checkbox of a tile or chip covers it, unseen, so a click or tap
+   anywhere on it chooses it and the browser's own keyboard and form handling still apply. */
+.mos-picture > input:is([type="checkbox"], [type="radio"]),
+.mos-chip > input:is([type="checkbox"], [type="radio"]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.mos-picture > input:disabled,
+.mos-chip > input:disabled {
+  cursor: default;
+}
+
+/* --- Chips --------------------------------------------------------------------------------- */
+
+.mos-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mos-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--mos-border) 85%, transparent);
+  background: var(--mos-surface-raised);
+  color: var(--mos-text);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+.mos-chip:hover {
+  border-color: color-mix(in srgb, #0a7d56 45%, var(--mos-border));
+}
+.mos-chip:active {
+  transform: scale(0.97);
+}
+.mos-chip:has(:checked),
+.mos-chip[data-on] {
+  border-color: #0a7d56;
+  background: color-mix(in srgb, #30d1a0 14%, var(--mos-surface-raised));
+  font-weight: 500;
+}
+.mos-chip:has(:focus-visible),
+.mos-chip:focus-visible {
+  outline: 3px solid var(--mos-focus);
+  outline-offset: 2px;
+}
+.mos-chip-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+/* The ghost chip that opens "add your own". */
+.mos-chip[data-add] {
+  border-style: dashed;
+  color: var(--mos-text-muted);
+  background: transparent;
+}
+.mos-chip-remove {
+  display: inline-flex;
+  margin-right: -0.3rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  color: var(--mos-text-muted);
+}
+.mos-chip-remove:hover {
+  color: var(--mos-text);
+  background: color-mix(in srgb, var(--mos-border) 70%, transparent);
+}
+.mos-chip input[type="text"] {
+  width: 11rem;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--mos-text);
+}
+
+/* --- Slider -------------------------------------------------------------------------------- */
+
+.mos-stops {
+  --fill: 50%;
+  width: 100%;
+  height: 2.5rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.mos-stops::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
+}
+.mos-stops::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
+}
+.mos-stops::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -14px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1.5px #d4a73a,
+    0 4px 14px rgb(0 0 0 / 0.22);
+}
+.mos-stops::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1.5px #d4a73a,
+    0 4px 14px rgb(0 0 0 / 0.22);
+}
+.mos-stops:focus-visible {
+  outline: 3px solid var(--mos-focus);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+/* The value, in a small bubble above the thumb. */
+.mos-stops-value {
+  display: inline-flex;
+  padding: 0.3rem 0.7rem;
+  border-radius: 12px;
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mos-text);
+  white-space: nowrap;
+}
+
+/* --- Hand-written hint and the step bar ---------------------------------------------------- */
+
+.mos-hint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-md);
+  color: var(--mos-text);
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+  animation: mos-rise 500ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mos-hint > svg {
+  width: 18px;
+  height: 18px;
+  color: #b8860b;
+  flex-shrink: 0;
+}
+
+.mos-step-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: 999px;
+}
+/* On a phone the bar keeps only its buttons; the hint would crowd them. */
+@media (max-width: 767px) {
+  .mos-step-bar .mos-hint {
+    display: none;
+  }
+}
+/* More solid than a plain bar: it floats over the step's fields while the page scrolls. */
+.mos-step-bar.mos-bar {
+  background: color-mix(in srgb, var(--mos-surface-raised) 82%, transparent);
+}
+@media (max-width: 639px) {
+  .mos-step-bar {
+    border-radius: 24px;
+  }
+}
+
+/* --- Scan: the big first question and the orbit while reading ----------------------------- */
+
+/* The first question: a large field, like a chat box, for the website and Instagram. */
+.mos-hero-input {
+  border-radius: 24px;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  background: var(--mos-surface-raised);
+  border: 1.5px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  box-shadow: var(--mos-shadow-md);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.mos-hero-input:focus-within {
+  border-color: #0a7d56;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, #0a7d56 16%, transparent),
+    var(--mos-shadow-md);
+}
+.mos-hero-input input {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 17px;
+  color: var(--mos-text);
+}
+
+/* Pictures circling a centre piece on dashed rings, like a solar system. */
+.mos-orbit {
+  --size: 20rem;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin-inline: auto;
+}
+.mos-orbit::before,
+.mos-orbit::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  border: 1.5px dashed color-mix(in srgb, #0a7d56 35%, transparent);
+}
+.mos-orbit::before {
+  inset: 0;
+}
+.mos-orbit::after {
+  inset: 18%;
+  border-color: color-mix(in srgb, #d4a73a 40%, transparent);
+}
+.mos-orbit-centre {
+  position: absolute;
+  inset: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(48 209 160 / 0.35), transparent);
+}
+.mos-orbit-centre > img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 14px 24px rgb(4 60 42 / 0.3));
+}
+.mos-orbit[data-busy] .mos-orbit-centre {
+  animation: mos-breathe 2.4s ease-in-out infinite;
+}
+/* The ring of pictures turns; each picture turns back so it stays upright. */
+.mos-orbit-ring {
+  position: absolute;
+  inset: 0;
+  animation: mos-spin 40s linear infinite;
+}
+.mos-orbit[data-busy] .mos-orbit-ring {
+  animation-duration: 14s;
+}
+.mos-orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  transform: rotate(var(--angle)) translateY(calc(var(--size) / -2)) rotate(calc(var(--angle) * -1));
+}
+.mos-orbit-item > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: mos-spin 40s linear infinite reverse;
+}
+.mos-orbit[data-busy] .mos-orbit-item > * {
+  animation-duration: 14s;
+}
+@media (max-width: 639px) {
+  .mos-orbit {
+    --size: 14rem;
+  }
+  .mos-orbit-item {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+}
+
+/* What the scan is doing, line by line. */
+.mos-scan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.mos-scan-list > li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 15px;
+  color: var(--mos-text-muted);
+  animation: mos-rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mos-scan-list > li[data-state="done"] {
+  color: var(--mos-text);
+}
+.mos-scan-list > li[data-state="working"] {
+  color: var(--mos-text);
+  font-weight: 500;
+}
+.mos-scan-list > li:nth-child(2) {
+  animation-delay: 90ms;
+}
+.mos-scan-list > li:nth-child(3) {
+  animation-delay: 180ms;
+}
+.mos-scan-list > li:nth-child(4) {
+  animation-delay: 270ms;
+}
+.mos-scan-list > li:nth-child(5) {
+  animation-delay: 360ms;
+}
+.mos-scan-mark {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--mos-border);
+}
+[data-state="done"] > .mos-scan-mark {
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(145deg, #0a7d56, #055c40);
+  box-shadow: 0 0 0 1.5px #d4a73a;
+}
+[data-state="working"] > .mos-scan-mark {
+  border-color: #0a7d56;
+  border-top-color: transparent;
+  animation: mos-spin 900ms linear infinite;
+}
+
+@keyframes mos-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mos-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mos-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mos-question,
+  .mos-hint,
+  .mos-scan-list > li,
+  .mos-orbit-ring,
+  .mos-orbit-item > *,
+  .mos-orbit-centre,
+  [data-state="working"] > .mos-scan-mark {
+    animation: none !important;
+  }
+  .mos-picture,
+  .mos-picture-art,
+  .mos-picture-tick,
+  .mos-chip {
+    transition: none;
+  }
+}

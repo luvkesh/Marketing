@@ -27,10 +27,15 @@ their events settle it later (6.5.4). So one message per contact per campaign ho
 retries and crashes. The campaign is ``sent`` once no recipient is pending and at least one
 message went (or may have gone) out, and ``failed`` otherwise or when it had to stop;
 recipients not reached when it stops are skipped with the reason.
+
+With a set send time (``send_at``) no batch is claimed before it: the attempt says how long
+to wait. One held past its time by an approval or a pause for more than ``LATE`` goes out
+no more: it fails and says so, as a festival greeting a day late would do harm. A campaign
+that tests two subject lines gives each message its recipient's subject, and its hash.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
@@ -63,6 +68,8 @@ RATE_LIMIT_FLOOR: Final = 30.0
 # How often a paused campaign looks again.
 PAUSE_POLL: Final = 300.0
 NOT_REACHABLE: Final = "no longer agrees to email, or the address is suppressed"
+# How long past its set time a held campaign may still start.
+LATE: Final = timedelta(hours=24)
 
 
 @dataclass(frozen=True)
@@ -120,7 +127,9 @@ async def _finish(session: AsyncSession, ctx: OrgContext, row: EmailCampaign) ->
     return _final(row)
 
 
-async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
+async def approval_state(
+    session: AsyncSession, asked: ActionRequest
+) -> tuple[str, Approval | None]:
     """ready (with the approval, if one was needed), waiting, or the approval's status."""
     if asked.decision == "allow":
         return "ready", None
@@ -135,7 +144,7 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-def _wait(problem: ProblemError) -> float:
+def wait_of(problem: ProblemError) -> float:
     detail = problem.detail if isinstance(problem.detail, dict) else {}
     return max(float(detail.get("retry_after_seconds", RATE_LIMIT_FLOOR)), 1.0)
 
@@ -192,7 +201,7 @@ async def _ready(
     assert row.action_request_id is not None  # noqa: S101 (sent_has_requester)
     asked = await session.get(ActionRequest, row.action_request_id)
     assert asked is not None  # noqa: S101 (FK)
-    state, approval = await _approval(session, asked)
+    state, approval = await approval_state(session, asked)
     if state == "waiting":
         return CampaignAttempt(row.status)
     if state != "ready":
@@ -234,12 +243,26 @@ async def claim(
     profile = integrations.connector_for(account.platform).profile.email
     if profile is None:
         return await _stop(session, ctx, row, "The account no longer sends email.")
+    if row.batches == 0 and row.send_at is not None:
+        now = datetime.now(UTC)
+        if now < row.send_at:
+            return CampaignAttempt(
+                row.status, retry_after_seconds=(row.send_at - now).total_seconds()
+            )
+        if now > row.send_at + LATE:
+            return await _stop(
+                session,
+                ctx,
+                row,
+                "It was held more than a day past its set time, so it was not sent late. "
+                "Write it again with a new time if it still fits.",
+            )
     if row.batches == 0:
         try:
             why = await _before_first(session, ctx, row, account, credentials)
         except ProblemError as problem:
             if problem.status in (429, 503):
-                return CampaignAttempt(row.status, retry_after_seconds=_wait(problem))
+                return CampaignAttempt(row.status, retry_after_seconds=wait_of(problem))
             return await _stop(
                 session, ctx, row, f"Reading the sending domain failed: {problem.title}."
             )
@@ -279,15 +302,16 @@ async def _messages(
         contact = people[message.contact_id]
         assert contact.email is not None  # noqa: S101 (reachable by email)
         link = unsubscribe.links(mail, row.organization_id, message.id)
+        own = campaigns.variant_content(row, content, message.variant)
         built.append(
             EmailMessage(
                 key=message_key(row.id, message.contact_id),
                 to=contact.email,
                 from_address=row.from_address,
                 from_name=row.from_name,
-                subject=content["subject"],
-                text=footer(content["text"], brand, link.page),
-                content_hash=row.content_hash,
+                subject=own["subject"],
+                text=footer(own["text"], brand, link.page),
+                content_hash=campaigns.variant_hash(row, message.variant),
                 headers=link.headers(),
                 preheader=content["preheader"],
                 reply_to=row.reply_to,
@@ -362,7 +386,7 @@ async def send(
         _unsent(chosen)
         await session.flush()
         if problem.status == 429:
-            return CampaignAttempt(row.status, retry_after_seconds=_wait(problem))
+            return CampaignAttempt(row.status, retry_after_seconds=wait_of(problem))
         if problem.code in ("paused", "organization_suspended"):
             reason = f"Waiting: {problem.title}."
             if row.reason != reason:

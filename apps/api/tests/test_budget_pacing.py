@@ -1,0 +1,97 @@
+"""Budget pacing: a straight-line forecast in whole numbers."""
+
+from datetime import date
+
+from mos.budget.pacing import pace
+
+JAN = {"start": date(2027, 1, 1), "end": date(2027, 2, 1)}
+
+
+def test_a_budget_used_too_fast_names_the_day_it_runs_out() -> None:
+    # 60,000 of 100,000 in 10 days: 6,000 a day, the other 40,000 lasts 7 more days.
+    p = pace(**JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10))
+    assert p.status == "runs_out_early"
+    assert (p.days_total, p.days_elapsed) == (31, 10)
+    assert p.daily_rate_minor == 6_000
+    assert p.runs_out_on == date(2027, 1, 17)
+    assert p.projected_used_minor == 186_000
+    assert (p.used_percent, p.threshold) == (60, 50)
+
+
+def test_a_budget_on_track_names_no_day() -> None:
+    p = pace(**JAN, limit_minor=100_000, used_minor=30_000, today=date(2027, 1, 10))
+    assert p.status == "on_track"
+    assert p.runs_out_on is None
+    assert p.projected_used_minor == 93_000
+    assert p.threshold is None
+
+
+def test_exactly_on_pace_is_on_track() -> None:
+    p = pace(**JAN, limit_minor=31_000, used_minor=10_000, today=date(2027, 1, 10))
+    assert p.status == "on_track"
+    assert p.projected_used_minor == 31_000
+
+
+def test_nothing_used_and_not_started_give_no_forecast() -> None:
+    nothing = pace(**JAN, limit_minor=100_000, used_minor=0, today=date(2027, 1, 10))
+    assert (nothing.status, nothing.daily_rate_minor, nothing.projected_used_minor) == (
+        "nothing_used",
+        None,
+        None,
+    )
+    early = pace(**JAN, limit_minor=100_000, used_minor=0, today=date(2026, 12, 20))
+    assert (early.status, early.days_elapsed) == ("not_started", 0)
+
+
+def test_a_hold_before_the_first_day_counts_toward_the_threshold_only() -> None:
+    p = pace(**JAN, limit_minor=100_000, used_minor=80_000, today=date(2026, 12, 20))
+    assert (p.status, p.threshold, p.runs_out_on) == ("not_started", 80, None)
+
+
+def test_spent_and_past_the_limit() -> None:
+    p = pace(**JAN, limit_minor=100_000, used_minor=125_000, today=date(2027, 1, 20))
+    assert (p.status, p.used_percent, p.threshold, p.runs_out_on) == ("spent", 125, 100, None)
+
+
+def test_thresholds() -> None:
+    def at(used: int) -> int | None:
+        return pace(**JAN, limit_minor=1_000, used_minor=used, today=date(2027, 1, 31)).threshold
+
+    assert [at(499), at(500), at(799), at(800), at(999), at(1_000)] == [
+        None,
+        50,
+        50,
+        80,
+        80,
+        100,
+    ]
+
+
+def test_the_last_day_and_days_after_use_the_whole_window() -> None:
+    p = pace(**JAN, limit_minor=100_000, used_minor=90_000, today=date(2027, 3, 1))
+    assert (p.days_elapsed, p.status, p.projected_used_minor) == (31, "on_track", 90_000)
+
+
+def test_a_one_day_budget() -> None:
+    p = pace(
+        start=date(2027, 1, 5),
+        end=date(2027, 1, 6),
+        limit_minor=1_000,
+        used_minor=400,
+        today=date(2027, 1, 5),
+    )
+    assert (p.status, p.days_total, p.projected_used_minor) == ("on_track", 1, 400)
+
+
+def test_a_slow_start_on_a_large_budget_lasts_past_the_end_without_overflowing() -> None:
+    # 22 of 50,000,000 in 19 days would last about 43 million days: past Python's last
+    # date. It used to raise OverflowError, which failed every action holding the budget.
+    p = pace(
+        start=date(2026, 12, 1),
+        end=date(2027, 1, 1),
+        limit_minor=50_000_000,
+        used_minor=22,
+        today=date(2026, 12, 20),
+    )
+    assert p.status == "on_track"
+    assert p.runs_out_on is None

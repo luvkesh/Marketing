@@ -102,6 +102,10 @@ async def run(
         )
     except (AgentNotRunnableError, InputContractError):
         return _step(await assistant.fail(session, ctx, turn, "turn_failed", now=now))
+    except ProblemError as exc:
+        if exc.code != "credits_exhausted":
+            raise
+        return _step(await assistant.fail(session, ctx, turn, "credits_exhausted", now=now))
     if execution.status == "succeeded" and isinstance(execution.output, AssistantReply):
         read = frozenset(ref for entry in execution.tool_log for ref in entry.get("refs", ()))
         row = await assistant.answer(

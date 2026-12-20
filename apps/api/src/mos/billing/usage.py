@@ -173,7 +173,9 @@ def _count(
     )
 
 
-def _cost(month: Month, name: str, currency: str, nanos: int, rows: int) -> MetricValue:
+def cost_value(month: Month, name: str, currency: str, nanos: int, rows: int) -> MetricValue:
+    """``usage.<name>``: model_usage spend in minor units (unavailable for an unknown
+    currency), as the meter gives it; the platform back office uses it too."""
     common: dict[str, Any] = {
         "kpi": f"usage.{name}",
         "version": VERSION,
@@ -221,7 +223,7 @@ async def _model_costs(
     sums = {(bool(m), str(c)): (int(n or 0), int(rows)) for m, c, n, rows in found}
     currencies = sorted(set(NANOS_PER_MINOR) | {c for _, c in sums})
     figures = [
-        _cost(month, name, currency, *sums.get((is_media, currency), (0, 0)))
+        cost_value(month, name, currency, *sums.get((is_media, currency), (0, 0)))
         for name, is_media in (("ai_cost", False), ("media_cost", True))
         for currency in currencies
     ]

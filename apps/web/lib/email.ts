@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 export type EmailCampaign = Schemas["EmailCampaignOut"];
 export type CampaignStatus = EmailCampaign["status"];
@@ -71,16 +72,21 @@ const ORDER: (keyof Counts)[] = ["sent", "unknown", "failed", "skipped", "sendin
 export function countsLine(counts: Counts | null | undefined): string {
   if (!counts) return "";
   const parts = ORDER.filter((k) => counts[k] > 0).map(
-    (k) => `${counts[k].toLocaleString("en-IN")} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
+    (k) => `${count(counts[k])} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
   );
   return parts.length ? parts.join(", ") : "No recipients yet";
 }
 
-/** What the domain check says, for the sender list and the campaign page. */
-export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; tone: Tone } {
-  if (!domain) return { label: "The sending domain could not be read", tone: "danger" };
-  if (domain.ready) return { label: `${domain.domain}: sender checks in place (SPF, DKIM and DMARC)`, tone: "success" };
-  return { label: `${domain.domain}: ${domain.detail}`, tone: "danger" };
+/**
+ * What the domain check says, for the sender list and the campaign page. ``short`` goes in
+ * the badge; the whole sentence (``label``) is too long for one on a phone and reads beside it.
+ */
+export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; short: string; tone: Tone } {
+  if (!domain) return { label: "The sending domain could not be read", short: "Not read", tone: "danger" };
+  if (domain.ready) {
+    return { label: `${domain.domain}: sender checks in place (SPF, DKIM and DMARC)`, short: "Ready to send", tone: "success" };
+  }
+  return { label: `${domain.domain}: ${domain.detail}`, short: "Not ready", tone: "danger" };
 }
 
 /** A sender account a new campaign can use: connected, with its domain read. */
@@ -92,3 +98,38 @@ export function adaptationLabel(a: { format: string; copy: Record<string, string
   const title = typeof subject === "string" && subject ? subject : "Untitled email";
   return `${title} (${a.format === "newsletter" ? "newsletter" : "campaign email"})`;
 }
+
+export type TestSend = Schemas["EmailTestOut"];
+export type SubjectHalf = Schemas["EmailVariantOut"];
+
+/** A test send's state, for the list under "Send yourself a test". */
+export const TEST_STATUS: Record<TestSend["status"], { label: string; tone: Tone }> = {
+  queued: { label: "On its way", tone: "info" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
+  sending: { label: "Sending", tone: "info" },
+  sent: { label: "Sent to you", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  unknown: { label: "Unknown", tone: "warning" },
+};
+
+/** Test sends still on their way (the page polls while any is). */
+export const TEST_OPEN: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
+
+/** Tests may be sent while nothing has gone to anyone yet. */
+export const testable = (row: Pick<EmailCampaign, "status" | "batches">): boolean =>
+  row.batches === 0 && ["draft", "queued", "awaiting_approval"].includes(row.status);
+
+/** True while a campaign with a set time waits for it. */
+export function waitingForTime(row: Pick<EmailCampaign, "status" | "batches" | "send_at">, now: Date = new Date()): boolean {
+  return row.status === "queued" && row.batches === 0 && row.send_at !== null && new Date(row.send_at) > now;
+}
+
+/** The campaign's badge: "Scheduled" while a set time is still ahead. */
+export function campaignBadge(
+  row: Pick<EmailCampaign, "status" | "batches" | "send_at">,
+  now: Date = new Date(),
+): { label: string; tone: Tone } {
+  return waitingForTime(row, now) ? { label: "Scheduled", tone: "info" } : campaignStatus(row.status);
+}
+
+export const SUBJECT_LABEL: Record<"a" | "b", string> = { a: "Subject A", b: "Subject B" };

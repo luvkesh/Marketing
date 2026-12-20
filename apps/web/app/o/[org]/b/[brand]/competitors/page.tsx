@@ -1,6 +1,9 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
+import { can, roleIn } from "@/lib/roles";
+import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
 
 import { addCompetitor, addWatch, checkNow, decideChange, setWatchStatus } from "./actions";
@@ -25,13 +28,17 @@ export default async function Competitors({
   const client = await api(`/o/${org}/b/${brand}/competitors`);
   const path = { org_id: org, brand_id: brand };
   // One round of reads at once: none depends on another.
-  const [competitors, watches, changes] = await Promise.all([
+  const [competitors, watches, changes, me, zone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches", { params: { path } }).then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes", { params: { path, query: { limit: 100 } } })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+    brandTimeZone(org, brand),
   ]);
+  // Viewers and approvers read this page: the controls are for people who may change it.
+  const canWrite = can(roleIn(me, org), "knowledge.write");
   const fresh = changes.filter((c) => c.status === "new");
   const byWatch = new Map(watches.map((w) => [w.id, w]));
   const nameOf = new Map(competitors.map((c) => [c.id, c.name]));
@@ -64,8 +71,9 @@ export default async function Competitors({
                   <p className="mt-1 text-[13px] text-fg-muted">
                     {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ${w.label ?? w.target}` : null}
                     {" · "}
-                    {new Date(c.created_at).toLocaleString("en-IN")}
+                    {dateTime(c.created_at, zone)}
                   </p>
+                  {canWrite ? (
                   <div className="mt-2 flex gap-2">
                     <ActionForm
                       action={decideChange.bind(null, org, brand, c.id, "kept")}
@@ -78,6 +86,7 @@ export default async function Competitors({
                       variant="secondary"
                     />
                   </div>
+                  ) : null}
                 </Card>
               );
             })}
@@ -119,12 +128,12 @@ export default async function Competitors({
                           {w.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                           <span className="text-fg-muted">
                             {w.last_read_at
-                              ? `Read ${new Date(w.last_read_at).toLocaleString("en-IN")}`
+                              ? `Last checked ${dateTime(w.last_read_at, zone)}`
                               : w.kind === "ad_link"
                                 ? "Saved"
                                 : "Not read yet"}
                           </span>
-                          {w.kind !== "ad_link" && w.status === "active" ? (
+                          {canWrite && w.kind !== "ad_link" && w.status === "active" ? (
                             <ActionForm
                               action={checkNow.bind(null, org, brand, w.id)}
                               submitLabel="Check now"
@@ -132,6 +141,7 @@ export default async function Competitors({
                               pendingLabel="Reading…"
                             />
                           ) : null}
+                          {canWrite ? (
                           <ActionForm
                             action={setWatchStatus.bind(
                               null,
@@ -143,6 +153,7 @@ export default async function Competitors({
                             submitLabel={w.status === "active" ? "Pause" : "Resume"}
                             variant="secondary"
                           />
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -154,6 +165,7 @@ export default async function Competitors({
         )}
       </section>
 
+      {canWrite ? (
       <section aria-label="Add a competitor" className="mb-8">
         <h2 className="mb-2 font-medium">Add a competitor</h2>
         <Card>
@@ -173,7 +185,9 @@ export default async function Competitors({
         </Card>
       </section>
 
-      {competitors.length > 0 ? (
+      ) : null}
+
+      {canWrite && competitors.length > 0 ? (
         <section aria-label="Watch something new">
           <h2 className="mb-2 font-medium">Watch something new</h2>
           <Card>

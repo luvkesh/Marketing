@@ -18,6 +18,7 @@ Importing the same file twice changes nothing the second time.
 
 import csv
 import io
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time
@@ -109,7 +110,11 @@ def _parse(
     now: datetime,
 ) -> _Row:
     def cell(name: str) -> str:
-        return (raw.get(name) or "").strip()
+        value = (raw.get(name) or "").strip()
+        # An export guards formula-like cells with a leading ' (mos.contacts.export).
+        if value[:1] == "'" and value[1:2] in ("=", "+", "-", "@"):
+            value = value[1:]
+        return value
 
     email = addresses.email(cell("email")) if cell("email") else None
     phone = addresses.phone(cell("phone"), calling_code) if cell("phone") else None
@@ -118,7 +123,9 @@ def _parse(
     name = " ".join(cell("name").split())[: service.MAX_NAME] or None
     try:
         tags = service.tags_of(
-            [*cell("tags").replace("|", ";").split(";"), *extra_tags],
+            # Commas too: the app's tag boxes say "comma separated", and a sheet typed
+            # that way became one long tag nobody could remove.
+            [*re.split(r"[;|,]", cell("tags")), *extra_tags],
         )
     except ProblemError as exc:
         raise addresses.AddressError(exc.title) from None

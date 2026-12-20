@@ -56,6 +56,9 @@ describe("money", () => {
     expect(labels(summary(["INR"])).mer).toBe("Sales for every ₹1 of all marketing");
     expect(labels(summary(["USD"])).roas).toBe("Sales for every $1 spent on ads");
     expect(labels(summary([])).cac).toBe("Cost to win a new customer");
+    // No spend or sales yet: the organization's own currency, not rupees for everyone.
+    expect(labels(summary([]), "USD").roas).toBe("Sales for every $1 spent on ads");
+    expect(labels(summary(["INR", "USD"]), "AED").mer).toBe("Sales for every AED1 of all marketing");
     expect(labels(summary([])).contribution).toBe("Left after costs");
     expect(symbolOf("INR")).toBe("₹");
     expect(glossaryEntry("roas")?.term).toBe("ROAS (return on ad spend)");

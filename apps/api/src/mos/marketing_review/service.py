@@ -46,6 +46,7 @@ from mos.measurement.values import Classification, MetricValue
 from mos.objectives import service as objectives
 from mos.objectives.models import BusinessObjective
 from mos.opportunities.models import ContentOpportunity
+from mos.plans import features
 from mos.publishing.models import Publication
 from mos.recovery.models import RecoveryRule
 from mos.tenancy.models import Brand
@@ -555,6 +556,7 @@ async def make(
 ) -> tuple[MarketingReview, bool]:
     """Last week's review: made once per brand, week and realm (``created`` False when it
     was already there)."""
+    await features.require(session, ctx.org_id, "insights")
     moment = now or datetime.now(UTC)
     brand = await session.get(Brand, brand_id)
     if brand is None:

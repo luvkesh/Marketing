@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 
+import { dayLabel } from "@/lib/periods";
 import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
@@ -19,11 +22,10 @@ import {
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
+import { count } from "@/lib/numbers";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
 
 const DELIVERY: Record<string, string> = { delivered: "Delivered", read: "Read", failed: "Not delivered" };
 const SENT: Record<string, string> = {
@@ -42,6 +44,8 @@ export default async function BroadcastPage({
   params: Promise<{ org: string; brand: string; broadcast: string }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/whatsapp/broadcasts/${broadcast}`;
   const client = await api(here);
@@ -86,7 +90,7 @@ export default async function BroadcastPage({
           <span data-testid="broadcast-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">demo: simulated WhatsApp, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated WhatsApp, sample contacts</Badge> : null}
         </div>
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
@@ -108,8 +112,8 @@ export default async function BroadcastPage({
               <dd>{when(row.requested_at)}</dd>
               <dt className="text-fg-muted">People</dt>
               <dd data-testid="broadcast-counts">
-                {row.recipient_count.toLocaleString("en-IN")}:{" "}
-                {parts.map((p) => `${p.n.toLocaleString("en-IN")} ${p.label}`).join(", ")}
+                {count(row.recipient_count)}:{" "}
+                {parts.map((p) => `${count(p.n)} ${p.label}`).join(", ")}
               </dd>
               <dt className="text-fg-muted" title="Meta's messaging limit: customers this number may message in 24 hours">
                 Daily limit
@@ -117,8 +121,8 @@ export default async function BroadcastPage({
               <dd>
                 {row.messaging_limit === null
                   ? "No limit"
-                  : `${row.messaging_limit.toLocaleString("en-IN")} people a day`}
-                {row.send_until ? `; sent by ${row.send_until}` : ""}
+                  : `${count(row.messaging_limit)} people a day`}
+                {row.send_until ? `; sent by ${dayLabel(row.send_until)}` : ""}
               </dd>
             </>
           ) : null}
@@ -168,7 +172,7 @@ export default async function BroadcastPage({
           {preflight ? (
             <ul className="flex flex-col gap-1 text-sm">
               <li data-testid="broadcast-audience">
-                Goes to {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "person" : "people"} who
+                Goes to {count(preflight.audience)} {preflight.audience === 1 ? "person" : "people"} who
                 agreed to WhatsApp messages now.
               </li>
               {preflight.unpriced ? (
@@ -185,7 +189,7 @@ export default async function BroadcastPage({
               <li className="text-[13px] text-fg-muted">
                 Sent by {preflight.send_until}
                 {preflight.messaging_limit !== null
-                  ? ` (${preflight.messaging_limit.toLocaleString("en-IN")} people a day at most)`
+                  ? ` (${count(preflight.messaging_limit)} people a day at most)`
                   : ""}
                 ; Meta may deliver and charge messages until {preflight.reserved_until}.
               </li>

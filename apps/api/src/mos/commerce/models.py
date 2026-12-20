@@ -32,6 +32,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 SOURCES = ("api", "csv", "demo")
+# An order may also be a payment recorded against a tracked payment link (backlog P.1.2).
+ORDER_SOURCES = (*SOURCES, "paylink")
 REALMS = ("live", "demo", "test")
 MAX_EXTERNAL_ID = 200
 MAX_MINOR = 10**15
@@ -52,7 +54,7 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
         Index(
             "ix_customer_order_window", "organization_id", "brand_id", "data_realm", "ordered_at"
         ),
-        CheckConstraint(_in("source", SOURCES), name="source_valid"),
+        CheckConstraint(_in("source", ORDER_SOURCES), name="source_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint("source <> 'demo' OR data_realm = 'demo'", name="demo_is_demo"),
         CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
@@ -72,6 +74,15 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
             "brand_id",
             "referral_code",
             postgresql_where=text("referral_code IS NOT NULL"),
+        ),
+        # A contact's orders, found by the references of their email address and phone
+        # number (mos.leads.timeline, lead-score@2).
+        Index(
+            "ix_customer_order_customer",
+            "brand_id",
+            "customer_ref",
+            "ordered_at",
+            postgresql_where=text("customer_ref IS NOT NULL"),
         ),
     )
 

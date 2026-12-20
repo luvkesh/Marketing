@@ -3,6 +3,8 @@
  * Which icon each menu group, page, setup step and quick goal shows. Icons are decoration only (alt=""), so nothing here carries
  * meaning a screen reader would miss.
  */
+import type { CSSProperties } from "react";
+
 import type { NavIcon } from "@/lib/nav";
 
 export const ART = [
@@ -90,6 +92,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   setup: "sprout",
   palette: "palette",
 
+  "how-it-works": "compass",
   objectives: "target",
   opportunities: "lightbulb",
   strategy: "compass",
@@ -105,8 +108,10 @@ export const PAGE_ART: Record<string, ArtName> = {
   research: "search",
   knowledge: "library",
 
-  website: "globe",
+  website: "palette",
+  "tracked-links": "compass",
   "page-tests": "flask-conical",
+  inbox: "inbox",
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
@@ -122,6 +127,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   reports: "clipboard-list",
   sales: "shopping-bag",
   money: "wallet",
+  "payment-links": "banknote-arrow-up",
   voice: "message-quote",
   budgets: "coins",
   costs: "receipt",
@@ -149,8 +155,9 @@ export const PAGE_ART: Record<string, ArtName> = {
 
 /** Setup steps; a step added later falls back to sparkles. */
 export const STEP_ART: Record<string, ArtName> = {
+  start: "sparkles",
   business: "building",
-  website: "globe",
+  website: "palette",
   goals: "target",
   competitors: "binoculars",
   ads: "megaphone",
@@ -186,6 +193,15 @@ export const CADENCE_ART: Record<string, ArtName> = {
 
 export function artSrc(name: ArtName, small = false): string {
   return `/art/icons/${small ? "sm/" : ""}${name}.webp`;
+}
+
+/**
+ * For a page outside the app shell (the platform admin area): the `--page-art` custom property
+ * that shows `name` beside its PageHeader title and in its empty states (css/app.css). Put it on
+ * an element that also carries `data-page-art`.
+ */
+export function pageArtStyle(name: ArtName): CSSProperties {
+  return { "--page-art": `url("${artSrc(name)}")` } as CSSProperties;
 }
 
 /** The CSS value the app shell sets as --page-art for a page, or undefined for none. */

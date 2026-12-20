@@ -193,15 +193,19 @@ class WhatsAppBroadcast(IdMixin, TimestampMixin, Base):
             name="contact_ids_limited",
         ),
         CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
+        # A draft was never asked to send; a cancelled row may be either (a cancelled draft).
         CheckConstraint(
-            "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
-            " AND idempotency_key IS NULL)",
+            "CASE status WHEN 'draft' THEN (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) WHEN 'cancelled' THEN true"
+            " ELSE NOT (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) END",
             name="sent_has_requester",
         ),
         # Asked to send, it states the most it can cost and the days it may send and be
         # charged on.
         CheckConstraint(
-            "(status = 'draft') = (currency IS NULL)"
+            "CASE status WHEN 'draft' THEN currency IS NULL WHEN 'cancelled' THEN true"
+            " ELSE currency IS NOT NULL END"
             " AND (currency IS NULL OR (reserved_minor > 0 AND send_until IS NOT NULL"
             " AND reserved_until >= send_until))",
             name="sent_has_reservation",
@@ -303,6 +307,8 @@ class BroadcastMessage(IdMixin, TimestampMixin, Base):
             " AND pricing_type IS NOT NULL)",
             name="charge_priced",
         ),
+        # A contact's broadcast messages, for their timeline and lead score.
+        Index("ix_whatsapp_broadcast_message_contact", "contact_id", "created_at"),
         Index(
             "ix_whatsapp_broadcast_message_open",
             "broadcast_id",

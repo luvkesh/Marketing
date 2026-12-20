@@ -55,6 +55,32 @@ variable "oidc_request_audience" {
   default     = ""
 }
 
+variable "admin_oidc_client_id" {
+  description = <<-EOT
+    The platform admin sign-in's own OAuth client (backlog 1.7.3). With WorkOS AuthKit, a
+    second Connect OAuth app: every app's tokens carry the same audience, so the admin API
+    tells the admin sign-in apart by the token's client_id. Empty: /admin cannot sign in.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "platform_admin_subjects" {
+  description = "Login provider user ids allowed into /admin (WorkOS: user_...). Empty: nobody."
+  type        = list(string)
+  default     = []
+}
+
+variable "step_up_provider_requires_mfa" {
+  description = <<-EOT
+    True only once the login provider refuses every sign-in without a second factor
+    (WorkOS: Authentication, Features, Multi-factor auth set to Required). Its tokens say
+    nothing about the factor, so a recent sign-in then counts as one for step-up and /admin.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.40.0.0/16"
@@ -98,6 +124,12 @@ variable "anthropic_api_key" {
   description = "Claude API key (workspace-scoped) for the agents worker's model gateway. Stored in Secrets Manager."
   type        = string
   sensitive   = true
+}
+
+variable "api_desired_count" {
+  description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
+  type        = number
+  default     = 2
 }
 
 variable "worker_desired_count" {

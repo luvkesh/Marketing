@@ -240,32 +240,15 @@
   color: var(--sg-fg);
 }
 
-/* Product shot: rounded, on a soft gradient border, with a gentle glow. */
-.sg-shot {
-  position: relative;
-  border-radius: 28px;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgb(66 133 244 / 0.5), rgb(155 114 203 / 0.4), rgb(217 101 112 / 0.4));
-  box-shadow: 0 30px 80px -30px rgb(66 72 140 / 0.35);
-}
-.sg-shot img {
-  border-radius: 26.5px;
-  display: block;
-}
-
-/* The product tour: the first picture is an image and the video is laid over it once it plays. */
-.sg-video {
-  position: relative;
-  overflow: hidden;
-  border-radius: 26.5px;
-}
+/* The product tour: the first picture is an image and the video is laid over it, showing the
+   same picture until it plays. The rounded frame around both is the library's `mos-frame`.
+   The one button on the first picture is Play; after that the browser's own player is used. */
 .sg-video video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 300ms;
 }
 .sg-video-btn {
   position: absolute;
@@ -280,8 +263,6 @@
   background: rgb(8 12 30 / 0.82);
   box-shadow: 0 14px 40px -10px rgb(8 12 30 / 0.6), 0 0 0 6px rgb(255 255 255 / 0.35);
   transform: translate(-50%, -50%);
-  /* Only the colour is animated. The button changes place when the video starts or stops, and
-     one that is still sliding or growing just after that is hard to press. */
   transition: background 150ms;
 }
 .sg-video-btn:hover {
@@ -290,53 +271,6 @@
 .sg-video-btn:focus-visible {
   outline: 3px solid var(--sg-blue);
   outline-offset: 3px;
-}
-/* While it plays the button moves out of the way, to the corner. */
-.sg-video-btn-small {
-  left: auto;
-  right: 14px;
-  top: 14px;
-  width: 36px;
-  height: 36px;
-  background: rgb(8 12 30 / 0.55);
-  box-shadow: none;
-  transform: none;
-}
-/* The sound switch: always on the picture, with its words, so nobody has to guess the icon.
-   It keeps one size for both labels and does not grow under the pointer: a control that
-   moves just after it is pressed is hard to press again. */
-.sg-video-sound {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 36px;
-  min-width: 152px;
-  padding: 0 14px 0 12px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  background: rgb(8 12 30 / 0.82);
-  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.28);
-  transition: background 150ms;
-}
-.sg-video-sound:hover {
-  background: #000000;
-}
-.sg-video-sound:focus-visible {
-  outline: 3px solid var(--sg-blue);
-  outline-offset: 3px;
-}
-.sg-video-sound[aria-pressed="true"] {
-  color: #0b1020;
-  background: #ffffff;
-  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(8 12 30 / 0.18);
 }
 .sg-video-now {
   color: var(--sg-fg);
@@ -1548,49 +1482,9 @@
   color: var(--sg-muted);
 }
 /* A row of choices; the chosen one is the dark pill. */
-.sgd-seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sg-surface, #ffffff) 75%, transparent);
-  box-shadow: 0 0 0 1px rgb(20 20 40 / 0.06);
-}
-.sgd-seg-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sg-muted);
-  transition:
-    background 150ms,
-    color 150ms;
-}
+
 /* Not the chosen one: its dark pill must stay dark under the pointer. */
-.sgd-seg-btn:hover:not(:disabled):not([aria-pressed="true"]) {
-  background: rgb(20 20 40 / 0.06);
-}
-.sgd-seg-btn[aria-pressed="true"] {
-  color: var(--sg-on-fg, #ffffff);
-  background: var(--sg-fg);
-  box-shadow: 0 4px 12px -4px rgb(20 20 40 / 0.5);
-}
-.sgd-seg-btn:disabled {
-  opacity: 0.5;
-}
-.sgd-seg-sm {
-  background: var(--sg-soft);
-  box-shadow: none;
-}
-.sgd-seg-sm .sgd-seg-btn {
-  padding: 6px 11px;
-  font-size: 12.5px;
-}
+
 .sgd-hint {
   font-size: 13px;
   color: var(--sg-dim);
@@ -1828,10 +1722,6 @@
 /* Advertise */
 .sgd-range {
   width: min(100%, 420px);
-}
-.sgd-range input {
-  width: 100%;
-  accent-color: var(--sg-fg);
 }
 .sgd-budget {
   padding: 20px 20px 24px;
@@ -2375,31 +2265,8 @@
   flex: none;
   filter: drop-shadow(0 2px 3px rgb(4 60 42 / 0.22));
 }
-.sgd-seg-btn {
-  gap: 8px;
-  padding: 7px 16px 7px 9px;
-}
-.sgd-seg-sm .sgd-seg-btn {
-  padding: 5px 12px 5px 7px;
-}
 /* The chosen option is a white raised pill on a tinted track, as on icloud.com. */
-.sgd-seg {
-  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
-  box-shadow: none;
-}
-.sgd-seg-sm {
-  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
-}
-.sgd-seg-btn[aria-pressed="true"] {
-  color: var(--sg-fg);
-  background: var(--sg-surface, #ffffff);
-  box-shadow:
-    0 6px 16px -6px rgb(20 20 40 / 0.35),
-    0 0 0 1px rgb(20 20 40 / 0.05);
-}
-.sgd-seg-btn:not([aria-pressed="true"]) {
-  color: var(--sg-muted);
-}
+
 /* Planned days: white raised tiles with the channel's picture. */
 .sgd-cal .sgd-cal-on {
   gap: 1px;
@@ -2500,26 +2367,11 @@
     grid-template-columns: minmax(0, 1fr) 348px;
   }
 }
-.sgd-control .sgd-seg-sm,
 .sgd-locked {
   box-sizing: border-box;
   width: 100%;
   height: 44px;
   border-radius: 999px;
-}
-.sgd-control .sgd-seg-sm {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  padding: 4px;
-}
-.sgd-control .sgd-seg-sm .sgd-seg-btn {
-  justify-content: center;
-  height: 36px;
-  padding: 0 6px;
-  gap: 6px;
-  font-size: 13px;
-  white-space: nowrap;
 }
 .sgd-locked {
   display: flex;
@@ -2544,3 +2396,10 @@
 .sgd-check {
   padding-left: 8px;
 }
+
+/*
+ * The chosen option in every picker on the page (owner, 2026-12-20: "the selected state are
+ * not clear"). A filled emerald pill with a gold ring and a tick, the same in light and dark,
+ * so it can never melt into its track. Its colours are plain on purpose: both themes.
+ */
+

@@ -5,8 +5,9 @@
  */
 import type { Schemas } from "@mos/api-client";
 
-import { formatMinor } from "./money";
+import { formatMinor, moneyLocale } from "./money";
 import { MODELS } from "./sales";
+import { count } from "@/lib/numbers";
 
 export type Commercial = Schemas["CommercialOut"];
 /** The MetricValue fields the page reads (the generated type, loosened for what `data` returns). */
@@ -33,15 +34,21 @@ export const windowOf = (value: string | string[] | undefined): WindowDays => {
 };
 
 /** "₹" for INR, "$" for USD: the currency's own sign, else its code. */
-export function symbolOf(currency: string, locale = "en-IN"): string {
+export function symbolOf(currency: string, locale = moneyLocale(currency)): string {
   const part = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol" })
     .formatToParts(1)
     .find((p) => p.type === "currency");
   return part?.value ?? currency;
 }
 
-/** The plain labels, in the window's one currency (₹ when there is none to go by). */
-export function labels(c: Pick<Commercial, "currencies">): {
+/**
+ * The plain labels, in the window's one currency. With none to go by (no spend or sales
+ * yet, or more than one currency) they use ``fallback``, the organization's own currency.
+ */
+export function labels(
+  c: Pick<Commercial, "currencies">,
+  fallback = "INR",
+): {
   roas: string;
   mer: string;
   cac: string;
@@ -49,7 +56,7 @@ export function labels(c: Pick<Commercial, "currencies">): {
   ai: string;
   contribution: string;
 } {
-  const sign = symbolOf(c.currencies.length === 1 ? c.currencies[0]! : "INR");
+  const sign = symbolOf(c.currencies.length === 1 ? c.currencies[0]! : fallback);
   return {
     roas: `Sales for every ${sign}1 spent on ads`,
     mer: `Sales for every ${sign}1 of all marketing`,
@@ -94,12 +101,12 @@ export function spendSplit(s: { currency: string; confirmed_minor: number; estim
 
 /** "$2.50 for 12 AI requests": what the brand's AI use cost, per currency. */
 export function aiLine(a: { currency: string; cost_minor: number; calls: number }): string {
-  const n = a.calls.toLocaleString("en-IN");
+  const n = count(a.calls);
   return `${formatMinor(a.cost_minor, a.currency)} for ${n} AI ${a.calls === 1 ? "request" : "requests"}`;
 }
 
 /** "1 new, 3 returning" with orders that name no customer, if any. */
 export function customersLine(c: Commercial["customers"]): string {
-  const base = `${c.new.toLocaleString("en-IN")} new, ${c.returning.toLocaleString("en-IN")} returning`;
-  return c.orders_without_customer ? `${base}; ${c.orders_without_customer.toLocaleString("en-IN")} orders name no customer` : base;
+  const base = `${count(c.new)} new, ${count(c.returning)} returning`;
+  return c.orders_without_customer ? `${base}; ${count(c.orders_without_customer)} orders name no customer` : base;
 }

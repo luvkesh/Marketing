@@ -2,6 +2,7 @@ import hmac
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -59,6 +60,13 @@ class Settings(BaseSettings):
     # (only for a load test run). Over the limit: 429 with Retry-After.
     api_rate_limit_per_minute: int = Field(default=600, ge=0, le=100_000)
     api_rate_limit_burst: int = Field(default=600, ge=1, le=100_000)
+    # The longest one SQL statement of an API request may run before Postgres cancels it
+    # (the request is answered 503 ``query_timeout``); 0 turns the limit off. Workers and
+    # command-line jobs are not limited: their activities carry their own time limits.
+    api_statement_timeout_seconds: float = Field(default=30.0, ge=0, le=600)
+    # The largest request body the API reads (413 ``body_too_large`` beyond it). The largest
+    # legitimate bodies are imports of 2 MB of text; 0 turns the limit off.
+    api_max_body_bytes: int = Field(default=8 * 1024 * 1024, ge=0)
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)
     # Entries kept in each organization's event stream (trimmed approximately).
@@ -86,6 +94,15 @@ class Settings(BaseSettings):
     admin_session_max_age_seconds: int = Field(default=3600, ge=60, le=43_200)
     step_up_acr_values: tuple[str, ...] = ()
     step_up_amr_values: tuple[str, ...] = ("mfa",)
+    # Set only when the provider itself refuses any sign-in without a second factor and its
+    # tokens carry no amr/acr (WorkOS AuthKit with Required MFA): a recent sign-in then
+    # counts as one. The web app always asks for a fresh sign-in before a sensitive change.
+    step_up_provider_requires_mfa: bool = False
+    # The admin sign-in's own OAuth client(s). Providers that give every client the same
+    # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
+    # the token's client_id instead: when this is set, admin tokens must come from one of
+    # these clients, product tokens must not, and the admin audience may equal the product's.
+    admin_client_ids: tuple[str, ...] = ()
     # Object storage. Endpoint and keys are for MinIO locally; on AWS leave them unset so
     # the bucket is reached through the region endpoint with the task role.
     s3_bucket: str = "mos-local"
@@ -151,6 +168,10 @@ class Settings(BaseSettings):
     # and production, where the connector worker sends email; local and CI use the local
     # web app.
     unsubscribe_url: str | None = None
+    # The web app's public pay page for tracked payment links (backlog EP.1); each link's
+    # page is <url>/<token>. Required (HTTPS) in staging and production, since the address
+    # is printed in QR codes; local and CI use the local web app.
+    payment_page_url: str | None = None
     # The web app's address, which links in notices to the team open (the daily approval
     # digest, backlog I.1.3). Required (HTTPS) in staging and production; local and CI use
     # the local web app.
@@ -160,7 +181,7 @@ class Settings(BaseSettings):
     # nothing is sent in staging and production; local and CI record notices instead.
     notice_email_from: str | None = None
     notice_email_region: str | None = None
-    notice_email_name: str = "Super Grow OS"
+    notice_email_name: str = "AutoGrow X"
     notice_email_configuration_set: str | None = None
     # The product's own WhatsApp number for the same notices (backlog I.1.4): the Cloud API
     # phone number id, a system user's token, and the approved utility template's name and
@@ -293,6 +314,30 @@ class Settings(BaseSettings):
         return hmac.new(self.contact_hash_secret, b"mos-unsubscribe-links", "sha256").digest()
 
     @property
+    def payment_page_base(self) -> str:
+        hosted = self.environment in {"staging", "production"}
+        if self.payment_page_url is None:
+            if hosted:
+                raise ValueError("MOS_PAYMENT_PAGE_URL is required")
+            return "http://localhost:3000/pay"
+        if hosted and not self.payment_page_url.startswith("https://"):
+            raise ValueError("MOS_PAYMENT_PAGE_URL must be an HTTPS address")
+        return self.payment_page_url.rstrip("/")
+
+    @property
+    def short_link_base(self) -> str:
+        """Where short addresses live: ``/l`` at the root of the site that serves the pay
+        pages (``<site>/l/<code>``)."""
+        parts = urlsplit(self.payment_page_base)
+        return f"{parts.scheme}://{parts.netloc}/l"
+
+    @property
+    def payment_link_token_key(self) -> bytes:
+        """Signs the tokens in payment link page addresses: a key of its own, derived from
+        the contact hash key, which is never rotated, so printed QR codes keep working."""
+        return hmac.new(self.contact_hash_secret, b"mos-payment-links", "sha256").digest()
+
+    @property
     def resolved_log_format(self) -> str:
         if self.log_format is not None:
             return self.log_format
@@ -328,9 +373,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _admin_audience_is_separate(self) -> "Settings":
-        # The same audience would let product tokens reach the platform admin API.
-        if self.admin_audience == self.auth_audience:
-            raise ValueError("MOS_ADMIN_AUDIENCE must differ from MOS_AUTH_AUDIENCE")
+        # The same audience would let product tokens reach the platform admin API, unless the
+        # admin sign-in is told apart by its own client (admin_client_ids).
+        if self.admin_audience == self.auth_audience and not self.admin_client_ids:
+            raise ValueError(
+                "MOS_ADMIN_AUDIENCE must differ from MOS_AUTH_AUDIENCE "
+                "unless MOS_ADMIN_CLIENT_IDS is set"
+            )
         return self
 
 

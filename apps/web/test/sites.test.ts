@@ -91,3 +91,21 @@ describe("site changes", () => {
     }
   });
 });
+
+describe("accounts a site can be changed through", () => {
+  it("offers a connected website editor, never a page-speed or search-data account", async () => {
+    const { editorAccounts } = await import("@/lib/sites");
+    const connectors = [
+      { platform: "simulated_wordpress", actions: ["website.content_update", "website.publish_new_page"] },
+      { platform: "simulated_web_vitals", actions: [] },
+      { platform: "google_search_console", actions: [] },
+    ];
+    const accounts = [
+      { id: "a", platform: "simulated_wordpress", status: "connected" as const },
+      { id: "b", platform: "simulated_web_vitals", status: "connected" as const },
+      { id: "c", platform: "google_search_console", status: "connected" as const },
+      { id: "d", platform: "simulated_wordpress", status: "revoked" as const },
+    ];
+    expect(editorAccounts(accounts, connectors).map((a) => a.id)).toEqual(["a"]);
+  });
+});

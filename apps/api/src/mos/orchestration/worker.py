@@ -61,12 +61,16 @@ from mos.orchestration.activities import (
     CrmSyncActivities,
     CrmSyncCheckActivities,
     DeletionActivities,
+    DraftNotesActivities,
     EmailCampaignActivities,
     EmailCampaignCheckActivities,
+    EmailTestSendActivities,
+    EmailTestSendCheckActivities,
     ExportActivities,
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
+    MonthKitActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
@@ -118,9 +122,12 @@ from mos.orchestration.workflows import (
     ContentProductionWorkflow,
     CrmSyncWorkflow,
     DataExportWorkflow,
+    DraftNotesWorkflow,
     EmailCampaignWorkflow,
+    EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -201,11 +208,13 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_reads = SiteReadActivities(deps.maker)
         site_audits = SiteAuditActivities(deps.maker, deps.store)
         plans = MonthlyPlanActivities(deps.maker)
+        kits = MonthKitActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
+        note_edits = DraftNotesActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
@@ -215,6 +224,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         change_checks = ChangeCheckActivities(deps.maker)
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
+        test_checks = EmailTestSendCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         sales_assistants = SalesAssistantActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
@@ -244,11 +254,13 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteAuditWorkflow,
             BrandScanWorkflow,
             MonthlyPlanWorkflow,
+            MonthKitWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
+            DraftNotesWorkflow,
             ProfileDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
@@ -258,6 +270,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             PublicationChangeWorkflow,
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
+            EmailTestSendWorkflow,
             CommunityTriageWorkflow,
             SalesAssistantWorkflow,
             SeoSuggestionWorkflow,
@@ -300,6 +313,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             plans.check,
             plans.decide,
             plans.fail,
+            kits.prepare,
+            kits.strategy,
+            kits.calendar,
+            kits.finish,
+            kits.fail,
             productions.prepare,
             productions.written,
             productions.reviewed,
@@ -315,6 +333,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
+            note_edits.prepare,
+            note_edits.record,
+            note_edits.fail,
             triages.prepare,
             triages.record,
             triages.fail,
@@ -338,6 +359,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             change_checks.check,
             site_change_checks.check,
             campaign_checks.check,
+            test_checks.check,
             template_checks.check,
             broadcast_checks.check,
             launch_checks.check,
@@ -403,6 +425,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaigns = EmailCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
+    tests = EmailTestSendActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail)
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     digests = ApprovalDigestActivities(
         deps.maker, deps.store, deps.tokens, deps.notices, deps.whatsapp_notices
@@ -432,6 +455,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         change.attempt,
         site_change.attempt,
         campaigns.batch,
+        tests.send,
         templates.attempt,
         digests.send,
         broadcasts.batch,

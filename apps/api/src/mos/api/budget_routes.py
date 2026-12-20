@@ -6,7 +6,7 @@ minutes; lowering a limit, making a budget hard or protected, or renaming it nee
 ``governance.manage``. Every member can read the budgets of the brands they work on.
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -16,10 +16,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import Maker, RecentSignIn, require
-from mos.budget import service, usage
+from mos.budget import pacing, service, usage
 from mos.budget.models import MAX_LIMIT_MINOR, PERIODS, Budget, BudgetRevision
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import forbidden
+from mos.core.money import CurrencyCode
 from mos.governance.models import ActionRequest
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["budgets"])
@@ -47,7 +48,7 @@ class BudgetIn(BaseModel):
     ends_on: date | None = Field(default=None, description="Included. Needed for total.")
     time_zone: str = Field(default="Asia/Kolkata", min_length=1, max_length=64)
     limit_minor: Limit
-    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    currency: CurrencyCode
     hard: bool = Field(default=True, description="Nothing reserves past a hard limit.")
     protected: bool = Field(default=False, description="Its money is not moved elsewhere.")
     note: Note
@@ -89,6 +90,28 @@ class WindowOut(BaseModel):
     )
 
 
+class PaceOut(BaseModel):
+    """A straight-line forecast from what is used so far: never a measured number."""
+
+    model_config = ConfigDict(from_attributes=True)
+    classification: Literal["forecast"] = "forecast"
+    status: pacing.Status = Field(
+        description="not_started and nothing_used carry no forecast; runs_out_early names "
+        "the day; spent means the limit is reached."
+    )
+    days_total: int
+    days_elapsed: int = Field(description="Days of the window gone, today included.")
+    used_percent: int = Field(description="Whole percent of the limit used, rounded down.")
+    threshold: int | None = Field(description="The highest of 50, 80 and 100 reached.")
+    daily_rate_minor: int | None = Field(description="Used so far for each day gone.")
+    runs_out_on: date | None = Field(
+        description="The day the limit is reached at this rate, when before the last day."
+    )
+    projected_used_minor: int | None = Field(
+        description="What is used by the window's last day at this rate."
+    )
+
+
 class BudgetOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
@@ -115,6 +138,11 @@ class BudgetOut(BaseModel):
         default=None,
         description="The window of today in the budget's time zone (its first before it "
         "starts); none after its last day or once retired.",
+    )
+    pace: PaceOut | None = Field(
+        default=None,
+        description="How fast the current window is being used, as of today in the "
+        "budget's time zone; none without a current window.",
     )
 
 
@@ -195,12 +223,26 @@ def _window(u: usage.WindowUse) -> WindowOut:
 
 async def _outs(session: AsyncSession, budgets: list[Budget]) -> list[BudgetOut]:
     active = [b for b in budgets if b.status == "active"]
-    uses = await usage.current(session, active)
+    now = datetime.now(UTC)
+    uses = await usage.current(session, active, now)
     out = []
     for b in budgets:
         o = BudgetOut.model_validate(b)
         u = uses.get(b.id)
-        out.append(o.model_copy(update={"current": _window(u) if u else None}))
+        pace = (
+            PaceOut.model_validate(
+                pacing.pace(
+                    start=u.window.start,
+                    end=u.window.end,
+                    limit_minor=u.limit_minor,
+                    used_minor=u.used_minor,
+                    today=usage.today(b.time_zone, now),
+                )
+            )
+            if u
+            else None
+        )
+        out.append(o.model_copy(update={"current": _window(u) if u else None, "pace": pace}))
     return out
 
 

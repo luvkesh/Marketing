@@ -62,6 +62,8 @@ from mos.model_gateway.quota import QuotaExceededError
 from mos.model_gateway.service import Gateway, Generation
 from mos.model_gateway.types import Attribution, Message, ModelRequest, ToolCall, ToolResult
 from mos.outbox import service as outbox
+from mos.plans import credits
+from mos.plans.price_list import Action
 
 logger = logging.getLogger("mos.agents.runtime")
 
@@ -117,6 +119,36 @@ class Execution:
         return self.status == "failed" and self.reason == "unavailable"
 
 
+# What one succeeded run of an agent costs an organization on a priced plan (price list
+# actions; mos.plans.credits). A post and its channel versions are paid where they are asked
+# for (mos.creative.production, adaptation_production), so their writers and the checker are
+# free here, as are sorting incoming comments and reading a business's website in setup.
+CREDIT_ACTION: Final[Mapping[str, Action]] = {
+    "cmo.monthly_planner": "report",
+    "cmo.planner": "report",
+    "cmo.strategist": "report",
+    "d2.keyword_analyst": "report",
+    "d2.market_researcher": "report",
+    "d3.opportunity_analyst": "report",
+    "d7.seo_strategist": "report",
+    "d8.media_buyer": "report",
+    "d10.data_analyst": "report",
+    "d5.community_writer": "reply",
+    "d9.sales_assistant": "reply",
+    "d0.assistant": "assistant_question",
+}
+CREDIT_FREE: Final = frozenset(
+    {
+        "d4.copywriter",
+        "d4.note_editor",
+        "d4.social_writer",
+        "d5.brand_guardian",
+        "d9.community_manager",
+        "d2.brand_profiler",
+    }
+)
+
+
 @dataclass
 class _Run:
     """One execution in progress."""
@@ -153,10 +185,14 @@ async def run(
     tools: Mapping[str, AgentTool] | None = None,
     context: Sequence[ContextItem] = (),
     allow_draft: bool = False,
+    charge: bool = True,
 ) -> Execution:
     """Run one agent once and record it. ``tools`` maps catalogue names to implementations;
     only those the definition allows are offered. ``context`` items must come from scopes
-    the definition declares (``mos.agent_context.build``). ``allow_draft`` is for evals."""
+    the definition declares (``mos.agent_context.build``). ``allow_draft`` is for evals.
+    ``charge``: an organization on a priced plan needs the credits for the agent's action
+    before the model is asked (409 ``credits_exhausted``, nothing is recorded) and pays them
+    when the run succeeds; evals pass False."""
     if definition.status == "retired" or (definition.status == "draft" and not allow_draft):
         raise AgentNotRunnableError(f"{definition.ref} is {definition.status}")
     if definition.runtime_template not in TEMPLATES:
@@ -171,6 +207,8 @@ async def run(
     if brand_id is None and ctx.brand_ids is not None:
         raise ProblemError(403, "forbidden", "members limited to brands run brand agents only")
     data = validated_input(definition, payload)
+    action = CREDIT_ACTION.get(definition.id) if charge else None
+    metered = action is not None and await credits.require(session, ctx, action)
     output_model = CONTRACTS[definition.output_contract]
     limit = definition.cost_limits.per_execution_nanos
     rules = RUNTIME_RULES
@@ -290,6 +328,8 @@ async def run(
     )
     session.add(row)
     await session.flush()
+    if metered and action is not None and status == "succeeded":
+        await credits.spend(session, ctx, action, key=f"agent:{row.id}", by=definition.ref)
     summary = {
         "agent": definition.ref,
         "status": status,

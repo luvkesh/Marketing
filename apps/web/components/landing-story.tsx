@@ -1,0 +1,181 @@
+import { Check } from "lucide-react";
+
+import { ChannelLogo } from "@/components/channel-logo";
+import { Icon3D } from "@/components/landing-art";
+import { SITE_NAME } from "@/lib/site";
+import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
+
+/**
+ * The problem told in detail, then the matching fix (owner, 2026-12-20: "Problem and then
+ * matching solutions. That's what will win them."). Words in lib/site-story.ts; looks in
+ * packages/ui/src/css/landing-story.css; scroll motion in packages/ui/src/css/landing-motion.css (the design library). Drawn on the server.
+ */
+
+function Mark({ c, size }: { c: StoryChannel; size: number }) {
+  if (c.logo) return <ChannelLogo channel={c.logo} size={size} />;
+  return <Icon3D name={c.icon ?? "globe"} size={size + 8} />;
+}
+
+/** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
+export function EverywhereSection() {
+  return (
+    <section id="problem" aria-labelledby="everywhere-title" className="sgs-everywhere sgm-pin2 px-5 pt-28 md:pt-36">
+      <div className="sgm-pin2-stage mx-auto max-w-6xl text-center">
+        <p className="sg-eyebrow">The problem</p>
+        <h2 id="everywhere-title" className="sgm-p2-title sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          Your customers are <span className="sg-gradient">everywhere.</span>
+        </h2>
+        <ul className="sgs-cloud mx-auto mt-12 max-w-4xl" aria-label="Places your customers are">
+          {EVERYWHERE.map((c, i) => (
+            <li key={c.name} className="sgs-chip sgm-p2-chip" style={{ "--i": i } as React.CSSProperties}>
+              <Mark c={c} size={52} />
+              <span>{c.name}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="sgs-demands mx-auto mt-12 max-w-4xl">
+          <span className="sgm-p2-lead">Every channel demands </span>
+          {DEMANDS.map((d, i) => (
+            <span key={d} className="sgs-demand sgm-p2-demand" style={{ "--i": i } as React.CSSProperties}>
+              {d}
+              {i < DEMANDS.length - 2 ? ", " : i === DEMANDS.length - 2 ? " and " : "."}
+            </span>
+          ))}
+        </p>
+        <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
+          Keeping up is <span className="sg-gradient">a full-time job.</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Public research on how stretched marketing is, from the biggest companies to the smallest. */
+export function ProofSection() {
+  return (
+    <section aria-labelledby="proof-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+      <div className="mx-auto max-w-3xl text-center">
+        <h2 id="proof-title" className="sgm-head sg-title text-3xl font-semibold sm:text-4xl md:text-5xl">
+          Even big marketing teams can&apos;t keep up.
+        </h2>
+        <p className="sgm-head sg-muted mx-auto mt-5 max-w-xl text-lg leading-relaxed">
+          Here is what the research says.
+        </p>
+      </div>
+      <ul className="sgm-stagger mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-6">
+        {PROOF.map((p) => (
+          <li key={p.says} className="sgs-proof sg-rise">
+            <div className="sgs-proof-head">
+              <span className="sgs-badge" style={{ background: p.badge.color }} aria-hidden="true">
+                {p.badge.initials}
+              </span>
+              <span>
+                <span className="sgs-badge-name">{p.who ? p.who.split(",")[0] : p.publisher.split(",")[0]}</span>
+                <span className="sgs-badge-role">{p.who ? p.who.split(",").slice(1).join(",").trim() : "Research"}</span>
+              </span>
+            </div>
+            <blockquote cite={p.url}>
+              <p className="sgs-proof-says">
+                {p.says.split(/(\d+%)/).map((part, i) =>
+                  /^\d+%$/.test(part) ? (
+                    <span key={i} className="sgs-fig">
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
+            </blockquote>
+            <p className="sgs-proof-source">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="sg-link">
+                {p.publisher}, {p.title}
+              </a>
+              <span>
+                {" "}
+                · {monthYear(p.date)} · {p.sample}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The fix: the app in the middle, every channel it reaches around it. */
+export function HubSection() {
+  return (
+    <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
+      <div className="mx-auto max-w-4xl text-center">
+        <p className="sg-eyebrow">The fix</p>
+        <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          Meet <span className="sg-gradient">{SITE_NAME}.</span>
+        </h2>
+        <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">
+          Your entire marketing department. Working as one.
+        </p>
+        <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
+          One goal. One budget. One AI-powered team that plans, creates, publishes, advertises and measures.
+        </p>
+      </div>
+      <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
+          {HUB.map((h, i) => {
+            const [x, y] = hubPoint(i, HUB.length);
+            return (
+              <line
+                key={h.name}
+                x1="50"
+                y1="50"
+                x2={x}
+                y2={y}
+                className={h.soon ? "sgs-hub-line sgs-hub-line-soon" : "sgs-hub-line"}
+              />
+            );
+          })}
+        </svg>
+        <div className="sgs-hub-core">
+          <Icon3D name="rocket" size={72} />
+          <span>{SITE_NAME}</span>
+        </div>
+        <ul aria-label="Where it works">
+          {HUB.map((h, i) => {
+            const [x, y] = hubPoint(i, HUB.length);
+            return (
+              <li
+                key={h.name}
+                className="sgs-hub-node sgm-hub-node"
+                style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
+              >
+                <span className="sgs-hub-mark">
+                  <Mark c={h} size={60} />
+                  {h.soon ? null : (
+                    <span className="sgs-hub-check" aria-hidden="true">
+                      <Check className="size-3" strokeWidth={3.5} />
+                    </span>
+                  )}
+                </span>
+                <span className="sgs-hub-name">
+                  {h.name}
+                  {h.soon ? <span className="sgs-soon">Soon</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
+        You run the business.
+        <br />
+        <span className="sg-gradient">{SITE_NAME} runs the marketing.</span>
+      </p>
+    </section>
+  );
+}
+
+/** Points on an ellipse around the centre, starting at the top, in percent of the stage. */
+function hubPoint(i: number, n: number): [number, number] {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  return [Math.round((50 + 40 * Math.cos(a)) * 10) / 10, Math.round((50 + 38 * Math.sin(a)) * 10) / 10];
+}

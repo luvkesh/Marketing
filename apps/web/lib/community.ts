@@ -131,6 +131,18 @@ export function replyWindow(c: WhatsAppLike, now: number): ReplyWindow | null {
   return { kind: "closed", closes };
 }
 
+/**
+ * Why a comment went to a person, without the rule's own name: the API keeps
+ * "escalation_terms@1: refund or compensation (refund)" and people read "it is about refund
+ * or compensation (it says “refund”)". Other reasons are shown as they are.
+ */
+export function escalationReason(raw: string): string {
+  const rule = /^[a-z0-9_]+@\d+:\s*(.+)$/.exec(raw);
+  if (!rule) return raw;
+  const words = /^(.*?)\s*\(([^()]+)\)$/.exec(rule[1]!);
+  return words ? `it is about ${words[1]} (it says “${words[2]}”)` : rule[1]!;
+}
+
 /** The WhatsApp sales assistant (backlog S.1.3): what it does at the brand's level, and what
  * it did with one message. */
 export interface AssistantLike {

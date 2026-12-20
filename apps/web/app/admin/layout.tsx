@@ -1,7 +1,9 @@
 import { Badge } from "@mos/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Art } from "@/components/art";
 import { readAdminSession } from "@/lib/admin";
 
 import { signOutAdmin } from "./actions";
@@ -16,10 +18,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const session = await readAdminSession();
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
+      <header className="mos-bar sticky top-0 z-10 border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="font-semibold">Platform admin</span>
+            <Link href="/admin" className="inline-flex items-center gap-2 font-semibold">
+              <Art name="shield-check" size={28} small eager />
+              AutoGrow X admin
+            </Link>
             <Badge tone="warning">Operator only</Badge>
           </div>
           {session ? (

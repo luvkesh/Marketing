@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const failed = () => NextResponse.redirect(new URL("/?error=signin_failed", cfg.webUrl));
   if (!transaction || !cfg.oidc) return failed();
   try {
-    const oidc = await oidcConfiguration();
+    const oidc = await oidcConfiguration(transaction.admin === true);
     // Rebuild the URL from the public origin: behind a load balancer request.url is internal.
     const current = new URL(`/auth/callback${request.nextUrl.search}`, cfg.webUrl);
     const tokens = await client.authorizationCodeGrant(oidc, current, {

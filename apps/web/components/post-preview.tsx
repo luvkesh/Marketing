@@ -1,0 +1,193 @@
+import { Card } from "@mos/ui";
+import Image from "next/image";
+
+import { channelLabel } from "@/lib/calendar";
+import { type Copy, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
+
+const WHERE: Partial<Record<PreviewKind, string>> = { email: "in an inbox", page: "on your website" };
+const FINAL: Partial<Record<PreviewKind, string>> = {
+  email: "Each mail app shows it a little differently.",
+  page: "Your website's design decides the final look.",
+};
+
+function Marked({ text }: { text: string }) {
+  return (
+    <>
+      {highlight(text).map((part, i) =>
+        part.marked ? (
+          <span key={i} className="text-accent">
+            {part.text}
+          </span>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  );
+}
+
+function Media({ sources, count }: { sources: string[]; count: number }) {
+  if (sources.length === 0) return null;
+  return (
+    <div className="relative aspect-[4/3] overflow-hidden bg-surface-muted">
+      <Image src={sources[0]!} alt="First picture of the post" fill unoptimized sizes="400px" className="object-cover" />
+      {count > 1 ? (
+        <span className="absolute right-2 top-2 rounded-full bg-fg/70 px-2 py-0.5 text-[11px] text-surface">1 of {count}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function Author({ name, channel }: { name: string; channel: string }) {
+  return (
+    <div className="flex items-center gap-2 px-3 pt-3">
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
+      >
+        {name.trim().charAt(0).toUpperCase() || "?"}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium">{name}</span>
+        <span className="block text-[12px] text-fg-muted">{channelLabel(channel)} · when it goes out</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Roughly how a channel version will look where it goes out (idea from the Plan and
+ * Create review): the approver sees a post, a message or an email, not a list of fields.
+ */
+export function PostPreview({
+  brandName,
+  channel,
+  format,
+  copy,
+  media,
+}: {
+  brandName: string;
+  channel: string;
+  format: string;
+  copy: Copy;
+  /** Addresses of the pictures, in order. */
+  media: string[];
+}) {
+  const kind = previewKind(channel, format);
+  const parts = previewParts(copy);
+  const tags = parts.tags.length ? parts.tags.map((t) => (t.startsWith("#") ? t : `#${t.replaceAll(" ", "")}`)).join(" ") : "";
+  const text = (
+    <p className="whitespace-pre-line break-words text-sm">
+      <Marked text={parts.body} />
+      {tags ? (
+        <>
+          {parts.body ? "\n" : ""}
+          <span className="text-accent">{tags}</span>
+        </>
+      ) : null}
+    </p>
+  );
+  let frame;
+  if (kind === "chat") {
+    frame = (
+      <div className="rounded-lg bg-surface-muted p-4">
+        <div className="ml-auto flex max-w-[85%] flex-col gap-1 rounded-lg rounded-tr-sm bg-success/15 p-3 shadow-xs">
+          {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+          {media.length ? (
+            <div className="overflow-hidden rounded">
+              <Media sources={media} count={media.length} />
+            </div>
+          ) : null}
+          {text}
+          {parts.footer ? <p className="text-[12px] text-fg-muted">{parts.footer}</p> : null}
+          {parts.buttons.map((b) => (
+            <span key={b} className="mt-1 rounded border border-border bg-surface py-1.5 text-center text-sm text-accent">
+              {b}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  } else if (kind === "email") {
+    frame = (
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="border-b border-border px-4 py-3">
+          <p className="text-[12px] text-fg-muted">From {brandName}</p>
+          <p className="font-medium">{parts.title || "No subject yet"}</p>
+          {parts.footer ? <p className="truncate text-[13px] text-fg-muted">{parts.footer}</p> : null}
+        </div>
+        <div className="px-4 py-3">{text}</div>
+      </div>
+    );
+  } else if (kind === "page" || kind === "video") {
+    frame = (
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        {kind === "video" && media.length === 0 ? (
+          <div className="flex aspect-video items-center justify-center bg-surface-muted text-[13px] text-fg-muted">Video</div>
+        ) : (
+          <Media sources={media} count={media.length} />
+        )}
+        <div className="flex flex-col gap-2 px-4 py-3">
+          {parts.title ? <p className="text-lg font-semibold leading-snug">{parts.title}</p> : null}
+          {kind === "video" ? <p className="text-[12px] text-fg-muted">{brandName}</p> : null}
+          {text}
+        </div>
+      </div>
+    );
+  } else if (kind === "thread") {
+    const posts = parts.posts.length ? parts.posts : [parts.body];
+    frame = (
+      <ol className="flex flex-col gap-3">
+        {posts.map((post, i) => (
+          <li key={i} className="overflow-hidden rounded-lg border border-border bg-surface pb-3">
+            <Author name={brandName} channel={channel} />
+            <p className="whitespace-pre-line break-words px-3 pt-2 text-sm">
+              <Marked text={post} />
+            </p>
+            <p className="px-3 pt-1 text-[12px] text-fg-muted">
+              {i + 1} of {posts.length}
+            </p>
+          </li>
+        ))}
+      </ol>
+    );
+  } else {
+    frame = (
+      <div className="overflow-hidden rounded-lg border border-border bg-surface pb-3">
+        <Author name={brandName} channel={channel} />
+        {kind === "media_first" ? (
+          <>
+            <div className="mt-3">
+              <Media sources={media} count={media.length} />
+            </div>
+            <div className="px-3 pt-3">
+              {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+              {text}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="px-3 py-3">
+              {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+              {text}
+            </div>
+            <Media sources={media} count={media.length} />
+          </>
+        )}
+      </div>
+    );
+  }
+  return (
+    <Card className="flex flex-col gap-3" data-testid="post-preview" role="region" aria-labelledby="post-preview-title">
+      <div>
+        <h2 id="post-preview-title" className="font-medium">
+          Preview
+        </h2>
+        <p className="text-[13px] text-fg-muted">
+          Roughly how it will read {WHERE[kind] ?? `on ${channelLabel(channel)}`}. {FINAL[kind] ?? `${channelLabel(channel)} decides the final look.`}
+        </p>
+      </div>
+      <div className="mx-auto w-full max-w-md">{frame}</div>
+    </Card>
+  );
+}

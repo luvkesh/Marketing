@@ -23,6 +23,7 @@ class OutboxEvent(IdMixin, Base):
         ),
         Index("ix_outbox_event_org_id", "organization_id", "id"),
         Index("ix_outbox_event_pending", "id", postgresql_where=text("relayed_at IS NULL")),
+        Index("ix_outbox_event_set_aside", "id", postgresql_where=text("relay_error IS NOT NULL")),
     )
 
     organization_id: Mapped[UUID]
@@ -40,3 +41,5 @@ class OutboxEvent(IdMixin, Base):
     )
     # Set once by the relay after the event reached the stream and its handlers.
     relayed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Why the relay set the event aside instead of delivering it (it never could be).
+    relay_error: Mapped[str | None] = mapped_column(String(300))

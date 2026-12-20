@@ -1,9 +1,30 @@
+import type { ReactNode } from "react";
+
 import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
+import type { ArtName } from "@/lib/art";
+import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 
 import { UsedMeter } from "../budgets/used-meter";
+import { count } from "@/lib/numbers";
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
+
+/** A big rounded tile with a 3D picture, as on Home. */
+function Tile({ label, art, children }: { label: string; art: ArtName; children: ReactNode }) {
+  return (
+    <Card role="region" aria-label={label} className="flex flex-col gap-3">
+      <p className="flex items-center gap-2.5 text-[13px] font-medium text-fg-muted">
+        <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
+        {label}
+      </p>
+      <div className="flex-1">{children}</div>
+    </Card>
+  );
+}
 
 export default async function PlanPage({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -12,6 +33,12 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
   const plan = await client
     .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
     .then((r) => data(r, base));
+  // The credits are an extra on this page: when they cannot be read, the limits still show.
+  const credits = await client
+    .GET("/api/v1/orgs/{org_id}/credits", { params: { path: { org_id: org } } })
+    .then((r) => r.data ?? null)
+    .catch(() => null);
+  const left = credits ? leftShare(credits.grants) : null;
   const reached = plan.limits.filter((l) => l.reached);
   const since = plan.since ? new Date(plan.since).toLocaleDateString("en-IN", { dateStyle: "medium" }) : null;
 
@@ -29,6 +56,83 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
             contact your provider.
           </p>
         </Card>
+        {credits?.metered ? (
+          <>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Tile label="Credits left" art="coins">
+                <p className="text-4xl font-semibold tabular-nums">{count(credits.balance)}</p>
+                <p className="text-[13px] text-fg-muted">
+                  {credits.balance > 0
+                    ? `Enough for about ${affordable(credits.balance, credits.prices.post ?? 0)} posts or ${affordable(credits.balance, credits.prices.image ?? 0)} pictures.`
+                    : "New AI work waits until credits are added or the next month starts."}
+                </p>
+                {left !== null ? (
+                  <div className="mt-3">
+                    <UsedMeter label="Credits used" percent={100 - left} />
+                  </div>
+                ) : null}
+              </Tile>
+              <Tile label="Where they come from" art="gift">
+                {credits.grants.length === 0 ? (
+                  <p className="text-sm text-fg-muted">No credits yet.</p>
+                ) : (
+                  <ul className="flex flex-col gap-2 text-sm">
+                    {credits.grants.map((g, i) => (
+                      <li key={i} className="flex flex-col">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="font-medium">{GRANT_LABEL[g.source]}</span>
+                          <span className="whitespace-nowrap tabular-nums">
+                            {count(g.left)} of {count(g.credits)}
+                          </span>
+                        </span>
+                        <span className="text-[13px] text-fg-muted">
+                          {g.expires_at ? `Use by ${day(g.expires_at)}.` : "No end date."}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Tile>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Tile label="What things cost" art="receipt">
+                <ul className="flex flex-col gap-1.5 text-sm">
+                  {priceRows(credits.prices).map((r) => (
+                    <li key={r.action} className="flex items-baseline justify-between gap-2">
+                      <span>{r.label}</span>
+                      <span className="whitespace-nowrap tabular-nums text-fg-muted">{creditsText(r.credits)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[13px] text-fg-muted">
+                  Publishing and reading results are free. Work that fails gives its credits back.
+                </p>
+              </Tile>
+              <Tile label="Latest activity" art="history">
+                {credits.recent.length === 0 ? (
+                  <p className="text-sm text-fg-muted">Nothing has used credits yet.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1.5 text-sm">
+                    {credits.recent.slice(0, 8).map((e, i) => {
+                      const line = entryLine(e);
+                      return (
+                        <li key={i} className="flex items-baseline justify-between gap-2">
+                          <span>
+                            {line.label}{" "}
+                            <span className="whitespace-nowrap text-[13px] text-fg-muted">{day(e.created_at)}</span>
+                          </span>
+                          <span className={`whitespace-nowrap tabular-nums ${line.added ? "text-success" : ""}`}>
+                            {line.amount}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Tile>
+            </div>
+          </>
+        ) : null}
         {reached.length > 0 ? (
           <InlineAlert tone="warning" title="A limit is reached">
             {reached.map((l) => LIMIT_LABEL[l.limit]).join(", ")}: new work of this kind waits until there is room

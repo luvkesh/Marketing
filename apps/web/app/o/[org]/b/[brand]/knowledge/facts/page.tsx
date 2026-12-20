@@ -3,7 +3,10 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 import { ActionForm } from "@/components/action-form";
 import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { showValue } from "@/lib/knowledge";
+import { can, roleIn } from "@/lib/roles";
+import { dateOnly } from "@/lib/when";
 
 import { confirmFact, decideFact, retractFact } from "../actions";
 
@@ -11,11 +14,15 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}/knowledge`;
   const client = await api(`${base}/facts`);
-  const facts = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [facts, me, zone] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+    brandTimeZone(org, brand),
+  ]);
+  // Confirming, accepting and removing facts is for the roles that confirm facts.
+  const canConfirm = can(roleIn(me, org), "facts.confirm");
   return (
     <>
       <PageHeader
@@ -34,10 +41,12 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
                     <p className="font-mono text-[13px]">{p.key}</p>
                     <p className="text-sm">{showValue(p.value)}</p>
                     {p.rationale ? <p className="text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                    {canConfirm ? (
                     <div className="mt-2 flex gap-2">
                       <ActionForm action={decideFact.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
                       <ActionForm action={decideFact.bind(null, org, brand, p.id, false)} submitLabel="Reject" variant="secondary" className="flex" />
                     </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -68,10 +77,12 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
                       </td>
                       <td className="px-4 py-2 text-[13px] text-fg-muted">
                         <Badge tone="success">v{f.version}</Badge>{" "}
-                        {f.confirmed_at ? new Date(f.confirmed_at).toLocaleDateString("en-IN") : ""}
+                        {f.confirmed_at ? dateOnly(f.confirmed_at, zone) : ""}
                       </td>
                       <td className="px-4 py-2 text-right">
-                        <ActionForm action={retractFact.bind(null, org, brand, f.key)} submitLabel="Remove" variant="secondary" className="flex justify-end" />
+                        {canConfirm ? (
+                          <ActionForm action={retractFact.bind(null, org, brand, f.key)} submitLabel="Remove" variant="secondary" className="flex justify-end" />
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -80,6 +91,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
             )}
           </Card>
         </div>
+        {canConfirm ? (
         <Card>
           <h2 className="mb-4 font-medium">Confirm a fact</h2>
           <ActionForm action={confirmFact.bind(null, org, brand)} submitLabel="Confirm fact" resetOnSuccess>
@@ -94,6 +106,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
             </Field>
           </ActionForm>
         </Card>
+        ) : null}
       </div>
     </>
   );

@@ -34,15 +34,24 @@ test("platform admin: only operators get in, and a suspended organization is clo
   const admin = await (await browser.newContext()).newPage();
   await adminSignIn(admin, OPERATOR);
   await admin.getByLabel("Name or ID").fill(name);
-  await admin.getByRole("button", { name: "Show" }).click();
+  await admin.getByRole("button", { name: "Search" }).click();
   const row = admin.getByRole("row", { name });
   await expect(row.getByText("Active", { exact: true })).toBeVisible();
   await expect(row.getByText("1 brand · 1 member")).toBeVisible();
+  await expect(row.getByText("Unlimited")).toBeVisible();
 
-  await row.getByLabel(`Reason to suspend ${name}`).fill("Unpaid invoices");
-  await row.getByRole("button", { name: "Suspend" }).click();
-  await expect(row.getByText(/^Suspended\. Its members are shut out/)).toBeVisible();
-  await expect(row.getByText("Suspended", { exact: true })).toBeVisible();
+  // The business's own page: details, people and the audit trail, and suspend or resume there.
+  await row.getByRole("link", { name }).click();
+  await expect(admin.getByRole("heading", { name, level: 1 })).toBeVisible();
+  await admin.getByRole("link", { name: "People" }).click();
+  await expect(admin.getByRole("row", { name: ownerEmail })).toBeVisible();
+  await admin.getByRole("link", { name: "Overview" }).click();
+
+  await admin.getByLabel(`Reason to suspend ${name}`).fill("Unpaid invoices");
+  await admin.getByRole("button", { name: "Suspend" }).click();
+  await expect(admin.getByText(/^Suspended\. Its members are shut out/)).toBeVisible();
+  await admin.reload();
+  await expect(admin.getByText("Suspended", { exact: true })).toBeVisible();
 
   // The owner is shut out and told why; the organization is listed but cannot be opened.
   await owner.goto(home);
@@ -51,16 +60,20 @@ test("platform admin: only operators get in, and a suspended organization is clo
   await expect(owner.getByRole("link", { name })).toHaveCount(0);
   await expect(owner.getByText(name, { exact: true })).toBeVisible();
 
-  await row.getByLabel(`Reason to resume ${name}`).fill("Paid in full");
-  await row.getByRole("button", { name: "Resume" }).click();
-  await expect(row.getByText(/^Resumed\./)).toBeVisible();
-  await expect(row.getByText("Active", { exact: true })).toBeVisible();
+  await admin.getByLabel(`Reason to resume ${name}`).fill("Paid in full");
+  await admin.getByRole("button", { name: "Resume" }).click();
+  await expect(admin.getByText(/^Resumed\./)).toBeVisible();
+
+  // The operator sees both changes in the business's audit trail, with the reasons.
+  await admin.getByRole("link", { name: "Audit trail" }).click();
+  await expect(admin.getByText("reason: Paid in full")).toBeVisible();
+  await expect(admin.getByText("reason: Unpaid invoices")).toBeVisible();
 
   // Back in, and both changes are in the organization's own audit log, by the platform.
   await owner.goto(home);
   await expect(owner).toHaveURL(home);
   await openPage(owner, "Activity history");
-  for (const action of ["org.suspended", "org.resumed"]) {
+  for (const action of ["Organization suspended", "Organization resumed"]) {
     await expect(owner.getByText(action, { exact: true })).toBeVisible();
   }
 });

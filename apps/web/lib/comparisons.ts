@@ -1,0 +1,205 @@
+/**
+ * A number against the same number in the period before (results overview, money
+ * comparisons). The API works out every change (`compare@1`); this file only words it:
+ * which way it went, whether that is good for the number, and the figure's plain name.
+ */
+import type { Schemas } from "@mos/api-client";
+
+import { formatMetric } from "./metrics";
+import { modelName, symbolOf, type Value } from "./commercial";
+import { sourceLabel } from "./sales";
+
+// The generated types with each MetricValue loosened to what the pages read (`period` is
+// typed more loosely by the client than by the schema).
+type Loose<T, K extends keyof T> = Omit<T, K> & { [P in K]: Value };
+export type CompareRow = Loose<Schemas["CompareRowOut"], "now" | "before" | "change">;
+export type Compared = Omit<Schemas["CommercialCompareOut"], "rows"> & { rows: CompareRow[] };
+export type CampaignLine = Loose<Schemas["CampaignMoneyLineOut"], "spend" | "sales" | "roas" | "profit">;
+export type CampaignMoney = Omit<Schemas["CampaignMoneyOut"], "lines"> & { lines: CampaignLine[] };
+
+interface ChangeLike {
+  change: { status: string; value?: string | null; reason?: string | null };
+  movement: "up" | "down" | "flat" | "unknown";
+  better?: boolean | null;
+}
+
+export type ChangeTone = "success" | "danger" | "neutral";
+
+/** "Up 50%", "Down 12.5%", "No change", or "No comparison" when it cannot be said. */
+export function changeLabel(c: ChangeLike): string {
+  if (c.change.status !== "ok" || c.change.value == null || c.movement === "unknown") return "No comparison";
+  if (c.movement === "flat") return "No change";
+  const n = c.change.value.replace(/^-/, "").replace(/\.0$/, "");
+  return `${c.movement === "up" ? "Up" : "Down"} ${formatMetric(n, "percent", null)}`;
+}
+
+/** Green when the number moved its better way, red when worse, grey when neither. */
+export function changeTone(c: ChangeLike): ChangeTone {
+  if (c.better === true) return "success";
+  if (c.better === false) return "danger";
+  return "neutral";
+}
+
+/** What a coloured change means, in words, for screen readers and hover. */
+export function changeMeaning(c: ChangeLike): string {
+  if (c.change.status !== "ok") return c.change.reason ?? "There is nothing to compare.";
+  if (c.better === true) return "A good move for this number.";
+  if (c.better === false) return "A move the wrong way for this number.";
+  return c.movement === "flat" ? "The same as the period before." : "Neither good nor bad by itself.";
+}
+
+/** "↑", "↓" or "→": the arrow beside the words (never colour alone). */
+export function arrow(c: ChangeLike): string {
+  if (c.change.status !== "ok") return "";
+  return c.movement === "up" ? "↑" : c.movement === "down" ? "↓" : "→";
+}
+
+/** A money figure's plain name, in its own currency's sign. */
+export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, currencies: string[]): string {
+  const sign = symbolOf(currencies.length === 1 ? currencies[0]! : "INR");
+  const cur = row.currency ? ` (${row.currency})` : "";
+  switch (row.kind) {
+    case "sales":
+      return `Sales after refunds${cur}`;
+    case "orders":
+      // A count of orders: its currency is which sales they are, not a unit of the number.
+      return row.currency && currencies.length > 1 ? `Orders in ${row.currency}` : "Orders";
+    case "spend":
+      return `Ad spend${cur}`;
+    case "ai":
+      return `AI use${cur}`;
+    case "mer":
+      return `Sales for every ${sign}1 of all marketing`;
+    case "cac":
+      return "Cost to win a new customer";
+    case "contribution":
+      return "Left after costs";
+    case "roas":
+      return `Sales for every ${sign}1 spent on ads (${modelName(row.key.split(":")[1])})`;
+  }
+}
+
+/** The currencies a comparison's rows are in, for the labels' sign. */
+export const currenciesOf = (rows: { currency?: string | null }[]): string[] =>
+  [...new Set(rows.map((r) => r.currency).filter((c): c is string => !!c))].sort();
+
+/** A campaign line's name: its own, or what the spend of ads in no campaign is called. */
+export function campaignName(line: Pick<CampaignLine, "campaign_id" | "name">): string {
+  return line.campaign_id ? line.name || "A campaign without a name" : "Ads not in a campaign";
+}
+
+export const channelsLine = (line: Pick<CampaignLine, "channels">): string =>
+  line.channels.length ? line.channels.map(sourceLabel).join(", ") : "No ads spent for it";
+
+/** The engine's reasons for a missing number, in plain words; others are already plain. */
+export function plainReason(reason: string | null | undefined): string {
+  if (!reason) return "Not available for these days.";
+  if (reason.startsWith("missing input:")) return "Not every account sent what this number needs for these days.";
+  if (reason === "no data for this scope and period") return "No readings for these days.";
+  if (/not combined across channels/.test(reason)) return "This number is only shown one channel at a time.";
+  return reason.charAt(0).toUpperCase() + reason.slice(1);
+}
+
+// --- CSV ---------------------------------------------------------------------------------------
+
+interface CsvValue {
+  status: string;
+  value?: string | null;
+  unit: string;
+  currency?: string | null;
+  classification: string;
+  reason?: string | null;
+}
+
+/** One field, quoted when it needs it; a leading =, +, - or @ is kept as text (no formulas). */
+export function csvField(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) && !/^-?\d/.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+const csvLine = (fields: string[]) => fields.map(csvField).join(",");
+const plainValue = (v: CsvValue) => (v.status === "ok" && v.value != null ? v.value : "");
+const why = (v: CsvValue) => (v.status === "ok" ? "" : (v.reason ?? "unavailable"));
+
+/**
+ * The Money page as a spreadsheet: every figure against the period before, then money per
+ * campaign. Numbers are the API's decimal strings, unformatted; an unavailable one is an
+ * empty cell with its reason beside it, never 0.
+ */
+export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
+  const currencies = currenciesOf(compared.rows);
+  const out = [
+    csvLine([
+      "section",
+      "figure",
+      "currency",
+      `${compared.first_day} to ${compared.last_day}`,
+      `${compared.before_first_day} to ${compared.before_last_day}`,
+      "change_percent",
+      "kind_of_number",
+      "why_missing",
+    ]),
+  ];
+  for (const r of compared.rows) {
+    out.push(
+      csvLine([
+        "compared",
+        rowLabel(r, currencies),
+        r.currency ?? r.now.currency ?? "",
+        plainValue(r.now),
+        plainValue(r.before),
+        plainValue(r.change),
+        r.now.classification,
+        [why(r.now), why(r.before)].filter(Boolean).join(" / "),
+      ]),
+    );
+  }
+  out.push("");
+  out.push(
+    csvLine([
+      "section",
+      "campaign",
+      "currency",
+      "ad_spend",
+      "sales_credited",
+      "sales_per_1_of_ads",
+      "profit_after_ad_spend",
+      "orders_credited",
+      "credited_by",
+      "why_missing",
+    ]),
+  );
+  for (const l of campaigns.lines) {
+    out.push(
+      csvLine([
+        "by_campaign",
+        campaignName(l),
+        l.currency,
+        plainValue(l.spend),
+        plainValue(l.sales),
+        plainValue(l.roas),
+        plainValue(l.profit),
+        String(l.orders),
+        modelName(campaigns.model),
+        [...new Set([why(l.spend), why(l.sales), why(l.roas), why(l.profit)].filter(Boolean))].join(" / "),
+      ]),
+    );
+  }
+  return `${out.join("\r\n")}\r\n`;
+}
+
+/**
+ * How long to draw "now" and "before" as bars (percent of the larger): only for two numbers
+ * that are both there and not negative. A drawing aid, not a number shown.
+ */
+export function shares(
+  now: { status: string; value?: string | null },
+  before: { status: string; value?: string | null },
+): { now: number; before: number } | null {
+  if (now.status !== "ok" || before.status !== "ok" || now.value == null || before.value == null) return null;
+  const a = Number(now.value);
+  const b = Number(before.value);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b < 0 || Math.max(a, b) === 0) return null;
+  const top = Math.max(a, b);
+  return { now: Math.round((a / top) * 100), before: Math.round((b / top) * 100) };
+}

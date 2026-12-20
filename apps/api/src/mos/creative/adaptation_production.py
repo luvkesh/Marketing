@@ -45,6 +45,7 @@ from mos.creative.production import MAX_PROBLEMS, problems_of
 from mos.outbox import service as outbox
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
+from mos.plans import credits
 
 WRITER: Final = "d4.social_writer"
 ADAPT_CONTRACT: Final = "creative.adaptations@1"
@@ -76,6 +77,10 @@ async def unfit(
 
 def key_of(target: Mapping[str, Any]) -> str:
     return f"{target['channel']}/{target['format']}"
+
+
+def _credit_key(production_id: UUID) -> str:
+    return f"adaptations:{production_id}"
 
 
 def _person(ctx: OrgContext) -> UUID:
@@ -250,6 +255,23 @@ async def request(
     )
     session.add(row)
     await session.flush()
+    # A post's price covers its first channel version; a priced plan pays for each one more
+    # when it is asked for, and a production that fails gives them back.
+    earlier = await session.scalar(
+        select(AdaptationProduction.id)
+        .where(
+            AdaptationProduction.master_content_id == master.id,
+            AdaptationProduction.id != row.id,
+            AdaptationProduction.status != "failed",
+        )
+        .limit(1)
+    )
+    extra = len(targets) - (1 if earlier is None else 0)
+    if extra > 0:
+        await credits.spend(
+            session, ctx, "channel_version", key=_credit_key(row.id), by="adaptation production",
+            units=extra,
+        )  # fmt: skip
     data = {"brand_id": str(brand_id), "master_content_id": str(master.id), "targets": keys}
     await audit.record(
         session, ctx, "adaptation_production.requested", "adaptation_production", row.id, data
@@ -386,6 +408,11 @@ async def _close(
 ) -> AdaptationProduction:
     row.status, row.reason, row.finished_at = status, reason, datetime.now(UTC)
     await session.flush()
+    if status == "failed":
+        await credits.refund(
+            session, ctx, key=_credit_key(row.id), by="adaptation production",
+            reason="the channel versions could not be written",
+        )  # fmt: skip
     await audit.record(
         session,
         ctx,

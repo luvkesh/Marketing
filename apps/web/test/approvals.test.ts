@@ -71,3 +71,25 @@ describe("approvals helpers", () => {
     expect(late.error).toBe("This request expired. The action needs a new request.");
   });
 });
+
+describe("what became of an approved request", () => {
+  const when = () => "19 Dec 2026, 10:00 pm";
+  const base = { finished_at: null, platform_ref: null, detail: null };
+  it("says done only when it was confirmed", async () => {
+    const { outcomeText } = await import("@/lib/approvals");
+    expect(outcomeText({ ...base, state: "waiting" }, when).text).toMatch(/^Not carried out yet/);
+    expect(outcomeText({ ...base, state: "done", finished_at: "2026-12-19T16:30:00Z" }, when).text).toBe(
+      "Done on 19 Dec 2026, 10:00 pm, and confirmed where it went out.",
+    );
+    expect(outcomeText({ ...base, state: "done_unverified" }, when).tone).toBe("warning");
+    expect(outcomeText({ ...base, state: "failed", detail: "rate limited" }, when).text).toBe(
+      "It did not go through: rate limited",
+    );
+  });
+  it("links only to a web address", async () => {
+    const { outcomeLink } = await import("@/lib/approvals");
+    expect(outcomeLink({ ...base, state: "done", platform_ref: "https://example.com/p/1" })).toBe("https://example.com/p/1");
+    expect(outcomeLink({ ...base, state: "done", platform_ref: "urn:li:share:1" })).toBeNull();
+    expect(outcomeLink({ ...base, state: "done", platform_ref: "javascript:alert(1)" })).toBeNull();
+  });
+});

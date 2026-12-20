@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import { reach, sourceLabel, suppressionLabel, summaryLine, tagsOf, type ChannelState } from "@/lib/contacts";
-import { adaptationLabel, campaignStatus, countsLine, domainLine, IN_FLIGHT, usableSender, type Sender } from "@/lib/email";
+import {
+  adaptationLabel,
+  campaignBadge,
+  campaignStatus,
+  countsLine,
+  domainLine,
+  IN_FLIGHT,
+  TEST_OPEN,
+  TEST_STATUS,
+  testable,
+  usableSender,
+  waitingForTime,
+  type Sender,
+} from "@/lib/email";
 
 const state = (over: Partial<ChannelState>): ChannelState => ({
   reachable: false,
@@ -45,9 +58,14 @@ describe("email campaigns", () => {
 
   it("offers only connected senders with a domain, and says what the domain lacks", () => {
     const domain = { domain: "news.example", spf: true, dkim: false, dmarc: true, ready: false, detail: "DKIM not found for the domain" };
-    expect(domainLine(domain)).toEqual({ label: "news.example: DKIM not found for the domain", tone: "danger" });
+    expect(domainLine(domain)).toEqual({
+      label: "news.example: DKIM not found for the domain",
+      short: "Not ready",
+      tone: "danger",
+    });
     expect(domainLine({ ...domain, dkim: true, ready: true })).toEqual({
       label: "news.example: sender checks in place (SPF, DKIM and DMARC)",
+      short: "Ready to send",
       tone: "success",
     });
     expect(domainLine(null).tone).toBe("danger");
@@ -73,5 +91,35 @@ describe("email campaigns", () => {
   it("says how a contact came to be", () => {
     expect(sourceLabel("whatsapp")).toBe("wrote to the brand on WhatsApp");
     expect(sourceLabel("import")).toBe("imported");
+  });
+});
+
+describe("email extras", () => {
+  const now = new Date("2027-01-05T04:30:00Z");
+  const row = (over: Partial<{ status: string; batches: number; send_at: string | null }>) =>
+    ({ status: "queued", batches: 0, send_at: null, ...over }) as Parameters<typeof campaignBadge>[0];
+
+  it("shows a campaign waiting for its set time as scheduled", () => {
+    expect(campaignBadge(row({ send_at: "2027-01-05T10:00:00Z" }), now)).toEqual({ label: "Scheduled", tone: "info" });
+    expect(waitingForTime(row({ send_at: "2027-01-05T10:00:00Z" }), now)).toBe(true);
+    // Its time passed, or a batch went: the campaign's own status.
+    expect(campaignBadge(row({ send_at: "2027-01-05T04:00:00Z" }), now).label).toBe("Queued");
+    expect(campaignBadge(row({ send_at: "2027-01-05T10:00:00Z", batches: 1, status: "sending" }), now).label).toBe("Sending");
+    expect(campaignBadge(row({ status: "awaiting_approval", send_at: "2027-01-05T10:00:00Z" }), now).label).toBe(
+      "Waiting for approval",
+    );
+  });
+
+  it("offers a test only before anything has gone", () => {
+    expect(testable(row({ status: "draft" }))).toBe(true);
+    expect(testable(row({ status: "queued" }))).toBe(true);
+    expect(testable(row({ status: "sending", batches: 1 }))).toBe(false);
+    expect(testable(row({ status: "sent", batches: 2 }))).toBe(false);
+    expect(testable(row({ status: "cancelled" }))).toBe(false);
+  });
+
+  it("names every test send state", () => {
+    expect(Object.keys(TEST_STATUS).sort()).toEqual(["awaiting_approval", "failed", "queued", "sending", "sent", "unknown"]);
+    expect([...TEST_OPEN].every((s) => s in TEST_STATUS)).toBe(true);
   });
 });

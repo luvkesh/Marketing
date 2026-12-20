@@ -41,7 +41,12 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   const target = page.getByRole("row").filter({ hasText: "Main number" });
   await expect(target.getByText("₹1,000", { exact: true })).toBeVisible();
   await expect(target.getByText("₹900", { exact: true })).toBeVisible();
-  await expect(page).toHaveTitle("Goals · Super Grow OS");
+  await expect(page).toHaveTitle("Goals · AutoGrow X");
+  // Where it stands: nothing is measured yet, so no number and no bar, never a zero.
+  const stands = page.getByTestId("goal-progress");
+  await expect(stands).toContainText("Customer acquisition cost");
+  await expect(stands.getByRole("progressbar")).toHaveCount(0);
+  await expect(stands.getByText("Unavailable", { exact: false })).toBeAttached();
 
   // A goal can be changed after it is added: here it gets the limit it was missing.
   const change = page.getByRole("region", { name: "Change this goal" });

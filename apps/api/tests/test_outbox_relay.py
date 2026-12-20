@@ -20,7 +20,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.orchestration.relay import Relay, backoff
 from mos.outbox import service as outbox
 from mos.outbox.models import OutboxEvent
-from mos.outbox.relay import envelope, relay_batch
+from mos.outbox.relay import UndeliverableError, envelope, relay_batch
 from mos.outbox.stream import stream_key
 from mos.tenancy.service import CreatedOrganization
 from tests.conftest import DbHandles, TwoTenants
@@ -133,6 +133,72 @@ async def test_a_failed_delivery_leaves_the_batch_pending(
     # At least once: the first event was delivered again with its batch.
     assert calls == [*ids[:2], *ids]
     assert await pending(test_db, ids) == set()
+
+
+@pytest.mark.integration
+async def test_an_event_that_can_never_be_delivered_is_set_aside_and_the_rest_go_on(
+    test_db: DbHandles, relay_maker: Maker, two_tenants: TwoTenants
+) -> None:
+    # Regression: one such event failed its batch on every try, so no later event of any
+    # organization was ever delivered.
+    await drain(relay_maker)
+    ids = sorted([await emit(test_db, t) for t in (two_tenants.a, two_tenants.b, two_tenants.a)])
+    seen: list[UUID] = []
+
+    async def deliver(event: OutboxEvent) -> None:
+        if event.id == ids[0]:
+            raise UndeliverableError("ValueError: integration event has no brand " + "x" * 400)
+        seen.append(event.id)
+
+    assert await relay_batch(relay_maker, deliver) == 3
+    assert seen == ids[1:]
+    assert await pending(test_db, ids) == set()
+    assert await relay_batch(relay_maker, deliver) == 0
+    async with test_db.owner_engine.connect() as conn:
+        rows = await conn.execute(
+            select(OutboxEvent.id, OutboxEvent.relay_error).where(OutboxEvent.id.in_(ids))
+        )
+        reasons = dict(rows.tuples().all())
+    assert reasons[ids[1]] is None
+    assert reasons[ids[2]] is None
+    aside = reasons[ids[0]]
+    assert aside is not None
+    assert aside.startswith("ValueError: integration event has no brand")
+    assert len(aside) == 300
+
+
+@pytest.mark.integration
+async def test_the_relay_sets_aside_an_event_whose_content_makes_no_request(
+    test_db: DbHandles, relay_maker: Maker, two_tenants: TwoTenants
+) -> None:
+    await drain(relay_maker)
+    ctx = system(two_tenants.a)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        # A backfill that names no window, and a connection without a brand.
+        broken = await outbox.emit(
+            session, ctx, "integration.backfill_requested", "integration_account", ctx.org_id, {}
+        )
+        brandless = await outbox.emit(
+            session, ctx, "integration.connected", "integration_account", ctx.org_id, {}
+        )
+    after = await emit(test_db, two_tenants.b)
+    redis = Redis.from_url(str(get_settings().redis_url))
+    try:
+        relay = Relay(redis, cast(Client, None), "q", 1000)
+        assert await relay_batch(relay_maker, relay.deliver) == 3
+    finally:
+        await redis.aclose()
+    assert await pending(test_db, [broken.id, brandless.id, after]) == set()
+    async with test_db.owner_engine.connect() as conn:
+        rows = await conn.execute(
+            select(OutboxEvent.id, OutboxEvent.relay_error).where(
+                OutboxEvent.id.in_([broken.id, brandless.id, after])
+            )
+        )
+        reasons = dict(rows.tuples().all())
+    assert reasons[after] is None
+    assert (reasons[broken.id] or "").startswith(("ValueError", "KeyError"))
+    assert (reasons[brandless.id] or "").startswith("ValueError")
 
 
 @pytest.mark.integration

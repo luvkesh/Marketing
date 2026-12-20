@@ -124,6 +124,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d("catalog", "Products: the products and services you sell."),
         _d("audiences", "Audiences: the groups of customers you want to reach."),
         _d(
+            "how-it-works",
+            "How it works: the steps from connecting an account to results for each "
+            "channel, and which work live.",
+        ),
+        _d(
             "objectives",
             "Objectives: the goals marketing works towards and how each is measured.",
             record_path="objectives/{id}",
@@ -188,6 +193,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d(
             "competitors",
             "Competitors: their prices, pages, posts and ads you watch, and what changed.",
+        ),
+        _d(
+            "inbox",
+            "Inbox: comments, WhatsApp messages, reviews and community threads waiting for "
+            "you, most urgent first.",
         ),
         _d(
             "community",
@@ -269,6 +279,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) "
             "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
             "after costs.",
+        ),
+        _d(
+            "payment-links",
+            "Payment links: a UPI link and QR code for each offer, post or poster, and the "
+            "money each one brought in.",
+        ),
+        _d(
+            "tracked-links",
+            "Links and bio page: a tracked link to your website for each post or poster, the "
+            "clicks each one got, and one page of links for an Instagram bio.",
         ),
         _d(
             "voice",

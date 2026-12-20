@@ -286,6 +286,36 @@ export default function CssLibrary() {
                   <a href="#choices">Rejected</a>
                 </nav>
               </div>
+              <div>
+                <p className="mb-2 text-[13px] font-medium">
+                  Strong chosen state (buttons with aria-pressed, tabs with aria-selected, inside mos-segmented)
+                </p>
+                <div role="group" aria-label="Example budget period" className="mos-segmented">
+                  <button type="button" aria-pressed="false">
+                    Daily
+                  </button>
+                  <button type="button" aria-pressed="true">
+                    Monthly
+                  </button>
+                  <button type="button" aria-pressed="false">
+                    Yearly
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
+                  mos-range (a liquid glass slider; the filled part follows --value)
+                </label>
+                <input
+                  id="lib-range"
+                  type="range"
+                  min={0}
+                  max={100}
+                  defaultValue={40}
+                  className="mos-range max-w-sm"
+                  style={{ ["--value" as string]: "40%" }}
+                />
+              </div>
               <Tabs defaultValue="one">
                 <TabsList>
                   <TabsTrigger value="one">Tabs</TabsTrigger>
@@ -298,7 +328,7 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
-              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>`}</Code>
+              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--value": "40%" }} />`}</Code>
             </Card>
           </div>
         </Section>

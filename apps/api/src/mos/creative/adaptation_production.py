@@ -66,6 +66,14 @@ class TargetIn:
     asset_version_ids: tuple[UUID, ...] = ()
 
 
+async def unfit(
+    session: AsyncSession, brand_id: UUID, target: "TargetIn", on: date
+) -> list[dict[str, str]]:
+    """What in the target a writer could not fix (media against the format, licences on
+    the day), for a caller that wants to know before content is written."""
+    return await _check_target(session, brand_id, target, on)
+
+
 def key_of(target: Mapping[str, Any]) -> str:
     return f"{target['channel']}/{target['format']}"
 

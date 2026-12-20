@@ -4,7 +4,7 @@
 ``mos/academy/course.yaml`` or ``video:<id>`` for an explainer video).
 
 Revision ID: 0370
-Revises: 0256
+Revises: 0311
 """
 
 import sqlalchemy as sa
@@ -13,7 +13,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0370"
-down_revision = "0256"
+down_revision = "0311"
 branch_labels = None
 depends_on = None
 

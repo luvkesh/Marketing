@@ -2069,6 +2069,258 @@
         "title": "AdjustmentIn",
         "type": "object"
       },
+      "AdminAuditEventOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a user actor, who it is.",
+            "title": "Actor Email"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_type": {
+            "title": "Actor Type",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "occurred_at",
+          "actor_type",
+          "actor_id",
+          "actor_email",
+          "action",
+          "entity_type",
+          "entity_id",
+          "data"
+        ],
+        "title": "AdminAuditEventOut",
+        "type": "object"
+      },
+      "AdminAuditPageOut": {
+        "properties": {
+          "events": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AdminAuditEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "next_before_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as before_seq for the next, older page (None: no older events).",
+            "title": "Next Before Seq"
+          }
+        },
+        "required": [
+          "events",
+          "next_before_seq"
+        ],
+        "title": "AdminAuditPageOut",
+        "type": "object"
+      },
+      "AdminBrandOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "created_at"
+        ],
+        "title": "AdminBrandOut",
+        "type": "object"
+      },
+      "AdminInvitationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "AdminInvitationOut",
+        "type": "object"
+      },
+      "AdminPersonOut": {
+        "properties": {
+          "all_brands": {
+            "description": "False: limited to brand_count brands.",
+            "title": "All Brands",
+            "type": "boolean"
+          },
+          "brand_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Count"
+          },
+          "custom_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organization's own role, if custom.",
+            "title": "Custom Role"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "invited",
+              "active",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "role",
+          "custom_role",
+          "status",
+          "all_brands",
+          "brand_count",
+          "since"
+        ],
+        "title": "AdminPersonOut",
+        "type": "object"
+      },
       "AdvertisementOut": {
         "properties": {
           "ad_group_id": {
@@ -42779,8 +43031,88 @@
         "title": "TemplateOut",
         "type": "object"
       },
+      "TenantDetailOut": {
+        "properties": {
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBrandOut"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "default_currency": {
+            "title": "Default Currency",
+            "type": "string"
+          },
+          "invitations": {
+            "description": "Open (pending, not expired) ones.",
+            "items": {
+              "$ref": "#/components/schemas/AdminInvitationOut"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
+          "legal_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Name"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/mos__api__plan_routes__PlanOut"
+          },
+          "plan_history": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AssignedOut"
+            },
+            "title": "Plan History",
+            "type": "array"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantOut"
+          }
+        },
+        "required": [
+          "tenant",
+          "legal_name",
+          "default_currency",
+          "region",
+          "brands",
+          "people",
+          "invitations",
+          "plan",
+          "plan_history"
+        ],
+        "title": "TenantDetailOut",
+        "type": "object"
+      },
       "TenantOut": {
         "properties": {
+          "ai_cost_month": {
+            "description": "usage.ai_and_media_cost this UTC month, per currency it was spent in (USD 0 when nothing was), from model_usage.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Ai Cost Month",
+            "type": "array"
+          },
           "brands": {
             "title": "Brands",
             "type": "integer"
@@ -42799,6 +43131,19 @@
             "title": "Id",
             "type": "string"
           },
+          "last_activity_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest event in its audit log (None: none yet).",
+            "title": "Last Activity At"
+          },
           "members": {
             "title": "Members",
             "type": "integer"
@@ -42806,6 +43151,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "plan_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its plan (the default plan when none was assigned).",
+            "title": "Plan Key"
           },
           "purge_after": {
             "anyOf": [
@@ -50419,6 +50776,7 @@
     },
     "/admin/v1/tenants": {
       "get": {
+        "description": "Every organization, newest first, with its plan, this month's AI spend and last\nactivity.",
         "operationId": "list_tenants_admin_v1_tenants_get",
         "responses": {
           "200": {
@@ -50442,6 +50800,153 @@
           }
         ],
         "summary": "List Tenants",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}": {
+      "get": {
+        "description": "One organization for the back office: details, brands, people and open invitations,\nits plan with what it uses of each limit, and its plan history.",
+        "operationId": "get_tenant_admin_v1_tenants__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/audit": {
+      "get": {
+        "description": "The organization's audit trail, newest first, a page at a time.",
+        "operationId": "get_tenant_audit_admin_v1_tenants__org_id__audit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_seq",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Seq"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Action prefix, e.g. org.",
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9_.]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Action prefix, e.g. org.",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAuditPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant Audit",
         "tags": [
           "platform admin"
         ]
@@ -50677,6 +51182,74 @@
           }
         ],
         "summary": "Suspend",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/usage": {
+      "get": {
+        "description": "The organization's usage and costs for a month (usage_meter@1), as its owners see it.",
+        "operationId": "get_tenant_usage_admin_v1_tenants__org_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM; this month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; this month.",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant Usage",
         "tags": [
           "platform admin"
         ]

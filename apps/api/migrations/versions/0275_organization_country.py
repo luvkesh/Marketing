@@ -5,14 +5,14 @@ plain numbers are grouped on screen and which calling code a phone number writte
 one is given. Existing organizations keep India, which is what both were fixed to before.
 
 Revision ID: 0275
-Revises: 0271
+Revises: 0290
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0275"
-down_revision = "0271"
+down_revision = "0290"
 branch_labels = None
 depends_on = None
 

@@ -41,7 +41,9 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await expect(country.getByText("The country is now United States.")).toBeVisible();
   await expect(country.getByTestId("number-example")).toHaveText("One hundred thousand is written 100,000.");
   await openPage(page, "Contacts");
-  await expect(page.getByText("Without a country code it gets +1, your business's country.")).toBeVisible();
+  await page.getByRole("button", { name: "Add a contact" }).click();
+  await expect(page.getByText("No country code means +1, your business's country.")).toBeVisible();
+  await page.keyboard.press("Escape");
   await openPage(page, "Preferences");
   await expect(page.getByRole("region", { name: "Country" }).getByTestId("number-example")).toHaveText(
     "One hundred thousand is written 100,000.",

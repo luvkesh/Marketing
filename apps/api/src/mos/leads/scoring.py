@@ -1,8 +1,11 @@
-"""``lead-score@1``: points for what a contact did, each halved every 30 days.
+"""``lead-score@2``: points for what a contact did, each halved every 30 days.
 
 Deterministic and explainable: every score lists the facts it counted and their points.
-A contact with nothing counted has no score (not zero). Opens, clicks and orders are not
-counted: the app does not track email opens or clicks, and orders carry no contact.
+A contact with nothing counted has no score (not zero). Since ``@2`` an order counts when
+it names the contact's email address or phone number (matched by its customer reference,
+``mos.commerce.customers.contact_references``), unless it was refunded in full. Email
+opens and clicks are not counted: the app does not track them. ``@1`` was the same
+without orders.
 """
 
 from collections.abc import Iterable
@@ -11,30 +14,33 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
-RULE = "lead-score@1"
+RULE = "lead-score@2"
+VERSION = 2
 WINDOW = timedelta(days=180)
 HALF_LIFE_DAYS = Decimal(30)
 MAX_SCORE = 100
 HOT = 60
 WARM = 30
 
-FactKind = Literal["form_signup", "double_opt_in", "whatsapp_message", "broadcast_read"]
+FactKind = Literal["form_signup", "double_opt_in", "whatsapp_message", "broadcast_read", "purchase"]
 # Points for one fact, and how many of that kind count.
 POINTS: dict[FactKind, tuple[int, int]] = {
     "form_signup": (20, 1),
     "double_opt_in": (30, 1),
     "whatsapp_message": (15, 3),
     "broadcast_read": (5, 4),
+    "purchase": (25, 2),
 }
 LABELS: dict[FactKind, str] = {
     "form_signup": "Signed up through a form",
     "double_opt_in": "Confirmed their sign-up by a link",
     "whatsapp_message": "Sent the brand a WhatsApp message",
     "broadcast_read": "Read a WhatsApp broadcast",
+    "purchase": "Bought from the brand",
 }
 NOT_COUNTED = (
-    "Email opens and clicks are not tracked, and orders are not linked to contacts, so "
-    "neither counts yet."
+    "Email opens and clicks are not tracked, so they do not count. Orders count when they "
+    "name the contact's email address or phone number, not the brand's own customer id."
 )
 Band = Literal["hot", "warm", "cool"]
 
@@ -86,7 +92,9 @@ def score(facts: Iterable[Fact], now: datetime) -> Score:
         newest = sorted(by_kind.get(kind, []), key=lambda f: f.at, reverse=True)[:limit]
         counted.extend(Counted(kind, f.at, decay(points, f.at, now)) for f in newest)
     if not counted:
-        return Score(None, None, [], None, "No sign-up, message or read in the last 180 days.")
+        return Score(
+            None, None, [], None, "No sign-up, message, read or order in the last 180 days."
+        )
     counted.sort(key=lambda c: c.at, reverse=True)
     total = sum((c.points for c in counted), Decimal(0))
     value = min(int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP)), MAX_SCORE)

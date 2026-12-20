@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Art } from "@/components/art";
+import { FlowMap } from "@/components/flow-map";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { RefreshWebsite } from "@/components/website-scan";
@@ -13,6 +14,7 @@ import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
 import { withDecimals, withoutPadding } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
+import { flowRows, homeRows } from "@/lib/how-it-works";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
 import { changeLines, scanState } from "@/lib/website-scan";
@@ -25,6 +27,8 @@ const WAITING_LIMIT = 100;
 /** Goals shown on the home page; the rest are one click away. */
 const GOALS_SHOWN = 4;
 const RECENT_SHOWN = 5;
+/** Channels on the Home "How it works" card, connected ones first. */
+const FLOW_SHOWN = 4;
 
 
 function Tile({
@@ -331,6 +335,16 @@ export default async function BrandHome({
             <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : "See what we found"}</More>
           </div>
         </Card>
+
+        <FadeIn delay={0.05}>
+          <Card role="region" aria-label="How it works" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-medium">How it works</h2>
+              <More href={`${base}/how-it-works`}>Every channel</More>
+            </div>
+            <FlowMap rows={homeRows(flowRows(accounts), FLOW_SHOWN)} base={base} bare />
+          </Card>
+        </FadeIn>
 
         {attention.length ? (
           <FadeIn delay={0.05}>

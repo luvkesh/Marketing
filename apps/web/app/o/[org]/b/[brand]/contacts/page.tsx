@@ -1,17 +1,46 @@
-import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Disclosure,
+  EmptyState,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
-import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import {
+  apiFilter,
+  CONTACT_ROLES,
+  CONTACTS_PER_PAGE,
+  EXPORT_ROLES,
+  filterOf,
+  listHref,
+  narrowed,
+  pageLine,
+  REACH_CHOICES,
+  suppressionLabel,
+} from "@/lib/contacts";
+import { count } from "@/lib/numbers";
 import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
-import { CONTACT_ROLES, CONTACTS_PER_PAGE, pageOf, pageOfList, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
 
-import { addContact, importContacts, suppressAddress } from "./actions";
+import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
 
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const n = count;
+const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
 export default async function Contacts({
@@ -19,259 +48,352 @@ export default async function Contacts({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ tag?: string | string[]; q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{
+    tag?: string | string[];
+    q?: string | string[];
+    reach?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const { org, brand } = await params;
-  const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateOnly(iso, zone);
-  const query = await searchParams;
-  const tag = first(query.tag).trim().toLowerCase();
-  const q = first(query.q).trim();
-  const page = pageOf(query.page);
+  const filter = filterOf(await searchParams);
+  const { q, tag, page } = filter;
   const base = `/o/${org}/b/${brand}`;
-  const client = await api(`${base}/contacts`);
+  const client = await api(listHref(base, filter, page));
   const me = await client.GET("/api/v1/me").then(data);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // People's details: the page is not listed for other roles, and the API refuses them.
   if (!CONTACT_ROLES.includes(role)) notFound();
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };
   const calling = await defaultCallingCode(client, org);
-  const [summary, rows, suppressions] = await Promise.all([
+  const query = apiFilter(filter);
+  const [summary, contacts, matched, suppressions] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
-        params: {
-          path,
-          // One more than a page shows, so the page knows whether older contacts follow.
-          query: {
-            limit: CONTACTS_PER_PAGE + 1,
-            offset: (page - 1) * CONTACTS_PER_PAGE,
-            ...(tag ? { tag } : {}),
-            ...(q ? { q } : {}),
-          },
-        },
+        params: { path, query: { ...query, limit: CONTACTS_PER_PAGE, offset: (page - 1) * CONTACTS_PER_PAGE } },
       })
       .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count", { params: { path, query } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", { params: { path, query: { limit: 50 } } }).then(data),
   ]);
   const tags = Object.entries(summary.tags);
-  // The summary counts everyone, so it is the list's total only when nothing narrows it.
-  const { shown: contacts, line, newer, older } = pageOfList(rows, page, tag || q ? null : summary.total);
-  const pageHref = (n: number) => {
-    const search = new URLSearchParams();
-    if (tag) search.set("tag", tag);
-    if (n > 1) search.set("page", String(n));
-    const s = search.toString();
-    return `${base}/contacts${s ? `?${s}` : ""}`;
-  };
+  const total = matched.count;
+  const pages = pageLine(total, page, contacts.length);
+  const canExport = EXPORT_ROLES.includes(role);
+  const isNarrowed = narrowed(filter);
+  const stats = [
+    { label: "Contacts", value: summary.total, reach: "" },
+    { label: "Can be emailed", value: summary.reachable.email ?? 0, reach: "email" },
+    { label: "On WhatsApp", value: summary.reachable.whatsapp ?? 0, reach: "whatsapp" },
+  ];
+
   return (
     <>
       <PageHeader
         title="Contacts"
-        description="The people you may email or message. Nobody is contacted without a recorded agreement, and a request to stop is honoured by every brand, for good."
+        description="People you may email or message. Only with their agreement, and a stop is for good."
+        actions={
+          <>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button>Add a contact</Button>
+              </SheetTrigger>
+              <SheetContent aria-describedby="add-contact-about">
+                <SheetHeader>
+                  <SheetTitle>Add a contact</SheetTitle>
+                  <SheetDescription id="add-contact-about">An email, a phone number or both.</SheetDescription>
+                </SheetHeader>
+                <div className="px-5 pb-6">
+                  <ActionForm action={addContact.bind(null, org, brand)} submitLabel="Add contact">
+                    <Field id="email" label="Email">
+                      <Input id="email" name="email" type="email" maxLength={320} />
+                    </Field>
+                    <Field id="phone" label="Phone (optional)" hint={`No country code means +${calling}, your business's country.`}>
+                      <Input id="phone" name="phone" maxLength={40} />
+                    </Field>
+                    <Field id="name" label="Name (optional)">
+                      <Input id="name" name="name" maxLength={120} />
+                    </Field>
+                    <Field id="tags" label="Tags (optional)" hint="Comma separated.">
+                      <Input id="tags" name="tags" maxLength={400} placeholder="monsoon, delhi" />
+                    </Field>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="email_opt_in" /> Agreed to marketing email
+                    </label>
+                    <Disclosure label="How they agreed" openLabel="How they agreed" keepMounted>
+                      <div className="flex flex-col gap-4 pt-3">
+                        <Field id="method" label="How they agreed">
+                          <Select id="method" name="method" defaultValue="form">
+                            <option value="form">Sign-up form</option>
+                            <option value="double_opt_in">Confirmed by email</option>
+                            <option value="manual">Told us (recorded by a person)</option>
+                          </Select>
+                        </Field>
+                        <Field id="evidence" label="How we know">
+                          <Input id="evidence" name="evidence" maxLength={300} placeholder="Newsletter box, fares page" />
+                        </Field>
+                        <Field id="notice_version" label="Notice they saw">
+                          <Input id="notice_version" name="notice_version" maxLength={60} placeholder="2026-12" />
+                        </Field>
+                      </div>
+                    </Disclosure>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="demo" /> Sample contact, for trying the simulated email provider
+                    </label>
+                  </ActionForm>
+                </div>
+              </SheetContent>
+            </Sheet>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="secondary">Import a file</Button>
+              </SheetTrigger>
+              <SheetContent aria-describedby="import-about">
+                <SheetHeader>
+                  <SheetTitle>Import a CSV file</SheetTitle>
+                  <SheetDescription id="import-about">
+                    Up to 10,000 rows. An opt-in counts only with how they agreed and the notice they saw.
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="flex flex-col gap-4 px-5 pb-6">
+                  <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
+                    <Field id="file" label="CSV file">
+                      <Input id="file" name="file" type="file" accept=".csv,text/csv" />
+                    </Field>
+                    <Field id="import-tags" label="Tags for everyone (optional)">
+                      <Input id="import-tags" name="tags" maxLength={400} />
+                    </Field>
+                    <Field id="import-notice" label="Notice every row agreed to (optional)">
+                      <Input id="import-notice" name="notice_version" maxLength={60} />
+                    </Field>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="demo" /> Sample contacts, for trying the simulated email provider
+                    </label>
+                  </ActionForm>
+                  <Disclosure label="Which columns?" openLabel="Hide columns">
+                    <p className="pt-2 text-[13px] text-fg-muted">
+                      email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. A
+                      file never removes an agreement or takes anyone off the do-not-contact list.
+                    </p>
+                  </Disclosure>
+                </div>
+              </SheetContent>
+            </Sheet>
+            {canExport && total > 0 ? (
+              <Button asChild variant="secondary">
+                <a href={listHref(base, filter, 1, "contacts/export")} download data-testid="contacts-export">
+                  Download {isNarrowed ? "these" : "all"}
+                </a>
+              </Button>
+            ) : null}
+          </>
+        }
       />
-      <Card className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="font-medium" data-testid="contacts-summary">
-          {summaryLine(summary.total, summary.reachable)}
+
+      <div role="region" aria-label="Summary" className="mb-4 flex flex-wrap gap-3">
+        <span className="sr-only" data-testid="contacts-summary">
+          {`${people(summary.total)}, ${n(summary.reachable.email ?? 0)} can be emailed, ${n(summary.reachable.whatsapp ?? 0)} on WhatsApp`}
         </span>
-        {tags.length ? (
-          <span className="flex flex-wrap gap-2 text-[13px]">
-            {tags.slice(0, 12).map(([t, n]) => (
-              <Link key={t} className="text-accent hover:underline" href={`${base}/contacts?tag=${encodeURIComponent(t)}`}>
-                {t} ({n})
-              </Link>
-            ))}
-          </span>
-        ) : null}
-      </Card>
-
-      <Card className="mb-4 flex flex-col gap-3">
-        <form className="flex flex-wrap items-end gap-3" method="get">
-          <Field id="q" label="Find an address">
-            <Input id="q" name="q" defaultValue={q} placeholder={`name@example.com or +${calling}…`} maxLength={320} />
-          </Field>
-          <Field id="tag" label="Tag">
-            <Input id="tag" name="tag" defaultValue={tag} maxLength={40} />
-          </Field>
-          <Button type="submit" variant="secondary">
-            Show
-          </Button>
-          {tag || q ? (
-            <Link className="text-sm underline" href={`${base}/contacts`}>
-              Show everyone
-            </Link>
-          ) : null}
-        </form>
-        {contacts.length === 0 ? (
-          <EmptyState title={page > 1 ? "No more contacts" : tag || q ? "No contacts match" : "No contacts yet"}>
-            Add people below, or import a CSV file with how each agreed to hear from you.
-          </EmptyState>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="contacts">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Contact</th>
-                  <th className="px-3 py-2 font-medium">Email</th>
-                  <th className="px-3 py-2 font-medium">Tags</th>
-                  <th className="px-3 py-2 font-medium">Added</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {contacts.map((c) => {
-                  const email = reach(c.channels.email);
-                  return (
-                    <tr key={c.id}>
-                      <td className="px-3 py-2">
-                        <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${c.id}`}>
-                          {c.name || c.email || c.phone}
-                        </Link>
-                        {c.name && c.email ? <div className="text-[13px] text-fg-muted">{c.email}</div> : null}
-                        {c.data_realm === "demo" ? (
-                          <span className="ml-2">
-                            <Badge tone="warning">Demo data</Badge>
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Badge tone={email.tone}>{email.label}</Badge>
-                      </td>
-                      <td className="px-3 py-2 text-[13px]">{c.tags.join(", ")}</td>
-                      <td className="px-3 py-2 text-[13px] text-fg-muted">{when(c.created_at)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {line ? (
-          <nav aria-label="More contacts" className="flex flex-wrap items-center gap-4 text-sm" data-testid="contacts-pages">
-            <span className="text-fg-muted">{line}</span>
-            {newer !== null ? (
-              <Link className="text-accent hover:underline" href={pageHref(newer)}>
-                Newer contacts
-              </Link>
-            ) : null}
-            {older !== null ? (
-              <Link className="text-accent hover:underline" href={pageHref(older)}>
-                Older contacts
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
-      </Card>
-
-      <div className="mb-4 grid gap-4 lg:grid-cols-2">
-        <Card role="region" className="flex flex-col gap-3" aria-labelledby="add-contact">
-          <h2 id="add-contact" className="font-medium">
-            Add a contact
-          </h2>
-          <ActionForm action={addContact.bind(null, org, brand)} submitLabel="Add contact">
-            <Field id="email" label="Email">
-              <Input id="email" name="email" type="email" maxLength={320} />
-            </Field>
-            <Field id="phone" label="Phone (optional)" hint={`Without a country code it gets +${calling}, your business's country. Change the country in Preferences.`}>
-              <Input id="phone" name="phone" maxLength={40} />
-            </Field>
-            <Field id="name" label="Name (optional)">
-              <Input id="name" name="name" maxLength={120} />
-            </Field>
-            <Field id="tags" label="Tags (optional)" hint="Comma separated, for example monsoon, delhi.">
-              <Input id="tags" name="tags" maxLength={400} />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="email_opt_in" /> Agreed to marketing email
-            </label>
-            <Field id="method" label="How they agreed">
-              <Select id="method" name="method" defaultValue="form">
-                <option value="form">Sign-up form</option>
-                <option value="double_opt_in">Confirmed by email</option>
-                <option value="manual">Told us (recorded by a person)</option>
-              </Select>
-            </Field>
-            <Field id="evidence" label="How we know" hint="For example: newsletter box on the fares page, 12 Dec 2026.">
-              <Input id="evidence" name="evidence" maxLength={300} />
-            </Field>
-            <Field id="notice_version" label="Notice they saw" hint="The version of the privacy notice, for example 2026-12.">
-              <Input id="notice_version" name="notice_version" maxLength={60} />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="demo" /> Sample contact, for trying the simulated email provider
-            </label>
-          </ActionForm>
-        </Card>
-
-        <Card role="region" className="flex flex-col gap-3" aria-labelledby="import-contacts">
-          <h2 id="import-contacts" className="font-medium">
-            Import a CSV file
-          </h2>
-          <p className="text-[13px] text-fg-muted">
-            Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. An
-            opt-in counts only with its evidence and a notice version; rows without them are imported but not reachable.
-            A file never removes an agreement or takes anyone off the do-not-contact list. Up to 2 MB and 10,000 rows.
-          </p>
-          <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
-            <Field id="file" label="CSV file">
-              <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-            </Field>
-            <Field id="import-tags" label="Tags for everyone in the file (optional)">
-              <Input id="import-tags" name="tags" maxLength={400} />
-            </Field>
-            <Field id="import-notice" label="Notice every row agreed to (optional)" hint="Unless a row's own column says otherwise.">
-              <Input id="import-notice" name="notice_version" maxLength={60} />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="demo" /> Sample contacts, for trying the simulated email provider
-            </label>
-          </ActionForm>
-        </Card>
+        {stats.map((s) => (
+          <Link key={s.label} href={listHref(base, { q: "", tag: "", reach: s.reach, page: 1 })} className="mos-glass-stat">
+            <span className="glass-stat-label block">{s.label}</span>
+            <span className="glass-stat-value block">{n(s.value)}</span>
+          </Link>
+        ))}
       </div>
 
-      <Card role="region" className="flex flex-col gap-3" aria-labelledby="suppressions">
-        <h2 id="suppressions" className="font-medium">
-          Do-not-contact list
-        </h2>
-        <p className="text-[13px] text-fg-muted">
-          Addresses no brand of the organization ever sends marketing to: people who unsubscribed, addresses that no longer
-          work, spam complaints and the ones people add. Only a scrambled copy of each address is kept, and nothing takes one
-          off the list.
-        </p>
-        {suppressions.length === 0 ? (
-          <p className="text-sm">Nobody on the list yet.</p>
+      <Card className="mb-4 flex flex-col gap-4">
+        <form className="flex flex-wrap items-center gap-2" method="get" role="search">
+          {filter.reach ? <input type="hidden" name="reach" value={filter.reach} /> : null}
+          {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+          <label htmlFor="q" className="sr-only">
+            Search
+          </label>
+          <Input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Search a name, email or phone"
+            maxLength={320}
+            className="min-w-0 flex-1 basis-60"
+          />
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Who" className="mos-segmented">
+            {REACH_CHOICES.map((c) =>
+              c.value === filter.reach ? (
+                <span key={c.value} aria-current="page">
+                  {c.label}
+                </span>
+              ) : (
+                <Link key={c.value} href={listHref(base, { ...filter, reach: c.value }, 1)}>
+                  {c.label}
+                </Link>
+              ),
+            )}
+          </nav>
+          {tags.length ? (
+            <nav aria-label="Popular tags" className="flex flex-wrap gap-1.5">
+              {tags.slice(0, 10).map(([t, count]) => (
+                <Link
+                  key={t}
+                  href={listHref(base, { ...filter, tag: t === tag ? "" : t }, 1)}
+                  aria-current={t === tag ? "page" : undefined}
+                  title={`${people(count)}`}
+                >
+                  <Badge tone={t === tag ? "accent" : "neutral"}>
+                    #{t} · {count}
+                  </Badge>
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="font-medium" data-testid="contacts-matched">
+            {isNarrowed ? `${people(total)} match` : people(total)}
+          </span>
+          {isNarrowed ? (
+            <Link className="text-accent hover:underline" href={`${base}/contacts`}>
+              Clear
+            </Link>
+          ) : null}
+        </div>
+
+        {contacts.length === 0 ? (
+          <EmptyState title={page > 1 ? "No more contacts" : isNarrowed ? "No contacts match" : "No contacts yet"}>
+            {isNarrowed ? "Try part of the name, or fewer filters." : "Add someone, or import a file."}
+          </EmptyState>
         ) : (
+          <ActionForm action={retagContacts.bind(null, org, brand)} submitLabel="Apply" variant="secondary" className="flex flex-col gap-3">
+            <input type="hidden" name="q" value={q} />
+            <input type="hidden" name="tag" value={tag} />
+            <input type="hidden" name="reach" value={filter.reach} />
+            <ul className="divide-y divide-border" data-testid="contacts">
+              {contacts.map((c) => {
+                const label = c.name || c.email || c.phone || "Contact";
+                const sub = c.name ? c.email || c.phone : c.email && c.phone ? c.phone : null;
+                return (
+                  <li key={c.id} className="flex items-center gap-3 py-2.5">
+                    <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
+                        {label}
+                      </Link>
+                      {sub ? <span className="block truncate text-[13px] text-fg-muted">{sub}</span> : null}
+                    </span>
+                    <span className="hidden flex-wrap justify-end gap-1 md:flex">
+                      {c.tags.slice(0, 3).map((t) => (
+                        <Badge key={t}>#{t}</Badge>
+                      ))}
+                      {c.tags.length > 3 ? <Badge>+{c.tags.length - 3}</Badge> : null}
+                    </span>
+                    <span className="flex shrink-0 gap-1">
+                      {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                      {c.channels.email?.reachable ? <Badge tone="success">Email</Badge> : null}
+                      {c.channels.whatsapp?.reachable ? <Badge tone="success">WhatsApp</Badge> : null}
+                      {!c.channels.email?.reachable && !c.channels.whatsapp?.reachable ? (
+                        <Badge tone="warning">Not reachable</Badge>
+                      ) : null}
+                    </span>
+                    <span className="hidden w-24 shrink-0 text-right text-[13px] text-fg-muted sm:block">{when(c.created_at)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {pages.line || pages.newer !== null || pages.older !== null ? (
+              <nav aria-label="More contacts" className="flex flex-wrap items-center gap-4 text-sm" data-testid="contacts-pages">
+                {pages.line ? <span className="text-fg-muted">{pages.line}</span> : null}
+                {pages.newer !== null ? (
+                  <Link className="text-accent hover:underline" href={listHref(base, filter, pages.newer)}>
+                    Newer contacts
+                  </Link>
+                ) : null}
+                {pages.older !== null ? (
+                  <Link className="text-accent hover:underline" href={listHref(base, filter, pages.older)}>
+                    Older contacts
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+            <fieldset className="mos-liquid flex flex-wrap items-end gap-3 p-3" aria-label="Tag several at once">
+              <Field id="bulk-op" label="Change">
+                <Select id="bulk-op" name="op" defaultValue="add">
+                  <option value="add">Add</option>
+                  <option value="remove">Remove</option>
+                </Select>
+              </Field>
+              <Field id="bulk-tags" label="Tag names">
+                <Input id="bulk-tags" name="tags" maxLength={400} placeholder="vip, monsoon" />
+              </Field>
+              <Field id="bulk-scope" label="On">
+                <Select id="bulk-scope" name="scope" defaultValue="ticked">
+                  <option value="ticked">The ones I ticked</option>
+                  <option value="all">{isNarrowed ? `All ${n(total)} that match` : `All ${n(total)}`}</option>
+                </Select>
+              </Field>
+            </fieldset>
+          </ActionForm>
+        )}
+      </Card>
+
+      <Card role="region" className="flex flex-col gap-3" aria-labelledby="suppressions">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="suppressions" className="font-medium">
+            Do-not-contact list
+          </h2>
+          <span className="text-[13px] text-fg-muted">
+            {suppressions.length ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} addresses` : "Empty"}
+          </span>
+        </div>
+        {suppressions.length ? (
           <ul className="divide-y divide-border text-sm" data-testid="suppressions">
             {suppressions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
                 <Badge tone="danger">{suppressionLabel(s.reason)}</Badge>
-                <span>{s.contact ? s.contact.email || s.contact.phone : "An address no contact of this brand has"}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {s.contact ? s.contact.email || s.contact.phone : "An address no contact of this brand has"}
+                </span>
                 <span className="text-[13px] text-fg-muted">
-                  {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)} · {s.source}
+                  {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
                 </span>
               </li>
             ))}
           </ul>
-        )}
-        <ActionForm
-          action={suppressAddress.bind(null, org, brand)}
-          submitLabel="Add to the list"
-          variant="secondary"
-          resetOnSuccess
-          className="flex flex-wrap items-end gap-3"
-        >
-          <Field id="suppress-channel" label="Channel">
-            <Select id="suppress-channel" name="channel" defaultValue="email">
-              <option value="email">Email</option>
-              <option value="whatsapp">WhatsApp</option>
-            </Select>
-          </Field>
-          <Field id="suppress-address" label="Address">
-            <Input id="suppress-address" name="address" required maxLength={320} />
-          </Field>
-          <Field id="suppress-note" label="Why">
-            <Input id="suppress-note" name="note" required maxLength={180} placeholder="Asked us by phone to stop" />
-          </Field>
-        </ActionForm>
+        ) : null}
+        <Disclosure label="Add an address" openLabel="Hide">
+          <div className="pt-3">
+            <ActionForm
+              action={suppressAddress.bind(null, org, brand)}
+              submitLabel="Add to the list"
+              variant="secondary"
+              resetOnSuccess
+              className="flex flex-wrap items-end gap-3"
+            >
+              <Field id="suppress-channel" label="Channel">
+                <Select id="suppress-channel" name="channel" defaultValue="email">
+                  <option value="email">Email</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </Select>
+              </Field>
+              <Field id="suppress-address" label="Address">
+                <Input id="suppress-address" name="address" required maxLength={320} />
+              </Field>
+              <Field id="suppress-note" label="Why">
+                <Input id="suppress-note" name="note" required maxLength={180} placeholder="Asked us by phone to stop" />
+              </Field>
+            </ActionForm>
+          </div>
+        </Disclosure>
       </Card>
     </>
   );

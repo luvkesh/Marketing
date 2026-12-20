@@ -31,7 +31,7 @@ const syncsOf = (client: Client, path: Path) =>
 
 
 /** Lead scoring (growth backlog EG.5): the brand's contacts ranked by what they did, each
- * score with the facts behind it, worked out in code by rule lead-score@1. */
+ * score with the facts behind it, worked out in code by rule lead-score@2. */
 export default async function Leads({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);

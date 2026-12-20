@@ -6,7 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
-import { count } from "@/lib/numbers";
+import { count } from "./numbers";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
@@ -80,41 +80,133 @@ export function tagsOf(value: string): string[] {
 
 /** "1,204 contacts, 980 can be emailed". */
 export function summaryLine(total: number, reachable: Record<string, number>): string {
-  const n = (v: number) => count(v);
+  const n = count;
   const parts = [`${n(total)} ${total === 1 ? "contact" : "contacts"}`];
   if (reachable.email !== undefined) parts.push(`${n(reachable.email)} can be emailed`);
   if (reachable.whatsapp !== undefined) parts.push(`${n(reachable.whatsapp)} on WhatsApp`);
   return parts.join(", ");
 }
 
+/** Exporting contacts as a file: `contacts.export`, owners and admins only. */
+export const EXPORT_ROLES: readonly string[] = ["owner", "admin"];
+
 /** Contacts shown on one page of the list. */
 export const CONTACTS_PER_PAGE = 100;
-/** The API reads at most 100,000 contacts in (its ``offset`` limit). */
+/** The API reads at most 100,000 contacts in (its `offset` limit). */
 const LAST_PAGE = 1000;
 
-/** The list's page from the address (``?page=3``): a whole number from 1, else the first. */
-export function pageOf(value: string | string[] | undefined): number {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || !/^\d{1,4}$/.test(raw)) return 1;
-  return Math.min(LAST_PAGE, Math.max(1, Number(raw)));
+/** Who the list shows, by whether a channel can reach them now. */
+export const REACH_CHOICES = [
+  { value: "", label: "Everyone" },
+  { value: "email", label: "Emailable" },
+  { value: "whatsapp", label: "On WhatsApp" },
+  { value: "no-email", label: "Not emailable" },
+  { value: "no-whatsapp", label: "Not on WhatsApp" },
+] as const;
+
+export type ContactFilter = { q: string; tag: string; reach: string; page: number };
+
+type Param = string | string[] | undefined;
+const first = (v: Param): string => (Array.isArray(v) ? v[0] : v) ?? "";
+
+/** The list's filters from the address (`?q=asha&tag=goa&reach=no-email&page=2`); anything odd is dropped. */
+export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: Param }): ContactFilter {
+  const reach = first(query.reach);
+  const raw = first(query.page);
+  const page = /^\d{1,4}$/.test(raw) ? Math.min(LAST_PAGE, Math.max(1, Number(raw))) : 1;
+  return {
+    q: first(query.q).trim().slice(0, 320),
+    tag: first(query.tag).trim().toLowerCase().slice(0, 40),
+    reach: REACH_CHOICES.some((c) => c.value === reach) ? reach : "",
+    page,
+  };
 }
 
-/**
- * One page of the list, read with one row more than it shows so the page knows whether
- * another follows: "Contacts 101 to 200 of 4,312" and which neighbours exist.
- */
-export function pageOfList<T>(
-  rows: T[],
-  page: number,
-  total: number | null,
-): { shown: T[]; line: string | null; newer: number | null; older: number | null } {
-  const shown = rows.slice(0, CONTACTS_PER_PAGE);
-  const older = rows.length > CONTACTS_PER_PAGE && page < LAST_PAGE ? page + 1 : null;
-  const newer = page > 1 ? page - 1 : null;
-  if (older === null && newer === null) return { shown, line: null, newer, older };
-  const from = (page - 1) * CONTACTS_PER_PAGE + 1;
-  const to = from + shown.length - 1;
-  const n = (v: number) => count(v);
-  const line = shown.length === 0 ? "No more contacts." : `Contacts ${n(from)} to ${n(to)}${total !== null ? ` of ${n(total)}` : ""}, newest first.`;
-  return { shown, line, newer, older };
+/** The API's query for a filter (without paging). */
+export function apiFilter(f: ContactFilter): {
+  q?: string;
+  tag?: string;
+  reachable_on?: Channel;
+  unreachable_on?: Channel;
+} {
+  const out: { q?: string; tag?: string; reachable_on?: Channel; unreachable_on?: Channel } = {};
+  if (f.q) out.q = f.q;
+  if (f.tag) out.tag = f.tag;
+  if (f.reach === "email" || f.reach === "whatsapp") out.reachable_on = f.reach;
+  if (f.reach === "no-email") out.unreachable_on = "email";
+  if (f.reach === "no-whatsapp") out.unreachable_on = "whatsapp";
+  return out;
 }
+
+export const narrowed = (f: ContactFilter): boolean => Boolean(f.q || f.tag || f.reach);
+
+/** The address of the list with this filter (and page, from 2). */
+export function listHref(base: string, f: ContactFilter, page = 1, path = "contacts"): string {
+  const search = new URLSearchParams();
+  if (f.q) search.set("q", f.q);
+  if (f.tag) search.set("tag", f.tag);
+  if (f.reach) search.set("reach", f.reach);
+  if (page > 1) search.set("page", String(page));
+  const s = search.toString();
+  return `${base}/${path}${s ? `?${s}` : ""}`;
+}
+
+/** "Contacts 101 to 200 of 1,204, newest first." and the pages either side, if any. */
+export function pageLine(
+  total: number,
+  page: number,
+  shown: number,
+): { line: string; newer: number | null; older: number | null } {
+  const n = count;
+  if (total === 0 || shown === 0) return { line: "", newer: page > 1 ? page - 1 : null, older: null };
+  const from = (page - 1) * CONTACTS_PER_PAGE + 1;
+  const to = from + shown - 1;
+  const line = total <= CONTACTS_PER_PAGE && page === 1 ? "" : `Contacts ${n(from)} to ${n(to)} of ${n(total)}, newest first.`;
+  return {
+    line,
+    newer: page > 1 ? page - 1 : null,
+    older: to < total && page < LAST_PAGE ? page + 1 : null,
+  };
+}
+
+export type Retagged = Schemas["RetagOut"];
+
+/** What a bulk tag change did, in one sentence. */
+export function retagLine(r: Retagged): string {
+  const n = count;
+  const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
+  if (r.matched === 0) return "No contacts matched, so nothing changed.";
+  const parts = [`Tags changed on ${people(r.changed)}`];
+  if (r.unchanged) parts.push(`${people(r.unchanged)} already had them`);
+  if (r.too_many_tags) parts.push(`${people(r.too_many_tags)} left as they were (20 tags is the most)`);
+  if (r.not_found) parts.push(`${people(r.not_found)} no longer here`);
+  return `${parts.join(", ")}.`;
+}
+
+export type TimelineItem = Schemas["TimelineItemOut"];
+export type OrderTotal = Schemas["OrderTotalOut"];
+
+/** The badge tone of a timeline item. */
+export function timelineTone(item: TimelineItem): Tone {
+  const bad = ["failed", "bounce", "complaint", "unsubscribe", "opted_out", "expired", "refunded"];
+  if (item.status && bad.includes(item.status)) return "danger";
+  if (item.kind === "order" || item.status === "recovered" || item.status === "read") return "success";
+  if (item.kind === "consent") return item.status === "opted_in" ? "success" : "danger";
+  if (item.status === "skipped" || item.status === "unknown") return "warning";
+  return "neutral";
+}
+
+/** Where a timeline item's record is shown in the app, when it has a page. */
+export function timelineHref(base: string, item: TimelineItem): string | null {
+  if (!item.ref_id) return null;
+  if (item.ref_type === "email_campaign") return `${base}/email/${item.ref_id}`;
+  if (item.ref_type === "whatsapp_broadcast") return `${base}/whatsapp/broadcasts/${item.ref_id}`;
+  return null;
+}
+
+/** The order status words: paid, part refunded, refunded. */
+export const ORDER_STATUS: Record<string, string> = {
+  paid: "Paid",
+  part_refunded: "Part refunded",
+  refunded: "Refunded",
+};

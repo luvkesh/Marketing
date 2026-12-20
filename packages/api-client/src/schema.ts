@@ -2966,7 +2966,7 @@ export interface paths {
         };
         /**
          * List Contacts
-         * @description Newest first. ``reachable_on`` keeps only contacts that channel can reach now.
+         * @description Newest first, narrowed by the search, a tag and who each channel can reach now.
          */
         get: operations["list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get"];
         put?: never;
@@ -2975,6 +2975,48 @@ export interface paths {
          * @description 409 ``contact_exists`` when the brand has a contact with this address already.
          */
         post: operations["add_contact_api_v1_orgs__org_id__brands__brand_id__contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Contacts
+         * @description How many contacts the same filters as the list cover.
+         */
+        get: operations["count_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Contacts
+         * @description The contacts the filters cover as a CSV file, newest first, in the import's columns
+         *     then each channel's status now. At most 50,000 (413 ``too_many_contacts``). Audited
+         *     (``contacts.exported``, no addresses).
+         */
+        get: operations["export_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3020,6 +3062,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retag Contacts
+         * @description Adds and removes tags on many contacts at once. 413 ``too_many_contacts`` when the
+         *     filters cover more than 10,000; 422 when a tag is both added and removed, or neither
+         *     or both of ``contact_ids`` and ``matching`` are given.
+         */
+        post: operations["retag_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_tags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}": {
         parameters: {
             query?: never;
@@ -3057,6 +3121,27 @@ export interface paths {
          *     ``consent_in_future``.
          */
         post: operations["record_consent_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contact Timeline
+         * @description What the brand and the person did, newest first: added, consent, emails, WhatsApp
+         *     broadcasts, messages and replies, bookings started and orders.
+         */
+        get: operations["contact_timeline_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__timeline_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15380,6 +15465,26 @@ export interface components {
             /** Tags */
             tags: string[];
         };
+        /** ContactFilter */
+        ContactFilter: {
+            /**
+             * Q
+             * @description Part of a name or an email address, or four or more digits of a phone number; case ignored.
+             */
+            q?: string | null;
+            /**
+             * Reachable On
+             * @description Only contacts this channel can reach now.
+             */
+            reachable_on?: ("email" | "whatsapp") | null;
+            /** Tag */
+            tag?: string | null;
+            /**
+             * Unreachable On
+             * @description Only contacts this channel cannot reach now (no address, no consent, opted out or suppressed).
+             */
+            unreachable_on?: ("email" | "whatsapp") | null;
+        };
         /** ContactIn */
         ContactIn: {
             /** Consent */
@@ -15728,6 +15833,11 @@ export interface components {
              * @description Why it is unavailable.
              */
             reason?: string | null;
+        };
+        /** CountOut */
+        CountOut: {
+            /** Count */
+            count: number;
         };
         /** CreatorOut */
         CreatorOut: {
@@ -18601,12 +18711,12 @@ export interface components {
             name: string | null;
             /**
              * Not Counted
-             * @default Email opens and clicks are not tracked, and orders are not linked to contacts, so neither counts yet.
+             * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.
              */
             not_counted: string;
             /**
              * Rule
-             * @default lead-score@1
+             * @default lead-score@2
              */
             rule: string;
             score: components["schemas"]["MetricValue"];
@@ -20510,6 +20620,35 @@ export interface components {
             source: string;
             /** Value Minor */
             value_minor: number;
+        };
+        /** OrderTotalOut */
+        OrderTotalOut: {
+            /**
+             * Classification
+             * @default measured
+             * @constant
+             */
+            classification: "measured";
+            /** Currency */
+            currency: string;
+            /**
+             * First At
+             * Format: date-time
+             */
+            first_at: string;
+            /** Gross Minor */
+            gross_minor: number;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Net Minor */
+            net_minor: number;
+            /** Orders */
+            orders: number;
+            /** Refunded Minor */
+            refunded_minor: number;
         };
         /** OrdersIn */
         OrdersIn: {
@@ -24037,6 +24176,39 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** RetagIn */
+        RetagIn: {
+            /** Add */
+            add?: string[];
+            /**
+             * Contact Ids
+             * @description These contacts (at most 500). Give this or ``matching``.
+             */
+            contact_ids?: string[] | null;
+            /** @description Every contact these filters cover (at most 10,000). Give this or ``contact_ids``. */
+            matching?: components["schemas"]["ContactFilter"] | null;
+            /** Remove */
+            remove?: string[];
+        };
+        /** RetagOut */
+        RetagOut: {
+            /** Changed */
+            changed: number;
+            /** Matched */
+            matched: number;
+            /**
+             * Not Found
+             * @description Ids given that are not this brand's contacts.
+             */
+            not_found: number;
+            /**
+             * Too Many Tags
+             * @description Left as they were: more than 20 tags.
+             */
+            too_many_tags: number;
+            /** Unchanged */
+            unchanged: number;
+        };
         /** RetireIn */
         RetireIn: {
             /** Note */
@@ -27386,6 +27558,67 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** TimelineItemOut */
+        TimelineItemOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Channel */
+            channel: ("email" | "whatsapp") | null;
+            /** Currency */
+            currency: string | null;
+            /** Detail */
+            detail: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "contact_added" | "consent" | "email" | "email_event" | "whatsapp_broadcast" | "whatsapp_message" | "whatsapp_reply" | "checkout" | "order";
+            /** Ref Id */
+            ref_id: string | null;
+            /**
+             * Ref Type
+             * @description The record it comes from.
+             */
+            ref_type: string | null;
+            /** Status */
+            status: string | null;
+            /**
+             * Title
+             * @description What happened, in words.
+             */
+            title: string;
+            /**
+             * Value Minor
+             * @description Orders and bookings: integer minor units.
+             */
+            value_minor: number | null;
+        };
+        /** TimelineOut */
+        TimelineOut: {
+            /**
+             * Items
+             * @description Newest first.
+             */
+            items: components["schemas"]["TimelineItemOut"][];
+            /**
+             * Orders
+             * @description The contact's orders by currency (never added across currencies).
+             */
+            orders: components["schemas"]["OrderTotalOut"][];
+            /**
+             * Orders Matchable
+             * @description False when no order has named a customer yet, so none can be matched.
+             */
+            orders_matchable: boolean;
+            /**
+             * Orders Note
+             * @default Orders are matched by the contact's email address or phone number. An order named only by your own customer id is not shown.
+             */
+            orders_note: string;
+        };
         /**
          * TouchpointBody
          * @description Where the customer came from before the order: the landing page's address (its UTM
@@ -29663,7 +29896,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "form_signup" | "double_opt_in" | "whatsapp_message" | "broadcast_read";
+            kind: "form_signup" | "double_opt_in" | "whatsapp_message" | "broadcast_read" | "purchase";
             /** Label */
             label: string;
             /** Points */
@@ -36569,12 +36802,13 @@ export interface operations {
     list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get: {
         parameters: {
             query?: {
-                tag?: string | null;
-                reachable_on?: ("email" | "whatsapp") | null;
-                /** @description An exact email address or phone number. */
-                q?: string | null;
                 limit?: number;
                 offset?: number;
+                tag?: string | null;
+                reachable_on?: ("email" | "whatsapp") | null;
+                unreachable_on?: ("email" | "whatsapp") | null;
+                /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
+                q?: string | null;
             };
             header?: never;
             path: {
@@ -36628,6 +36862,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_count_get: {
+        parameters: {
+            query?: {
+                tag?: string | null;
+                reachable_on?: ("email" | "whatsapp") | null;
+                unreachable_on?: ("email" | "whatsapp") | null;
+                /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
+                q?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_export_get: {
+        parameters: {
+            query?: {
+                tag?: string | null;
+                reachable_on?: ("email" | "whatsapp") | null;
+                unreachable_on?: ("email" | "whatsapp") | null;
+                /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
+                q?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contacts as CSV. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
             /** @description Validation Error */
@@ -36696,6 +37006,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retag_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_tags_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetagIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetagOut"];
                 };
             };
             /** @description Validation Error */
@@ -36803,6 +37149,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contact_timeline_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__timeline_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                contact_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineOut"];
                 };
             };
             /** @description Validation Error */

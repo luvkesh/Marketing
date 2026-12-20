@@ -333,7 +333,7 @@ export default function CssLibrary() {
               </div>
               <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
-                  mos-range (a liquid glass slider; the filled part follows --value)
+                  mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
                 <input
                   id="lib-range"
@@ -342,7 +342,7 @@ export default function CssLibrary() {
                   max={100}
                   defaultValue={40}
                   className="mos-range max-w-sm"
-                  style={{ ["--value" as string]: "40%" }}
+                  style={{ ["--at" as string]: 0.4 }}
                 />
               </div>
               <Tabs defaultValue="one">
@@ -357,7 +357,7 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
-              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--value": "40%" }} />`}</Code>
+              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>
         </Section>

@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Liquid Glass sliders everywhere" (no migration, CSS library only).
+  - Owner 2026-12-20: "Use Liquid Glass style instead please - everywhere" (reference: clear glass pill knobs over a slim filled track). Every slider now uses the library look: `mos-range` (landing budget demo, /css-lib, and the goal/idea importance sliders, which were the browser's own slider) and the setup kit's `mos-stops`. Knob: a see-through glass pill (46 by 28 px) with a bright rim, light at the top-left, a diagonal sheen and a soft shadow; track: 8 px, emerald fill, white (light) or soft grey (dark) for the rest. New tokens `--mos-range-track*` and `--mos-knob-*` in all three theme blocks.
+  - The fill is now set with `--at` (a share from 0 to 1, was `--value` in percent), so the green ends under the knob's middle at every position.
+  - Verified: web vitest (606), typecheck, lint; sliders rendered in Chromium in light and dark from the library CSS. Firefox draws the fill with its own progress part.
 - PR "Rename the product to AutoGrow X, with the owner's AUTOGROWX logo" (no migration).
   - Owner 2026-12-20: "SuperGrow OS can be AUTOGROW X", with their own logo (forest green letters, a gold arrow rising through the X), then "1 is good but make the GR exactly like in this image". The name in words is "AutoGrow X" (`SITE_NAME`): page titles, tab titles, installed app, admin area, export page, alerts, the email sender's default name.
   - Logo: the wordmark redrawn as clean vector lines (`BrandLogo`), with the G and R drawn after the owner's picture; app icon and favicon are the logo's X and gold arrow on forest green (`BrandGlyph`; app/icon.svg, favicon.ico, public/icon-192/512, maskable 512, apple-touch-icon). Colours in the library, `packages/ui/src/css/brand.css` (`mos-logo`, `--mos-logo-ink` lighter green on dark pages), shown on /css-lib under "Logo". Share picture redrawn in green and gold. Phones show the X icon in the landing header so the buttons fit.

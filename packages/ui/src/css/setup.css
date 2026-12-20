@@ -409,51 +409,15 @@
 
 /* --- Slider -------------------------------------------------------------------------------- */
 
+/* The setup kit's slider: the liquid glass mos-range look (styles.css), set by --at (0 to 1). */
 .mos-stops {
-  --fill: 50%;
+  --at: 0.5;
   width: 100%;
   height: 2.5rem;
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
   cursor: pointer;
-}
-.mos-stops::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
-}
-.mos-stops::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
-}
-.mos-stops::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 34px;
-  height: 34px;
-  margin-top: -14px;
-  border-radius: 999px;
-  border: 0;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1.5px #d4a73a,
-    0 4px 14px rgb(0 0 0 / 0.22);
-}
-.mos-stops::-moz-range-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 0;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1.5px #d4a73a,
-    0 4px 14px rgb(0 0 0 / 0.22);
-}
-.mos-stops:focus-visible {
-  outline: 3px solid var(--mos-focus);
-  outline-offset: 4px;
-  border-radius: 12px;
 }
 /* The value, in a small bubble above the thumb. */
 .mos-stops-value {

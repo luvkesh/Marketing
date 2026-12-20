@@ -391,7 +391,7 @@ function BudgetDemo() {
             step={BUDGET_STEP}
             value={limit}
             className="mos-range"
-            style={{ "--value": `${((limit - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100}%` } as React.CSSProperties}
+            style={{ "--at": (limit - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN) } as React.CSSProperties}
             onChange={(e) => reset(Number(e.target.value))}
           />
         </div>

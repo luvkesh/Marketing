@@ -11,7 +11,7 @@ import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
-import { withDecimals } from "@/lib/metrics";
+import { withDecimals, withoutPadding } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
@@ -211,7 +211,7 @@ export default async function BrandHome({
             aria-label="Get started"
             className="flex flex-col items-start gap-5 overflow-hidden bg-linear-to-br from-accent-soft via-surface to-surface sm:flex-row sm:items-center"
           >
-            <Art name="sprout" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
+            <Art name="ai-team" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-semibold">Meet your AI marketing team</h2>
               <p className="mt-1 max-w-xl text-sm text-fg-muted">
@@ -390,7 +390,7 @@ export default async function BrandHome({
                                 <>
                                   <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
-                                    {target.target_value}
+                                    {withoutPadding(target.target_value)}
                                     {target.currency ? ` ${target.currency}` : ""}
                                   </span>{" "}
                                   by {dayLabel(goal.timeframe_end)}

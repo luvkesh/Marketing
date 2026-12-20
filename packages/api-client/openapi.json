@@ -12715,6 +12715,88 @@
         "title": "ConnectIn",
         "type": "object"
       },
+      "ConnectorAdsOut": {
+        "description": "How the platform runs paid campaigns, so a form offers only what it takes.",
+        "properties": {
+          "ad_group_objectives": {
+            "description": "Objectives whose campaigns carry an ad group (Meta: ad set) made here.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ad Group Objectives",
+            "type": "array"
+          },
+          "ad_objectives": {
+            "description": "Objectives whose campaigns carry an ad made here from approved creative.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ad Objectives",
+            "type": "array"
+          },
+          "age_steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ages it targets in ranges starting on these (None: any whole year).",
+            "title": "Age Steps"
+          },
+          "audience_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Audience Fields",
+            "type": "array"
+          },
+          "budget_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Budget Kinds",
+            "type": "array"
+          },
+          "kpis": {
+            "description": "Registry KPIs a campaign's own numbers give, so it can be judged on them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "objectives": {
+            "description": "The platform's objectives (campaign types); the first is the default.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "objectives",
+          "ad_objectives",
+          "ad_group_objectives",
+          "budget_kinds",
+          "audience_fields",
+          "age_steps",
+          "kpis"
+        ],
+        "title": "ConnectorAdsOut",
+        "type": "object"
+      },
       "ConnectorOut": {
         "properties": {
           "actions": {
@@ -12723,6 +12805,17 @@
             },
             "title": "Actions",
             "type": "array"
+          },
+          "ads": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectorAdsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when it runs paid campaigns."
           },
           "channel": {
             "title": "Channel",

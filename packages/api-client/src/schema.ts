@@ -14505,10 +14505,49 @@ export interface components {
             /** Platform */
             platform: string;
         };
+        /**
+         * ConnectorAdsOut
+         * @description How the platform runs paid campaigns, so a form offers only what it takes.
+         */
+        ConnectorAdsOut: {
+            /**
+             * Ad Group Objectives
+             * @description Objectives whose campaigns carry an ad group (Meta: ad set) made here.
+             */
+            ad_group_objectives: string[];
+            /**
+             * Ad Objectives
+             * @description Objectives whose campaigns carry an ad made here from approved creative.
+             */
+            ad_objectives: string[];
+            /**
+             * Age Steps
+             * @description Ages it targets in ranges starting on these (None: any whole year).
+             */
+            age_steps: number[] | null;
+            /** Audience Fields */
+            audience_fields: string[];
+            /** Budget Kinds */
+            budget_kinds: string[];
+            /**
+             * Kpis
+             * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
+             */
+            kpis: string[];
+            /** Name */
+            name: string;
+            /**
+             * Objectives
+             * @description The platform's objectives (campaign types); the first is the default.
+             */
+            objectives: string[];
+        };
         /** ConnectorOut */
         ConnectorOut: {
             /** Actions */
             actions: string[];
+            /** @description Set when it runs paid campaigns. */
+            ads?: components["schemas"]["ConnectorAdsOut"] | null;
             /** Channel */
             channel: string;
             /**

@@ -150,7 +150,7 @@ export function RangeChoice({
           value={at}
           aria-valuetext={stop?.label}
           onChange={(e) => setAt(Number(e.target.value))}
-          style={{ "--fill": `${fill}%` } as CSSProperties}
+          style={{ "--at": fill / 100 } as CSSProperties}
         />
         <input type="hidden" name={name} value={stop?.value ?? ""} />
       </div>

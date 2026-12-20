@@ -243,7 +243,7 @@ export default async function Autonomy({
                 </Field>
                 <details
                   open={Boolean(scope?.channel || scope?.action_type)}
-                  className="group rounded-md border border-border p-3"
+                  className="group"
                 >
                   <summary className="cursor-pointer text-sm font-medium text-accent">
                     Only one channel or kind of action (optional)

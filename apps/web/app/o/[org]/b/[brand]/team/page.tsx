@@ -70,10 +70,10 @@ export default async function Team({
                 return (
                   <tr key={m.id} aria-label={m.email}>
                     <td className="px-4 py-2">
-                      <p className="font-medium">
+                      <p className="font-medium wrap-anywhere">
                         {m.name ?? m.email} {self ? <Badge tone="info">You</Badge> : null}
                       </p>
-                      {m.name ? <p className="text-[13px] text-fg-muted">{m.email}</p> : null}
+                      {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
                     <td className="px-4 py-2">{roleLabel(m.role)}</td>
                     <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
@@ -133,11 +133,11 @@ export default async function Team({
               {canManage ? "Invite someone below." : "Owners and admins invite people."}
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y divide-border">
               {invitations.map((i) => (
-                <li key={i.id} aria-label={`Invitation for ${i.email}`} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                <li key={i.id} aria-label={`Invitation for ${i.email}`} className="flex min-w-0 flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{i.email}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">{i.email}</span>
                     <Badge tone="neutral">{roleLabel(i.role)}</Badge>
                     {i.status === "expired" ? <Badge tone="warning">Expired</Badge> : null}
                   </div>

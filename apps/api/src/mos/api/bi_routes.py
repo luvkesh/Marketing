@@ -257,17 +257,18 @@ async def import_products(
                 await session.scalars(select(Product).where(Product.brand_id == s.brand_id))
             ).all()
         }
-        created = updated = 0
+        created = updated = archived = 0
         for row in parsed.rows:
             if row["sku"] in existing:
-                await crud.update_row(
-                    session, s.ctx, Product, s.brand_id, existing[row["sku"]].id, row
-                )
+                found = existing[row["sku"]]
+                # An archived product is updated and stays archived; the result says so.
+                archived += found.status == "archived"
+                await crud.update_row(session, s.ctx, Product, s.brand_id, found.id, row)
                 updated += 1
             else:
                 await crud.create_row(session, s.ctx, Product, s.brand_id, row)
                 created += 1
-    return ImportOut(created=created, updated=updated, errors=[])
+    return ImportOut(created=created, updated=updated, errors=[], archived_updated=archived)
 
 
 # --- markets & competitors ---------------------------------------------------------------------

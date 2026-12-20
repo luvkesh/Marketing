@@ -82,7 +82,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   for (const name of ["Times shown", "Visits where people stayed"]) {
     const kpi = numbers.getByRole("group", { name });
     await expect(kpi.getByText("—")).toBeVisible();
-    await expect(kpi.getByText(/^Unavailable, not zero: .+/)).toBeVisible();
+    await expect(kpi.getByText(/^Unavailable, not zero\. .+/)).toBeVisible();
     await expect(kpi.getByText("Demo data")).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Show report details" }).click();

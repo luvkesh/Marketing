@@ -6,10 +6,10 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { NewScheduledTask } from "@/components/new-scheduled-task";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { resultsName } from "@/lib/kpi-names";
 import {
   KIND_LABEL,
   KIND_KEYS,
-  kpiLabel,
   MAX_ACTIVE,
   PERMISSION_LABEL,
   RESULT_LINK,
@@ -62,7 +62,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
   const kindByKey = new Map(kinds.map((k) => [k.key, k]));
   // The most asked-for first (the API lists kinds by key).
   const allowed = KIND_KEYS.filter((k) => kindByKey.get(k)?.can_manage);
-  const kpiName = new Map(kpis.map((k) => [k.key, kpiLabel(k.key, k.name)]));
+  const kpiName = new Map(kpis.map((k) => [k.key, resultsName(k.key, k.name)]));
   const consoles = sources.filter((s) => s.connector === "search_console").map((s) => ({ id: s.id, name: s.name }));
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const email = new Map(members.map((m) => [m.user_id, m.email]));

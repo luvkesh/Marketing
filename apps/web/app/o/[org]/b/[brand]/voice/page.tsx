@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { plainReason } from "@/lib/comparisons";
 import { dateTime } from "@/lib/when";
 import { PERIODS, SOURCES, THEME_ROLES, periodDays, sourcesLine } from "@/lib/voice";
 
@@ -20,7 +21,9 @@ type Metric = Pick<
 
 
 function Number({ m }: { m: Metric }) {
+  const missing = m.status !== "ok" || m.value === null;
   return (
+    <span className="inline-flex flex-wrap items-baseline gap-2">
     <MetricValue
       value={m.value}
       status={m.status}
@@ -30,6 +33,8 @@ function Number({ m }: { m: Metric }) {
       reason={m.reason}
       realm={m.data_realm}
     />
+    {missing ? <span className="text-[13px] text-fg-muted">{plainReason(m.reason)}</span> : null}
+    </span>
   );
 }
 
@@ -109,9 +114,9 @@ export default async function Voice({
               Add a theme below, such as &quot;Refunds&quot; with the words refund, money back.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-border">
               {voice.themes.map((t) => (
-                <li key={t.key} aria-label={t.name} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                <li key={t.key} aria-label={t.name} className="flex flex-col gap-2 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">{t.name}</span>
                     <Link className="text-[13px] underline" href={here({ theme: t.key })}>
@@ -162,9 +167,9 @@ export default async function Voice({
             {messages.length === 0 ? (
               <p className="text-[13px] text-fg-muted">None in this period.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col divide-y divide-border">
                 {messages.map((m) => (
-                  <li key={m.id} className="rounded-md border border-border p-2 text-[13px]">
+                  <li key={m.id} className="py-2 text-[13px]">
                     <div className="flex flex-wrap gap-2 text-fg-muted">
                       <span>{SOURCES[m.source]}</span>
                       <span>{when(m.at)}</span>

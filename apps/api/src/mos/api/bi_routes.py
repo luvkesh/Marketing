@@ -43,6 +43,7 @@ from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.research.site import normalize_domain
 from mos.tenancy.models import Brand, Organization
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}")
@@ -256,17 +257,18 @@ async def import_products(
                 await session.scalars(select(Product).where(Product.brand_id == s.brand_id))
             ).all()
         }
-        created = updated = 0
+        created = updated = archived = 0
         for row in parsed.rows:
             if row["sku"] in existing:
-                await crud.update_row(
-                    session, s.ctx, Product, s.brand_id, existing[row["sku"]].id, row
-                )
+                found = existing[row["sku"]]
+                # An archived product is updated and stays archived; the result says so.
+                archived += found.status == "archived"
+                await crud.update_row(session, s.ctx, Product, s.brand_id, found.id, row)
                 updated += 1
             else:
                 await crud.create_row(session, s.ctx, Product, s.brand_id, row)
                 created += 1
-    return ImportOut(created=created, updated=updated, errors=[])
+    return ImportOut(created=created, updated=updated, errors=[], archived_updated=archived)
 
 
 # --- markets & competitors ---------------------------------------------------------------------
@@ -305,21 +307,33 @@ async def list_competitors(s: Read, maker: Maker) -> Any:
         return await crud.list_rows(session, Competitor, s.brand_id, Competitor.name)
 
 
+def _competitor_fields(body: CompetitorIn) -> dict[str, Any]:
+    """The competitor as stored: each website as its domain ("https://www.Rival.com/path" is
+    "rival.com"), once. Something that is not a domain is 422 ``invalid_domain``."""
+    fields = body.model_dump()
+    fields["domains"] = list(dict.fromkeys(normalize_domain(d) for d in body.domains if d.strip()))
+    return fields
+
+
 @router.post("/competitors", response_model=CompetitorOut, status_code=201, tags=["catalog"])
 async def create_competitor(body: CompetitorIn, s: WriteCatalog, maker: Maker) -> Any:
+    fields = _competitor_fields(body)
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
-        return await crud.create_row(session, s.ctx, Competitor, s.brand_id, body.model_dump())
+        await catalog.ensure_competitor_name_free(session, s.brand_id, body.name)
+        return await crud.create_row(session, s.ctx, Competitor, s.brand_id, fields)
 
 
 @router.put("/competitors/{competitor_id}", response_model=CompetitorOut, tags=["catalog"])
 async def put_competitor(
     competitor_id: UUID, body: CompetitorIn, s: WriteCatalog, maker: Maker
 ) -> Any:
+    fields = _competitor_fields(body)
     async with tenant_session(s.ctx, maker) as session:
-        return await crud.update_row(
-            session, s.ctx, Competitor, s.brand_id, competitor_id, body.model_dump()
+        await catalog.ensure_competitor_name_free(
+            session, s.brand_id, body.name, except_id=competitor_id
         )
+        return await crud.update_row(session, s.ctx, Competitor, s.brand_id, competitor_id, fields)
 
 
 @router.delete("/competitors/{competitor_id}", status_code=204, tags=["catalog"])

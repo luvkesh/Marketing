@@ -100,7 +100,7 @@ export default async function Inbox({
               ? "rounded-full border border-danger px-3 py-1 font-medium text-danger"
               : "rounded-full border border-border px-3 py-1 hover:bg-surface-muted"
           }
-          aria-pressed={needsPerson}
+          aria-current={needsPerson ? "page" : undefined}
           href={inboxHref(base, kind, !needsPerson)}
         >
           {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${counts.needs_person ?? 0})`}

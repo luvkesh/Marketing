@@ -25,14 +25,18 @@ export default async function DevSignIn({
     admin?: string;
     add?: string;
     hint?: string;
+    email?: string;
   }>;
 }) {
   if (!config().devAuthSecret) notFound();
-  const { returnTo, error, step_up, admin: adminParam, add, hint } = await searchParams;
+  const { returnTo, error, step_up, admin: adminParam, add, hint, email: typed } = await searchParams;
   const admin = adminParam === "1";
   const stepUp = admin || step_up === "1";
   const returnPath = safeReturnTo(returnTo);
-  const email = admin ? undefined : stepUp ? (await readSession(orgOfPath(returnPath)))?.email : hint;
+  // After an error the address that was typed comes back, so it can be corrected.
+  const email =
+    typed?.slice(0, 254) ??
+    (admin ? undefined : stepUp ? (await readSession(orgOfPath(returnPath)))?.email : hint);
   return (
     <WelcomeFrame>
       <div className="mos-liquid welcome-card w-full max-w-sm p-7 sm:p-8">

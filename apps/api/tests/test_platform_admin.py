@@ -201,3 +201,17 @@ async def test_the_platform_role_can_do_nothing_else(
     assert unscoped == 0
     assert scoped is not None
     assert scoped > 0
+
+
+async def test_a_reason_of_only_spaces_is_refused(client: AsyncClient) -> None:
+    org = await make_org(client)
+    blank = await change(client, org.org_id, "suspend", reason="     ")
+    assert (blank.status_code, blank.json()["code"]) == (422, "validation_failed")
+    # Nothing changed: the organization is still active.
+    assert (await change(client, org.org_id, "resume")).json()["code"] == "already_active"
+    plan = await client.put(
+        f"/admin/v1/tenants/{org.org_id}/plan",
+        json={"plan_key": "unlimited", "reason": "    "},
+        headers=admin_auth(ADMIN),
+    )
+    assert (plan.status_code, plan.json()["code"]) == (422, "validation_failed")

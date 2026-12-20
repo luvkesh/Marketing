@@ -15,6 +15,7 @@ import {
   progressOf,
   stepOf,
   stepsLeft,
+  spendAnswer,
 } from "@/lib/onboarding";
 
 describe("guided setup", () => {
@@ -103,5 +104,23 @@ describe("guided setup", () => {
     expect(instagramHandleOf("instagram.com/acme")).toBe("acme");
     expect(instagramHandleOf("two words")).toBeNull();
     expect(instagramHandleOf("")).toBeNull();
+  });
+});
+
+describe("spendAnswer", () => {
+  const form = (value?: string) => {
+    const f = new FormData();
+    if (value !== undefined) f.set("marketing_budget_summary", value);
+    return f;
+  };
+
+  it("clears the answer when 'Not sure yet' is posted", () => {
+    expect(spendAnswer(form(""), "₹1L–₹5L")).toBeNull();
+  });
+
+  it("saves a new answer, and keeps the old one only when the field is not on the form", () => {
+    expect(spendAnswer(form("₹5L+"), "₹1L–₹5L")).toBe("₹5L+");
+    expect(spendAnswer(form(), "₹1L–₹5L")).toBe("₹1L–₹5L");
+    expect(spendAnswer(form(), undefined)).toBeNull();
   });
 });

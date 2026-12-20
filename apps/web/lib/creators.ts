@@ -1,4 +1,5 @@
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 const STATUS: Readonly<Record<string, { label: string; tone: Tone }>> = {
   new: { label: "New", tone: "accent" },
@@ -21,7 +22,7 @@ export function creatorStatus(status: string): { label: string; tone: Tone } {
 /** "12,400 followers", or a plain note when the platform shared no count (never 0). */
 export function followersText(followers: number | null): string {
   if (followers === null) return "Followers not shared by the platform";
-  return `${followers.toLocaleString("en-IN")} followers`;
+  return `${count(followers)} followers`;
 }
 
 interface Part {

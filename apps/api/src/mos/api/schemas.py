@@ -44,6 +44,7 @@ class OrganizationOut(OrmModel):
     name: str
     legal_name: str | None
     default_currency: str
+    country: str
     region: str
     status: str
     data_realm: str
@@ -53,6 +54,7 @@ class OrganizationCreate(BaseModel):
     name: Name
     brand_name: Name
     default_currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
+    country: str = Field(default="IN", pattern=r"^[A-Z]{2}$")
     timezone: TimeZone = "Asia/Kolkata"
 
 
@@ -60,12 +62,13 @@ class OrganizationUpdate(BaseModel):
     name: Name | None = None
     legal_name: str | None = Field(default=None, max_length=300)
     default_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
 
     @model_validator(mode="after")
     def _required_stay_set(self) -> "OrganizationUpdate":
         # Leaving a field out keeps it; sending null for one the organization must have
         # would break the row (NOT NULL), so it is refused here instead.
-        for field in ("name", "default_currency"):
+        for field in ("name", "default_currency", "country"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be empty")
         return self

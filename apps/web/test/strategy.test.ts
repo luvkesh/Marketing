@@ -66,6 +66,26 @@ describe("strategy", () => {
     expect(pillarKey("x".repeat(60))).toHaveLength(40);
   });
 
+  it("gives themes in any script, or differing only in punctuation, their own keys (bug sweep)", () => {
+    const hindi = pillarsFrom("यात्रा | 50\nसुझाव | 50");
+    expect("pillars" in hindi).toBe(true);
+    if (!("pillars" in hindi)) return;
+    const [a, b] = hindi.pillars.map((p) => p.key);
+    expect(a).toMatch(/^p_[a-z0-9]+$/);
+    expect(b).toMatch(/^p_[a-z0-9]+$/);
+    expect(a).not.toBe(b);
+    expect(pillarKey("यात्रा")).toBe(a);
+    const marks = pillarsFrom("Trips! | 50\nTrips? | 50");
+    expect("pillars" in marks && marks.pillars.map((p) => p.key)).toEqual(["trips", "trips_2"]);
+  });
+
+  it("refuses a share over 100 and a name over 100 characters before asking the API", () => {
+    expect(pillarsFrom("Deals | 120")).toEqual({ error: "Line 1: the share is at most 100%." });
+    expect(pillarsFrom(`${"x".repeat(101)} | 50`)).toEqual({
+      error: "Line 1: a theme's name can be at most 100 characters long.",
+    });
+  });
+
   it("groups versions by period in the API's order", () => {
     const groups = byPeriod([
       version({ id: "b", version: 2 }),

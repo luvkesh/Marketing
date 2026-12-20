@@ -71,6 +71,14 @@ from mos.research.service import org_realm
 from mos.tenancy.models import Brand
 
 ACTION_TYPE = "calendar.plan_month"
+# How far ahead a month may be planned: a typo such as December 9999 is refused.
+MONTHS_AHEAD = 24
+
+
+def _months_between(start: date, end: date) -> int:
+    return (end.year - start.year) * 12 + end.month - start.month
+
+
 PLANNER = "cmo.monthly_planner"
 REQUESTED = "planning.monthly_plan_requested"
 MAX_ATTEMPTS = 2
@@ -135,6 +143,10 @@ async def request_plan(
     this_month = first_of((now or datetime.now(UTC)).astimezone(calendar.zone(brand)).date())
     if month < this_month:
         raise ProblemError(422, "month_passed", "plan this month or a later one")
+    if _months_between(this_month, month) > MONTHS_AHEAD:
+        raise ProblemError(
+            422, "month_too_far", f"plan a month at most {MONTHS_AHEAD // 12} years ahead"
+        )
     if not 1 <= entries_wanted <= 60:
         raise ProblemError(422, "validation_failed", "ask for 1 to 60 entries")
     kept = [c.strip() for c in constraints if c.strip()]

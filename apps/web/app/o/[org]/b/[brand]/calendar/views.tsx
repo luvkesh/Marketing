@@ -165,16 +165,18 @@ export function ListView({
  * is on the entry's page. */
 export function Board({ entries, org, brand, href }: { entries: Entry[]; org: string; brand: string; href: (id: string) => string }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-5">
+    // Each column is at least 13rem wide, so a card's buttons fit; a narrow screen scrolls the
+    // board sideways inside itself. The columns are not shaded boxes: the cards are the only layer.
+    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(13rem,1fr))] lg:overflow-x-auto lg:pb-1">
       {COLUMNS.map((status) => {
         const list = entries.filter((e) => e.status === status);
         return (
-          <section key={status} aria-label={`${ENTRY_STATUS[status].label} (${list.length})`} className="flex flex-col gap-2 rounded-md bg-surface-muted p-2">
+          <section key={status} aria-label={`${ENTRY_STATUS[status].label} (${list.length})`} className="flex min-w-0 flex-col gap-2">
             <h3 className="text-[13px] font-medium">
               {ENTRY_STATUS[status].label} <span className="text-fg-muted tabular-nums">{list.length}</span>
             </h3>
             {list.map((e) => (
-              <Card key={e.id} role="article" aria-label={e.topic} className="flex flex-col gap-1.5 p-2">
+              <Card key={e.id} role="article" aria-label={e.topic} className="flex min-w-0 flex-col gap-1.5 p-3">
                 <Link href={href(e.id)} className="text-[13px] font-medium text-accent hover:underline">
                   {e.topic}
                 </Link>

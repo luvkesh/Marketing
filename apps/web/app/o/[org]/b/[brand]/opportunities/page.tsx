@@ -3,6 +3,7 @@ import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
@@ -22,7 +23,7 @@ import {
 } from "@/lib/opportunities";
 import { GRADE_TONE } from "@/lib/research";
 
-import { createOpportunity, move, previewFactorWeights, rate, rescore, saveFactorWeights } from "./actions";
+import { createOpportunity, editOpportunity, move, previewFactorWeights, rate, rescore, saveFactorWeights } from "./actions";
 
 const LIMIT = 100;
 
@@ -95,7 +96,7 @@ export default async function Opportunities({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/opportunities`);
-  const [opportunities, weights, objectives, audiences, findings] = await Promise.all([
+  const [opportunities, weights, objectives, audiences, findings, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
         params: { path, query: { status: current, limit: LIMIT } },
@@ -109,7 +110,10 @@ export default async function Opportunities({
         params: { path, query: { status: "all", limit: 200 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Approvers and viewers read the ideas; owners, admins and marketers change them.
+  const canWrite = can(roleIn(me, org), "planning.write");
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));
@@ -151,7 +155,7 @@ export default async function Opportunities({
               the weight has information behind it, and under {share(weights.min_coverage)} there is no score.
             </p>
           </Disclosure>
-          {stale > 0 ? (
+          {canWrite && stale > 0 ? (
             <InlineAlert
               tone="warning"
               title={`${stale === 1 ? "1 score is" : `${stale} scores are`} out of date: goal weights or findings changed since.`}
@@ -180,10 +184,17 @@ export default async function Opportunities({
               brand={brand}
               names={{ objective: objectiveName, audience: audienceName }}
               findingById={findingById}
+              canWrite={canWrite}
+              choices={{
+                objective: activeObjectives.map((x) => ({ id: x.id, label: x.name })),
+                segment: liveAudiences.map((a) => ({ id: a.id, label: a.name })),
+                finding: activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` })),
+              }}
             />
           ))}
         </div>
 
+        {canWrite ? (
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="new-opportunity">
             <h2 id="new-opportunity" className="mb-4 font-medium">
@@ -207,8 +218,8 @@ export default async function Opportunities({
                   <Choices legend="Research behind it" name="finding" empty="No active findings yet.">
                     {activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` }))}
                   </Choices>
-                  <Field id="risks" label="Risks" hint="One per line.">
-                    <Textarea id="risks" name="risks" maxLength={3000} />
+                  <Field id="risks" label="Risks" hint="One per line, at most 10.">
+                    <Textarea id="risks" name="risks" maxLength={3100} />
                   </Field>
                   {RATINGS.map((r) => (
                     <RatingSelect key={r} name={r} id={`new-${r}`} />
@@ -242,6 +253,7 @@ export default async function Opportunities({
             </Disclosure>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );
@@ -251,11 +263,13 @@ function Choices({
   legend,
   name,
   empty,
+  chosen = [],
   children,
 }: {
   legend: string;
   name: string;
   empty: string;
+  chosen?: string[];
   children: { id: string; label: string }[];
 }) {
   return (
@@ -265,7 +279,7 @@ function Choices({
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
           <label key={c.id} className="flex items-start gap-2 text-[13px]">
-            <input type="checkbox" name={name} value={c.id} className="mt-0.5" />
+            <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5" />
             <span>{c.label}</span>
           </label>
         ))}
@@ -281,6 +295,8 @@ function OpportunityCard({
   brand,
   names,
   findingById,
+  canWrite,
+  choices,
 }: {
   o: Opportunity;
   rank: number | null;
@@ -288,9 +304,17 @@ function OpportunityCard({
   brand: string;
   names: { objective: Map<string, string>; audience: Map<string, string> };
   findingById: Map<string, { summary: string; evidence_grade: "A" | "B" | "C" | "D"; status: string }>;
+  canWrite: boolean;
+  choices: Record<"objective" | "segment" | "finding", { id: string; label: string }[]>;
 }) {
   const score = points(o.score.value);
   const open = o.status === "new" || o.status === "accepted";
+  // What the idea links to stays choosable even when it is no longer active (an archived
+  // goal, say), so saving the edit does not drop it unless the box is unticked.
+  const withLinked = (list: { id: string; label: string }[], linked: string[], label: (id: string) => string) => [
+    ...list,
+    ...linked.filter((id) => !list.some((c) => c.id === id)).map((id) => ({ id, label: label(id) })),
+  ];
   return (
     <Card role="article" aria-label={o.topic} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -369,6 +393,7 @@ function OpportunityCard({
         </div>
       </Disclosure>
       {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
+      {canWrite ? (
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>
           m.to === "rejected" ? (
@@ -390,7 +415,32 @@ function OpportunityCard({
           ),
         )}
       </div>
-      {open ? (
+      ) : null}
+      {canWrite && open ? (
+        <Disclosure label="Edit the idea" openLabel="Hide the edit">
+          <ActionForm action={editOpportunity.bind(null, org, brand, o.id)} submitLabel="Save the idea" variant="secondary">
+            <Field id={`topic-${o.id}`} label="Topic">
+              <Input id={`topic-${o.id}`} name="topic" required maxLength={200} defaultValue={o.topic} />
+            </Field>
+            <Field id={`description-${o.id}`} label="Description">
+              <Textarea id={`description-${o.id}`} name="description" maxLength={5000} defaultValue={o.description ?? ""} />
+            </Field>
+            <Choices legend="Goals it serves" name="objective" empty="No active goals yet." chosen={o.objective_ids}>
+              {withLinked(choices.objective, o.objective_ids, (id) => names.objective.get(id) ?? "A goal")}
+            </Choices>
+            <Choices legend="Customer groups" name="segment" empty="No customer groups yet." chosen={o.audience_segment_ids}>
+              {withLinked(choices.segment, o.audience_segment_ids, (id) => names.audience.get(id) ?? "A customer group")}
+            </Choices>
+            <Choices legend="Research behind it" name="finding" empty="No active findings yet." chosen={o.finding_ids}>
+              {withLinked(choices.finding, o.finding_ids, (id) => findingById.get(id)?.summary ?? "A finding")}
+            </Choices>
+            <Field id={`risks-${o.id}`} label="Risks" hint="One per line, at most 10.">
+              <Textarea id={`risks-${o.id}`} name="risks" maxLength={3100} defaultValue={o.risks.join("\n")} />
+            </Field>
+          </ActionForm>
+        </Disclosure>
+      ) : null}
+      {canWrite && open ? (
         <Disclosure label="Rate it" openLabel="Hide the ratings">
           <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
             {RATINGS.map((r) => (

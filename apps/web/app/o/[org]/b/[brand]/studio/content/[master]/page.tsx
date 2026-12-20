@@ -6,6 +6,7 @@ import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
@@ -224,7 +225,7 @@ export default async function MasterContentPage({
               </Link>
             ) : null}
           </Card>
-          <QaPanel reviews={reviews} />
+          <QaPanel reviews={reviews} timeZone={await brandTimeZone(org, brand)} />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

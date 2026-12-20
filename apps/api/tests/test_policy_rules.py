@@ -247,6 +247,11 @@ async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org
     assert (await client.put(url, json={"rules": []}, headers=auth(viewer))).status_code == 403
     duplicate = await client.put(url, json={"rules": [RULES[0], RULES[0]]}, headers=h)
     assert duplicate.status_code == 422
+    # A made-up currency would make a cost rule match every cost: refused when saving.
+    made_up = {**RULES[1], "when": {**RULES[1]["when"], "currency": "ZZZ"}}
+    refused = await client.put(url, json={"rules": [made_up]}, headers=h)
+    assert refused.status_code == 422
+    assert "not a currency code" in refused.text
 
     limited, _ = await add_member(
         test_db, org.org_id, org.owner_id, "admin", brand_ids=[org.brand_id]

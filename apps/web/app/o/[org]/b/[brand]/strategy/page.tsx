@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Textarea
 import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { dateRange, dayLabel } from "@/lib/periods";
@@ -33,13 +34,17 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/strategy`);
-  const [strategies, current, objectives] = await Promise.all([
+  const [strategies, current, objectives, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/current", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Writers draft and send; approvers decide. Each sees only the controls they can use.
+  const role = roleIn(me, org);
+  const may = { write: can(role, "planning.write"), approve: can(role, "strategy.approve") };
   const byId = new Map(strategies.map((s) => [s.id, s]));
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const activeObjectives = objectives.filter((o) => o.status === "active");
@@ -98,6 +103,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                       brand={brand}
                       objectiveName={objectiveName}
                       activeObjectives={activeObjectives}
+                      may={may}
                     />
                   ))}
                 {group.versions.some((s) => s.status === "superseded") ? (
@@ -117,6 +123,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
                             brand={brand}
                             objectiveName={objectiveName}
                             activeObjectives={activeObjectives}
+                            may={may}
                           />
                         ))}
                     </div>
@@ -127,6 +134,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
           })}
         </div>
 
+        {may.write ? (
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="new-strategy">
             <h2 id="new-strategy" className="mb-1 font-medium">
@@ -157,6 +165,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
             </ActionForm>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );
@@ -199,6 +208,7 @@ function StrategyCard({
   brand,
   objectiveName,
   activeObjectives,
+  may,
 }: {
   s: Strategy;
   basis: Strategy | undefined;
@@ -206,6 +216,7 @@ function StrategyCard({
   brand: string;
   objectiveName: Map<string, string>;
   activeObjectives: { id: string; name: string }[];
+  may: { write: boolean; approve: boolean };
 }) {
   const status = STRATEGY_STATUS[s.status];
   const changes = basis ? diff(basis, s) : null;
@@ -282,7 +293,7 @@ function StrategyCard({
           <Changes d={changes} objectiveName={objectiveName} />
         </Disclosure>
       ) : null}
-      <Actions s={s} org={org} brand={brand} choosable={choosable} />
+      <Actions s={s} org={org} brand={brand} choosable={choosable} may={may} />
     </Card>
   );
 }
@@ -300,7 +311,7 @@ function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<str
       {d.summary ? (
         <div>
           <p className="mb-1 font-medium">Summary</p>
-          <div className="flex flex-col rounded-md border border-border p-2 font-mono text-[12px]">
+          <div className="flex flex-col font-mono text-[12px]">
             {d.summary.map((line, i) =>
               line.kind === "added" ? (
                 <ins key={i} className="whitespace-pre-wrap text-success no-underline">
@@ -369,13 +380,15 @@ function Actions({
   org,
   brand,
   choosable,
+  may,
 }: {
   s: Strategy;
   org: string;
   brand: string;
   choosable: { id: string; name: string }[];
+  may: { write: boolean; approve: boolean };
 }) {
-  if (s.status === "draft") {
+  if (s.status === "draft" && may.write) {
     return (
       <div className="flex flex-col gap-3">
         <ActionForm
@@ -400,14 +413,16 @@ function Actions({
       </div>
     );
   }
-  if (s.status === "in_review") {
+  if (s.status === "in_review" && (may.write || may.approve)) {
     return (
       <div className="flex flex-col gap-3">
-        <ActionForm action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
-          <Field id={`approve-note-${s.id}`} label="Note (optional)">
-            <Input id={`approve-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
-          </Field>
-        </ActionForm>
+        {may.approve ? (
+          <ActionForm action={moveStrategy.bind(null, org, brand, s.id, "approved")} submitLabel="Approve">
+            <Field id={`approve-note-${s.id}`} label="Note (optional)">
+              <Input id={`approve-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
+            </Field>
+          </ActionForm>
+        ) : null}
         <Disclosure label="Send back to draft…" openLabel="Send back to draft…">
           <ActionForm
             action={moveStrategy.bind(null, org, brand, s.id, "draft")}
@@ -426,7 +441,7 @@ function Actions({
       </div>
     );
   }
-  if (s.status === "approved") {
+  if (s.status === "approved" && may.write) {
     return (
       <ActionForm
         action={nextVersion.bind(null, org, brand, s.id)}

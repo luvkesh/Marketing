@@ -26,12 +26,13 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings2,
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { AssistantDrawer } from "@/components/assistant-drawer";
 import { CommandPalette } from "@/components/command-palette";
@@ -39,8 +40,11 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
 import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
+import { initial } from "@/lib/names";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
-import { compactSnapshot, type SavedNav, setCompact, subscribe } from "@/lib/nav-state";
+import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
+import { can } from "@/lib/roles";
+import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 
 export interface ShellBrand {
@@ -142,6 +146,11 @@ export function AppShell({
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Opening this business again returns to this brand (app/o/[org]/page.tsx).
+  useEffect(() => {
+    writeCookie(LAST_BRAND_COOKIE, brand.id);
+  }, [brand.id]);
+
   const orgId = base.split("/")[2] ?? "";
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
@@ -149,6 +158,7 @@ export function AppShell({
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
+  const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
@@ -159,14 +169,14 @@ export function AppShell({
         aria-hidden="true"
         className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#10a36f] via-[#07704d] to-[#c9962b] text-[15px] font-semibold text-white shadow-sm"
       >
-        {brand.name.slice(0, 1).toUpperCase()}
+        {initial(brand.name)}
       </span>
       {narrow ? null : (
         <div className="min-w-0 flex-1">
           <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg">
             {orgName}
           </Link>
-          {others.length ? (
+          {others.length || mayAddBrand ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong">
                 <span className="truncate">{brand.name}</span>
@@ -174,12 +184,23 @@ export function AppShell({
                 <span className="sr-only">: switch brand</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel>
+                {others.length ? <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel> : null}
                 {others.map((b) => (
                   <DropdownMenuItem key={b.id} asChild>
-                    <Link href={`/o/${base.split("/")[2] ?? ""}/b/${b.id}/home`}>{b.name}</Link>
+                    <Link href={`${org}/b/${b.id}/home`}>{b.name}</Link>
                   </DropdownMenuItem>
                 ))}
+                {mayAddBrand ? (
+                  <>
+                    {others.length ? <DropdownMenuSeparator /> : null}
+                    <DropdownMenuItem asChild>
+                      <Link href={`${org}/brands/new`}>
+                        <Plus aria-hidden="true" />
+                        Add a brand
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
@@ -335,7 +356,7 @@ export function AppShell({
                               aria-hidden="true"
                               className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-fg/8 text-[11px] font-semibold"
                             >
-                              {business.name.slice(0, 1).toUpperCase()}
+                              {initial(business.name)}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate">{business.name}</span>

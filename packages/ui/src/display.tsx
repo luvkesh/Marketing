@@ -31,7 +31,7 @@ export function PageHeader({
         {/* Empty unless the app gives the page a picture (--page-art); see css/app.css. */}
         <span data-slot="page-art" aria-hidden="true" />
         <div className="min-w-0">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-3xl">{title}</h1>
           {description ? (
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-fg-muted">{description}</p>
           ) : null}
@@ -104,7 +104,7 @@ export function InlineAlert({
         className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium animate-in fade-in-0 duration-200", textTones[tone])}
       >
         <Icon aria-hidden="true" className="size-4 shrink-0" />
-        {title}
+        <span className="min-w-0 wrap-anywhere">{title}</span>
       </p>
     );
   }
@@ -119,8 +119,8 @@ export function InlineAlert({
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0">
-        <p className="text-sm font-medium">{title}</p>
-        {children ? <div className="mt-1 text-sm text-fg">{children}</div> : null}
+        <p className="text-sm font-medium wrap-anywhere">{title}</p>
+        {children ? <div className="mt-1 text-sm text-fg wrap-anywhere">{children}</div> : null}
       </div>
     </div>
   );

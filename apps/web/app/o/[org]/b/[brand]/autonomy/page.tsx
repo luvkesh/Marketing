@@ -132,7 +132,6 @@ export default async function Autonomy({
                               </td>
                               <td className="py-2 pr-3">
                                 {actionName(c.action_type)}
-                                <span className="block font-mono text-[11px] text-fg-muted">{c.action_type}</span>
                               </td>
                               <td className="py-2 pr-3">
                                 {BEHAVIOUR_LABEL[c.before_behaviour]} (L{c.before})
@@ -244,7 +243,7 @@ export default async function Autonomy({
                 </Field>
                 <details
                   open={Boolean(scope?.channel || scope?.action_type)}
-                  className="group rounded-md border border-border p-3"
+                  className="group"
                 >
                   <summary className="cursor-pointer text-sm font-medium text-accent">
                     Only one channel or kind of action (optional)

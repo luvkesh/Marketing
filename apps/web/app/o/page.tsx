@@ -7,6 +7,7 @@ import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
 import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
+import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
 
 import { CreateOrganizationForm } from "./create-org-form";
@@ -165,7 +166,7 @@ function BusinessRow({ business: m }: { business: AccountBusiness }) {
     return (
       <span className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-fg-muted">
         <span aria-hidden="true" className="welcome-initial opacity-50">
-          {m.name.slice(0, 1).toUpperCase()}
+          {initial(m.name)}
         </span>
         <span className="flex-1 truncate font-medium">{m.name}</span>
         <Badge tone="warning">Suspended</Badge>
@@ -178,7 +179,7 @@ function BusinessRow({ business: m }: { business: AccountBusiness }) {
       href={`/o/${m.id}`}
     >
       <span aria-hidden="true" className="welcome-initial">
-        {m.name.slice(0, 1).toUpperCase()}
+        {initial(m.name)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{m.name}</span>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { copyOf, fieldsOf, mediaRule, startingCopy, tagUsage, usage, type Limits } from "@/lib/adaptation";
 import { problemState } from "@/lib/form";
-import { checkLabel, currentReviews } from "@/lib/studio";
+import { checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 
 const x: Limits = {
   channel: "x",
@@ -112,5 +112,16 @@ describe("refusals", () => {
     });
     expect(state.error).toBe("This breaks the format's limits. Nothing was cut: change the copy or media.");
     expect(state.details).toEqual(["text: Over 2,200 characters (2,301)", "media[0]: Type image/png not accepted"]);
+  });
+});
+
+describe("checkFieldLabel (bug sweep)", () => {
+  it("names the fields a check found something in as the editor does", () => {
+    expect(checkFieldLabel("core_message")).toBe("Main message");
+    expect(checkFieldLabel("headline")).toBe("Headline");
+    expect(checkFieldLabel("asset_version_ids[0]")).toBe("Picture 1");
+    expect(checkFieldLabel("claim_ids[2]")).toBe("Statement 3");
+    expect(checkFieldLabel("media")).toBe("Pictures");
+    expect(checkFieldLabel("text")).toBe("Text");
   });
 });

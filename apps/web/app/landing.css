@@ -891,19 +891,24 @@
 /* The audio tour's player: a small card fixed to the bottom while the tour runs. */
 .sg-tour {
   position: fixed;
-  left: 50%;
+  right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 30;
-  width: min(34rem, calc(100vw - 1.5rem));
-  transform: translateX(-50%);
+  width: min(23rem, calc(100vw - 2rem));
   overflow: hidden;
   border: 1px solid var(--sg-line);
-  border-radius: 1.25rem;
+  border-radius: 1.1rem;
   background: var(--sg-tour);
   backdrop-filter: blur(16px);
   box-shadow: 0 24px 60px -20px rgb(20 18 43 / 0.45);
-  padding: 1.1rem 1rem 0.8rem 1.25rem;
+  padding: 0.85rem 0.6rem 0.6rem 1rem;
   color: var(--sg-fg);
+}
+.sg-tour-words {
+  margin: 0.15rem 0.4rem 0.6rem 0;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
 }
 .sg-tour-bar {
   position: absolute;
@@ -922,11 +927,24 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 999px;
   color: var(--sg-fg);
   transition: background 150ms;
+}
+.sg-tour-cc {
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem;
+  padding: 0 0.2rem;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+.sg-tour-btn[data-on] {
+  background: var(--sg-soft);
+  color: var(--sg-fg-strong);
 }
 .sg-tour-btn:hover:not(:disabled) {
   background: var(--sg-soft);

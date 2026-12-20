@@ -19,8 +19,9 @@ import {
 } from "@/lib/workflows";
 
 import { holdRun } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function WorkflowRun({
   params,
@@ -30,6 +31,8 @@ export default async function WorkflowRun({
   searchParams: Promise<{ held?: string | string[] }>;
 }) {
   const { org, brand, run: runId } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const held = heldMessage((await searchParams).held);
   const list = `/o/${org}/b/${brand}/workflows`;
   const path = `${list}/${runId}`;

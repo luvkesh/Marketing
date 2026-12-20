@@ -8,11 +8,14 @@ import { directlyConnectable, platformLabel, providerLabel, statusLabel, statusT
 import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const client = await api(`/o/${org}/b/${brand}/integrations`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
   const [connectors, accounts, sources] = await Promise.all([

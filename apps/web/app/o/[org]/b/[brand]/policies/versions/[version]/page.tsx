@@ -7,12 +7,15 @@ import { api, data } from "@/lib/api";
 import { compareWithCurrent, conditionLabel, EFFECTS, MODES, restoreSummary, RULE_CHANGE, scopeLabel } from "@/lib/policies";
 
 import { restoreVersion } from "../../actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 /** One saved version of the policy rules, compared with the current version, with a way to restore it. */
 export default async function PolicyVersion({ params }: { params: Promise<{ org: string; brand: string; version: string }> }) {
   const { org, brand, version: raw } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   if (!/^[1-9]\d{0,8}$/.test(raw)) notFound();
   const number = Number(raw);
   const base = `/o/${org}/b/${brand}/policies`;

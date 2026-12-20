@@ -24,10 +24,21 @@ def _db(x: float) -> float:
     return float(10 ** (x / 20))
 
 
-def _tick(freq: float, dur: float = 0.09, gain: float = 0.12) -> np.ndarray:
+# Owner 2026-12-20: "The sound effects on clicking ... are poooooor! Pls ensure subtle sounds.
+# Not such loud and long sounds." A click is one soft tap of 35 ms, well under the voice
+# (its peak about 7 dB below the voice's average); key taps are quieter still and stop
+# after TYPING_MAX seconds however long the text.
+CLICK_GAIN = 0.035
+KEY_GAIN = 0.011
+TYPING_MAX = 1.2
+
+
+def _tick(freq: float, dur: float = 0.035, gain: float = CLICK_GAIN, decay: float = 160.0) -> np.ndarray:
     t = np.arange(int(dur * RATE), dtype=np.float32) / RATE
-    body = np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(2 * np.pi * freq * 2.01 * t)
-    return (body * np.exp(-t * 55) * gain).astype(np.float32)
+    body = np.sin(2 * np.pi * freq * t) + 0.25 * np.sin(2 * np.pi * freq * 2.01 * t)
+    # A 2 ms fade in, so the tap has no hard edge.
+    attack = np.minimum(1.0, t / 0.002)
+    return (body * attack * np.exp(-t * decay) * gain).astype(np.float32)
 
 
 def mix(
@@ -55,18 +66,18 @@ def mix(
         for ev_cue in sp.events:
             do = ev_cue.ev["do"]
             if do in ("click", "select", "upload"):
-                x = _tick(659.3, 0.14, 0.06)
-                x[: int(0.09 * RATE)] += _tick(1318.5)
+                x = _tick(987.8)
                 i = int(ev_cue.t * RATE)
                 sfx[i : i + len(x)] += x[: n - i]
             if do == "type":
-                dur = typing_time(ev_cue.ev.get("text", ""))
+                dur = min(TYPING_MAX, typing_time(ev_cue.ev.get("text", "")))
                 k = ev_cue.t + 0.08
                 while k < ev_cue.t + dur:
-                    x = _tick(float(rng.choice([1567.98, 1760.0, 1975.5])), 0.05, 0.05)
+                    freq = float(rng.choice([1396.9, 1568.0, 1760.0]))
+                    x = _tick(freq, 0.02, KEY_GAIN * float(rng.uniform(0.7, 1.0)), 250.0)
                     i = int(k * RATE)
                     sfx[i : i + len(x)] += x[: n - i]
-                    k += float(rng.uniform(0.07, 0.12))
+                    k += float(rng.uniform(0.11, 0.17))
 
     bed = np.zeros((n, 2), np.float32)
     if mood != "none":

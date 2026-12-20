@@ -24,9 +24,20 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from jwt.algorithms import RSAAlgorithm
 
 CODE = "123456"
+# A real, scannable QR code for DEMO_SETUP_KEY (drawn once with segno, so the twin needs no
+# QR library): otpauth://totp/AutoGrow%20X:demo?secret=JBSWY3DPEHPK3PXP&issuer=AutoGrow%20X
+DEMO_SETUP_KEY = "JBSWY3DPEHPK3PXP"
 TOTP_IMAGE = (
     "data:image/png;base64,"
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+    "iVBORw0KGgoAAAANSUhEUgAAAPYAAAD2AQAAAADNaUdlAAAB2klEQVR42u1ZwY3DMAwTzgN4JK/ukTyAAZ1Eym5e"
+    "/RUFgRp5NMmHckiKcs3frm2/9x9+vyxWy5+xRlvDuu/uhtv9Z+/Xt98H/hF1tGV5eSLffe4oJJ4uDfwGtLHzccUt"
+    "kaMiIfzT+iR/dpUjhT9UELQJ2oM8LoU/0XoiJ/iUrRL/4T8g//OS8Z9aMyXwKKf8VYE/ueE+HYQP849aUgJBnu4a"
+    "/EnM0bCSMxtPQrz5RUT0y26Lbnz9n0RS0S8taJaLGok0RfgT4Nm8jpwXRAEVaPAnaN+djYxGxHYs4j8BHpvf04IC"
+    "P5VLRYvoN6ne0IVpPpaKHhr9N50f/n/CM58wRUj035QqNhzgnYMAOpoGfrv8B/Ov/4vsP/osmBMl4FvU55DJnz05"
+    "E7Abth1amClhkfzzCmxmHIQd/VfF/xsiBFMcmlfNvzLnD8uOYb4SkQ7/MS0uhufB/AZRm4p/XvPZdZA1OMKr5DeO"
+    "uhxeGN4uhVTyg8P200VRRZmPSP4/tMkWUG2X7yTwc6EK/qAd8VxI5vynYn/RaZuU/9+0aaMkvEbdypx/Do4wNYKt"
+    "Iw2d83NaUM2/ZygWOn9G8qSWgVzF/5/87yVhTmQy54fGCGrsvIzTOv339//mF9//A+r7TrSrPjvzAAAAAElFTkSu"
+    "QmCC"
 )
 
 
@@ -242,7 +253,7 @@ def create_app(client_id: str | None = None, api_key: str | None = None) -> Fast
         challenge = _id("auth_challenge")
         twin.users[user_id].factors.append(factor)
         twin.challenges[challenge] = user_id
-        secret = base64.b32encode(secrets.token_bytes(10)).decode()
+        secret = DEMO_SETUP_KEY
         return JSONResponse(
             {
                 "authentication_factor": {

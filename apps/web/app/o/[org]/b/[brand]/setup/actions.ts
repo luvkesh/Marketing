@@ -15,7 +15,7 @@ import {
   domainOf,
   instagramHandleOf,
   nextStep,
-  thisYear,
+  nextTwelveMonths,
 } from "@/lib/onboarding";
 
 type Profile = Schemas["CompanyProfileContent"];
@@ -86,7 +86,7 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   redirect(at(org, brand, nextStep("business")));
 }
 
-/** The goals step: each ticked goal, and one of the person's own, become goals for this year. */
+/** The goals step: each ticked goal, and one of the person's own, become goals for the next twelve months. */
 export async function saveGoals(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const client = await api(at(org, brand, "goals"));
   const params = { params: { path: { org_id: org, brand_id: brand } } };
@@ -102,7 +102,7 @@ export async function saveGoals(org: string, brand: string, _prev: FormState, fo
   if (fresh.length === 0 && have.size === 0) {
     return { error: "Pick at least one goal, or skip this step for now." };
   }
-  const year = thisYear(new Date());
+  const year = nextTwelveMonths(new Date());
   for (const [i, goal] of fresh.entries()) {
     const created = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
       ...params,

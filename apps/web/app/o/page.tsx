@@ -1,4 +1,5 @@
 import { Badge, Card, InlineAlert } from "@mos/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
@@ -6,6 +7,8 @@ import { api, data } from "@/lib/api";
 import { SITE_NAME } from "@/lib/site";
 
 import { CreateOrganizationForm } from "./create-org-form";
+
+export const metadata: Metadata = { title: "Organizations" };
 
 export default async function Organizations({
   searchParams,

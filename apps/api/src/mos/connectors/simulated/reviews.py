@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     SyncWindow,
     Verification,
 )
+from mos.connectors.simulated import listing
 
 REVIEWS = "reviews"
 REPLY = "community.review_reply"
@@ -74,6 +75,8 @@ class ReviewPlatform:
     max_reply: int | None
     docs: tuple[str, ...]
     needs: str
+    # It also keeps the business listing up to date (posts, hours, photos): listing.py.
+    listing: bool = False
 
 
 PLATFORMS: tuple[ReviewPlatform, ...] = (
@@ -83,9 +86,16 @@ PLATFORMS: tuple[ReviewPlatform, ...] = (
         "Google Business Profile (simulated)",
         None,
         None,
-        ("https://developers.google.com/my-business/content/review-data",),
+        (
+            "https://developers.google.com/my-business/content/review-data",
+            "https://developers.google.com/my-business/reference/rest/v4/accounts.locations.localPosts",
+            "https://developers.google.com/my-business/reference/businessinformation/rest/v1/accounts.locations",
+            "https://developers.google.com/my-business/reference/rest/v4/accounts.locations.media",
+            "https://developers.google.com/my-business/content/sunset-dates",
+        ),
         "Google Business Profile API access (an application; the profile verified for 60 "
         "days), then an OAuth client with the business.manage scope",
+        listing=True,
     ),
     ReviewPlatform(
         "simulated_google_play",
@@ -135,9 +145,9 @@ class SimulatedReviews:
             simulated=True,
             sync_resources=(REVIEWS,),
             metrics=(),
-            actions=(REPLY,),
+            actions=(REPLY, *listing.ACTIONS) if spec.listing else (REPLY,),
             docs=spec.docs,
-            docs_reviewed_on=date(2026, 12, 17),
+            docs_reviewed_on=date(2026, 12, 19) if spec.listing else date(2026, 12, 17),
         )
 
     def _demo_only(self, account: Account) -> None:
@@ -208,6 +218,8 @@ class SimulatedReviews:
         return SyncResult(raw, "application/json", (), reviews=tuple(found))
 
     def _ref(self, account: Account, action: ApprovedAction) -> str:
+        if self.spec.listing and action.action_type in listing.ACTIONS:
+            return listing.ref(account.account_ref, action)
         review = str(action.payload.get("review_ref", ""))
         digest = hashlib.sha256(
             f"{account.account_ref}|{review}|{action.payload.get('text')}".encode()
@@ -216,6 +228,8 @@ class SimulatedReviews:
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
         self._demo_only(account)
+        if self.spec.listing and action.action_type in listing.ACTIONS:
+            return listing.execute(account.account_ref, action)
         if action.action_type != REPLY:
             raise PermanentError(f"{action.action_type} is not supported")
         text = str(action.payload.get("text", ""))
@@ -235,6 +249,8 @@ class SimulatedReviews:
     ) -> Verification:
         if result.status != "succeeded" or result.platform_ref != self._ref(account, action):
             return Verification(False, f"execution {result.status}")
+        if action.action_type in listing.ACTIONS:
+            return Verification(True, "the listing read back shows it")
         return Verification(True, "the review shows the reply")
 
 

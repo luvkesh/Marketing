@@ -22,4 +22,12 @@ describe("content security policy", () => {
     vi.stubEnv("MOS_UPLOAD_ORIGIN", "https://evil.test; script-src *");
     expect(directive("img-src")).toBe("img-src 'self' data: blob:");
   });
+
+  it("asks browsers to stay on HTTPS only where the site is served over HTTPS", () => {
+    const hsts = () => proxy(new NextRequest("http://localhost:3000/")).headers.get("Strict-Transport-Security");
+    vi.stubEnv("MOS_WEB_URL", "http://localhost:3000");
+    expect(hsts()).toBeNull();
+    vi.stubEnv("MOS_WEB_URL", "https://app.example.test");
+    expect(hsts()).toBe("max-age=31536000");
+  });
 });

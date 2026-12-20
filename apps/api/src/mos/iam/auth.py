@@ -4,10 +4,12 @@ The verifier only needs the issuer, the audience and a way to resolve signing ke
 switching between WorkOS, Clerk, Auth0 or Keycloak is configuration, not code.
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+import httpx
 import jwt
 from jwt import PyJWKClient
 
@@ -16,6 +18,8 @@ from mos.core.errors import ProblemError
 from mos.iam.step_up import UNKNOWN, Authentication, parse_amr
 
 KeyResolver = Callable[[str], Any]  # token -> verification key
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -57,9 +61,20 @@ class TokenVerifier:
                 options={"require": ["exp", "iat", "iss", "aud", "sub"]},
             )
         except jwt.PyJWTError as exc:
+            log.warning(
+                "token refused",
+                extra={
+                    "reason": type(exc).__name__,
+                    "expected_aud": self.audience,
+                    "expected_iss": self.issuer,
+                },
+            )
             raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
         email = payload.get("email")
         if not isinstance(email, str) or "@" not in email:
+            log.warning(
+                "token refused", extra={"reason": "no email claim", "claims": sorted(payload)}
+            )
             raise ProblemError(401, "unauthenticated", "token has no email claim")
         name = payload.get("name")
         auth_time = payload.get("auth_time")
@@ -95,10 +110,42 @@ def verifier_from_settings(settings: Settings, audience: str | None = None) -> T
         )
     if not settings.auth_issuer:
         return None  # auth not configured: every protected endpoint answers 401
-    jwks_url = settings.auth_jwks_url or f"{settings.auth_issuer.rstrip('/')}/.well-known/jwks.json"
-    client = PyJWKClient(jwks_url, cache_keys=True, lifespan=3600)
-    return TokenVerifier(
-        issuer=settings.auth_issuer,
-        audience=audience,
-        key_resolver=lambda token: client.get_signing_key_from_jwt(token).key,
+    issuer = settings.auth_issuer
+    clients: list[PyJWKClient] = []
+
+    def resolve(token: str) -> Any:
+        # Built on first use: the signing keys' address comes from the provider's discovery
+        # document (WorkOS AuthKit serves them at /oauth2/jwks, not /.well-known/jwks.json).
+        if not clients:
+            url = settings.auth_jwks_url or _discover_jwks_url(issuer)
+            clients.append(
+                PyJWKClient(url, cache_keys=True, lifespan=3600, headers={"User-Agent": _AGENT})
+            )
+        return clients[0].get_signing_key_from_jwt(token).key
+
+    return TokenVerifier(issuer=issuer, audience=audience, key_resolver=resolve)
+
+
+_AGENT = "mos-api"
+
+
+def _discover_jwks_url(issuer: str) -> str:
+    """``jwks_uri`` from the issuer's OpenID discovery document, or the conventional
+    ``/.well-known/jwks.json`` when the document cannot be read."""
+    base = issuer.rstrip("/")
+    try:
+        response = httpx.get(
+            f"{base}/.well-known/openid-configuration",
+            headers={"User-Agent": _AGENT},
+            timeout=5.0,
+        )
+        response.raise_for_status()
+        uri = response.json().get("jwks_uri")
+    except (httpx.HTTPError, ValueError) as exc:
+        log.warning("oidc discovery failed", extra={"reason": type(exc).__name__})
+        uri = None
+    return (
+        uri
+        if isinstance(uri, str) and uri.startswith("https://")
+        else f"{base}/.well-known/jwks.json"
     )

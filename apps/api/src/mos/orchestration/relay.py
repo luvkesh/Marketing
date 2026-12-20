@@ -62,6 +62,8 @@ turned into Temporal calls:
 - ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
   through the gateway and the email connector (one message per contact), and
   ``email.campaign.cancelled`` signals it to read the campaign again;
+- ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
+  approval digest through the gateway and the platform's notice sender (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -123,6 +125,7 @@ from mos.core.config import Settings
 from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
+from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -257,6 +260,7 @@ class Relay:
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
+            "notices.digest.queued": self._start_approval_digest,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
@@ -450,6 +454,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # copied once already
             await self._client.start_workflow(
                 BrandScanMediaWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_approval_digest(self, event: OutboxEvent) -> None:
+        request = ApprovalDigestRequest(org_id=event.organization_id, digest_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
+            await self._client.start_workflow(
+                ApprovalDigestWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

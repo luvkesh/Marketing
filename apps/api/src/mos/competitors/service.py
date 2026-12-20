@@ -41,6 +41,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
+from mos.plans import features
 from mos.research import capture as captures
 from mos.research.fetch import FetchRefusedError, target
 from mos.research.models import ResearchCapture, ResearchSource
@@ -140,6 +141,7 @@ async def add(
     label: str | None,
     realm: str,
 ) -> CompetitorWatch:
+    await features.require(session, ctx.org_id, "insights")
     user = _person(ctx)
     if kind not in WATCH_KINDS:
         raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")

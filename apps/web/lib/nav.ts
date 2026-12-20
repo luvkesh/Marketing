@@ -41,6 +41,8 @@ export interface NavItem {
   aliases?: readonly string[];
   /** Roles that can open the page; undefined means every member. */
   roles?: readonly string[];
+  /** Set per organization: the plan that includes this page when theirs leaves it out. */
+  needsPlan?: string;
 }
 
 export const NAV_GROUPS: readonly NavGroup[] = [

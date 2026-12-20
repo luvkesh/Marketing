@@ -137,6 +137,9 @@ class Settings(BaseSettings):
     second_step_whatsapp_template: str = "sign_in_code"
     second_step_whatsapp_language: str = "en"
     second_step_whatsapp_api_url: str = "https://graph.facebook.com/v26.0"
+    # Local and CI only: the local senders also append "<number> <code>" lines to this file,
+    # so browser tests can type the code. Refused in staging and production.
+    second_step_local_code_file: str | None = None
     # The admin sign-in's own OAuth client(s). Providers that give every client the same
     # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
     # the token's client_id instead: when this is set, admin tokens must come from one of
@@ -412,6 +415,8 @@ class Settings(BaseSettings):
         hosted = self.environment in {"staging", "production"}
         if hosted and "local" in {self.second_step_sms, self.second_step_whatsapp}:
             raise ValueError("local sign-in code senders are for local and CI only")
+        if hosted and self.second_step_local_code_file:
+            raise ValueError("MOS_SECOND_STEP_LOCAL_CODE_FILE is for local and CI only")
         if self.second_step_sms == "aws":
             if not self.second_step_sms_origination:
                 raise ValueError("MOS_SECOND_STEP_SMS_ORIGINATION is required for text codes")

@@ -131,9 +131,14 @@ class LocalCodeSender:
     """Local and CI runs: codes kept in memory, newest last."""
 
     sent: list[tuple[str, str]] = field(default_factory=list)
+    # MOS_SECOND_STEP_LOCAL_CODE_FILE: browser tests read "<number> <code>" lines from it.
+    code_file: str | None = None
 
     async def send(self, phone_e164: str, code: str) -> None:
         self.sent.append((phone_e164, code))
+        if self.code_file:
+            with open(self.code_file, "a", encoding="utf-8") as out:  # noqa: ASYNC230 (tiny, local only)
+                out.write(f"{phone_e164} {code}\n")
 
     def last_code(self, phone_e164: str) -> str:
         return next(code for phone, code in reversed(self.sent) if phone == phone_e164)
@@ -147,7 +152,7 @@ def build_senders(settings: Settings) -> dict[Channel, CodeSender]:
         client = boto3.client("pinpoint-sms-voice-v2", region_name=settings.second_step_sms_region)
         senders["sms"] = SmsCodeSender(client, settings)
     elif settings.second_step_sms == "local":
-        senders["sms"] = LocalCodeSender()
+        senders["sms"] = LocalCodeSender(code_file=settings.second_step_local_code_file)
     token = settings.second_step_whatsapp_token
     if settings.second_step_whatsapp == "meta" and token is not None:
         senders["whatsapp"] = WhatsAppCodeSender(
@@ -159,5 +164,5 @@ def build_senders(settings: Settings) -> dict[Channel, CodeSender]:
             language=settings.second_step_whatsapp_language,
         )
     elif settings.second_step_whatsapp == "local":
-        senders["whatsapp"] = LocalCodeSender()
+        senders["whatsapp"] = LocalCodeSender(code_file=settings.second_step_local_code_file)
     return senders

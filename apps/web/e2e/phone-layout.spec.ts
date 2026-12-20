@@ -19,5 +19,5 @@ test("a visitor who is not signed in is sent back to the home page from a missin
   expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle(/Page not found/);
   await page.getByRole("link", { name: "Back to the home page" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Marketing that/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Your entire marketing department/ })).toBeVisible();
 });

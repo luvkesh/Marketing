@@ -202,15 +202,21 @@ async def update_member(
     maker: Maker,
     sign_in: RecentSignIn,
 ) -> MemberOut:
+    brands_given = "brand_ids" in body.model_fields_set
     async with tenant_session(ctx, maker) as session:
+        # The same rule as for an invitation: brands of this organization, and none the
+        # caller does not work on (never "all brands" from a member limited to some).
+        brand_ids = (
+            await invitations.check_brands(session, ctx, body.brand_ids) if brands_given else None
+        )
         updated = await iam.update_membership(
             session,
             ctx,
             membership_id,
             role=body.role,
             status=body.status,
-            brand_ids=body.brand_ids,
-            brand_ids_set="brand_ids" in body.model_fields_set,
+            brand_ids=brand_ids,
+            brand_ids_set=brands_given,
             custom_role_id=body.custom_role_id,
         )
         # Granting a role that can approve, govern or administer needs MFA step-up. Checked

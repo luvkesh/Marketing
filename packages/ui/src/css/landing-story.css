@@ -10,18 +10,22 @@
   justify-content: center;
   gap: 14px;
 }
+/* Each channel as its own official mark, standing free with a soft shadow: no box around it. */
 .sgs-chip {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px 14px 16px;
-  border-radius: 999px;
-  background: var(--sg-surface);
-  border: 1px solid var(--sg-line);
-  box-shadow: 0 12px 30px -20px rgb(20 24 60 / 0.4);
-  font-size: 20px;
+  gap: 10px;
+  min-width: 96px;
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
+}
+.sgs-chip svg,
+.sgs-chip img,
+.sgs-hub-mark svg,
+.sgs-hub-mark img {
+  filter: drop-shadow(0 10px 14px rgb(20 24 60 / 0.22)) drop-shadow(0 2px 3px rgb(20 24 60 / 0.16));
 }
 .sgs-demands {
   font-size: clamp(1.4rem, 3.2vw, 2.4rem);
@@ -156,12 +160,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
-  border-radius: 28px;
-  background: var(--sg-surface);
-  border: 1px solid var(--sg-line);
-  box-shadow: 0 16px 40px -22px rgb(20 24 60 / 0.5);
+  width: 72px;
+  height: 72px;
 }
 .sgs-hub-check {
   position: absolute;
@@ -181,14 +181,36 @@
   font-weight: 600;
   white-space: nowrap;
 }
+/* On a phone the circle is too small for every channel: the centre on top, the channels in a grid. */
 @media (max-width: 639px) {
   .sgs-hub {
-    aspect-ratio: 1 / 1.05;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    aspect-ratio: auto;
+  }
+  .sgs-hub-lines {
+    display: none;
+  }
+  .sgs-hub-core {
+    position: static;
+    transform: none;
+  }
+  .sgs-hub ul {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+    width: 100%;
+  }
+  .sgs-hub .sgs-hub-node {
+    position: static;
+    transform: none;
   }
   .sgs-hub-mark {
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
+    width: 52px;
+    height: 52px;
   }
   .sgs-hub-mark svg,
   .sgs-hub-mark img {
@@ -204,25 +226,132 @@
   }
 }
 
-/* The problem each chapter fixes, said first. */
-.sgs-problem {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  max-width: 40rem;
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--sg-muted);
+/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
+.sgs-hub-line-soon {
+  opacity: 0.3;
 }
-.sgs-problem-tag {
-  padding: 4px 10px;
+.sgs-hub-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.sgs-soon {
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sg-stop);
-  background: var(--sg-stop-soft);
+  color: var(--sg-muted);
+  background: var(--sg-soft);
+  border: 1px solid var(--sg-line);
+}
+
+/* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
+.sg-montage .sg-marquee-track {
+  animation-duration: 60s;
+}
+.sg-montage .sg-marquee-track li.sg-montage-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 260px;
+  margin-right: 16px;
+  padding: 22px 22px 24px;
+  border-radius: 28px;
+  white-space: normal;
+  font-size: 15px;
+}
+.sg-montage-title {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sg-montage-body {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--sg-muted);
+}
+
+/* Getting started: one line runs down the page, each step a stop on it, its screen beside it. */
+.sg-flow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding-left: 40px;
+}
+.sg-flow::before,
+.sg-flow::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+}
+.sg-flow::before {
+  background: var(--sg-line);
+}
+.sg-flow::after {
+  background: var(--sg-gradient);
+  transform-origin: top;
+}
+.sg-flow-step {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.sg-flow-dot {
+  position: absolute;
+  left: -40px;
+  top: 6px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--sg-gradient);
+  box-shadow:
+    0 0 0 6px var(--sg-bg),
+    0 6px 16px -4px rgb(80 70 200 / 0.5);
+}
+.sg-flow-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  border: 1px solid var(--sg-line);
+  background: #ffffff;
+  box-shadow: 0 30px 60px -34px rgb(20 24 60 / 0.5);
+}
+@media (min-width: 768px) {
+  .sg-flow {
+    padding-left: 0;
+  }
+  .sg-flow::before,
+  .sg-flow::after {
+    left: calc(38% - 1px);
+  }
+  .sg-flow-step {
+    grid-template-columns: 38% 1fr;
+    gap: 0;
+  }
+  .sg-flow-dot {
+    left: calc(38% - 12px);
+    top: 50%;
+    margin-top: -12px;
+  }
+  .sg-flow-words {
+    padding-right: 56px;
+    text-align: right;
+  }
+  .sg-flow-shot {
+    margin-left: 56px;
+    width: calc(100% - 56px);
+  }
 }

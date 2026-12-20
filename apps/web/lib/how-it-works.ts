@@ -8,7 +8,7 @@
  * more than the app can do:
  * - real accounts: Instagram and Facebook read account numbers only (no posting, no comments),
  *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email,
- *   Mastodon, Bluesky and Discord (a channel's webhook) post text themselves but read no numbers or
+ *   Mastodon, Bluesky, Telegram and Discord (a channel's webhook) post text themselves but read no numbers or
  *   replies (mos/connectors/registry.py; publishing/capabilities.py says a person posts the rest);
  * - everything else connects to a practice account (a simulated twin, demo data only).
  * When a live connector ships, change its channel's `real` steps here and the test with it.
@@ -268,6 +268,22 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
       connect: "Paste an app password",
       write: "Fits 300 characters",
       publish: "Posts itself, links work",
+    },
+    toGoLive: "",
+    page: "calendar",
+  },
+  {
+    key: "telegram",
+    name: "Telegram",
+    channels: ["telegram"],
+    logo: { brand: "telegram" },
+    real: POSTS_ONLY,
+    // No practice account exists for Telegram: until a channel is connected, it waits.
+    practice: P("todo live live live live todo none none"),
+    words: {
+      connect: "Paste your bot's token",
+      write: "Channel post",
+      publish: "Posts itself, text only",
     },
     toGoLive: "",
     page: "calendar",

@@ -22,6 +22,7 @@ from mos.connectors.simulated.reviews import twins as review_twins
 from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
 from mos.connectors.simulated.whatsapp import SimulatedWhatsApp
+from mos.connectors.telegram import TelegramConnector
 
 
 @cache
@@ -36,6 +37,7 @@ def connectors() -> dict[str, Connector]:
         MastodonConnector(),
         DiscordWebhookConnector(),
         BlueskyConnector(),
+        TelegramConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

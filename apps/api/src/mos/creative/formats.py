@@ -270,6 +270,11 @@ _BLUESKY_POST = FormatSource(
     "https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json",
     date(2026, 12, 20),
 )
+_TELEGRAM_SEND = FormatSource(
+    "Telegram Bot API: sendMessage (text 1-4096 characters)",
+    "https://core.telegram.org/bots/api#sendmessage",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -675,6 +680,18 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "Links are made clickable; posts made here carry text only for now.",
             ),
             sources=(_BLUESKY_POST,),
+        ),
+        FormatLimits(
+            "telegram",
+            "post",
+            texts=(TextLimit("text", 4_096),),
+            max_media=0,
+            notes=(
+                "A channel message is 1 to 4,096 characters.",
+                "Posts made here carry text and links only for now; pictures are added by a "
+                "person.",
+            ),
+            sources=(_TELEGRAM_SEND,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

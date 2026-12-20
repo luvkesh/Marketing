@@ -81,6 +81,23 @@ export const SCAN_LABEL: Record<string, string> = {
 
 export const IN_PROGRESS = new Set(["verifying", "stored", "processing"]);
 
+const UPLOAD_RESULT: Record<string, string> = {
+  ready: "Uploaded, checked and searchable.",
+  unparseable: "Uploaded, but its text could not be read. The list says why.",
+  rejected: "The file was refused. The list says why.",
+  quarantined: "The virus check found something harmful; the file was deleted.",
+  failed: "The checks could not finish. Try again later.",
+  awaiting_upload: "The file never arrived. Upload it again.",
+};
+
+/** What happened to an upload, in words, from the document's last status. */
+export function uploadResult(status: string): string {
+  return UPLOAD_RESULT[status] ?? `Finished: ${(STATUS_LABEL[status] ?? status.replaceAll("_", " ")).toLowerCase()}.`;
+}
+
+/** "1 passage", "3 passages". */
+export const passages = (n: number) => `${n} passage${n === 1 ? "" : "s"}`;
+
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;

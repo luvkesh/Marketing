@@ -215,7 +215,7 @@ export const PROOFS: Proof[] = [
     value: "₹212",
     kind: "Calculated",
     source: "Ad spend from your ad accounts, enquiries from your own records",
-    how: "Spend divided by enquiries, for the same days. The sum is shown, so you can check it.",
+    how: "₹59,360 spent ÷ 280 enquiries = ₹212, for the same 28 days. The sum is shown, so you can check it.",
   },
   {
     id: "sales",

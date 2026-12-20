@@ -287,6 +287,8 @@ async def test_a_contacts_timeline_shows_what_happened_and_their_orders(
     # Orders now count in the lead score.
     lead = await t.made("marketer", "GET", f"/leads/{asha['id']}", None)
     assert lead["rule"] == "lead-score@2"
+    # A lead says who it is even without a name (the list falls back to the address).
+    assert lead["email"] == asha["email"]
     assert lead["score"]["version"] == 2
     kinds = [f["kind"] for f in lead["facts"]]
     assert kinds.count("purchase") == 2  # at most two orders count

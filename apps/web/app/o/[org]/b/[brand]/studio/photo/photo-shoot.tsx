@@ -16,7 +16,6 @@ import {
   type Shape,
   aboutOf,
   lookPrice,
-  lookSwatch,
   mostItCosts,
 } from "@/lib/photo-shoot";
 
@@ -306,7 +305,7 @@ export function PhotoShoot({
               <Field id="photo-title" label="What is it?" hint="For example: Mango pickle, 500 g jar.">
                 <Input id="photo-title" name="title" maxLength={200} />
               </Field>
-              <label className="flex items-start gap-2.5 rounded-2xl bg-surface-muted/60 p-3 text-[13px]">
+              <label className="flex items-start gap-2.5 text-[13px]">
                 <input type="checkbox" name="own" className="mt-0.5 size-4 accent-[var(--color-accent)]" />
                 <span>This is my own photo, and I may use it in my marketing.</span>
               </label>
@@ -330,10 +329,11 @@ export function PhotoShoot({
                   />
                   <span
                     aria-hidden="true"
-                    className="relative block aspect-[4/3] w-full"
-                    style={{ background: lookSwatch(look.key, colour) }}
+                    className="photo-look"
+                    data-look={look.key}
+                    style={look.key === "colour" ? { background: colour } : undefined}
                   >
-                    <span className="absolute bottom-[14%] left-1/2 h-[46%] w-[26%] -translate-x-1/2 rounded-md bg-white/85 shadow-[0_6px_10px_-4px_rgba(0,0,0,0.45)] ring-1 ring-black/10" />
+                    <span className="photo-look-product" />
                   </span>
                   <span
                     aria-hidden="true"
@@ -383,7 +383,7 @@ export function PhotoShoot({
               </label>
             ))}
           </div>
-          <p className="rounded-2xl bg-surface-muted/60 px-3.5 py-3 text-[13px] text-fg-muted" data-testid="photo-cost">
+          <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
             {chosen.size
               ? `At most ${formatNanos(most, currency)}: ${formatNanos(cutoutNanos, currency)} once to cut your product out of a new photo, then each look's price. It counts toward your AI spending limit.`
               : "Choose at least one look."}
@@ -419,7 +419,7 @@ export function PhotoShoot({
               <li
                 key={look.key}
                 data-testid="studio-picture"
-                className="flex flex-col gap-2.5 rounded-[22px] border border-border bg-surface p-3 shadow-sm"
+                className="flex flex-col gap-2.5"
               >
                 {result.ok ? (
                   <>

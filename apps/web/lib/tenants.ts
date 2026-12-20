@@ -64,7 +64,45 @@ export const ADMIN_MESSAGES: Record<string, string> = {
   not_found: "That organization no longer exists. Refresh the page.",
   validation_failed: "Give a reason of at least 3 characters.",
   month_in_future: "That month has not started yet.",
+  already_on_plan: "It is already on that plan. Nothing was changed.",
 };
+
+/** A business's name, or a stand-in when it was saved blank, so its row can still be opened. */
+export function tenantName(name: string): string {
+  return name.trim() || "(no name)";
+}
+
+/** The data regions the app runs in, by the place a person knows them by. */
+const REGION_NAMES: Record<string, string> = {
+  "ap-south-1": "Mumbai (India)",
+  "ap-south-2": "Hyderabad (India)",
+  "ap-southeast-1": "Singapore",
+  "ap-southeast-2": "Sydney (Australia)",
+  "ap-northeast-1": "Tokyo (Japan)",
+  "eu-west-1": "Ireland",
+  "eu-west-2": "London (UK)",
+  "eu-central-1": "Frankfurt (Germany)",
+  "me-central-1": "UAE",
+  "us-east-1": "North Virginia (US)",
+  "us-east-2": "Ohio (US)",
+  "us-west-2": "Oregon (US)",
+};
+
+export function regionName(region: string): string {
+  return REGION_NAMES[region] ?? region;
+}
+
+/** A business ID in a link is a UUID; anything else is no business at all. */
+export function isTenantId(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+/** An audit filter typed in the link, as the API takes it (lower case), or null if it cannot be used. */
+export function auditPrefix(action: string | undefined): { prefix: string | undefined; invalid: boolean } {
+  const typed = (action ?? "").trim().toLowerCase();
+  if (!typed) return { prefix: undefined, invalid: false };
+  return /^[a-z0-9_.]+$/.test(typed) ? { prefix: typed, invalid: false } : { prefix: undefined, invalid: true };
+}
 
 /** The back office's views of one business, in the order of its switcher. */
 export const TENANT_VIEWS = [
@@ -154,13 +192,23 @@ export function usageRows(figures: readonly Metric[]): Metric[] {
 }
 
 /** The last `count` months as YYYY-MM, newest first (UTC). */
-export function recentMonths(now: Date = new Date(), count = 6): string[] {
+export function recentMonths(now: Date = new Date(), count = 6, since?: string): string[] {
   const out: string[] = [];
+  // Months before the business joined have no usage to show (missing is not zero).
+  const first = since ? monthOf(since) : undefined;
   for (let i = 0; i < count; i += 1) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+    const m = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    if (first && m < first && out.length > 0) break;
+    out.push(m);
   }
   return out;
+}
+
+/** "2026-12" for an ISO time, in UTC (the back office's months are UTC months). */
+export function monthOf(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 export function monthLabel(month: string): string {

@@ -5,7 +5,9 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { fitLabel } from "@/lib/creator-fit";
 import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
 
 import { addCreator, changeMessage, decideCreator, draftMessage, readCreator, searchCreators } from "./actions";
@@ -168,7 +170,7 @@ function CreatorItem({
           <span className="text-fg-muted">
             @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
           </span>
-          {c.fit_score !== null ? <Badge tone="accent">Fit {c.fit_score} of 100</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {c.fit_score !== null ? <Badge tone="accent">{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
@@ -186,7 +188,7 @@ function CreatorItem({
               realm={rate.data_realm}
             />
           </span>
-          {c.audience_country ? <span>Followers mostly in {c.audience_country}</span> : null}
+          {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}
         </div>
         <Disclosure label="Why this fit" openLabel="Hide why">
           <ul className="flex flex-col gap-1 pt-1 text-[13px] text-fg-muted">

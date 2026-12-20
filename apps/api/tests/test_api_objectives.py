@@ -122,6 +122,25 @@ async def test_targets_and_completeness(
             },
             "floor_beyond_target",
         ),
+        # Bug sweep: a currency on a count, and fractions of a paisa, are refused.
+        (
+            {
+                "kpi_key": "mer",
+                "target_value": 5,
+                "baseline_unavailable_reason": "new",
+                "currency": "USD",
+            },
+            "currency_not_money",
+        ),
+        (
+            {
+                "kpi_key": "cac",
+                "baseline_value": "1000.555",
+                "target_value": 900,
+                "currency": "INR",
+            },
+            "too_many_decimals",
+        ),
     ]
     for body, code in cases:
         r = await client.put(url, json=body, headers=h)
@@ -200,3 +219,35 @@ async def test_viewer_reads_but_cannot_write(client: AsyncClient, test_db: DbHan
         f"{base}/objective-weights", json={"raw_weights": {}}, headers=auth(viewer)
     )
     assert r.status_code == 403
+
+
+async def test_goal_dates_are_checked_in_plain_words(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    """Bug sweep: a goal that ends before it starts, or in the year 9999, is refused with a
+    problem code the app words plainly, not a schema error."""
+    h, base = setup
+    backwards = await client.post(
+        f"{base}/objectives",
+        json={
+            **OBJ,
+            "name": "Backwards",
+            "category": "sales",
+            "timeframe_start": "2027-03-01",
+            "timeframe_end": "2027-02-01",
+        },
+        headers=h,
+    )
+    assert (backwards.status_code, backwards.json()["code"]) == (422, "invalid_period")
+    far = await client.post(
+        f"{base}/objectives",
+        json={
+            **OBJ,
+            "name": "Far",
+            "category": "sales",
+            "timeframe_start": "0001-01-01",
+            "timeframe_end": "9999-12-31",
+        },
+        headers=h,
+    )
+    assert (far.status_code, far.json()["code"]) == (422, "period_out_of_range")

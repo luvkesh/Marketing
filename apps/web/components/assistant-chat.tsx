@@ -76,10 +76,11 @@ function Avatar() {
   );
 }
 
+// Replies are tinted, not outlined: the chat panel is already the one box (no box inside a box).
 const BUBBLE_TONE = {
-  answered: "border-border bg-surface",
-  held: "border-warning/25 bg-warning/10",
-  failed: "border-danger/25 bg-danger/10",
+  answered: "bg-fg/[0.05]",
+  held: "bg-warning/10",
+  failed: "bg-danger/10",
 } as const;
 
 /**
@@ -120,6 +121,8 @@ export function AssistantChat({
 
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  // The person's message, shown at once while it is on its way (taken back if it fails).
+  const [outgoing, setOutgoing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const [stalled, setStalled] = useState(false);
@@ -201,7 +204,7 @@ export function AssistantChat({
   useEffect(() => {
     const box = scroller.current;
     if (box) box.scrollTo({ top: box.scrollHeight, behavior: readingMotion() });
-  }, [messages.length, last?.status]);
+  }, [messages.length, last?.status, outgoing]);
 
   const send = async (text: string, fromDraft: boolean) => {
     const body = text.trim();
@@ -213,18 +216,29 @@ export function AssistantChat({
     setSending(true);
     setError(null);
     setStalled(false);
+    setOutgoing(body);
+    if (fromDraft) setDraft("");
+    setSaid("Sending…");
+    // A message that did not go is put back in the box, unless something new was typed.
+    const takeBack = () => {
+      if (fromDraft) setDraft((typed) => (typed ? typed : text));
+    };
     try {
       const result = await sendMessage(org, brand, id, body, page);
       if (result.conversation) take(result.conversation);
       if (result.ok) {
-        if (fromDraft) setDraft("");
         setSaid("Sent. The assistant is writing a reply.");
       } else {
+        takeBack();
+        setSaid("");
         setError(result.error);
       }
     } catch {
+      takeBack();
+      setSaid("");
       setError("That did not reach the app. Check your connection and try again.");
     } finally {
+      setOutgoing(null);
       setSending(false);
       input.current?.focus();
     }
@@ -287,7 +301,7 @@ export function AssistantChat({
       <article
         key={key}
         aria-label={`Request: ${proposal.summary}`}
-        className="rounded-lg border border-border bg-surface-raised p-3.5 shadow-xs"
+        className="border-l-2 border-accent/60 py-1 pl-3.5"
       >
         <p className="text-[12px] font-medium text-fg-muted">
           {state === "confirmed" ? "Done" : state === "failed" ? "Not done" : "For you to confirm"}
@@ -357,7 +371,7 @@ export function AssistantChat({
         <div className="flex items-start gap-2.5">
           <Avatar />
           <div className="flex flex-col items-start gap-2">
-            <div className="flex items-center gap-2 rounded-lg rounded-tl-sm border border-border bg-surface px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-lg rounded-tl-sm bg-fg/[0.05] px-3.5 py-2.5">
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 150, 300].map((delay) => (
                   <span
@@ -399,7 +413,7 @@ export function AssistantChat({
       <div className="flex items-start gap-2.5">
         <Avatar />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
-          <div className={cn("max-w-full rounded-lg rounded-tl-sm border px-3.5 py-2.5 text-sm", BUBBLE_TONE[status])}>
+          <div className={cn("max-w-full rounded-lg rounded-tl-sm px-3.5 py-2.5 text-sm", BUBBLE_TONE[status])}>
             {status !== "answered" ? (
               <div className="mb-1.5">
                 <Badge tone={STATE_TONE[status]}>{STATE_LABEL[status]}</Badge>
@@ -409,7 +423,7 @@ export function AssistantChat({
           </div>
           {destination && !stepUp ? follow(destination, `Go to ${destination.label}`) : null}
           {destination && stepUp ? (
-            <div className="w-full rounded-lg border border-border bg-surface-raised p-3.5 shadow-xs">
+            <div className="w-full border-l-2 border-border py-1 pl-3.5">
               <p className="flex gap-1.5 text-[13px]">
                 <KeyRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
                 This change needs a second sign-in step, so you make it on its own page.
@@ -492,9 +506,18 @@ export function AssistantChat({
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
-        {messages.length ? (
+        {messages.length || outgoing ? (
           <ol aria-label="Conversation" className="flex flex-col gap-4">
             {messages.map(renderMessage)}
+            {outgoing ? (
+              <li className="flex flex-col items-end gap-1" aria-busy="true">
+                <p className="max-w-[85%] rounded-lg rounded-tr-sm bg-accent-soft px-3.5 py-2.5 text-sm whitespace-pre-wrap text-pretty break-words text-fg opacity-80">
+                  <span className="sr-only">You: </span>
+                  {outgoing}
+                </p>
+                <span className="text-[12px] text-fg-muted">Sending…</span>
+              </li>
+            ) : null}
           </ol>
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 py-6 text-center">
@@ -538,7 +561,7 @@ export function AssistantChat({
             {error}
           </p>
         ) : null}
-        <div className="flex items-end gap-2 rounded-lg border border-border bg-surface px-3 py-2 shadow-xs transition-[border-color,box-shadow] duration-150 ease-soft focus-within:border-accent/50 focus-within:ring-[3px] focus-within:ring-focus/40">
+        <div className="flex items-end gap-2 rounded-lg border border-border bg-surface px-3 py-2 transition-[border-color,box-shadow] duration-150 ease-soft focus-within:border-accent/50 focus-within:ring-[3px] focus-within:ring-focus/40">
           <label htmlFor={fieldId} className="sr-only">
             Message the assistant
           </label>

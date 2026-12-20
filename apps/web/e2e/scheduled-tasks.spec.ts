@@ -48,7 +48,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(panel.getByLabel("Times shown", { exact: true })).toHaveCount(0);
   await panel.getByRole("button", { name: "More options" }).click();
   await panel.getByLabel("Times shown", { exact: true }).check();
-  await panel.getByLabel("Visits where people stayed", { exact: true }).check();
+  await panel.getByLabel("Visits where people did something", { exact: true }).check();
   await expect(panel.getByText("2 of 12 chosen.", { exact: false })).toBeVisible();
   await panel.getByRole("button", { name: "Fewer options" }).click();
   await panel.getByRole("button", { name: "Schedule it" }).click();
@@ -79,10 +79,10 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(page.getByText("2 of 2 unavailable, not zero")).toBeVisible();
   const numbers = page.getByRole("list", { name: "Numbers" });
   await expect(numbers.getByRole("listitem")).toHaveCount(2);
-  for (const name of ["Times shown", "Visits where people stayed"]) {
+  for (const name of ["Times shown", "Visits where people did something"]) {
     const kpi = numbers.getByRole("group", { name });
     await expect(kpi.getByText("—")).toBeVisible();
-    await expect(kpi.getByText(/^Unavailable, not zero: .+/)).toBeVisible();
+    await expect(kpi.getByText(/^Unavailable, not zero\. .+/)).toBeVisible();
     await expect(kpi.getByText("Demo data")).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Show report details" }).click();
@@ -113,7 +113,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
   await expect(runs.getByRole("listitem")).toHaveCount(1);
   await expect(runs.getByText("Run by a person")).toBeVisible();
-  await expect(card.getByText("Times shown, Visits where people stayed")).toBeVisible();
+  await expect(card.getByText("Times shown, Visits where people did something")).toBeVisible();
   await expect(card.getByText("You, with their permissions when it runs")).toBeVisible();
 
   // Removing asks first; "Keep it" steps back; the report stays.

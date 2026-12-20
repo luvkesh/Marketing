@@ -34,10 +34,12 @@ test("claims: evidence is required before approval", async ({ browser }) => {
 test("products: exact money, margins and CSV import", async ({ browser }) => {
   const page = await onboard(browser, `catalog-${Date.now()}@example.test`, "Catalog Co", "Main");
   await openPage(page, "Products");
-  await page.getByLabel("SKU").fill("DEL-GOA");
-  await page.getByLabel("Name", { exact: true }).fill("Delhi to Goa weekend");
-  await page.getByLabel("Price").fill("12,999.50");
-  await page.getByLabel("Your cost").fill("9999");
+  // Each product row has its own Edit fields with the same labels: fill the Add form's.
+  const add = page.getByRole("region", { name: "Add a product" });
+  await add.getByLabel("SKU").fill("DEL-GOA");
+  await add.getByLabel("Name", { exact: true }).fill("Delhi to Goa weekend");
+  await add.getByLabel("Price").fill("12,999.50");
+  await add.getByLabel("Your cost").fill("9999");
   await page.getByRole("button", { name: "Add product" }).click();
   await expect(page.getByText("Delhi to Goa weekend added.")).toBeVisible();
   const row = page.getByRole("row").filter({ hasText: "DEL-GOA" });
@@ -45,17 +47,17 @@ test("products: exact money, margins and CSV import", async ({ browser }) => {
   // (1299950 - 999900) / 1299950 = 23.08%
   await expect(row.getByText("23.08%")).toBeVisible();
 
-  await page.getByLabel("Price").fill("10.005");
-  await page.getByLabel("SKU").fill("BAD");
-  await page.getByLabel("Name", { exact: true }).fill("Bad price");
+  await add.getByLabel("Price").fill("10.005");
+  await add.getByLabel("SKU").fill("BAD");
+  await add.getByLabel("Name", { exact: true }).fill("Bad price");
   await page.getByRole("button", { name: "Add product" }).click();
-  await expect(page.getByText("Prices are amounts like 1299.50, with no more decimals than INR allows.")).toBeVisible();
+  await expect(page.getByText("The price has more decimals than INR allows.")).toBeVisible();
 
   const bad = "sku,name,price\nBOM-DXB,Mumbai to Dubai,24999\nBOM-DXB,Duplicate,1\n";
   await page.getByLabel("CSV file").setInputFiles({ name: "bad.csv", mimeType: "text/csv", buffer: Buffer.from(bad) });
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByText("The file was rejected and nothing was imported.")).toBeVisible();
-  await expect(page.getByText("Line 3: duplicate sku 'BOM-DXB'")).toBeVisible();
+  await expect(page.getByText("Line 3: the product code BOM-DXB is in the file twice")).toBeVisible();
 
   const good = "sku,name,price,unit_cost,availability\nBOM-DXB,Mumbai to Dubai,24999,,in_stock\nDEL-GOA,Delhi to Goa weekend,13499,9999,limited\n";
   await page.getByLabel("CSV file").setInputFiles({ name: "good.csv", mimeType: "text/csv", buffer: Buffer.from(good) });
@@ -77,7 +79,7 @@ test("audiences: sensitive attributes are refused", async ({ browser }) => {
   await page.getByLabel("Notes").fill("Mostly Hindu families");
   await page.getByRole("button", { name: "Save group" }).click();
   await expect(page.getByText(/Customer groups cannot use sensitive personal details/)).toBeVisible();
-  await expect(page.getByText('definition.notes: "Hindu" (religion)')).toBeVisible();
+  await expect(page.getByText('Notes: "Hindu" is about religion. Leave it out.')).toBeVisible();
 
   await page.getByLabel("Notes").fill("Young professionals who travel on long weekends");
   await page.getByRole("button", { name: "Save group" }).click();

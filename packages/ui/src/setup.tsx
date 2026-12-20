@@ -36,7 +36,9 @@ export function StepRail({
 }) {
   const done = steps.filter((s) => s.state === "done").length;
   return (
-    <nav aria-label={title} className={cn("mos-rail mos-liquid", className)}>
+    // min-w-0 and a row that scrolls on its own: on a 320 px phone the seven dots no longer
+    // widen the page (the page grid's column used to grow to the row's width).
+    <nav aria-label={title} className={cn("mos-rail mos-liquid min-w-0", className)}>
       <div className="mb-3 px-2">
         <p className="text-[13px] font-semibold text-fg">{title}</p>
         {note ? <p className="text-[12px] text-fg-muted">{note}</p> : null}
@@ -44,7 +46,7 @@ export function StepRail({
           <span style={{ width: `${Math.round((done / Math.max(steps.length, 1)) * 100)}%` }} />
         </div>
       </div>
-      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:justify-between">
+      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:justify-between max-lg:gap-1 max-lg:overflow-x-auto">
         {steps.map((s, i) => (
           <li key={s.key} data-state={s.state} data-current={s.current ? "" : undefined}>
             <a href={s.href} className="mos-rail-step" aria-current={s.current ? "step" : undefined}>

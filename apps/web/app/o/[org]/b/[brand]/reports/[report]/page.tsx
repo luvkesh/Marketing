@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import { resultsName } from "@/lib/kpi-names";
+import { plainReason } from "@/lib/comparisons";
 import { CLASSIFICATION_LABELS, type Classification, withDecimals } from "@/lib/metrics";
-import { calendarDay, kpiLabel, periodLabel, reportCounts, when } from "@/lib/scheduled-tasks";
+import { calendarDay, periodLabel, reportCounts, when } from "@/lib/scheduled-tasks";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const label = (classification: string) => CLASSIFICATION_LABELS[classification as Classification] ?? classification;
@@ -68,7 +70,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Numbers">
           {report.kpis.map((v) => {
             const kpi = kpiByKey.get(v.kpi);
-            const name = kpiLabel(v.kpi, kpi?.name);
+            const name = resultsName(v.kpi, kpi?.name);
             const missing = v.status !== "ok" || v.value === null;
             return (
               <li key={v.kpi}>
@@ -88,16 +90,14 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
                     size="lg"
                   />
                   {missing ? (
-                    <p className="text-[13px] text-fg-muted">Unavailable, not zero: {v.reason ?? "no reason was given"}</p>
+                    <p className="text-[13px] text-fg-muted">Unavailable, not zero. {plainReason(v.reason)}</p>
                   ) : (
                     <p className="text-[12px] text-fg-muted">{label(v.classification)}</p>
                   )}
                   <Disclosure className="mt-auto">
                     <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-[12px]">
-                      <dt className="text-fg-muted">Registry name</dt>
-                      <dd>
-                        {kpi?.name ?? v.kpi} (version {v.version})
-                      </dd>
+                      <dt className="text-fg-muted">Formula version</dt>
+                      <dd>{v.version}</dd>
                       <dt className="text-fg-muted">How it was classified</dt>
                       <dd>{label(missing ? "unavailable" : v.classification)}</dd>
                       {v.rows !== undefined ? (
@@ -147,8 +147,6 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
           </dd>
           <dt className="text-fg-muted">Summary as saved</dt>
           <dd>{report.summary}</dd>
-          <dt className="text-fg-muted">Report ID</dt>
-          <dd className="font-mono text-[12px]">{report.id}</dd>
         </dl>
       </Disclosure>
     </>

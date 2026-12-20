@@ -149,6 +149,20 @@
   color: var(--sg-fg);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
+/* In dark the surface and the track are nearly the same colour: the chosen one gets a lighter
+   fill and a thin ring so it is clearly marked. */
+:root[data-theme="dark"] .sg .sg-theme-btn[aria-checked="true"] {
+  background: var(--sg-soft-2);
+  color: var(--sg-fg-strong);
+  box-shadow: inset 0 0 0 1px var(--sg-line), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sg .sg-theme-btn[aria-checked="true"] {
+    background: var(--sg-soft-2);
+    color: var(--sg-fg-strong);
+    box-shadow: inset 0 0 0 1px var(--sg-line), 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+}
 .sg-theme-step {
   width: 36px;
   height: 36px;
@@ -901,6 +915,12 @@
   right: 7%;
   top: 14%;
   animation-delay: 1.5s;
+}
+/* Between md and lg the banner is too narrow: the right-hand picture would sit on the headline. */
+@media (max-width: 1023.98px) {
+  .sg-cta-icon-r {
+    display: none;
+  }
 }
 .sg-btn-white {
   background: #ffffff;
@@ -2362,9 +2382,28 @@
   align-items: center;
   gap: 10px;
 }
-@media (min-width: 560px) {
+/* Keyed to the card, not the screen: at 768 px the demo window is only ~400 px wide, and a fixed
+   348 px control column there left the row names no room at all. */
+.sgd-control {
+  container-type: inline-size;
+}
+@container (min-width: 520px) {
   .sgd-control-head {
     grid-template-columns: minmax(0, 1fr) 348px;
+  }
+}
+/* On a narrow card the three choices drop their picture and tick so the words fit their thirds. */
+@container (max-width: 400px) {
+  .sgd-control .mos-segmented-even > button {
+    padding-inline: 0.125rem;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .sgd-control .mos-segmented-even > button > :is(svg, img, span),
+  .sgd-control .mos-segmented-even > button::after {
+    display: none;
   }
 }
 .sgd-locked {

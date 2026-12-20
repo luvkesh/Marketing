@@ -61,8 +61,10 @@ def offered() -> list[Offered]:
             reader = reader_for(platform, realm)
             twin = twins.get(platform)
             missing = None
-            if reader is None:
-                missing = twin.needs if twin and twin.needs else "a connection not set up yet"
+            # Nothing to name when no one has written down what the platform needs: the
+            # page says it is not available yet, rather than "needs a connection".
+            if reader is None and twin and twin.needs:
+                missing = twin.needs
             out.append(Offered(platform, realm, reader.profile if reader else None, missing))
     return out
 
@@ -151,7 +153,8 @@ async def add(
         raise ProblemError(
             422,
             "no_read_connector",
-            f"no allowed {realm} reader for {platform}: needs {missing}",
+            f"no allowed {realm} reader for {platform}"
+            + (f": needs {missing}" if missing else ": not available yet"),
         )
     profile = reader.profile
     cleaned_place = _place(place, profile)

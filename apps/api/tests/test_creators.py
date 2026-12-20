@@ -15,6 +15,7 @@ from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.creators import labels, service
+from mos.creators.models import Creator
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
@@ -50,6 +51,21 @@ def test_engagement_and_fit_leave_out_what_is_unknown() -> None:
     assert service.fit([], [], None, "no counts", None, [])[0] is None
 
 
+def test_outreach_draft_names_topics_or_leaves_them_out() -> None:
+    def creator(topics: list[str], own: list[str]) -> Any:
+        return Creator(display_name="Goa Trips", topics=topics, creator_topics=own)
+
+    # The brand's topics first, then the creator's own; with neither, no topic is named.
+    assert "your posts about beaches and" not in service.draft_text("Acme", creator([], []))
+    assert "We like your posts and would like" in service.draft_text("Acme", creator([], []))
+    assert "your posts about travel, tech and" in service.draft_text(
+        "Acme", creator([], ["travel", "tech"])
+    )
+    assert "your posts about beaches and" in service.draft_text(
+        "Acme", creator(["beaches"], ["travel"])
+    )
+
+
 @pytest.fixture
 async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
     async for c in make_client(test_db, store=s3_store):
@@ -80,6 +96,8 @@ async def test_creators_are_found_scored_and_written_to_by_a_person(
     assert added["handle"] == "goa_trips"
     assert added["engagement_rate"]["status"] == "ok"
     assert added["engagement_rate"]["classification"] == "calculated"
+    # Shown to two decimals, however finely it is stored.
+    assert len(added["engagement_rate"]["value"].split(".")[1]) == 2
     assert added["fit_rule"] == "creator-fit@1"
     again = {"platform": "instagram", "handle": "goa_trips", "realm": "demo"}
     assert problem(await t.call("marketer", "POST", "/creators", again)) == (409, "creator_exists")

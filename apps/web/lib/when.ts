@@ -33,3 +33,18 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
     return now.toISOString().slice(0, 10);
   }
 }
+
+/**
+ * A zone in plain words, from its city: "Asia/Kolkata" is "Kolkata time" and
+ * "America/New_York" is "New York time". UTC stays "UTC".
+ */
+export function zoneName(timeZone: string): string {
+  if (!timeZone || timeZone === "UTC" || timeZone === "Etc/UTC") return "UTC";
+  const city = timeZone.split("/").at(-1)?.replaceAll("_", " ") ?? timeZone;
+  return `${city} time`;
+}
+
+/** "19 Dec 2026, 10:11 pm (Kolkata time)": a moment with the zone it is shown in. */
+export function dateTimeIn(iso: string, timeZone: string): string {
+  return `${dateTime(iso, timeZone)} (${zoneName(timeZone)})`;
+}

@@ -26,6 +26,7 @@ export function ActionForm({
   bar,
   id,
   also,
+  wrapLabel = false,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -45,7 +46,10 @@ export function ActionForm({
    * it" beside "Save the message", so what was typed goes with either button.
    */
   also?: { label: string; name: string; value: string; variant?: "primary" | "secondary" | "danger" }[];
+  /** A long button label wraps onto a second line on a narrow screen instead of running off it. */
+  wrapLabel?: boolean;
 }) {
+  const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
@@ -79,7 +83,7 @@ export function ActionForm({
     >
       {lone ? (
         <>
-          <Button type="submit" variant={variant} disabled={pending}>
+          <Button type="submit" variant={variant} disabled={pending} className={wrap}>
             {pending ? pendingLabel : submitLabel}
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
@@ -120,7 +124,7 @@ export function ActionForm({
           {children}
           {(() => {
             const button = (
-              <Button type="submit" variant={variant} disabled={pending}>
+              <Button type="submit" variant={variant} disabled={pending} className={wrap}>
                 {pending ? pendingLabel : submitLabel}
               </Button>
             );

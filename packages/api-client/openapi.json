@@ -4703,6 +4703,17 @@
               }
             ],
             "title": "Next After Seq"
+          },
+          "next_before_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before Seq"
           }
         },
         "required": [
@@ -5430,6 +5441,9 @@
         "properties": {
           "default_language": {
             "default": "en-IN",
+            "maxLength": 16,
+            "minLength": 2,
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
             "title": "Default Language",
             "type": "string"
           },
@@ -5441,6 +5455,8 @@
           },
           "timezone": {
             "default": "Asia/Kolkata",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Timezone",
             "type": "string"
           }
@@ -24330,13 +24346,17 @@
           "languages": {
             "default": [],
             "items": {
+              "maxLength": 16,
+              "minLength": 2,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Languages",
             "type": "array"
           },
           "region": {
             "default": "",
+            "maxLength": 100,
             "title": "Region",
             "type": "string"
           },
@@ -24379,13 +24399,17 @@
           "languages": {
             "default": [],
             "items": {
+              "maxLength": 16,
+              "minLength": 2,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Languages",
             "type": "array"
           },
           "region": {
             "default": "",
+            "maxLength": 100,
             "title": "Region",
             "type": "string"
           },
@@ -28586,6 +28610,8 @@
           },
           "timezone": {
             "default": "Asia/Kolkata",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Timezone",
             "type": "string"
           }
@@ -31855,6 +31881,7 @@
           "category": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -31871,6 +31898,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 20000,
                 "type": "string"
               },
               {
@@ -31882,6 +31910,7 @@
           "inventory_source": {
             "anyOf": [
               {
+                "maxLength": 100,
                 "type": "string"
               },
               {
@@ -31899,6 +31928,7 @@
           "price_minor": {
             "anyOf": [
               {
+                "maximum": 1e+17,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -31917,6 +31947,7 @@
           "unit_cost_minor": {
             "anyOf": [
               {
+                "maximum": 1e+17,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -32068,6 +32099,7 @@
           "category": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -32079,6 +32111,7 @@
           "description": {
             "anyOf": [
               {
+                "maxLength": 20000,
                 "type": "string"
               },
               {
@@ -32090,6 +32123,7 @@
           "inventory_source": {
             "anyOf": [
               {
+                "maxLength": 100,
                 "type": "string"
               },
               {
@@ -32114,6 +32148,7 @@
           "price_minor": {
             "anyOf": [
               {
+                "maximum": 1e+17,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -32141,6 +32176,7 @@
           "unit_cost_minor": {
             "anyOf": [
               {
+                "maximum": 1e+17,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -55113,6 +55149,7 @@
     },
     "/api/v1/orgs/{org_id}/audit": {
       "get": {
+        "description": "Oldest first from ``after_seq`` (exports and checks read the chain in order), or,\nwith ``newest_first``, the latest entries before ``before_seq``: what a person reading\nthe history wants on its first page.",
         "operationId": "list_audit_api_v1_orgs__org_id__audit_get",
         "parameters": [
           {
@@ -55131,6 +55168,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 9223372036854775807,
               "minimum": 0,
               "title": "After Seq",
               "type": "integer"
@@ -55146,6 +55184,34 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "newest_first",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Newest First",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_seq",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Seq"
             }
           }
         ],
@@ -84660,6 +84726,8 @@
             "name": "from_version",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "From Version",
               "type": "integer"
             }
@@ -84669,6 +84737,8 @@
             "name": "to_version",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "To Version",
               "type": "integer"
             }
@@ -84778,6 +84848,8 @@
             "name": "version",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Version",
               "type": "integer"
             }

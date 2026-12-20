@@ -96,6 +96,9 @@ export async function changeMessage(
   form: FormData,
 ): Promise<FormState> {
   const message = text(form, "message");
+  // The button pressed may set the status ("I sent it", "Discard" beside "Save the message").
+  const pressed = text(form, "status");
+  if (pressed === "sent" || pressed === "dismissed") status = pressed;
   const client = await api(root(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach/{outreach_id}", {
     params: { path: { org_id: org, brand_id: brand, outreach_id: outreach } },

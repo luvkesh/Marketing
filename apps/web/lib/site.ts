@@ -3,13 +3,13 @@
  * what the app does today: no customer counts, ratings or results that were not measured.
  */
 
-export const SITE_NAME = "Super Grow OS";
+export const SITE_NAME = "AutoGrow X";
 
 export const SITE_TITLE =
-  "Super Grow OS: AI marketing that runs itself";
+  "AutoGrow X: AI marketing that runs itself";
 
 export const SITE_DESCRIPTION =
-  "Set a goal and a budget. Super Grow OS plans, creates, publishes, advertises and improves " +
+  "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
   "your marketing day and night, on its own, inside the limits you set.";
 
 export const SITE_KEYWORDS = [
@@ -111,7 +111,7 @@ export type Faq = { question: string; answer: string };
 
 export const FAQS: Faq[] = [
   {
-    question: "What is Super Grow OS?",
+    question: "What is AutoGrow X?",
     answer:
       "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes, runs ads and measures results inside them.",
   },
@@ -406,7 +406,7 @@ export const TOUR: TourStep[] = [
   {
     target: "hero-title",
     label: "Welcome",
-    say: "Welcome to Super Grow OS, your entire marketing department, on autopilot! You set the goals and the budgets, and your AI team takes care of everything else.",
+    say: "Welcome to AutoGrow X, your entire marketing department, on autopilot! You set the goals and the budgets, and your AI team takes care of everything else.",
     audio: "/landing/tour/welcome.mp3",
   },
   {
@@ -430,7 +430,7 @@ export const TOUR: TourStep[] = [
   {
     target: "hub-title",
     label: "The fix",
-    say: "So meet Super Grow OS! Your entire marketing department, working as one. One goal, one budget, and one AI team that plans, creates, publishes, advertises and measures.",
+    say: "So meet AutoGrow X! Your entire marketing department, working as one. One goal, one budget, and one AI team that plans, creates, publishes, advertises and measures.",
     audio: "/landing/tour/fix.mp3",
   },
   {
@@ -496,7 +496,7 @@ export const TOUR: TourStep[] = [
   {
     target: "cta-title",
     label: "Get started",
-    say: "That's Super Grow OS. You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",
+    say: "That's AutoGrow X! You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",
     audio: "/landing/tour/start.mp3",
   },
 ];

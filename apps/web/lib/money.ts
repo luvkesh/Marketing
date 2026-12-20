@@ -17,8 +17,14 @@ const EXPONENTS: Record<string, number> = {
 export const exponent = (currency: string): number => EXPONENTS[currency.toUpperCase()] ?? 2;
 
 /** "1,299.50" INR → 129950. Returns null for anything that is not an exact amount. */
+// Commas only as digit grouping, Indian (1,00,000) or Western (100,000), as mos.core.money.
+const GROUPED = /^[+-]?\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d*)?$|^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
+
 export function toMinor(amount: string, currency: string): number | null {
-  const cleaned = amount.replaceAll(",", "").trim();
+  const trimmed = amount.trim();
+  // "1,0" or "1,2,3" is a typo, not ten or a hundred and twenty-three.
+  if (trimmed.includes(",") && !GROUPED.test(trimmed)) return null;
+  const cleaned = trimmed.replaceAll(",", "");
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(cleaned);
   if (!match) return null;
   const [, sign, whole, fraction = ""] = match;

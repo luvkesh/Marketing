@@ -85,3 +85,35 @@ export function summaryLine(total: number, reachable: Record<string, number>): s
   if (reachable.whatsapp !== undefined) parts.push(`${n(reachable.whatsapp)} on WhatsApp`);
   return parts.join(", ");
 }
+
+/** Contacts shown on one page of the list. */
+export const CONTACTS_PER_PAGE = 100;
+/** The API reads at most 100,000 contacts in (its ``offset`` limit). */
+const LAST_PAGE = 1000;
+
+/** The list's page from the address (``?page=3``): a whole number from 1, else the first. */
+export function pageOf(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !/^\d{1,4}$/.test(raw)) return 1;
+  return Math.min(LAST_PAGE, Math.max(1, Number(raw)));
+}
+
+/**
+ * One page of the list, read with one row more than it shows so the page knows whether
+ * another follows: "Contacts 101 to 200 of 4,312" and which neighbours exist.
+ */
+export function pageOfList<T>(
+  rows: T[],
+  page: number,
+  total: number | null,
+): { shown: T[]; line: string | null; newer: number | null; older: number | null } {
+  const shown = rows.slice(0, CONTACTS_PER_PAGE);
+  const older = rows.length > CONTACTS_PER_PAGE && page < LAST_PAGE ? page + 1 : null;
+  const newer = page > 1 ? page - 1 : null;
+  if (older === null && newer === null) return { shown, line: null, newer, older };
+  const from = (page - 1) * CONTACTS_PER_PAGE + 1;
+  const to = from + shown.length - 1;
+  const n = (v: number) => v.toLocaleString("en-IN");
+  const line = shown.length === 0 ? "No more contacts." : `Contacts ${n(from)} to ${n(to)}${total !== null ? ` of ${n(total)}` : ""}, newest first.`;
+  return { shown, line, newer, older };
+}

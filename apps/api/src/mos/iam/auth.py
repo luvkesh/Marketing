@@ -32,6 +32,10 @@ class Claims:
     name: str | None
     # How and when the person signed in (RFC 9068 §2.2.1), for MFA step-up.
     authentication: Authentication = UNKNOWN
+    # The OAuth client the token was issued to (RFC 9068 ``client_id``, or OIDC ``azp``).
+    # WorkOS AuthKit gives every client of an environment the same audience, so the
+    # platform admin API tells its own sign-in apart by this.
+    client_id: str | None = None
 
 
 class TokenVerifier:
@@ -87,6 +91,7 @@ class TokenVerifier:
         name = payload.get("name")
         auth_time = payload.get("auth_time")
         acr = payload.get("acr")
+        client_id = payload.get("client_id", payload.get("azp"))
         return Claims(
             issuer=self.issuer,
             subject=str(payload["sub"]),
@@ -99,6 +104,7 @@ class TokenVerifier:
                 acr=acr if isinstance(acr, str) else None,
                 amr=parse_amr(payload.get("amr")),
             ),
+            client_id=client_id if isinstance(client_id, str) else None,
         )
 
 

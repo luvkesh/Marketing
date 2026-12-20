@@ -98,7 +98,7 @@ export default async function Workforce({
   return (
     <div className="flex flex-col gap-8">
       <header className="mos-glass flex flex-wrap items-center gap-7 p-6 sm:p-8">
-        <Art name="bot" size={112} eager className="art-float shrink-0" />
+        <Art name="ai-team" size={112} eager className="art-float shrink-0" />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI team</h1>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">

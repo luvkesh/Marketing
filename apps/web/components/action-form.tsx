@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, InlineAlert } from "@mos/ui";
+import { Button, InlineAlert, StepBar } from "@mos/ui";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
 
@@ -23,6 +23,8 @@ export function ActionForm({
   resetOnSuccess = false,
   pendingLabel = "Saving…",
   onSuccess,
+  bar,
+  id,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -33,6 +35,10 @@ export function ActionForm({
   pendingLabel?: string;
   /** Called once with each successful result, e.g. to move a panel on to its next step. */
   onSuccess?: (state: FormState) => void;
+  /** Puts the submit button in a glass step bar, with Back (`start`) and Skip or a hint (`end`) beside it. */
+  bar?: { start?: ReactNode; end?: ReactNode };
+  /** Lets fields elsewhere on the page join this form (their `form` attribute). */
+  id?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -51,6 +57,7 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   return (
     <form
+      id={id}
       ref={ref}
       onSubmit={(event) => {
         event.preventDefault();
@@ -79,11 +86,21 @@ export function ActionForm({
       {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
       {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
       {children}
-      <div>
-        <Button type="submit" variant={variant} disabled={pending}>
-          {pending ? pendingLabel : submitLabel}
-        </Button>
-      </div>
+      {(() => {
+        const button = (
+          <Button type="submit" variant={variant} disabled={pending}>
+            {pending ? pendingLabel : submitLabel}
+          </Button>
+        );
+        return bar ? (
+          <StepBar start={bar.start}>
+            {bar.end}
+            {button}
+          </StepBar>
+        ) : (
+          <div>{button}</div>
+        );
+      })()}
     </form>
   );
 }

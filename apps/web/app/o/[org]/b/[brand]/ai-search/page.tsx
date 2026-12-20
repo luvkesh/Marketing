@@ -1,7 +1,6 @@
 import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
-import "@/app/ai-search.css";
 import { ActionForm } from "@/components/action-form";
 import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";

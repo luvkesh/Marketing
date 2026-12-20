@@ -1,6 +1,5 @@
 "use client";
 
-import "@/app/calendar.css";
 
 import { Plus } from "lucide-react";
 import Link from "next/link";

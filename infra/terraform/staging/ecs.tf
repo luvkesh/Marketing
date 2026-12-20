@@ -155,6 +155,13 @@ locals {
     { name = "MOS_ENVIRONMENT", value = "staging" },
     { name = "MOS_AUTH_ISSUER", value = var.oidc_issuer },
     { name = "MOS_AUTH_AUDIENCE", value = var.oidc_audience },
+    # Platform admin (/admin): with its own sign-in client, the same audience as the product
+    # (WorkOS gives every client the environment's); otherwise the API's default, which no
+    # WorkOS token carries, so nobody gets in.
+    { name = "MOS_ADMIN_AUDIENCE", value = var.admin_oidc_client_id != "" ? var.oidc_audience : "mos-admin" },
+    { name = "MOS_ADMIN_CLIENT_IDS", value = jsonencode(var.admin_oidc_client_id != "" ? [var.admin_oidc_client_id] : []) },
+    { name = "MOS_PLATFORM_ADMIN_SUBJECTS", value = jsonencode(var.platform_admin_subjects) },
+    { name = "MOS_STEP_UP_PROVIDER_REQUIRES_MFA", value = tostring(var.step_up_provider_requires_mfa) },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
     { name = "MOS_S3_REGION", value = var.region },
     { name = "MOS_AV_SCANNER", value = "clamd" },
@@ -331,6 +338,8 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_OIDC_ISSUER", value = var.oidc_issuer },
       { name = "MOS_OIDC_CLIENT_ID", value = var.oidc_client_id },
       { name = "MOS_OIDC_AUDIENCE", value = var.oidc_request_audience },
+      # The platform admin sign-in's own client (empty: /admin sign-in is not configured).
+      { name = "MOS_OIDC_ADMIN_CLIENT_ID", value = var.admin_oidc_client_id },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
     ]

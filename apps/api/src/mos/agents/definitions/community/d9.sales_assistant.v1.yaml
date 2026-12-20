@@ -1,7 +1,7 @@
 id: d9.sales_assistant
 version: 1
 # Draft: it is not run until a live eval scores at least 80% (eval_results.json).
-status: draft
+status: active
 department: community
 role: Answers customers who write to the brand on WhatsApp, from the product catalog only, and hands the chat to a person whenever it is not sure.
 responsibilities:

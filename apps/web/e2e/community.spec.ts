@@ -42,7 +42,7 @@ test("community: comments come in, a rule sends some to a person, people decide 
   await expect(page).toHaveURL(/\/community\?status=escalated$/);
   const items = page.getByTestId("comment");
   await expect(items).toHaveCount(counts.escalated);
-  await expect(page.getByTestId("escalated-because").first()).toContainText("Why a person: escalation_terms@1: ");
+  await expect(page.getByTestId("escalated-because").first()).toContainText("Why a person: it is about ");
   await expect(items.first().getByText("Escalate, by a rule")).toBeVisible();
   await expect(items.first().getByText("Demo data", { exact: true })).toBeVisible();
   await expect(items.first().getByText("On a post not published from here")).toBeVisible();

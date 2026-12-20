@@ -10,7 +10,7 @@ import type {
 import { cn } from "./cn";
 
 const control = [
-  "w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg shadow-xs placeholder:text-fg-muted",
+  "w-full rounded-xl border border-border/80 bg-field px-3.5 text-[14px] text-fg placeholder:text-fg-muted/70",
   "transition-[border-color,box-shadow] duration-150 ease-soft",
   "hover:border-fg-muted/40 focus-visible:border-focus focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/25",
   "disabled:cursor-not-allowed disabled:opacity-60",
@@ -18,7 +18,7 @@ const control = [
 ].join(" ");
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-9", className)} {...props} />;
+  return <input className={cn(control, "h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -26,7 +26,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, "h-9", className)} {...props} />;
+  return <select className={cn(control, "h-10", className)} {...props} />;
 }
 
 export function Label({ className, ...props }: ComponentProps<typeof LabelPrimitive.Root>) {

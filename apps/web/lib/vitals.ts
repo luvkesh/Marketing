@@ -8,6 +8,7 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { formatMetric } from "@/lib/metrics";
+import { dayLabel } from "@/lib/periods";
 
 export type FormFactor = Schemas["VitalsReadingOut"]["form_factor"];
 // Structural, so the generated response types (whose MetricValue period is a tuple in one
@@ -109,7 +110,7 @@ export function addressLabel(origin: string, address: VitalsAddress): string {
 export function readingWhen(reading: VitalsReading, kind: "field" | "lab", when: (iso: string) => string): string {
   if (kind === "lab") return reading.analysed_at ? `Run ${when(reading.analysed_at)}` : "No lab run yet";
   if (!reading.as_of) return "Not read yet";
-  return reading.first_date ? `${reading.first_date} to ${reading.as_of}` : `As of ${reading.as_of}`;
+  return reading.first_date ? `${dayLabel(reading.first_date)} to ${dayLabel(reading.as_of)}` : `As of ${dayLabel(reading.as_of)}`;
 }
 
 /** The reason a reading has no numbers, when all of them are unavailable for the same one. */

@@ -87,10 +87,16 @@ export const NAV: readonly NavItem[] = [
   { segment: "ai-search", label: "AI search", group: "reach", aliases: ["chatgpt", "gemini", "perplexity", "ai answers", "geo"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
+    segment: "inbox",
+    label: "Inbox",
+    group: "reach",
+    aliases: ["one inbox", "unified inbox", "queue", "everything waiting", "replies to send"],
+  },
+  {
     segment: "community",
     label: "Comments & messages",
     group: "reach",
-    aliases: ["community", "replies", "inbox", "social"],
+    aliases: ["community", "replies", "social"],
   },
   {
     segment: "conversations",

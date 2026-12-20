@@ -27,3 +27,18 @@ describe("an address whose id is not an id", () => {
     expect(addressNotValid(422, undefined)).toBe(false);
   });
 });
+
+describe("a refusal with no message of its own", () => {
+  it("is shown as a sentence, not as the API's bare title", async () => {
+    const { problemState, sentence } = await import("@/lib/form");
+    expect(sentence("a learning with this name exists")).toBe("A learning with this name exists.");
+    expect(sentence("Already done.")).toBe("Already done.");
+    expect(sentence("  ")).toBe("");
+    expect(problemState({ status: 409, code: "not_listed_here", title: "a thing like this exists" }).error).toBe(
+      "A thing like this exists.",
+    );
+    expect(problemState({ status: 409, code: "theme_exists", title: "a theme with this name exists" }).error).toBe(
+      "You already count a theme with that name.",
+    );
+  });
+});

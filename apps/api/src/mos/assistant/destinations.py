@@ -190,6 +190,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Competitors: their prices, pages, posts and ads you watch, and what changed.",
         ),
         _d(
+            "inbox",
+            "Inbox: comments, WhatsApp messages, reviews and community threads waiting for "
+            "you, most urgent first.",
+        ),
+        _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",
         ),

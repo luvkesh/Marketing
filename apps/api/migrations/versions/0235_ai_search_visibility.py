@@ -5,7 +5,7 @@
 whether each sampled answer named the business.
 
 Revision ID: 0235
-Revises: 0220
+Revises: 0305
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0235"
-down_revision = "0220"
+down_revision = "0305"
 branch_labels = None
 depends_on = None
 

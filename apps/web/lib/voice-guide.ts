@@ -2,9 +2,11 @@
  * The voice guide (owner, 2026-12-18): a spoken explanation of the page the person is on,
  * switched on or off from the top bar and kept on while they move around the app.
  *
- * It speaks only the fixed guide text below, never the person's data, and uses the
- * browser's own speech (Web Speech API `speechSynthesis`, preferring voices that run on
- * the device), so nothing is sent to a server of ours and nothing is paid for. The on/off
+ * It speaks only the fixed guide text below, never the person's data. Each text is a
+ * recording in public/voice-guide/<segment>.mp3 in the site's warm voice (owner, 2026-12-20:
+ * the browser's own speech was "a very bad computeristic voice"), the same voice as the
+ * landing page. public/voice-guide/words.json holds the words each file was recorded from,
+ * and test/voice-guide.test.ts fails when a text changes without a new recording. The on/off
  * choice is a preferences cookie like the menu's (lib/nav-state.ts; no localStorage).
  *
  * Plain words for business owners (owner, 2026-12-17): say what the page is for and what to
@@ -70,6 +72,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
   website:
     "This is Website. See how your pages are doing, and review every change before it goes live. Checkout, account and legal pages are never touched.",
+  inbox:
+    "This is Inbox. Comments, WhatsApp messages, reviews and community threads that wait for you, in one queue, most urgent first. Reply or set them aside right here.",
   community:
     "This is Comments and messages. Comments on your posts and messages to your WhatsApp number, in one place. Replies are written and sent by people.",
   conversations:
@@ -132,28 +136,22 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
 export const FALLBACK_GUIDE =
   "Use the menu to move between pages, or press Ask at the top and say what you need in your own words.";
 
-/** The guide text for a path such as `/o/1/b/2/studio/briefs/9`, by its first segment under `base`. */
-export function guideFor(pathname: string, base: string): string {
-  if (!pathname.startsWith(`${base}/`)) return FALLBACK_GUIDE;
+/** The guide's key for a path such as `/o/1/b/2/studio/briefs/9`: its first segment under `base`, or "fallback". */
+export function guideKeyFor(pathname: string, base: string): string {
+  if (!pathname.startsWith(`${base}/`)) return "fallback";
   const segment = pathname.slice(base.length + 1).split("/")[0] ?? "";
-  return VOICE_GUIDE[segment] ?? FALLBACK_GUIDE;
+  return segment in VOICE_GUIDE ? segment : "fallback";
 }
 
-/** The voice to speak with, by language: one on the device first, then any that fits, else the browser's default. */
-export function pickVoice<V extends { lang: string; localService: boolean; default: boolean }>(
-  voices: readonly V[],
-  lang: string,
-): V | undefined {
-  const language = lang.toLowerCase().split(/[-_]/)[0] ?? "";
-  const exact = (v: V) => v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase();
-  const sameLanguage = (v: V) => v.lang.toLowerCase().split(/[-_]/)[0] === language;
-  return (
-    voices.find((v) => v.localService && exact(v)) ??
-    voices.find((v) => v.localService && sameLanguage(v)) ??
-    voices.find(exact) ??
-    voices.find(sameLanguage) ??
-    voices.find((v) => v.default)
-  );
+/** The guide text for a path, by its first segment under `base`. */
+export function guideFor(pathname: string, base: string): string {
+  const key = guideKeyFor(pathname, base);
+  return key === "fallback" ? FALLBACK_GUIDE : (VOICE_GUIDE[key] ?? FALLBACK_GUIDE);
+}
+
+/** The recording of a guide, by its key. */
+export function guideAudio(key: string): string {
+  return `/voice-guide/${key}.mp3`;
 }
 
 export function subscribe(onChange: () => void): () => void {

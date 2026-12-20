@@ -5912,6 +5912,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/best-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Best Times
+         * @description For each social channel, the time of day to suggest when a post is planned, from
+         *     the brand's own verified posts of the last 180 days. Computed in code on every read.
+         */
+        get: operations["best_times_api_v1_orgs__org_id__brands__brand_id__publishing_best_times_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-checks": {
         parameters: {
             query?: never;
@@ -11456,6 +11477,98 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** BestTimeHourOut */
+        BestTimeHourOut: {
+            /**
+             * Hour
+             * @description Hour of day, 0 to 23, in the brand's time zone.
+             */
+            hour: number;
+            /** Posts */
+            posts: number;
+            /** @description Median rate; unavailable under three posts. */
+            rate: components["schemas"]["MetricValue"];
+        };
+        /**
+         * BestTimeOut
+         * @description The hour of day the brand's own posts on a channel did best at (``best_time@1``),
+         *     or why there is no suggestion yet.
+         */
+        BestTimeOut: {
+            /**
+             * Basis
+             * @description Only ever the brand's own verified posts; never a general rule.
+             * @constant
+             */
+            basis: "own_results";
+            /**
+             * Caveat
+             * @description What the suggestion is not: a tested cause.
+             */
+            caveat: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Hour
+             * @description Hour of day, 0 to 23, in the brand's time zone.
+             */
+            hour: number | null;
+            /**
+             * Hour Posts
+             * @description Of them, posts that went out in the suggested hour.
+             */
+            hour_posts: number;
+            /** @description Median engagement rate of those posts. */
+            hour_rate: components["schemas"]["MetricValue"];
+            /**
+             * Hours
+             * @description Every hour posts went out in.
+             */
+            hours: components["schemas"]["BestTimeHourOut"][];
+            /** Method */
+            method: string;
+            /**
+             * Needed
+             * @description Posts with results a suggestion needs.
+             */
+            needed: number;
+            /** @description Median rate of posts at any other time. */
+            other_rate: components["schemas"]["MetricValue"];
+            /**
+             * Posts
+             * @description Posts on the channel with results in the window.
+             */
+            posts: number;
+            /**
+             * Reason
+             * @description Why there is no suggestion, in plain words.
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "suggested" | "not_enough";
+            /**
+             * Time
+             * @description The hour as a wall-clock time, such as 18:00.
+             */
+            time: string | null;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+        };
         /** BrandCreate */
         BrandCreate: {
             /**
@@ -14370,10 +14483,49 @@ export interface components {
             /** Platform */
             platform: string;
         };
+        /**
+         * ConnectorAdsOut
+         * @description How the platform runs paid campaigns, so a form offers only what it takes.
+         */
+        ConnectorAdsOut: {
+            /**
+             * Ad Group Objectives
+             * @description Objectives whose campaigns carry an ad group (Meta: ad set) made here.
+             */
+            ad_group_objectives: string[];
+            /**
+             * Ad Objectives
+             * @description Objectives whose campaigns carry an ad made here from approved creative.
+             */
+            ad_objectives: string[];
+            /**
+             * Age Steps
+             * @description Ages it targets in ranges starting on these (None: any whole year).
+             */
+            age_steps: number[] | null;
+            /** Audience Fields */
+            audience_fields: string[];
+            /** Budget Kinds */
+            budget_kinds: string[];
+            /**
+             * Kpis
+             * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
+             */
+            kpis: string[];
+            /** Name */
+            name: string;
+            /**
+             * Objectives
+             * @description The platform's objectives (campaign types); the first is the default.
+             */
+            objectives: string[];
+        };
         /** ConnectorOut */
         ConnectorOut: {
             /** Actions */
             actions: string[];
+            /** @description Set when it runs paid campaigns. */
+            ads?: components["schemas"]["ConnectorAdsOut"] | null;
             /** Channel */
             channel: string;
             /**
@@ -41602,6 +41754,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    best_times_api_v1_orgs__org_id__brands__brand_id__publishing_best_times_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestTimeOut"][];
                 };
             };
             /** @description Validation Error */

@@ -5558,6 +5558,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Channels */
+        get: operations["my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set My Number */
+        put: operations["set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put"];
+        post?: never;
+        /**
+         * Remove My Number
+         * @description Removes the caller's number; their WhatsApp digests stop (each run is skipped).
+         */
+        delete: operations["remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights": {
         parameters: {
             query?: never;
@@ -21142,6 +21180,39 @@ export interface components {
              * @description The draft it was asked on.
              */
             version_id: string;
+        };
+        /** NoticeChannelsOut */
+        NoticeChannelsOut: {
+            /**
+             * Email Available
+             * @description Whether this deployment can send email notices.
+             */
+            email_available: boolean;
+            /**
+             * Whatsapp Available
+             * @description Whether this deployment has its own WhatsApp number for notices.
+             */
+            whatsapp_available: boolean;
+            /** Whatsapp Consented At */
+            whatsapp_consented_at: string | null;
+            /**
+             * Whatsapp Number
+             * @description The caller's own number, masked; null when they gave none.
+             */
+            whatsapp_number: string | null;
+        };
+        /** NoticePhoneIn */
+        NoticePhoneIn: {
+            /**
+             * Consent
+             * @description The person's yes to WhatsApp messages on this number.
+             */
+            consent: boolean;
+            /**
+             * Phone
+             * @description With its country code.
+             */
+            phone: string;
         };
         /**
          * NumberAbove
@@ -44055,6 +44126,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MonthlyPlanOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticePhoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

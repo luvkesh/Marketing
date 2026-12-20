@@ -21,6 +21,9 @@ describe("approvals helpers", () => {
     expect(decidedMessage("together-1")).toBe("Approved. It can now go ahead exactly as shown.");
     expect(decidedMessage("together-x")).toBeNull();
     expect(decidedMessage("digest-on")).toMatch(/email on each day/);
+    expect(decidedMessage("whatsapp-on")).toMatch(/WhatsApp message on each day/);
+    expect(decidedMessage("number-saved")).toMatch(/number is saved/);
+    expect(decidedMessage("number-removed")).toMatch(/number is removed/);
   });
 
   it("shows what is waiting unless another known status is asked for", () => {

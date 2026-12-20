@@ -14,7 +14,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from mos.connectors.notices import NoticeSender, SesSender, sender_for
+from mos.connectors.notices import (
+    NoticeSender,
+    SesSender,
+    WhatsAppSender,
+    sender_for,
+    whatsapp_sender_for,
+)
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
@@ -178,6 +184,8 @@ class Dependencies:
     # The connectors pool only: the platform's own sender of notices to a team (the daily
     # approval digest, mos.connectors.notices). None: no sender is set up.
     notices: NoticeSender | None = None
+    # The same for WhatsApp: the product's own number (backlog I.1.4).
+    whatsapp_notices: NoticeSender | None = None
     # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
     # and limits for the made video's checks.
     media: MediaGateway | None = None
@@ -419,7 +427,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     )
     tests = EmailTestSendActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail)
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    digests = ApprovalDigestActivities(deps.maker, deps.store, deps.tokens, deps.notices)
+    digests = ApprovalDigestActivities(
+        deps.maker, deps.store, deps.tokens, deps.notices, deps.whatsapp_notices
+    )
     broadcasts = WhatsAppBroadcastActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
@@ -482,6 +492,12 @@ def _notice_sender(settings: Settings) -> NoticeSender | None:
     return sender_for(settings.environment, ses)
 
 
+def _whatsapp_notice_sender(settings: Settings) -> NoticeSender | None:
+    found = settings.notice_whatsapp
+    whatsapp = WhatsAppSender(*found) if found is not None else None
+    return whatsapp_sender_for(settings.environment, whatsapp)
+
+
 async def run(settings: Settings, pool: Pool) -> None:
     """Runs until SIGTERM or SIGINT, then drains in-flight work."""
     maker = get_sessionmaker()
@@ -532,6 +548,7 @@ async def run(settings: Settings, pool: Pool) -> None:
             else None
         ),
         notices=_notice_sender(settings) if pool == "connectors" else None,
+        whatsapp_notices=_whatsapp_notice_sender(settings) if pool == "connectors" else None,
         media=media,
         scanner=scanner,
         video_limits=UploadLimits(

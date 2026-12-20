@@ -4,13 +4,17 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { ADMIN_SIGN_IN, adminApi } from "@/lib/admin";
+import { type ArtName, pageArtStyle } from "@/lib/art";
 import { LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import {
   TENANT_STATUS,
   TENANT_VIEWS,
   type Metric,
+  USAGE_ART,
   USAGE_LABEL,
+  actorArt,
   actorText,
   agoText,
   detailText,
@@ -28,6 +32,13 @@ import { changeTenant, setPlan } from "../../actions";
 import { AdminRefused } from "../../refused";
 
 export const dynamic = "force-dynamic";
+
+const LIMIT_ART: Record<TenantDetail["plan"]["limits"][number]["limit"], ArtName> = {
+  seats: "users",
+  brands: "palette",
+  ai_spend_month_minor: "coins",
+  posts_month: "megaphone",
+};
 
 type Search = { view?: string; month?: string; before?: string; action?: string };
 type Client = Awaited<ReturnType<typeof adminApi>>;
@@ -67,7 +78,11 @@ export default async function TenantPage({
   const t = detail.tenant;
   const change = nextChange(t.status);
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main
+      className="mx-auto max-w-6xl px-4 py-8"
+      data-page-art=""
+      style={pageArtStyle(t.status === "suspended" ? "circle-pause" : "shopping-bag")}
+    >
       <p className="mb-3 text-sm">
         <Link href="/admin" className="text-accent hover:underline">
           ← All businesses
@@ -86,11 +101,17 @@ export default async function TenantPage({
       <nav aria-label="Business views" className="mos-segmented mb-6">
         {TENANT_VIEWS.map((v) =>
           v.key === view ? (
-            <span key={v.key} aria-current="page">
+            <span key={v.key} aria-current="page" className="inline-flex items-center gap-1.5">
+              <Art name={v.art} size={20} small eager />
               {v.label}
             </span>
           ) : (
-            <Link key={v.key} href={v.key === "overview" ? `/admin/tenants/${id}` : `/admin/tenants/${id}?view=${v.key}`}>
+            <Link
+              key={v.key}
+              href={v.key === "overview" ? `/admin/tenants/${id}` : `/admin/tenants/${id}?view=${v.key}`}
+              className="inline-flex items-center gap-1.5"
+            >
+              <Art name={v.art} size={20} small eager />
               {v.label}
             </Link>
           ),
@@ -104,12 +125,27 @@ export default async function TenantPage({
   );
 }
 
-function Section({ title, children, hint }: { title: string; children: ReactNode; hint?: string }) {
+function Section({
+  title,
+  art,
+  children,
+  hint,
+}: {
+  title: string;
+  art: ArtName;
+  children: ReactNode;
+  hint?: string;
+}) {
   return (
     <Card className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {hint ? <p className="text-[13px] text-fg-muted">{hint}</p> : null}
+      <div className="flex items-center gap-3">
+        <span className="tile-art size-14 shrink-0 rounded-[18px]">
+          <Art name={art} size={40} />
+        </span>
+        <div>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {hint ? <p className="text-[13px] text-fg-muted">{hint}</p> : null}
+        </div>
       </div>
       {children}
     </Card>
@@ -142,7 +178,7 @@ async function Overview({
   const { data: plans } = await client.GET("/admin/v1/plans");
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Section title="Details">
+      <Section title="Details" art="clipboard-list">
         <Facts
           rows={[
             ["Business ID", <span key="id" className="font-mono text-[13px]">{t.id}</span>],
@@ -158,6 +194,7 @@ async function Overview({
       </Section>
       <Section
         title={change === "resume" ? "Resume this business" : "Suspend this business"}
+        art={change === "resume" ? "rocket" : "circle-pause"}
         hint={
           change === "resume"
             ? "Its members get access again. Pauses they set stay as they were."
@@ -180,14 +217,17 @@ async function Overview({
           <p className="text-sm text-fg-muted">Deleted businesses cannot change.</p>
         )}
       </Section>
-      <Section title={`Plan: ${detail.plan.name}`} hint="What the plan allows and what is used now (UTC month).">
+      <Section title={`Plan: ${detail.plan.name}`} art="chart-column" hint="What the plan allows and what is used now (UTC month).">
         <ul className="flex flex-col gap-3">
           {detail.plan.limits.map((l) => {
             const share = usedShare(l);
             return (
               <li key={l.limit} className="flex flex-col gap-1 text-sm">
                 <div className="flex justify-between gap-3">
-                  <span>{LIMIT_LABEL[l.limit]}</span>
+                  <span className="inline-flex items-center gap-2">
+                    <Art name={LIMIT_ART[l.limit]} size={24} small />
+                    {LIMIT_LABEL[l.limit]}
+                  </span>
                   <span className={l.reached ? "font-medium text-warning" : "text-fg-muted"}>
                     {usageText(l, detail.plan.ai_currency)}
                   </span>
@@ -231,7 +271,7 @@ async function Overview({
           </ActionForm>
         ) : null}
       </Section>
-      <Section title="Plan history" hint="Newest first.">
+      <Section title="Plan history" art="history" hint="Newest first.">
         {detail.plan_history.length === 0 ? (
           <p className="text-sm text-fg-muted">Never changed: on the default plan since it joined.</p>
         ) : (
@@ -250,14 +290,17 @@ async function Overview({
           </ul>
         )}
       </Section>
-      <Section title="Brands">
+      <Section title="Brands" art="palette">
         {detail.brands.length === 0 ? (
           <p className="text-sm text-fg-muted">No brands yet.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border text-sm">
             {detail.brands.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="font-medium">{b.name}</span>
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <Art name="sparkles" size={22} small />
+                  {b.name}
+                </span>
                 <span className="flex items-center gap-2 text-fg-muted">
                   {b.status === "active" ? null : <Badge>{b.status}</Badge>}
                   Since {day(b.created_at)}
@@ -294,8 +337,13 @@ function People({ detail }: { detail: TenantDetail }) {
               {detail.people.map((p) => (
                 <tr key={p.user_id} aria-label={p.email}>
                   <td className="px-4 py-3">
-                    <p className="font-medium">{p.name ?? p.email}</p>
-                    {p.name ? <p className="text-[13px] text-fg-muted">{p.email}</p> : null}
+                    <div className="flex items-center gap-3">
+                      <Art name={p.role === "owner" ? "key" : "contact"} size={28} small />
+                      <div>
+                        <p className="font-medium">{p.name ?? p.email}</p>
+                        {p.name ? <p className="text-[13px] text-fg-muted">{p.email}</p> : null}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{roleText(p.role, p.custom_role)}</td>
                   <td className="px-4 py-3 text-fg-muted">
@@ -313,7 +361,7 @@ function People({ detail }: { detail: TenantDetail }) {
           </table>
         )}
       </Card>
-      <Section title="Open invitations" hint="Invited, not yet joined, and not expired.">
+      <Section title="Open invitations" art="mail" hint="Invited, not yet joined, and not expired.">
         {detail.invitations.length === 0 ? (
           <p className="text-sm text-fg-muted">None.</p>
         ) : (
@@ -359,6 +407,7 @@ async function Usage({ id, month, client }: { id: string; month: string | undefi
       ) : (
         <Section
           title={`Usage in ${monthLabel(data.month)}`}
+          art="receipt"
           hint={
             data.open
               ? "This month is still open: the numbers grow until it ends (UTC)."
@@ -391,8 +440,13 @@ function UsageTable({ figures }: { figures: Metric[] }) {
         {figures.map((f) => (
           <tr key={`${f.kpi}-${f.currency ?? ""}-${f.data_realm ?? ""}`}>
             <td className="py-2 pr-4">
-              {USAGE_LABEL[f.kpi] ?? f.kpi}
-              {f.unit === "minor" && f.currency ? <span className="text-fg-muted"> ({f.currency})</span> : null}
+              <span className="inline-flex items-center gap-2.5">
+                <Art name={USAGE_ART[f.kpi] ?? "chart-column"} size={26} small />
+                <span>
+                  {USAGE_LABEL[f.kpi] ?? f.kpi}
+                  {f.unit === "minor" && f.currency ? <span className="text-fg-muted"> ({f.currency})</span> : null}
+                </span>
+              </span>
             </td>
             <td className="py-2 text-right tabular-nums">{usageValue(f)}</td>
           </tr>
@@ -450,7 +504,12 @@ async function Audit({
               {data.events.map((e) => (
                 <tr key={e.seq} className="align-top">
                   <td className="whitespace-nowrap px-4 py-3 text-fg-muted">{when(e.occurred_at)}</td>
-                  <td className="px-4 py-3">{actorText(e)}</td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center gap-2">
+                      <Art name={actorArt(e.actor_type)} size={24} small />
+                      {actorText(e)}
+                    </span>
+                  </td>
                   <td className="px-4 py-3">
                     <span className="font-mono text-[13px]">{e.action}</span>
                     <p className="text-[12px] text-fg-muted">{e.entity_type}</p>

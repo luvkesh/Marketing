@@ -5,6 +5,7 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import type { ArtName } from "@/lib/art";
 import { formatMinor } from "@/lib/money";
 
 /** The parts of a MetricValue the admin pages show (responses type `period` loosely). */
@@ -67,11 +68,32 @@ export const ADMIN_MESSAGES: Record<string, string> = {
 
 /** The back office's views of one business, in the order of its switcher. */
 export const TENANT_VIEWS = [
-  { key: "overview", label: "Overview" },
-  { key: "people", label: "People" },
-  { key: "usage", label: "Usage and costs" },
-  { key: "audit", label: "Audit trail" },
-] as const;
+  { key: "overview", label: "Overview", art: "building" },
+  { key: "people", label: "People", art: "users" },
+  { key: "usage", label: "Usage and costs", art: "receipt" },
+  { key: "audit", label: "Audit trail", art: "history" },
+] as const satisfies readonly { key: string; label: string; art: ArtName }[];
+
+/** The icon beside each usage figure. */
+export const USAGE_ART: Record<string, ArtName> = {
+  "usage.ai_cost": "sparkles",
+  "usage.media_cost": "images",
+  "usage.posts_published": "megaphone",
+  "usage.emails_sent": "mail",
+  "usage.whatsapp_messages_sent": "smartphone",
+  "usage.observations_synced": "chart-column",
+  "usage.active_seats": "users",
+  "usage.gateway_decisions": "shield-check",
+};
+
+/** The icon beside an audit event, by who did it. */
+export function actorArt(actorType: string): ArtName {
+  if (actorType === "platform") return "shield-check";
+  if (actorType === "agent") return "bot";
+  if (actorType === "connector") return "plug";
+  if (actorType === "user") return "contact";
+  return "settings";
+}
 export type TenantView = (typeof TENANT_VIEWS)[number]["key"];
 
 export function parseView(value: string | undefined): TenantView {

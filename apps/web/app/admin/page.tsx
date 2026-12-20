@@ -2,7 +2,9 @@ import { Badge, Button, Card, EmptyState, Field, Input, PageHeader } from "@mos/
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Art } from "@/components/art";
 import { ADMIN_SIGN_IN, adminApi } from "@/lib/admin";
+import { type ArtName, pageArtStyle } from "@/lib/art";
 import {
   TENANT_STATUS,
   type TenantFilter,
@@ -54,21 +56,26 @@ export default async function PlatformAdmin({
   };
   const people = tenants.reduce((n, t) => n + t.members, 0);
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8" data-page-art="" style={pageArtStyle("building")}>
       <PageHeader
         title="Businesses"
         description="Every business on Super Grow OS. Open one to see its people, plan, usage, costs and audit trail, or to suspend it. Every change you make is recorded in that business's own audit log with your reason."
       />
       <section aria-label="At a glance" className="mb-6 flex flex-wrap gap-3">
-        {[
-          { label: "Businesses", value: counts.all },
-          { label: "Active", value: counts.active },
-          { label: "Suspended", value: counts.suspended },
-          { label: "People in them", value: people },
-        ].map((s) => (
-          <div key={s.label} className="mos-glass-stat">
-            <p className="text-[13px] text-fg-muted">{s.label}</p>
-            <p className="text-2xl font-semibold tabular-nums">{s.value.toLocaleString("en-IN")}</p>
+        {(
+          [
+            { label: "Businesses", value: counts.all, art: "building" },
+            { label: "Active", value: counts.active, art: "badge-check" },
+            { label: "Suspended", value: counts.suspended, art: "circle-pause" },
+            { label: "People in them", value: people, art: "users" },
+          ] satisfies { label: string; value: number; art: ArtName }[]
+        ).map((s) => (
+          <div key={s.label} className="mos-glass-stat flex items-center gap-3">
+            <Art name={s.art} size={44} eager />
+            <div>
+              <p className="text-[13px] text-fg-muted">{s.label}</p>
+              <p className="text-2xl font-semibold tabular-nums">{s.value.toLocaleString("en-IN")}</p>
+            </div>
           </div>
         ))}
       </section>
@@ -117,11 +124,18 @@ export default async function PlatformAdmin({
               {shown.map((t) => (
                 <tr key={t.id} aria-label={t.name} className="align-top">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/tenants/${t.id}`} className="font-medium text-accent hover:underline">
-                      {t.name}
-                    </Link>
-                    <p className="text-[13px] text-fg-muted">Since {when(t.created_at)}</p>
-                    {t.data_realm === "demo" ? <Badge tone="info">Demo data</Badge> : null}
+                    <div className="flex items-start gap-3">
+                      <span className="tile-art tile-art-quiet size-11 shrink-0 rounded-[14px]">
+                        <Art name={t.status === "suspended" ? "circle-pause" : "shopping-bag"} size={30} small />
+                      </span>
+                      <div>
+                        <Link href={`/admin/tenants/${t.id}`} className="font-medium text-accent hover:underline">
+                          {t.name}
+                        </Link>
+                        <p className="text-[13px] text-fg-muted">Since {when(t.created_at)}</p>
+                        {t.data_realm === "demo" ? <Badge tone="info">Demo data</Badge> : null}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={TENANT_STATUS[t.status].tone}>{TENANT_STATUS[t.status].label}</Badge>
@@ -131,7 +145,12 @@ export default async function PlatformAdmin({
                   </td>
                   <td className="px-4 py-3">{t.plan_key ? (planName.get(t.plan_key) ?? t.plan_key) : "Not known"}</td>
                   <td className="px-4 py-3 text-fg-muted">{sizeLine(t)}</td>
-                  <td className="px-4 py-3 tabular-nums">{spendText(t.ai_cost_month ?? [])}</td>
+                  <td className="px-4 py-3 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Art name="coins" size={20} small />
+                      {spendText(t.ai_cost_month ?? [])}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-fg-muted">{agoText(t.last_activity_at)}</td>
                 </tr>
               ))}

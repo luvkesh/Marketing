@@ -55,6 +55,8 @@ export const HI_PAGES: Record<string, string> = {
   reports: "सेव की गई रिपोर्ट",
   sales: "बिक्री",
   money: "पैसा",
+  "payment-links": "पेमेंट लिंक",
+  "tracked-links": "लिंक और बायो पेज",
   budgets: "बजट",
   costs: "लागत",
   company: "कंपनी प्रोफ़ाइल",

@@ -1,15 +1,14 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { CHANNEL_BRANDS } from "@/lib/channel-brands";
-import { FEATURES } from "@/lib/site";
-import { CHAPTERS, POWERS, STEPS, TEAM, VERSUS } from "@/lib/site-showcase";
-import { DEMANDS, EVERYWHERE, HUB, PROBLEMS, PROOF, monthYear } from "@/lib/site-story";
+import { POWERS, STEPS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
+import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear } from "@/lib/site-story";
 
 const ROOT = join(__dirname, "..");
-const CONNECTORS = join(ROOT, "..", "api", "src", "mos", "connectors");
+const API = join(ROOT, "..", "api", "src", "mos");
 const icon = (name: string) => existsSync(join(ROOT, "public", "art", "icons", `${name}.webp`));
 
 describe("landing page story: problem, then fix", () => {
@@ -20,11 +19,17 @@ describe("landing page story: problem, then fix", () => {
     }
   });
 
-  it("names in the fix only channels the app publishes to, each by its connector", () => {
-    for (const h of HUB) expect(existsSync(join(CONNECTORS, h.connector)), h.name).toBe(true);
-    // The problem may name channels the app does not post to; the fix may not.
-    const fix = HUB.map((h) => h.name);
-    for (const missing of ["LinkedIn", "YouTube", "X", "Threads", "Text messages"]) expect(fix).not.toContain(missing);
+  it("ticks in the fix only channels the API's code reaches, and marks the rest Soon", () => {
+    for (const h of HUB) {
+      // Exactly one of the two: proof in the code, or "Soon" on the page.
+      expect(Boolean(h.where) !== Boolean(h.soon), h.name).toBe(true);
+      if (!h.where) continue;
+      const file = join(API, h.where.file);
+      expect(existsSync(file), h.name).toBe(true);
+      expect(readFileSync(file, "utf8"), h.name).toContain(h.where.has);
+    }
+    // No channel the app has no code for may carry a tick.
+    for (const name of ["Snapchat", "Threads"]) expect(HUB.find((h) => h.name === name)?.soon, name).toBe(true);
   });
 
   it("uses only public research, each with its publisher, title, month, sample and link", () => {
@@ -38,11 +43,14 @@ describe("landing page story: problem, then fix", () => {
   });
 
   it("keeps figures in the research cards only, and claims nothing it cannot back", () => {
-    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, PROBLEMS, TEAM, POWERS, VERSUS, STEPS, CHAPTERS]);
+    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, STEPS]);
     expect(ours).not.toMatch(/\d+\s?%|guarantee|customers love|trusted by|testimonial|fortune 500/i);
   });
 
-  it("says the problem each of the five jobs fixes", () => {
-    for (const f of FEATURES) expect(PROBLEMS[f.art].length, f.art).toBeGreaterThan(10);
+  it("shows each setup step with a picture of the app's own screen", () => {
+    for (const st of STEPS) {
+      expect(existsSync(join(ROOT, "public", st.shot)), st.title).toBe(true);
+      expect(st.alt.length, st.title).toBeGreaterThan(20);
+    }
   });
 });

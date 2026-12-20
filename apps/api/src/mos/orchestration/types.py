@@ -640,6 +640,33 @@ class OpportunitySuggestionReport(BaseModel):
     reason: str | None = None
 
 
+class DraftNotesRunRequest(BaseModel):
+    """Have the note editor handle one ask's open notes (``DraftNotes``, R.1.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"draft-notes:{self.run_id}"
+
+
+class DraftNotesStep(BaseModel):
+    """What runs next: the note editor's task, or nothing."""
+
+    next: Literal["edit", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class DraftNotesReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class CommunityTriageRequest(BaseModel):
     """Sort one person's batch of new comments (``CommunityTriage``, 5.6.1 part 2)."""
 
@@ -946,6 +973,22 @@ class EmailCampaignRequest(BaseModel):
     @property
     def workflow_id(self) -> str:
         return f"email-campaign:{self.campaign_id}"
+
+
+class EmailTestSendRequest(BaseModel):
+    """Send one test of a campaign's email to the person who asked (``EmailTestSend``).
+    Started by the outbox relay when the gateway allowed it or wants an approval."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    test_id: UUID
+    approval_poll_seconds: int = Field(default=120, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"email-test:{self.test_id}"
 
 
 WHATSAPP_TEMPLATE_CHANGED = "whatsapp_template_changed"

@@ -140,6 +140,8 @@ export default async function MasterContentPage({
             me={me.id}
             canWrite={canWrite}
             canApprove={canApprove}
+            aiCanHandle={noted.ai_can_handle}
+            runs={noted.runs}
           />
           {master.status === "approved" || adaptations.length ? (
             <Card className="flex flex-col gap-3" data-testid="adaptations">

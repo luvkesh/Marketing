@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, event, func, text
@@ -40,6 +41,11 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Values the database sets on a write (``updated_at``'s ``onupdate``, server defaults)
+    # come back with the statement. Otherwise an UPDATE leaves them expired, and reading
+    # one afterwards is a lazy load, which an async session cannot do: the route that
+    # returns ``updated_at`` after changing a row failed with ``MissingGreenlet`` (500).
+    __mapper_args__ = {"eager_defaults": True}  # noqa: RUF012 (SQLAlchemy reads it as is)
 
 
 class IdMixin:
@@ -103,6 +109,37 @@ def release_statement_caches() -> None:
     for engine in list(_engines):
         engine.clear_compiled_cache()
     gc.collect()
+
+
+_time_limited: "weakref.WeakSet[Engine]" = weakref.WeakSet()
+
+
+def limit_statement_time(engine: AsyncEngine, seconds: float) -> AsyncEngine:
+    """Have Postgres cancel any statement on this engine's connections that runs longer.
+
+    Without a limit, one slow query (a missing index, a lock held elsewhere) keeps its
+    connection for as long as it likes, and a handful of them use up the pool and stop the
+    whole API. Set on each new connection, so call it before the engine first connects.
+    Idempotent; ``seconds`` of 0 sets no limit.
+    """
+    sync = engine.sync_engine
+    if seconds <= 0 or sync in _time_limited:
+        return engine
+    _time_limited.add(sync)
+    milliseconds = int(seconds * 1000)
+
+    @event.listens_for(sync, "connect")
+    def _limit(dbapi_connection: Any, _record: Any) -> None:
+        cursor = dbapi_connection.cursor()
+        try:
+            # For the session, not the transaction: it holds for the connection's life.
+            cursor.execute(
+                "SELECT set_config('statement_timeout', $1, false)", (str(milliseconds),)
+            )
+        finally:
+            cursor.close()
+
+    return engine
 
 
 @lru_cache

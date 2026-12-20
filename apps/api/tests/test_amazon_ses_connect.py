@@ -68,7 +68,7 @@ async def test_listed_as_connectable_without_a_sign_in(client: AsyncClient) -> N
     r = await client.get(f"{org.base}/connectors", headers=auth(org.owner))
     (found,) = [c for c in r.json() if c["platform"] == "amazon_ses"]
     assert (found["simulated"], found["sign_in"], found["connectable"]) == (False, None, True)
-    assert found["actions"] == ["email.send"]
+    assert found["actions"] == ["email.send", "email.test_send"]
 
 
 async def test_connect_checks_the_account_and_is_live(

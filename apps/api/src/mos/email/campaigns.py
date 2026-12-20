@@ -16,13 +16,26 @@ a pause or a voided approval stops the batches that have not gone yet.
 A campaign made on demo data goes only through a demo account, and a campaign through a
 demo account (the simulated provider) only to demo contacts, so simulated sends and their
 events never touch a live contact.
+
+Email extras (Reach review idea 5):
+
+- A set send time (``send_at``, 10 minutes to 60 days ahead): the recipients are chosen and
+  the gateway decides when the person asks, as for a send now; the workflow's first batch
+  waits for the time. Cancelling stops it before anything goes. A campaign whose approval
+  or pause held it more than a day past its time is not sent late: it fails and says so.
+- A second subject line (``subject_b``): when the send is asked, the recipients are split
+  at random into two halves of equal size (one apart at most); half get the email's own
+  subject (variant ``a``), half the second (``b``). Both subjects and their hashes are in
+  the gateway request. ``variants`` counts what happened to each half. Opens are not
+  measured (no tracking image), so no winner is picked automatically.
+- Test sends to the person asking are ``mos.email.proofs``.
 """
 
 import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final, cast
 from uuid import UUID
 
@@ -45,10 +58,13 @@ from mos.email.models import (
     IN_FLIGHT,
     MAX_CONTACT_IDS,
     MAX_RECIPIENTS,
+    MAX_SUBJECT,
     MAX_TAGS,
     MESSAGE_STATUSES,
+    VARIANTS,
     CampaignMessage,
     EmailCampaign,
+    MessageEvent,
 )
 from mos.governance import service as gateway
 from mos.integrations import service as integrations
@@ -66,6 +82,9 @@ CHANNEL: Final = "email"
 MAX_NAME: Final = 200
 MAX_FROM_NAME: Final = 100
 _LOCAL: Final = re.compile(r"^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$")
+# How far ahead a send time may be set.
+SOONEST: Final = timedelta(minutes=10)
+LATEST: Final = timedelta(days=60)
 
 
 @dataclass(frozen=True)
@@ -80,6 +99,8 @@ class CampaignIn:
     audience_tags: list[str] = field(default_factory=list)
     # Only these contacts (a send planned for named people, mos.recovery); never from a person.
     contact_ids: list[UUID] | None = None
+    # A second subject line to test against the email's own.
+    subject_b: str | None = None
 
 
 @dataclass(frozen=True)
@@ -108,6 +129,56 @@ def content_of(adaptation: ChannelAdaptation) -> dict[str, str]:
 def content_hash(content: dict[str, str]) -> str:
     body = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(body.encode()).hexdigest()
+
+
+def variant_content(
+    row: EmailCampaign, content: dict[str, str], variant: str | None
+) -> dict[str, str]:
+    """The content one recipient gets: the second subject line for variant b."""
+    if variant == "b" and row.subject_b is not None:
+        return {**content, "subject": row.subject_b}
+    return content
+
+
+def variant_hash(row: EmailCampaign, variant: str | None) -> str:
+    if variant == "b" and row.content_hash_b is not None:
+        return row.content_hash_b
+    return row.content_hash
+
+
+def _subject_b(value: str | None, content: dict[str, str]) -> str | None:
+    if value is None or not value.strip():
+        return None
+    subject = _text(value, MAX_SUBJECT, "the second subject line")
+    if subject.casefold() == " ".join(content["subject"].split()).casefold():
+        raise ProblemError(
+            422, "same_subject", "the second subject line is the same as the email's own"
+        )
+    return subject
+
+
+def split(campaign_id: UUID, recipients: list[UUID]) -> dict[UUID, str]:
+    """Each recipient's subject line: a random-looking but repeatable order (by a hash of
+    the campaign and contact), alternating a and b, so the halves differ by one at most."""
+    ordered = sorted(
+        recipients, key=lambda c: hashlib.sha256(f"{campaign_id}:{c}".encode()).hexdigest()
+    )
+    return {c: VARIANTS[i % 2] for i, c in enumerate(ordered)}
+
+
+def send_time(value: datetime | None, now: datetime) -> datetime | None:
+    """A set send time, checked: 10 minutes to 60 days ahead, with a time zone."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        raise ProblemError(422, "send_time_invalid", "the send time needs a time zone")
+    if value < now + SOONEST:
+        raise ProblemError(
+            422, "send_time_too_soon", "a set send time is at least 10 minutes from now"
+        )
+    if value > now + LATEST:
+        raise ProblemError(422, "send_time_too_late", "a set send time is at most 60 days from now")
+    return value.astimezone(UTC)
 
 
 async def event(
@@ -221,6 +292,8 @@ async def create(
         except addresses.AddressError:
             raise ProblemError(422, "invalid_email", "the reply-to address is not valid") from None
     brand = await session.scalar(select(Brand.name).where(Brand.id == brand_id))
+    content = content_of(adaptation)
+    subject_b = _subject_b(body.subject_b, content)
     row = EmailCampaign(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -233,7 +306,11 @@ async def create(
         reply_to=reply_to,
         audience_tags=_tags(body.audience_tags),
         contact_ids=_named(body.contact_ids),
-        content_hash=content_hash(content_of(adaptation)),
+        content_hash=content_hash(content),
+        subject_b=subject_b,
+        content_hash_b=(
+            content_hash({**content, "subject": subject_b}) if subject_b is not None else None
+        ),
         status="draft",
         created_by=user,
         recipient_count=0,
@@ -356,9 +433,11 @@ async def request_send(
     campaign_id: UUID,
     idempotency_key: str,
     credentials: CredentialAccess | None = None,
+    send_at: datetime | None = None,
 ) -> Requested:
     """Choose the recipients and ask the gateway once for the whole campaign; the
-    EmailCampaign workflow sends it. The same key for the same campaign returns it again."""
+    EmailCampaign workflow sends it, at ``send_at`` when set. The same key for the same
+    campaign returns it again."""
     user = person(ctx)
     existing = await session.scalar(
         select(EmailCampaign).where(EmailCampaign.idempotency_key == idempotency_key)
@@ -373,8 +452,10 @@ async def request_send(
     if row.status != "draft":
         raise ProblemError(409, "already_sent", f"the campaign is {row.status}")
     adaptation = await _adaptation(session, brand_id, row.adaptation_id)
-    if content_hash(content_of(adaptation)) != row.content_hash:
+    content = content_of(adaptation)
+    if content_hash(content) != row.content_hash:
         raise ProblemError(409, "content_changed", "the email changed; write the campaign again")
+    scheduled = send_time(send_at, datetime.now(UTC))
     account = await provider(session, brand_id, row.integration_account_id)
     if account.status != "connected":
         raise ProblemError(
@@ -398,7 +479,6 @@ async def request_send(
         raise ProblemError(
             422, "too_many_recipients", f"a campaign goes to at most {MAX_RECIPIENTS} contacts"
         )
-    content = content_of(adaptation)
     target: dict[str, Any] = {
         "email_campaign_id": str(row.id),
         "integration_account_id": str(account.id),
@@ -422,6 +502,12 @@ async def request_send(
                 "from_address": row.from_address,
                 "recipients": len(recipients),
                 "audience_tags": list(row.audience_tags),
+                **({"send_at": scheduled.isoformat()} if scheduled is not None else {}),
+                **(
+                    {"subject_b": row.subject_b, "content_hash_b": row.content_hash_b}
+                    if row.subject_b is not None
+                    else {}
+                ),
             },
             channel=CHANNEL,
             target_ref=target,
@@ -436,6 +522,7 @@ async def request_send(
     row.idempotency_key = idempotency_key
     row.action_request_id = asked.id
     row.recipient_count = len(recipients)
+    row.send_at = scheduled
     if asked.decision == "deny":
         reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
         row.status = "failed"
@@ -446,6 +533,7 @@ async def request_send(
         return Requested(row, created=True)
     row.status = "queued" if asked.decision == "allow" else "awaiting_approval"
     await session.flush()
+    variants = split(row.id, recipients) if row.subject_b is not None else {}
     session.add_all(
         CampaignMessage(
             organization_id=ctx.org_id,
@@ -453,11 +541,20 @@ async def request_send(
             campaign_id=row.id,
             contact_id=contact_id,
             status="pending",
+            variant=variants.get(contact_id),
         )
         for contact_id in recipients
     )
     await session.flush()
-    await event(session, ctx, row, "email.campaign.queued", decision=asked.decision)
+    await event(
+        session,
+        ctx,
+        row,
+        "email.campaign.queued",
+        decision=asked.decision,
+        send_at=scheduled.isoformat() if scheduled is not None else None,
+        subjects=2 if row.subject_b is not None else 1,
+    )
     return Requested(row, created=True)
 
 
@@ -550,3 +647,60 @@ async def messages(
         stmt = stmt.where(CampaignMessage.status == status)
     rows = await session.execute(stmt.order_by(CampaignMessage.id).limit(limit).offset(offset))
     return [MessageRow(m, email, name) for m, email, name in rows]
+
+
+@dataclass(frozen=True)
+class VariantCounts:
+    """What happened to the recipients who got one subject line: counts of our own records
+    (messages and the events providers reported), not rates."""
+
+    variant: str
+    subject: str
+    recipients: int
+    sent: int
+    delivered: int
+    bounced: int
+    complained: int
+    unsubscribed: int
+
+
+async def variants(session: AsyncSession, row: EmailCampaign) -> list[VariantCounts]:
+    """Each subject line's half of a campaign that tests two; none for one subject."""
+    if row.subject_b is None:
+        return []
+    adaptation = await session.get(ChannelAdaptation, row.adaptation_id)
+    assert adaptation is not None  # noqa: S101 (composite FK)
+    subjects = {"a": content_of(adaptation)["subject"], "b": row.subject_b}
+    messages = await session.execute(
+        select(CampaignMessage.variant, CampaignMessage.status, func.count())
+        .where(CampaignMessage.campaign_id == row.id)
+        .group_by(CampaignMessage.variant, CampaignMessage.status)
+    )
+    by_status: dict[tuple[str | None, str], int] = {(v, st): n for v, st, n in messages}
+    # Messages with at least one event of the kind (a message counts once per kind).
+    events = await session.execute(
+        select(
+            CampaignMessage.variant,
+            MessageEvent.kind,
+            func.count(func.distinct(MessageEvent.message_id)),
+        )
+        .join(MessageEvent, MessageEvent.message_id == CampaignMessage.id)
+        .where(CampaignMessage.campaign_id == row.id, MessageEvent.campaign_id == row.id)
+        .group_by(CampaignMessage.variant, MessageEvent.kind)
+    )
+    by_kind: dict[tuple[str | None, str], int] = {(v, k): n for v, k, n in events}
+    out: list[VariantCounts] = []
+    for v in VARIANTS:
+        out.append(
+            VariantCounts(
+                variant=v,
+                subject=subjects[v],
+                recipients=sum(n for (var, _), n in by_status.items() if var == v),
+                sent=by_status.get((v, "sent"), 0) + by_status.get((v, "unknown"), 0),
+                delivered=by_kind.get((v, "delivery"), 0),
+                bounced=by_kind.get((v, "bounce"), 0),
+                complained=by_kind.get((v, "complaint"), 0),
+                unsubscribed=by_kind.get((v, "unsubscribe"), 0),
+            )
+        )
+    return out

@@ -849,3 +849,75 @@ class DraftNote(IdMixin, TimestampMixin, Base):
     resolved_by_id: Mapped[UUID | None]
     # The version that carries an applied suggestion.
     applied_in_id: Mapped[UUID | None]
+
+
+NOTE_RUN_STATUSES = (
+    "requested",  # a person asked; the workflow has not started
+    "working",  # the note editor is reading the notes
+    "done",  # its answers were kept: a new version, replies, or both
+    "failed",  # the workflow or the agent could not go on (reason); nothing changed
+)
+OPEN_NOTE_RUN = ("requested", "working")
+
+
+class DraftNoteRun(IdMixin, TimestampMixin, Base):
+    """One ask for the AI to handle the open notes on a draft (backlog R.1.3): the note
+    editor accepts suggestions, changes passages for comments or answers them; its changes
+    become a new version in its run's name, sent for checks. One open per content."""
+
+    __tablename__ = "draft_note_run"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        CheckConstraint(_in("subject_type", NOTE_SUBJECTS), name="subject_valid"),
+        CheckConstraint(
+            "(subject_type = 'channel_adaptation') = (channel IS NOT NULL)"
+            " AND (channel IS NULL) = (format IS NULL)",
+            name="adaptation_names_its_format",
+        ),
+        CheckConstraint(_in("status", NOTE_RUN_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status IN ('done', 'failed')) = (finished_at IS NOT NULL)", name="finished_has_time"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_says_why"),
+        CheckConstraint("jsonb_typeof(outcome) = 'object'", name="outcome_by_note"),
+        Index(
+            "uq_draft_note_run_open",
+            "brief_id",
+            "subject_type",
+            text("coalesce(channel, '')"),
+            text("coalesce(format, '')"),
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'working')"),
+        ),
+        Index("ix_draft_note_run_version", "version_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    subject_type: Mapped[str] = mapped_column(String(20))
+    brief_id: Mapped[UUID]
+    channel: Mapped[str | None] = mapped_column(String(20))
+    format: Mapped[str | None] = mapped_column(String(30))
+    # The draft it was asked on, and the notes open on it then (in the order given to the
+    # agent, which names them n1, n2, ...).
+    version_id: Mapped[UUID]
+    note_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    status: Mapped[str] = mapped_column(String(12), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    # The version written from its changes, when it changed anything.
+    result_version_id: Mapped[UUID | None]
+    # {note id: "applied" | "answered" | "left: <why>"}.
+    outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    reason: Mapped[str | None] = mapped_column(Text)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

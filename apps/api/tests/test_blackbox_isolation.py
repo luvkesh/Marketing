@@ -143,6 +143,9 @@ RESOURCE_TABLES: dict[str, str] = {
     "ad-account-details/": "ad_account_detail",
     "customer-groups/snapshots/": "customer_group_snapshot",
     "referral-programmes/": "referral_programme",
+    "payment-links/": "payment_link",
+    "payments/": "payment_link_payment",
+    "tracked-links/": "tracked_link",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -252,9 +255,19 @@ UNSCOPED = {
     "POST /api/v1/invitations/preview",
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
+    "GET /api/v1/pay/{token}",
+    "POST /api/v1/pay/{token}/opened",
+    "GET /api/v1/pay/{token}/qr",
+    "POST /api/v1/pay/hooks/razorpay/{token}",
+    "POST /api/v1/pay/go/{token}",
+    "POST /api/v1/pay/short/{code}",
+    "GET /api/v1/pay/links/{token}",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
+    # Operator only (admin-audience tokens); tested in tests/test_platform_events.py.
+    "GET /admin/v1/events",
+    "POST /admin/v1/events/{event_id}/redeliver",
 }
 
 OK_DENIALS = {403, 404, 422}
@@ -702,6 +715,18 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
+    payee = {"upi_id": "tenantbee@okaxis", "payee_name": f"Tenant B {MARKER}"}
+    named = await client.put(
+        f"{t.base}/payment-payee", json=payee, headers=auth(owner_sub, mfa=True)
+    )
+    assert named.status_code == 200, named.text
+    pay_link = await t.made(
+        "marketer", "POST", "/payment-links", {"name": MARKER, "placement": "poster"}
+    )
+    paid = {"amount_minor": 50_000, "paid_at": "2026-12-01T10:00:00Z", "reference": "TENANTB000001"}
+    await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
+    tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
+    await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 

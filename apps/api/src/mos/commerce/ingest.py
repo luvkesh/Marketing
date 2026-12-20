@@ -116,9 +116,10 @@ class ItemResult:
 
 @dataclass
 class Received:
-    """Where the items came from: the signed API (with the key) or a file (by a person)."""
+    """Where the items came from: the signed API (with the key), a file (by a person) or a
+    payment recorded against a payment link (``paylink``, orders only)."""
 
-    source: Literal["api", "csv", "demo"]
+    source: Literal["api", "csv", "demo", "paylink"]
     realm: Literal["live", "demo", "test"]
     received_with: UUID | None = None
     imported_by: UUID | None = None

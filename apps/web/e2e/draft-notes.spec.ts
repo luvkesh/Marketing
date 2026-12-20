@@ -37,7 +37,7 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   // The reviewer selects the headline in the draft: the form takes the words.
   await owner.goto(firstUrl);
   const notes = owner.getByTestId("draft-notes");
-  await hydrated(notes.getByLabel("Words to change"));
+  await hydrated(notes.getByRole("button", { name: "Add a note" }));
   await owner.evaluate(() => {
     const node = document.querySelector('[data-note-field="headline"]')!;
     const range = document.createRange();
@@ -64,7 +64,7 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   await notes.getByRole("button", { name: "Suggest this change" }).click();
   await expect(notes.getByTestId("draft-note")).toHaveCount(2);
 
-  await notes.getByRole("button", { name: "Comment", exact: true }).click();
+  await notes.getByRole("radio", { name: "Comment" }).check({ force: true });
   await notes.getByLabel("Which part").selectOption({ label: "Text" });
   await notes.getByLabel("Your comment").fill("Which cities are they near?");
   await notes.getByRole("button", { name: "Add comment" }).click();
@@ -88,10 +88,15 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
 
   // The comment stays open on the new version; the writer answers it.
   await expect(mine.getByTestId("open-notes").getByTestId("draft-note")).toHaveCount(1);
-  await mine.getByText("Answer instead").click();
+
+  // The AI writer can be asked to work through what is open; it says so while it works.
+  await mine.getByRole("button", { name: "Let the AI handle these notes" }).click();
+  await expect(mine.getByTestId("notes-ai-status")).toBeVisible();
+  await mine.getByText("Reply", { exact: true }).click();
   await mine.getByLabel("Your answer").fill("Delhi and Mumbai. I will name them in the LinkedIn version.");
-  await mine.getByRole("button", { name: "Send answer" }).click();
-  await expect(mine.getByText("The writer answered:")).toBeVisible();
+  await mine.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(mine.getByTestId("note-reply")).toContainText("Delhi and Mumbai.");
+  await expect(mine.getByLabel("The writer answered")).toBeVisible();
   await mine.getByText("Earlier notes (2)").click();
   await expect(mine.getByText("Changed in version 2")).toHaveCount(2);
 

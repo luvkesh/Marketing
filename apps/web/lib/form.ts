@@ -156,6 +156,9 @@ const MESSAGES: Record<string, string> = {
   version_not_draft: "Take this version back to draft first, then put the changes in.",
   quote_gone: "The text has changed since this was suggested, so the words are no longer there. Nothing was changed.",
   not_an_open_suggestion: "This suggestion is already settled. Refresh the page.",
+  no_open_notes: "There are no open notes left on this draft.",
+  notes_in_progress: "The AI is already working through these notes. Refresh the page in a moment.",
+  editor_unavailable: "The AI cannot handle notes yet. Make the changes yourself for now.",
   note_settled: "This note is already settled. Refresh the page.",
   too_many_pillars: "A strategy has at most 8 main themes.",
   duplicate_pillar: "Two main themes have the same name.",
@@ -306,6 +309,15 @@ const MESSAGES: Record<string, string> = {
   task_removed: "This task was removed. Refresh the page.",
   run_exists: "This task is already running. Wait a moment and refresh the page.",
   brand_archived: "This brand is archived, so nothing in it can change.",
+  payee_required: "An owner must first say which UPI ID the business is paid on.",
+  invalid_upi_id: "A UPI ID looks like name@bank.",
+  invalid_payee_name: "Give the name payers will see (up to 99 characters).",
+  reference_taken: "A payment with this reference number is already counted.",
+  invalid_reference: "A reference number has 6 to 40 letters and digits.",
+  amount_mismatch: "This link takes a fixed amount. The payment must be for exactly that amount.",
+  invalid_qr_id: "A Razorpay QR code id starts with qr_ and then has letters and digits.",
+  qr_taken: "Another link already has this QR code.",
+  link_archived: "This link is archived.",
 };
 
 /** Turns an API problem into a message a person can act on. */

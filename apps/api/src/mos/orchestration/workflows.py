@@ -39,8 +39,11 @@ with workflow.unsafe.imports_passed_through():
         CrmSyncActivities,
         CrmSyncCheckActivities,
         DeletionActivities,
+        DraftNotesActivities,
         EmailCampaignActivities,
         EmailCampaignCheckActivities,
+        EmailTestSendActivities,
+        EmailTestSendCheckActivities,
         ExportActivities,
         GraphActivities,
         ListingUpdateActivities,
@@ -128,8 +131,12 @@ with workflow.unsafe.imports_passed_through():
         CrmSyncRequest,
         DataExportReport,
         DataExportRequest,
+        DraftNotesReport,
+        DraftNotesRunRequest,
+        DraftNotesStep,
         DueOrganizations,
         EmailCampaignRequest,
+        EmailTestSendRequest,
         FreshnessOutcome,
         GraphReport,
         GraphRequest,
@@ -1103,6 +1110,43 @@ class MonthKitWorkflow:
         return step
 
 
+NOTES_FAILED = "The notes workflow failed. Ask the AI again."
+
+
+@workflow.defn(name="DraftNotes")
+class DraftNotesWorkflow:
+    """Has the note editor handle the open notes of one ask (draft_notes.py, backlog R.1.3),
+    started by the outbox relay under ``request.workflow_id``: its changes become a new
+    version sent for checks, its replies stay on the notes. A step that fails fails the
+    ask, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: DraftNotesRunRequest) -> DraftNotesReport:
+        try:
+            step: DraftNotesStep = await workflow.execute_activity_method(
+                DraftNotesActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "edit" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    DraftNotesActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                DraftNotesActivities.fail,
+                args=[request, NOTES_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return DraftNotesReport(run_id=request.run_id, status=step.status, reason=step.reason)
+
+
 TRIAGE_FAILED = "The comment sorting workflow failed. Ask for suggestions again."
 
 
@@ -1904,6 +1948,40 @@ class EmailCampaignWorkflow:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":
                 await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="EmailTestSend")
+class EmailTestSendWorkflow:
+    """Sends one test of a campaign's email to the person who asked. The outbox relay
+    starts it under ``request.workflow_id``; it waits while the gateway wants an approval or
+    a pause holds it, and ends once the test went, failed or may have gone."""
+
+    @workflow.run
+    async def run(self, request: EmailTestSendRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            state: ChangeState = await workflow.execute_activity_method(
+                EmailTestSendCheckActivities.check,
+                args=[request.org_id, request.test_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                EmailTestSendActivities.send,
+                args=[request.org_id, request.test_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await workflow.sleep(max(state.retry_after_seconds * request.retry_scale, 1.0))
+            else:
+                await workflow.sleep(request.approval_poll_seconds)
         workflow.continue_as_new(request)
 
 

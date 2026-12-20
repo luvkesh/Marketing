@@ -6,7 +6,7 @@ import type { components } from "@mos/api-client";
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
-import { conclusionText, points, slugFrom, testStatus } from "@/lib/page-tests";
+import { conclusionText, nextVariantName, points, slugFrom, testStatus, variantChangeLabel } from "@/lib/page-tests";
 import { inZone } from "@/lib/publishing";
 
 import { addVariant, createPageTest, endPageTest, startPageTest } from "./actions";
@@ -224,6 +224,7 @@ function TestItem({
 }) {
   const status = testStatus(t.status);
   const original = t.original_path.replace(/^\/+|\/+$/g, "") || "home";
+  const nextName = nextVariantName(t.variants.map((v) => v.name));
   const winner = results?.conclusion === "variant_better" ? t.variants.find((v) => v.id === results.winner_variant_id) : undefined;
   return (
     <li>
@@ -246,7 +247,7 @@ function TestItem({
                 <Link className="text-accent hover:underline" href={`${base}/website/${t.site_id}/changes/${v.site_change_id}`}>
                   {v.path}
                 </Link>
-                <span className="text-fg-muted">{v.change_status === "published" ? "live" : v.change_status.replace("_", " ")}</span>
+                <span className="text-fg-muted">{variantChangeLabel(v.change_status)}</span>
                 {v.removal_change_id ? <span className="text-fg-muted">taken down after the test</span> : null}
               </li>
             ))}
@@ -296,14 +297,15 @@ function TestItem({
                   className="flex flex-col gap-3 pt-2"
                 >
                   <Field id={`v-name-${t.id}`} label="Name" hint="For example B.">
-                    <Input id={`v-name-${t.id}`} name="name" maxLength={80} defaultValue={String.fromCharCode(66 + t.variants.length)} required />
+                    <Input id={`v-name-${t.id}`} name="name" maxLength={80} defaultValue={nextName} required />
                   </Field>
                   <Field id={`v-slug-${t.id}`} label="Address of the new page" hint="Lower-case letters, digits and dashes.">
                     <Input
                       id={`v-slug-${t.id}`}
                       name="slug"
                       maxLength={100}
-                      defaultValue={slugFrom(String.fromCharCode(66 + t.variants.length), original)}
+                      defaultValue={slugFrom(nextName, original)}
+                      pattern="[a-z0-9]+(-[a-z0-9]+)*"
                       required
                     />
                   </Field>

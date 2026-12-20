@@ -127,3 +127,9 @@ export function pictureState(scan: BrandScan, url: string): "requested" | "copie
   const status = found?.status;
   return status === "requested" || status === "copied" || status === "refused" ? status : null;
 }
+
+/** Where to show a picture the scan found from: our own copy when the scan made one (the site
+ * may refuse pictures shown on other sites), else the site itself. */
+export function pictureSrc(scan: BrandScan, url: string): string {
+  return scan.picture_links?.[url] ?? url;
+}

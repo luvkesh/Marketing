@@ -12,6 +12,8 @@ import { dateTime } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import {
   campaignBadge,
+  campaignDone,
+  cancellable,
   countsLine,
   domainLine,
   EMAIL_KPI_LABEL,
@@ -161,8 +163,15 @@ function Tests({ tests, timeZone }: { tests: TestSend[]; timeZone: string }) {
 
 
 /** One campaign: what it sends, from where, to whom, and what happened to each message. */
-export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
+export default async function CampaignPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; campaign: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
   const { org, brand, campaign } = await params;
+  const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
@@ -195,6 +204,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const testing = tests.some((x) => TEST_OPEN.has(x.status));
   const scheduled = waitingForTime(row);
   const domain = preflight ? domainLine(preflight.domain) : null;
+  const done = campaignDone(doneParam, row.recipient_count);
+  const draft = row.status === "draft";
   return (
     <>
       {(flying && !scheduled) || testing ? <PollRefresh seconds={5} /> : null}
@@ -209,6 +220,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </span>
           {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
+        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Email</dt>
@@ -324,18 +336,20 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         </Card>
       ) : null}
 
-      {flying && sender ? (
+      {cancellable(row.status) && sender ? (
         <Card className="mb-4">
           <ActionForm
-            action={cancelCampaign.bind(null, org, brand, campaign)}
-            submitLabel="Cancel campaign"
+            action={cancelCampaign.bind(null, org, brand, campaign, draft)}
+            submitLabel={draft ? "Cancel this draft" : "Cancel campaign"}
             pendingLabel="Cancelling…"
             variant="danger"
           >
             <p className="text-[13px] text-fg-muted">
-              {scheduled
-                ? "Nothing has gone yet: cancelling stops it before its time."
-                : "Recipients not reached yet are skipped. What went cannot be called back."}
+              {draft
+                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+                : scheduled
+                  ? "Nothing has gone yet: cancelling stops it before its time."
+                  : "Recipients not reached yet are skipped. What went cannot be called back."}
             </p>
           </ActionForm>
         </Card>

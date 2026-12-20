@@ -54,10 +54,16 @@ describe("whatsapp broadcasts", () => {
       "2 read",
       "1 not delivered",
       "1 opted out",
+      "1 skipped",
     ]);
-    expect(deliveryParts({ ...counts, sent: 0, unknown: 0, pending: 2 }, null).map((p) => `${p.n} ${p.label}`)).toEqual([
+    expect(deliveryParts({ ...counts, sent: 0, unknown: 0, pending: 2, skipped: 0 }, null).map((p) => `${p.n} ${p.label}`)).toEqual([
       "0 sent",
       "2 not sent yet",
+    ]);
+    // A cancelled broadcast: everyone not reached yet is skipped, and the line says so.
+    expect(deliveryParts({ pending: 0, sending: 0, sent: 0, failed: 0, unknown: 0, skipped: 5 }, null).map((p) => `${p.n} ${p.label}`)).toEqual([
+      "0 sent",
+      "5 skipped",
     ]);
     expect(deliveryParts(null, null)).toEqual([]);
   });

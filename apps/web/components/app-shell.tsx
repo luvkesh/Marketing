@@ -79,6 +79,7 @@ export function AppShell({
   theme: initialTheme,
   savedNav,
   labels,
+  logo = null,
   children,
 }: {
   base: string;
@@ -99,6 +100,8 @@ export function AppShell({
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
   labels: { theme: ThemeLabels; preferences: string };
+  /** A short-lived link to the business's logo, shown on the account button; null for none. */
+  logo?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -106,6 +109,8 @@ export function AppShell({
   const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
+  // A logo that cannot load gives way to the plain account icon.
+  const [logoFailed, setLogoFailed] = useState(false);
 
   // Opening this business again returns to this brand (app/o/[org]/page.tsx).
   useEffect(() => {
@@ -264,7 +269,12 @@ export function AppShell({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
-                    <CircleUserRound aria-hidden="true" />
+                    {logo && !logoFailed ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
+                      <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
+                    ) : (
+                      <CircleUserRound aria-hidden="true" />
+                    )}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

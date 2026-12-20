@@ -1,8 +1,9 @@
 """The campaign tree (backlog 3.4.1). Reading needs ``knowledge.read``; creating, editing and
 moving a campaign need ``planning.write``. The rules (tree, dates, links, status moves) are
-in ``mos.planning.campaigns``."""
+in ``mos.planning.campaigns``. Repeating a campaign on new dates, with its posts planned again
+(``mos.planning.repeat``), needs ``planning.write`` and sends nothing."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -13,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.planning import campaigns as svc
+from mos.planning import repeat as repeats
 from mos.planning.models import Campaign
 from mos.tenancy.models import Brand
 
@@ -82,11 +84,32 @@ class CampaignOut(BaseModel):
     objective_ids: list[UUID]
     kpi_keys: list[str]
     strategy_id: UUID | None
+    repeated_from_id: UUID | None = Field(description="The campaign it was made again from.")
     data_realm: str
     created_by_type: str
     created_by_id: UUID | None
     created_at: datetime
     updated_at: datetime
+
+
+class CampaignRepeatIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start_date: date | None = Field(
+        default=None,
+        description="The new first day, from tomorrow (the brand's time zone). Left out: the "
+        "old dates moved forward by whole years until they start after today.",
+    )
+    with_posts: bool = Field(
+        default=True, description="Plan its calendar entries again, moved by the same days."
+    )
+
+
+class CampaignRepeatOut(BaseModel):
+    campaign: CampaignOut
+    posts_planned: int
+    left_out: list[str] = Field(
+        description="What of the old campaign could not come along, each with why."
+    )
 
 
 REQUIRED = ("name", "campaign_type", "start_date", "objective_ids", "kpi_keys")
@@ -159,3 +182,27 @@ async def move_campaign(
         )
         await session.refresh(campaign)
         return campaign
+
+
+@router.post("/campaigns/{campaign_id}/repeat", response_model=CampaignRepeatOut, status_code=201)
+async def repeat_campaign(
+    campaign_id: UUID, body: CampaignRepeatIn, s: Write, maker: Maker
+) -> CampaignRepeatOut:
+    """A new planned campaign like this one on new dates, with its posts planned again as
+    calendar entries. Nothing is published and no content is copied."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await repeats.repeat(
+            session,
+            s.ctx,
+            s.brand_id,
+            campaign_id,
+            start_date=body.start_date,
+            with_posts=body.with_posts,
+            now=datetime.now(UTC),
+        )
+        await session.refresh(made.campaign)
+        return CampaignRepeatOut(
+            campaign=CampaignOut.model_validate(made.campaign),
+            posts_planned=made.posts_planned,
+            left_out=made.left_out,
+        )

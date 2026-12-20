@@ -287,6 +287,7 @@ async def run(
             case.input,
             brand_id=brand_id,
             allow_draft=True,
+            charge=False,
             tools=stubbed(tools or {}, case),
         )
         failures = grade(case, execution)

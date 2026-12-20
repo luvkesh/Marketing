@@ -15,7 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.creative import draft_notes as svc
-from mos.creative.models import MAX_NOTE_TEXT, MAX_OPEN_NOTES, DraftNote
+from mos.creative import note_runs
+from mos.creative.models import MAX_NOTE_TEXT, MAX_OPEN_NOTES, DraftNote, DraftNoteRun
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["draft notes"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -87,6 +88,32 @@ class DraftNoteOut(BaseModel):
     updated_at: datetime
 
 
+class NoteRunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    subject_type: Subject
+    version_id: UUID = Field(description="The draft it was asked on.")
+    note_ids: list[UUID]
+    status: Literal["requested", "working", "done", "failed"]
+    result_version_id: UUID | None = Field(
+        description="The version written from its changes, sent for checks."
+    )
+    outcome: dict[str, str] = Field(
+        description="Per note id: applied, answered, or left with the reason."
+    )
+    reason: str | None = Field(description="Why it failed; nothing changed then.")
+    agent_execution_id: UUID | None
+    requested_by: UUID
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class NoteRunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    subject_type: Subject
+    subject_id: UUID = Field(description="The draft whose open notes the AI handles.")
+
+
 class DraftNotesOut(BaseModel):
     subject_type: Subject
     subject_id: UUID
@@ -94,6 +121,10 @@ class DraftNotesOut(BaseModel):
     status: str = Field(description="The listed version's status; suggestions apply to a draft.")
     open: int = Field(description=f"Open notes on this content (at most {MAX_OPEN_NOTES}).")
     notes: list[DraftNoteOut] = Field(description="Oldest first, across versions.")
+    ai_can_handle: bool = Field(
+        description="Whether the AI note editor has an active version, so it can be asked."
+    )
+    runs: list[NoteRunOut] = Field(description="The newest asks for the AI to handle notes.")
 
 
 class ApplyIn(BaseModel):
@@ -150,6 +181,8 @@ async def list_draft_notes(
                 )
                 for n in rows
             ],
+            ai_can_handle=note_runs.editor_active(),
+            runs=[NoteRunOut.model_validate(r) for r in await note_runs.listed(session, version)],
         )
 
 
@@ -213,3 +246,19 @@ async def settle_draft_note(note_id: UUID, body: SettleIn, s: Read, maker: Maker
         row = await svc.settle(session, s.ctx, s.brand_id, note_id, body.status)
         await session.refresh(row)
         return _out(row)
+
+
+@router.post("/draft-notes/runs", response_model=NoteRunOut, status_code=202)
+async def ask_ai_to_handle_notes(body: NoteRunIn, s: Read, maker: Maker) -> NoteRunOut:
+    """A person who writes (``creative.write``) asks the AI note editor to handle the open
+    notes on a draft: it accepts suggestions, changes passages for comments or answers; its
+    changes become a new version in its run's name, sent for checks (it never approves).
+    409 ``editor_unavailable`` (no active version of the editor), ``version_not_draft``,
+    ``no_open_notes`` or ``notes_in_progress``. The workflow
+    starts from the outbox event; read the result with ``GET /draft-notes``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row: DraftNoteRun = await note_runs.ask(
+            session, s.ctx, s.brand_id, body.subject_type, body.subject_id
+        )
+        await session.refresh(row)
+        return NoteRunOut.model_validate(row)

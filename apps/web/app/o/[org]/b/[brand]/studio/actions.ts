@@ -372,6 +372,18 @@ export async function applyDraftNotes(
   redirect(versionPage(org, brand, subject, result.data.subject_id));
 }
 
+/** Ask the AI writer to handle the open notes on a draft: it changes the text or answers. */
+export async function askAiForNotes(org: string, brand: string, subject: NoteSubject, version: string): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: "The AI writer has started on the notes." };
+}
+
 export async function answerDraftNote(
   org: string,
   brand: string,

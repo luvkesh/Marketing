@@ -270,6 +270,52 @@ def _copy(version: ChannelAdaptation, texts: dict[str, str]) -> dict[str, str | 
     return out
 
 
+async def write_version(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, version: Version, texts: dict[str, str]
+) -> Version:
+    """A new version of the draft with these texts and everything else as it was, in the
+    name of ``ctx`` (a person or an agent run), under the content's own rules."""
+    if isinstance(version, ChannelAdaptation):
+        return await adaptations.create(
+            session,
+            ctx,
+            brand_id,
+            version.master_content_id,
+            channel=version.channel,
+            format=version.format,
+            mode=version.mode,
+            copy=_copy(version, texts),
+            asset_version_ids=list(version.asset_version_ids),
+            based_on_id=version.id,
+        )
+    return await master.create(
+        session,
+        ctx,
+        brand_id,
+        version.brief_id,
+        master.Content(
+            concept=texts.get("concept", ""),
+            headline=texts.get("headline", ""),
+            core_message=texts.get("core_message", ""),
+            body=texts.get("body", ""),
+            claim_ids=tuple(version.claim_ids),
+            cta=texts.get("cta", ""),
+        ),
+        based_on_id=version.id,
+    )
+
+
+def mark_applied(notes: Sequence[DraftNote], new: Version, ctx: OrgContext) -> None:
+    now = datetime.now(UTC)
+    for note in notes:
+        note.status, note.applied_in_id = "applied", new.id
+        note.resolved_at, note.resolved_by_type, note.resolved_by_id = (
+            now,
+            ctx.actor_type,
+            ctx.actor_id,
+        )
+
+
 async def apply(
     session: AsyncSession,
     ctx: OrgContext,
@@ -306,45 +352,8 @@ async def apply(
     if unfit:
         raise ProblemError(409, "not_an_open_suggestion", "only open suggestions apply", unfit)
 
-    texts = _replaced(texts_of(version), notes)
-    new: Version
-    if isinstance(version, ChannelAdaptation):
-        new = await adaptations.create(
-            session,
-            ctx,
-            brand_id,
-            version.master_content_id,
-            channel=version.channel,
-            format=version.format,
-            mode=version.mode,
-            copy=_copy(version, texts),
-            asset_version_ids=list(version.asset_version_ids),
-            based_on_id=version.id,
-        )
-    else:
-        new = await master.create(
-            session,
-            ctx,
-            brand_id,
-            version.brief_id,
-            master.Content(
-                concept=texts.get("concept", ""),
-                headline=texts.get("headline", ""),
-                core_message=texts.get("core_message", ""),
-                body=texts.get("body", ""),
-                claim_ids=tuple(version.claim_ids),
-                cta=texts.get("cta", ""),
-            ),
-            based_on_id=version.id,
-        )
-    now = datetime.now(UTC)
-    for note in notes:
-        note.status, note.applied_in_id = "applied", new.id
-        note.resolved_at, note.resolved_by_type, note.resolved_by_id = (
-            now,
-            ctx.actor_type,
-            ctx.actor_id,
-        )
+    new = await write_version(session, ctx, brand_id, version, _replaced(texts_of(version), notes))
+    mark_applied(notes, new, ctx)
     await session.flush()
     await audit.record(
         session,

@@ -6,14 +6,16 @@ import { useEffect, useRef, useState } from "react";
 import {
   type DraftNote,
   NOTE_EVENT,
+  type NoteRun,
   type NoteQuote,
   type NoteSubject,
   applicable,
   noteFieldLabel,
   noteStatus,
+  runMessage,
   segments,
 } from "@/lib/draft-notes";
-import { addDraftNote, answerDraftNote, applyDraftNotes, settleDraftNote } from "@/app/o/[org]/b/[brand]/studio/actions";
+import { addDraftNote, answerDraftNote, askAiForNotes, applyDraftNotes, settleDraftNote } from "@/app/o/[org]/b/[brand]/studio/actions";
 
 import { ActionForm } from "./action-form";
 
@@ -160,11 +162,17 @@ export function DraftNotesPanel({
   me,
   canWrite,
   canApprove,
+  aiCanHandle = false,
+  runs = [],
 }: {
   where: Where;
   /** The shown version's status. */
   status: string;
   notes: DraftNote[];
+  /** Whether the AI writer can be asked to handle the notes. */
+  aiCanHandle?: boolean;
+  /** The times it was asked, newest first. */
+  runs?: NoteRun[];
   fields: { field: string; label: string; text: string }[];
   versionOf: Record<string, number>;
   me: string;
@@ -206,6 +214,7 @@ export function DraftNotesPanel({
       isDraft={status === "draft"}
     />
   );
+  const ai = runMessage(runs[0], versionOf);
   if (!noting && notes.length === 0) return null;
   return (
     <Card className="flex flex-col gap-4" data-testid="draft-notes">
@@ -222,6 +231,26 @@ export function DraftNotesPanel({
             : "No open notes."}
         </p>
       )}
+      {ai ? (
+        <p className="flex items-start gap-2 text-[13px]" data-testid="notes-ai-status" role="status">
+          <Badge tone={ai.tone}>AI writer</Badge>
+          <span>{ai.text}</span>
+        </p>
+      ) : null}
+      {aiCanHandle && canWrite && status === "draft" && open > 0 && !ai?.working ? (
+        <ActionForm
+          action={askAiForNotes.bind(null, ...where)}
+          submitLabel="Let the AI handle these notes"
+          pendingLabel="Asking…"
+          variant="secondary"
+          className="flex flex-col gap-2"
+        >
+          <p className="text-[13px] text-fg-muted">
+            The AI writer puts in the changes it agrees with and answers the rest. Its changes are saved as a new version and go
+            for checks; a person still approves.
+          </p>
+        </ActionForm>
+      ) : null}
       {canWrite && status === "draft" && ready.length > 1 ? (
         <ActionForm
           action={applyDraftNotes.bind(null, ...where, ready.map((n) => n.id))}

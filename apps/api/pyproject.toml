@@ -99,11 +99,11 @@ layers = [
   "mos.agent_context | mos.search | mos.promotion",
   "mos.assistant",
   "mos.scheduled_tasks",
-  "mos.voc",
+  "mos.voc | mos.inbox",
   "mos.reputation | mos.listing",
   "mos.leads",
   "mos.brand_safety",
-  "mos.community | mos.marketing_review",
+  "mos.community | mos.marketing_review | mos.notices",
   # Learnings read accepted experiment analyses and observed ad and optimization decision
   # outcomes, and write confirmed facts through mos.knowledge (8.5.1).
   "mos.learnings",

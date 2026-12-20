@@ -182,7 +182,7 @@ export const POWERS: Power[] = [
     wide: true,
   },
   { title: "Leads", body: "The people most likely to buy, ranked for you.", icon: "magnet" },
-  { title: "One inbox", body: "Post comments and WhatsApp messages, together.", icon: "inbox" },
+  { title: "One inbox", body: "Comments, WhatsApp messages and reviews, in one queue.", icon: "inbox" },
   { title: "What customers say", body: "The themes in your comments, messages and reviews.", icon: "message-quote" },
   { title: "Creators", body: "Find creators who fit your brand.", icon: "clapperboard" },
   { title: "Scheduled tasks", body: "Routine work that repeats itself.", icon: "alarm-clock" },

@@ -35,12 +35,17 @@ from mos.creative.models import (
     QaReview,
 )
 from mos.outbox import service as outbox
+from mos.plans import credits
 
 WRITER: Final = "d4.copywriter"
 COPY_CONTRACT: Final = "creative.master_copy@1"
 REQUESTED: Final = "creative.production_requested"
 MAX_PROBLEMS: Final = 20
 _WRITE: Final = frozenset({"creative.write"})
+
+
+def _credit_key(production_id: UUID) -> str:
+    return f"production:{production_id}"
 
 
 def _person(ctx: OrgContext) -> UUID:
@@ -132,6 +137,9 @@ async def request(
     )
     session.add(row)
     await session.flush()
+    # A priced plan pays for the post when it is asked for (409 credits_exhausted when it
+    # cannot); a production that fails gives it back.
+    await credits.spend(session, ctx, "post", key=_credit_key(row.id), by="content production")
     data = {"brand_id": str(brand_id), "brief_id": str(brief_id)}
     await audit.record(
         session, ctx, "content_production.requested", "content_production", row.id, data
@@ -216,6 +224,11 @@ async def _close(
 ) -> ContentProduction:
     row.status, row.reason, row.finished_at = status, reason, datetime.now(UTC)
     await session.flush()
+    if status == "failed":
+        await credits.refund(
+            session, ctx, key=_credit_key(row.id), by="content production",
+            reason="the post could not be written",
+        )  # fmt: skip
     await audit.record(
         session,
         ctx,

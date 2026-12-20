@@ -299,3 +299,40 @@ class HeroScore(IdMixin, Base):
     computed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+
+class PostReuse(IdMixin, Base):
+    """A new calendar entry and draft brief made from a post that went out (reuse what
+    worked): which post, which entry and brief, who asked and when. Rows never change."""
+
+    __tablename__ = "post_reuse"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "publication_id"],
+            ["publication.organization_id", "publication.brand_id", "publication.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        UniqueConstraint("calendar_entry_id"),
+        CheckConstraint("jsonb_typeof(left_out) = 'array'", name="left_out_listed"),
+        Index("ix_post_reuse_publication", "publication_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    publication_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    brief_id: Mapped[UUID]
+    # What of the old brief and plan could not come along, in plain words, each with why.
+    left_out: Mapped[list[str]] = mapped_column(JSONB)
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )

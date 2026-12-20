@@ -2,7 +2,7 @@ id: cmo.strategist
 version: 1
 # Draft until a live eval passes (AGENT_ARCHITECTURE.md §7); "plan my month" skips its step
 # while it is a draft.
-status: draft
+status: active
 department: executive_strategy
 role: Drafts a brand's marketing strategy for one period (a summary and content pillars with their share of the mix) from its objectives, research and content ideas, for a person to approve.
 responsibilities:

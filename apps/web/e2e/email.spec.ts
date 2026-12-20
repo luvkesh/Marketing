@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -23,10 +23,14 @@ function sendQueued(page: Page): Record<string, { status: string; unsubscribe: s
 
 async function addContact(page: Page, email: string, agreed: boolean): Promise<void> {
   await openPage(page, "Contacts");
-  const add = page.getByRole("region", { name: "Add a contact" });
+  await page.waitForURL(/\/contacts$/);
+  await hydrated(page.getByRole("button", { name: "Add a contact" }));
+  await page.getByRole("button", { name: "Add a contact" }).click();
+  const add = page.getByRole("dialog", { name: "Add a contact" });
   await add.getByLabel("Email", { exact: true }).fill(email);
   if (agreed) {
     await add.getByLabel("Agreed to marketing email").check();
+    await add.getByRole("button", { name: "How they agreed" }).click();
     await add.getByLabel("How we know").fill("Newsletter box on the fares page");
     await add.getByLabel("Notice they saw").fill("2026-12");
   }
@@ -57,7 +61,10 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await addContact(owner, "ravi@example.test", true);
   await addContact(owner, "meera@example.test", false);
   await openPage(owner, "Contacts");
-  const file = owner.getByRole("region", { name: "Import a CSV file" });
+  await owner.waitForURL(/\/contacts$/);
+  await hydrated(owner.getByRole("button", { name: "Import a file" }));
+  await owner.getByRole("button", { name: "Import a file" }).click();
+  const file = owner.getByRole("dialog", { name: "Import a CSV file" });
   await file.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: "contacts.csv",
     mimeType: "text/csv",

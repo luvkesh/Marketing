@@ -12,6 +12,7 @@ Recording an opt-out also suppresses the address for the whole organization, so 
 import or another brand cannot mail it again. Audit events never carry an address.
 """
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -159,6 +160,16 @@ def reachable_clause(channel: str) -> ColumnElement[bool]:
         address_column(channel).is_not(None),
         _latest(channel) == "opted_in",
         ~_suppressed(channel),
+    )
+
+
+def unreachable_clause(channel: str) -> ColumnElement[bool]:
+    """SQL for "this contact cannot be reached on the channel now": no address, a newest
+    consent that is not an opt-in (none counts), or a suppressed address."""
+    return or_(
+        address_column(channel).is_(None),
+        _latest(channel).is_distinct_from("opted_in"),
+        _suppressed(channel),
     )
 
 
@@ -487,25 +498,96 @@ async def find(
     return found
 
 
+@dataclass(frozen=True)
+class Filter:
+    """Which of the brand's contacts a list, a count, an export or a bulk change covers.
+
+    ``q``: part of a name or an email address, or four or more digits of a phone number,
+    case ignored. ``reachable_on``: only contacts that channel can reach now;
+    ``unreachable_on``: only contacts it cannot (no address, no consent, opted out or
+    suppressed)."""
+
+    q: str | None = None
+    tag: str | None = None
+    reachable_on: str | None = None
+    unreachable_on: str | None = None
+
+    def narrows(self) -> bool:
+        return bool((self.q or "").strip() or (self.tag or "").strip()) or bool(
+            self.reachable_on or self.unreachable_on
+        )
+
+
+MAX_QUERY = 320
+# Characters a phone number may be written with; a query of only these is also read as
+# digits of the number.
+_PHONE_CHARS = re.compile(r"^[0-9+()\-. ]+$")
+MIN_PHONE_DIGITS = 4
+
+
+def _like(text: str) -> str:
+    """``%text%`` for LIKE, with the wildcards in the text taken literally."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def search_clause(query: str) -> ColumnElement[bool] | None:
+    """SQL for "the name or email has this text, or the phone number these digits"; None
+    for an empty query."""
+    text = " ".join(query.split()).lower()[:MAX_QUERY]
+    if not text:
+        return None
+    pattern = _like(text)
+    clauses: list[ColumnElement[bool]] = [
+        Contact.email.ilike(pattern, escape="\\"),
+        Contact.name.ilike(pattern, escape="\\"),
+    ]
+    digits = re.sub(r"[^0-9]", "", text)
+    if _PHONE_CHARS.match(text) and len(digits) >= MIN_PHONE_DIGITS:
+        clauses.append(Contact.phone.like(f"%{digits}%"))
+    return or_(*clauses)
+
+
+def filtered(stmt: Any, brand_id: UUID, where: Filter) -> Any:
+    stmt = stmt.where(Contact.brand_id == brand_id)
+    if where.tag and where.tag.strip():
+        stmt = stmt.where(Contact.tags.contains([" ".join(where.tag.split()).lower()]))
+    if where.q:
+        found = search_clause(where.q)
+        if found is not None:
+            stmt = stmt.where(found)
+    if where.reachable_on is not None:
+        stmt = stmt.where(reachable_clause(where.reachable_on))
+    if where.unreachable_on is not None:
+        stmt = stmt.where(unreachable_clause(where.unreachable_on))
+    return stmt
+
+
 async def listed(
     session: AsyncSession,
     brand_id: UUID,
     *,
     tag: str | None = None,
     reachable_on: str | None = None,
+    where: Filter | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> list[Contact]:
     """Newest first. ``reachable_on``: only contacts that can be reached on that channel."""
-    stmt = select(Contact).where(Contact.brand_id == brand_id)
-    if tag:
-        stmt = stmt.where(Contact.tags.contains([tag.strip().lower()]))
-    if reachable_on is not None:
-        stmt = stmt.where(reachable_clause(reachable_on))
+    where = where or Filter(tag=tag, reachable_on=reachable_on)
+    stmt = filtered(select(Contact), brand_id, where)
     rows = await session.scalars(
         stmt.order_by(Contact.created_at.desc(), Contact.id.desc()).limit(limit).offset(offset)
     )
     return list(rows)
+
+
+async def counted(session: AsyncSession, brand_id: UUID, where: Filter) -> int:
+    """How many of the brand's contacts the filter covers."""
+    found = await session.scalar(
+        filtered(select(func.count()).select_from(Contact), brand_id, where)
+    )
+    return int(found or 0)
 
 
 async def reachable_ids(
@@ -665,3 +747,110 @@ async def suppressions(
         .offset(offset)
     )
     return [(s, c) for s, c in rows]
+
+
+MAX_BULK_IDS = 500
+MAX_BULK = 10_000
+
+
+@dataclass(frozen=True)
+class Retagged:
+    matched: int
+    changed: int
+    unchanged: int
+    # Contacts left as they were: they would have had more than MAX_TAGS tags.
+    too_many_tags: int
+    # Ids given that are not the brand's contacts.
+    not_found: int
+
+
+async def retag(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    add: Sequence[str] = (),
+    remove: Sequence[str] = (),
+    ids: Sequence[UUID] | None = None,
+    where: Filter | None = None,
+) -> Retagged:
+    """Adds and removes tags on many contacts at once: the ones named by ``ids`` (at most
+    500), or every contact ``where`` covers (at most 10,000; 413 ``too_many_contacts``
+    beyond). A tag both added and removed is refused. A contact that would pass 20 tags is
+    left as it was and counted. Each changed contact gets its own audit event, and one
+    event says what the whole change did."""
+    person(ctx)
+    added = tags_of(add)
+    removed = tags_of(remove)
+    _check(bool(added or removed), "validation_failed", "name a tag to add or to remove")
+    both = set(added) & set(removed)
+    _check(not both, "validation_failed", "a tag cannot be added and removed at once")
+    if (ids is None) == (where is None):
+        raise ProblemError(422, "validation_failed", "name the contacts, or the filter they match")
+    stmt = select(Contact).where(Contact.brand_id == brand_id)
+    wanted: list[UUID] = []
+    if ids is not None:
+        wanted = list(dict.fromkeys(ids))
+        _check(
+            0 < len(wanted) <= MAX_BULK_IDS,
+            "validation_failed",
+            f"name from 1 to {MAX_BULK_IDS} contacts",
+        )
+        stmt = stmt.where(Contact.id.in_(wanted))
+    elif where is not None:
+        stmt = filtered(stmt, brand_id, where)
+        total = await counted(session, brand_id, where)
+        if total > MAX_BULK:
+            raise ProblemError(
+                413,
+                "too_many_contacts",
+                f"{total} contacts match; change at most {MAX_BULK:,} at once (narrow the search)",
+            )
+    rows = list(await session.scalars(stmt.order_by(Contact.id).with_for_update(of=Contact)))
+    changed: list[Contact] = []
+    unchanged = too_many = 0
+    gone = set(removed)
+    for contact in rows:
+        kept = [t for t in contact.tags if t not in gone]
+        new_tags = kept + [t for t in added if t not in kept]
+        if len(new_tags) > MAX_TAGS:
+            too_many += 1
+            continue
+        if new_tags == contact.tags:
+            unchanged += 1
+            continue
+        contact.tags = new_tags
+        changed.append(contact)
+    await session.flush()
+    result = Retagged(
+        matched=len(rows),
+        changed=len(changed),
+        unchanged=unchanged,
+        too_many_tags=too_many,
+        not_found=len(wanted) - len(rows) if ids is not None else 0,
+    )
+    for contact in changed:
+        await audit.record(
+            session,
+            ctx,
+            "contacts.contact_updated",
+            "contact",
+            contact.id,
+            {"fields": ["tags"], "bulk": True},
+        )
+    await audit.record(
+        session,
+        ctx,
+        "contacts.tags_changed",
+        "brand",
+        brand_id,
+        {
+            "added": added,
+            "removed": removed,
+            "by": "ids" if ids is not None else "filter",
+            "matched": result.matched,
+            "changed": result.changed,
+            "too_many_tags": result.too_many_tags,
+        },
+    )
+    return result

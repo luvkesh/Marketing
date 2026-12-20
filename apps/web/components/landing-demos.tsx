@@ -106,13 +106,12 @@ function Choice<T extends string>({
       <span className="sgd-choice-label" aria-hidden="true">
         {label}
       </span>
-      <div className="sgd-seg">
+      <div className="mos-segmented mos-segmented-wrap">
         {options.map((o) => (
           <button
             key={o.id}
             type="button"
             aria-pressed={o.id === value}
-            className="sgd-seg-btn"
             onClick={() => onChange(o.id)}
           >
             <OptionIcon id={o.id} />
@@ -391,6 +390,8 @@ function BudgetDemo() {
             max={BUDGET_MAX}
             step={BUDGET_STEP}
             value={limit}
+            className="mos-range"
+            style={{ "--value": `${((limit - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100}%` } as React.CSSProperties}
             onChange={(e) => reset(Number(e.target.value))}
           />
         </div>
@@ -524,14 +525,13 @@ export function ControlDemo() {
                         {r.locked}
                       </span>
                     ) : (
-                      <div role="group" aria-label={r.label} className="sgd-seg sgd-seg-sm">
+                      <div role="group" aria-label={r.label} className="mos-segmented mos-segmented-even">
                         {MODES.map((m) => (
                           <button
                             key={m.id}
                             type="button"
                             aria-pressed={m.id === mode}
-                            className="sgd-seg-btn"
-                            disabled={paused}
+                                            disabled={paused}
                             onClick={() => setModes((all) => ({ ...all, [r.id]: m.id }))}
                           >
                             <OptionIcon id={m.id} size={20} />

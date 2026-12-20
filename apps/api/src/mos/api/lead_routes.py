@@ -1,11 +1,11 @@
-"""Lead scores (backlog EG.5): a brand's contacts ranked by ``lead-score@1``, computed on
+"""Lead scores (backlog EG.5): a brand's contacts ranked by ``lead-score@2``, computed on
 read from what they did. Reading needs ``contacts.read``, as contacts do."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -13,6 +13,7 @@ from mos.core.db import tenant_session
 from mos.leads import crm, scoring, service
 from mos.leads.models import CrmSync
 from mos.measurement.values import MetricValue
+from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["leads"])
 Read = Annotated[BrandScope, Depends(brand_scope("contacts.read"))]
@@ -42,7 +43,7 @@ def _score(lead: service.Lead) -> MetricValue:
     if result.value is None:
         return MetricValue(
             kpi="lead_score",
-            version=1,
+            version=scoring.VERSION,
             status="unavailable",
             value=None,
             unit="points",
@@ -52,14 +53,14 @@ def _score(lead: service.Lead) -> MetricValue:
         )
     return MetricValue(
         kpi="lead_score",
-        version=1,
+        version=scoring.VERSION,
         status="ok",
         value=str(result.value),
         unit="points",
         classification="calculated",
         notes=[
-            "Points for sign-ups, WhatsApp messages and broadcast reads in the last 180 days, "
-            "each halved every 30 days, at most 100"
+            "Points for sign-ups, WhatsApp messages, broadcast reads and orders in the last "
+            "180 days, each halved every 30 days, at most 100"
         ],
         rows=len(result.counted),
         data_realm=realm,
@@ -83,19 +84,27 @@ def lead_out(lead: service.Lead) -> LeadOut:
 
 @router.get("/leads", response_model=list[LeadOut])
 async def list_leads(
-    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=service.MAX_LISTED)] = 50
+    s: Read,
+    maker: Maker,
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=service.MAX_LISTED)] = 50,
 ) -> Any:
     """Contacts with a score, highest first. Contacts with no activity are left out."""
+    keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(s.ctx, maker) as session:
-        leads = await service.ranked(session, s.brand_id, datetime.now(UTC), limit)
+        key = await opened(session, keyring, "customer_ref_key")
+        leads = await service.ranked(session, s.brand_id, datetime.now(UTC), limit, order_key=key)
         return [lead_out(lead) for lead in leads]
 
 
 @router.get("/leads/{contact_id}", response_model=LeadOut)
-async def get_lead(s: Read, maker: Maker, contact_id: UUID) -> Any:
+async def get_lead(s: Read, maker: Maker, request: Request, contact_id: UUID) -> Any:
     """One contact's score and the facts behind it; unavailable when nothing counted."""
+    keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(s.ctx, maker) as session:
-        return lead_out(await service.one(session, s.brand_id, contact_id, datetime.now(UTC)))
+        key = await opened(session, keyring, "customer_ref_key")
+        found = await service.one(session, s.brand_id, contact_id, datetime.now(UTC), order_key=key)
+        return lead_out(found)
 
 
 # --- CRM syncs (EG.5 part 2) -----------------------------------------------------------------
@@ -148,11 +157,14 @@ def sync_out(row: CrmSync) -> CrmSyncOut:
 
 
 @router.post("/crm-syncs", response_model=CrmSyncOut, status_code=201)
-async def create_crm_sync(s: Manage, maker: Maker, body: CrmSyncIn, response: Response) -> Any:
+async def create_crm_sync(
+    s: Manage, maker: Maker, body: CrmSyncIn, response: Response, request: Request
+) -> Any:
     """Send the highest-scored leads (at most 100) who agreed to email to the brand's CRM,
     as ``integration.crm_sync`` through the Action Gateway. 409 ``no_leads_to_sync``,
     ``sync_in_progress``, ``integration_not_connected``, ``idempotency_conflict``; 422
     ``not_a_crm``. The same key again returns the first sync (200)."""
+    keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(s.ctx, maker) as session:
         done = await crm.request(
             session,
@@ -161,6 +173,7 @@ async def create_crm_sync(s: Manage, maker: Maker, body: CrmSyncIn, response: Re
             body.integration_account_id,
             body.min_score,
             body.idempotency_key,
+            order_key=await opened(session, keyring, "customer_ref_key"),
         )
         if not done.created:
             response.status_code = 200

@@ -1,6 +1,7 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
+import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
@@ -134,6 +135,7 @@ export default async function BudgetDetail({
                 {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
               </span>
               <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency)}.</span>
+<BudgetPace budget={b} />
             </div>
           ) : null}
         </Card>

@@ -12,7 +12,7 @@ from mos.billing import plans as plan_usage
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.model_gateway import quota
-from mos.plans import credits
+from mos.plans import credits, features
 from mos.plans.models import CreditEntry
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["plan"])
@@ -30,6 +30,12 @@ class LimitOut(BaseModel):
     reached: bool
 
 
+class MissingFeatureOut(BaseModel):
+    feature: str = Field(description="campaigns, ads, insights, team_tools or autopilot.")
+    name: str = Field(description="What it is, in plain words.")
+    included_in: list[str] = Field(description="Names of the plans that include it.")
+
+
 class PlanOut(BaseModel):
     key: str
     name: str
@@ -38,6 +44,25 @@ class PlanOut(BaseModel):
     month_starts_at: datetime
     month_resets_at: datetime
     limits: list[LimitOut]
+    missing_features: list[MissingFeatureOut] = Field(
+        description="What the plan leaves out (empty for a plan outside the price list)."
+    )
+
+
+def missing_features(plan_key: str) -> list[MissingFeatureOut]:
+    """What the plan leaves out: read from the price list, in code."""
+    priced = credits.priced(plan_key)
+    if priced is None:
+        return []
+    return [
+        MissingFeatureOut(
+            feature=gate,
+            name=name,
+            included_in=features.refusal(priced, gate).detail["included_in"],
+        )
+        for gate, name in features.NAMES.items()
+        if not features.has(priced, gate)
+    ]
 
 
 @router.get("/plan", response_model=PlanOut)
@@ -49,6 +74,7 @@ async def get_plan(ctx: Read, maker: Maker, request: Request) -> PlanOut:
     async with tenant_session(ctx, maker) as session:
         s = await plan_usage.status(session, ctx, defaults)
     return PlanOut(
+        missing_features=missing_features(s.plan.key),
         key=s.plan.key,
         name=s.plan.name,
         since=s.since,

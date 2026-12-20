@@ -21,8 +21,7 @@ export type StoryChannel = {
 export const EVERYWHERE: StoryChannel[] = [
   { name: "Instagram", logo: "instagram" },
   { name: "Facebook", logo: "facebook" },
-  // Simple Icons has no LinkedIn mark (LinkedIn asked for it to be taken out): a 3D picture.
-  { name: "LinkedIn", icon: "handshake" },
+  { name: "LinkedIn", logo: "linkedin" },
   { name: "YouTube", logo: "youtube" },
   { name: "X", logo: "x" },
   { name: "Threads", logo: "threads" },

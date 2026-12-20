@@ -85,6 +85,15 @@ class BrandScanFoundOut(BaseModel):
     images: list[BrandScanImageOut] = []
     products: list[BrandScanProductOut] = []
     socials: list[BrandScanSocialOut] = []
+    languages: list[str] = Field(
+        default=[], description="Language codes the pages declare, such as en or hi."
+    )
+    kinds: list[str] = Field(
+        default=[], description="schema.org types of the business, such as TravelAgency."
+    )
+    countries: list[str] = Field(
+        default=[], description="Two-letter country codes from the site's address or area served."
+    )
     stylesheets_read: int = 0
 
 

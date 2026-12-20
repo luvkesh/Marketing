@@ -19,6 +19,11 @@ export interface WebConfig {
     stepUpAcrValues: string | undefined;
     /** The platform admin API's audience, requested when an operator signs in (1.7.1). */
     adminAudience: string | undefined;
+    /**
+     * The admin sign-in's own OAuth client (1.7.3). Providers that give every client the same
+     * audience (WorkOS AuthKit) tell the admin sign-in apart by it instead of the audience.
+     */
+    adminClientId: string | undefined;
   } | null;
   devAuthSecret: string | undefined;
   /** How long an operator's sign-in lasts; the admin API refuses older second factors. */
@@ -61,6 +66,7 @@ export function readConfig(env: Record<string, string | undefined> = process.env
             audience: env.MOS_OIDC_AUDIENCE || undefined,
             stepUpAcrValues: env.MOS_OIDC_STEP_UP_ACR_VALUES || undefined,
             adminAudience: env.MOS_OIDC_ADMIN_AUDIENCE || undefined,
+            adminClientId: env.MOS_OIDC_ADMIN_CLIENT_ID || undefined,
           }
         : null,
     devAuthSecret,

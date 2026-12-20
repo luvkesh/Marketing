@@ -1548,49 +1548,9 @@
   color: var(--sg-muted);
 }
 /* A row of choices; the chosen one is the dark pill. */
-.sgd-seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sg-surface, #ffffff) 75%, transparent);
-  box-shadow: 0 0 0 1px rgb(20 20 40 / 0.06);
-}
-.sgd-seg-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sg-muted);
-  transition:
-    background 150ms,
-    color 150ms;
-}
+
 /* Not the chosen one: its dark pill must stay dark under the pointer. */
-.sgd-seg-btn:hover:not(:disabled):not([aria-pressed="true"]) {
-  background: rgb(20 20 40 / 0.06);
-}
-.sgd-seg-btn[aria-pressed="true"] {
-  color: var(--sg-on-fg, #ffffff);
-  background: var(--sg-fg);
-  box-shadow: 0 4px 12px -4px rgb(20 20 40 / 0.5);
-}
-.sgd-seg-btn:disabled {
-  opacity: 0.5;
-}
-.sgd-seg-sm {
-  background: var(--sg-soft);
-  box-shadow: none;
-}
-.sgd-seg-sm .sgd-seg-btn {
-  padding: 6px 11px;
-  font-size: 12.5px;
-}
+
 .sgd-hint {
   font-size: 13px;
   color: var(--sg-dim);
@@ -1828,10 +1788,6 @@
 /* Advertise */
 .sgd-range {
   width: min(100%, 420px);
-}
-.sgd-range input {
-  width: 100%;
-  accent-color: var(--sg-fg);
 }
 .sgd-budget {
   padding: 20px 20px 24px;
@@ -2375,31 +2331,8 @@
   flex: none;
   filter: drop-shadow(0 2px 3px rgb(4 60 42 / 0.22));
 }
-.sgd-seg-btn {
-  gap: 8px;
-  padding: 7px 16px 7px 9px;
-}
-.sgd-seg-sm .sgd-seg-btn {
-  padding: 5px 12px 5px 7px;
-}
 /* The chosen option is a white raised pill on a tinted track, as on icloud.com. */
-.sgd-seg {
-  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
-  box-shadow: none;
-}
-.sgd-seg-sm {
-  background: color-mix(in srgb, var(--sg-fg) 7%, transparent);
-}
-.sgd-seg-btn[aria-pressed="true"] {
-  color: var(--sg-fg);
-  background: var(--sg-surface, #ffffff);
-  box-shadow:
-    0 6px 16px -6px rgb(20 20 40 / 0.35),
-    0 0 0 1px rgb(20 20 40 / 0.05);
-}
-.sgd-seg-btn:not([aria-pressed="true"]) {
-  color: var(--sg-muted);
-}
+
 /* Planned days: white raised tiles with the channel's picture. */
 .sgd-cal .sgd-cal-on {
   gap: 1px;
@@ -2500,26 +2433,11 @@
     grid-template-columns: minmax(0, 1fr) 348px;
   }
 }
-.sgd-control .sgd-seg-sm,
 .sgd-locked {
   box-sizing: border-box;
   width: 100%;
   height: 44px;
   border-radius: 999px;
-}
-.sgd-control .sgd-seg-sm {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  padding: 4px;
-}
-.sgd-control .sgd-seg-sm .sgd-seg-btn {
-  justify-content: center;
-  height: 36px;
-  padding: 0 6px;
-  gap: 6px;
-  font-size: 13px;
-  white-space: nowrap;
 }
 .sgd-locked {
   display: flex;
@@ -2550,20 +2468,4 @@
  * not clear"). A filled emerald pill with a gold ring and a tick, the same in light and dark,
  * so it can never melt into its track. Its colours are plain on purpose: both themes.
  */
-.sgd-seg-btn[aria-pressed="true"],
-.sgd-seg-btn[aria-pressed="true"]:hover {
-  color: #ffffff;
-  background: linear-gradient(135deg, #1f8a5b, #146c45);
-  box-shadow:
-    inset 0 0 0 1.5px #e8b54a,
-    0 8px 20px -8px rgb(20 108 69 / 0.7);
-}
-.sgd-seg-btn[aria-pressed="true"]::after {
-  content: "";
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-left: 2px;
-  border-radius: 999px;
-  background: #e8b54a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' stroke='%23114d33' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
-}
+

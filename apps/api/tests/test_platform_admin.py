@@ -178,7 +178,7 @@ async def test_the_platform_role_can_do_nothing_else(
         ("DELETE FROM membership WHERE organization_id = :o", False, "permission denied"),
         ("SELECT count(*) FROM business_objective", False, "permission denied"),
         ("SELECT count(*) FROM integration_credential", False, "permission denied"),
-        ("SELECT count(*) FROM action_request", False, "permission denied"),
+        ("SELECT count(*) FROM content_brief", False, "permission denied"),
         ("DELETE FROM audit_event WHERE organization_id = :o", True, "permission denied"),
     ]
     for sql, in_scope, why in statements:

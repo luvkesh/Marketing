@@ -316,6 +316,20 @@ export default function CssLibrary() {
                 </div>
               </div>
               <div>
+                <p className="mb-2 text-[13px] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap)</p>
+                <div role="group" aria-label="Example even switcher" className="mos-segmented mos-segmented-even max-w-sm">
+                  <button type="button" aria-pressed="false">
+                    Ask me
+                  </button>
+                  <button type="button" aria-pressed="true">
+                    Do it
+                  </button>
+                  <button type="button" aria-pressed="false">
+                    Off
+                  </button>
+                </div>
+              </div>
+              <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
                   mos-range (a liquid glass slider; the filled part follows --value)
                 </label>

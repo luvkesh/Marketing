@@ -27,7 +27,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText("Uploaded, checked and searchable.")).toBeVisible({ timeout: 30_000 });
   const row = page.getByRole("row").filter({ hasText: "Refund policy" });
-  await expect(row.getByText("ready", { exact: true })).toBeVisible();
+  await expect(row.getByText("Ready", { exact: true })).toBeVisible();
   // Local runs have no malware scanner, and the list says so rather than implying "clean".
   await expect(row.getByText("Not checked (local setup)")).toBeVisible();
 

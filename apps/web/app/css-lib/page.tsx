@@ -4,6 +4,7 @@ import {
   Button,
   ChipChoice,
   ChipInput,
+  SitePicture,
   HintBubble,
   Orbit,
   PictureChoice,
@@ -29,7 +30,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Inbox } from "lucide-react";
+import { ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +38,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
+import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
@@ -207,6 +209,11 @@ export default function CssLibrary() {
               <p className="font-semibold">mos-bar</p>
               <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
               <Code>{`<header className="mos-bar …">`}</Code>
+              <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+                <img src="/icon-192.png" alt="" className="mos-account-logo" />
+                mos-account-logo: the business&apos;s logo on the account button
+              </p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -333,7 +340,7 @@ export default function CssLibrary() {
               </div>
               <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
-                  mos-range (a liquid glass slider; the filled part follows --value)
+                  mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
                 <input
                   id="lib-range"
@@ -342,7 +349,7 @@ export default function CssLibrary() {
                   max={100}
                   defaultValue={40}
                   className="mos-range max-w-sm"
-                  style={{ ["--value" as string]: "40%" }}
+                  style={{ ["--at" as string]: 0.4 }}
                 />
               </div>
               <Tabs defaultValue="one">
@@ -357,7 +364,7 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
-              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--value": "40%" }} />`}</Code>
+              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>
         </Section>
@@ -507,7 +514,27 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+                <div className="flex flex-wrap gap-2">
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_off" />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, not ticked
+                  </label>
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_on" defaultChecked />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, ticked
+                  </label>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SitePicture src="/icon-192.png" alt="A picture from the business's website" className="h-8 max-w-24 object-contain" />
+                  <span className="mos-picture-missing" role="img" aria-label="A picture that could not be shown">
+                    <ImageOff aria-hidden="true" className="size-4" />
+                    <span>Can&apos;t show this one</span>
+                  </span>
+                  <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
                 <ChipChoice
                   name="lib_countries"
                   legend="ChipChoice"
@@ -596,6 +623,22 @@ export default function CssLibrary() {
             mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
           </p>
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
+        </Section>
+
+        <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
+          <div className="flex flex-wrap items-center gap-4">
+            {["instagram", "facebook", "whatsapp", "youtube", "linkedin", "google", "x", "snapchat", "telegram"].map((c) => (
+              <ChannelLogo key={c} channel={c} size={48} tile title={c} />
+            ))}
+            <PlainTile kind="web" size={48} />
+            <PlainTile kind="mail" size={48} />
+            <PlainTile kind="ads" size={48} />
+            <PlainTile kind="more" size={48} />
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
+          </p>
+          <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />`}</Code>
         </Section>
 
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">

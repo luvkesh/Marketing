@@ -20,6 +20,9 @@ function publishQueued(page: Page): Record<string, string> {
 test("website content: an approved blog post is drafted as a new page, goes live verified, and the calendar shows it", async ({
   browser,
 }) => {
+  // A long story (brief, approval, page, publish, calendar): on a busy CI runner it has run
+  // out of the default 60 s near its end, like other long specs.
+  test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `pages-${stamp}@example.test`, "Pages Co", "Main");
   await openPage(owner, "Connected accounts");

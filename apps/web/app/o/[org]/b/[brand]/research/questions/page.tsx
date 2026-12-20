@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day, KIND_LABEL } from "@/lib/research";
+import { can, roleIn } from "@/lib/roles";
 import {
   AGENT_LABEL,
   CONFIDENCE_LABEL,
@@ -26,7 +27,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
   const returnTo = `${base}/research/questions`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(returnTo);
-  const [asked, sources, researcher] = await Promise.all([
+  const [asked, sources, researcher, me] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources", { params: { path, query: { limit: LIMIT } } })
@@ -36,7 +37,10 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
         params: { path: { ...path, agent_id: RESEARCHER }, query: { days: 1, limit: 1 } },
       })
       .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
+  // Asking the researcher is for the roles that write knowledge.
+  const canAsk = can(roleIn(me, org), "knowledge.write");
   const ready = researcher.current_version !== null;
   const working = asked.some((q) => OPEN.includes(q.status));
 
@@ -52,7 +56,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
         description="Ask your AI researcher. It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it."
       />
       {working ? <PollRefresh seconds={5} /> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className={canAsk ? "grid gap-6 xl:grid-cols-[1fr_24rem]" : "grid gap-6"}>
         <section aria-labelledby="questions" className="flex min-w-0 flex-col gap-3">
           <h2 id="questions" className="font-medium">
             Questions
@@ -64,6 +68,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
           )}
         </section>
 
+        {canAsk ? (
         <Card role="region" aria-labelledby="ask" className="self-start">
           <h2 id="ask" className="mb-3 font-medium">
             Ask a question
@@ -109,6 +114,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
             </ActionForm>
           )}
         </Card>
+        ) : null}
       </div>
     </>
   );

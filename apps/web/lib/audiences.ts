@@ -52,3 +52,22 @@ export function fieldValue(definition: Record<string, unknown>, key: string): st
   if (value === undefined || value === null) return "";
   return Array.isArray(value) ? value.join(", ") : typeof value === "object" ? JSON.stringify(value) : String(value);
 }
+
+const PATH_LABELS: Record<string, string> = { name: "Name", description: "Description", journey_stage: "Stage" };
+
+/**
+ * Where the API found a sensitive detail ("definition.needs[0]", "name"), as the form names
+ * the field ("Needs", "Name"), so the person knows what to change.
+ */
+export function fieldLabelOf(path: string): string {
+  const key = path.replace(/^definition\./, "").replace(/\[\d+\]$/, "");
+  return PATH_LABELS[key] ?? AUDIENCE_FIELDS.find((f) => f.key === key)?.label ?? "A field";
+}
+
+/** One sensitive-attribute finding of the API, in plain words. */
+export function sensitiveLine(d: { path?: unknown; match?: unknown; category?: unknown }): string {
+  const field = fieldLabelOf(String(d.path ?? ""));
+  if (d.category === "unknown_attribute") return `${field}: this is not a detail a customer group can have.`;
+  const what = String(d.category ?? "a sensitive detail").replaceAll("_", " ");
+  return `${field}: "${String(d.match ?? "")}" is about ${what}. Leave it out.`;
+}

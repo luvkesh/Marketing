@@ -41,9 +41,9 @@ import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
-import { formatMinor } from "@/lib/money";
+import { formatMinor, minorToDecimal } from "@/lib/money";
 
-import { cancelCampaign, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
+import { cancelCampaign, changeDraft, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
 import { AgentProposals } from "./agent-proposals";
 
@@ -489,6 +489,50 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 <Version c={c} />
               </ActionForm>
             </div>
+          ) : null}
+          {manager ? (
+            <Disclosure label="Change the draft" openLabel="Hide the change form">
+              {/* Fill in only what changes; the checks run again when it is saved. */}
+              <ActionForm
+                action={changeDraft.bind(null, org, brand, campaign, c.currency)}
+                submitLabel="Save and check again"
+                className="grid gap-3 pt-2 sm:grid-cols-2"
+              >
+                <Version c={c} />
+                <div className="sm:col-span-2">
+                  <Field id="draft-destination" label="Where the ad links to" hint="An https:// address.">
+                    <Input
+                      id="draft-destination"
+                      name="destination_url"
+                      type="url"
+                      maxLength={2000}
+                      placeholder="https://"
+                      defaultValue={c.destination_url ?? ""}
+                    />
+                  </Field>
+                </div>
+                <Field
+                  id="draft-budget"
+                  label={`Budget (${c.budget_kind === "daily" ? "each day" : "in total"}, ${c.currency})`}
+                >
+                  <Input
+                    id="draft-budget"
+                    name="budget"
+                    inputMode="decimal"
+                    maxLength={20}
+                    defaultValue={minorToDecimal(c.budget_minor, c.currency)}
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field id="draft-first" label="First day">
+                    <Input id="draft-first" name="first_day" type="date" defaultValue={c.first_day} />
+                  </Field>
+                  <Field id="draft-last" label="Last day">
+                    <Input id="draft-last" name="last_day" type="date" defaultValue={c.last_day} />
+                  </Field>
+                </div>
+              </ActionForm>
+            </Disclosure>
           ) : null}
         </Card>
       ) : null}

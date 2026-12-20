@@ -11,11 +11,14 @@ export function proxy(request: NextRequest) {
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
   const uploadOrigin = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(configured) ? configured : "";
-  // The setup page shows the logos and photos found on the business's own website
-  // (backlog 1.4.7), wherever that site keeps them: images only, and only on that page.
-  const siteImages = /^\/o\/[^/]+\/b\/[^/]+\/setup$/.test(request.nextUrl.pathname) ? " https:" : "";
-  // The free libraries page shows each result from the library's own address (Unsplash's
-  // guidelines require it), and plays sound previews from it: only on that page.
+  // The setup page and the website's scan results show the logos and photos found on the
+  // business's own website (backlog 1.4.7), wherever that site keeps them. A policy belongs to
+  // the document, and moving between app pages keeps the first page's document, so a setup page
+  // reached from Home would keep Home's policy: every app page allows https pictures (images
+  // only; scripts, frames and fetches stay on this site).
+  const siteImages = /^\/o(\/|$)/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The free libraries page plays sound and video previews from each library's own address:
+  // only on that page (it is opened with a full page load, so its own policy applies).
   const stockPage = /^\/o\/[^/]+\/b\/[^/]+\/assets\/stock$/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
@@ -24,7 +27,7 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     // Pictures in the media library and on ads are short-lived links to object storage;
     // setup also shows the pictures found on the business's own website.
-    `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}${stockPage}`,
+    `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}`,
     `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,

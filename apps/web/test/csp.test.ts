@@ -23,16 +23,31 @@ describe("content security policy", () => {
     expect(directive("img-src")).toBe("img-src 'self' data: blob:");
   });
 
-  it("shows free library previews from their own addresses only on that page", () => {
+  it("lets every app page show pictures from the business's own website, and no other page", () => {
+    const img = (path: string) =>
+      (proxy(new NextRequest(`http://localhost:3000${path}`)).headers.get("Content-Security-Policy") ?? "")
+        .split("; ")
+        .find((d) => d.startsWith("img-src ")) ?? "";
+    // Moving from Home to setup keeps Home's document, and so Home's policy.
+    expect(img("/o/acme/b/main/home")).toContain(" https:");
+    expect(img("/o/acme/b/main/setup")).toContain(" https:");
+    expect(img("/o")).toContain(" https:");
+    expect(img("/")).not.toContain("https:");
+    expect(img("/organic")).not.toContain("https:");
+    const csp = proxy(new NextRequest("http://localhost:3000/o/acme/b/main/setup")).headers.get("Content-Security-Policy") ?? "";
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).toContain("default-src 'self'");
+  });
+
+  it("plays free library previews from their own addresses only on that page", () => {
     const on = (path: string, name: string) =>
       (proxy(new NextRequest(`http://localhost:3000${path}`)).headers.get("Content-Security-Policy") ?? "")
         .split("; ")
         .find((d) => d.startsWith(`${name} `)) ?? "";
-    for (const name of ["img-src", "media-src"]) {
-      expect(on("/o/1/b/2/assets/stock", name)).toContain(" https:");
-      expect(on("/o/1/b/2/assets", name)).not.toContain(" https:");
-      expect(on("/o/1/b/2/assets/stock/x", name)).not.toContain(" https:");
-    }
+    expect(on("/o/1/b/2/assets/stock", "img-src")).toContain(" https:");
+    expect(on("/o/1/b/2/assets/stock", "media-src")).toContain(" https:");
+    expect(on("/o/1/b/2/assets", "media-src")).not.toContain(" https:");
+    expect(on("/o/1/b/2/assets/stock/x", "media-src")).not.toContain(" https:");
     expect(on("/o/1/b/2/assets/stock", "connect-src")).toBe("connect-src 'self'");
   });
 

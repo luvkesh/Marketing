@@ -90,7 +90,7 @@ export default async function PolicyRules({
   const boxes = (name: string, legend: string, items: readonly { value: string; label: string }[]) => (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-border p-2">
+      <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
         {items.map((item) => (
           <label key={item.value} className="flex items-center gap-2 text-[13px]">
             <input type="checkbox" name={name} value={item.value} defaultChecked={checked(name, item.value)} />
@@ -163,9 +163,9 @@ export default async function PolicyRules({
                 Pauses, roles and AI permissions still decide every action.
               </EmptyState>
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col divide-y divide-border">
                 {rules.map((r) => (
-                  <li key={r.id} aria-label={r.description} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                  <li key={r.id} aria-label={r.description} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{r.description}</span>
                       <Badge tone={r.mode === "dry_run" ? "warning" : "success"}>{MODES[r.mode].label}</Badge>
@@ -219,9 +219,9 @@ export default async function PolicyRules({
               {trials.length === 0 ? (
                 <EmptyState title="No request has matched a trial-run rule yet" />
               ) : (
-                <ul className="flex flex-col gap-2 text-sm">
+                <ul className="flex flex-col divide-y divide-border text-sm">
                   {trials.map((d) => (
-                    <li key={d.id} className="rounded-md border border-border p-3">
+                    <li key={d.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
                         <span>{when(d.created_at)}</span>
                         <span className="font-medium text-fg">{actionName(d.action_type)}</span>
@@ -411,9 +411,9 @@ export default async function PolicyRules({
                 </Field>
                 <details
                   open={["action_types", "departments", "brands"].some((k) => many(values, k).length > 0) || value("channels") !== ""}
-                  className="rounded-md border border-border p-3"
+                  className="group"
                 >
-                  <summary className="cursor-pointer text-sm font-medium">Limit where it applies (optional)</summary>
+                  <summary className="cursor-pointer text-sm font-medium text-accent">Limit where it applies (optional)</summary>
                   <div className="mt-3 flex flex-col gap-3">
                     <p className="text-[13px] text-fg-muted">Nothing ticked means every one.</p>
                     {boxes(

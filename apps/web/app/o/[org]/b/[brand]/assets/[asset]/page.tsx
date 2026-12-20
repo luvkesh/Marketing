@@ -22,9 +22,11 @@ import {
   provenance,
   scanLabel,
   versionLabel,
+  versionReason,
 } from "@/lib/assets";
 import { placement } from "@/lib/calendar";
 import { formatBytes } from "@/lib/knowledge";
+import { can, roleIn } from "@/lib/roles";
 import { dateOnly, dateTime } from "@/lib/when";
 
 import {
@@ -47,13 +49,16 @@ export default async function AssetDetail({
   const base = `/o/${org}/b/${brand}/assets`;
   const client = await api(`${base}/${assetId}`);
   const path = { org_id: org, brand_id: brand, asset_id: assetId };
-  const [timeZone, asset, licences] = await Promise.all([
+  const [timeZone, asset, licences, me] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }).then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // New versions, rights to use and archiving are for roles that write content.
+  const canWrite = can(roleIn(me, org), "creative.write");
   const current = asset.current_version;
   // Where each checked version was shown, and how QA judged it there.
   const shown = asset.versions.filter((v) => VIEWABLE.has(v.status));
@@ -72,7 +77,7 @@ export default async function AssetDetail({
   )
     .flat()
     .sort((a, b) => b.review.created_at.localeCompare(a.review.created_at));
-  const uploadable = asset.status === "active" && (asset.kind === "image" || asset.kind === "logo");
+  const uploadable = canWrite && asset.status === "active" && (asset.kind === "image" || asset.kind === "logo");
   return (
     <>
       <PageHeader
@@ -163,10 +168,10 @@ export default async function AssetDetail({
                     <td className="px-4 py-2 align-top">
                       <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{versionLabel(v.status)}</Badge>
                       {v.status_reason ? (
-                        <p className="mt-0.5 text-[12px] text-fg-muted">{v.status_reason.replaceAll("_", " ")}</p>
+                        <p className="mt-0.5 text-[12px] text-fg-muted">{versionReason(v.status_reason)}</p>
                       ) : null}
                       <p className="mt-0.5 text-[12px] text-fg-muted">
-                        {scanLabel(v.scan_status)}
+                        {scanLabel(v.scan_status, v.status)}
                       </p>
                       {v.similar_to.length ? (
                         <p className="mt-0.5 text-[12px] text-warning">
@@ -292,6 +297,7 @@ export default async function AssetDetail({
                 </ul>
               </details>
             ) : null}
+            {canWrite ? (
             <details>
               <summary className="cursor-pointer text-[13px] text-accent">Record the right to use</summary>
               <div className="mt-3">
@@ -347,7 +353,9 @@ export default async function AssetDetail({
                 </ActionForm>
               </div>
             </details>
+            ) : null}
           </Card>
+          {canWrite ? (
           <Card>
             {asset.status === "active" ? (
               <ActionForm
@@ -365,6 +373,7 @@ export default async function AssetDetail({
               </ActionForm>
             )}
           </Card>
+          ) : null}
         </div>
       </div>
     </>

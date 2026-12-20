@@ -2,6 +2,7 @@ import { Badge, Disclosure, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelIcon } from "@/components/channel-icon";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -37,11 +38,16 @@ export default async function MonthPlan({
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/calendar/month-plan/${id}`;
   const client = await api(returnTo);
-  const k = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}", {
-      params: { path: { org_id: org, brand_id: brand, kit_id: id } },
-    })
-    .then((r) => data(r, returnTo));
+  const [k, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}", {
+        params: { path: { org_id: org, brand_id: brand, kit_id: id } },
+      })
+      .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
+  ]);
+  // Deciding a month plan needs planning.write: approvers and viewers read it.
+  const canDecide = can(roleIn(me, org), "planning.write");
   const month = monthLabel(k.month);
   const status = KIT_STATUS[k.status];
   const working = KIT_IN_PROGRESS.includes(k.status);
@@ -251,7 +257,10 @@ export default async function MonthPlan({
         </section>
       ) : null}
 
-      {k.status === "ready" ? (
+      {k.status === "ready" && !canDecide ? (
+        <p className="text-sm text-fg-muted">Owners, admins and marketers approve or reject a month plan.</p>
+      ) : null}
+      {k.status === "ready" && canDecide ? (
         <section
           role="region"
           aria-labelledby="approve-month"

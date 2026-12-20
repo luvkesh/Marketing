@@ -3,6 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { optional, text } from "./form";
 import { agentName } from "./workforce";
+import { zoneName } from "./when";
 
 export type Entry = Schemas["CalendarEntryOut"];
 export type EntryStatus = Entry["status"];
@@ -216,10 +217,10 @@ export function byDay(entries: Entry[]): Map<string, Entry[]> {
 /** "10:00" */
 export const timeOf = (e: { planned_local: string }) => e.planned_local.slice(11, 16);
 
-/** "Tue, 5 Jan 2027, 10:00 (Asia/Kolkata)" */
+/** "Tue, 5 Jan 2027, 10:00 (Kolkata time)" */
 export function when(e: { planned_local: string; timezone: string }): string {
   const day = e.planned_local.slice(0, 10);
-  return `${dayHeading(day)} ${day.slice(0, 4)}, ${timeOf(e)} (${e.timezone})`;
+  return `${dayHeading(day)} ${day.slice(0, 4)}, ${timeOf(e)} (${zoneName(e.timezone)})`;
 }
 
 /** Where a campaign sits on a timeline, in percent of the range; null when outside it. */

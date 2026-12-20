@@ -4,27 +4,25 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { toMinor } from "@/lib/money";
+import { readAmount } from "@/lib/products";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/catalog`;
 const AVAILABILITY = ["in_stock", "limited", "out_of_stock", "preorder", "discontinued", "not_applicable"] as const;
 type Availability = (typeof AVAILABILITY)[number];
 
-function amount(form: FormData, key: string, currency: string): number | null | "invalid" {
-  const raw = text(form, key);
-  if (!raw) return null;
-  const minor = toMinor(raw, currency);
-  return minor === null || minor < 0 ? "invalid" : minor;
-}
+const availabilityOf = (form: FormData): Availability => {
+  const value = text(form, "availability");
+  return (AVAILABILITY as readonly string[]).includes(value) ? (value as Availability) : "not_applicable";
+};
 
 export async function createProduct(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const currency = text(form, "currency").toUpperCase() || "INR";
-  const price = amount(form, "price", currency);
-  const cost = amount(form, "unit_cost", currency);
-  if (price === "invalid" || cost === "invalid") {
-    return { error: `Prices are amounts like 1299.50, with no more decimals than ${currency} allows.` };
-  }
-  const availability = text(form, "availability");
+  const priceRead = readAmount(text(form, "price"), currency, "The price");
+  if ("error" in priceRead) return { error: priceRead.error };
+  const costRead = readAmount(text(form, "unit_cost"), currency, "Your cost");
+  if ("error" in costRead) return { error: costRead.error };
+  const price = priceRead.minor;
+  const cost = costRead.minor;
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/products", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -36,9 +34,7 @@ export async function createProduct(org: string, brand: string, _prev: FormState
       description: optional(form, "description"),
       price_minor: price,
       unit_cost_minor: cost,
-      availability: (AVAILABILITY as readonly string[]).includes(availability)
-        ? (availability as Availability)
-        : "not_applicable",
+      availability: availabilityOf(form),
       inventory_source: null,
     },
   });
@@ -61,7 +57,43 @@ export async function importProducts(org: string, brand: string, _prev: FormStat
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.` };
+  // `archived_updated` is new in the API; read it loosely until the client is regenerated.
+  const archived = Number((result.data as { archived_updated?: number }).archived_updated ?? 0);
+  const note = archived
+    ? ` ${archived} of the updated ${archived === 1 ? "product is" : "products are"} archived and stay${archived === 1 ? "s" : ""} under Archived until restored.`
+    : "";
+  return { ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.${note}` };
+}
+
+/** A product's own details changed; its code (SKU) and currency stay as first saved. */
+export async function updateProduct(
+  org: string,
+  brand: string,
+  product: string,
+  currency: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const name = text(form, "name");
+  if (!name) return { error: "Give the product a name." };
+  const priceRead = readAmount(text(form, "price"), currency, "The price");
+  if ("error" in priceRead) return { error: priceRead.error };
+  const costRead = readAmount(text(form, "unit_cost"), currency, "Your cost");
+  if ("error" in costRead) return { error: costRead.error };
+  const client = await api(base(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/products/{product_id}", {
+    params: { path: { org_id: org, brand_id: brand, product_id: product } },
+    body: {
+      name,
+      category: optional(form, "category"),
+      price_minor: priceRead.minor,
+      unit_cost_minor: costRead.minor,
+      availability: availabilityOf(form),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  return { ok: `${result.data.name} saved.` };
 }
 
 export async function setProductStatus(

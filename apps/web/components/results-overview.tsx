@@ -78,12 +78,11 @@ export async function ResultsOverview({
         </div>
       </div>
       {!first ? (
-        <div className="mos-figure">
-          <EmptyState title="No numbers to compare yet">
-            Connect an account or upload readings, and your key numbers show here. Set a goal to choose which numbers
-            come first.
-          </EmptyState>
-        </div>
+        // The empty state is its own tile: no figure tile around it (no box inside a box).
+        <EmptyState title="No numbers to compare yet">
+          Connect an account or upload readings, and your key numbers show here. Set a goal to choose which numbers
+          come first.
+        </EmptyState>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="overview">
           {[first, ...rest].map((i, n) => (

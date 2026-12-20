@@ -496,8 +496,45 @@ async def verify(
                 "similar_to": version.similar_to,
             },
         )
-    if status in {"rejected", "quarantined", "duplicate"}:
+        if status in NOT_KEPT:
+            await _archive_if_empty(session, ctx, brand_id, version)
+    if status in NOT_KEPT:
         await store.delete(key)
+
+
+#: Version outcomes whose bytes are deleted: nothing of them stays to show or use.
+NOT_KEPT: Final = frozenset({"rejected", "quarantined", "duplicate"})
+
+
+async def _archive_if_empty(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, version: AssetVersion
+) -> None:
+    """A new asset whose only file was refused or was a copy has nothing in it: archive it,
+    so the library does not list an empty card. An asset with another kept (or still
+    arriving) version stays as it is."""
+    other = await session.scalar(
+        select(AssetVersion.id).where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.asset_id == version.asset_id,
+            AssetVersion.id != version.id,
+            AssetVersion.status.in_(("stored", "awaiting_upload", "verifying")),
+        )
+    )
+    if other is not None:
+        return
+    asset = await get_asset(session, brand_id, version.asset_id)
+    if asset.status != "active":
+        return
+    asset.status = "archived"
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "creative_asset.archived",
+        "creative_asset",
+        asset.id,
+        {"brand_id": str(brand_id), "reason": f"first_version_{version.status}"},
+    )
 
 
 async def set_status(

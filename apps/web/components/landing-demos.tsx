@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { AiBadge, Button, Field, HintBubble, Input, Orbit, PictureChoice, QuestionCard, ScanChecklist, StepBar, StepRail } from "@mos/ui";
+import { ArrowLeft, ArrowRight, AtSign, Check, CirclePause, Globe, Heart, MessageCircle, Music, Play, RotateCcw, Send } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
-import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { ChannelLogo, PlainTile, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
 import {
   BUDGET_DAYS,
@@ -12,6 +14,9 @@ import {
   BUDGET_STEP,
   BUSINESSES,
   CONTROL_ROWS,
+  DAILY_DAYS,
+  DAILY_DAY_NAMES,
+  DAILY_POST,
   FORMATS,
   GOALS,
   MODES,
@@ -19,12 +24,20 @@ import {
   PROOFS,
   PUBLISH_CHANNELS,
   PUBLISH_STAGES,
+  SETUP_ACCOUNTS,
+  SETUP_ANSWERS,
+  SETUP_GOALS,
+  SETUP_READING,
+  SETUP_STAGES,
   TONES,
   VOICE_BRIEF,
   VOICE_CHECKS,
   VOICE_SAMPLES,
   exampleSpend,
   examplePlan,
+  type PlanItem,
+  type PlanPicture,
+  type PlanPost,
   mayIncrease,
   publishStage,
   rupees,
@@ -66,14 +79,7 @@ const OPTION_ICON: Record<string, string> = {
   alone: "rocket",
 };
 
-const CHANNEL_ICON: Record<string, string> = {
-  Instagram: "images",
-  Facebook: "users",
-  Website: "globe",
-  Email: "mail",
-  WhatsApp: "message-circle",
-  Ads: "megaphone",
-};
+const PLAIN_TILE: Record<string, "web" | "mail" | "ads"> = { Website: "web", Email: "mail", Ads: "ads" };
 
 const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins", sales: "shopping-bag" };
 
@@ -84,10 +90,11 @@ function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
   return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
+/** A channel as an app-style tile (library part mos-brand-tile), the same everywhere on the page. */
 function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
-  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 4} className="sgd-logo" />;
-  const art = CHANNEL_ICON[name];
-  return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
+  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 2} tile className="sgd-logo" />;
+  const plain = PLAIN_TILE[name];
+  return plain ? <PlainTile kind={plain} size={size - 2} className="sgd-logo" /> : null;
 }
 
 function Choice<T extends string>({
@@ -143,12 +150,15 @@ function PlanDemo() {
   const [business, setBusiness] = useState<BusinessId>("travel");
   const [goal, setGoal] = useState<GoalId>("sales");
   const plan = examplePlan(business, goal);
-  const [picked, setPicked] = useState(0);
+  // Until a day is tapped, show the month's carousel or reel first: it shows the most.
+  const [tapped, setPicked] = useState<number | null>(null);
+  const rich = plan.findIndex((p) => p.format === "carousel");
+  const picked = tapped ?? Math.max(0, rich >= 0 ? rich : plan.findIndex((p) => p.format === "reel"));
   const item = plan[Math.min(picked, plan.length - 1)]!;
   const byDay = new Map(plan.map((p, i) => [p.day, i]));
   const choose = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
-    setPicked(0);
+    setPicked(null);
   };
   return (
     <div className="sgd">
@@ -179,21 +189,36 @@ function PlanDemo() {
                 <button
                   key={day}
                   type="button"
-                  className="sg-cal-cell sgd-cal-on"
+                  className={p.picture ? "sg-cal-cell sgd-cal-on sgd-cal-has-pic" : "sg-cal-cell sgd-cal-on"}
                   aria-pressed={index === picked}
                   aria-label={`Day ${day}: ${p.channel}, ${p.title}`}
                   style={{ animationDelay: `${index * 90}ms` }}
                   onClick={() => setPicked(index)}
                 >
-                  <span className="sg-cal-day">{day}</span>
-                  <span className="sgd-cal-chip">
-                    <ChannelIcon name={p.channel} size={28} />
-                  </span>
+                  {p.picture ? (
+                    <>
+                      <Image src={p.picture.src} alt="" width={160} height={160} sizes="80px" className="sgd-cal-pic" />
+                      <span className="sg-cal-day">{day}</span>
+                      <span className="sgd-cal-badge">
+                        <ChannelIcon name={p.channel} size={18} />
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sg-cal-day">{day}</span>
+                      <span className="sgd-cal-chip">
+                        <ChannelIcon name={p.channel} size={28} />
+                      </span>
+                    </>
+                  )}
                 </button>
               );
             })}
           </div>
           <div className="sgd-plan-item" aria-live="polite">
+            {item.picture && item.post ? (
+              <PlanPostPreview key={`${business}-${goal}-${item.day}`} item={item} picture={item.picture} post={item.post} />
+            ) : null}
             <p className="sgd-plan-when">
               <ChannelIcon name={item.channel} />
               Day {item.day} · {item.channel}
@@ -202,11 +227,210 @@ function PlanDemo() {
             <p className="sgd-plan-why">
               <b>Why:</b> {item.why}
             </p>
-            <p className="sgd-hint">Tap any coloured day.</p>
+            <p className="sgd-hint">Tap any planned day to see its post. An example business.</p>
           </div>
         </div>
       </Window>
     </div>
+  );
+}
+
+/**
+ * A planned post as its channel shows it: an Instagram or Facebook post, an ad, an email, a
+ * WhatsApp message or a website page, with the business's name, the picture, the words on it and
+ * its button. All of it is the example business's, never a customer's.
+ */
+function PlanPostPreview({ item, picture, post }: { item: PlanItem; picture: PlanPicture; post: PlanPost }) {
+  if (item.format === "carousel" && item.slides) return <PlanCarousel item={item} picture={picture} post={post} slides={item.slides} />;
+  if (item.format === "reel" && item.scenes) return <PlanReel item={item} post={post} scenes={item.scenes} />;
+  const kind =
+    item.channel === "Email"
+      ? "email"
+      : item.channel === "WhatsApp"
+        ? "chat"
+        : item.channel === "Website"
+          ? "web"
+          : item.channel === "Ads"
+            ? "ad"
+            : "social";
+  const art = (
+    <div className={`sgd-post-art sgd-art-${post.look}`}>
+      <Image src={picture.src} alt={picture.alt} width={560} height={560} sizes="(min-width: 700px) 300px, 90vw" />
+      <PostWords post={post} />
+    </div>
+  );
+  return (
+    <figure className={`sgd-post sgd-post-${kind}`} aria-label={`Example ${item.channel} post: ${post.headline}`}>
+      {kind === "web" ? (
+        <div className="sgd-post-bar" aria-hidden="true">
+          <span className="sgd-post-dots" />
+          <span className="sgd-post-url">{item.handle}.example</span>
+        </div>
+      ) : kind === "email" ? (
+        <PostHead item={item} sub={post.headline} plain />
+      ) : kind === "chat" ? null : (
+        <PostHead item={item} sub={kind === "ad" ? "Sponsored" : item.brand} />
+      )}
+      {art}
+      <p className="sgd-post-cta">
+        <span>{post.cta}</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </p>
+    </figure>
+  );
+}
+
+function PostHead({ item, sub, plain = false }: { item: PlanItem; sub: string; plain?: boolean }) {
+  return (
+    <div className="sgd-post-head">
+      <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
+      <span>
+        <b>{plain ? item.brand : item.handle}</b>
+        <small>{sub}</small>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The words on the picture, set the way a designer would: a giant word printed into the photo
+ * (`poster`, blended so the picture shows through), an outlined word over it (`outline`), an
+ * italic serif title (`serif`) or a handwritten note (`hand`).
+ */
+function PostWords({ post }: { post: PlanPost }) {
+  return (
+    <div className="sgd-post-words">
+      {post.word && (post.look === "poster" || post.look === "outline") ? (
+        // The word's length sets its size (worked out per post), so it always spans the picture.
+        <span className="sgd-post-word" aria-hidden="true" style={{ "--len": post.word.length } as CSSProperties}>
+          {post.word}
+        </span>
+      ) : null}
+      {post.look === "serif" ? <span className="sgd-post-kicker">{post.line}</span> : null}
+      <p className="sgd-post-headline">{post.headline}</p>
+      {post.look === "serif" ? null : <p className="sgd-post-line">{post.line}</p>}
+    </div>
+  );
+}
+
+/**
+ * A joined carousel (owner, 2026-12-20: "connect carousels like Loooooo | oooooo | ngggg |
+ * Weekend | Alert"): one wide picture runs across all the slides, and a word that is cut at a
+ * slide's edge carries on in the next one. Swipe or use the arrows; the strip under it shows all
+ * the slides side by side.
+ */
+function PlanCarousel({ item, picture, post, slides }: { item: PlanItem; picture: PlanPicture; post: PlanPost; slides: readonly string[] }) {
+  const [at, setAt] = useState(0);
+  const id = useId();
+  const go = (n: number) => {
+    const next = Math.max(0, Math.min(slides.length - 1, n));
+    setAt(next);
+    document.getElementById(`${id}-${next}`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+  };
+  const slide = (i: number, word: string, big: boolean) => {
+    const joinsLeft = /^[a-z]/.test(word);
+    const joinsRight = /^[a-z]/.test(slides[i + 1] ?? "");
+    const side = joinsLeft && joinsRight ? "fill" : joinsRight ? "end" : joinsLeft ? "start" : "centre";
+    return (
+      <div
+        key={i}
+        id={big ? `${id}-${i}` : undefined}
+        className="sgd-slide"
+        role={big ? "group" : undefined}
+        aria-roledescription={big ? "slide" : undefined}
+        aria-label={big ? `Slide ${i + 1} of ${slides.length}: ${word}` : undefined}
+      >
+        <Image src={picture.src} alt="" width={1792} height={768} sizes={big ? "1300px" : "300px"} className="sgd-slide-pano" />
+        <span className={`sgd-slide-word sgd-slide-${side}`} aria-hidden="true">
+          {word}
+        </span>
+      </div>
+    );
+  };
+  return (
+    <figure className="sgd-post sgd-post-social sgd-carousel" aria-label={`Example ${item.channel} carousel: ${post.headline}. ${picture.alt}.`}>
+      <PostHead item={item} sub={item.brand} />
+      <div
+        className="sgd-carousel-track"
+        aria-roledescription="carousel"
+        aria-label={`${post.headline}, ${slides.length} slides`}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAt(Math.round(el.scrollLeft / (el.firstElementChild?.clientWidth || 1)));
+        }}
+      >
+        {slides.map((w, i) => slide(i, w, true))}
+      </div>
+      <div className="sgd-carousel-bar">
+        <button type="button" className="sgd-carousel-arrow" aria-label="Previous slide" disabled={at === 0} onClick={() => go(at - 1)}>
+          <ArrowLeft className="size-4" aria-hidden="true" />
+        </button>
+        <span className="sgd-carousel-dots" aria-hidden="true">
+          {slides.map((w, i) => (
+            <span key={w} data-on={i === at ? "" : undefined} />
+          ))}
+        </span>
+        <button
+          type="button"
+          className="sgd-carousel-arrow"
+          aria-label="Next slide"
+          disabled={at === slides.length - 1}
+          onClick={() => go(at + 1)}
+        >
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="sgd-carousel-strip" aria-hidden="true">
+        {slides.map((w, i) => slide(i, w, false))}
+      </div>
+      <p className="sgd-carousel-note">All {slides.length} slides side by side: one picture, one sentence.</p>
+    </figure>
+  );
+}
+
+/**
+ * A short reel: each scene's picture drifts slowly while its caption pops in, then the next
+ * scene takes over, with the progress bar on top as a reel draws it. With motion turned off it
+ * shows the first scene, still.
+ */
+function PlanReel({ item, post, scenes }: { item: PlanItem; post: PlanPost; scenes: { picture: PlanPicture; caption: string }[] }) {
+  return (
+    <figure className="sgd-post sgd-reel" aria-label={`Example ${item.channel} reel: ${scenes.map((s) => s.caption).join(", ")}`}>
+      <div className="sgd-reel-stage">
+        {scenes.map((s, i) => (
+          <div key={s.picture.src} className="sgd-reel-scene">
+            <Image src={s.picture.src} alt={i === 0 ? s.picture.alt : ""} width={560} height={560} sizes="260px" />
+            <p className="sgd-reel-caption" aria-hidden="true">
+              {s.caption}
+            </p>
+          </div>
+        ))}
+        <span className="sgd-reel-progress" aria-hidden="true">
+          <span />
+        </span>
+        <span className="sgd-reel-tag" aria-hidden="true">
+          Reel
+        </span>
+        <span className="sgd-reel-rail" aria-hidden="true">
+          <Heart className="size-5" />
+          <MessageCircle className="size-5" />
+          <Send className="size-5" />
+        </span>
+        <div className="sgd-reel-foot">
+          <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
+          <span>
+            <b>{item.handle}</b>
+            <small>
+              <Music className="size-3" aria-hidden="true" /> Original audio
+            </small>
+          </span>
+        </div>
+      </div>
+      <p className="sgd-post-cta">
+        <span>{post.cta}</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </p>
+    </figure>
   );
 }
 
@@ -391,7 +615,7 @@ function BudgetDemo() {
             step={BUDGET_STEP}
             value={limit}
             className="mos-range"
-            style={{ "--value": `${((limit - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100}%` } as React.CSSProperties}
+            style={{ "--at": (limit - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN) } as React.CSSProperties}
             onChange={(e) => reset(Number(e.target.value))}
           />
         </div>
@@ -562,6 +786,327 @@ export function ControlDemo() {
       </div>
     </div>
   );
+}
+
+/* ---------- Set it up, once ---------- */
+
+function reduced(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** The setup wizard in four short parts, drawn with the app's own setup parts (@mos/ui setup kit). */
+export function SetupDemo() {
+  const [stage, setStage] = useState(0);
+  const [read, setRead] = useState(-1);
+  const [connected, setConnected] = useState<string[]>([]);
+  const reading = read >= 0 && read < SETUP_READING.length;
+  useEffect(() => {
+    if (!reading) return;
+    const timer = window.setTimeout(
+      () => {
+        if (read + 1 >= SETUP_READING.length) {
+          setRead(SETUP_READING.length);
+          setStage(1);
+        } else setRead(read + 1);
+      },
+      reduced() ? 0 : 750,
+    );
+    return () => window.clearTimeout(timer);
+  }, [read, reading]);
+  const done = connected.length === SETUP_ACCOUNTS.length;
+  const restart = () => {
+    setStage(0);
+    setRead(-1);
+    setConnected([]);
+  };
+  const steps = SETUP_STAGES.map((label, i) => ({
+    key: label,
+    label,
+    href: "#step-setup",
+    state: i < stage || (i === 3 && done) ? ("done" as const) : ("todo" as const),
+    current: i === stage,
+    art: <Icon3D name={SETUP_ART[i]!} size={20} />,
+  }));
+  return (
+    <div className="sgd sgd-setup">
+      <p className="sgd-setup-head">
+        <span>Set up your business</span>
+        <span className="sgd-setup-tag">Example</span>
+      </p>
+      <div className="sgd-setup-grid">
+        <StepRail title="Setup steps" note="About 3 minutes" steps={steps} />
+        <div aria-live="polite">
+          {stage === 0 && !reading ? (
+            <QuestionCard
+              title="Where can we find you online?"
+              hint="Give us your website and Instagram page. Your AI team reads them and fills in every next step. You just check and edit."
+              art={<Icon3D name="sparkles" size={64} />}
+              headingLevel={3}
+            >
+              <label className="mos-hero-input flex items-center gap-3">
+                <Globe className="size-5 text-fg-muted" aria-hidden="true" />
+                <span className="sr-only">Your website</span>
+                <input readOnly value="sunriseholidays.example" />
+              </label>
+              <label className="mos-hero-input flex items-center gap-3">
+                <AtSign className="size-5 text-fg-muted" aria-hidden="true" />
+                <span className="sr-only">Your Instagram page</span>
+                <input readOnly value="sunriseholidays" />
+              </label>
+              <StepBar>
+                <Button type="button" onClick={() => setRead(0)}>
+                  Read and fill in for me
+                </Button>
+              </StepBar>
+            </QuestionCard>
+          ) : null}
+          {stage === 0 && reading ? (
+            <QuestionCard title="Reading your website" hint="This takes about a minute in the app." headingLevel={3}>
+              <div className="sgd-setup-scan">
+                <ScanChecklist
+                  label="Reading your website"
+                  items={SETUP_READING.map((line, i) => ({
+                    label: line,
+                    state: i < read ? ("done" as const) : i === read ? ("working" as const) : ("waiting" as const),
+                  }))}
+                />
+                <Orbit
+                  busy
+                  centre={<Icon3D name="globe" size={96} />}
+                  items={SETUP_ORBIT.map((n) => (
+                    <Icon3D key={n} name={n} size={40} />
+                  ))}
+                />
+              </div>
+            </QuestionCard>
+          ) : null}
+          {stage === 1 ? (
+            <QuestionCard
+              title="Is this you?"
+              hint="We filled these in from your website. Change anything that's off."
+              art={<Icon3D name="building" size={64} />}
+              badge={<AiBadge />}
+              headingLevel={3}
+            >
+              <div className="sgd-setup-answers">
+                {SETUP_ANSWERS.map((a) => (
+                  <Field key={a.id} id={`sgd-${a.id}`} label={a.label}>
+                    <Input id={`sgd-${a.id}`} defaultValue={a.value} />
+                  </Field>
+                ))}
+              </div>
+              <StepBar>
+                <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <Button type="button" onClick={() => setStage(2)}>
+                  Looks right
+                </Button>
+              </StepBar>
+            </QuestionCard>
+          ) : null}
+          {stage === 2 ? (
+            <QuestionCard
+              title="What would make this a great year?"
+              hint="We picked a few from what your website shows. Change them freely."
+              art={<Icon3D name="target" size={64} />}
+              badge={<AiBadge>Suggested for you</AiBadge>}
+              headingLevel={3}
+            >
+              <PictureChoice
+                name="sgd_goals"
+                legend="Your goals"
+                hideLegend
+                multiple
+                round
+                defaultValue={SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id)}
+                options={SETUP_GOALS.map((g) => ({ value: g.id, label: g.label, icon: <Icon3D name={g.icon} size={56} /> }))}
+              />
+              <StepBar>
+                <HintBubble>Pick two or three. Dream big.</HintBubble>
+                <Button type="button" onClick={() => setStage(3)}>
+                  Save and continue
+                </Button>
+              </StepBar>
+            </QuestionCard>
+          ) : null}
+          {stage === 3 ? (
+            <QuestionCard
+              title={done ? "All set. Your AI team gets to work." : "Connect your accounts"}
+              hint={done ? "Your first month's plan is next." : "You sign in on each platform's own page. We never see a password."}
+              art={<Icon3D name={done ? "rocket" : "plug"} size={64} />}
+              headingLevel={3}
+            >
+              <ul className="sgd-setup-accounts">
+                {SETUP_ACCOUNTS.map((a) => {
+                  const on = connected.includes(a);
+                  return (
+                    <li key={a}>
+                      <span className="sgd-publish-name">
+                        <ChannelIcon name={a} size={34} />
+                        {a}
+                      </span>
+                      {on ? (
+                        <span className="sgd-setup-ok">
+                          <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> Connected
+                        </span>
+                      ) : (
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setConnected((all) => [...all, a])}>
+                          Connect
+                          <span className="sr-only"> {a}</span>
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {done ? (
+                <StepBar>
+                  <Button type="button" variant="secondary" onClick={restart}>
+                    <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                  </Button>
+                </StepBar>
+              ) : null}
+            </QuestionCard>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SETUP_ART = ["sparkles", "building", "target", "plug"] as const;
+const SETUP_ORBIT = ["palette", "images", "package", "users", "target", "star"] as const;
+
+/* ---------- Your daily check-in ---------- */
+
+/** Home with one post waiting: read it, approve it, then drag it to another day if you like. */
+export function DailyDemo() {
+  const [approved, setApproved] = useState(false);
+  const [day, setDay] = useState<number>(DAILY_POST.day);
+  const [moved, setMoved] = useState(false);
+  const [over, setOver] = useState<number | null>(null);
+  const move = (to: number) => {
+    const next = Math.max(0, Math.min(DAILY_DAYS.length - 1, to));
+    setDay(next);
+    setMoved(next !== DAILY_POST.day);
+  };
+  return (
+    <div className="sgd">
+      <Window title="Home">
+        <div className="sgd-daily">
+          <p className="sgd-daily-head" aria-live="polite">
+            <Icon3D name={approved ? "badge-check" : "bell"} size={30} className="sgd-art" />
+            {approved ? "All clear. Nothing is waiting for you." : "Good morning. One post is waiting for you."}
+          </p>
+          {approved ? null : (
+            <article className="sgd-daily-post">
+              <p className="sgd-plan-when">
+                <ChannelIcon name={DAILY_POST.channel} />
+                {DAILY_POST.channel} · {DAILY_DAY_NAMES[DAILY_POST.day]} at {DAILY_POST.time}
+              </p>
+              <p className="sgd-daily-title">{DAILY_POST.title}</p>
+              <p className="sgd-daily-text">{DAILY_POST.text}</p>
+              <ul className="sgd-checks">
+                {VOICE_CHECKS.map((c) => (
+                  <li key={c} className="sg-badge sgd-check sgd-check-on">
+                    <Icon3D name="badge-check" size={20} className="sgd-art" /> {c}
+                  </li>
+                ))}
+              </ul>
+              <div className="sgd-actions">
+                <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setApproved(true)}>
+                  <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Approve
+                </button>
+              </div>
+            </article>
+          )}
+          {approved ? (
+            <div className="sgd-daily-week">
+              <p className="sgd-choice-label">This week · drag the post to another day</p>
+              <ol className="sgd-week" aria-label="This week">
+                {DAILY_DAYS.map((d, i) => (
+                  <li
+                    key={d}
+                    className={`sgd-week-day ${over === i ? "sgd-week-over" : ""}`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setOver(i);
+                    }}
+                    onDragLeave={() => setOver((o) => (o === i ? null : o))}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setOver(null);
+                      move(i);
+                    }}
+                  >
+                    <span className="sgd-week-name">{d}</span>
+                    {i === day ? (
+                      <span
+                        className="sgd-week-post"
+                        draggable
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", "post")}
+                        onDragEnd={() => setOver(null)}
+                      >
+                        <ChannelIcon name={DAILY_POST.channel} size={22} />
+                        {DAILY_POST.time}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="sgd-week-drop"
+                        aria-label={`Move the post to ${DAILY_DAY_NAMES[i]}`}
+                        onClick={() => move(i)}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <div className="sgd-actions sgd-actions-row">
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  disabled={day === 0}
+                  onClick={() => move(day - 1)}
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" /> A day earlier
+                </button>
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  disabled={day === DAILY_DAYS.length - 1}
+                  onClick={() => move(day + 1)}
+                >
+                  A day later <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="sgd-hint sgd-daily-note" aria-live="polite">
+                {moved
+                  ? `Moved to ${DAILY_DAY_NAMES[day]}. It keeps its time: ${DAILY_POST.time}.`
+                  : `Approved. It goes out ${DAILY_DAY_NAMES[day]} at ${DAILY_POST.time}.`}
+              </p>
+              <div className="sgd-actions">
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  onClick={() => {
+                    setApproved(false);
+                    setDay(DAILY_POST.day);
+                    setMoved(false);
+                  }}
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/** The example in its own soft stage, as the feature examples are. */
+export function StoryDemo({ which }: { which: "setup" | "daily" }) {
+  return <div className="sg-stage sg-stage-plan sgd-stage">{which === "setup" ? <SetupDemo /> : <DailyDemo />}</div>;
 }
 
 const DEMOS: Record<Art, () => React.JSX.Element> = {

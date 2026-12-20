@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { visibleNav } from "@/lib/nav";
-import { points, rating, reasonText, risksFrom, share, ticked, view, weightsFrom } from "@/lib/opportunities";
+import { points, rating, reasonText, risksFrom, risksProblem, share, ticked, view, weightsFrom } from "@/lib/opportunities";
 
 describe("opportunities", () => {
   it("is in the navigation for every role, as Ideas in the Plan group after Goals", () => {
@@ -53,5 +53,13 @@ describe("opportunities", () => {
     expect(view("planned")).toBe("planned");
     expect(view("everything")).toBe("open");
     expect(view(undefined)).toBe("open");
+  });
+});
+
+describe("risksProblem (bug sweep)", () => {
+  it("says plainly when there are too many risks or one is too long", () => {
+    expect(risksProblem(["a", "b"])).toBeNull();
+    expect(risksProblem(Array.from({ length: 11 }, (_, i) => `r${i}`))).toBe("List at most 10 risks, one per line.");
+    expect(risksProblem(["ok", "x".repeat(301)])).toBe("Risk 2 is too long: keep each risk to 300 characters.");
   });
 });

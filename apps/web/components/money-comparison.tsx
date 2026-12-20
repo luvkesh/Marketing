@@ -46,16 +46,19 @@ const short = (v: { status: string; value?: string | null; unit: string; currenc
  * Every money figure for this window against the window before, the Apple Card way: sales large
  * on the headline card with two bars, then the other figures as an activity list.
  */
-export function MoneyCompared({ compared }: { compared: Compared }) {
+export function MoneyCompared({ compared, currency }: { compared: Compared; currency: string }) {
   const currencies = currenciesOf(compared.rows);
   const hero = compared.rows.find((r) => r.kind === "sales");
   const rest = compared.rows.filter((r) => r !== hero);
   return (
     <section aria-labelledby="money-compared" className="mb-8 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="money-compared" className="text-2xl font-semibold tracking-tight">
-          Compared with the {compared.days} days before
-        </h2>
+        <div className="flex items-center gap-3">
+          <h2 id="money-compared" className="text-2xl font-semibold tracking-tight">
+            Compared with the {compared.days} days before
+          </h2>
+          {compared.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+        </div>
         <p className="text-[13px] text-fg-muted">
           {windowLine(compared)} against{" "}
           {windowLine({ first_day: compared.before_first_day, last_day: compared.before_last_day, time_zone: compared.time_zone })}.
@@ -64,8 +67,8 @@ export function MoneyCompared({ compared }: { compared: Compared }) {
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {hero ? (
-          <article className="mos-card-hero flex flex-col gap-3 lg:sticky lg:top-20" data-testid={`compare-${hero.key}`} aria-label={rowLabel(hero, currencies)}>
-            <h3 className="mos-figure-label">{rowLabel(hero, currencies)}</h3>
+          <article className="mos-card-hero flex flex-col gap-3 lg:sticky lg:top-20" data-testid={`compare-${hero.key}`} aria-label={rowLabel(hero, currencies, currency)}>
+            <h3 className="mos-figure-label">{rowLabel(hero, currencies, currency)}</h3>
             <FigureValue v={hero.now} />
             <WasLine c={hero} days={compared.days} />
             <PairBars now={hero.now} before={hero.before} label={`Sales in the last ${compared.days} days against the ${compared.days} days before`} />
@@ -85,7 +88,7 @@ export function MoneyCompared({ compared }: { compared: Compared }) {
                 {(r.kind === "sales" || r.kind === "spend") && r.currency ? symbolOf(r.currency) : MARK[r.kind]}
               </span>
               <span className="flex min-w-0 flex-col">
-                <span className="mos-ledger-name">{rowLabel(r, currencies)}</span>
+                <span className="mos-ledger-name">{rowLabel(r, currencies, currency)}</span>
                 <span className="mos-ledger-note">
                   {r.now.status === "ok"
                     ? r.before.status === "ok"
@@ -120,7 +123,7 @@ function CampaignRow({ l, sign }: { l: CampaignLine; sign: string }) {
         <span className="mos-ledger-note">
           {channelsLine(l)} · {l.orders} {l.orders === 1 ? "order" : "orders"} credited · {l.currency}
         </span>
-        <span className="mos-ledger-note">{l.campaign_id ? parts.join(" · ") : l.sales.reason}</span>
+        <span className="mos-ledger-note">{l.campaign_id ? parts.join(" · ") : plainReason(l.sales.reason)}</span>
       </span>
       <span className="flex flex-col items-end gap-0.5 text-right" data-testid="campaign-profit">
         {l.campaign_id ? (
@@ -143,8 +146,16 @@ function CampaignRow({ l, sign }: { l: CampaignLine; sign: string }) {
 }
 
 /** Each campaign's profit after ad spend, with what it spent and the sales credited to it. */
-export function MoneyByCampaign({ found, modelHref }: { found: CampaignMoney; modelHref: (model: string) => string }) {
-  const sign = symbolOf(found.lines[0]?.currency ?? "INR");
+export function MoneyByCampaign({
+  found,
+  modelHref,
+  currency,
+}: {
+  found: CampaignMoney;
+  modelHref: (model: string) => string;
+  currency: string;
+}) {
+  const sign = symbolOf(found.lines[0]?.currency ?? currency);
   return (
     <section aria-labelledby="money-campaigns" className="mb-8 flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">

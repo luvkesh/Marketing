@@ -127,3 +127,80 @@ main :is(p, li) > a.text-accent {
     filter: none;
   }
 }
+
+/* The business's logo on the top bar's account button: a small round tile, white behind it
+   so dark and transparent logos show in both themes. */
+.mos-account-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  object-fit: contain;
+  padding: 0.15rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--mos-border);
+}
+
+/*
+ * Snap a photo: each look's tile hints at its backdrop with a plain gradient (not the finished
+ * picture), and a pale shape stands for the product. These are pictures of backdrops, so they
+ * keep their own colours in dark mode. The "colour" look takes the colour chosen, set inline.
+ */
+.photo-look {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: linear-gradient(#ffffff, #eceef2);
+}
+.photo-look[data-look="soft_grey"] {
+  background: linear-gradient(#e9ebee, #c9ced6);
+}
+.photo-look[data-look="warm"] {
+  background: linear-gradient(#fbf3e4, #ead9b6);
+}
+.photo-look[data-look="marble"] {
+  background: linear-gradient(125deg, #f5f5f4 0%, #e2dfdc 30%, #fafaf9 48%, #d2cecb 68%, #f5f5f4 100%);
+}
+.photo-look[data-look="wood"] {
+  background: repeating-linear-gradient(90deg, #b98a5a 0 14px, #a67646 14px 16px, #c4976c 16px 30px);
+}
+.photo-look[data-look="outdoors"] {
+  background: linear-gradient(#bfe3f5 0%, #dcf1d4 55%, #86bd7d 100%);
+}
+.photo-look[data-look="festive"] {
+  background:
+    radial-gradient(circle at 22% 30%, #ffd98a 0 7%, transparent 8%),
+    radial-gradient(circle at 72% 22%, #ffb86b 0 6%, transparent 7%),
+    radial-gradient(circle at 52% 62%, #ffe9b0 0 5%, transparent 6%),
+    linear-gradient(#4a1d3f, #1f1235);
+}
+.photo-look[data-look="pastel"] {
+  background: linear-gradient(135deg, #fde2ef, #e0e7ff);
+}
+.photo-look-product {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  height: 46%;
+  width: 26%;
+  transform: translateX(-50%);
+  border-radius: 0.375rem;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow:
+    0 6px 10px -4px rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+/*
+ * A glass stat inside a glass or liquid surface (a page's glass header, a card) is not a second
+ * box: no rim, fill or frost, only its label and value (owner rule: no box inside a box). It may
+ * shrink to the space it is in, so a phone does not scroll sideways. Unlayered, like the stat.
+ */
+:is(.mos-glass, .mos-liquid) .mos-glass-stat {
+  min-width: 0;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

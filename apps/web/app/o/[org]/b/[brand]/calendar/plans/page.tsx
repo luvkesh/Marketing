@@ -20,6 +20,7 @@ import {
   attemptsLabel,
   IN_PROGRESS,
   monthLabel,
+  monthRange,
   nextMonth,
   type Plan,
   PLAN_STATUS,
@@ -60,6 +61,7 @@ export default async function MonthlyPlans({
   const ready = planner.current_version !== null;
   const busy = plans.some((p) => IN_PROGRESS.includes(p.status));
   const suggested = nextMonth(todayIn(brandRow.timezone)).slice(0, 7);
+  const range = monthRange(todayIn(brandRow.timezone));
 
   return (
     <>
@@ -126,6 +128,8 @@ export default async function MonthlyPlans({
                   name="month"
                   type="month"
                   defaultValue={suggested}
+                  min={range.min}
+                  max={range.max}
                   required
                 />
               </Field>

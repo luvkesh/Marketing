@@ -116,11 +116,7 @@ export function DraftFields({
             <Field
               id="objective"
               label="What the ads should achieve"
-              hint={
-                aimWords
-                  ? `${aimWords.explanation} ${rules?.name.replace(/^Simulated /, "") ?? "The platform"} calls it ${objective}.`
-                  : undefined
-              }
+              hint={aimWords?.explanation}
             >
               <Select id="objective" name="objective" value={objective} onChange={(e) => pickObjective(e.target.value)}>
                 {objectiveOrder(rules?.objectives ?? []).map((o) => (
@@ -168,6 +164,7 @@ export function DraftFields({
               placeholder="https://"
               value={link}
               onChange={(e) => setLink(e.target.value)}
+              required={makesAd}
             />
           </Field>
           <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">

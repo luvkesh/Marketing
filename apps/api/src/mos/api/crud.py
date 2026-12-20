@@ -4,7 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -84,3 +84,9 @@ async def _flush(session: AsyncSession, what: str) -> None:
         await session.flush()
     except IntegrityError as exc:
         raise ProblemError(409, "conflict", f"{what} conflicts with an existing record") from exc
+    except DataError as exc:
+        # A value the column cannot hold (too long, too large) is the caller's mistake, not a
+        # server error. The schemas bound every field; this is the safety net.
+        raise ProblemError(
+            422, "validation_failed", f"a value of the {what} is too long or too large"
+        ) from exc

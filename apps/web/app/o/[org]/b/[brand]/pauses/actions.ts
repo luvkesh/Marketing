@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import type { PauseScope } from "@/lib/pauses";
+import { channelKey, type PauseScope } from "@/lib/pauses";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/pauses`;
 
@@ -19,7 +19,9 @@ export async function activatePause(
 ): Promise<FormState> {
   const reason = text(form, "reason");
   if (reason.length < 3) return { error: "Say why you are pausing." };
-  const key = optional(form, "scope_key");
+  const typed = optional(form, "scope_key");
+  // A channel is a lower-case key; phones capitalise the first letter.
+  const key = typed && scope === "channel" ? channelKey(typed) : typed;
   if ((scope === "department" || scope === "channel") && !key) {
     return { error: scope === "department" ? "Choose a department." : "Enter a channel, for example instagram." };
   }

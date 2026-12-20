@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/geist";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";

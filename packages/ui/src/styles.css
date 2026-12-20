@@ -17,8 +17,8 @@
   --mos-accent-strong: #004f9e;
   --mos-accent-fg: #ffffff;
   /* Filled buttons: the same blue in light and dark, so white text keeps 4.5:1. */
-  --mos-accent-fill: #0071e3;
-  --mos-accent-fill-hover: #0062c4;
+  --mos-accent-fill: #07704d;
+  --mos-accent-fill-hover: #087a54;
   /* A quiet accent wash: the selected menu item, hovered rows, chosen options. */
   --mos-accent-soft: #e8f1fc;
   --mos-success: #137333;
@@ -31,10 +31,18 @@
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
   /* Glass bars and the page's soft wallpaper. */
-  --mos-glass: rgb(255 255 255 / 0.72);
-  --mos-wash-1: rgb(0 113 227 / 0.1);
-  --mos-wash-2: rgb(52 211 153 / 0.12);
-  --mos-wash-3: rgb(251 191 36 / 0.12);
+  --mos-glass: rgb(255 255 255 / 0.6);
+  --mos-wash-1: rgb(10 132 255 / 0.34);
+  --mos-wash-2: rgb(48 209 160 / 0.3);
+  --mos-wash-3: rgb(255 204 64 / 0.3);
+  --mos-wash-4: rgb(191 90 242 / 0.26);
+  --mos-wash-5: rgb(255 112 140 / 0.2);
+  /* Liquid glass: see-through fill, a bright rim and a soft shine on top. */
+  --mos-liquid-fill: linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.56));
+  --mos-liquid-rim: rgb(255 255 255 / 0.85);
+  --mos-liquid-edge: rgb(0 0 0 / 0.06);
+  --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
+  --mos-field: rgb(255 255 255 / 0.7);
   /* Elevation: three soft levels (cards, popovers, panels). */
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.04);
   --mos-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.06);
@@ -57,8 +65,8 @@
   --mos-accent: #4fabff;
   --mos-accent-strong: #84c4ff;
   --mos-accent-fg: #000000;
-  --mos-accent-fill: #0071e3;
-  --mos-accent-fill-hover: #0077ed;
+  --mos-accent-fill: #07704d;
+  --mos-accent-fill-hover: #087a54;
   --mos-accent-soft: #0d2a4a;
   --mos-success: #30d158;
   --mos-warning: #ffb340;
@@ -67,10 +75,17 @@
   --mos-info: #64b2ff;
   --mos-focus: #4fabff;
   --mos-chart-1: #6b8cff;
-  --mos-glass: rgb(28 28 30 / 0.72);
-  --mos-wash-1: rgb(41 151 255 / 0.14);
-  --mos-wash-2: rgb(52 211 153 / 0.1);
-  --mos-wash-3: rgb(251 191 36 / 0.08);
+  --mos-glass: rgb(28 28 30 / 0.55);
+  --mos-wash-1: rgb(10 132 255 / 0.3);
+  --mos-wash-2: rgb(48 209 160 / 0.18);
+  --mos-wash-3: rgb(255 204 64 / 0.12);
+  --mos-wash-4: rgb(191 90 242 / 0.26);
+  --mos-wash-5: rgb(255 112 140 / 0.14);
+  --mos-liquid-fill: linear-gradient(160deg, rgb(58 58 64 / 0.62), rgb(28 28 32 / 0.5));
+  --mos-liquid-rim: rgb(255 255 255 / 0.14);
+  --mos-liquid-edge: rgb(0 0 0 / 0.5);
+  --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --mos-field: rgb(255 255 255 / 0.06);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
   --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
@@ -88,8 +103,8 @@
     --mos-accent: #4fabff;
     --mos-accent-strong: #84c4ff;
     --mos-accent-fg: #000000;
-    --mos-accent-fill: #0071e3;
-    --mos-accent-fill-hover: #0077ed;
+    --mos-accent-fill: #07704d;
+    --mos-accent-fill-hover: #087a54;
     --mos-accent-soft: #0d2a4a;
     --mos-success: #30d158;
     --mos-warning: #ffb340;
@@ -98,10 +113,17 @@
     --mos-info: #64b2ff;
     --mos-focus: #4fabff;
     --mos-chart-1: #6b8cff;
-    --mos-glass: rgb(28 28 30 / 0.72);
-    --mos-wash-1: rgb(41 151 255 / 0.14);
-    --mos-wash-2: rgb(52 211 153 / 0.1);
-    --mos-wash-3: rgb(251 191 36 / 0.08);
+    --mos-glass: rgb(28 28 30 / 0.55);
+    --mos-wash-1: rgb(10 132 255 / 0.3);
+    --mos-wash-2: rgb(48 209 160 / 0.18);
+    --mos-wash-3: rgb(255 204 64 / 0.12);
+    --mos-wash-4: rgb(191 90 242 / 0.26);
+    --mos-wash-5: rgb(255 112 140 / 0.14);
+    --mos-liquid-fill: linear-gradient(160deg, rgb(58 58 64 / 0.62), rgb(28 28 32 / 0.5));
+    --mos-liquid-rim: rgb(255 255 255 / 0.14);
+    --mos-liquid-edge: rgb(0 0 0 / 0.5);
+    --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+    --mos-field: rgb(255 255 255 / 0.06);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
     --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
@@ -122,6 +144,7 @@
   --color-accent-soft: var(--mos-accent-soft);
   --color-accent-fill: var(--mos-accent-fill);
   --color-accent-fill-hover: var(--mos-accent-fill-hover);
+  --color-field: var(--mos-field);
   --color-success: var(--mos-success);
   --color-warning: var(--mos-warning);
   --color-danger: var(--mos-danger);
@@ -129,7 +152,7 @@
   --color-info: var(--mos-info);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", monospace;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -179,9 +202,11 @@
 @layer base {
   body {
     background:
-      radial-gradient(70rem 40rem at -10% -10%, var(--mos-wash-1), transparent 60%),
-      radial-gradient(60rem 36rem at 110% 0%, var(--mos-wash-2), transparent 60%),
-      radial-gradient(70rem 40rem at 50% 120%, var(--mos-wash-3), transparent 60%),
+      radial-gradient(48rem 34rem at 4% 0%, var(--mos-wash-1), transparent 70%),
+      radial-gradient(44rem 32rem at 96% 6%, var(--mos-wash-4), transparent 70%),
+      radial-gradient(40rem 30rem at 60% 44%, var(--mos-wash-5), transparent 70%),
+      radial-gradient(50rem 34rem at 10% 96%, var(--mos-wash-2), transparent 70%),
+      radial-gradient(46rem 32rem at 92% 100%, var(--mos-wash-3), transparent 70%),
       var(--mos-surface-muted);
     background-attachment: fixed;
     letter-spacing: -0.006em;
@@ -196,23 +221,61 @@
 /* Frosted bars: the app's top bar and menu. */
 .mos-bar {
   background: var(--mos-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(200%) blur(28px);
+  box-shadow: var(--mos-liquid-shine);
+}
+
+/*
+ * Liquid glass (owner, 2026-12-20: "still missing liquid glass like look, gradients"): a
+ * see-through, frosted fill that bends the colours behind it, a bright rim, a shine along the
+ * top edge and a soft lift. Cards, tiles, menus, dialogs and the welcome card use it. In the
+ * components layer, so a page's own background utility still wins.
+ */
+@layer components {
+  .mos-liquid {
+    position: relative;
+    isolation: isolate;
+    background: var(--mos-liquid-fill);
+    border: 1px solid var(--mos-liquid-rim);
+    -webkit-backdrop-filter: saturate(190%) blur(26px);
+    backdrop-filter: saturate(190%) blur(26px);
+    box-shadow:
+      var(--mos-liquid-shine),
+      0 0 0 0.5px var(--mos-liquid-edge),
+      0 8px 32px -8px rgb(0 0 0 / 0.14);
+  }
+  /* The shine: light caught in the top-left corner of the glass. */
+  .mos-liquid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.35), transparent 55%),
+      radial-gradient(80% 50% at 100% 100%, rgb(255 255 255 / 0.12), transparent 60%);
+  }
 }
 
 /* Page titles: a large rounded panel on a soft wash of blue, emerald and gold. */
 .mos-glass {
   position: relative;
   border-radius: 28px;
-  border: 1px solid color-mix(in srgb, var(--mos-border) 55%, transparent);
+  border: 1px solid var(--mos-liquid-rim);
   background:
+    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.3), transparent 55%),
     radial-gradient(60% 120% at 0% 0%, var(--mos-wash-2), transparent 70%),
-    radial-gradient(50% 120% at 100% 0%, var(--mos-wash-3), transparent 70%),
+    radial-gradient(50% 120% at 100% 0%, var(--mos-wash-4), transparent 70%),
     radial-gradient(70% 120% at 60% 130%, var(--mos-wash-1), transparent 70%),
-    var(--mos-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  box-shadow: var(--mos-shadow-sm);
+    var(--mos-liquid-fill);
+  -webkit-backdrop-filter: saturate(200%) blur(30px);
+  backdrop-filter: saturate(200%) blur(30px);
+  box-shadow:
+    var(--mos-liquid-shine),
+    0 0 0 0.5px var(--mos-liquid-edge),
+    0 12px 40px -10px rgb(0 0 0 / 0.18);
 }
 .mos-glass-stat {
   min-width: 9.5rem;
@@ -228,6 +291,15 @@
  * one is a white pill on a grey track, like Apple's segmented controls. The chosen link carries
  * aria-current="page".
  */
+/* The glass track behind a pill switcher (mos-segmented, Segmented, TabsList). */
+.mos-track,
+.mos-segmented {
+  border: 1px solid var(--mos-liquid-rim);
+  background: var(--mos-glass);
+  -webkit-backdrop-filter: saturate(190%) blur(20px);
+  backdrop-filter: saturate(190%) blur(20px);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge);
+}
 .mos-segmented {
   display: inline-flex;
   max-width: 100%;
@@ -235,7 +307,6 @@
   overflow-x: auto;
   padding: 0.25rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mos-text) 6%, transparent);
   scrollbar-width: none;
 }
 .mos-segmented > a,
@@ -257,8 +328,8 @@
 }
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
-  background: var(--mos-surface-raised);
-  box-shadow: var(--mos-shadow-sm);
+  background: var(--mos-liquid-fill);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 2px 8px rgb(0 0 0 / 0.12);
 }
 
 /* An empty state inside a tile needs no second frame. */
@@ -293,4 +364,159 @@ input[type="radio"] {
   accent-color: var(--mos-accent-fill);
   width: 1rem;
   height: 1rem;
+}
+
+/*
+ * Filled buttons (owner, 2026-12-20: "the buttons also should be green+golden"): deep emerald
+ * glass with a gold rim and a gold shine along the top, matching the 3D icons. White text keeps
+ * at least 4.5:1 on every stop of the gradient.
+ */
+[data-slot="button"].bg-accent-fill {
+  background-image:
+    linear-gradient(180deg, rgb(255 222 120 / 0.26) 0%, rgb(255 222 120 / 0) 40%),
+    linear-gradient(135deg, #0a7d56 0%, #07704d 55%, #055c40 100%);
+  border: 1px solid #d4a73a;
+  box-shadow:
+    inset 0 1px 0 rgb(255 236 170 / 0.75),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 0 0 1px rgb(212 167 58 / 0.25),
+    0 6px 18px -6px rgb(5 92 64 / 0.6),
+    0 2px 10px -4px rgb(212 167 58 / 0.5);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+[data-slot="button"].bg-accent-fill:hover {
+  background-image:
+    linear-gradient(180deg, rgb(255 222 120 / 0.34) 0%, rgb(255 222 120 / 0) 42%),
+    linear-gradient(135deg, #0b8058 0%, #087a54 55%, #066446 100%);
+  border-color: #e6bc4e;
+}
+
+/*
+ * Tiles and glass (owner, 2026-12-19: "style should be like icloud.com"): large rounded tiles
+ * with a big picture each, on a soft coloured wash. Colours come from the theme tokens, so
+ * light and dark both work. Outside a layer so `tile` wins over a utility's border radius.
+ */
+.glass-stat-label {
+  font-size: 12px;
+  color: var(--mos-text-muted);
+}
+.glass-stat-value {
+  margin-top: 0.125rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border-radius: 24px;
+  border: 1px solid var(--mos-liquid-rim);
+  background: var(--mos-liquid-fill);
+  -webkit-backdrop-filter: saturate(190%) blur(26px);
+  backdrop-filter: saturate(190%) blur(26px);
+  box-shadow:
+    var(--mos-liquid-shine),
+    0 0 0 0.5px var(--mos-liquid-edge),
+    0 8px 32px -8px rgb(0 0 0 / 0.14);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+.tile-link:hover,
+.tile-link:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--mos-shadow-lg);
+}
+.tile-lead {
+  background:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, #fbbf24 24%, transparent), transparent 70%),
+    var(--mos-liquid-fill);
+}
+.tile-quiet {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+.tile-art {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #34d399 20%, var(--mos-surface-muted)),
+    color-mix(in srgb, #fbbf24 16%, var(--mos-surface-muted))
+  );
+}
+.tile-art img {
+  filter: drop-shadow(0 6px 10px rgb(4 60 42 / 0.25));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tile-link:hover .tile-art img {
+  transform: scale(1.08) rotate(-3deg);
+}
+.tile-art-quiet {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  background: var(--mos-surface-muted);
+}
+.tile-title {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.tile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mos-text-muted);
+  background: var(--mos-surface-muted);
+}
+.tile-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--mos-text-muted);
+  opacity: 0.5;
+}
+.tile-dot-on {
+  background: #22a559;
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #22a559 25%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile-art img {
+    transition: none;
+  }
+  .tile-link:hover,
+  .tile-link:focus-within {
+    transform: none;
+  }
+}
+
+/* The welcome screen's panels: a big glass card (pair with mos-liquid) and a business's initial. */
+.welcome-card {
+  border-radius: 28px;
+}
+.welcome-initial {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #10a36f, #07704d 55%, #c9962b);
 }

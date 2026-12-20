@@ -15,7 +15,7 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-full border border-border bg-surface-muted p-1",
+        "mos-track inline-flex w-fit items-center gap-1 rounded-full p-1",
         className,
       )}
       {...props}

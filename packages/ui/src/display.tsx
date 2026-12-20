@@ -8,7 +8,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     <div
       data-slot="card"
       className={cn(
-        "rounded-[22px] border border-border/70 bg-surface-raised p-5 shadow-xs transition-shadow duration-200 ease-soft",
+        "mos-liquid rounded-[22px] p-5 transition-shadow duration-200 ease-soft",
         className,
       )}
       {...props}
@@ -119,7 +119,7 @@ export function EmptyState({
   return (
     <div
       data-slot="empty-state"
-      className="flex flex-col items-center rounded-[22px] border border-dashed border-border bg-surface/60 px-6 py-10 text-center"
+      className="mos-liquid flex flex-col items-center rounded-[22px] px-6 py-10 text-center"
     >
       {art ? (
         <span className="mb-3">{art}</span>

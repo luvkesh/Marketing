@@ -162,7 +162,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       <dialog
         ref={dialog}
         aria-label="Search this brand"
-        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-[22px] border border-border/60 bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
+        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg shadow-lg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}

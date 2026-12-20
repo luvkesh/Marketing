@@ -26,7 +26,7 @@ export default async function DevSignIn({
   const email = stepUp && !admin ? (await readSession())?.email : undefined;
   return (
     <WelcomeFrame>
-      <div className="welcome-card w-full max-w-sm p-7 sm:p-8">
+      <div className="mos-liquid welcome-card w-full max-w-sm p-7 sm:p-8">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">
             {admin ? "Platform admin sign-in" : stepUp ? "Confirm it's you" : "Developer sign-in"}

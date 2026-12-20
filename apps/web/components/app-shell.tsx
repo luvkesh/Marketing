@@ -113,7 +113,7 @@ export function AppShell({
     <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#34c759] via-[#0a84ff] to-[#5e5ce6] text-[15px] font-semibold text-white shadow-sm"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#10a36f] via-[#07704d] to-[#c9962b] text-[15px] font-semibold text-white shadow-sm"
       >
         {brand.name.slice(0, 1).toUpperCase()}
       </span>

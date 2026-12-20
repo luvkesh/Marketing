@@ -58,7 +58,7 @@ export default async function Organizations({
         ) : null}
         <div className={first ? "" : "grid items-start gap-5 md:grid-cols-2"}>
           {first ? null : (
-            <section aria-labelledby="open-business" className="welcome-card p-3">
+            <section aria-labelledby="open-business" className="mos-liquid welcome-card p-3">
               <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
                 Open a business
               </h2>
@@ -98,7 +98,7 @@ export default async function Organizations({
               </ul>
             </section>
           )}
-          <section aria-labelledby="new-business" className="welcome-card p-6 sm:p-8">
+          <section aria-labelledby="new-business" className="mos-liquid welcome-card p-6 sm:p-8">
             <h2 id="new-business" className="mb-5 text-lg font-semibold">
               {first ? "Your business" : "Add another business"}
             </h2>

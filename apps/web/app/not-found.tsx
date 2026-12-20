@@ -12,7 +12,7 @@ export default async function NotFound() {
   const signedIn = Boolean(await readSession().catch(() => null));
   return (
     <WelcomeFrame>
-      <div data-slot="card" className="welcome-card w-full max-w-md p-4">
+      <div data-slot="card" className="mos-liquid welcome-card w-full max-w-md p-4">
         <EmptyState title="Page not found">
           <p>This page does not exist, or you do not have access to it.</p>
           <Button asChild variant="secondary" className="mt-4">

@@ -640,6 +640,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
     if "website.sitemap_submit" in connector.profile.actions:
         await check_sitemap_submit(connector, replace(account, account_ref="conformance.example"))
         return
+    if "content.listing_post" in connector.profile.actions:
+        await check_listing(connector, account)
+        return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")
         first = await connector.execute(account, action)
@@ -650,6 +653,60 @@ async def check_execute(connector: Connector, account: Account) -> None:
         assert again.platform_ref == first.platform_ref
         verified = await connector.verify_execution(account, action, first)
         assert verified.verified, verified.detail
+
+
+async def check_listing(connector: Connector, account: Account) -> None:
+    """A business listing (Google Business Profile): an offer or an update post, the opening
+    hours and a photo each succeed, verify, and give the same platform object when asked
+    again; what the platform refuses (an offer with no title or days, hours that close
+    before they open, a photo too small) is refused before anything is made."""
+    today = datetime.now(UTC).date()
+    offer: dict[str, object] = {
+        "kind": "offer", "title": "Conformance offer", "summary": "Ten percent off.",
+        "starts_on": str(today), "ends_on": str(today + timedelta(days=3)),
+    }  # fmt: skip
+    week = [{"day": "MONDAY", "open": "10:00", "close": "18:00"}]
+    photo: dict[str, object] = {
+        "kind": "photo", "category": "EXTERIOR", "sha256": "0" * 64,
+        "width": 800, "height": 600, "size_bytes": 50_000,
+    }  # fmt: skip
+    good: list[tuple[str, dict[str, object]]] = [
+        ("content.listing_post", offer),
+        ("content.listing_post", {"kind": "update", "summary": "We moved next door."}),
+        ("content.listing_hours", {"kind": "hours", "periods": week}),
+        (
+            "content.listing_hours",
+            {"kind": "special_hours", "starts_on": str(today), "closed": True},
+        ),
+        ("content.listing_photo", photo),
+    ]
+    refs = set()
+    for n, (action_type, payload) in enumerate(good):
+        assert action_type in connector.profile.actions
+        action = approved(action_type, key=f"conformance-listing-{n}", **payload)
+        first = await connector.execute(account, action)
+        assert first.status == "succeeded", first
+        assert first.platform_ref is not None
+        assert (await connector.execute(account, action)).platform_ref == first.platform_ref
+        assert (await connector.verify_execution(account, action, first)).verified
+        refs.add(first.platform_ref)
+    assert len(refs) == len(good)
+    bad: list[tuple[str, dict[str, object]]] = [
+        ("content.listing_post", {"kind": "offer", "summary": "No title, no days."}),
+        ("content.listing_hours", {"kind": "hours", "periods": [{**week[0], "close": "09:00"}]}),
+        ("content.listing_photo", {**photo, "width": 100}),
+    ]
+    for n, (action_type, payload) in enumerate(bad):
+        with pytest.raises(PermanentError):
+            await connector.execute(
+                account, approved(action_type, key=f"conformance-listing-bad-{n}", **payload)
+            )
+    for action_type in set(connector.profile.actions) - {a for a, _ in good}:
+        action = approved(action_type, key=f"conformance-{action_type}")
+        first = await connector.execute(account, action)
+        assert first.status == "succeeded", first
+        assert (await connector.execute(account, action)).platform_ref == first.platform_ref
+        assert (await connector.verify_execution(account, action, first)).verified
 
 
 async def check_crm(connector: CrmWriter, account: Account) -> None:

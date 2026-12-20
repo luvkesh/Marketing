@@ -1,4 +1,5 @@
 import { Badge, Button, Card, Field, Input } from "@mos/ui";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { readSession } from "@/lib/auth";
@@ -6,6 +7,8 @@ import { config } from "@/lib/config";
 import { safeReturnTo } from "@/lib/session";
 
 import { devAdminSignIn, devSignIn } from "./actions";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 // Decided per request: the page exists only when the dev secret is configured at runtime.
 export const dynamic = "force-dynamic";

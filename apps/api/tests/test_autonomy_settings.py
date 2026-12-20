@@ -20,7 +20,15 @@ from tests.helpers import add_member, auth, make_client, set_level
 from tests.test_api_governance import Org
 from tests.test_connector_sync import make_org
 
-ORGANIC = ["content.publish", "content.edit_published", "content.delete", "whatsapp.broadcast"]
+ORGANIC = [
+    "content.publish",
+    "content.edit_published",
+    "content.delete",
+    "content.listing_post",
+    "content.listing_hours",
+    "content.listing_photo",
+    "whatsapp.broadcast",
+]
 ORGANIC_ALL = [*ORGANIC, "whatsapp.template_submit", "whatsapp.reply"]
 BRAND = uuid4()
 

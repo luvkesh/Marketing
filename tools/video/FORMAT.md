@@ -78,6 +78,7 @@ chapters:                      # shown as chapter marks in the player
   of the fixture's business. Use the segments in `apps/web/lib/nav.ts`.
 - `//sign-in`, `//o`: a path from the site's root (two slashes), for pages outside a brand.
 - No route on a scene: stay on the page the previous scene ended on.
+- With `fixture: none` (a video that signs up on screen), brand routes work once the page has reached `/o/<org>/b/<brand>/...`.
 
 ## Steps
 
@@ -97,7 +98,7 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `ring` | `target` | draw a soft ring around something for a moment |
 | `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
 | `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
-| `py` | `script`, `args` | **setup only**: run a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
+| `py` | `script`, `args` | run (not photographed; in `setup` or mid-scene) a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
 
 Typed text may hold dates, filled in at record time in India time as YYYY-MM-DD:
 `{date:+30}`, `{date:-7}` (days from today), `{month-start}`, `{month-end}`.

@@ -50,7 +50,6 @@ class Target(Strict):
 DO = Literal[
     "goto", "click", "type", "select", "hover", "scroll", "press", "wait", "ring", "zoom", "upload", "py"
 ]
-SETUP_ONLY = {"py"}
 NEEDS_TARGET = {"click", "type", "select", "hover", "ring", "upload"}
 
 
@@ -150,8 +149,6 @@ class Scene(Strict):
         if self.type == "app" and self.card is not None:
             raise ValueError(f"scene {self.id}: an app scene has no card")
         for step in self.steps:
-            if step.do in SETUP_ONLY:
-                raise ValueError(f"scene {self.id}: {step.do} may only be used in setup")
             if step.line is not None and step.line >= len(self.say):
                 raise ValueError(f"scene {self.id}: step at line {step.line}, but it has {len(self.say)}")
         return self

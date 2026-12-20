@@ -24,6 +24,7 @@ export function ActionForm({
   pendingLabel = "Saving…",
   onSuccess,
   bar,
+  id,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -36,6 +37,8 @@ export function ActionForm({
   onSuccess?: (state: FormState) => void;
   /** Puts the submit button in a glass step bar, with Back (`start`) and Skip or a hint (`end`) beside it. */
   bar?: { start?: ReactNode; end?: ReactNode };
+  /** Lets fields elsewhere on the page join this form (their `form` attribute). */
+  id?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -54,6 +57,7 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   return (
     <form
+      id={id}
       ref={ref}
       onSubmit={(event) => {
         event.preventDefault();

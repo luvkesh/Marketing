@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { tickedApprovals, TOGETHER_MAX } from "@/lib/approvals";
 import { type FormState, optional, problemState } from "@/lib/form";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/approvals`;
@@ -26,4 +27,18 @@ export async function decideApproval(
   // The decided request leaves the waiting list, taking its form along, so the page itself
   // confirms the decision.
   redirect(`${base(org, brand)}?decided=${decision === "approve" ? "approved" : "rejected"}`);
+}
+
+export async function approveTogether(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const ids = tickedApprovals(form);
+  if (ids.length === 0) return { error: "Tick at least one request first." };
+  if (ids.length > TOGETHER_MAX) return { error: `Tick at most ${TOGETHER_MAX} requests at a time.` };
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/approve-together", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { approval_ids: ids },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}?decided=together-${ids.length}`);
 }

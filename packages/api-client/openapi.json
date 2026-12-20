@@ -9302,6 +9302,22 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "enum": [
+                  "a",
+                  "b"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which subject line it carries, when two.",
+            "title": "Variant"
           }
         },
         "required": [
@@ -9314,7 +9330,8 @@
           "provider_ref",
           "error",
           "skip_reason",
-          "sent_at"
+          "sent_at",
+          "variant"
         ],
         "title": "CampaignMessageOut",
         "type": "object"
@@ -17606,6 +17623,19 @@
               }
             ],
             "title": "Reply To"
+          },
+          "subject_b": {
+            "anyOf": [
+              {
+                "maxLength": 998,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A second subject line to test: half the recipients, at random, get it.",
+            "title": "Subject B"
           }
         },
         "required": [
@@ -17767,6 +17797,19 @@
             ],
             "title": "Requested By"
           },
+          "send_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The set time for the first batch, if any.",
+            "title": "Send At"
+          },
           "status": {
             "enum": [
               "draft",
@@ -17779,6 +17822,18 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "subject_b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The second subject line it tests, if any.",
+            "title": "Subject B"
           }
         },
         "required": [
@@ -17792,6 +17847,8 @@
           "reply_to",
           "audience_tags",
           "content_hash",
+          "subject_b",
+          "send_at",
           "status",
           "reason",
           "created_by",
@@ -17931,6 +17988,19 @@
             "pattern": "^[A-Za-z0-9._:-]+$",
             "title": "Idempotency Key",
             "type": "string"
+          },
+          "send_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first batch goes, 10 minutes to 60 days ahead; now if empty.",
+            "title": "Send At"
           }
         },
         "required": [
@@ -17995,6 +18065,179 @@
           "problem"
         ],
         "title": "EmailSenderOut",
+        "type": "object"
+      },
+      "EmailTestIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "variant": {
+            "default": "a",
+            "description": "b: the second subject line.",
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "EmailTestIn",
+        "type": "object"
+      },
+      "EmailTestOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "campaign_id": {
+            "format": "uuid",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "sending",
+              "sent",
+              "failed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campaign_id",
+          "variant",
+          "requested_by",
+          "status",
+          "reason",
+          "action_request_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "EmailTestOut",
+        "type": "object"
+      },
+      "EmailVariantOut": {
+        "description": "One subject line's half of a campaign that tests two: counts, not rates. Opens are\nnot measured, so there is no winner.",
+        "properties": {
+          "bounced": {
+            "title": "Bounced",
+            "type": "integer"
+          },
+          "complained": {
+            "description": "Marked as spam.",
+            "title": "Complained",
+            "type": "integer"
+          },
+          "delivered": {
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "integer"
+          },
+          "sent": {
+            "description": "Taken by the provider, or sent without an answer.",
+            "title": "Sent",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "unsubscribed": {
+            "title": "Unsubscribed",
+            "type": "integer"
+          },
+          "variant": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "subject",
+          "recipients",
+          "sent",
+          "delivered",
+          "bounced",
+          "complained",
+          "unsubscribed"
+        ],
+        "title": "EmailVariantOut",
         "type": "object"
       },
       "EndIn": {
@@ -69233,7 +69476,7 @@
         ]
       },
       "post": {
-        "description": "Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422\n``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``.",
+        "description": "Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422\n``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``,\n``same_subject`` (the second subject line is the email's own).",
         "operationId": "create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post",
         "parameters": [
           {
@@ -69698,7 +69941,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/send": {
       "post": {
-        "description": "Chooses the recipients (contacts who agreed to email, not suppressed) and asks the\nAction Gateway once, as this person, with the recipient count: ``queued`` (allowed),\n``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign\nworkflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,\n``content_changed``; 422 ``no_recipients``. The same key returns it again (200).",
+        "description": "Chooses the recipients (contacts who agreed to email, not suppressed) and asks the\nAction Gateway once, as this person, with the recipient count: ``queued`` (allowed),\n``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign\nworkflow then sends it in batches, the first at ``send_at`` when set. 409\n``domain_not_ready``, ``already_sent``, ``content_changed``; 422 ``no_recipients``,\n``send_time_too_soon``, ``send_time_too_late``, ``send_time_invalid``. The same key\nreturns it again (200).",
         "operationId": "send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post",
         "parameters": [
           {
@@ -69770,6 +70013,229 @@
           }
         ],
         "summary": "Send Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects": {
+      "get": {
+        "description": "For a campaign that tests two subject lines, what happened to each half; empty\notherwise.",
+        "operationId": "email_campaign_subjects_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__subjects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailVariantOut"
+                  },
+                  "title": "Response Email Campaign Subjects Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns  Campaign Id  Subjects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Email Campaign Subjects",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends": {
+      "get": {
+        "description": "Its newest 20 test sends, newest first.",
+        "operationId": "list_email_tests_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailTestOut"
+                  },
+                  "title": "Response List Email Tests Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns  Campaign Id  Test Sends Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Email Tests",
+        "tags": [
+          "email"
+        ]
+      },
+      "post": {
+        "description": "Sends one copy to the person asking, at their own sign-in address, subject starting\n\"[Test]\": one ``email.test_send`` request to the Action Gateway as this person, sent by\nthe EmailTestSend workflow. 409 ``not_testable`` (already sent), ``domain_not_ready``,\n``content_changed``; 422 ``no_second_subject``; 429 ``too_many_tests`` (5 a day per\nperson per campaign). The same key returns it again (200).",
+        "operationId": "send_email_test_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Email Test",
         "tags": [
           "email"
         ]

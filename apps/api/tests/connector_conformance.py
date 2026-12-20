@@ -127,7 +127,7 @@ async def check_email(connector: EmailSender, account: Account) -> None:
     batch over ``max_batch`` is refused before anything is sent."""
     email = connector.profile.email
     assert email is not None
-    assert connector.profile.actions == ("email.send",)
+    assert connector.profile.actions == ("email.send", "email.test_send")
     assert ACTION_TYPES["email.send"].batched
     assert email.name
     assert email.max_batch > 0

@@ -9,10 +9,14 @@ then reads the provider's events for them through the real sync path, as the sch
 account sync would (``integrations.sync`` stores the payload and its daily counts,
 ``email.events.ingest`` keeps the events). The campaign, its messages and its numbers say
 what happened, which is what the Studio reads. It prints, per campaign, its status and
-the unsubscribe page of its first message sent (by address), signed as in the email. Test
+the unsubscribe page of its first message sent (by address), signed as in the email. A
+campaign whose set send time is still ahead is left waiting, as the workflow would. Test
 data only; not part of the product.
 
-    uv run python -m tests.e2e_send_email <org id> <brand id>
+With ``--tests`` it sends the brand's queued test sends instead (``mos.email.proofs``), as
+the EmailTestSend workflow would, and prints each one's status.
+
+    uv run python -m tests.e2e_send_email <org id> <brand id> [--tests]
 """
 
 import asyncio
@@ -30,8 +34,8 @@ from mos.contacts.models import Contact
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.email import events, sending, unsubscribe
-from mos.email.models import CampaignMessage, EmailCampaign
+from mos.email import events, proofs, sending, unsubscribe
+from mos.email.models import TEST_OPEN, CampaignMessage, EmailCampaign, TestSend
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
@@ -53,6 +57,8 @@ async def send(org_id: UUID, brand_id: UUID) -> dict[str, dict[str, str | None]]
                 .where(
                     EmailCampaign.brand_id == brand_id,
                     EmailCampaign.status.in_(("queued", "sending")),
+                    (EmailCampaign.send_at.is_(None))
+                    | (EmailCampaign.send_at <= datetime.now(UTC)),
                 )
                 .order_by(EmailCampaign.created_at)
             )
@@ -95,6 +101,32 @@ async def send(org_id: UUID, brand_id: UUID) -> dict[str, dict[str, str | None]]
     return out
 
 
+async def send_tests(org_id: UUID, brand_id: UUID) -> dict[str, str]:
+    settings = get_settings()
+    maker = get_sessionmaker()
+    store = S3ObjectStore.from_settings(settings)
+    tokens = TokenConfig(settings.execution_token_key, settings.execution_token_ttl_seconds)
+    mail = unsubscribe.MailConfig(settings.unsubscribe_base, settings.unsubscribe_token_key)
+    ctx = OrgContext(org_id=org_id, actor_type="system", actor_id=None)
+    async with tenant_session(ctx, maker) as session:
+        queued = list(
+            await session.scalars(
+                select(TestSend.id)
+                .where(TestSend.brand_id == brand_id, TestSend.status.in_(TEST_OPEN))
+                .order_by(TestSend.created_at)
+            )
+        )
+    out: dict[str, str] = {}
+    for test_id in queued:
+        done = await proofs.attempt(maker, ctx, store, tokens, mail, test_id)
+        out[str(test_id)] = done.status
+    return out
+
+
 if __name__ == "__main__":
     org, brand = sys.argv[1:3]
-    sys.stdout.write(json.dumps(asyncio.run(send(UUID(org), UUID(brand)))) + "\n")
+    if "--tests" in sys.argv[3:]:
+        found: object = asyncio.run(send_tests(UUID(org), UUID(brand)))
+    else:
+        found = asyncio.run(send(UUID(org), UUID(brand)))
+    sys.stdout.write(json.dumps(found) + "\n")

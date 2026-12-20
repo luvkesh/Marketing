@@ -30,6 +30,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | community.hide_comment | ✔ | | spam/abuse classifier ≥ threshold |
 | community.review_reply | ✔ | | 4 or 5 stars, not a complaint and nothing urgent (`review_flags@1`, set in code); a complaint's reply is never routine |
 | email.send | ✔ | | consented list, approved template |
+| email.test_send | | | one copy of an approved campaign email to the person who asks, at their own sign-in address, subject starting "[Test]"; no customer sees it; at most 5 per person per campaign a day |
 | whatsapp.broadcast | ✔ | ✔ | Meta-approved template, recorded opt-in for every recipient, within per-day message budget; first broadcast on a new number always human |
 | whatsapp.reply | ✔ | | inside service window, same rules as community.reply |
 | whatsapp.template_submit | | | submits approved creative (QA passed) as a message template for Meta's review; no customer sees it, and only a template Meta approves is ever sent |
@@ -113,7 +114,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | community.reply, community.hide_comment, community.external_reply | community | actions.execute |
 | content.listing_post, content.listing_hours, content.listing_photo (Google Business Profile upkeep; asked as the person who wants the change, one request per attempt `listing-update:<id>:<n>`) | organic_social | actions.execute |
 | community.review_reply (asked as the person who wrote the reply; growth backlog G.2.4) | community | actions.execute |
-| email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
+| email.send (batched: one decision per campaign, one execution per batch; with a set send time the decision is made when it is asked and the batches wait for the time), email.test_send (asked as the person who gets the copy), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
 | whatsapp.template_submit (asked again as the same person for each attempt after one whose answer was lost) | organic_social | actions.execute |
 | whatsapp.reply | community, organic_social | actions.execute |

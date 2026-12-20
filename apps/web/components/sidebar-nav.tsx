@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@mos/ui";
+import { Badge, cn, Tooltip, TooltipContent, TooltipTrigger } from "@mos/ui";
 import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
@@ -83,6 +83,11 @@ export function SidebarNav({
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}
         {pageArt ? <Art name={pageArt} size={20} small className="relative size-5 shrink-0" /> : null}
         {compact ? null : <span className="relative truncate">{item.label}</span>}
+        {compact || !item.needsPlan ? null : (
+          <span className="relative ml-auto" title={`Part of the ${item.needsPlan} plan`}>
+            <Badge tone="accent">{item.needsPlan}</Badge>
+          </span>
+        )}
       </Link>
     );
     if (!compact) return body;

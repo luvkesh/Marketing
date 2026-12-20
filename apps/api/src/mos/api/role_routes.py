@@ -25,6 +25,7 @@ from mos.iam.permissions import (
     ROLE_PERMISSIONS,
     privileged,
 )
+from mos.plans import features
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/roles", tags=["members"])
 
@@ -88,6 +89,7 @@ async def create_role(
 ) -> CustomRoleOut:
     permissions = frozenset(body.permissions)
     async with tenant_session(ctx, maker) as session:
+        await features.require(session, ctx.org_id, "team_tools")
         role = await roles.create_role(session, ctx, name=body.name, permissions=permissions)
         # As for granting a privileged built-in role: asked once the role would be created;
         # raising rolls it back.

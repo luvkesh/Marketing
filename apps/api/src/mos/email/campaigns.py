@@ -57,6 +57,7 @@ from mos.integrations.models import IntegrationAccount
 from mos.measurement import emails as email_numbers
 from mos.outbox import service as outbox
 from mos.planning.models import CalendarEntry
+from mos.plans import features
 from mos.tenancy.models import Brand
 
 ACTION: Final = "email.send"
@@ -202,6 +203,7 @@ async def create(
     body: CampaignIn,
     credentials: CredentialAccess | None = None,
 ) -> EmailCampaign:
+    await features.require(session, ctx.org_id, "campaigns")
     user = person(ctx)
     adaptation = await _adaptation(session, brand_id, body.adaptation_id)
     account = await provider(session, brand_id, body.account_id)

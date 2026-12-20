@@ -46,6 +46,7 @@ from mos.integrations.models import IntegrationAccount
 from mos.measurement.models import MetricCalculation, MetricObservation
 from mos.measurement.registry import registry
 from mos.planning.models import Campaign
+from mos.plans import features
 
 MAX_DAYS = 366
 MAX_NAME = ad_rules.MAX_NAME - 20
@@ -350,6 +351,7 @@ async def draft(
     campaign not of this brand; 409 ``integration_not_connected``; 422 ``not_an_ad_account``,
     ``currency_mismatch``, ``unknown_objective``, ``budget_kind_not_offered``,
     ``audience_not_offered``, ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``."""
+    await features.require(session, ctx.org_id, "ads")
     if ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person drafts a paid campaign")
     now = datetime.now(UTC)

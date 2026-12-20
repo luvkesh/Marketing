@@ -41,6 +41,7 @@ from mos.core.storage import ObjectStore
 from mos.data_rights.models import DataExport
 from mos.iam.models import AppUser, Membership
 from mos.outbox import service as outbox
+from mos.plans import features
 
 FORMAT_VERSION = 1
 VALID_FOR = timedelta(days=7)
@@ -89,6 +90,8 @@ def status_now(export: DataExport, now: datetime) -> ExportStatus:
 async def request_export(session: AsyncSession, ctx: OrgContext) -> DataExport:
     if ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people can ask for an export")
+    # Owner decision 2026-12-20: a new export is a Scale feature; earlier ones stay downloadable.
+    await features.require(session, ctx.org_id, "team_tools")
     running = await session.scalar(
         select(DataExport.id).where(
             DataExport.organization_id == ctx.org_id,

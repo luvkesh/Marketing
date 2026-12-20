@@ -19590,6 +19590,24 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** MissingFeatureOut */
+        MissingFeatureOut: {
+            /**
+             * Feature
+             * @description campaigns, ads, insights, team_tools or autopilot.
+             */
+            feature: string;
+            /**
+             * Included In
+             * @description Names of the plans that include it.
+             */
+            included_in: string[];
+            /**
+             * Name
+             * @description What it is, in plain words.
+             */
+            name: string;
+        };
         /** ModelCallOut */
         ModelCallOut: {
             /** Attempt */
@@ -30125,6 +30143,11 @@ export interface components {
             key: string;
             /** Limits */
             limits: components["schemas"]["LimitOut"][];
+            /**
+             * Missing Features
+             * @description What the plan leaves out (empty for a plan outside the price list).
+             */
+            missing_features: components["schemas"]["MissingFeatureOut"][];
             /**
              * Month Resets At
              * Format: date-time

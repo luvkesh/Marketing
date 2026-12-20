@@ -1,4 +1,4 @@
-import { Badge, Card, cn, Disclosure, EmptyState, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
@@ -25,9 +25,9 @@ import {
   statusTone,
   VERSION_STATUS,
 } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const list = (items: readonly string[]) =>
   items.length ? items.join(", ") : "None";
 
@@ -47,6 +47,8 @@ export default async function Agent({
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
   const { org, brand, agent } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const id = decodeURIComponent(agent);
   const status = statusFrom((await searchParams).status);
   const brandBase = `/o/${org}/b/${brand}`;
@@ -70,7 +72,7 @@ export default async function Agent({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link className="underline" href={`${brandBase}/workforce`}>
+        <Link className="text-accent hover:underline" href={`${brandBase}/workforce`}>
           AI team
         </Link>{" "}
         / {departmentName(detail.department)}
@@ -116,21 +118,12 @@ export default async function Agent({
             className="flex flex-col gap-3 overflow-x-auto"
           >
             <h2 className="font-medium">Recent runs</h2>
-            <nav
-              aria-label="Filter runs"
-              className="flex flex-wrap gap-2 text-sm"
-            >
+            <nav aria-label="Filter runs" className="mos-segmented">
               {[null, ...EXECUTION_STATUSES].map((s) => (
                 <Link
                   key={s ?? "all"}
                   href={s ? `${base}?status=${s}` : base}
                   aria-current={s === status ? "page" : undefined}
-                  className={cn(
-                    "rounded-md border border-border px-3 py-1 transition-colors duration-150",
-                    s === status
-                      ? "bg-surface-muted font-medium"
-                      : "text-fg-muted hover:text-fg",
-                  )}
                 >
                   {s ? statusLabel(s) : "All"}
                 </Link>
@@ -161,7 +154,7 @@ export default async function Agent({
                   {detail.executions.map((e) => (
                     <tr key={e.id} className="align-top">
                       <td className="py-2 pr-3 whitespace-nowrap">
-                        <Link className="underline" href={`${base}/runs/${e.id}`}>
+                        <Link className="text-accent hover:underline" href={`${base}/runs/${e.id}`}>
                           {when(e.created_at)}
                         </Link>
                         <span className="block text-[12px] text-fg-muted">

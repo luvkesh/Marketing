@@ -723,6 +723,36 @@ class AdaptationProduction(IdMixin, TimestampMixin, Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class PhotoPost(IdMixin, TimestampMixin, Base):
+    """A post planned for one picture (backlog S.4): the calendar entry that plans it and
+    the stored picture it shows. Its stage is read from the rows it leads to (brief, master
+    content, adaptation), never stored, so it cannot drift from them
+    (``mos.creative.photo_posts``). One per entry; a picture can have several posts."""
+
+    __tablename__ = "photo_post"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "asset_version_id"],
+            ["asset_version.organization_id", "asset_version.brand_id", "asset_version.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        UniqueConstraint("calendar_entry_id"),
+        Index("ix_photo_post_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    asset_version_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
 NOTE_SUBJECTS = ("master_content", "channel_adaptation")
 NOTE_KINDS = ("comment", "suggestion")
 NOTE_STATUSES = (

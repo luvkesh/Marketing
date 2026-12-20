@@ -149,6 +149,97 @@ export const FAQS: Faq[] = [
   },
 ];
 
+export type VideoPart = { start: number; title: string; text: string; say: string };
+
+/**
+ * The product tour video at the top of the page (owner, 2026-12-19: the app screenshot
+ * "should be replaced by a video that explain a lot more"; of the first, silent cut: "too
+ * slow and has no audio. Add background music and commentary"; of the first voice: "toooooo
+ * robotic. It needs to be warm and natural"; of the second: "the voice is good... But add
+ * more expressions and excitement to it. It's marketing!"; of the picture: "a bit -
+ * low-res"; and once the app had its new look: "use the revised interface as per actual. We
+ * have a better calendar interface!"). It was recorded from the app itself on the demo
+ * business Sunrise Holidays, the last time on the day in `recorded`: record the picture
+ * again after any visible change to the screens it shows. A
+ * warm, lively voice talks over quiet music, and each part's short words are written on the
+ * picture, so it also works with the sound off, which is how it starts. `mp4` is the sharp
+ * file, `width` by `height`, for wide screens; `small` is a lighter copy for phones, which
+ * is as sharp as a phone's screen; `webm` is for a browser that cannot play the other two.
+ * For each part, `start` is the second it begins, `title` and `text` are the words on the
+ * picture, and `say` is what the voice says: the same thing, worded the way a person
+ * talks. `say` is the video's text for anyone who cannot watch or hear it. The honesty rule
+ * applies here too: the words say only what the screens show. The files are made by the
+ * scripts kept with the project's files (landing-video/source), so change the words there
+ * and here together. Where the voice and the music come from is written in
+ * public/landing/README.md.
+ */
+export const VIDEO_TOUR = {
+  title: "A quick look inside Super Grow OS",
+  mp4: "/landing/tour.mp4",
+  small: "/landing/tour-small.mp4",
+  webm: "/landing/tour.webm",
+  poster: "/landing/tour-poster.webp",
+  width: 1920,
+  height: 1200,
+  seconds: 36,
+  recorded: "2026-12-20",
+  parts: [
+    {
+      start: 0,
+      title: `Meet ${SITE_NAME}.`,
+      text: "Your AI marketing team.",
+      say: `Meet ${SITE_NAME}, your AI marketing team!`,
+    },
+    {
+      start: 4,
+      title: "Tell it what you want.",
+      text: "Pick your goals in plain words.",
+      say: "Just tell it what you want! Then pick your goals, in plain words.",
+    },
+    {
+      start: 8,
+      title: "One calm home.",
+      text: "See what needs you, at a glance.",
+      say: "You get one calm home, where you see what needs you at a glance.",
+    },
+    {
+      start: 12,
+      title: "Your month, planned.",
+      text: "Every post has a day, a channel and a goal.",
+      say: "Your whole month, planned for you! Every post has a day, a channel, and a goal.",
+    },
+    {
+      start: 16.5,
+      title: "Nothing goes out unchecked.",
+      text: "Every piece is checked against your rules.",
+      say: "And nothing goes out unchecked! Every piece is checked against your own rules first.",
+    },
+    {
+      start: 21.5,
+      title: "Numbers you can trust.",
+      text: "Straight from your own accounts.",
+      say: "The numbers? Ones you can trust, straight from your own accounts!",
+    },
+    {
+      start: 25.5,
+      title: "You stay in charge.",
+      text: "Set how much the AI does alone, and pause it any time.",
+      say: "And you always stay in charge! Decide how much the AI does on its own, and pause it whenever you like.",
+    },
+    {
+      start: 32,
+      title: "Marketing that runs itself.",
+      text: SITE_NAME,
+      say: `${SITE_NAME}. Marketing that runs itself!`,
+    },
+  ] satisfies VideoPart[],
+} as const;
+
+/** The part of the video that is on screen at `seconds`. */
+export function videoPartAt(seconds: number): VideoPart | undefined {
+  return [...VIDEO_TOUR.parts].reverse().find((part) => seconds >= part.start);
+}
+
 export type TourStep = { target: string; label: string; say: string; audio: string };
 
 /**
@@ -246,8 +337,21 @@ export function structuredData(origin: string): Record<string, unknown> {
         operatingSystem: "Web",
         url: `${origin}/`,
         description: SITE_DESCRIPTION,
-        image: `${origin}/landing/setup-goals.webp`,
+        image: `${origin}${VIDEO_TOUR.poster}`,
         featureList: FEATURES.map((f) => f.title),
+        publisher: { "@id": `${origin}/#organization` },
+      },
+      {
+        "@type": "VideoObject",
+        "@id": `${origin}/#tour-video`,
+        name: VIDEO_TOUR.title,
+        description: VIDEO_TOUR.parts.map((part) => `${part.title} ${part.text}`).join(" "),
+        transcript: VIDEO_TOUR.parts.map((part) => part.say).join(" "),
+        thumbnailUrl: [`${origin}${VIDEO_TOUR.poster}`],
+        contentUrl: `${origin}${VIDEO_TOUR.mp4}`,
+        uploadDate: `${VIDEO_TOUR.recorded}T00:00:00+05:30`,
+        duration: `PT${VIDEO_TOUR.seconds}S`,
+        inLanguage: "en-IN",
         publisher: { "@id": `${origin}/#organization` },
       },
       {

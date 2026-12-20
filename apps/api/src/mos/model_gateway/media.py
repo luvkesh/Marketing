@@ -14,9 +14,16 @@ decided 2026-12-18; ``providers/bedrock_media.py``), turned on with
 ``MOS_MEDIA_PROVIDER=bedrock``. Without it, staging and production run with no media
 provider (``build_media_gateway`` returns None and callers say generation is unavailable);
 local and CI use the deterministic fake.
+
+Image edits (``MediaGateway.edit``, task type ``media.image_edit``) start from a picture the
+brand already keeps: ``remove_background`` cuts the subject out, and ``inpaint`` repaints
+the part of the picture a mask marks from a prompt. They run on Stability AI Image Services
+on Bedrock, each priced per output image, with the same quotas, spend limit, fallback and
+ledger rows as a generated image.
 """
 
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -40,9 +47,11 @@ from mos.model_gateway.types import (
     ProviderRejectedError,
     ProviderUnavailableError,
 )
+from mos.plans import credits
+from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v2.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v3.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -84,6 +93,73 @@ class GeneratedImage:
     width: int
     height: int
     provider_request_id: str | None = None
+
+
+EDIT_TASK_TYPE: Final = "media.image_edit"
+EditOperation = Literal["remove_background", "inpaint"]
+EDIT_OPERATIONS: Final[tuple[EditOperation, ...]] = ("remove_background", "inpaint")
+# What Stability AI Image Services take as the picture to edit (AWS docs, Stability AI
+# Image Services, read 2026-12-19): JPEG, PNG or WebP, every side at least 64 pixels, at
+# most 9,437,184 pixels, and an aspect ratio between 1:2.5 and 2.5:1.
+EDIT_SOURCE_TYPES: Final = ("image/jpeg", "image/png", "image/webp")
+EDIT_MIN_SIDE: Final = 64
+EDIT_MAX_PIXELS: Final = 9_437_184
+EDIT_MAX_ASPECT: Final = 2.5
+
+
+@dataclass(frozen=True)
+class SourceImage:
+    """The picture an edit starts from."""
+
+    content: bytes
+    mime: str
+    width: int
+    height: int
+
+    def __post_init__(self) -> None:
+        if self.mime not in EDIT_SOURCE_TYPES:
+            raise ValueError("the picture to edit is a JPEG, PNG or WebP image")
+        if min(self.width, self.height) < EDIT_MIN_SIDE:
+            raise ValueError(f"the picture to edit needs {EDIT_MIN_SIDE} pixels a side or more")
+        if self.width * self.height > EDIT_MAX_PIXELS:
+            raise ValueError(f"the picture to edit has at most {EDIT_MAX_PIXELS} pixels")
+        if max(self.width, self.height) > EDIT_MAX_ASPECT * min(self.width, self.height):
+            raise ValueError("the picture to edit is no longer than 2.5 times its short side")
+
+
+@dataclass(frozen=True)
+class EditRequest:
+    """An edit of a picture. ``remove_background`` takes the picture alone and gives a PNG
+    whose background is transparent. ``inpaint`` takes a prompt and a mask (a PNG of the
+    picture's size: white is repainted, black is kept) and gives the picture with the
+    white part drawn from the prompt. The same request with the same seed asks for the
+    same picture."""
+
+    operation: EditOperation
+    image: SourceImage
+    prompt: str | None = None
+    mask: bytes | None = None
+    negative_prompt: str | None = None
+    seed: int = 0
+    output_format: ImageFormat = "png"
+
+    def __post_init__(self) -> None:
+        if self.operation not in EDIT_OPERATIONS:
+            raise ValueError(f"an edit is one of {', '.join(EDIT_OPERATIONS)}")
+        if not 0 <= self.seed <= MAX_SEED:
+            raise ValueError(f"the seed is 0 to {MAX_SEED}")
+        if self.negative_prompt is not None and len(self.negative_prompt) > MAX_PROMPT:
+            raise ValueError(f"the negative prompt takes at most {MAX_PROMPT} characters")
+        if self.operation == "remove_background":
+            if self.prompt is not None or self.mask is not None or self.negative_prompt:
+                raise ValueError("removing the background takes the picture alone")
+            if self.output_format != "png":
+                raise ValueError("a picture without its background is a PNG")
+            return
+        if self.prompt is None or not self.prompt.strip() or len(self.prompt) > MAX_PROMPT:
+            raise ValueError(f"the prompt needs 1 to {MAX_PROMPT} characters")
+        if not self.mask:
+            raise ValueError("inpainting needs a mask of the part to repaint")
 
 
 VIDEO_TASK_TYPE: Final = "media.video"
@@ -176,6 +252,15 @@ class MediaProvider(Protocol):
     terms: str
 
     async def image(self, route: MediaRoute, request: ImageRequest) -> GeneratedImage: ...
+
+
+class EditProvider(Protocol):
+    """A provider that edits pictures; the answer is an image as for a generated one."""
+
+    name: str
+    terms: str
+
+    async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage: ...
 
 
 class _PriceIn(BaseModel):
@@ -310,14 +395,20 @@ class MediaGateway:
         quotas: quota.QuotaDefaults | None = None,
         ledger: async_sessionmaker[AsyncSession] | None = None,
         video_routes: list[MediaRoute] | None = None,
+        edit_routes: dict[EditOperation, list[MediaRoute]] | None = None,
     ) -> None:
         if not routes:
             raise ValueError("a media gateway needs at least one route")
         video_routes = video_routes or []
-        missing = sorted({r.provider for r in [*routes, *video_routes]} - set(providers))
+        edit_routes = {op: list(found) for op, found in (edit_routes or {}).items() if found}
+        editing = [r for found in edit_routes.values() for r in found]
+        every = [*routes, *video_routes, *editing]
+        missing = sorted({r.provider for r in every} - set(providers))
         if missing:
             raise ValueError(f"routes use unconfigured providers: {', '.join(missing)}")
-        unpriced = [f"{r.provider}/{r.model}" for r in routes if prices.price(r) is None]
+        unpriced = [
+            f"{r.provider}/{r.model}" for r in [*routes, *editing] if prices.price(r) is None
+        ]
         unpriced += [
             f"{r.provider}/{r.model}@{res}"
             for r in video_routes
@@ -327,6 +418,7 @@ class MediaGateway:
         if unpriced:
             raise ValueError(f"routes without a price: {', '.join(unpriced)}")
         self._video_routes = video_routes
+        self._edit_routes = edit_routes
         self._providers = providers
         self._routes = routes
         self._prices = prices
@@ -352,6 +444,10 @@ class MediaGateway:
     def video_routes(self) -> tuple[MediaRoute, ...]:
         return tuple(self._video_routes)
 
+    def edit_routes(self, operation: EditOperation) -> tuple[MediaRoute, ...]:
+        """The routes that make this edit, in order; none where it is not offered."""
+        return tuple(self._edit_routes.get(operation, ()))
+
     def video_cost(self, route: MediaRoute, request: VideoRequest) -> int:
         """Nanos the video costs once made: its seconds at the route's price."""
         found = self._prices.video_price(route, request.resolution)
@@ -372,6 +468,16 @@ class MediaGateway:
         assert found is not None  # noqa: S101 (checked for every route at construction)
         return found
 
+    @staticmethod
+    def _credit_key(generation_id: UUID) -> str:
+        return f"media:{generation_id}"
+
+    @staticmethod
+    def video_credits(request: VideoRequest) -> tuple[Action, int]:
+        """The price list's action for a video and how many of it: a started 5 seconds each."""
+        action: Action = "video_5s_720p" if request.resolution == "720p" else "video_5s_540p"
+        return action, -(-request.seconds // 5)
+
     async def image(
         self,
         session: AsyncSession,
@@ -382,28 +488,80 @@ class MediaGateway:
         max_cost_nanos: int | None = None,
         attribution: Attribution = NO_ATTRIBUTION,
     ) -> ImageGeneration:
+        async def call(route: MediaRoute) -> GeneratedImage:
+            return await self._providers[route.provider].image(route, request)
+
+        return await self._make(
+            session, ctx, self._routes, call, TASK_TYPE, brand_id, max_cost_nanos, attribution
+        )
+
+    async def edit(
+        self,
+        session: AsyncSession,
+        ctx: OrgContext,
+        request: EditRequest,
+        *,
+        brand_id: UUID | None = None,
+        max_cost_nanos: int | None = None,
+        attribution: Attribution = NO_ATTRIBUTION,
+    ) -> ImageGeneration:
+        """Edits the picture on the first route for the operation that answers, as
+        ``image`` does: quotas first, the spend limit per route, every attempt in the
+        ledger (task type ``media.image_edit``), and only a made picture billed."""
+        routes = self._edit_routes.get(request.operation)
+        if not routes:
+            raise ValueError(f"this media gateway does not {request.operation}")
+
+        async def call(route: MediaRoute) -> GeneratedImage:
+            provider = self._providers[route.provider]
+            if not hasattr(provider, "edit"):
+                raise ValueError(f"{route.provider} edits no pictures")
+            editor: EditProvider = provider  # type: ignore[assignment]
+            return await editor.edit(route, request)
+
+        return await self._make(
+            session, ctx, routes, call, EDIT_TASK_TYPE, brand_id, max_cost_nanos, attribution,
+            operation=request.operation,
+        )  # fmt: skip
+
+    async def _make(
+        self,
+        session: AsyncSession,
+        ctx: OrgContext,
+        routes: list[MediaRoute],
+        call: Callable[[MediaRoute], Awaitable[GeneratedImage]],
+        task_type: str,
+        brand_id: UUID | None,
+        max_cost_nanos: int | None,
+        attribution: Attribution,
+        *,
+        operation: str | None = None,
+    ) -> ImageGeneration:
         if max_cost_nanos is not None and max_cost_nanos <= 0:
             raise ValueError("max_cost_nanos must be positive")
         # Raises QuotaExceededError before anything is called or written.
         await quota.check(session, ctx, self._quotas)
         generation_id = uuid7()
+        # An organization on a priced plan needs the credits for a picture before any
+        # provider is called (409 credits_exhausted), and pays once the picture is made.
+        metered = await credits.require(session, ctx, "image")
         attempts: list[MediaAttempt] = []
         image: GeneratedImage | None = None
         served: MediaRoute | None = None
         stopped = False
-        for route in self._routes:
+        for route in routes:
             spent = sum(a.cost_nanos for a in attempts)
             if max_cost_nanos is not None and self.price(route) > max_cost_nanos - spent:
                 stopped = True
                 break
             started = time.monotonic()
             try:
-                made = await self._providers[route.provider].image(route, request)
+                made = await call(route)
             except ProviderUnavailableError as exc:
                 attempts.append(
                     await self._record(
                         session, ctx, brand_id, generation_id, attempts, route, started,
-                        "failed", attribution, error=(exc.kind, exc.detail),
+                        "failed", attribution, error=(exc.kind, exc.detail), task_type=task_type,
                     )
                 )  # fmt: skip
                 continue
@@ -412,6 +570,7 @@ class MediaGateway:
                     await self._record(
                         session, ctx, brand_id, generation_id, attempts, route, started,
                         "rejected", attribution, error=(exc.kind, exc.detail),
+                        task_type=task_type,
                     )
                 )  # fmt: skip
                 break
@@ -419,27 +578,30 @@ class MediaGateway:
                 await self._record(
                     session, ctx, brand_id, generation_id, attempts, route, started,
                     "succeeded", attribution, provider_request_id=made.provider_request_id,
+                    task_type=task_type,
                 )
             )  # fmt: skip
             image, served = made, route
             break
         result = ImageGeneration(generation_id, image, served, tuple(attempts), stopped)
+        if metered and image is not None:
+            await credits.spend(
+                session, ctx, "image", key=self._credit_key(generation_id), by="media gateway"
+            )
+        data: dict[str, object] = {
+            "task_type": task_type,
+            "status": result.status,
+            "provider": served.provider if served else None,
+            "model": served.model if served else None,
+            "attempts": len(attempts),
+            "cost_nanos": result.cost_nanos,
+            "max_cost_nanos": max_cost_nanos,
+            "currency": self._prices.currency,
+        }
+        if operation is not None:
+            data["operation"] = operation
         await audit.record(
-            session,
-            ctx,
-            "media.generation",
-            "model_generation",
-            generation_id,
-            {
-                "task_type": TASK_TYPE,
-                "status": result.status,
-                "provider": served.provider if served else None,
-                "model": served.model if served else None,
-                "attempts": len(attempts),
-                "cost_nanos": result.cost_nanos,
-                "max_cost_nanos": max_cost_nanos,
-                "currency": self._prices.currency,
-            },
+            session, ctx, "media.generation", "model_generation", generation_id, data
         )
         return result
 
@@ -471,6 +633,13 @@ class MediaGateway:
         for status in await quota.statuses(session, ctx, self._quotas):
             if status.used_nanos + pending_nanos + cheapest > status.limit_nanos:
                 raise quota.QuotaExceededError(status)
+        action, units = self.video_credits(request)
+        # A priced plan pays for the video before the provider is asked (starting is quick,
+        # and a started job cannot be left unpaid); it is given back if no video comes of it.
+        paid = await credits.spend(
+            session, ctx, action, key=self._credit_key(generation_id), by="media gateway",
+            units=units,
+        )  # fmt: skip
         outcome: VideoStart | None = None
         for route in self._video_routes:
             cost = self.video_cost(route, request)
@@ -506,6 +675,11 @@ class MediaGateway:
         if outcome is None:
             last = attempts[-1].error_kind if attempts else None
             outcome = VideoStart(generation_id, None, None, len(attempts), 0, "unavailable", last)
+        if paid and outcome.status != "started":
+            await credits.refund(
+                session, ctx, key=self._credit_key(generation_id), by="media gateway",
+                reason=f"the video did not start ({outcome.status})",
+            )  # fmt: skip
         await audit.record(
             session,
             ctx,
@@ -562,6 +736,11 @@ class MediaGateway:
             provider_request_id=provider_request_id, task_type=VIDEO_TASK_TYPE,
             cost=self.video_cost(started.route, request) if succeeded else 0,
         )  # fmt: skip
+        if not succeeded:
+            await credits.refund(
+                session, ctx, key=self._credit_key(started.generation_id), by="media gateway",
+                reason="the video was not made",
+            )  # fmt: skip
         await audit.record(
             session,
             ctx,
@@ -643,8 +822,8 @@ def build_media_gateway(
 ) -> MediaGateway | None:
     """The media gateway for this process, or None when no provider is set. Bedrock
     (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
-    unavailable, and Luma Ray2 video when a video output location is set. The fake
-    provider is for local and CI only."""
+    unavailable, Luma Ray2 video when a video output location is set, and Stability AI
+    Image Services for edits. The fake provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
     if chosen == "none":
@@ -682,6 +861,9 @@ def build_media_gateway(
             video_routes=(
                 [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
             ),
+            edit_routes={
+                op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
+            },
         )
     if live:
         raise ValueError("the fake media provider is for local and CI only")
@@ -694,4 +876,8 @@ def build_media_gateway(
         quotas=quotas,
         ledger=ledger,
         video_routes=[MediaRoute("fake", "fake-video-1")],
+        edit_routes={
+            "remove_background": [MediaRoute("fake", "fake-cutout-1")],
+            "inpaint": [MediaRoute("fake", "fake-inpaint-1")],
+        },
     )

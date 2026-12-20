@@ -46,6 +46,11 @@ jobs:
       TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}
       # The audience the API expects in access tokens (WorkOS AuthKit: the environment client id).
       TF_VAR_oidc_audience: ${{ vars.OIDC_AUDIENCE || 'mos-api' }}
+      # Platform admin (/admin): the admin sign-in's own WorkOS app, who may use it (a JSON
+      # list of WorkOS user ids), and whether WorkOS requires MFA for every sign-in.
+      TF_VAR_admin_oidc_client_id: ${{ vars.ADMIN_OIDC_CLIENT_ID }}
+      TF_VAR_platform_admin_subjects: ${{ vars.PLATFORM_ADMIN_SUBJECTS || '[]' }}
+      TF_VAR_step_up_provider_requires_mfa: ${{ vars.WORKOS_MFA_REQUIRED || 'false' }}
       TF_VAR_temporal_address: ${{ vars.TEMPORAL_ADDRESS }}
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
       TF_VAR_temporal_api_key: ${{ secrets.TEMPORAL_API_KEY }}

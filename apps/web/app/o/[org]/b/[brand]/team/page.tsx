@@ -1,6 +1,7 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, EmptyState, Field, InlineAlert, Input, OptionTiles, PageHeader, Segmented, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import {
   brandSummary,
@@ -12,9 +13,9 @@ import {
 } from "@/lib/team";
 
 import { changeRole, invite, setMemberStatus, withdrawInvitation } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export default async function Team({
   params,
@@ -24,6 +25,8 @@ export default async function Team({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = teamMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/team`;
   const client = await api(base);
@@ -184,27 +187,34 @@ export default async function Team({
                   ))}
                 </Select>
               </Field>
-              <fieldset className="flex flex-col gap-2 text-sm">
-                <legend className="mb-1 text-[13px] font-medium">Brands</legend>
-                {myBrands === null ? (
-                  <label className="flex items-center gap-2">
-                    <input type="radio" name="brands" value="all" defaultChecked />
-                    All brands, including ones added later
-                  </label>
-                ) : null}
-                <label className="flex items-center gap-2">
-                  <input type="radio" name="brands" value="some" defaultChecked={myBrands !== null} />
-                  Only these brands
-                </label>
-                <div className="ml-6 flex flex-wrap gap-x-4 gap-y-1">
-                  {invitable.map((b) => (
-                    <label key={b.id} className="flex items-center gap-2">
-                      <input type="checkbox" name="brand_id" value={b.id} />
-                      {b.name}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <Segmented
+                name="brands"
+                legend="Brands"
+                defaultValue={myBrands === null ? "all" : "some"}
+                options={[
+                  ...(myBrands === null
+                    ? [
+                        {
+                          value: "all",
+                          label: "All brands, including ones added later",
+                          icon: <Art name="globe" size={24} />,
+                        },
+                      ]
+                    : []),
+                  { value: "some", label: "Only these brands", icon: <Art name="building" size={24} /> },
+                ]}
+              />
+              <OptionTiles
+                multiple
+                name="brand_id"
+                legend="Brands to share"
+                hideLegend
+                options={invitable.map((b) => ({
+                  value: b.id,
+                  label: b.name,
+                  icon: <Art name="building" size={44} />,
+                }))}
+              />
             </ActionForm>
           </Card>
         ) : (

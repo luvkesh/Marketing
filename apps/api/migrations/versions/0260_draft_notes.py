@@ -5,7 +5,7 @@ adaptation, or a suggested change to a passage of it, kept until a newer version
 it, the writer answers or a person sets it aside.
 
 Revision ID: 0260
-Revises: 0220
+Revises: 0271
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0260"
-down_revision = "0220"
+down_revision = "0271"
 branch_labels = None
 depends_on = None
 

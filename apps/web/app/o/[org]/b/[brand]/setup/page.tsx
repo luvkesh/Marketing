@@ -1,22 +1,43 @@
-import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import {
+  AiBadge,
+  Badge,
+  Button,
+  ChipChoice,
+  ChipInput,
+  Field,
+  HintBubble,
+  InlineAlert,
+  Input,
+  Orbit,
+  PictureChoice,
+  QuestionCard,
+  RangeChoice,
+  ScanChecklist,
+  Select,
+  StepBar,
+  StepRail,
+  Textarea,
+} from "@mos/ui";
+import { ArrowLeft, ArrowRight, AtSign, Globe } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
-import { GOAL_ART, STEP_ART } from "@/lib/art";
+import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
+import { brandTimeZone } from "@/lib/brand-time";
 import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   AD_PLATFORMS,
-  BUSINESS_MODEL_LABEL,
   BUSINESS_MODELS,
   COUNTRIES,
   QUICK_GOALS,
   STEPS,
-  type Progress,
   type StepKey,
   adAccountShown,
   adPlatformLabel,
@@ -26,63 +47,81 @@ import {
   stepOf,
   stepsLeft,
 } from "@/lib/onboarding";
+import {
+  CHANNEL_PICKS,
+  LANGUAGE_PICKS,
+  MODEL_PICTURE,
+  businessPrefill,
+  flagOf,
+  instagramPrefill,
+  spendStops,
+  suggestedGoals,
+} from "@/lib/setup-prefill";
+import { readFailure, readProgress, scanState } from "@/lib/website-scan";
 
 import { startSignIn } from "../integrations/actions";
-import { addAdAccount, addCompetitor, removeAdAccount, removeCompetitor, saveBusiness, saveGoals } from "./actions";
+import { addAdAccount, addCompetitor, removeAdAccount, removeCompetitor, saveBusiness, saveGoals, startSetup } from "./actions";
 
 type Params = { org: string; brand: string };
 
-function Stepper({ base, current, progress }: { base: string; current: StepKey; progress: Progress }) {
-  return (
-    <nav aria-label="Setup steps" className="mb-6">
-      <ol className="flex flex-wrap gap-2">
-        {STEPS.map((s) => {
-          const here = s.key === current;
-          const done = progress[s.key];
-          return (
-            <li key={s.key}>
-              <Link
-                href={`${base}?step=${s.key}`}
-                aria-current={here ? "step" : undefined}
-                className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] ${
-                  here ? "border-accent bg-accent/10 font-medium text-fg" : "border-border text-fg-muted hover:text-fg"
-                }`}
-              >
-                {done ? (
-                  <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-success text-surface">
-                    <Check className="size-3" />
-                  </span>
-                ) : (
-                  <Art name={STEP_ART[s.key] ?? "sparkles"} size={26} eager className="size-6.5" />
-                )}
-                {s.label}
-                {done ? <span className="sr-only">(done)</span> : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+/** A hand-written line from the AI team under each step. */
+const HINT: Record<Exclude<StepKey, "done">, string> = {
+  start: "About a minute. We only read public pages.",
+  business: "Filled in from your site. Just fix what's off.",
+  website: "Tick what looks like you.",
+  goals: "Pick two or three. Dream big.",
+  competitors: "Two or three is plenty.",
+  ads: "Only account numbers. Never a password.",
+  accounts: "You sign in on each platform's own page.",
+};
+
+/** The pictures circling the scan, in the gold and emerald 3D set. */
+const ORBIT_ART: readonly ArtName[] = ["palette", "images", "package", "users", "target", "megaphone", "star", "search"];
+
+function BackLink({ base, step }: { base: string; step: StepKey }) {
+  const back = previousStep(step);
+  return back ? (
+    <Link href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
+      <ArrowLeft aria-hidden="true" className="size-4" />
+      Back
+    </Link>
+  ) : (
+    <span />
   );
 }
 
-/** Back and "skip for now" under each step; saving moves on by itself. */
-function StepFooter({ base, step }: { base: string; step: StepKey }) {
-  const back = previousStep(step);
+function SkipLink({ base, step }: { base: string; step: StepKey }) {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
-      {back ? (
-        <Link href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-fg-muted hover:text-fg">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Back
+    <Link href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
+      Skip for now
+    </Link>
+  );
+}
+
+/** The bar under a step whose saving happens inside it (lists that add one at a time). */
+function ContinueBar({ base, step, hint, href }: { base: string; step: StepKey; hint: string; href?: string }) {
+  return (
+    <StepBar start={<BackLink base={base} step={step} />}>
+      <HintBubble className="hidden md:inline-flex">{hint}</HintBubble>
+      <Button asChild>
+        <Link href={href ?? `${base}?step=${nextStep(step)}`}>
+          Continue
+          <ArrowRight aria-hidden="true" />
         </Link>
-      ) : (
-        <span />
-      )}
-      <Link href={`${base}?step=${nextStep(step)}`} className="font-medium text-accent hover:underline">
-        Skip for now
-      </Link>
-    </div>
+      </Button>
+    </StepBar>
+  );
+}
+
+function OrbitArt({ busy = false, centre = "sparkles" }: { busy?: boolean; centre?: ArtName }) {
+  return (
+    <Orbit
+      busy={busy}
+      centre={<Art name={centre} size={128} eager />}
+      items={ORBIT_ART.map((name) => (
+        <Art key={name} name={name} size={52} eager />
+      ))}
+    />
   );
 }
 
@@ -91,10 +130,11 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string }>;
+  searchParams: Promise<{ step?: string; reading?: string }>;
 }) {
   const { org, brand } = await params;
-  const step = stepOf((await searchParams).step);
+  const query = await searchParams;
+  const step = stepOf(query.step);
   const brandBase = `/o/${org}/b/${brand}`;
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
@@ -112,431 +152,561 @@ export default async function Setup({
       .then((r) => r.data ?? []),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
   ]);
+  const read = reads[0] ?? null;
+  const state = scanState(read, scan);
+  // The first step waits on the scan it started, then moves on to the answers it filled in.
+  const waiting = step === "start" && query.reading === "1";
+  if (waiting && state === "ready") redirect(`${base}?step=business`);
+  const found = scan && scan.status === "scanned" ? scan.found : null;
+
   const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts, scan });
   const left = stepsLeft(progress);
   const info = STEPS.find((s) => s.key === step);
+  const rail = (
+    <StepRail
+      title="Setup steps"
+      note="About 3 minutes"
+      steps={[
+        ...STEPS.map((s) => ({
+          key: s.key,
+          label: s.label,
+          href: `${base}?step=${s.key}`,
+          state: progress[s.key] ? ("done" as const) : ("todo" as const),
+          current: s.key === step,
+          art: <Art name={STEP_ART[s.key] ?? "sparkles"} size={20} small eager />,
+        })),
+      ]}
+    />
+  );
 
-  return (
-    <div className="mx-auto w-full max-w-3xl">
-      <PageHeader
-        title="Set up your business"
-        description={
-          left === 0
-            ? "Every step is done. Come back any time to change an answer."
-            : `${left} of ${STEPS.length} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`
-        }
-      />
-      <Stepper base={base} current={step} progress={progress} />
+  const prefill = businessPrefill(profile?.content, found, markets.map((m) => m.country));
+  const instagram = instagramPrefill(profile?.content, found);
+  const fromSite = (yes: boolean) => (yes ? <AiBadge /> : null);
+  // The main market's currency: the first of the business's countries in the step's own order.
+  const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
+  const stops = spendStops(currency);
+  const savedSpend = profile?.content.marketing_budget_summary ?? "";
+  const spendAt = Math.max(
+    stops.findIndex((s) => s.value === savedSpend),
+    0,
+  );
 
-      {info ? (
-        <Card role="region" aria-label={info.label}>
-          <div className="mb-6 flex items-center gap-4">
-            <Art name={STEP_ART[info.key] ?? "sparkles"} size={88} eager className="art-float size-22 shrink-0 drop-shadow-lg" />
-            <div className="min-w-0">
-              <h2 className="text-lg font-semibold">{info.label}</h2>
-              <p className="text-sm text-fg-muted">{info.intro}</p>
-            </div>
-          </div>
-
-          {step === "business" ? (
-            <ActionForm action={saveBusiness.bind(null, org, brand)} submitLabel="Save and continue">
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field id="business_category" label="What kind of business is it?" hint="e.g. online travel agency, bakery">
-                  <Input
-                    id="business_category"
-                    name="business_category"
-                    defaultValue={profile?.content.business_category ?? ""}
-                    maxLength={200}
-                    required
-                  />
-                </Field>
-                <Field id="industry" label="Industry" hint="e.g. travel, food, fashion">
-                  <Input id="industry" name="industry" defaultValue={profile?.content.industry ?? ""} maxLength={200} />
-                </Field>
-              </div>
-              <Field id="products_and_services_summary" label="What do you sell?" hint="A sentence or two is enough.">
-                <Textarea
-                  id="products_and_services_summary"
-                  name="products_and_services_summary"
-                  defaultValue={profile?.content.products_and_services_summary ?? ""}
-                  maxLength={4000}
-                  required
-                />
-              </Field>
-              <fieldset>
-                <legend className="mb-1.5 text-[13px] font-medium">Who do you sell to?</legend>
-                <div className="flex flex-wrap gap-4">
-                  {BUSINESS_MODELS.map((m) => (
-                    <label key={m} className="flex items-center gap-1.5 text-sm">
-                      <input
-                        type="checkbox"
-                        name="business_models"
-                        value={m}
-                        defaultChecked={profile?.content.business_models?.includes(m)}
-                      />
-                      {BUSINESS_MODEL_LABEL[m]}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className="mb-1.5 text-[13px] font-medium">Which countries do you sell in?</legend>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {COUNTRIES.map((c) => {
-                    const added = markets.some((m) => m.country === c.code);
-                    return (
-                      <label key={c.code} className="flex items-center gap-1.5 text-sm">
-                        <input
-                          type="checkbox"
-                          name="countries"
-                          value={c.code}
-                          defaultChecked={added || (markets.length === 0 && c.code === "IN")}
-                          disabled={added}
-                        />
-                        {c.name}
-                      </label>
-                    );
-                  })}
-                </div>
-                <p className="mt-1.5 text-[13px] text-fg-muted">
-                  Other countries, and removing one, are on the{" "}
-                  <Link className="text-accent hover:underline" href={`${brandBase}/catalog`}>
-                    Products
-                  </Link>{" "}
-                  page.
-                </p>
-              </fieldset>
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field id="sales_channels" label="Where do people buy from you?" hint="Separate with commas, e.g. website, app, shop">
-                  <Input id="sales_channels" name="sales_channels" defaultValue={(profile?.content.sales_channels ?? []).join(", ")} />
-                </Field>
-                <Field id="languages" label="Languages you speak to customers in" hint="Separate with commas, e.g. English, Hindi">
-                  <Input id="languages" name="languages" defaultValue={(profile?.content.languages ?? []).join(", ") || "English"} />
-                </Field>
-              </div>
-              <Field
-                id="website"
-                label="Your website (optional)"
-                hint="We read its public pages to find your colours, fonts, logo and products, and how you describe yourself."
-              >
-                <Input id="website" name="website" placeholder="example.com" maxLength={300} />
-              </Field>
-              <label className="-mt-2 flex items-center gap-1.5 text-sm">
-                <input type="checkbox" name="confirm_website" />
-                This is our own website, and the AI may read it
-              </label>
-              <Disclosure keepMounted label="More about you (optional)" openLabel="Fewer questions">
-                <div className="flex flex-col gap-4">
-                  <Field id="unique_selling_propositions" label="Why do customers pick you?" hint="One reason per line.">
-                    <Textarea
-                      id="unique_selling_propositions"
-                      name="unique_selling_propositions"
-                      defaultValue={(profile?.content.unique_selling_propositions ?? []).join("\n")}
-                    />
-                  </Field>
-                  <Field
-                    id="marketing_budget_summary"
-                    label="Roughly what do you spend on marketing?"
-                    hint="In your own words, e.g. about INR 2 lakh a month. Spending limits are set separately, on Budgets."
-                  >
-                    <Input
-                      id="marketing_budget_summary"
-                      name="marketing_budget_summary"
-                      defaultValue={profile?.content.marketing_budget_summary ?? ""}
-                      maxLength={1000}
-                    />
-                  </Field>
-                </div>
-              </Disclosure>
-            </ActionForm>
-          ) : null}
-
-          {step === "website" ? (
-            <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={reads[0] ?? null} scan={scan} />
-          ) : null}
-
-          {step === "goals" ? (
-            <>
-              {objectives.length ? (
-                <div className="mb-4">
-                  <p className="mb-1.5 text-[13px] font-medium">Your goals so far</p>
-                  <ul className="flex flex-wrap gap-2">
-                    {objectives.map((o) => (
-                      <li key={o.id}>
-                        <Badge tone="success">{o.name}</Badge>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              <ActionForm action={saveGoals.bind(null, org, brand)} submitLabel="Save and continue">
-                <fieldset>
-                  <legend className="mb-1.5 text-[13px] font-medium">What should marketing do for you?</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {QUICK_GOALS.map((g) => {
-                      const has = objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase());
-                      return (
-                        <label
-                          key={g.name}
-                          className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors duration-150 hover:border-accent/40 hover:bg-accent-soft/40 has-checked:border-accent has-checked:bg-accent-soft/60"
-                        >
-                          <input type="checkbox" name="goals" value={g.name} defaultChecked={has} disabled={has} />
-                          <Art name={GOAL_ART[g.name] ?? "sparkles"} size={48} className="size-12 shrink-0 drop-shadow-md" />
-                          <span className="min-w-0">
-                            <span className="font-medium">{g.name}</span>
-                            <span className="block text-[13px] text-fg-muted">{g.hint}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-                <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
-                  <Field id="own_goal" label="Or write your own (optional)">
-                    <Input id="own_goal" name="own_goal" maxLength={200} placeholder="e.g. Fill the Goa tours for December" />
-                  </Field>
-                  <Field id="own_category" label="Kind of goal">
-                    <Select id="own_category" name="own_category" defaultValue="other">
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {human(c)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                </div>
-                <p className="text-[13px] text-fg-muted">
-                  Goals run for the next 12 months. The number that shows each one is working, and which matters most, are
-                  set on the{" "}
-                  <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
-                    Goals
-                  </Link>{" "}
-                  page.
-                </p>
-              </ActionForm>
-            </>
-          ) : null}
-
-          {step === "competitors" ? (
-            <div className="flex flex-col gap-5">
-              {competitors.length ? (
-                <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="Your competitors">
-                  {competitors.map((c) => (
-                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                      <div>
-                        <p className="font-medium">{c.name}</p>
-                        <p className="text-[13px] text-fg-muted">
-                          {[...c.domains, ...(c.social_handles.instagram ? [`Instagram @${c.social_handles.instagram}`] : [])].join(
-                            " · ",
-                          ) || "No website given"}
-                        </p>
-                      </div>
-                      <ActionForm
-                        action={removeCompetitor.bind(null, org, brand, c.id)}
-                        submitLabel="Remove"
-                        pendingLabel="Removing…"
-                        variant="secondary"
-                        className="flex items-center gap-2"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
-              )}
-              <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
-                <div className="grid gap-4 md:grid-cols-3">
-                  <Field id="competitor_name" label="Name">
-                    <Input id="competitor_name" name="name" required maxLength={200} />
-                  </Field>
-                  <Field id="competitor_website" label="Website (optional)">
-                    <Input id="competitor_website" name="website" placeholder="example.com" maxLength={300} />
-                  </Field>
-                  <Field id="competitor_instagram" label="Instagram (optional)">
-                    <Input id="competitor_instagram" name="instagram" placeholder="@example" maxLength={100} />
-                  </Field>
-                </div>
-                <Field id="competitor_notes" label="What they do better or worse than you (optional)">
-                  <Input id="competitor_notes" name="notes" maxLength={2000} />
-                </Field>
-              </ActionForm>
-              <div>
-                <Button asChild>
-                  <Link href={`${base}?step=${nextStep("competitors")}`}>
-                    Continue
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {step === "ads" ? (
-            <div className="flex flex-col gap-5">
-              {adAccounts.length ? (
-                <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="Your ad accounts">
-                  {adAccounts.map((a) => (
-                    <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                      <div>
-                        <p className="font-medium">
-                          {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
-                        </p>
-                        <p className="text-[13px] text-fg-muted">
-                          {[
-                            a.display_name,
-                            a.manager_ref ? `under ${adAccountShown(a.platform, a.manager_ref)}` : null,
-                            a.currency,
-                            "waiting to be connected",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <ActionForm
-                        action={removeAdAccount.bind(null, org, brand, a.id)}
-                        submitLabel="Remove"
-                        pendingLabel="Removing…"
-                        variant="secondary"
-                        className="flex items-center gap-2"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-fg-muted">No ad accounts yet. Skip this step if you don&apos;t run ads.</p>
-              )}
-              <ActionForm action={addAdAccount.bind(null, org, brand)} submitLabel="Add ad account" resetOnSuccess variant="secondary">
-                <Field id="ad_platform" label="Where you advertise">
-                  <Select id="ad_platform" name="platform" defaultValue="meta_ads">
-                    {AD_PLATFORMS.map((p) => (
-                      <option key={p.key} value={p.key}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field id="ad_account_ref" label="Ad account ID" hint={AD_PLATFORMS.map((p) => p.account).join(" ")}>
-                    <Input id="ad_account_ref" name="account_ref" required maxLength={40} placeholder="e.g. 123-456-7890" />
-                  </Field>
-                  <Field id="ad_manager_ref" label="Business or manager account ID (optional)" hint={AD_PLATFORMS.map((p) => p.manager).join(" ")}>
-                    <Input id="ad_manager_ref" name="manager_ref" maxLength={40} />
-                  </Field>
-                  <Field id="ad_display_name" label="Name (optional)" hint="What you call it, e.g. Main ads account.">
-                    <Input id="ad_display_name" name="display_name" maxLength={200} />
-                  </Field>
-                  <Field id="ad_currency" label="Currency the account pays in">
-                    <Select id="ad_currency" name="currency" defaultValue="INR">
-                      {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </Select>
-                  </Field>
-                </div>
-              </ActionForm>
-              <p className="text-[13px] text-fg-muted">
-                The accounts connect through Meta&apos;s and Google&apos;s own sign-in once this app&apos;s ads access is
-                approved. That approval is a one-time setup by whoever runs this app, not something you do. Spending limits
-                are set on the{" "}
-                <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
-                  Budgets
-                </Link>{" "}
-                page.
-              </p>
-              <div>
-                <Button asChild>
-                  <Link href={`${base}?step=${nextStep("ads")}`}>
-                    Continue
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {step === "accounts" ? (
-            <div className="flex flex-col gap-5">
-              {accounts.length ? (
-                <ul className="flex flex-col gap-2" aria-label="Connected accounts">
-                  {accounts.map((a) => (
-                    <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="font-medium">{a.display_name}</span>
-                      <span className="text-fg-muted">{platformLabel(a.platform)}</span>
-                      <Badge tone={statusTone(a.status)}>{statusLabel(a.status)}</Badge>
-                      {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
-                {connectors
-                  .filter((c) => c.sign_in)
-                  .map((c) => (
-                    <li key={c.platform} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
-                      <div>
-                        <p className="font-medium">{platformLabel(c.platform)}</p>
-                        <p className="text-[13px] text-fg-muted">
-                          {c.connectable
-                            ? `Sign in with ${providerLabel(c.sign_in!)}, then pick the accounts to connect.`
-                            : `Not available yet: whoever runs this app has to set up ${providerLabel(c.sign_in!)} sign-in first.`}
-                        </p>
-                      </div>
-                      {c.connectable ? (
-                        <ActionForm
-                          action={startSignIn.bind(null, org, brand, c.platform)}
-                          submitLabel="Connect"
-                          pendingLabel="Opening sign-in…"
-                          variant="secondary"
-                          className="flex items-center gap-2"
-                        />
-                      ) : (
-                        <Badge>Not set up</Badge>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-              <p className="text-[13px] text-fg-muted">
-                Email sending, practice accounts and platforms connected by an account ID are on the{" "}
-                <Link className="text-accent hover:underline" href={`${brandBase}/integrations`}>
-                  Connected accounts
-                </Link>{" "}
-                page. You can disconnect any account there at any time.
-              </p>
-              <div>
-                <Button asChild>
-                  <Link href={`${base}?step=done`}>
-                    Continue
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          <StepFooter base={base} step={step} />
-        </Card>
+  let body: ReactNode;
+  if (step === "start" && (waiting || (state === "reading" && !progress.business))) {
+    // Reading the website: the orbit spins while each part of the scan ticks off.
+    const reading = state === "reading" && read?.status !== "read";
+    const scanning = state === "reading" && read?.status === "read";
+    body =
+      state === "failed" || state === "unreadable" ? (
+        <QuestionCard title="We couldn't read your website" art={<Art name="globe" size={72} eager />} stacked>
+          <InlineAlert tone="warning" title={state === "failed" ? readFailure(read?.reason ?? null) : "Its pages need JavaScript to show their content, which we don't run."}>
+            You can fill in the next steps yourself in a couple of minutes.
+          </InlineAlert>
+          <StepBar start={<Link href={`${base}?step=start`} className="text-sm font-medium text-fg-muted hover:text-fg">Try another address</Link>}>
+            <Button asChild>
+              <Link href={`${base}?step=business`}>
+                Fill it in myself
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </StepBar>
+        </QuestionCard>
       ) : (
-        <Card role="region" aria-label="Setup summary">
-          <div className="mb-5 flex items-center gap-4">
-            <Art
-              name={left === 0 ? "party-popper" : "rocket"}
-              size={96}
-              eager
-              className="art-float size-24 shrink-0 drop-shadow-lg"
+        <QuestionCard
+          title={`Reading ${read?.domain ?? profile?.content.website ?? "your website"}`}
+          hint="Your AI team is reading your pages and filling in your setup. This takes a minute or two."
+          stacked
+          aria-live="polite"
+        >
+          <PollRefresh seconds={3} />
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+            <ScanChecklist
+              label="What your AI team is doing"
+              items={[
+                { label: "Found your website", state: "done" },
+                { label: read ? readProgress(read) : "Looking for your pages", state: reading ? "working" : "done" },
+                { label: "Picking out your name, colours, logo and products", state: scanning ? "working" : reading ? "waiting" : "done" },
+                { label: "Filling in your answers", state: "waiting" },
+              ]}
             />
-            <div className="min-w-0">
-              <h2 className="text-lg font-semibold">{left === 0 ? "You're all set" : "Nearly there"}</h2>
-              <p className="text-sm text-fg-muted">
-                {left === 0
-                  ? "Your AI team now knows your business, your goals and who you compete with. Let's grow."
-                  : "Great start. Finish the steps you skipped whenever you like."}
-              </p>
-            </div>
+            <OrbitArt busy centre="globe" />
           </div>
-          <ul className="mb-5 flex flex-col gap-2">
+          <StepBar start={<span className="text-[13px] text-fg-muted">This page moves on by itself.</span>}>
+            <Link href={`${base}?step=business`} className="text-sm font-medium text-accent hover:underline">
+              Don&apos;t wait, carry on
+            </Link>
+          </StepBar>
+        </QuestionCard>
+      );
+  } else if (step === "start") {
+    body = (
+      <QuestionCard
+        title="Where can we find you online?"
+        hint="Give us your website and Instagram page. Your AI team reads them and fills in every next step. You just check and edit."
+        art={<Art name="sparkles" size={72} eager />}
+        stacked
+      >
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <ActionForm
+            action={startSetup.bind(null, org, brand)}
+            submitLabel="Read and fill in for me"
+            pendingLabel="Starting…"
+            bar={{ start: <SkipLink base={base} step="start" /> }}
+          >
+            <label className="mos-hero-input flex items-center gap-3">
+              <Globe aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+              <span className="sr-only">Your website</span>
+              <input
+                name="website"
+                placeholder="yourwebsite.com"
+                defaultValue={profile?.content.website ?? ""}
+                maxLength={300}
+                autoComplete="url"
+                inputMode="url"
+              />
+            </label>
+            <label className="mos-hero-input flex items-center gap-3">
+              <AtSign aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+              <span className="sr-only">Your Instagram page</span>
+              <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
+            </label>
+            <label className="mos-chip self-start">
+              <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
+              <span aria-hidden="true" className="mos-chip-emoji">
+                ✅
+              </span>
+              This is our own website, and the AI may read it
+            </label>
+            <p className="text-[13px] text-fg-muted">
+              We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
+              knows where you post; your posts are read only after you connect Instagram in the last step.
+            </p>
+          </ActionForm>
+          <div className="hidden md:block">
+            <OrbitArt />
+          </div>
+        </div>
+      </QuestionCard>
+    );
+  } else if (step === "business") {
+    const models = prefill.business_models;
+    body = (
+      <ActionForm
+        action={saveBusiness.bind(null, org, brand)}
+        submitLabel="Save and continue"
+        className="flex flex-col gap-6"
+        bar={{
+          start: <BackLink base={base} step="business" />,
+          end: (
+            <>
+              <HintBubble className="hidden md:inline-flex">{HINT.business}</HintBubble>
+              <SkipLink base={base} step="business" />
+            </>
+          ),
+        }}
+      >
+        {found ? null : (
+          <InlineAlert tone="info" title="Nothing read from a website yet">
+            Give us your website on{" "}
+            <Link className="font-medium underline" href={`${base}?step=start`}>
+              Start here
+            </Link>{" "}
+            and we&apos;ll fill this in for you, or answer below yourself.
+          </InlineAlert>
+        )}
+        <QuestionCard
+          title="What kind of business are you?"
+          art={<Art name="building" size={72} eager />}
+          badge={fromSite(prefill.business_category.fromSite || prefill.industry.fromSite)}
+          stacked
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field id="business_category" label="What kind of business is it?" hint="e.g. online travel agency, bakery">
+              <Input id="business_category" name="business_category" defaultValue={prefill.business_category.value} maxLength={200} required />
+            </Field>
+            <Field id="industry" label="Industry" hint="e.g. travel, food, fashion">
+              <Input id="industry" name="industry" defaultValue={prefill.industry.value} maxLength={200} />
+            </Field>
+          </div>
+        </QuestionCard>
+
+        <QuestionCard
+          title="What do you sell?"
+          hint={found?.products.length ? `We found ${found.products.length} ${found.products.length === 1 ? "product" : "products"} on your site. You can keep them on the next step.` : "A sentence or two is enough."}
+          art={<Art name="package" size={72} />}
+          badge={fromSite(prefill.products_and_services_summary.fromSite)}
+        >
+          <Field id="products_and_services_summary" label="Your products and services">
+            <Textarea
+              id="products_and_services_summary"
+              name="products_and_services_summary"
+              defaultValue={prefill.products_and_services_summary.value}
+              maxLength={4000}
+              required
+            />
+          </Field>
+          {found?.products.length ? (
+            <ul className="mos-chips" aria-label="Products on your site">
+              {found.products.slice(0, 8).map((p) => (
+                <li key={p.key} className="mos-chip" data-on="">
+                  {p.name}
+                </li>
+              ))}
+              {found.products.length > 8 ? <li className="mos-chip">+{found.products.length - 8} more</li> : null}
+            </ul>
+          ) : null}
+        </QuestionCard>
+
+        <QuestionCard title="Who buys from you?" hint="Pick all that fit." art={<Art name="users" size={72} />} badge={fromSite(models.fromSite)}>
+          <PictureChoice
+            name="business_models"
+            legend="Who do you sell to?"
+            hideLegend
+            multiple
+            defaultValue={models.value}
+            options={BUSINESS_MODELS.map((m) => ({
+              value: m,
+              label: MODEL_PICTURE[m].label,
+              hint: MODEL_PICTURE[m].hint,
+              glow: MODEL_PICTURE[m].glow,
+              icon: <Art name={MODEL_PICTURE[m].art} size={64} />,
+            }))}
+          />
+        </QuestionCard>
+
+        <QuestionCard
+          title="Where are your customers?"
+          hint="Other countries, and removing one, are on the Products page."
+          art={<Art name="globe" size={72} />}
+          badge={fromSite(prefill.countries.fromSite)}
+        >
+          <ChipChoice
+            name="countries"
+            legend="Which countries do you sell in?"
+            hideLegend
+            defaultValue={prefill.countries.value}
+            options={COUNTRIES.map((c) => ({
+              value: c.code,
+              label: c.name,
+              emoji: flagOf(c.code),
+              disabled: markets.some((m) => m.country === c.code),
+            }))}
+          />
+        </QuestionCard>
+
+        <QuestionCard
+          title="How do customers reach you?"
+          art={<Art name="messages-square" size={72} />}
+          badge={fromSite(prefill.languages.fromSite || prefill.sales_channels.fromSite)}
+        >
+          <ChipInput
+            name="sales_channels"
+            legend="Where do people buy from you?"
+            defaultValues={prefill.sales_channels.value}
+            suggestions={CHANNEL_PICKS}
+            addLabel="Add another"
+          />
+          <ChipInput
+            name="languages"
+            legend="Languages you speak to customers in"
+            defaultValues={prefill.languages.value}
+            suggestions={LANGUAGE_PICKS}
+            addLabel="Add a language"
+          />
+        </QuestionCard>
+
+        <QuestionCard title="What makes you special?" hint="Optional, but your AI team writes better with it." art={<Art name="star" size={72} />}>
+          <ChipInput
+            name="unique_selling_propositions"
+            legend="Why do customers pick you?"
+            defaultValues={prefill.unique_selling_propositions.value}
+            suggestions={found?.tagline ? [found.tagline.text.slice(0, 100)] : []}
+            addLabel="Add a reason"
+            placeholder="e.g. Best prices on Gulf flights"
+            maxLength={200}
+          />
+          <RangeChoice
+            name="marketing_budget_summary"
+            label="Roughly what do you spend on marketing each month?"
+            stops={stops}
+            defaultIndex={spendAt}
+          />
+          <p className="-mt-2 text-[13px] text-fg-muted">Just a rough idea. Spending limits are set separately, on Budgets.</p>
+        </QuestionCard>
+      </ActionForm>
+    );
+  } else if (step === "website") {
+    body = (
+      <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
+        <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} />
+        <ContinueBar base={base} step="website" hint={HINT.website} />
+      </QuestionCard>
+    );
+  } else if (step === "goals") {
+    const suggested = objectives.length ? [] : suggestedGoals(found, prefill.business_models.value);
+    body = (
+      <ActionForm
+        action={saveGoals.bind(null, org, brand)}
+        submitLabel="Save and continue"
+        className="flex flex-col gap-6"
+        bar={{
+          start: <BackLink base={base} step="goals" />,
+          end: (
+            <>
+              <HintBubble className="hidden md:inline-flex">{HINT.goals}</HintBubble>
+              <SkipLink base={base} step="goals" />
+            </>
+          ),
+        }}
+      >
+        <QuestionCard
+          title="What would make this a great year?"
+          hint={suggested.length ? "We picked a few from what your website shows. Change them freely." : info?.intro}
+          art={<Art name="target" size={72} eager />}
+          badge={suggested.length && found ? <AiBadge>Suggested for you</AiBadge> : null}
+          stacked
+        >
+          <PictureChoice
+            name="goals"
+            legend="What should marketing do for you?"
+            hideLegend
+            multiple
+            round
+            defaultValue={[...objectives.map((o) => o.name), ...suggested]}
+            options={QUICK_GOALS.map((g) => ({
+              value: g.name,
+              label: g.name,
+              icon: <Art name={GOAL_ART[g.name] ?? "sparkles"} size={64} />,
+              disabled: objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase()),
+            }))}
+          />
+        </QuestionCard>
+        <QuestionCard title="Something more specific?" hint="Optional. Exact targets can wait." art={<Art name="lightbulb" size={72} />}>
+          <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+            <Field id="own_goal" label="Or write your own (optional)">
+              <Input id="own_goal" name="own_goal" maxLength={200} placeholder="e.g. Fill the Goa tours for December" />
+            </Field>
+            <Field id="own_category" label="Kind of goal">
+              <Select id="own_category" name="own_category" defaultValue="other">
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {human(c)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <p className="text-[13px] text-fg-muted">
+            Goals run for the next 12 months. The number that shows each one is working is set on the{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
+              Goals
+            </Link>{" "}
+            page.
+          </p>
+        </QuestionCard>
+      </ActionForm>
+    );
+  } else if (step === "competitors") {
+    body = (
+      <div className="flex flex-col gap-6">
+        <QuestionCard title="Who else do your customers look at?" hint={info?.intro} art={<Art name="binoculars" size={72} eager />} stacked>
+          {competitors.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Your competitors">
+              {competitors.map((c) => (
+                <li key={c.id} className="flex items-center gap-3 rounded-[20px] border border-border/70 bg-surface-raised p-3 shadow-xs">
+                  <Art name="binoculars" size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{c.name}</p>
+                    <p className="truncate text-[13px] text-fg-muted">
+                      {[...c.domains, ...(c.social_handles.instagram ? [`Instagram @${c.social_handles.instagram}`] : [])].join(" · ") ||
+                        "No website given"}
+                    </p>
+                  </div>
+                  <ActionForm
+                    action={removeCompetitor.bind(null, org, brand, c.id)}
+                    submitLabel="Remove"
+                    pendingLabel="Removing…"
+                    variant="secondary"
+                    className="flex items-center gap-2"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
+          )}
+          <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
+            <div className="grid gap-4 md:grid-cols-3">
+              <Field id="competitor_name" label="Name">
+                <Input id="competitor_name" name="name" required maxLength={200} />
+              </Field>
+              <Field id="competitor_website" label="Website (optional)">
+                <Input id="competitor_website" name="website" placeholder="example.com" maxLength={300} />
+              </Field>
+              <Field id="competitor_instagram" label="Instagram (optional)">
+                <Input id="competitor_instagram" name="instagram" placeholder="@example" maxLength={100} />
+              </Field>
+            </div>
+            <Field id="competitor_notes" label="What they do better or worse than you (optional)">
+              <Input id="competitor_notes" name="notes" maxLength={2000} />
+            </Field>
+          </ActionForm>
+        </QuestionCard>
+        <ContinueBar base={base} step="competitors" hint={HINT.competitors} />
+      </div>
+    );
+  } else if (step === "ads") {
+    body = (
+      <div className="flex flex-col gap-6">
+        <QuestionCard title="Do you run ads?" hint={info?.intro} art={<Art name="megaphone" size={72} eager />} stacked>
+          {adAccounts.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Your ad accounts">
+              {adAccounts.map((a) => (
+                <li key={a.id} className="flex items-center gap-3 rounded-[20px] border border-border/70 bg-surface-raised p-3 shadow-xs">
+                  <Art name={a.platform === "google_ads" ? "search" : "megaphone"} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">
+                      {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
+                    </p>
+                    <p className="text-[13px] text-fg-muted">
+                      {[a.display_name, a.manager_ref ? `under ${adAccountShown(a.platform, a.manager_ref)}` : null, a.currency, "waiting to be connected"]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <ActionForm
+                    action={removeAdAccount.bind(null, org, brand, a.id)}
+                    submitLabel="Remove"
+                    pendingLabel="Removing…"
+                    variant="secondary"
+                    className="flex items-center gap-2"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-fg-muted">No ad accounts yet. Skip this step if you don&apos;t run ads.</p>
+          )}
+          <ActionForm action={addAdAccount.bind(null, org, brand)} submitLabel="Add ad account" resetOnSuccess variant="secondary">
+            <PictureChoice
+              name="platform"
+              legend="Where you advertise"
+              defaultValue="meta_ads"
+              options={AD_PLATFORMS.map((p) => ({
+                value: p.key,
+                label: p.key === "meta_ads" ? "Facebook and Instagram" : "Google",
+                hint: p.key === "meta_ads" ? "Meta ads" : "Google Ads",
+                glow: p.key === "meta_ads" ? "blue" : "gold",
+                icon: <Art name={p.key === "meta_ads" ? "megaphone" : "search"} size={64} />,
+              }))}
+            />
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="ad_account_ref" label="Ad account ID" hint={AD_PLATFORMS.map((p) => p.account).join(" ")}>
+                <Input id="ad_account_ref" name="account_ref" required maxLength={40} placeholder="e.g. 123-456-7890" />
+              </Field>
+              <Field id="ad_manager_ref" label="Business or manager account ID (optional)" hint={AD_PLATFORMS.map((p) => p.manager).join(" ")}>
+                <Input id="ad_manager_ref" name="manager_ref" maxLength={40} />
+              </Field>
+              <Field id="ad_display_name" label="Name (optional)" hint="What you call it, e.g. Main ads account.">
+                <Input id="ad_display_name" name="display_name" maxLength={200} />
+              </Field>
+              <Field id="ad_currency" label="Currency the account pays in">
+                <Select id="ad_currency" name="currency" defaultValue={currency}>
+                  {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          </ActionForm>
+          <p className="text-[13px] text-fg-muted">
+            The accounts connect through Meta&apos;s and Google&apos;s own sign-in once this app&apos;s ads access is approved. That
+            approval is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
+              Budgets
+            </Link>{" "}
+            page.
+          </p>
+        </QuestionCard>
+        <ContinueBar base={base} step="ads" hint={HINT.ads} />
+      </div>
+    );
+  } else if (step === "accounts") {
+    body = (
+      <div className="flex flex-col gap-6">
+        <QuestionCard title="Connect your accounts" hint={info?.intro} art={<Art name="plug" size={72} eager />} stacked>
+          {accounts.length ? (
+            <ul className="mos-chips" aria-label="Connected accounts">
+              {accounts.map((a) => (
+                <li key={a.id} className="mos-chip" data-on="">
+                  <span className="font-medium">{a.display_name}</span>
+                  <span className="text-fg-muted">{platformLabel(a.platform)}</span>
+                  <Badge tone={statusTone(a.status)}>{statusLabel(a.status)}</Badge>
+                  {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {connectors
+              .filter((c) => c.sign_in)
+              .map((c) => (
+                <li key={c.platform} className="flex flex-col gap-3 rounded-[22px] border border-border/70 bg-surface-raised p-4 shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <Art name="plug" size={40} />
+                    <p className="font-semibold">{platformLabel(c.platform)}</p>
+                  </div>
+                  <p className="text-[13px] text-fg-muted">
+                    {c.connectable
+                      ? `Sign in with ${providerLabel(c.sign_in!)}, then pick the accounts to connect.`
+                      : `Not available yet: whoever runs this app has to set up ${providerLabel(c.sign_in!)} sign-in first.`}
+                  </p>
+                  {c.connectable ? (
+                    <ActionForm
+                      action={startSignIn.bind(null, org, brand, c.platform)}
+                      submitLabel="Connect"
+                      pendingLabel="Opening sign-in…"
+                      variant="secondary"
+                      className="flex items-center gap-2"
+                    />
+                  ) : (
+                    <Badge>Not set up</Badge>
+                  )}
+                </li>
+              ))}
+          </ul>
+          <p className="text-[13px] text-fg-muted">
+            Email sending, practice accounts and platforms connected by an account ID are on the{" "}
+            <Link className="text-accent hover:underline" href={`${brandBase}/integrations`}>
+              Connected accounts
+            </Link>{" "}
+            page. You can disconnect any account there at any time.
+          </p>
+        </QuestionCard>
+        <ContinueBar base={base} step="accounts" hint={HINT.accounts} href={`${base}?step=done`} />
+      </div>
+    );
+  } else {
+    body = (
+      <QuestionCard
+        role="region"
+        aria-label="Setup summary"
+        title={left === 0 ? "You're all set" : "Nearly there"}
+        hint={
+          left === 0
+            ? "Your AI team now knows your business, your goals and who you compete with. Let's grow."
+            : "Great start. Finish the steps you skipped whenever you like."
+        }
+        stacked
+      >
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <ul className="flex flex-col gap-2">
             {STEPS.map((s) => (
-              <li key={s.key} className="flex items-center justify-between gap-3 text-sm">
-                <span>{s.label}</span>
+              <li key={s.key} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-raised/70 px-3 py-2 text-sm">
+                <span className="flex items-center gap-2.5">
+                  <Art name={STEP_ART[s.key] ?? "sparkles"} size={28} small />
+                  {s.label}
+                </span>
                 {progress[s.key] ? (
                   <Badge tone="success">Done</Badge>
                 ) : (
@@ -547,37 +717,51 @@ export default async function Setup({
               </li>
             ))}
           </ul>
-          <p className="mb-1.5 text-[13px] font-medium">When you have a few more minutes</p>
-          <ul className="mb-5 list-disc pl-5 text-sm text-fg-muted">
-            <li>
-              <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
-                Brand guidelines
-              </Link>
-              : your tone of voice and the words to use or avoid.
-            </li>
-            <li>
-              <Link className="text-accent hover:underline" href={`${brandBase}/knowledge`}>
-                What the AI knows about you
-              </Link>
-              : upload brochures, price lists or FAQs it may quote.
-            </li>
-            <li>
-              <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
-                Goals
-              </Link>
-              : the number that shows each goal is working.
-            </li>
-          </ul>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button asChild>
-              <Link href={`${brandBase}/home`}>Go to Home</Link>
-            </Button>
-            <Link href={`${base}?step=${previousStep("done")}`} className="text-sm text-fg-muted hover:text-fg">
-              Back
-            </Link>
+          <div className="hidden md:block">
+            <OrbitArt centre={left === 0 ? "party-popper" : "rocket"} />
           </div>
-        </Card>
-      )}
+        </div>
+        <p className="text-[13px] font-medium">When you have a few more minutes</p>
+        <ul className="-mt-3 list-disc pl-5 text-sm text-fg-muted">
+          <li>
+            <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
+              Brand guidelines
+            </Link>
+            : your tone of voice and the words to use or avoid.
+          </li>
+          <li>
+            <Link className="text-accent hover:underline" href={`${brandBase}/knowledge`}>
+              What the AI knows about you
+            </Link>
+            : upload brochures, price lists or FAQs it may quote.
+          </li>
+        </ul>
+        <StepBar start={<BackLink base={base} step="done" />}>
+          <HintBubble className="hidden md:inline-flex">{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
+          <Button asChild>
+            <Link href={`${brandBase}/home`}>Go to Home</Link>
+          </Button>
+        </StepBar>
+      </QuestionCard>
+    );
+  }
+
+  return (
+    <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="lg:sticky lg:top-6 lg:row-span-2 lg:self-start">{rail}</aside>
+      <div className="min-w-0 max-lg:-order-1">
+        <header className="flex flex-col gap-2">
+          <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">
+            Set up your business <span className="mos-hand">in 3 minutes</span>
+          </h1>
+          <p className="text-[15px] text-fg-muted">
+            {left === 0
+              ? "Every step is done. Come back any time to change an answer."
+              : `${left} of ${STEPS.length} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
+          </p>
+        </header>
+      </div>
+      <div className="min-w-0">{body}</div>
     </div>
   );
 }

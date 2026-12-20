@@ -4,6 +4,9 @@
  * strings, so no amount passes through a float.
  */
 
+import { departmentName } from "./names";
+import { agentName } from "./workforce";
+
 export const GROUPS = ["department", "agent", "workflow", "task_type", "model", "brand", "requester", "day"] as const;
 export type GroupBy = (typeof GROUPS)[number];
 
@@ -44,14 +47,27 @@ export const UNATTRIBUTED: Record<GroupBy, string> = {
   day: "Unknown day",
 };
 
+/** Short forms that keep their capitals in a kind of task ("SEO audit"). */
+const ACRONYMS: Record<string, string> = { seo: "SEO", qa: "QA", ai: "AI", crm: "CRM", kpi: "KPI" };
+
 const REQUESTER: Record<string, string> = { user: "A person", agent: "The AI team", system: "The app" };
 
 export function keyLabel(groupBy: GroupBy, key: string | null, brandName: (id: string) => string | undefined): string {
   if (key === null) return UNATTRIBUTED[groupBy];
   if (groupBy === "brand") return brandName(key) ?? key;
   if (groupBy === "requester") return REQUESTER[key] ?? key;
-  if (groupBy === "department" || groupBy === "task_type") {
-    const words = key.replaceAll("_", " ");
+  if (groupBy === "agent") {
+    // "d10.data_analyst@1" → "Data analyst (version 1)", as the AI team page names it.
+    const [id, version] = key.split("@");
+    return version ? `${agentName(id!)} (version ${version})` : agentName(key);
+  }
+  // The AI team page's name for the department ("Website and search", not "Website seo").
+  if (groupBy === "department") return departmentName(key);
+  if (groupBy === "task_type") {
+    const words = key
+      .split("_")
+      .map((w) => ACRONYMS[w] ?? w)
+      .join(" ");
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
   return key;

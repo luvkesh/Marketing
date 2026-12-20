@@ -60,6 +60,7 @@ from mos.orchestration.activities import (
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
+    MonthKitActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
@@ -73,6 +74,7 @@ from mos.orchestration.activities import (
     ReviewActivities,
     ReviewReplyActivities,
     ReviewReplyCheckActivities,
+    SalesAssistantActivities,
     ScheduledTaskActivities,
     SeoSuggestionActivities,
     SiteAuditActivities,
@@ -112,6 +114,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -122,6 +125,7 @@ from mos.orchestration.workflows import (
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
+    SalesAssistantWorkflow,
     ScheduledTasksWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
@@ -186,6 +190,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_reads = SiteReadActivities(deps.maker)
         site_audits = SiteAuditActivities(deps.maker, deps.store)
         plans = MonthlyPlanActivities(deps.maker)
+        kits = MonthKitActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
@@ -201,6 +206,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
+        sales_assistants = SalesAssistantActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
         ad_reviews = AdReviewActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
@@ -228,6 +234,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteAuditWorkflow,
             BrandScanWorkflow,
             MonthlyPlanWorkflow,
+            MonthKitWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
@@ -243,6 +250,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
+            SalesAssistantWorkflow,
             SeoSuggestionWorkflow,
             AdReviewWorkflow,
             WhatsAppTemplateWorkflow,
@@ -282,6 +290,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             plans.check,
             plans.decide,
             plans.fail,
+            kits.prepare,
+            kits.strategy,
+            kits.calendar,
+            kits.finish,
+            kits.fail,
             productions.prepare,
             productions.written,
             productions.reviewed,
@@ -300,6 +313,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             triages.prepare,
             triages.record,
             triages.fail,
+            sales_assistants.prepare,
+            sales_assistants.record,
+            sales_assistants.fail,
             seo_runs.prepare,
             seo_runs.record,
             seo_runs.fail,

@@ -12,11 +12,13 @@ from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
+from mos.core.errors import ProblemError
 from mos.measurement import anomalies, fatigue, service
 from mos.measurement.freshness import Freshness, assess
 from mos.measurement.models import DataSource, MetricObservation, SyncRun
 from mos.measurement.series import Granularity
 from mos.measurement.values import MetricValue
+from mos.reports import overview as results_overview
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["measurement"])
 Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
@@ -364,6 +366,95 @@ async def series(
             for p in found.points
         ],
         source_ids=found.source_ids,
+        notes=found.notes,
+    )
+
+
+class OverviewItemOut(BaseModel):
+    kpi: str
+    version: int
+    name: str
+    category: str
+    unit: str
+    direction: Literal["higher_is_better", "lower_is_better"]
+    targeted: bool = Field(description="An active objective of the brand targets this KPI.")
+    now: MetricValue = Field(description="The last ``days`` full days.")
+    before: MetricValue = Field(description="The ``days`` full days before them.")
+    change: MetricValue = Field(description="Percent change, calculated; unavailable with why.")
+    movement: Literal["up", "down", "flat", "unknown"]
+    better: bool | None = Field(
+        description="True when the move is the KPI's better direction, False when worse."
+    )
+    days_with_data: int = Field(description="Days of the last period the readings cover.")
+
+
+class OverviewOut(BaseModel):
+    """A brand's key numbers against the period before (method ``overview@1``)."""
+
+    method: str
+    days: int
+    first_day: date
+    last_day: date = Field(description="Included: yesterday in the brand's time zone.")
+    before_first_day: date
+    before_last_day: date
+    time_zone: str
+    realm: Realm
+    items: list[OverviewItemOut]
+    on_money_page: list[str] = Field(
+        description="Objective KPIs worked out from orders and spend, shown on the Money page."
+    )
+    notes: list[str]
+
+
+@router.get("/measurement/overview", response_model=OverviewOut)
+async def overview(
+    s: Read,
+    maker: Maker,
+    days: Annotated[int, Query(description="Full days in each period: 7, 30 or 90.")] = 30,
+    realm: Realm = "live",
+    last_day: Annotated[
+        date | None, Query(description="Last day, included; yesterday in the brand's zone.")
+    ] = None,
+) -> OverviewOut:
+    """The KPIs the brand's active objectives target, then common ones that have data, up
+    to eight, each for the last ``days`` full days and the ``days`` before, with the change
+    in percent. Read-only: nothing is stored. A value the data cannot support is
+    unavailable with the reason, never zero."""
+    if days not in results_overview.WINDOWS:
+        raise ProblemError(422, "invalid_period", "days is 7, 30 or 90")
+    async with tenant_session(s.ctx, maker) as session:
+        found = await results_overview.overview(
+            session, s.brand_id, days=days, now=datetime.now(UTC), realm=realm, last_day=last_day
+        )
+    p = found.periods
+    return OverviewOut(
+        method=results_overview.METHOD,
+        days=p.days,
+        first_day=p.first,
+        last_day=p.last,
+        before_first_day=p.before_first,
+        before_last_day=p.before_last,
+        time_zone=found.time_zone,
+        realm=realm,
+        items=[
+            OverviewItemOut(
+                kpi=i.kpi.key,
+                version=i.kpi.version,
+                name=i.kpi.name,
+                category=i.kpi.category,
+                unit=i.kpi.unit,
+                direction=i.kpi.direction,
+                targeted=i.targeted,
+                now=i.now,
+                before=i.before,
+                change=i.change.value,
+                movement=i.change.movement,
+                better=i.change.better,
+                days_with_data=i.days_with_data,
+            )
+            for i in found.items
+        ],
+        on_money_page=found.on_money_page,
         notes=found.notes,
     )
 

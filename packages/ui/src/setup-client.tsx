@@ -1,0 +1,163 @@
+"use client";
+
+import { Plus, X } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, useId, useState } from "react";
+
+import { cn } from "./cn";
+
+/**
+ * Free-text chips: each value is a chip with a remove button, posted as a hidden input under
+ * `name` (read with `form.getAll(name)`). Suggestions not yet chosen show as dashed chips that
+ * add themselves on click. Part of the setup kit (css/setup.css, shown on /css-lib).
+ */
+export function ChipInput({
+  name,
+  legend,
+  defaultValues = [],
+  suggestions = [],
+  addLabel = "Add your own",
+  placeholder = "Type and press Enter",
+  maxLength = 100,
+  max = 20,
+  className,
+}: {
+  name: string;
+  legend: string;
+  defaultValues?: readonly string[];
+  suggestions?: readonly string[];
+  addLabel?: string;
+  placeholder?: string;
+  maxLength?: number;
+  max?: number;
+  className?: string;
+}) {
+  const id = useId();
+  const [values, setValues] = useState<string[]>(() => [...new Set(defaultValues.filter(Boolean))]);
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const has = (v: string) => values.some((x) => x.toLowerCase() === v.toLowerCase());
+  const add = (raw: string) => {
+    const v = raw.trim().slice(0, maxLength);
+    if (v && !has(v) && values.length < max) setValues((list) => [...list, v]);
+  };
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      add(draft);
+      setDraft("");
+    } else if (e.key === "Escape") {
+      setAdding(false);
+      setDraft("");
+    }
+  };
+  return (
+    <fieldset className={cn("min-w-0", className)}>
+      <legend id={`${id}-legend`} className="mb-2 text-[13px] font-medium text-fg">
+        {legend}
+      </legend>
+      <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
+        {values.map((v) => (
+          <li key={v} className="mos-chip" data-on="">
+            <input type="hidden" name={name} value={v} />
+            {v}
+            <button type="button" className="mos-chip-remove" aria-label={`Remove ${v}`} onClick={() => setValues((l) => l.filter((x) => x !== v))}>
+              <X aria-hidden="true" className="size-3.5" />
+            </button>
+          </li>
+        ))}
+        {suggestions
+          .filter((s) => !has(s))
+          .map((s) => (
+            <li key={`s-${s}`}>
+              <button type="button" className="mos-chip" data-add="" onClick={() => add(s)}>
+                <Plus aria-hidden="true" className="size-3.5" />
+                {s}
+              </button>
+            </li>
+          ))}
+        <li>
+          {adding ? (
+            <span className="mos-chip" data-on="">
+              <input
+                type="text"
+                autoFocus
+                aria-label={`${legend}: ${addLabel}`}
+                value={draft}
+                maxLength={maxLength}
+                placeholder={placeholder}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={onKey}
+                onBlur={() => {
+                  add(draft);
+                  setDraft("");
+                  setAdding(false);
+                }}
+              />
+            </span>
+          ) : (
+            <button type="button" className="mos-chip" data-add="" onClick={() => setAdding(true)}>
+              <Plus aria-hidden="true" className="size-3.5" />
+              {addLabel}
+            </button>
+          )}
+        </li>
+      </ul>
+    </fieldset>
+  );
+}
+
+/**
+ * A slider over a few named stops (e.g. monthly marketing spend), with the chosen stop shown
+ * in a bubble. It posts the stop's `value`. Part of the setup kit.
+ */
+export function RangeChoice({
+  name,
+  label,
+  stops,
+  defaultIndex = 0,
+  className,
+}: {
+  name: string;
+  label: string;
+  stops: readonly { value: string; label: string }[];
+  defaultIndex?: number;
+  className?: string;
+}) {
+  const id = useId();
+  const [at, setAt] = useState(Math.min(Math.max(defaultIndex, 0), stops.length - 1));
+  const fill = stops.length > 1 ? (at / (stops.length - 1)) * 100 : 0;
+  const stop = stops[at];
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <label htmlFor={id} className="text-[13px] font-medium text-fg">
+        {label}
+      </label>
+      <div className="relative pt-9">
+        <span
+          className="mos-stops-value absolute top-0"
+          style={{ left: `${fill}%`, transform: `translateX(-${fill}%)` }}
+          aria-hidden="true"
+        >
+          {stop?.label}
+        </span>
+        <input
+          id={id}
+          type="range"
+          className="mos-stops"
+          min={0}
+          max={stops.length - 1}
+          step={1}
+          value={at}
+          aria-valuetext={stop?.label}
+          onChange={(e) => setAt(Number(e.target.value))}
+          style={{ "--fill": `${fill}%` } as CSSProperties}
+        />
+        <input type="hidden" name={name} value={stop?.value ?? ""} />
+      </div>
+      <div className="flex justify-between text-[12px] text-fg-muted" aria-hidden="true">
+        <span>{stops[0]?.label}</span>
+        <span>{stops[stops.length - 1]?.label}</span>
+      </div>
+    </div>
+  );
+}

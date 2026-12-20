@@ -1,8 +1,10 @@
-import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, OptionTiles, PageHeader, Select, Textarea } from "@mos/ui";
 import { ListChecks } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
+import { CONDITION_ART } from "@/lib/art";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { actionName, departmentName } from "@/lib/names";
@@ -23,9 +25,9 @@ import {
 } from "@/lib/policies";
 
 import { removeRule, saveRule, setRuleMode } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateOnly, dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
 const DECISION_WORDS: Record<string, string> = { allow: "went ahead", needs_approval: "asked for approval", deny: "stopped" };
 
 export default async function PolicyRules({
@@ -36,6 +38,9 @@ export default async function PolicyRules({
   searchParams: Promise<Search>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
+  const day = (iso: string) => dateOnly(iso, zone);
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/policies`;
   const client = await api(base);
@@ -291,24 +296,17 @@ export default async function PolicyRules({
               <h2 className="font-medium">{editing ? `Change “${editing.description}”` : "Add a rule"}</h2>
               <form method="get" action={base} className="flex flex-col gap-3">
                 {editing ? <input type="hidden" name="edit" value={editing.id} /> : null}
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-1 text-sm font-medium">What should the rule check?</legend>
-                  {CONDITION_KINDS.map((k, i) => (
-                    <label key={k} className="flex items-start gap-2 text-sm">
-                      <input
-                        type="radio"
-                        name="kind"
-                        value={k}
-                        className="mt-1"
-                        defaultChecked={editing ? editing.when.kind === k : i === 0}
-                      />
-                      <span>
-                        <span className="font-medium">{CONDITIONS[k].label}</span>
-                        <span className="block text-[13px] text-fg-muted">{CONDITIONS[k].hint}</span>
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
+                <OptionTiles
+                  name="kind"
+                  legend="What should the rule check?"
+                  defaultValue={editing ? editing.when.kind : CONDITION_KINDS[0]}
+                  options={CONDITION_KINDS.map((k) => ({
+                    value: k,
+                    label: CONDITIONS[k].label,
+                    hint: CONDITIONS[k].hint,
+                    icon: <Art name={CONDITION_ART[k] ?? "shield-check"} size={44} />,
+                  }))}
+                />
                 <div className="flex items-center gap-3">
                   <Button type="submit" variant="secondary">
                     Next
@@ -325,7 +323,7 @@ export default async function PolicyRules({
               <h2 className="font-medium">{editing ? `Change “${editing.description}”` : "Add a rule"}</h2>
               <p className="text-[13px] text-fg-muted">
                 Checks: {CONDITIONS[kind].label}.{" "}
-                <Link className="underline" href={keep({ choose: "1" })}>
+                <Link className="text-accent hover:underline" href={keep({ choose: "1" })}>
                   Choose another check
                 </Link>
               </p>
@@ -362,7 +360,7 @@ export default async function PolicyRules({
                       </Field>
                     </div>
                     <Field id="timezone" label="Time zone" hint="For example Asia/Kolkata.">
-                      <Input id="timezone" name="timezone" required defaultValue={value("timezone", "Asia/Kolkata")} />
+                      <Input id="timezone" name="timezone" required defaultValue={value("timezone", zone)} />
                     </Field>
                     <fieldset className="flex flex-col gap-1">
                       <legend className="mb-1 text-sm font-medium">Working days</legend>

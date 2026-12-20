@@ -231,7 +231,7 @@ def test_only_an_approved_digest_with_an_address_is_a_notice() -> None:
 def test_staging_and_production_send_nothing_without_a_sender() -> None:
     assert notices.sender_for("production", None) is None
     assert notices.sender_for("ci", None) is notices.recorded()
-    ses = notices.SesSender("ap-south-1", "notices@mail.example.test", "Super Grow OS")
+    ses = notices.SesSender("ap-south-1", "notices@mail.example.test", "AutoGrow X")
     assert isinstance(notices.sender_for("production", ses), notices.SesNotices)
     assert Settings(environment="ci").notice_sender is None
     assert Settings(environment="ci").web_base == "http://localhost:3000"
@@ -273,14 +273,14 @@ def ses() -> Iterator[tuple[Any, Stubber]]:
 async def test_ses_takes_the_notice_once(ses: tuple[Any, Stubber]) -> None:
     made, stubber = ses
     sender = notices.SesNotices(
-        notices.SesSender("ap-south-1", "notices@mail.example.test", "Super Grow OS", "notices"),
+        notices.SesSender("ap-south-1", "notices@mail.example.test", "AutoGrow X", "notices"),
         OneRegion(made),
     )
     stubber.add_response(
         "send_email",
         {"MessageId": "ses-1"},
         {
-            "FromEmailAddress": "Super Grow OS <notices@mail.example.test>",
+            "FromEmailAddress": "AutoGrow X <notices@mail.example.test>",
             "Destination": {"ToAddresses": ["asha@example.test"]},
             "Content": {
                 "Simple": {

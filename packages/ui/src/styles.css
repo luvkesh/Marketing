@@ -360,6 +360,140 @@ em.mos-premium {
   box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), 0 2px 8px rgb(0 0 0 / 0.12);
 }
 
+/* A strong chosen state for toggle pills and tabs inside a mos-segmented track
+   (buttons with aria-pressed, tabs with aria-selected): emerald fill, gold
+   inset ring and a small gold tick. Same in light and dark so it always reads
+   clearly. White text is 5:1 or more on every gradient stop. */
+.mos-segmented > button,
+.mos-segmented > [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--mos-text-muted);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.mos-segmented > button:hover,
+.mos-segmented > [role="tab"]:hover {
+  color: var(--mos-text);
+}
+.mos-segmented > [aria-pressed="true"],
+.mos-segmented > [aria-selected="true"] {
+  color: #fff;
+  background: linear-gradient(180deg, #1a7f52 0%, #146c45 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e8b54a,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 2px 8px rgb(7 112 77 / 0.3);
+}
+.mos-segmented > [aria-pressed="true"]::after,
+.mos-segmented > [aria-selected="true"]::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23146c45' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 14px no-repeat,
+    linear-gradient(180deg, #f6d27a, #e8b54a);
+}
+.mos-segmented > button:focus-visible,
+.mos-segmented > [role="tab"]:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
+}
+
+/* A liquid glass range slider. Set the filled share with an inline
+   style={{ "--value": `${percent}%` }} (a run-time value), e.g.
+   <input type="range" className="mos-range" />. */
+.mos-range {
+  --value: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.mos-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mos-liquid-rim);
+  background:
+    linear-gradient(90deg, #0a7d56, #07704d) 0 / var(--value) 100% no-repeat,
+    linear-gradient(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.2)),
+    var(--mos-liquid-fill);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.mos-range::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mos-liquid-rim);
+  background: linear-gradient(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.2)), var(--mos-liquid-fill);
+  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.mos-range::-moz-range-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a7d56, #07704d);
+}
+.mos-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 999px;
+  border: 1px solid var(--mos-liquid-rim);
+  background:
+    radial-gradient(circle at 50% 28%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, #ffffff, #e9e9ee);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 3px 10px rgb(0 0 0 / 0.22);
+}
+.mos-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--mos-liquid-rim);
+  background:
+    radial-gradient(circle at 50% 28%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, #ffffff, #e9e9ee);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 3px 10px rgb(0 0 0 / 0.22);
+}
+.mos-range:focus-visible {
+  outline: none;
+}
+.mos-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--mos-surface),
+    0 0 0 5px var(--mos-focus),
+    0 3px 10px rgb(0 0 0 / 0.22);
+}
+.mos-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--mos-surface),
+    0 0 0 5px var(--mos-focus),
+    0 3px 10px rgb(0 0 0 / 0.22);
+}
+.mos-range:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* An empty state inside a tile needs no second frame. */
 [data-slot="card"] [data-slot="empty-state"] {
   border: 0;

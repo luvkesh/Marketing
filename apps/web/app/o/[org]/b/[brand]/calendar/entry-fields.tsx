@@ -1,6 +1,9 @@
 import { Disclosure, Field, Input, Select, Textarea } from "@mos/ui";
 
+import type { BestTime } from "@/lib/best-time";
 import { channelLabel, type Entry, formatLabel } from "@/lib/calendar";
+
+import { BestTimeHint } from "./best-time-hint";
 
 export interface Option {
   id: string;
@@ -15,6 +18,8 @@ export interface EntryChoices {
   pillars: Option[];
   audiences: Option[];
   opportunities: Option[];
+  /** Per channel, the time of day the business's own posts did best at (or why none). */
+  bestTimes?: BestTime[];
 }
 
 /** An edit keeps what is already linked choosable, even when it is no longer offered. */
@@ -78,6 +83,7 @@ export function EntryFields({
           ))}
         </Select>
       </Field>
+      {choices.bestTimes?.length ? <BestTimeHint times={choices.bestTimes} placementId={id("placement")} timeId={id("time")} /> : null}
       <Field id={id("objective")} label="Goal it serves">
         <Select id={id("objective")} name="objective_id" required defaultValue={e?.objective_id ?? ""}>
           <option value="" disabled>

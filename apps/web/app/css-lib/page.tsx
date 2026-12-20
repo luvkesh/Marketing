@@ -561,11 +561,14 @@ export default function CssLibrary() {
                   <span className="sr-only">Example big field</span>
                   <input placeholder="mos-hero-input: yourwebsite.com" />
                 </label>
-                <StepBar start={<span className="text-sm text-fg-muted">StepBar (mos-step-bar)</span>}>
-                  <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <StepBar flat start={<span className="text-sm text-fg-muted">StepBar flat (mos-step-bar[data-flat]): a short step&apos;s bar, flat in its card</span>}>
                   <Button type="button">Continue</Button>
                 </StepBar>
               </QuestionCard>
+              <StepBar start={<span className="text-sm text-fg-muted">StepBar (mos-step-bar mos-bar): floats under a long step, outside its cards</span>}>
+                <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <Button type="button">Continue</Button>
+              </StepBar>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>

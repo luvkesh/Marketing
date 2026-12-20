@@ -88,6 +88,10 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
 
   // The comment stays open on the new version; the writer answers it.
   await expect(mine.getByTestId("open-notes").getByTestId("draft-note")).toHaveCount(1);
+
+  // The AI writer can be asked to work through what is open; it says so while it works.
+  await mine.getByRole("button", { name: "Let the AI handle these notes" }).click();
+  await expect(mine.getByTestId("notes-ai-status")).toBeVisible();
   await mine.getByText("Answer instead").click();
   await mine.getByLabel("Your answer").fill("Delhi and Mumbai. I will name them in the LinkedIn version.");
   await mine.getByRole("button", { name: "Send answer" }).click();

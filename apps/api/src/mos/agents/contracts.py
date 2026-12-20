@@ -631,7 +631,7 @@ class ReviewerNote(_Contract):
     """A reviewer's note on one field: a comment, or a suggestion (the exact passage and
     the text to put in its place)."""
 
-    ref: str = Field(pattern=r"^n[0-9]{1,2}$")
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
     field: str = Field(max_length=60)
     kind: Literal["comment", "suggestion"]
     quote: str | None = Field(default=None, max_length=2_000)
@@ -664,7 +664,7 @@ class NoteAnswer(_Contract):
     ``change`` passages of the draft to do what the note asks, or ``reply`` without
     changing anything."""
 
-    ref: str = Field(pattern=r"^n[0-9]{1,2}$")
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
     action: NoteAction
     changes: list[PassageChange] = Field(default_factory=list, max_length=5)
     # Needed for a reply; for a change, what was changed, in a sentence.

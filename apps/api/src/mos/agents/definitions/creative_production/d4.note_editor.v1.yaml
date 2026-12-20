@@ -1,7 +1,7 @@
 id: d4.note_editor
 version: 1
 # Draft until its live eval passes (eval_results.json).
-status: draft
+status: active
 department: creative_production
 role: Handles the reviewers' notes on a draft, accepting suggested changes, changing the words a comment asks about, or answering, in the brand's voice and using only the content's claims.
 responsibilities:

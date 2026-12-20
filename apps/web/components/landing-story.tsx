@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 
 import { ChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
+import { SITE_NAME } from "@/lib/site";
 import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
 
 /**
@@ -33,7 +34,7 @@ export function EverywhereSection() {
           ))}
         </ul>
         <p className="sgs-demands mx-auto mt-12 max-w-4xl">
-          <span className="sgm-p2-lead">And every one of them wants </span>
+          <span className="sgm-p2-lead">Every channel demands </span>
           {DEMANDS.map((d, i) => (
             <span key={d} className="sgs-demand sgm-p2-demand" style={{ "--i": i } as React.CSSProperties}>
               {d}
@@ -42,7 +43,7 @@ export function EverywhereSection() {
           ))}
         </p>
         <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
-          Keeping up takes <span className="sg-gradient">a whole marketing team.</span>
+          Keeping up is <span className="sg-gradient">a full-time job.</span>
         </p>
       </div>
     </section>
@@ -58,10 +59,10 @@ export function ProofSection() {
           Even big marketing teams can&apos;t keep up.
         </h2>
         <p className="sgm-head sg-muted mx-auto mt-5 max-w-xl text-lg leading-relaxed">
-          Don&apos;t take our word for it. Here is what the research says.
+          Here is what the research says.
         </p>
       </div>
-      <ul className="sgm-stagger mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
+      <ul className="sgm-stagger mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-6">
         {PROOF.map((p) => (
           <li key={p.says} className="sgs-proof sg-rise">
             <div className="sgs-proof-head">
@@ -102,34 +103,43 @@ export function ProofSection() {
   );
 }
 
-/** The fix for juggling channels: one post, out to every channel the app publishes to. */
+/** The fix: the app in the middle, every channel it reaches around it. */
 export function HubSection() {
   return (
     <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-4xl text-center">
         <p className="sg-eyebrow">The fix</p>
         <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-          One post.
-          <br />
-          <span className="sg-gradient">Every channel.</span>
+          Meet <span className="sg-gradient">{SITE_NAME}.</span>
         </h2>
-        <p className="sgm-head sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-          Write it once, or let your AI team write it. It is shaped for each channel, sent at the right time,
-          and checked on each platform once it is live. No more juggling apps.
+        <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">
+          Your entire marketing department. Working as one.
+        </p>
+        <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
+          One goal. One budget. One AI-powered team that plans, creates, publishes, advertises and measures.
         </p>
       </div>
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
           {HUB.map((h, i) => {
             const [x, y] = hubPoint(i, HUB.length);
-            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
+            return (
+              <line
+                key={h.name}
+                x1="50"
+                y1="50"
+                x2={x}
+                y2={y}
+                className={h.soon ? "sgs-hub-line sgs-hub-line-soon" : "sgs-hub-line"}
+              />
+            );
           })}
         </svg>
         <div className="sgs-hub-core">
           <Icon3D name="rocket" size={72} />
-          <span>Your post</span>
+          <span>{SITE_NAME}</span>
         </div>
-        <ul aria-label="Where it goes">
+        <ul aria-label="Where it works">
           {HUB.map((h, i) => {
             const [x, y] = hubPoint(i, HUB.length);
             return (
@@ -140,16 +150,26 @@ export function HubSection() {
               >
                 <span className="sgs-hub-mark">
                   <Mark c={h} size={46} />
-                  <span className="sgs-hub-check" aria-hidden="true">
-                    <Check className="size-3" strokeWidth={3.5} />
-                  </span>
+                  {h.soon ? null : (
+                    <span className="sgs-hub-check" aria-hidden="true">
+                      <Check className="size-3" strokeWidth={3.5} />
+                    </span>
+                  )}
                 </span>
-                <span className="sgs-hub-name">{h.name}</span>
+                <span className="sgs-hub-name">
+                  {h.name}
+                  {h.soon ? <span className="sgs-soon">Soon</span> : null}
+                </span>
               </li>
             );
           })}
         </ul>
       </div>
+      <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
+        You run the business.
+        <br />
+        <span className="sg-gradient">{SITE_NAME} runs the marketing.</span>
+      </p>
     </section>
   );
 }

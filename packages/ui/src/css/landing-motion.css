@@ -383,6 +383,12 @@
       animation-timeline: --sgm-hub;
       animation-range: entry calc(40% + var(--i) * 10%) cover calc(36% + var(--i) * 4%);
     }
+    @media (max-width: 639px) {
+      .sgm-hub-node {
+        animation-name: sgm-node-grid;
+        animation-range: entry calc(20% + var(--i) * 4%) cover calc(30% + var(--i) * 2%);
+      }
+    }
     .sgm-hub .sgs-hub-check {
       animation: sgm-tick linear both;
       animation-timeline: --sgm-hub;
@@ -635,6 +641,17 @@
   to {
     opacity: 1;
     transform: translate(-50%, -50%);
+  }
+}
+/* On a phone the channels sit in a grid (landing-story.css), so they only grow in place. */
+@keyframes sgm-node-grid {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes sgm-tick {

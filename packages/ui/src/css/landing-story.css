@@ -181,9 +181,32 @@
   font-weight: 600;
   white-space: nowrap;
 }
+/* On a phone the circle is too small for every channel: the centre on top, the channels in a grid. */
 @media (max-width: 639px) {
   .sgs-hub {
-    aspect-ratio: 1 / 1.05;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    aspect-ratio: auto;
+  }
+  .sgs-hub-lines {
+    display: none;
+  }
+  .sgs-hub-core {
+    position: static;
+    transform: none;
+  }
+  .sgs-hub ul {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+    width: 100%;
+  }
+  .sgs-hub .sgs-hub-node {
+    position: static;
+    transform: none;
   }
   .sgs-hub-mark {
     width: 56px;
@@ -204,25 +227,71 @@
   }
 }
 
-/* The problem each chapter fixes, said first. */
-.sgs-problem {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  max-width: 40rem;
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--sg-muted);
+/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
+.sgs-hub-line-soon {
+  opacity: 0.3;
 }
-.sgs-problem-tag {
-  padding: 4px 10px;
+.sgs-hub-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.sgs-soon {
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sg-stop);
-  background: var(--sg-stop-soft);
+  color: var(--sg-muted);
+  background: var(--sg-soft);
+  border: 1px solid var(--sg-line);
+}
+
+/* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
+.sg-montage .sg-marquee-track {
+  animation-duration: 60s;
+}
+.sg-montage .sg-marquee-track li.sg-montage-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 260px;
+  margin-right: 16px;
+  padding: 22px 22px 24px;
+  border-radius: 28px;
+  white-space: normal;
+  font-size: 15px;
+}
+.sg-montage-title {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sg-montage-body {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--sg-muted);
+}
+
+/* Getting started: each step shows the app's own screen for it. */
+.sg-step.sg-step-shot {
+  padding: 18px 18px 28px;
+}
+.sg-step-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  border-radius: 20px;
+  border: 1px solid var(--sg-line);
+  background: #ffffff;
+  box-shadow: 0 18px 40px -26px rgb(20 24 60 / 0.45);
+}
+.sg-step-shot .sg-step-n {
+  z-index: 1;
+  box-shadow: 0 0 0 4px var(--sg-bg);
 }

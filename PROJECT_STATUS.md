@@ -1956,6 +1956,8 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
   - Demo orders: the first one always carries a part refund, so no brand's demo shows a refund-free shop (`commerce/demo.py`; this also ends a rare CI failure in `test_commerce_import.py`).
   - Verified: CI green on the merged head (API, web, browser specs). Not done: the gaps card has unit tests but no browser spec; previews do not show attached pictures.
 
+- 2026-12-20 Landing page told as a shorter story in the owner's own copy: hero "Your entire marketing department. On autopilot.", problem (channels, two sourced research quotes, five daily jobs), "Meet Super Grow OS" hub (Snapchat and Threads marked Soon; every ticked channel is backed by a file in the API, tested), AI team with tools count, five one-line jobs with their working examples, a tools montage, old way vs autopilot, control, three setup steps with pictures of the app's own screens, and a closing "Get started". Problem tags, chapter details and the channel strip were removed to shorten the page (about a fifth shorter). Audio tour now covers every section (11 lines recorded again or new, checked by speech recognition). Verified: vitest, typecheck, lint, landing e2e specs locally.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

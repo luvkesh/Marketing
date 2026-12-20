@@ -64,10 +64,13 @@ test("landing page audio tour: silent until asked, then plays each part as the v
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
   expect(await played(page)).toEqual([audio(0)]);
 
+  // Each part plays when its own heading scrolls into view, wherever it is in the tour.
+  const pain = TOUR.findIndex((s) => s.target === "pain-title");
+  const plan = TOUR.findIndex((s) => s.target === "feature-plan");
   await scrollTo(page, "pain-title");
-  await expect(player).toContainText(`2 of ${TOUR.length}`);
-  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(1));
-  await expect(player).toContainText(TOUR[1]?.say ?? "");
+  await expect(player).toContainText(`${pain + 1} of ${TOUR.length}`);
+  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(pain));
+  await expect(player).toContainText(TOUR[pain]?.say ?? "");
 
   // Mute keeps the tour going without sound.
   // Its button says whose sound it is: the video above has its own "Turn sound on".
@@ -80,11 +83,11 @@ test("landing page audio tour: silent until asked, then plays each part as the v
   await page.getByRole("button", { name: "Pause the tour" }).click();
   const before = (await played(page)).length;
   await scrollTo(page, "feature-plan");
-  await expect(player).toContainText(`3 of ${TOUR.length}`);
+  await expect(player).toContainText(`${plan + 1} of ${TOUR.length}`);
   await page.waitForTimeout(300);
   expect((await played(page)).length).toBe(before);
   await page.getByRole("button", { name: "Resume the tour" }).click();
-  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(2));
+  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(plan));
 
   await page.keyboard.press("Escape");
   await expect(player).toBeHidden();

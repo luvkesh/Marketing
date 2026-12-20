@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { api } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { apiFilter, filterOf } from "@/lib/contacts";
+import { todayIn } from "@/lib/when";
 
 /**
  * The contacts the list's filters cover, as a CSV file to download (owners and admins:
@@ -31,7 +33,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
           : "The contacts could not be downloaded. Try again.";
     return new NextResponse(why, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
-  const day = new Date().toISOString().slice(0, 10);
+  // The brand's own day, as the rest of the page shows it (not UTC's, a day behind before 05:30 IST).
+  const day = todayIn(await brandTimeZone(org, brand));
   return new NextResponse(result.data, {
     status: 200,
     headers: {

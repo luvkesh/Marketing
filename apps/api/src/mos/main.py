@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 import httpx
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
@@ -86,6 +88,8 @@ from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.season_routes import router as season_router
 from mos.api.spend_check_routes import router as spend_check_router
+from mos.api.stock_routes import keys_from as stock_keys_from
+from mos.api.stock_routes import router as stock_router
 from mos.api.strategy_routes import router as strategy_router
 from mos.api.tracked_link_routes import public_router as tracked_link_page_router
 from mos.api.tracked_link_routes import router as tracked_link_router
@@ -101,6 +105,7 @@ from mos.api.whatsapp_routes import router as whatsapp_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.stock import Library
 from mos.core.config import Settings, get_settings
 from mos.core.db import get_sessionmaker, limit_statement_time
 from mos.core.errors import install_handlers
@@ -114,6 +119,7 @@ from mos.core.observability import (
     instrument_engine,
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.creative.stock import libraries
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
@@ -140,6 +146,8 @@ def create_app(
     sealer: Sealer | None = None,
     oauth_http: httpx.AsyncClient | None = None,
     media: MediaGateway | None = None,
+    stock_http: httpx.AsyncClient | None = None,
+    stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -194,6 +202,11 @@ def create_app(
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )
+    # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
+    app.state.stock_libraries = (
+        stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
+    )
+    app.state.stock_http = stock_http or httpx.AsyncClient(follow_redirects=False)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -202,6 +215,7 @@ def create_app(
     app.include_router(objective_router)
     app.include_router(knowledge_router)
     app.include_router(creative_router)
+    app.include_router(stock_router)
     app.include_router(generated_video_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)

@@ -209,6 +209,21 @@ class Settings(BaseSettings):
     media_video_output_uri: str | None = Field(
         default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
     )
+    # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
+    # library without its key is off. Openverse and Wikimedia Commons need no key.
+    # Freesound's API terms allow free use only for non-commercial purposes: set its key
+    # only once Freesound has agreed to commercial use. stock_contact goes in the
+    # User-Agent Wikimedia asks for (a page or address that reaches the operator).
+    stock_pexels_key: SecretStr | None = None
+    stock_unsplash_key: SecretStr | None = None
+    stock_unsplash_app: str = Field(default="autogrowx", pattern=r"^[a-z0-9_-]{1,50}$")
+    stock_pixabay_key: SecretStr | None = None
+    stock_coverr_key: SecretStr | None = None
+    stock_freesound_key: SecretStr | None = None
+    stock_openverse: bool = True
+    stock_openverse_token: SecretStr | None = None
+    stock_wikimedia: bool = True
+    stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

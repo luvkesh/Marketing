@@ -35,6 +35,7 @@ from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
 from mos.email import events as email_events
+from mos.email import proofs as email_proofs
 from mos.email import sending as email_sending
 from mos.email.unsubscribe import MailConfig
 from mos.governance import approvals
@@ -1479,6 +1480,41 @@ class EmailCampaignActivities:
             campaign_id,
             self.limiter,
             self.credentials,
+        )
+        return _campaign_state(found)
+
+
+@dataclass
+class EmailTestSendCheckActivities:
+    """Where a test send stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="email_test_check")
+    async def check(self, org_id: UUID, test_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _campaign_state(await email_proofs.check(session, test_id))
+
+
+@dataclass
+class EmailTestSendActivities:
+    """One test send (connectors pool): claimed and committed, then sent through the
+    connector worker."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+    mail: MailConfig | None
+
+    @activity.defn(name="email_test_send")
+    async def send(self, org_id: UUID, test_id: UUID) -> ChangeState:
+        if self.tokens is None or self.mail is None:
+            raise ApplicationError(
+                "execution tokens or unsubscribe links are not configured", type="publish_setup"
+            )
+        found = await email_proofs.attempt(
+            self.maker, _system(org_id), self.store, self.tokens, self.mail, test_id, self.limiter
         )
         return _campaign_state(found)
 

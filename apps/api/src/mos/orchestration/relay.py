@@ -60,6 +60,8 @@ turned into Temporal calls:
 - ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
   through the gateway and the email connector (one message per contact), and
   ``email.campaign.cancelled`` signals it to read the campaign again;
+- ``email.test.queued`` starts ``EmailTestSend``, which sends one test of a campaign's
+  email to the person who asked, through the gateway and the email connector;
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -144,6 +146,7 @@ from mos.orchestration.types import (
     CrmSyncRequest,
     DataExportRequest,
     EmailCampaignRequest,
+    EmailTestSendRequest,
     GraphRequest,
     ListingUpdateRequest,
     MonthlyPlanRunRequest,
@@ -184,6 +187,7 @@ from mos.orchestration.workflows import (
     CrmSyncWorkflow,
     DataExportWorkflow,
     EmailCampaignWorkflow,
+    EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
     MonthlyPlanWorkflow,
@@ -262,6 +266,7 @@ class Relay:
             "website.change.queued": self._start_site_change,
             "email.campaign.queued": self._start_email_campaign,
             "email.campaign.cancelled": self._signal_email_campaign,
+            "email.test.queued": self._start_email_test,
             "community.triage_requested": self._start_community_triage,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "ads.review_requested": self._start_ad_review,
@@ -629,6 +634,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the campaign is settled
             await self._client.start_workflow(
                 EmailCampaignWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_email_test(self, event: OutboxEvent) -> None:
+        request = EmailTestSendRequest(org_id=event.organization_id, test_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the test is settled
+            await self._client.start_workflow(
+                EmailTestSendWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

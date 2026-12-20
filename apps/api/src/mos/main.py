@@ -61,6 +61,7 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.photoshoot_routes import router as photoshoot_router
 from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
@@ -190,6 +191,7 @@ def create_app(
     app.include_router(knowledge_router)
     app.include_router(creative_router)
     app.include_router(generated_video_router)
+    app.include_router(photoshoot_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(production_router)

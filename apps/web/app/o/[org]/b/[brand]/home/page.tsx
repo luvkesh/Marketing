@@ -11,7 +11,7 @@ import { api, data } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
 import { attentionItems } from "@/lib/attention";
 import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
-import { withDecimals } from "@/lib/metrics";
+import { withDecimals, withoutPadding } from "@/lib/metrics";
 import { actionName } from "@/lib/names";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
@@ -390,7 +390,7 @@ export default async function BrandHome({
                                 <>
                                   <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
-                                    {target.target_value}
+                                    {withoutPadding(target.target_value)}
                                     {target.currency ? ` ${target.currency}` : ""}
                                   </span>{" "}
                                   by {dayLabel(goal.timeframe_end)}

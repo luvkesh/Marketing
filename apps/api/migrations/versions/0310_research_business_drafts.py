@@ -6,7 +6,7 @@ agent's answer, which setup shows filled in for the person to edit and save. One
 read; at most one per brand is waiting or drafting at a time.
 
 Revision ID: 0310
-Revises: 0290
+Revises: 0255
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0310"
-down_revision = "0290"
+down_revision = "0255"
 branch_labels = None
 depends_on = None
 

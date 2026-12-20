@@ -172,9 +172,16 @@ async function main() {
       case "goto":
         await page.goto(route(base, step.route));
         break;
-      case "click":
+      case "click": {
+        const was = page.url();
         await t.click();
+        // A click can move to another page a moment later (a server action, then the client
+        // router), after the network has gone quiet. Give it a moment, so the picture and the
+        // next step's target are taken from the new page, not a blank or the old one.
+        await page.waitForURL((u) => u.toString() !== was, { timeout: 1_500 }).catch(() => {});
+        if (page.url() !== was) await page.waitForLoadState("domcontentloaded").catch(() => {});
         break;
+      }
       case "hover":
         await t.hover();
         break;
@@ -266,16 +273,21 @@ async function main() {
         }
         if (scene.setup?.length && scene.route) await page.goto(route(base, scene.route));
         const start = await shoot(page);
+        // The address the scene's pictures last showed. A click's page change can land while
+        // its picture is taken, or only during the wait after it, so the address is compared
+        // once the step and its picture are done.
+        let shown = new URL(page.url()).pathname;
         const events = [];
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
           if (step.do === "type") ev.text = expandDates(step.text);
-          const was = new URL(page.url()).pathname;
           await perform(page, step, ev, true);
-          // The step opened another page: the film takes the scene's caption away with it.
-          if (new URL(page.url()).pathname !== was) ev.navigated = true;
           learnBase(page);
           if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);
+          const now = new URL(page.url()).pathname;
+          // The step opened another page: the film takes the scene's caption away with it.
+          if (now !== shown) ev.navigated = true;
+          shown = now;
           events.push(ev);
         }
         scenes.push({ id: scene.id, type: "app", start, events, url: new URL(page.url()).pathname });

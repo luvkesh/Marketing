@@ -1,0 +1,241 @@
+"""The video script format (FORMAT.md): models, loading and the completeness check."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+FORMAT_VERSION = 1
+LANGUAGES = ("en", "hi", "es", "fr", "it", "pt", "ja", "zh")
+ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def _text(value: Any) -> Any:
+    """A plain string means English only."""
+    return {"en": value} if isinstance(value, str) else value
+
+
+Text = Annotated[dict[str, str], Field(min_length=1)]
+
+
+class Target(Strict):
+    role: str | None = None
+    name: str | None = None
+    label: str | None = None
+    text: str | None = None
+    testid: str | None = None
+    css: str | None = None
+    exact: bool = False
+    nth: int = 0
+
+    @model_validator(mode="after")
+    def _one_way(self) -> Target:
+        ways = [w for w in ("role", "label", "text", "testid", "css") if getattr(self, w)]
+        if len(ways) != 1:
+            raise ValueError("a target needs exactly one of role, label, text, testid or css")
+        if self.name and not self.role:
+            raise ValueError("name goes with role")
+        return self
+
+
+DO = Literal["goto", "click", "type", "select", "hover", "scroll", "press", "wait", "ring", "zoom"]
+NEEDS_TARGET = {"click", "type", "select", "hover", "ring"}
+
+
+class Step(Strict):
+    do: DO
+    target: Target | None = None
+    route: str | None = None
+    text: str | None = None
+    option: str | None = None
+    key: str | None = None
+    ms: int | None = Field(default=None, ge=0, le=60_000)
+    y: int | None = None
+    scale: float | None = Field(default=None, ge=1, le=4)
+    line: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _fields(self) -> Step:
+        if self.do in NEEDS_TARGET and self.target is None:
+            raise ValueError(f"{self.do} needs a target")
+        if self.do == "goto" and not self.route:
+            raise ValueError("goto needs a route")
+        if self.do == "type" and self.text is None:
+            raise ValueError("type needs text")
+        if self.do == "select" and self.option is None:
+            raise ValueError("select needs an option")
+        if self.do == "press" and not self.key:
+            raise ValueError("press needs a key")
+        if self.do == "scroll" and self.target is None and self.y is None:
+            raise ValueError("scroll needs a target or y")
+        if self.do == "zoom" and self.target is None and self.scale not in (None, 1):
+            raise ValueError("zoom closer needs a target")
+        return self
+
+
+class Line(Strict):
+    """One spoken line: text per language, and optionally what the voice reads instead."""
+
+    model_config = ConfigDict(extra="allow", frozen=True)
+    speak: dict[str, str] = Field(default_factory=dict)
+
+    def texts(self) -> dict[str, str]:
+        extra = self.model_extra or {}
+        return {k: str(v) for k, v in extra.items()}
+
+    @model_validator(mode="after")
+    def _languages(self) -> Line:
+        for key in self.texts():
+            if key not in LANGUAGES:
+                raise ValueError(f"unknown language {key!r} in a line")
+        if not self.texts():
+            raise ValueError("a line needs text in at least one language")
+        return self
+
+    def spoken(self, lang: str) -> str:
+        return self.speak.get(lang) or self.texts()[lang]
+
+
+class Card(Strict):
+    title: Text
+    points: list[Text] = Field(default_factory=list, max_length=6)
+    icon: str | None = None
+
+    _t = field_validator("title", mode="before")(_text)
+
+    @field_validator("points", mode="before")
+    @classmethod
+    def _points(cls, v: Any) -> Any:
+        return [_text(p) for p in v] if isinstance(v, list) else v
+
+
+class Scene(Strict):
+    id: str
+    type: Literal["app", "card"]
+    route: str | None = None
+    setup: list[Step] = Field(default_factory=list)
+    steps: list[Step] = Field(default_factory=list)
+    caption: Text | None = None
+    card: Card | None = None
+    say: list[Line] = Field(min_length=1)
+
+    _c = field_validator("caption", mode="before")(_text)
+
+    @model_validator(mode="after")
+    def _kind(self) -> Scene:
+        if not ID.match(self.id):
+            raise ValueError(f"scene id {self.id!r}: lower case, digits and dashes")
+        if self.type == "card" and (self.card is None or self.steps or self.route):
+            raise ValueError(f"scene {self.id}: a card scene has a card and no route or steps")
+        if self.type == "app" and self.card is not None:
+            raise ValueError(f"scene {self.id}: an app scene has no card")
+        for step in self.steps:
+            if step.line is not None and step.line >= len(self.say):
+                raise ValueError(f"scene {self.id}: step at line {step.line}, but it has {len(self.say)}")
+        return self
+
+
+class Chapter(Strict):
+    id: str
+    title: Text
+    scenes: list[Scene] = Field(min_length=1)
+
+    _t = field_validator("title", mode="before")(_text)
+
+
+class Script(Strict):
+    format: Literal[1]
+    id: str
+    kind: Literal["explainer", "academy"]
+    title: Text
+    summary: Text
+    languages: list[str] = Field(min_length=1)
+    fixture: str = "demo-business"
+    music: Literal["calm", "bright", "none"] = "calm"
+    icon: str | None = None
+    chapters: list[Chapter] = Field(min_length=1)
+
+    _t = field_validator("title", "summary", mode="before")(_text)
+
+    @model_validator(mode="after")
+    def _whole(self) -> Script:
+        if not ID.match(self.id):
+            raise ValueError(f"id {self.id!r}: lower case, digits and dashes")
+        if "en" not in self.languages:
+            raise ValueError("languages must include en")
+        for lang in self.languages:
+            if lang not in LANGUAGES:
+                raise ValueError(f"unknown language {lang!r}; one of {', '.join(LANGUAGES)}")
+        seen: set[str] = set()
+        for chapter in self.chapters:
+            for scene in chapter.scenes:
+                if scene.id in seen:
+                    raise ValueError(f"scene id {scene.id!r} is used twice")
+                seen.add(scene.id)
+        if self.chapters[0].scenes[0].type == "app" and self.chapters[0].scenes[0].route is None:
+            raise ValueError("the first app scene needs a route")
+        return self
+
+    def scenes(self) -> list[Scene]:
+        return [s for c in self.chapters for s in c.scenes]
+
+    def missing(self) -> list[str]:
+        """Every text a listed language lacks, as 'where: lang'."""
+        out: list[str] = []
+
+        def need(where: str, text: dict[str, str] | None) -> None:
+            if text is None:
+                return
+            out.extend(f"{where}: {lang}" for lang in self.languages if not text.get(lang, "").strip())
+
+        need("title", self.title)
+        need("summary", self.summary)
+        for chapter in self.chapters:
+            need(f"chapter {chapter.id} title", chapter.title)
+            for scene in chapter.scenes:
+                need(f"scene {scene.id} caption", scene.caption)
+                if scene.card:
+                    need(f"scene {scene.id} card title", scene.card.title)
+                    for i, p in enumerate(scene.card.points):
+                        need(f"scene {scene.id} card point {i}", p)
+                for i, line in enumerate(scene.say):
+                    need(f"scene {scene.id} line {i}", line.texts())
+        return out
+
+    def icons(self) -> list[str]:
+        names = [self.icon] if self.icon else []
+        names += [s.card.icon for s in self.scenes() if s.card and s.card.icon]
+        return names
+
+
+def load(path: Path) -> Script:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    script = Script.model_validate(data)
+    if script.id != path.stem:
+        raise ValueError(f"{path.name}: id {script.id!r} must equal the file name")
+    return script
+
+
+def check(path: Path, fixtures: Path | None = None) -> list[str]:
+    """Problems with a script file, as plain sentences; empty when it can be built."""
+    try:
+        script = load(path)
+    except Exception as exc:  # noqa: BLE001 - every problem is reported, not raised
+        return [f"{path.name}: {exc}"]
+    problems = [f"{path.name}: no {m} text" for m in script.missing()]
+    for name in script.icons():
+        if not (ICONS_DIR / f"{name}.webp").exists():
+            problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
+    if fixtures is not None and script.fixture != "none":
+        if not (fixtures / f"{script.fixture}.mjs").exists():
+            problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")
+    return problems

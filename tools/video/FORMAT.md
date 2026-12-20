@@ -1,0 +1,140 @@
+# Video script format (version 1)
+
+Every explainer and Academy video is one YAML file in `tools/video/scripts/<id>.yaml`.
+The pipeline (`tools/video`, see `README.md`) reads it, records the real app on a demo
+business, speaks every line in every listed language, adds music and captions, and
+encodes one MP4 and one caption file per language. A merge to `main` that touches the app
+rebuilds every video whose recorded screens changed (`.github/workflows/videos.yml`).
+
+Write the script; never edit a finished video by hand.
+
+## The file
+
+```yaml
+format: 1                      # this document's version
+id: onboarding                 # = the file name; lower case, digits and dashes
+kind: explainer                # explainer | academy
+title:                         # every text field: a plain string (English only) or a
+  en: Get started with AutoGrow X   # map of language -> text
+  hi: AutoGrow X के साथ शुरुआत करें
+summary:
+  en: Sign up, tell the AI team about your business and connect your accounts.
+  hi: साइन अप करें, AI टीम को अपने व्यवसाय के बारे में बताएँ और अपने खाते जोड़ें।
+languages: [en, hi]            # tracks to build; en is required. Every line needs each one.
+fixture: demo-business         # starting state: tools/video/fixtures/<name>.mjs (or "none")
+music: calm                    # calm | bright | none
+icon: rocket                   # a picture from apps/web/public/art/icons (poster, cards)
+
+chapters:                      # shown as chapter marks in the player
+  - id: sign-up
+    title: { en: Sign up, hi: साइन अप }
+    scenes:
+      - id: open-setup         # unique within the video
+        type: app              # app | card
+        route: /setup          # see "Routes"
+        setup:                 # done before recording; not shown (same steps as below)
+          - { do: wait, ms: 300 }
+        caption: { en: Two answers to start, hi: शुरू करने के लिए दो जवाब }
+        say:                   # spoken one after another, each also a subtitle
+          - en: Start with your website and your Instagram page.
+            hi: अपनी वेबसाइट और अपने इंस्टाग्राम पेज से शुरू करें।
+          - en: Your AI team reads your site, and fills in the answers.
+            hi: आपकी AI टीम आपकी साइट पढ़ती है, और जवाब भर देती है।
+        steps:                 # recorded: the page is photographed after each step
+          - { do: type, target: { label: Website }, text: sunriseholidays.example, line: 0 }
+          - { do: click, target: { role: button, name: Read and fill in for me }, line: 1 }
+          - { do: ring, target: { text: Reading your website } }
+          - { do: zoom, target: { role: region, name: Your answers }, scale: 1.5 }
+
+      - id: why-goals
+        type: card             # a title card drawn by the pipeline, no app screen
+        card:
+          title: { en: Goals first, hi: पहले लक्ष्य }
+          points:
+            - { en: One goal per result you want, hi: हर नतीजे के लिए एक लक्ष्य }
+            - { en: The AI plans around them, hi: AI उन्हीं के आसपास योजना बनाता है }
+          icon: target
+        say:
+          - en: Goals come first. Everything the AI team plans points at one.
+            hi: लक्ष्य सबसे पहले आते हैं। AI टीम की हर योजना किसी एक लक्ष्य की ओर होती है।
+```
+
+## Languages
+
+- Language codes: `en` (English), `hi` (Hindi), `es`, `fr`, `it`, `pt` (Brazilian
+  Portuguese), `ja`, `zh` (Mandarin). Those are the languages the voice model speaks.
+- `languages` lists the tracks. The build stops if a listed language is missing from any
+  `title`, `summary`, `caption`, card text or `say` line: it never machine-translates and
+  never falls back to English.
+- The app is recorded once, in English (the app's Hindi is a preview). Each language gets
+  its own voice, its own captions and its own timing, because the same line runs longer
+  or shorter in another language.
+- A line may give the voice a different spelling than the subtitle: `speak: { en: "There's a [calmer](/kˈɑlməɹ/) way." }`.
+  The subtitle shows the language's own text.
+
+## Routes
+
+- `/home`, `/calendar`, `/setup`, ...: a brand page; the pipeline adds `/o/<org>/b/<brand>`
+  of the fixture's business. Use the segments in `apps/web/lib/nav.ts`.
+- `//sign-in`, `//o`: a path from the site's root (two slashes), for pages outside a brand.
+- No route on a scene: stay on the page the previous scene ended on.
+
+## Steps
+
+Each step is one real action with Playwright, and the page is photographed after it. The
+film shows the pointer moving to the target, the click ripple and the typing.
+
+| `do` | fields | what happens |
+| --- | --- | --- |
+| `goto` | `route` | open a page (a cut in the film) |
+| `click` | `target` | move the pointer there and click |
+| `type` | `target`, `text` | click the field and type, letter by letter in the film |
+| `select` | `target`, `option` | choose an option in a `<select>` |
+| `hover` | `target` | move the pointer there |
+| `scroll` | `target` or `y` | bring a part of the page into view |
+| `press` | `key` | a key such as `Enter` or `Escape` |
+| `wait` | `ms` or `target` | wait (not shown as time in the film) |
+| `ring` | `target` | draw a soft ring around something for a moment |
+| `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
+
+`target` finds an element the way the e2e tests do, in this order of preference:
+`{ role: button, name: Save }`, `{ label: Website }`, `{ text: Waiting for you }`,
+`{ testid: ... }`, `{ css: ... }`. Add `exact: true` for an exact name, `nth: 1` for the
+second match. Names are the English words on the screen.
+
+Timing: `line: N` makes the step happen as line N of the scene starts (0 is the first).
+Steps without `line` are spread evenly over the scene. A scene lasts as long as its lines
+plus a short breath; give a scene at least one line.
+
+## Fixtures
+
+A fixture is the business the video starts from, made in a fresh database each build:
+`tools/video/fixtures/<name>.mjs` exports `async function fixture(ctx)`. `ctx` has
+`browser`, `page` (signed in), `api(method, path, body)` and `base` (the brand's path).
+It returns `{ org, brand }`. `demo-business` signs up as the demo owner and creates the
+company "Sunrise Holidays" with the brand "Sunrise Holidays", then skips setup. A video
+that needs more (posts on the calendar, an approval waiting, a budget) adds a fixture of
+its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
+Fixtures only use the app's own screens and API, never the database directly.
+
+## Writing the lines
+
+Follow the voice recipe (`voice/README.md` in the project files): whole spoken sentences,
+one to three per line, warm and plain, an exclamation mark only on the key line of a part.
+Say only what the screen shows and the app really does. Use the menu's words ("your AI
+team", "goal", "idea", "checks", "Connected accounts"), never internal names. Explainers
+run 3 to 8 minutes; Academy lessons 2 to 5.
+
+## What comes out
+
+Per video: `<id>/<lang>.mp4` (1920x1080, H.264, AAC, -16 LUFS), `<id>/<lang>.vtt`
+(subtitles, one cue per line), `<id>/<lang>.chapters.vtt`, `<id>/poster.jpg` and a
+`manifest.json` entry (title, summary, kind, languages, length, chapters, a fingerprint of
+what it was made from). Locally they go to `tools/video/out/`; the workflow uploads them to
+the guide videos bucket, and the app plays them from there. Size: under 2.5 MB a minute.
+
+## Checking a script
+
+`uv run --project tools/video python -m mosvideo check tools/video/scripts/<id>.yaml`
+checks the file against this format and that every language is complete, without
+recording anything. CI runs it on every script.

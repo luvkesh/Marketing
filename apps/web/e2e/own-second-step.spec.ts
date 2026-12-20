@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { CODE_FILE } from "./second-step-codes";
 
 /**
  * The app's own second step on the own sign-in screens (MOS_SECOND_STEP=own): web on :3002,
@@ -10,6 +9,8 @@ import { CODE_FILE } from "./second-step-codes";
  * are written to CODE_FILE as "<number> <code>" lines.
  */
 const WEB = "http://localhost:3002";
+// The same path as in playwright.config.ts (the image build leaves e2e/ out, so no shared file).
+const CODE_FILE = "/tmp/mos-e2e-second-step-codes.txt";
 
 function lastCode(number: string): string {
   const lines = readFileSync(CODE_FILE, "utf8").trim().split("\n");

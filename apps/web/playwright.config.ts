@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { CODE_FILE } from "./e2e/second-step-codes";
 
 /**
  * End-to-end tests against the real API, Postgres and Redis (P1 exit criterion 1:
@@ -42,8 +41,9 @@ const ownEnv = { ...env, MOS_SIGN_IN_MODE: "own", MOS_WEB_URL: "http://localhost
 /**
  * The app's own second step (text or WhatsApp codes, MOS_SECOND_STEP=own): a second API on
  * :8001 and web app on :3002, with a WorkOS twin on :8021 whose two-step sign-in is Optional.
- * Codes sent are written to a file the spec reads (e2e/own-second-step.spec.ts).
+ * Codes sent are written to a file the spec reads (e2e/own-second-step.spec.ts, same path).
  */
+const CODE_FILE = "/tmp/mos-e2e-second-step-codes.txt";
 const secondStepApiEnv = {
   ...env,
   MOS_SECOND_STEP: "own",

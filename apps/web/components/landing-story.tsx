@@ -1,0 +1,143 @@
+import { Check } from "lucide-react";
+
+import { ChannelLogo } from "@/components/channel-logo";
+import { Icon3D } from "@/components/landing-art";
+import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
+
+/**
+ * The problem told in detail, then the matching fix (owner, 2026-12-20: "Problem and then
+ * matching solutions. That's what will win them."). Words in lib/site-story.ts; looks in
+ * app/landing-story.css; scroll motion in app/landing-motion.css. Drawn on the server.
+ */
+
+function Mark({ c, size }: { c: StoryChannel; size: number }) {
+  if (c.logo) return <ChannelLogo channel={c.logo} size={size} />;
+  return <Icon3D name={c.icon ?? "globe"} size={size + 8} />;
+}
+
+/** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
+export function EverywhereSection() {
+  return (
+    <section id="problem" aria-labelledby="everywhere-title" className="sgs-everywhere sgm-pin2 px-5 pt-28 md:pt-36">
+      <div className="sgm-pin2-stage mx-auto max-w-6xl text-center">
+        <p className="sg-eyebrow">The problem</p>
+        <h2 id="everywhere-title" className="sgm-p2-title sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          Your customers are <span className="sg-gradient">everywhere.</span>
+        </h2>
+        <ul className="sgs-cloud mx-auto mt-12 max-w-4xl" aria-label="Places your customers are">
+          {EVERYWHERE.map((c, i) => (
+            <li key={c.name} className="sgs-chip sgm-p2-chip" style={{ "--i": i } as React.CSSProperties}>
+              <Mark c={c} size={36} />
+              <span>{c.name}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="sgs-demands mx-auto mt-12 max-w-4xl">
+          <span className="sgm-p2-lead">And every one of them wants </span>
+          {DEMANDS.map((d, i) => (
+            <span key={d} className="sgs-demand sgm-p2-demand" style={{ "--i": i } as React.CSSProperties}>
+              {d}
+              {i < DEMANDS.length - 2 ? ", " : i === DEMANDS.length - 2 ? " and " : "."}
+            </span>
+          ))}
+        </p>
+        <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
+          Keeping up takes <span className="sg-gradient">a whole marketing team.</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Public research on how stretched marketing is, from the biggest companies to the smallest. */
+export function ProofSection() {
+  return (
+    <section aria-labelledby="proof-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+      <div className="mx-auto max-w-3xl text-center">
+        <h2 id="proof-title" className="sgm-head sg-title text-3xl font-semibold sm:text-4xl md:text-5xl">
+          Even big marketing teams can&apos;t keep up.
+        </h2>
+        <p className="sgm-head sg-muted mx-auto mt-5 max-w-xl text-lg leading-relaxed">
+          Don&apos;t take our word for it. Here is what the research says.
+        </p>
+      </div>
+      <ul className="sgm-stagger mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
+        {PROOF.map((p) => (
+          <li key={p.says} className="sgs-proof sg-rise">
+            <blockquote cite={p.url}>
+              <p className="sgs-proof-says">{p.says}</p>
+              {p.who ? <p className="sgs-proof-who">{p.who}</p> : null}
+            </blockquote>
+            <p className="sgs-proof-source">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="sg-link">
+                {p.publisher}, {p.title}
+              </a>
+              <span>
+                {" "}
+                · {monthYear(p.date)} · {p.sample}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The fix for juggling channels: one post, out to every channel the app publishes to. */
+export function HubSection() {
+  return (
+    <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
+      <div className="mx-auto max-w-4xl text-center">
+        <p className="sg-eyebrow">The fix</p>
+        <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          One post.
+          <br />
+          <span className="sg-gradient">Every channel.</span>
+        </h2>
+        <p className="sgm-head sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
+          Write it once, or let your AI team write it. It is shaped for each channel, sent at the right time,
+          and checked on each platform once it is live. No more juggling apps.
+        </p>
+      </div>
+      <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
+          {HUB.map((h, i) => {
+            const [x, y] = hubPoint(i, HUB.length);
+            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" pathLength={1} />;
+          })}
+        </svg>
+        <div className="sgs-hub-core">
+          <Icon3D name="rocket" size={72} />
+          <span>Your post</span>
+        </div>
+        <ul aria-label="Where it goes">
+          {HUB.map((h, i) => {
+            const [x, y] = hubPoint(i, HUB.length);
+            return (
+              <li
+                key={h.name}
+                className="sgs-hub-node sgm-hub-node"
+                style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
+              >
+                <span className="sgs-hub-mark">
+                  <Mark c={h} size={46} />
+                  <span className="sgs-hub-check" aria-hidden="true">
+                    <Check className="size-3" strokeWidth={3.5} />
+                  </span>
+                </span>
+                <span className="sgs-hub-name">{h.name}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Points on an ellipse around the centre, starting at the top, in percent of the stage. */
+function hubPoint(i: number, n: number): [number, number] {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  return [Math.round((50 + 40 * Math.cos(a)) * 10) / 10, Math.round((50 + 38 * Math.sin(a)) * 10) / 10];
+}

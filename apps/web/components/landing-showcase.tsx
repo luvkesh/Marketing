@@ -2,6 +2,7 @@ import { ArrowRight, X } from "lucide-react";
 
 import { Icon3D } from "@/components/landing-art";
 import { FEATURES, type Art } from "@/lib/site";
+import { PROBLEMS } from "@/lib/site-story";
 import { CHANNELS, CHAPTERS, POWERS, SAYING, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
 
 /**
@@ -117,6 +118,10 @@ export function Chapter({
     <article className="sg-chapter" data-art={feature.art}>
       {/* The audio tour centres this id on the screen, so it sits on the words, not the whole chapter. */}
       <header id={`feature-${feature.art}`} className="mx-auto max-w-4xl scroll-mt-24 text-center">
+        <p className="sgm-head sgs-problem mb-8">
+          <span className="sgs-problem-tag">The problem</span>
+          {PROBLEMS[feature.art]}
+        </p>
         <div className="sgm-head">
           <Icon3D name={feature.icon} size={104} className="sg-float mx-auto" />
         </div>

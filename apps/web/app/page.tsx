@@ -1,4 +1,5 @@
 import "./landing.css";
+import "./landing-story.css";
 import "./landing-motion.css";
 
 import { InlineAlert } from "@mos/ui";
@@ -19,6 +20,7 @@ import {
   TeamBand,
   VersusSection,
 } from "@/components/landing-showcase";
+import { EverywhereSection, HubSection, ProofSection } from "@/components/landing-story";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
@@ -190,6 +192,11 @@ export default async function Landing({
 
         <ChannelStrip />
 
+        {/* The pitch: the problem in detail first, then the matching fix. */}
+        <EverywhereSection />
+
+        <ProofSection />
+
         {/* Pinned while it plays out, where motion is on: see .sgm-pin in landing-motion.css. */}
         <section aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <div className="sgm-pin-stage">
@@ -215,6 +222,8 @@ export default async function Landing({
             </p>
           </div>
         </section>
+
+        <HubSection />
 
         <TeamBand />
 

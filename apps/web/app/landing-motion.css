@@ -227,6 +227,90 @@
       }
     }
 
+    /* ----- Pinned: "Your customers are everywhere." -----
+       The channels arrive one by one, then what each of them wants lights up, then the
+       cost of keeping up lands. */
+    .sgm-pin2 {
+      height: 280vh;
+      view-timeline: --sgm-every block;
+      padding-top: 0;
+    }
+    .sgm-pin2-stage {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 64px;
+    }
+    .sgm-p2-title {
+      animation: sgm-pin-title linear both;
+      animation-timeline: --sgm-every;
+      animation-range: contain 0% contain 12%;
+    }
+    .sgm-p2-chip {
+      animation: sgm-chip-in linear both;
+      animation-timeline: --sgm-every;
+      animation-range: contain calc(6% + var(--i) * 4%) contain calc(16% + var(--i) * 4%);
+    }
+    .sgm-p2-chip:nth-child(odd) {
+      --sgm-turn: -8deg;
+    }
+    .sgm-p2-lead {
+      animation: sgm-say linear both;
+      animation-timeline: --sgm-every;
+      animation-range: contain 46% contain 52%;
+    }
+    .sgm-p2-demand {
+      animation: sgm-say linear both;
+      animation-timeline: --sgm-every;
+      animation-range: contain calc(52% + var(--i) * 5%) contain calc(57% + var(--i) * 5%);
+    }
+    .sgm-p2-end {
+      animation: sgm-pin-end linear both;
+      animation-timeline: --sgm-every;
+      animation-range: contain 82% contain 94%;
+    }
+    @media (max-width: 639px) {
+      .sgm-pin2 .sgs-chip {
+        gap: 8px;
+        padding: 8px 14px 8px 10px;
+        font-size: 15px;
+      }
+      .sgm-pin2 .sgs-chip svg,
+      .sgm-pin2 .sgs-chip img {
+        width: 26px;
+        height: 26px;
+      }
+      .sgm-pin2 .sgs-cloud {
+        margin-top: 28px;
+      }
+      .sgm-pin2 .sgs-demands {
+        margin-top: 28px;
+      }
+    }
+
+    /* ----- The hub: lines fade in, each channel pops in and gets its tick ----- */
+    .sgm-hub {
+      view-timeline: --sgm-hub block;
+    }
+    .sgm-hub .sgs-hub-lines {
+      animation: sgm-fade linear both;
+      animation-timeline: --sgm-hub;
+      animation-range: entry 30% cover 40%;
+    }
+    .sgm-hub-node {
+      animation: sgm-node linear both;
+      animation-timeline: --sgm-hub;
+      animation-range: entry calc(40% + var(--i) * 10%) cover calc(36% + var(--i) * 4%);
+    }
+    .sgm-hub .sgs-hub-check {
+      animation: sgm-tick linear both;
+      animation-timeline: --sgm-hub;
+      animation-range: cover 42% cover 52%;
+    }
+
     /* ----- Chapter bar: the job you are reading lights up ----- */
     @supports (timeline-scope: --a) {
       .sgm-chapters {
@@ -436,6 +520,50 @@
   to {
     opacity: 1;
     transform: scale(1.06);
+  }
+}
+@keyframes sgm-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(90px) scale(0.6) rotate(var(--sgm-turn, 8deg));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sgm-say {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sgm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sgm-node {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+@keyframes sgm-tick {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
   }
 }
 @keyframes sgm-chip {

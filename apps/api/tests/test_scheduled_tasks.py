@@ -189,7 +189,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     assert run.result_ref_type == "results_report"
     assert run.result == (
         f"Saved the results report for {start.day} {start:%B %Y} to {end.day} {end:%B %Y} "
-        "(3 KPIs, 1 unavailable)."
+        "(3 numbers, 1 unavailable)."
     )
     # Once per due time: running it again, or looking again, does nothing.
     async with tenant_session(system(b), test_db.app_maker) as s:
@@ -235,7 +235,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     )
     assert engaged["reason"]
     assert report["summary"] == (
-        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 KPIs, "
+        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 numbers, "
         "2 with a value, 1 unavailable."
     )
     # Each number is the calculation measurement stored, with its provenance.

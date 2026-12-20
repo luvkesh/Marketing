@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   const state = params.get("state");
   if (!pending || !state) return NextResponse.redirect(new URL("/o", cfg.webUrl));
 
-  const session = await readSession();
+  const session = await readSession(pending.org);
   if (!session) {
     // The code is still unused: sign in to this app and come back with it.
     const back = `${PLATFORM_CALLBACK_PATH}${request.nextUrl.search}`;

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 /** No agent proposes calendar changes in the product yet: have a test agent run do it. */
 function agentProposes(page: Page, change: string, reason: string): string {
@@ -70,9 +70,12 @@ test("calendar proposals: an AI agent's changes wait for a person, who accepts o
   await page.reload();
   const early = page.getByRole("article", { name: "Suggestion: Start the shoot early" });
   await expect(early).toContainText("Status: Planned → In production");
+  // After a reload the form only sends once React has hydrated it; a click before that is lost.
+  const reject = early.getByRole("button", { name: "Reject suggestion" });
   await early.getByText("Reject…").click();
+  await hydrated(reject);
   await early.getByLabel("Why (optional)").fill("The crew is booked for March 10");
-  await early.getByRole("button", { name: "Reject suggestion" }).click();
+  await reject.click();
   await expect(early).toContainText("Rejected by a person on");
   await expect(early).toContainText("The crew is booked for March 10");
   await page.getByRole("button", { name: /^Show every change/ }).click();

@@ -11,9 +11,12 @@ export function proxy(request: NextRequest) {
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
   const uploadOrigin = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(configured) ? configured : "";
-  // The setup page shows the logos and photos found on the business's own website
-  // (backlog 1.4.7), wherever that site keeps them: images only, and only on that page.
-  const siteImages = /^\/o\/[^/]+\/b\/[^/]+\/setup$/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The setup page and the website's scan results show the logos and photos found on the
+  // business's own website (backlog 1.4.7), wherever that site keeps them. A policy belongs to
+  // the document, and moving between app pages keeps the first page's document, so a setup page
+  // reached from Home would keep Home's policy: every app page allows https pictures (images
+  // only; scripts, frames and fetches stay on this site).
+  const siteImages = /^\/o(\/|$)/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.

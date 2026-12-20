@@ -10,6 +10,10 @@ export interface Session {
   expiresAt: number;
   email: string;
   idToken?: string;
+  /** The provider's id for the person (`sub`), to tell accounts apart. */
+  subject?: string;
+  /** Businesses the account belonged to when last checked, as `orgKey`s (lib/accounts.ts). */
+  orgs?: string[];
 }
 
 export interface LoginTransaction {
@@ -19,6 +23,8 @@ export interface LoginTransaction {
   returnTo: string;
   /** An operator signing in to the platform admin area (its own audience and cookie). */
   admin?: boolean;
+  /** Adding another account beside those already signed in (the provider asks again). */
+  add?: boolean;
 }
 
 /** A platform sign-in under way: which brand and sign-in the provider's answer is for. */

@@ -4,7 +4,9 @@ import { reach, sourceLabel, suppressionLabel, summaryLine, tagsOf, type Channel
 import {
   adaptationLabel,
   campaignBadge,
+  campaignDone,
   campaignStatus,
+  cancellable,
   countsLine,
   domainLine,
   IN_FLIGHT,
@@ -121,5 +123,26 @@ describe("email extras", () => {
   it("names every test send state", () => {
     expect(Object.keys(TEST_STATUS).sort()).toEqual(["awaiting_approval", "failed", "queued", "sending", "sent", "unknown"]);
     expect([...TEST_OPEN].every((s) => s in TEST_STATUS)).toBe(true);
+  });
+});
+
+describe("campaign send and cancel", () => {
+  it("lets a draft or a campaign on its way be cancelled, not a finished one", () => {
+    expect(cancellable("draft")).toBe(true);
+    expect(cancellable("queued")).toBe(true);
+    expect(cancellable("sending")).toBe(true);
+    expect(cancellable("sent")).toBe(false);
+    expect(cancellable("cancelled")).toBe(false);
+  });
+
+  it("says what happened after Send or Cancel, singular for one recipient", () => {
+    expect(campaignDone("queued", 1)).toBe("Queued for 1 recipient. It goes out in batches.");
+    expect(campaignDone(["queued"], 3)).toBe("Queued for 3 recipients. It goes out in batches.");
+    expect(campaignDone("scheduled", 2)).toBe("Scheduled for 2 recipients.");
+    expect(campaignDone("approval", 2)).toMatch(/^Waiting for approval/);
+    expect(campaignDone("cancelled", 2)).toBe("Cancelled. Recipients not reached yet are skipped.");
+    expect(campaignDone("discarded", 0)).toBe("Draft cancelled. It will not be sent.");
+    expect(campaignDone("other", 2)).toBeNull();
+    expect(campaignDone(undefined, 2)).toBeNull();
   });
 });

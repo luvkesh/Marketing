@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { BrandGlyph } from "@/components/brand-mark";
+import { BrandLogo } from "@/components/brand-mark";
 
 import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { SITE_NAME } from "@/lib/site";
@@ -158,8 +158,7 @@ export function HubSection() {
           </ul>
         </div>
         <div className="sgs-hub-core">
-          <BrandGlyph id="sgs-hub-glyph" size={64} />
-          <span>{SITE_NAME}</span>
+          <BrandLogo id="sgs-hub-logo" className="mos-logo sgs-hub-logo" />
         </div>
         <p className="sgs-hub-soon-title">Coming soon</p>
         <ul aria-label="Coming soon" className="sgs-hub-soon sgm-ring-back">

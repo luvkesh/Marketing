@@ -24,6 +24,7 @@ from mos.measurement import service as measurement
 from mos.measurement.registry import registry
 from mos.measurement.series import Granularity, TooManyPointsError, buckets
 from mos.measurement.values import MetricValue
+from mos.plans import features
 from mos.reports.models import SavedReport
 from mos.tenancy.models import Brand
 
@@ -145,6 +146,7 @@ def _summary(report: SavedReport) -> dict[str, Any]:
 async def create_report(
     session: AsyncSession, ctx: OrgContext, fields: dict[str, Any], today: date | None = None
 ) -> SavedReport:
+    await features.require(session, ctx.org_id, "team_tools")
     if fields.get("brand_id") is not None:
         await _brand(session, ctx, fields["brand_id"])
     report = SavedReport(

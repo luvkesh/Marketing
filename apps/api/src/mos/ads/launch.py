@@ -67,6 +67,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
+from mos.plans import features
 
 ACTION: Final = ad_rules.CREATE
 DEPARTMENT: Final = "paid_media"
@@ -317,6 +318,7 @@ async def request(
     """Ask to launch a draft. 403 ``people_only``; 409 ``not_a_draft``, ``version_conflict``,
     ``integration_not_connected``, ``checks_failed`` (naming them). A launch the gateway
     refuses leaves a draft with the reason."""
+    await features.require(session, ctx.org_id, "ads")
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person launches a paid campaign")
     c = await campaigns.locked_draft(session, brand_id, campaign_id, body.version)

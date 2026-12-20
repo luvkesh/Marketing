@@ -13,7 +13,7 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentAdmin, PlatformMaker
-from mos.api.plan_routes import LimitOut
+from mos.api.plan_routes import LimitOut, missing_features
 from mos.api.plan_routes import PlanOut as PlanStatusOut
 from mos.api.usage_routes import MONTH, UsageOut, usage_out
 from mos.billing import plans as plan_usage
@@ -235,6 +235,7 @@ def _platform_ctx(org_id: UUID) -> OrgContext:
 
 def _plan_status(status: plan_usage.PlanStatus) -> PlanStatusOut:
     return PlanStatusOut(
+        missing_features=missing_features(status.plan.key),
         key=status.plan.key,
         name=status.plan.name,
         since=status.since,

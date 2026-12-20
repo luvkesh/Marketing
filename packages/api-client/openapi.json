@@ -24828,6 +24828,35 @@
         "title": "MetricValue",
         "type": "object"
       },
+      "MissingFeatureOut": {
+        "properties": {
+          "feature": {
+            "description": "campaigns, ads, insights, team_tools or autopilot.",
+            "title": "Feature",
+            "type": "string"
+          },
+          "included_in": {
+            "description": "Names of the plans that include it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Included In",
+            "type": "array"
+          },
+          "name": {
+            "description": "What it is, in plain words.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "name",
+          "included_in"
+        ],
+        "title": "MissingFeatureOut",
+        "type": "object"
+      },
       "ModelCallOut": {
         "properties": {
           "attempt": {
@@ -51286,6 +51315,14 @@
             "title": "Limits",
             "type": "array"
           },
+          "missing_features": {
+            "description": "What the plan leaves out (empty for a plan outside the price list).",
+            "items": {
+              "$ref": "#/components/schemas/MissingFeatureOut"
+            },
+            "title": "Missing Features",
+            "type": "array"
+          },
           "month_resets_at": {
             "format": "date-time",
             "title": "Month Resets At",
@@ -51321,7 +51358,8 @@
           "ai_currency",
           "month_starts_at",
           "month_resets_at",
-          "limits"
+          "limits",
+          "missing_features"
         ],
         "title": "PlanOut",
         "type": "object"

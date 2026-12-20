@@ -19,7 +19,7 @@ NAMES: Final[dict[Gate, str]] = {
     "campaigns": "email and WhatsApp campaigns",
     "ads": "ads on Google and Meta",
     "insights": "competitor watch, review replies and the weekly review",
-    "team_tools": "custom roles and saved reports",
+    "team_tools": "custom roles, saved reports and data export",
     "autopilot": "work that runs on a schedule",
 }
 

@@ -7,12 +7,13 @@ describe("pages that need a higher plan", () => {
   it("names the lowest plan for the badge and every plan in words", () => {
     const needs = planNeeds([
       { feature: "campaigns", name: "email and WhatsApp campaigns", included_in: ["Growth", "Scale"] },
-      { feature: "team_tools", name: "custom roles and saved reports", included_in: ["Scale"] },
+      { feature: "team_tools", name: "custom roles, saved reports and data export", included_in: ["Scale"] },
     ]);
     expect(needs).toEqual({
       email: { plan: "Growth", plans: "Growth and Scale" },
       whatsapp: { plan: "Growth", plans: "Growth and Scale" },
       reports: { plan: "Scale", plans: "Scale" },
+      export: { plan: "Scale", plans: "Scale" },
     });
   });
 

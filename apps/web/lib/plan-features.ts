@@ -10,7 +10,16 @@ export const SEGMENT_FEATURE: Record<string, string> = {
   competitors: "insights",
   reviews: "insights",
   reports: "team_tools",
+  export: "team_tools",
   schedules: "autopilot",
+};
+
+/** Pages whose menu name covers more than the plan feature say what is held back themselves. */
+export const NOTICE: Record<string, { title: string; body: string }> = {
+  export: {
+    title: "Data export",
+    body: "Exports you made earlier stay here to download, and deleting works on every plan. A new export starts once you move up.",
+  },
 };
 
 export interface PlanNeed {

@@ -3,6 +3,7 @@ include, naming the plan and the plans that have it, before anything else is loo
 organization on any other plan keeps every feature."""
 
 from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import replace
 from typing import Any, cast
 from uuid import UUID
 
@@ -17,6 +18,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
+from mos.data_rights import exports
 from mos.email import campaigns as email_campaigns
 from mos.marketing_review import service as marketing_review
 from mos.plans import features, price_list
@@ -30,6 +32,11 @@ from tests.helpers import admin_auth, auth, make_client, new_org, new_sub
 ADMIN = "features-operator"
 NONE = cast(Any, None)
 Call = Callable[[AsyncSession, OrgContext], Awaitable[Any]]
+
+
+def PERSON(ctx: OrgContext) -> OrgContext:  # noqa: N802 (reads like the constants beside it)
+    return replace(ctx, user_id=uuid7())
+
 
 # Each gated start, called with nothing real: the plan is checked before anything is read.
 STARTS: dict[str, tuple[features.Gate, Call]] = {
@@ -53,6 +60,7 @@ STARTS: dict[str, tuple[features.Gate, Call]] = {
     "review reply": ("insights", lambda s, c: replies.request(s, c, uuid7(), uuid7(), "Hi", "k")),
     "weekly review": ("insights", lambda s, c: marketing_review.make(s, c, uuid7())),
     "saved report": ("team_tools", lambda s, c: reports.create_report(s, c, {})),
+    "data export": ("team_tools", lambda s, c: exports.request_export(s, PERSON(c))),
     "scheduled task": (
         "autopilot",
         lambda s, c: scheduled_tasks.create(
@@ -125,7 +133,7 @@ async def test_each_plan_refuses_only_what_it_leaves_out(
     expected = {
         "payg_v1": everything,
         "starter_v1": everything - {"scheduled task"},
-        "growth_v1": {"saved report"},
+        "growth_v1": {"saved report", "data export"},
         "scale_v1": set(),
     }
     for plan, names in expected.items():

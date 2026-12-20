@@ -57,6 +57,11 @@ def looks_like(media_type: str, body: bytes) -> bool:
     return False
 
 
+def filename(media_type: str) -> str:
+    """What a copy is called when downloaded."""
+    return f"picture.{media_type.rsplit('/', 1)[-1]}"
+
+
 def storage_key(org_id: UUID, brand_id: UUID, scan_id: UUID, body: bytes) -> str:
     digest = hashlib.sha256(body).hexdigest()
     return f"org/{org_id}/brand/{brand_id}/research/brand-scans/{scan_id}/pictures/{digest}"
@@ -155,8 +160,7 @@ async def links(session: AsyncSession, store: ObjectStore, scan_id: UUID) -> dic
     for row in rows:
         if row.storage_key is None or row.media_type is None:
             continue
-        name = f"picture.{row.media_type.rsplit('/', 1)[-1]}"
         out[row.url] = await store.presign_download(
-            row.storage_key, name, row.media_type, LINK_SECONDS
+            row.storage_key, filename(row.media_type), row.media_type, LINK_SECONDS
         )
     return out

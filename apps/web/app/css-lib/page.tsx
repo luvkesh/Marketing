@@ -208,6 +208,11 @@ export default function CssLibrary() {
               <p className="font-semibold">mos-bar</p>
               <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
               <Code>{`<header className="mos-bar …">`}</Code>
+              <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+                <img src="/icon-192.png" alt="" className="mos-account-logo" />
+                mos-account-logo: the business&apos;s logo on the account button
+              </p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">

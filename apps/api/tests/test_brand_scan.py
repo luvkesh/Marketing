@@ -620,6 +620,52 @@ async def test_found_pictures_are_copied_for_setup_and_stay_in_their_organizatio
         assert list(await session.scalars(select(BrandScanPicture.id))) == []
 
 
+async def test_the_top_bar_shows_the_kept_logo_else_the_scanned_one(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    path = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}/logo"
+
+    async def shown() -> Any:
+        r = await client.get(path, headers=auth(b["owner"]))
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    assert await shown() is None
+    web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)), "image/png")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    # Scanned, but not copied yet: still none.
+    assert await shown() is None
+    org = UUID(b["org"])
+    await scan_pictures.copy(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    first = await shown()
+    assert first["source"] == "website"
+    assert "/research/brand-scans/" in first["url"]
+
+    # Kept into the media library and checked: the kept logo wins.
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    await keep(client, b, made.id, {"logos": [f"https://{HOST}/logo.png"]})
+    done = await site_media.fetch(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    ctx = OrgContext(org, "system", None)
+    for version_id in done.version_ids:
+        await assets.verify(
+            test_db.app_maker,
+            ctx,
+            s3_store,
+            ScriptedScanner(),
+            UploadLimits(5_000_000, 600),
+            UUID(b["brand"]),
+            version_id,
+        )
+    kept = await shown()
+    assert kept["source"] == "library"
+
+    # Another organization's member cannot read it.
+    other = await brand(client)
+    assert (await client.get(path, headers=auth(other["owner"]))).status_code in (403, 404)
+
+
 def test_only_real_pictures_are_kept() -> None:
     assert scan_pictures.looks_like("image/png", png((1, 2, 3)))
     assert scan_pictures.looks_like("image/jpeg", b"\xff\xd8\xff\xe0rest")

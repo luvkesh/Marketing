@@ -5527,6 +5527,30 @@
         "title": "BrandLanguagesOut",
         "type": "object"
       },
+      "BrandLogoOut": {
+        "properties": {
+          "source": {
+            "description": "library: a logo kept in the media library; website: the first logo the latest website scan found, until one is kept.",
+            "enum": [
+              "library",
+              "website"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "description": "A short-lived link (an hour) to the picture.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "source"
+        ],
+        "title": "BrandLogoOut",
+        "type": "object"
+      },
       "BrandMentionOut": {
         "properties": {
           "data_realm": {
@@ -76559,6 +76583,73 @@
         "summary": "Listing Upkeep Now",
         "tags": [
           "listing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/logo": {
+      "get": {
+        "description": "The brand's logo for the app's top bar, or null when it has none yet.",
+        "operationId": "get_brand_logo_api_v1_orgs__org_id__brands__brand_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandLogoOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Brand Logo Api V1 Orgs  Org Id  Brands  Brand Id  Logo Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Brand Logo",
+        "tags": [
+          "assets"
         ]
       }
     },

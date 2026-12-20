@@ -41,7 +41,7 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands, pauses, deletion, waiting, plan] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, waiting, plan, logo] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -62,6 +62,11 @@ export default async function BrandShell({
     client
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? null)
+      .catch(() => null),
+    // The business's logo on the account button: a failure shows the plain icon.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/logo", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data?.url ?? null)
       .catch(() => null),
   ]);
   const current = brands.find((b) => b.id === brand);
@@ -96,6 +101,7 @@ export default async function BrandShell({
       role={membership.role}
       theme={theme}
       savedNav={savedNav}
+      logo={logo}
       labels={{
         theme: {
           label: t("theme.label"),

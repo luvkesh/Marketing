@@ -8,7 +8,7 @@ import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateOnly } from "@/lib/when";
 
-import { refreshHeroPosts } from "./actions";
+import { makePostAgain, refreshHeroPosts } from "./actions";
 
 const CHANNELS: Record<string, string> = {
   instagram: "Instagram",
@@ -17,6 +17,7 @@ const CHANNELS: Record<string, string> = {
   x: "X",
   youtube: "YouTube",
 };
+const PLANNER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 async function heroPosts(org: string, brand: string) {
   const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
@@ -38,13 +39,15 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
   const [me, posts] = await Promise.all([client.GET("/api/v1/me").then(data), heroPosts(org, brand)]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const adsManager = MANAGER_ROLES.includes(role);
+  // Planning an entry and drafting its brief (planning.write and creative.write).
+  const planner = PLANNER_ROLES.includes(role);
   const candidates = posts.filter((p) => p.candidate);
   const others = posts.filter((p) => !p.candidate);
   return (
     <>
       <PageHeader
         title="Posts doing better than usual"
-        description="Your standout posts, measured against your usual ones over 90 days. Boost a winner, or make more like it."
+        description="Your standout posts, measured against your usual ones over 90 days. Boost a winner, or make a new post like it in one step."
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>
@@ -69,7 +72,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
           ) : (
             <ul className="mb-6 flex flex-col gap-3" data-testid="hero-candidates">
               {candidates.map((p) => (
-                <HeroPost key={p.publication_id} post={p} base={base} adsManager={adsManager} zone={zone} />
+                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={adsManager} planner={planner} zone={zone} />
               ))}
             </ul>
           )}
@@ -77,7 +80,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
             <summary className="cursor-pointer text-sm font-medium">Other posts ({others.length})</summary>
             <ul className="mt-3 flex flex-col gap-3" data-testid="other-posts">
               {others.map((p) => (
-                <HeroPost key={p.publication_id} post={p} base={base} adsManager={false} zone={zone} />
+                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={false} planner={planner} zone={zone} />
               ))}
             </ul>
           </details>
@@ -89,7 +92,22 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
 
 type HeroPostOut = Awaited<ReturnType<typeof heroPosts>>[number];
 
-function HeroPost({ post, base, adsManager, zone }: { post: HeroPostOut; base: string; adsManager: boolean; zone: string }) {
+function HeroPost({
+  post,
+  org,
+  brand,
+  adsManager,
+  planner,
+  zone,
+}: {
+  post: HeroPostOut;
+  org: string;
+  brand: string;
+  adsManager: boolean;
+  planner: boolean;
+  zone: string;
+}) {
+  const base = `/o/${org}/b/${brand}`;
   return (
     <li>
       <Card className="flex flex-col gap-3" data-testid="hero-post">
@@ -149,6 +167,23 @@ function HeroPost({ post, base, adsManager, zone }: { post: HeroPostOut; base: s
             </tbody>
           </table>
         </details>
+        {post.reuse ? (
+          <p className="text-sm" data-testid="post-reuse">
+            A new post like this is planned for {dateOnly(post.reuse.planned_at, zone)}.{" "}
+            <Link className="text-accent hover:underline" href={`${base}/studio/briefs/${post.reuse.brief_id}`}>
+              Open its brief
+            </Link>
+            {post.reuse.left_out.length ? <span className="block text-[13px] text-fg-muted">Left out: {post.reuse.left_out.join(" ")}</span> : null}
+          </p>
+        ) : planner ? (
+          <ActionForm
+            action={makePostAgain.bind(null, org, brand, post.publication_id)}
+            submitLabel="Make a new post like this"
+            pendingLabel="Planning…"
+            variant="secondary"
+            className="flex flex-col gap-2"
+          />
+        ) : null}
         {adsManager ? (
           <Link className="text-sm text-accent hover:underline" href={`${base}/ads?from_post=${post.publication_id}`}>
             Start an ad from this post

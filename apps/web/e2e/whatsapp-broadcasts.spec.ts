@@ -30,6 +30,9 @@ function helper(module: string, ...args: string[]): Record<string, unknown> {
 test("whatsapp broadcasts: the most it can cost is held before sending, and the budget settles as Meta reports", async ({
   browser,
 }) => {
+  // Two people sign up, content is approved and three Python helpers start (each a fresh
+  // `uv run`): on CI this ran past the default 60 s and was cut off mid-check.
+  test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `wa-bc-${stamp}@example.test`, "Chat Co", "Main");
   await openPage(owner, "Connected accounts");

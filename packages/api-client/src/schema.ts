@@ -32,8 +32,53 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Tenants */
+        /**
+         * List Tenants
+         * @description Every organization, newest first, with its plan, this month's AI spend and last
+         *     activity.
+         */
         get: operations["list_tenants_admin_v1_tenants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant
+         * @description One organization for the back office: details, brands, people and open invitations,
+         *     its plan with what it uses of each limit, and its plan history.
+         */
+        get: operations["get_tenant_admin_v1_tenants__org_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Audit
+         * @description The organization's audit trail, newest first, a page at a time.
+         */
+        get: operations["get_tenant_audit_admin_v1_tenants__org_id__audit_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -116,6 +161,26 @@ export interface paths {
          *     until it is resumed.
          */
         post: operations["suspend_admin_v1_tenants__org_id__suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Usage
+         * @description The organization's usage and costs for a month (usage_meter@1), as its owners see it.
+         */
+        get: operations["get_tenant_usage_admin_v1_tenants__org_id__usage_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2189,6 +2254,27 @@ export interface paths {
         head?: never;
         /** Edit Campaign */
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Repeat Campaign
+         * @description A new planned campaign like this one on new dates, with its posts planned again as
+         *     calendar entries. Nothing is published and no content is copied.
+         */
+        post: operations["repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/status": {
@@ -6148,6 +6234,28 @@ export interface paths {
         put?: never;
         /** Reschedule Publication */
         post: operations["reschedule_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reuse Post
+         * @description Plans a new post like one that went out and drafts its brief from the old one
+         *     (``mos.publishing.reuse``). Nothing is published: the draft goes through review, checks
+         *     and approval like any other.
+         */
+        post: operations["reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10697,6 +10805,118 @@ export interface components {
              */
             points: number;
         };
+        /** AdminAuditEventOut */
+        AdminAuditEventOut: {
+            /** Action */
+            action: string;
+            /**
+             * Actor Email
+             * @description For a user actor, who it is.
+             */
+            actor_email: string | null;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Type */
+            actor_type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Seq */
+            seq: number;
+        };
+        /** AdminAuditPageOut */
+        AdminAuditPageOut: {
+            /**
+             * Events
+             * @description Newest first.
+             */
+            events: components["schemas"]["AdminAuditEventOut"][];
+            /**
+             * Next Before Seq
+             * @description Pass as before_seq for the next, older page (None: no older events).
+             */
+            next_before_seq: number | null;
+        };
+        /** AdminBrandOut */
+        AdminBrandOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
+        /** AdminInvitationOut */
+        AdminInvitationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Role */
+            role: string;
+        };
+        /** AdminPersonOut */
+        AdminPersonOut: {
+            /**
+             * All Brands
+             * @description False: limited to brand_count brands.
+             */
+            all_brands: boolean;
+            /** Brand Count */
+            brand_count: number | null;
+            /**
+             * Custom Role
+             * @description The organization's own role, if custom.
+             */
+            custom_role: string | null;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string | null;
+            /** Role */
+            role: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "invited" | "active" | "revoked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
         /** AdvertisementOut */
         AdvertisementOut: {
             /**
@@ -10998,6 +11218,8 @@ export interface components {
              * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
              */
             low_risk: boolean;
+            /** @description For an approved request: what became of it. Null otherwise. */
+            outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -11008,6 +11230,25 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /**
+         * ApprovalOutcomeOut
+         * @description What became of an approved request. ``done`` means the platform confirmed it;
+         *     ``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has
+         *     not been carried out yet.
+         */
+        ApprovalOutcomeOut: {
+            /** Detail */
+            detail: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Platform Ref */
+            platform_ref: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {
@@ -12082,6 +12323,12 @@ export interface components {
              * @default []
              */
             colors: components["schemas"]["BrandScanColorOut"][];
+            /**
+             * Countries
+             * @description Two-letter country codes from the site's address or area served.
+             * @default []
+             */
+            countries: string[];
             description?: components["schemas"]["BrandScanTextOut"] | null;
             /**
              * Fonts
@@ -12093,6 +12340,18 @@ export interface components {
              * @default []
              */
             images: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Kinds
+             * @description schema.org types of the business, such as TravelAgency.
+             * @default []
+             */
+            kinds: string[];
+            /**
+             * Languages
+             * @description Language codes the pages declare, such as en or hi.
+             * @default []
+             */
+            languages: string[];
             /**
              * Logos
              * @default []
@@ -12743,6 +13002,8 @@ export interface components {
             limit_minor: number;
             /** Name */
             name: string;
+            /** @description How fast the current window is being used, as of today in the budget's time zone; none without a current window. */
+            pace?: components["schemas"]["PaceOut"] | null;
             /** Period */
             period: string;
             /** Protected */
@@ -13467,6 +13728,11 @@ export interface components {
             /** Parent Id */
             parent_id: string | null;
             /**
+             * Repeated From Id
+             * @description The campaign it was made again from.
+             */
+            repeated_from_id: string | null;
+            /**
              * Start Date
              * Format: date
              */
@@ -13510,6 +13776,31 @@ export interface components {
             start_date?: string | null;
             /** Strategy Id */
             strategy_id?: string | null;
+        };
+        /** CampaignRepeatIn */
+        CampaignRepeatIn: {
+            /**
+             * Start Date
+             * @description The new first day, from tomorrow (the brand's time zone). Left out: the old dates moved forward by whole years until they start after today.
+             */
+            start_date?: string | null;
+            /**
+             * With Posts
+             * @description Plan its calendar entries again, moved by the same days.
+             * @default true
+             */
+            with_posts: boolean;
+        };
+        /** CampaignRepeatOut */
+        CampaignRepeatOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /**
+             * Left Out
+             * @description What of the old campaign could not come along, each with why.
+             */
+            left_out: string[];
+            /** Posts Planned */
+            posts_planned: number;
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
@@ -14765,6 +15056,8 @@ export interface components {
             existing_marketing_assets: string[];
             /** Industry */
             industry?: string | null;
+            /** Instagram */
+            instagram?: string | null;
             /**
              * Languages
              * @default []
@@ -14806,6 +15099,8 @@ export interface components {
              * @default []
              */
             weaknesses: string[];
+            /** Website */
+            website?: string | null;
         };
         /** CompareRowOut */
         CompareRowOut: {
@@ -17601,6 +17896,8 @@ export interface components {
             publication_id: string;
             /** Published At */
             published_at: string | null;
+            /** @description A new post made from this one that is still planned ahead, if any. */
+            reuse: components["schemas"]["ReuseOut"] | null;
             robust_z: components["schemas"]["MetricValue"] | null;
             score: components["schemas"]["MetricValue"];
             /** Url */
@@ -20499,6 +20796,56 @@ export interface components {
             realm: "live" | "demo" | "test";
             /** Time Zone */
             time_zone: string;
+        };
+        /**
+         * PaceOut
+         * @description A straight-line forecast from what is used so far: never a measured number.
+         */
+        PaceOut: {
+            /**
+             * Classification
+             * @default forecast
+             * @constant
+             */
+            classification: "forecast";
+            /**
+             * Daily Rate Minor
+             * @description Used so far for each day gone.
+             */
+            daily_rate_minor: number | null;
+            /**
+             * Days Elapsed
+             * @description Days of the window gone, today included.
+             */
+            days_elapsed: number;
+            /** Days Total */
+            days_total: number;
+            /**
+             * Projected Used Minor
+             * @description What is used by the window's last day at this rate.
+             */
+            projected_used_minor: number | null;
+            /**
+             * Runs Out On
+             * @description The day the limit is reached at this rate, when before the last day.
+             */
+            runs_out_on: string | null;
+            /**
+             * Status
+             * @description not_started and nothing_used carry no forecast; runs_out_early names the day; spent means the limit is reached.
+             * @enum {string}
+             */
+            status: "not_started" | "nothing_used" | "on_track" | "runs_out_early" | "spent";
+            /**
+             * Threshold
+             * @description The highest of 50, 80 and 100 reached.
+             */
+            threshold: number | null;
+            /**
+             * Used Percent
+             * @description Whole percent of the limit used, rounded down.
+             */
+            used_percent: number;
         };
         /** PageAccountOut */
         PageAccountOut: {
@@ -23697,6 +24044,52 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ReuseIn */
+        ReuseIn: {
+            /**
+             * Planned On
+             * @description The new post's day in the brand's time zone, from tomorrow; a week from today when left out. The time of day is the old post's.
+             */
+            planned_on?: string | null;
+        };
+        /**
+         * ReuseOut
+         * @description The calendar entry and draft brief made from a post that went out.
+         */
+        ReuseOut: {
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Left Out
+             * @description What of the old plan and brief could not come along, each with why.
+             */
+            left_out: string[];
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Timezone */
+            timezone: string;
+        };
         /** RevenueLineOut */
         RevenueLineOut: {
             /** Currency */
@@ -26707,8 +27100,38 @@ export interface components {
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** TenantDetailOut */
+        TenantDetailOut: {
+            /** Brands */
+            brands: components["schemas"]["AdminBrandOut"][];
+            /** Default Currency */
+            default_currency: string;
+            /**
+             * Invitations
+             * @description Open (pending, not expired) ones.
+             */
+            invitations: components["schemas"]["AdminInvitationOut"][];
+            /** Legal Name */
+            legal_name: string | null;
+            /** People */
+            people: components["schemas"]["AdminPersonOut"][];
+            plan: components["schemas"]["mos__api__plan_routes__PlanOut"];
+            /**
+             * Plan History
+             * @description Newest first.
+             */
+            plan_history: components["schemas"]["AssignedOut"][];
+            /** Region */
+            region: string;
+            tenant: components["schemas"]["TenantOut"];
+        };
         /** TenantOut */
         TenantOut: {
+            /**
+             * Ai Cost Month
+             * @description usage.ai_and_media_cost this UTC month, per currency it was spent in (USD 0 when nothing was), from model_usage.
+             */
+            ai_cost_month?: components["schemas"]["MetricValue"][];
             /** Brands */
             brands: number;
             /**
@@ -26723,10 +27146,20 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Last Activity At
+             * @description The newest event in its audit log (None: none yet).
+             */
+            last_activity_at?: string | null;
             /** Members */
             members: number;
             /** Name */
             name: string;
+            /**
+             * Plan Key
+             * @description Its plan (the default plan when none was assigned).
+             */
+            plan_key?: string | null;
             /** Purge After */
             purge_after: string | null;
             /**
@@ -29838,6 +30271,73 @@ export interface operations {
             };
         };
     };
+    get_tenant_admin_v1_tenants__org_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_audit_admin_v1_tenants__org_id__audit_get: {
+        parameters: {
+            query?: {
+                before_seq?: number | null;
+                limit?: number;
+                /** @description Action prefix, e.g. org. */
+                action?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     grant_credits_admin_v1_tenants__org_id__credits_post: {
         parameters: {
             query?: never;
@@ -29965,6 +30465,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_usage_admin_v1_tenants__org_id__usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; this month. */
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
                 };
             };
             /** @description Validation Error */
@@ -34397,6 +34931,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignRepeatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRepeatOut"];
                 };
             };
             /** @description Validation Error */
@@ -43254,6 +43825,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReuseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReuseOut"];
                 };
             };
             /** @description Validation Error */

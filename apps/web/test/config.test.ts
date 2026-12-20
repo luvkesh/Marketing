@@ -35,6 +35,9 @@ describe("readConfig", () => {
     const oidc = { ...base, MOS_OIDC_ISSUER: "https://idp.example", MOS_OIDC_CLIENT_ID: "web" };
     expect(readConfig(oidc).oidc?.adminAudience).toBeUndefined();
     expect(readConfig({ ...oidc, MOS_OIDC_ADMIN_AUDIENCE: "mos-admin" }).oidc?.adminAudience).toBe("mos-admin");
+    // WorkOS: the admin sign-in is its own client, with the same audience as the product.
+    expect(readConfig(oidc).oidc?.adminClientId).toBeUndefined();
+    expect(readConfig({ ...oidc, MOS_OIDC_ADMIN_CLIENT_ID: "admin" }).oidc?.adminClientId).toBe("admin");
   });
 
   it("rejects unknown environments", () => {

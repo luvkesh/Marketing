@@ -6,10 +6,12 @@
 @import "tw-animate-css";
 @import "./css/app.css";
 @import "./css/calendar.css";
+@import "./css/setup.css";
 @import "./css/figures.css";
 @import "./css/best-time.css";
 @import "./css/flow.css";
 @import "./css/month-plan.css";
+@import "./css/campaigns.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */
@@ -90,12 +92,12 @@
   --mos-wash-3: rgb(255 204 64 / 0.12);
   --mos-wash-4: rgb(191 90 242 / 0.26);
   --mos-wash-5: rgb(255 112 140 / 0.14);
-  --mos-liquid-fill: linear-gradient(160deg, rgb(58 58 64 / 0.62), rgb(28 28 32 / 0.5));
-  --mos-liquid-rim: rgb(255 255 255 / 0.14);
+  --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
+  --mos-liquid-rim: rgb(255 255 255 / 0.09);
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
-  --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
-  --mos-liquid-glow: rgb(255 255 255 / 0.06);
-  --mos-liquid-glow-soft: rgb(255 255 255 / 0.025);
+  --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
+  --mos-liquid-glow: rgb(255 255 255 / 0.015);
+  --mos-liquid-glow-soft: rgb(255 255 255 / 0);
   --mos-field: rgb(255 255 255 / 0.06);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -130,12 +132,12 @@
     --mos-wash-3: rgb(255 204 64 / 0.12);
     --mos-wash-4: rgb(191 90 242 / 0.26);
     --mos-wash-5: rgb(255 112 140 / 0.14);
-    --mos-liquid-fill: linear-gradient(160deg, rgb(58 58 64 / 0.62), rgb(28 28 32 / 0.5));
-    --mos-liquid-rim: rgb(255 255 255 / 0.14);
+    --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
+    --mos-liquid-rim: rgb(255 255 255 / 0.09);
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
-    --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
-    --mos-liquid-glow: rgb(255 255 255 / 0.06);
-    --mos-liquid-glow-soft: rgb(255 255 255 / 0.025);
+    --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
+    --mos-liquid-glow: rgb(255 255 255 / 0.015);
+    --mos-liquid-glow-soft: rgb(255 255 255 / 0);
     --mos-field: rgb(255 255 255 / 0.06);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -285,8 +287,9 @@ em.mos-premium {
       0 8px 32px -8px rgb(0 0 0 / 0.14);
   }
   /*
-   * The shine: light caught in the top-left corner of the glass. Much softer in dark mode
-   * (owner, 2026-12-20: the white top left was too bright on dark cards).
+   * The shine: light caught in the top-left corner of the glass. Almost none in dark mode
+   * (owner, 2026-12-20, twice: the white top left was too bright on dark cards; dark glass is
+   * now a near-flat dark fill with a faint rim).
    */
   .mos-liquid::before {
     content: "";

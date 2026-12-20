@@ -1,6 +1,7 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import type { ArtName } from "./art";
 import { optional, text } from "./form";
 import { ticked } from "./opportunities";
 
@@ -91,4 +92,35 @@ export function campaignFields(form: FormData) {
     kpi_keys: ticked(form, "kpi"),
     strategy_id: optional(form, "strategy_id"),
   };
+}
+
+/** The 3D picture each kind of campaign shows. */
+export const TYPE_ART: Record<CampaignType, ArtName> = {
+  always_on: "sprout",
+  launch: "rocket",
+  seasonal: "party-popper",
+  promotion: "gift",
+  brand_building: "star",
+  performance: "trending-up",
+  other: "megaphone",
+};
+
+const DAY = 86_400_000;
+const days = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY);
+const count = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+
+/**
+ * Where a campaign is in its dates on `today` (YYYY-MM-DD): the words to show and, when it
+ * has an end, how far through it is (0 to 100).
+ */
+export function campaignTime(c: Pick<Campaign, "start_date" | "end_date" | "status">, today: string): { label: string; percent: number | null } {
+  if (c.status === "completed" || c.status === "cancelled") return { label: c.status === "completed" ? "Finished" : "Cancelled", percent: null };
+  const now = days(today);
+  const start = days(c.start_date);
+  if (now < start) return { label: `Starts in ${count(start - now)}`, percent: c.end_date ? 0 : null };
+  if (!c.end_date) return { label: `Day ${now - start + 1}, open-ended`, percent: null };
+  const end = days(c.end_date);
+  const length = end - start + 1;
+  if (now > end) return { label: `Dates ended ${count(now - end)} ago`, percent: 100 };
+  return { label: `Day ${now - start + 1} of ${length}`, percent: Math.round(((now - start + 1) / length) * 100) };
 }

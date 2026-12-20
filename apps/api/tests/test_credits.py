@@ -266,3 +266,135 @@ async def test_two_spends_at_once_cannot_both_take_the_last_credits(
     assert len(refused) == 1
     assert refused[0].code == "credits_exhausted"
     assert (await read(client, ctx, owner))["balance"] == 0
+
+
+# --- credits pay for real work: pictures and video (the media gateway) -----------------
+
+
+async def balance(client: AsyncClient, ctx: OrgContext, sub: str) -> int:
+    return int((await read(client, ctx, sub))["balance"])
+
+
+async def test_a_picture_is_paid_for_when_it_is_made_and_only_then(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    from mos.model_gateway.media import ImageRequest
+    from mos.model_gateway.providers.fake_media import FakeMediaProvider
+    from tests.test_media_gateway import HILLS, Scripted, gateway
+
+    owner, ctx = await on_plan(client, "starter_v1")
+    assert await balance(client, ctx, owner) == 2000
+    g = gateway(FakeMediaProvider())
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        made = await g.image(session, ctx, HILLS)
+    assert made.image is not None
+    body = await read(client, ctx, owner)
+    assert body["balance"] == 2000 - 20
+    assert next((e["kind"], e["action"], e["credits"]) for e in body["recent"]) == (
+        "spend",
+        "image",
+        20,
+    )
+
+    # No picture, no charge: the provider is down.
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        made = await g.image(session, ctx, ImageRequest("[unavailable]"))
+    assert made.image is None
+    assert await balance(client, ctx, owner) == 1980
+
+    # Not enough left: refused before any provider is called.
+    payg, payg_ctx = await on_plan(client, "payg_v1")
+    assert (await give(client, payg_ctx, 19, "small")).status_code == 201
+    unused = Scripted()
+    unused.name = "fake"
+    async with tenant_session(payg_ctx, test_db.app_maker) as session:
+        with pytest.raises(ProblemError) as refused:
+            await gateway(unused).image(session, payg_ctx, HILLS)
+    assert (refused.value.status, refused.value.code) == (409, "credits_exhausted")
+    assert unused.calls == 0
+    assert await balance(client, payg_ctx, payg) == 19
+    assert await balance(client, ctx, owner) == 1980  # the other organization's are untouched
+
+    # An organization that is not on the price list makes pictures as before.
+    free = new_sub()
+    org = await new_org(client, free)
+    free_ctx = OrgContext(org_id=UUID(org["id"]), actor_type="system", actor_id=None)
+    async with tenant_session(free_ctx, test_db.app_maker) as session:
+        assert (await g.image(session, free_ctx, HILLS)).image is not None
+        assert (await session.scalars(select(CreditEntry))).all() == []
+
+
+async def test_a_refund_gives_back_once_and_ends_when_its_grant_ends(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner, ctx = await on_plan(client, "starter_v1")
+    assert await pay(test_db, ctx, "video_5s_540p", "media:v1", units=2) is not None
+    assert await balance(client, ctx, owner) == 2000 - 1400
+    for back in (1400, 0):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            given = await credits.refund(session, ctx, key="media:v1", by="test", reason="Failed")
+        assert given == back
+    body = await read(client, ctx, owner)
+    assert body["balance"] == 2000
+    month_end = credits.month_of(datetime.now(UTC))[1]
+    assert {datetime.fromisoformat(g["expires_at"]) for g in body["grants"]} == {month_end}
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        events = (
+            await session.scalars(
+                select(AuditEvent.action).where(AuditEvent.action.like("credits.%"))
+            )
+        ).all()
+    assert list(events).count("credits.granted") == 2  # the month and the refund
+    # Nothing to give back for a key that never paid.
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        assert await credits.refund(session, ctx, key="media:none", by="test", reason="x") == 0
+
+
+async def test_a_video_is_paid_at_the_start_and_given_back_when_none_is_made(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    from mos.model_gateway.media import VideoRequest, build_media_gateway
+
+    g = build_media_gateway(Settings(environment="ci"))
+    assert g is not None
+    jobs = [f"job-{n}" for n in range(4)]
+    owner, ctx = await on_plan(client, "growth_v1")
+    assert await balance(client, ctx, owner) == 6500
+
+    # 9 seconds at 720p is two started 5 seconds: 2 x 1,400.
+    long = VideoRequest("A train", seconds=9, resolution="720p")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        started = await g.start_video(session, ctx, long, token=jobs[0])
+    assert started.status == "started"
+    assert await balance(client, ctx, owner) == 6500 - 2800
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        await g.finish_video(session, ctx, started, long, succeeded=True)
+    assert await balance(client, ctx, owner) == 3700  # a made video stays paid
+
+    # A start the provider refuses, or cannot take, costs nothing.
+    for prompt, status in (("A train [rejected]", "rejected"), ("A [unavailable]", "unavailable")):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            none = await g.start_video(session, ctx, VideoRequest(prompt), token=prompt)
+        assert none.status == status
+        assert await balance(client, ctx, owner) == 3700
+
+    # A started video that fails is given back, once.
+    short = VideoRequest("A train [fails]", resolution="540p")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        failing = await g.start_video(session, ctx, short, token=jobs[1])
+    assert await balance(client, ctx, owner) == 3700 - 700
+    for _ in range(2):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            await g.finish_video(session, ctx, failing, short, succeeded=False)
+    assert await balance(client, ctx, owner) == 3700
+
+    # Too few credits for it: refused before the provider hears of it.
+    big = VideoRequest("B", seconds=9, resolution="720p")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        assert (await g.start_video(session, ctx, big, token=jobs[2])).status == "started"
+    assert await balance(client, ctx, owner) == 900
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        with pytest.raises(ProblemError) as refused:
+            await g.start_video(session, ctx, big, token=jobs[3])
+    assert refused.value.code == "credits_exhausted"
+    assert await balance(client, ctx, owner) == 900

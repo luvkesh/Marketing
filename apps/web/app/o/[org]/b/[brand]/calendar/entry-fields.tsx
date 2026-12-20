@@ -12,7 +12,8 @@ export interface Option {
 
 export interface EntryChoices {
   objectives: Option[];
-  kpis: Option[];
+  /** Numbers to track, grouped ("Sales and money", "Website visits"). */
+  kpis: { label: string; options: Option[] }[];
   channels: { channel: string; formats: string[] }[];
   campaigns: Option[];
   pillars: Option[];
@@ -101,10 +102,14 @@ export function EntryFields({
           <option value="" disabled>
             Choose…
           </option>
-          {choices.kpis.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.label}
-            </option>
+          {choices.kpis.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.options.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </Select>
       </Field>

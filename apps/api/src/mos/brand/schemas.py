@@ -19,6 +19,10 @@ class CompanyProfileContent(BaseModel):
     legal_identity: str | None = Field(default=None, max_length=300)
     industry: str | None = Field(default=None, max_length=200)
     business_category: str | None = Field(default=None, max_length=200)
+    # Where the business is found online, given at the start of setup: the site's domain
+    # (read only once a person confirms it is theirs) and the Instagram username, without "@".
+    website: str | None = Field(default=None, max_length=300)
+    instagram: str | None = Field(default=None, max_length=30, pattern=r"^[A-Za-z0-9._]{1,30}$")
     business_models: list[BusinessModel] = []
     products_and_services_summary: str | None = Field(default=None, max_length=4000)
     languages: list[str] = []

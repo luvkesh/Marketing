@@ -298,6 +298,11 @@ async def start(
         return Started(
             await _end(session, ctx, job, "over_budget", "quota_exceeded", exc.status.period)
         )
+    except ProblemError as exc:
+        if exc.code != "credits_exhausted":
+            raise
+        # The plan's credits cannot pay for it: the job ends, nothing was started.
+        return Started(await _end(session, ctx, job, "over_budget", "credits_exhausted", ""))
     job.generation_id, job.start_attempts = started.generation_id, started.attempts
     job.price_version = media.price_version
     if started.status != "started" or started.route is None or started.job is None:

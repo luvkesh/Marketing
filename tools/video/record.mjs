@@ -266,16 +266,21 @@ async function main() {
         }
         if (scene.setup?.length && scene.route) await page.goto(route(base, scene.route));
         const start = await shoot(page);
+        // The address the scene's pictures last showed. A click's page change can land while
+        // its picture is taken, or only during the wait after it, so the address is compared
+        // once the step and its picture are done.
+        let shown = new URL(page.url()).pathname;
         const events = [];
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
           if (step.do === "type") ev.text = expandDates(step.text);
-          const was = new URL(page.url()).pathname;
           await perform(page, step, ev, true);
-          // The step opened another page: the film takes the scene's caption away with it.
-          if (new URL(page.url()).pathname !== was) ev.navigated = true;
           learnBase(page);
           if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);
+          const now = new URL(page.url()).pathname;
+          // The step opened another page: the film takes the scene's caption away with it.
+          if (now !== shown) ev.navigated = true;
+          shown = now;
           events.push(ev);
         }
         scenes.push({ id: scene.id, type: "app", start, events, url: new URL(page.url()).pathname });

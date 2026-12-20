@@ -600,7 +600,7 @@ export default function CssLibrary() {
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
-        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the X icon on a soft halo, a welcome, Continue with Google, Apple or Microsoft (those switched on) and with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
+        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the AUTOGROWX wordmark as its heading, Continue with Google, Apple or Microsoft (those switched on) and with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
           <div className="flex flex-wrap items-start gap-6">
             <div className="mos-liquid welcome-card w-full max-w-[25rem]">
               <SignInPanel id="css-lib-signin" returnTo="/css-lib" providers={["google", "apple", "microsoft"]} titleAs="h3" />
@@ -612,7 +612,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-mark (the icon&apos;s halo) · mos-signin-or (the or-rule) · mos-signin-note (the small print). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx
           </p>
           <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
         </Section>

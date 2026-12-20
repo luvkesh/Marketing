@@ -18,7 +18,7 @@ import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/action
 
 import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
 
-import { BrandGlyph } from "./brand-mark";
+import { BrandLogo } from "./brand-mark";
 import { ProviderLogo } from "./provider-logos";
 
 /**
@@ -52,10 +52,10 @@ export function SignInPanel({
   return (
     <div className="mos-signin">
       <div className="mos-signin-head">
-        <span className="mos-signin-mark" aria-hidden="true">
-          <BrandGlyph id={`${id}-mark`} size={40} />
-        </span>
-        <Title className="text-xl font-semibold tracking-tight">{heading ?? "Welcome to AutoGrow X"}</Title>
+        <Title className="mos-signin-title">
+          <span className="sr-only">{heading ? null : "Welcome to "}</span>
+          {heading ?? <BrandLogo id={`${id}-logo`} className="mos-logo mos-signin-logo" />}
+        </Title>
         <p className="text-sm text-fg-muted">{intro ?? "Sign in, or create your account in a minute."}</p>
       </div>
 

@@ -1,0 +1,166 @@
+format: 1
+id: setup-email
+kind: explainer
+title:
+  en: Set up email campaigns
+  hi: ईमेल अभियान सेट करें
+summary:
+  en: Connect your email provider, add contacts who agreed to hear from you, and write, test and schedule your first campaign.
+  hi: अपना ईमेल प्रदाता जोड़ें, वे संपर्क जोड़ें जिन्होंने आपसे सुनने की सहमति दी, और अपना पहला अभियान लिखें, जाँचें और तय समय पर भेजें।
+languages: [en, hi]
+fixture: email-ready
+music: calm
+icon: mail
+
+chapters:
+  - id: intro
+    title: { en: What you need, hi: आपको क्या चाहिए }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: Email that people want, hi: ऐसा ईमेल जो लोग चाहते हैं }
+          points:
+            - { en: An email provider to send from, hi: भेजने के लिए एक ईमेल प्रदाता }
+            - { en: Contacts who agreed to hear from you, hi: वे संपर्क जिन्होंने आपसे सुनने की सहमति दी }
+            - { en: An email you approved, hi: एक ईमेल जिसे आपने मंज़ूर किया }
+          icon: mail
+        say:
+          - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign.
+            hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे।
+          - en: You need three things. An email provider to send from, contacts who agreed to hear from you, and an email you approved.
+            hi: आपको तीन चीज़ें चाहिए। भेजने के लिए एक ईमेल प्रदाता, वे संपर्क जिन्होंने आपसे सुनने की सहमति दी, और एक ईमेल जिसे आपने मंज़ूर किया।
+          - en: The newsletter here was written in the Studio and approved already. So let's start with the provider.
+            hi: यहाँ का न्यूज़लेटर स्टूडियो में लिखा और पहले ही मंज़ूर किया जा चुका है। तो चलिए प्रदाता से शुरू करते हैं।
+
+  - id: provider
+    title: { en: Connect your email provider, hi: अपना ईमेल प्रदाता जोड़ें }
+    scenes:
+      - id: provider-connect
+        type: app
+        route: /integrations
+        caption: { en: Amazon SES or a practice provider, hi: Amazon SES या एक अभ्यास प्रदाता }
+        say:
+          - en: Open Connected accounts. For real email, choose Amazon SES, and give it your region, your sending domain and its configuration set.
+            hi: “जुड़े हुए खाते” खोलें। असली ईमेल के लिए, Amazon SES चुनें, और उसे अपना क्षेत्र, अपना भेजने वाला डोमेन और उसका कॉन्फ़िगरेशन सेट दें।
+          - en: To practise first, choose Simulated email. It sends nothing real, and everything it does is marked as demo data.
+            hi: पहले अभ्यास के लिए, “सिम्युलेटेड ईमेल” चुनें। यह कुछ भी असली नहीं भेजता, और इसका हर काम डेमो डेटा के रूप में दिखता है।
+          - en: Give it a name and an ID, and press Connect.
+            hi: इसे एक नाम और एक ID दें, और “जोड़ें” दबाएँ।
+        steps:
+          - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
+          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4 }
+          - { do: select, target: { label: Platform }, option: Amazon SES, line: 0 }
+          - { do: ring, target: { text: "For Amazon SES: region:sending domain:configuration set" } }
+          - { do: select, target: { label: Platform }, option: Simulated email, line: 1 }
+          - { do: type, target: { label: Display name }, text: Newsletter, line: 2 }
+          - { do: type, target: { label: Account ID }, text: news-sunrise }
+          - { do: click, target: { role: button, name: Connect, exact: true } }
+          - { do: ring, target: { text: "Simulated email account \"Newsletter\" connected." } }
+          - { do: zoom, scale: 1 }
+
+  - id: contacts
+    title: { en: Add your contacts, hi: अपने संपर्क जोड़ें }
+    scenes:
+      - id: contacts-page
+        type: app
+        route: /contacts
+        caption: { en: Only people who agreed, hi: सिर्फ़ वे लोग जिन्होंने सहमति दी }
+        say:
+          - en: Next, your contacts. Open Reach customers, and then Contacts.
+            hi: इसके बाद, आपके संपर्क। “ग्राहकों तक पहुँचें” खोलें, और फिर “संपर्क”।
+          - en: Two people are here already. The summary shows how many of them can be emailed.
+            hi: दो लोग यहाँ पहले से हैं। सारांश दिखाता है कि उनमें से कितनों को ईमेल भेजा जा सकता है।
+          - en: Have a list already? Import a file brings in a whole spreadsheet at once.
+            hi: पहले से कोई सूची है? “फ़ाइल इम्पोर्ट करें” से पूरी स्प्रेडशीट एक साथ आ जाती है।
+        steps:
+          - { do: ring, target: { role: region, name: Summary }, line: 1 }
+          - { do: ring, target: { role: button, name: Import a file }, line: 2 }
+      - id: add-contact
+        type: app
+        caption: { en: "Add a contact, and how they agreed", hi: "संपर्क जोड़ें, और उन्होंने कैसे सहमति दी" }
+        say:
+          - en: Or add one person by hand. Press Add a contact, and type their email address.
+            hi: या किसी एक व्यक्ति को ख़ुद जोड़ें। “संपर्क जोड़ें” दबाएँ, और उनका ईमेल पता लिखें।
+          - en: If they agreed to marketing email, tick it, and say how they agreed. For example, the newsletter box on your website.
+            hi: अगर उन्होंने मार्केटिंग ईमेल की सहमति दी है, तो टिक करें, और बताएँ कि कैसे। जैसे, आपकी वेबसाइट पर न्यूज़लेटर बॉक्स।
+          - en: That record matters. Every batch checks it again, so nobody who said no is ever emailed.
+            hi: यह रिकॉर्ड ज़रूरी है। हर बैच इसे फिर से जाँचता है, ताकि जिसने मना किया उसे कभी ईमेल न जाए।
+        steps:
+          - { do: click, target: { role: button, name: Add a contact }, line: 0 }
+          - { do: type, target: { label: Email, exact: true }, text: meera@example.com }
+          - { do: click, target: { label: Agreed to marketing email }, line: 1 }
+          - { do: click, target: { role: button, name: How they agreed } }
+          - { do: type, target: { label: How we know }, text: Newsletter box on the website }
+          - { do: type, target: { label: Notice they saw }, text: "2026-12" }
+          - { do: click, target: { label: "Sample contact, for trying the simulated email provider" }, line: 2 }
+          - { do: click, target: { role: button, name: Add contact } }
+
+  - id: campaign
+    title: { en: Write the campaign, hi: अभियान लिखें }
+    scenes:
+      - id: write
+        type: app
+        route: /email
+        caption: { en: "Reach customers, then Email", hi: "ग्राहकों तक पहुँचें, फिर ईमेल" }
+        say:
+          - en: Now open Email. Under Write a campaign, your provider shows Ready to send, with its sender checks in place.
+            hi: अब “ईमेल” खोलें। “अभियान लिखें” में, आपका प्रदाता “भेजने के लिए तैयार” दिखाता है, उसकी सेंडर जाँचों के साथ।
+          - en: Give the campaign a name. The approved newsletter is already picked, and so is the provider.
+            hi: अभियान को एक नाम दें। मंज़ूर न्यूज़लेटर पहले से चुना है, और प्रदाता भी।
+          - en: Want to send only to some people? Under Sender and who gets it, choose contacts by their tags.
+            hi: सिर्फ़ कुछ लोगों को भेजना है? “भेजने वाला और किसे मिलेगा” में, संपर्कों को उनके टैग से चुनें।
+          - en: And under Test two subject lines, write a second one. Half the people get each, and you'll see which did better.
+            hi: और “दो विषय पंक्तियाँ आज़माएँ” में, दूसरी पंक्ति लिखें। आधे लोगों को एक मिलती है, आधों को दूसरी, और आप देखेंगे कि कौन बेहतर रही।
+        steps:
+          - { do: zoom, target: { role: region, name: Write a campaign }, scale: 1.3 }
+          - { do: ring, target: { text: Ready to send, nth: 0 }, line: 0 }
+          - { do: type, target: { label: Name, exact: true }, text: Monsoon newsletter, line: 1 }
+          - { do: click, target: { text: Sender and who gets it }, line: 2 }
+          - { do: ring, target: { label: Only contacts tagged (optional) } }
+          - { do: click, target: { text: Test two subject lines }, line: 3 }
+          - { do: type, target: { label: Second subject line (optional) }, text: "Rain, hills and fares from 2,499" }
+          - { do: zoom, scale: 1 }
+      - id: test-send
+        type: app
+        caption: { en: Test it on yourself first, hi: पहले खुद पर आज़माएँ }
+        say:
+          - en: Press Write campaign. It's a draft, and nothing has gone out.
+            hi: “अभियान लिखें” दबाएँ। यह एक ड्राफ़्ट है, और अभी कुछ नहीं गया।
+          - en: First, send yourself a test. One copy comes only to you, so you see it just as your customers will.
+            hi: सबसे पहले, खुद को एक टेस्ट भेजें। एक कॉपी सिर्फ़ आपको आती है, ताकि आप उसे ठीक वैसे देखें जैसे आपके ग्राहक देखेंगे।
+        steps:
+          - { do: click, target: { role: button, name: Write campaign }, line: 0 }
+          - { do: zoom, target: { role: region, name: Send yourself a test }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+      - id: schedule
+        type: app
+        caption: { en: Send now or at a set time, hi: अभी भेजें या तय समय पर }
+        say:
+          - en: Under Send, you see how many contacts agree to email right now.
+            hi: “भेजें” में, आप देखते हैं कि इस समय कितने संपर्क ईमेल के लिए सहमत हैं।
+          - en: Leave Send at empty to send now, or pick a time, from ten minutes to sixty days ahead.
+            hi: अभी भेजने के लिए “भेजने का समय” ख़ाली छोड़ें, या कोई समय चुनें, दस मिनट से साठ दिन आगे तक।
+          - en: Anyone who unsubscribes before their batch goes is skipped. And every email carries its own unsubscribe link.
+            hi: जो कोई अपने बैच के जाने से पहले अनसब्सक्राइब करता है, उसे छोड़ दिया जाता है। और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
+        steps:
+          - { do: scroll, target: { role: region, name: Send, exact: true } }
+          - { do: zoom, target: { role: region, name: Send, exact: true }, scale: 1.4 }
+          - { do: ring, target: { text: contacts agree to email now }, line: 0 }
+          - { do: ring, target: { label: "Send at (Asia/Kolkata, optional)" }, line: 1 }
+          - { do: ring, target: { text: "Anyone who unsubscribes or joins the do-not-email list" }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: Email is ready, hi: ईमेल तैयार है }
+          points:
+            - { en: Provider connected, hi: प्रदाता जुड़ गया }
+            - { en: Contacts with their agreement on record, hi: "संपर्क, उनकी सहमति के रिकॉर्ड के साथ" }
+            - { en: "Campaign written, tested and ready", hi: "अभियान लिखा, जाँचा और तैयार" }
+          icon: badge-check
+        say:
+          - en: That's it! When you press Send campaign, it goes out in batches, and the campaign page shows how it did.
+            hi: बस इतना ही! जब आप “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि यह कैसा रहा।
+          - en: How many were delivered, and how each subject line did. All read straight from your provider.
+            hi: कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही। सब सीधे आपके प्रदाता से पढ़ा गया।

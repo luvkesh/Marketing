@@ -1,0 +1,145 @@
+format: 1
+id: setup-whatsapp
+kind: explainer
+title:
+  en: Set up WhatsApp
+  hi: WhatsApp सेट करें
+summary:
+  en: Connect a WhatsApp Business account, turn an approved message into a template for Meta's review, and get ready to broadcast.
+  hi: WhatsApp Business खाता जोड़ें, मंज़ूर संदेश को Meta की समीक्षा के लिए टेम्पलेट बनाएँ, और ब्रॉडकास्ट के लिए तैयार हो जाएँ।
+languages: [en, hi]
+fixture: whatsapp-ready
+music: calm
+icon: message-circle
+
+chapters:
+  - id: intro
+    title: { en: How WhatsApp works here, hi: यहाँ WhatsApp कैसे काम करता है }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: "WhatsApp, the right way", hi: "WhatsApp, सही तरीके से" }
+          points:
+            - { en: Connect your WhatsApp Business account, hi: अपना WhatsApp Business खाता जोड़ें }
+            - { en: Meta approves each message first, hi: हर संदेश को पहले Meta मंज़ूरी देता है }
+            - { en: Only people who agreed get it, hi: यह सिर्फ़ उन्हें मिलता है जिन्होंने सहमति दी }
+          icon: message-circle
+        say:
+          - en: Your customers live on WhatsApp! In this video, you'll set up WhatsApp, so you can send them offers and news.
+            hi: आपके ग्राहक WhatsApp पर ही रहते हैं! इस वीडियो में, आप WhatsApp सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।
+          - en: There's one rule to know first. A business can start a chat only with a message that Meta has approved. Meta calls these templates.
+            hi: पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे Meta ने मंज़ूर किया हो। Meta इन्हें टेम्पलेट कहता है।
+          - en: So the steps are simple. Connect your account, send a message for Meta's review, and broadcast it once it's approved.
+            hi: तो कदम आसान हैं। अपना खाता जोड़ें, संदेश Meta की समीक्षा के लिए भेजें, और मंज़ूरी मिलने पर उसे ब्रॉडकास्ट करें।
+
+  - id: connect
+    title: { en: Connect WhatsApp, hi: WhatsApp जोड़ें }
+    scenes:
+      - id: no-account
+        type: app
+        route: /whatsapp
+        caption: { en: "Reach customers, then WhatsApp", hi: "ग्राहकों तक पहुँचें, फिर WhatsApp" }
+        say:
+          - en: Open Reach customers in the menu, and then WhatsApp.
+            hi: मेन्यू में “ग्राहकों तक पहुँचें” खोलें, और फिर WhatsApp।
+          - en: No account is connected yet, so let's connect one first.
+            hi: अभी कोई खाता नहीं जुड़ा है, तो पहले एक जोड़ते हैं।
+        steps:
+          - { do: ring, target: { text: No WhatsApp account connected, nth: 0 }, line: 1 }
+      - id: practice-account
+        type: app
+        route: /integrations
+        caption: { en: A practice WhatsApp account, hi: एक अभ्यास WhatsApp खाता }
+        say:
+          - en: Go to Connected accounts. Until your real WhatsApp Business account is connected, you can practise with a simulated one.
+            hi: “जुड़े हुए खाते” पर जाएँ। जब तक आपका असली WhatsApp Business खाता नहीं जुड़ता, आप एक सिम्युलेटेड खाते से अभ्यास कर सकते हैं।
+          - en: Choose Simulated WhatsApp, give it a name, such as Bookings line, and an ID. Then press Connect.
+            hi: “सिम्युलेटेड WhatsApp” चुनें, इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक ID। फिर “जोड़ें” दबाएँ।
+          - en: A practice account never sends a real message, and its numbers are always marked as demo data.
+            hi: अभ्यास खाता कभी असली संदेश नहीं भेजता, और उसके आँकड़ों पर हमेशा डेमो डेटा लिखा होता है।
+        steps:
+          - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
+          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
+          - { do: select, target: { label: Platform }, option: Simulated WhatsApp, line: 1 }
+          - { do: type, target: { label: Display name }, text: Bookings line }
+          - { do: type, target: { label: Account ID }, text: waba-sunrise }
+          - { do: click, target: { role: button, name: Connect, exact: true } }
+          - { do: ring, target: { text: "Simulated WhatsApp account \"Bookings line\" connected." }, line: 2 }
+          - { do: zoom, scale: 1 }
+
+  - id: template
+    title: { en: Send a message for review, hi: संदेश समीक्षा के लिए भेजें }
+    scenes:
+      - id: template-form
+        type: app
+        route: /whatsapp
+        caption: { en: Submit a template, hi: टेम्पलेट भेजें }
+        say:
+          - en: Back on the WhatsApp page, your account is there, with its demo data badge.
+            hi: WhatsApp पेज पर वापस, आपका खाता वहाँ है, डेमो डेटा के बैज के साथ।
+          - en: Under Submit a template, pick the broadcast. It's a message you wrote in the Studio and approved, just like any post.
+            hi: “टेम्पलेट भेजें” में, ब्रॉडकास्ट चुनें। यह वह संदेश है जो आपने स्टूडियो में लिखा और मंज़ूर किया, बिल्कुल किसी पोस्ट की तरह।
+          - en: Its template name is filled in for you. Choose the language your customers read.
+            hi: इसका टेम्पलेट नाम आपके लिए भर दिया गया है। वह भाषा चुनें जो आपके ग्राहक पढ़ते हैं।
+          - en: Then the message type. Marketing is for offers and news. Utility is about something the customer did, like a booking. The type sets what Meta charges.
+            hi: फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि Meta कितना शुल्क लेता है।
+        steps:
+          - { do: ring, target: { role: region, name: "Simulated WhatsApp: Bookings line" }, line: 0 }
+          - { do: zoom, target: { role: region, name: Submit a template }, scale: 1.4, line: 1 }
+          - { do: ring, target: { label: Broadcast } }
+          - { do: ring, target: { label: Template name }, line: 2 }
+          - { do: ring, target: { label: Language } }
+          - { do: ring, target: { label: Message type }, line: 3 }
+      - id: template-submit
+        type: app
+        caption: { en: "Meta reviews it, then it can be sent", hi: "Meta समीक्षा करता है, फिर यह भेजा जा सकता है" }
+        say:
+          - en: Now press Submit for Meta's review.
+            hi: अब “Meta की समीक्षा के लिए भेजें” दबाएँ।
+          - en: Here's your template. It's queued, and it can't be sent yet. Only a template Meta approved is ever sent.
+            hi: यह रहा आपका टेम्पलेट। यह कतार में है, और अभी भेजा नहीं जा सकता। सिर्फ़ Meta का मंज़ूर किया टेम्पलेट ही कभी भेजा जाता है।
+          - en: Below, you see exactly what a customer will see on their phone.
+            hi: नीचे, आप ठीक वही देखते हैं जो ग्राहक अपने फ़ोन पर देखेगा।
+          - en: The app checks with WhatsApp every hour, so Meta's answer shows up here on its own.
+            hi: ऐप हर घंटे WhatsApp से जाँच करता है, इसलिए Meta का जवाब यहाँ अपने आप दिख जाता है।
+        steps:
+          - { do: click, target: { role: button, name: "Submit for Meta's review" }, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { text: "Cannot be sent: only a template Meta approved is sent." }, line: 1 }
+          - { do: zoom, target: { role: region, name: What a recipient sees }, scale: 1.5, line: 2 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { text: Not checked with WhatsApp yet }, line: 3 }
+
+  - id: broadcast
+    title: { en: Broadcast it, hi: इसे ब्रॉडकास्ट करें }
+    scenes:
+      - id: broadcasts-page
+        type: app
+        route: /whatsapp/broadcasts
+        caption: { en: Broadcasts, hi: ब्रॉडकास्ट }
+        say:
+          - en: Once Meta approves it, open Broadcasts, and write one from the template.
+            hi: Meta की मंज़ूरी के बाद, “ब्रॉडकास्ट” खोलें, और टेम्पलेट से एक ब्रॉडकास्ट लिखें।
+          - en: It goes only to contacts who agreed to hear from you on WhatsApp.
+            hi: यह सिर्फ़ उन संपर्कों को जाता है जिन्होंने WhatsApp पर आपसे सुनने की सहमति दी है।
+          - en: And the most it can cost is held in your budgets first, so it never spends more than you allowed.
+            hi: और इसकी अधिकतम लागत पहले आपके बजट में रोकी जाती है, ताकि यह कभी आपकी अनुमति से ज़्यादा ख़र्च न करे।
+        steps:
+          - { do: ring, target: { role: region, name: Write a broadcast }, line: 0 }
+          - { do: ring, target: { text: "sent to contacts who agreed to WhatsApp" }, line: 1 }
+          - { do: ring, target: { text: "The most it can cost is held in your budgets first" }, line: 2 }
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: WhatsApp is ready, hi: WhatsApp तैयार है }
+          points:
+            - { en: Account connected, hi: खाता जुड़ गया }
+            - { en: Template sent for Meta's review, hi: टेम्पलेट Meta की समीक्षा के लिए भेजा गया }
+            - { en: Broadcast once it's approved, hi: मंज़ूरी मिलते ही ब्रॉडकास्ट करें }
+          icon: badge-check
+        say:
+          - en: That's it! Your WhatsApp is set up, and your first message is with Meta for review.
+            hi: बस इतना ही! आपका WhatsApp सेट हो गया है, और आपका पहला संदेश Meta के पास समीक्षा के लिए है।
+          - en: When it's approved, you'll be ready to send it to everyone who said yes.
+            hi: मंज़ूरी मिलते ही, आप इसे हर उस व्यक्ति को भेजने के लिए तैयार होंगे जिसने हाँ कहा।

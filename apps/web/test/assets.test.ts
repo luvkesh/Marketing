@@ -58,6 +58,31 @@ describe("provenance", () => {
   });
 });
 
+describe("studio pictures", () => {
+  it("say they come from the photo, and who drew what", () => {
+    const cutout = version({
+      origin: "generated",
+      cost_nanos: 70_000_000,
+      generation: { kind: "cutout", provider: "bedrock", model: "remove-bg", currency: "USD" },
+    });
+    expect(provenance(cutout)).toBe("Product cut out of your photo by bedrock (remove-bg), $0.07");
+    const plain = version({
+      origin: "generated",
+      cost_nanos: 0,
+      generation: { kind: "picture", look: "soft_grey", shape: "1:1", provider: null, model: null },
+    });
+    expect(provenance(plain)).toBe("Studio picture from your photo, soft grey look, shape 1:1, drawn here at no cost");
+    const scene = version({
+      origin: "generated",
+      cost_nanos: 70_000_000,
+      generation: { kind: "picture", look: "marble", shape: "4:5", provider: "bedrock", model: "inpaint", currency: "USD" },
+    });
+    expect(provenance(scene)).toBe(
+      "Studio picture from your photo, marble look, shape 4:5, background by bedrock (inpaint), $0.07",
+    );
+  });
+});
+
 describe("generated videos", () => {
   it("say how long, how large and what they cost", () => {
     const clip = version({

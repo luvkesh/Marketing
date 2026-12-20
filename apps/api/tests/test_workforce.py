@@ -93,6 +93,7 @@ async def test_the_hierarchy_has_the_cmo_and_every_department(
     assert [(a["id"], a["status"]) for a in body["cmo"]] == [
         ("cmo.monthly_planner", "active"),
         ("cmo.planner", "active"),
+        ("cmo.strategist", "draft"),
     ]
     assert [(d["code"], d["key"]) for d in body["departments"]] == [
         (f"D{i}", key) for i, key in enumerate(DEPARTMENTS, start=1)

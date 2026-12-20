@@ -16,6 +16,10 @@ Re-cut on 2026-12-20 with `cut3.py` (same folder) after the owner found the edge
 edge is refined at four times the size (smoothed, pulled in slightly, stray specks removed) and
 the picture lightly sharpened. The art itself is unchanged.
 
+Calendar, rocket, megaphone and trending-up were redrawn the same day (owner: the calendar's
+"edges are incorrect") on a sheet of four in the same Figma file and model, so each is drawn
+at about 360 px instead of 230: `sheet5-hires.png`, cut with `cut3-flare.py`.
+
 Which page shows which icon is set in `apps/web/lib/art.ts`; `test/art.test.ts` checks that
 every name there has a file. The landing page can use the same files by name.
 

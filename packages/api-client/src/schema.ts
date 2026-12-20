@@ -1076,6 +1076,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/approve-together": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Together
+         * @description Approves several low-risk requests at once, all or none: one that moves money, that
+         *     a policy rule or a budget holds, that expired or that the caller asked for refuses the
+         *     whole call and is named in ``detail.approval_id``.
+         */
+        post: operations["approve_together_api_v1_orgs__org_id__brands__brand_id__approvals_approve_together_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Approval */
+        get: operations["get_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
         parameters: {
             query?: never;
@@ -1231,6 +1270,32 @@ export interface paths {
          *     ``generation_rejected``, 503 ``generation_unavailable``.
          */
         post: operations["generate_image_api_v1_orgs__org_id__brands__brand_id__assets_generations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/photo-shoots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Studio Picture
+         * @description Makes a studio picture of the brand's photo (201; the version is ``verifying``
+         *     until its checks finish) or returns the one made from the same request (``reused``).
+         *     The product is cut out once per photo and kept. 503 ``no_photo_editing`` where it is
+         *     not turned on; 422 ``photo_unusable``, ``photo_unlicensed``, ``no_subject``,
+         *     ``unreadable_image``, ``colour_required``, ``colour_not_used``,
+         *     ``generation_rejected``; 429 ``quota_exceeded``; 409 ``over_budget``; 503
+         *     ``generation_unavailable``.
+         */
+        post: operations["make_studio_picture_api_v1_orgs__org_id__brands__brand_id__assets_photo_shoots_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5779,6 +5844,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Looks
+         * @description The looks a studio picture can have, with what each costs here.
+         */
+        get: operations["list_looks_api_v1_orgs__org_id__brands__brand_id__photo_shoots_looks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -9128,7 +9213,7 @@ export interface paths {
          * Promotion Suggestions
          * @description For each department and channel where the brand's agents asked for something or
          *     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
-         *     level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+         *     level higher is suggested (AUTONOMY_POLICY.md §9). Readable by whoever can read the
          *     autonomy settings. Never applied and nothing is written: a person raises a level with
          *     the preview.
          */
@@ -10937,6 +11022,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Low Risk
+             * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
+             */
+            low_risk: boolean;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -10947,6 +11037,14 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /** ApproveTogetherIn */
+        ApproveTogetherIn: {
+            /**
+             * Approval Ids
+             * @description Waiting low-risk approvals of this brand, each once.
+             */
+            approval_ids: string[];
         };
         /**
          * ApprovedActionOut
@@ -15202,7 +15300,7 @@ export interface components {
             status: "met" | "not_met" | "unavailable";
             /**
              * Threshold
-             * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
+             * @description AUTONOMY_POLICY.md §9, e.g. '< 5%'.
              */
             threshold: string;
         };
@@ -20298,6 +20396,114 @@ export interface components {
              */
             kind: "photo";
         };
+        /** PhotoLookOut */
+        PhotoLookOut: {
+            /**
+             * Cost Nanos
+             * @description What one picture in this look costs; none where it is not turned on.
+             */
+            cost_nanos: number | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "white" | "soft_grey" | "warm" | "colour" | "marble" | "wood" | "outdoors" | "festive" | "pastel";
+            /**
+             * Kind
+             * @description plain: a backdrop drawn in code; scene: a background painted by the model.
+             * @enum {string}
+             */
+            kind: "plain" | "scene";
+            /** Label */
+            label: string;
+            /** Needs Colour */
+            needs_colour: boolean;
+        };
+        /** PhotoLooksOut */
+        PhotoLooksOut: {
+            /**
+             * Available
+             * @description Whether studio pictures are turned on here.
+             */
+            available: boolean;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Cutout Cost Nanos
+             * @description What cutting the product out of a new photo costs, once per photo.
+             */
+            cutout_cost_nanos: number | null;
+            /** Looks */
+            looks: components["schemas"]["PhotoLookOut"][];
+            /** Shapes */
+            shapes: ("1:1" | "4:5" | "9:16")[];
+        };
+        /**
+         * PhotoShootIn
+         * @description One studio picture of the photo ``source_version_id`` in a look. The same request
+         *     returns the picture already made, at no cost; give another seed for another take of a
+         *     scene look.
+         */
+        PhotoShootIn: {
+            /**
+             * Colour
+             * @description The backdrop of the colour look, as #rrggbb.
+             */
+            colour?: string | null;
+            /**
+             * Look
+             * @enum {string}
+             */
+            look: "white" | "soft_grey" | "warm" | "colour" | "marble" | "wood" | "outdoors" | "festive" | "pastel";
+            /**
+             * Max Cost Minor
+             * @description The most each model call may cost, in US cents.
+             */
+            max_cost_minor?: number | null;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+            /**
+             * Shape
+             * @default 1:1
+             * @enum {string}
+             */
+            shape: "1:1" | "4:5" | "9:16";
+            /**
+             * Source Version Id
+             * Format: uuid
+             */
+            source_version_id: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** PhotoShootOut */
+        PhotoShootOut: {
+            asset: components["schemas"]["AssetOut"];
+            /**
+             * Cost Nanos
+             * @description What this request cost: the picture, and the cut-out when it was new.
+             */
+            cost_nanos: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Cutout Version Id
+             * Format: uuid
+             * @description The photo's cut-out the picture was made from.
+             */
+            cutout_version_id: string;
+            /**
+             * Reused
+             * @description An earlier picture made from the same request.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
         /** PillarIn */
         PillarIn: {
             /** Description */
@@ -21886,6 +22092,11 @@ export interface components {
              * Format: uuid
              */
             requested_by: string;
+            /**
+             * Requested By Agent
+             * @description Set when the WhatsApp sales assistant asked for it; requested_by is then the person who had the assistant on.
+             */
+            requested_by_agent?: string | null;
             /**
              * Status
              * @enum {string}
@@ -31267,6 +31478,75 @@ export interface operations {
             };
         };
     };
+    approve_together_api_v1_orgs__org_id__brands__brand_id__approvals_approve_together_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveTogetherIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approval_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post: {
         parameters: {
             query?: never;
@@ -31567,6 +31847,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageGenerationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_studio_picture_api_v1_orgs__org_id__brands__brand_id__assets_photo_shoots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoShootIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoShootOut"];
                 };
             };
             /** @description Validation Error */
@@ -41722,6 +42038,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderSecretOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_looks_api_v1_orgs__org_id__brands__brand_id__photo_shoots_looks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoLooksOut"];
                 };
             };
             /** @description Validation Error */

@@ -155,14 +155,14 @@ export default async function Sales({
           From the visits your shop sends with each order (links with our tags, or an ad click). Last 30 days, visits up to{" "}
           {credit.lookback_days} days before the order.
         </p>
-        <nav aria-label="How orders are credited" className="flex flex-wrap gap-3 text-sm">
+        <nav aria-label="How orders are credited" className="mos-segmented">
           {MODELS.map((m) =>
             m.key === model ? (
-              <span key={m.key} className="font-medium" title={m.title} aria-current="page">
+              <span key={m.key} title={m.title} aria-current="page">
                 {m.label}
               </span>
             ) : (
-              <Link key={m.key} className="underline" href={here(m.key)} title={m.title}>
+              <Link key={m.key} href={here(m.key)} title={m.title}>
                 {m.label}
               </Link>
             ),

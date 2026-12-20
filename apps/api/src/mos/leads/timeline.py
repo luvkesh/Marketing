@@ -48,7 +48,7 @@ SOURCE_WORDS = {
     "manual": "added by a person",
     "import": "imported from a file",
     "form": "signed up through a form",
-    "whatsapp": "wrote to the brand on WhatsApp",
+    "whatsapp": "first message came in on WhatsApp",
 }
 METHOD_WORDS = {
     "manual": "recorded by a person",

@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { AssistantChat } from "@/components/assistant-chat";
 import { assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
 import { cookieValue } from "@/lib/nav-state";
+import { announceOpen, closeWhenOtherOpens } from "@/lib/overlays";
 
 const noSubscription = () => () => {};
 
@@ -70,10 +71,14 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
 
   const change = (next: boolean) => {
     setOpen(next);
-    if (next) void restore();
+    if (next) {
+      announceOpen("ask");
+      void restore();
+    }
   };
 
   const toggle = useRef(() => {});
+  const closedForOther = useRef(false);
   useEffect(() => {
     toggle.current = () => change(!open);
   });
@@ -85,7 +90,15 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const stop = closeWhenOtherOpens("ask", () => {
+      // The palette is opening on top: focus stays in it, not back on the Ask button.
+      closedForOther.current = true;
+      setOpen(false);
+    });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      stop();
+    };
   }, []);
 
   const focusInput = () => document.getElementById(inputId)?.focus();
@@ -108,6 +121,10 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           focusInput();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (closedForOther.current) event.preventDefault();
+          closedForOther.current = false;
         }}
       >
         <SheetHeader className="gap-2 border-b border-border pb-4">

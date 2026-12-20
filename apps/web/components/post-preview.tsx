@@ -2,6 +2,7 @@ import { Card } from "@mos/ui";
 import Image from "next/image";
 
 import { channelLabel } from "@/lib/calendar";
+import { initial } from "@/lib/names";
 import { type Copy, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
 
 const WHERE: Partial<Record<PreviewKind, string>> = { email: "in an inbox", page: "on your website" };
@@ -45,7 +46,7 @@ function Author({ name, channel }: { name: string; channel: string }) {
         aria-hidden="true"
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
       >
-        {name.trim().charAt(0).toUpperCase() || "?"}
+        {initial(name)}
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium">{name}</span>

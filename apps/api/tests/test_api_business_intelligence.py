@@ -260,6 +260,20 @@ async def test_markets_competitors_audiences(
         f"{base}/competitors", json={"name": "RivalTrips", "domains": ["rival.example"]}, headers=h
     )
     assert comp.status_code == 201
+    # The same name in other letter case is the same competitor.
+    same = await client.post(f"{base}/competitors", json={"name": " rivaltrips "}, headers=h)
+    assert same.status_code == 409
+    assert same.json()["code"] == "conflict"
+    other = await client.post(f"{base}/competitors", json={"name": "Rival Tours"}, headers=h)
+    assert other.status_code == 201
+    renamed = await client.put(
+        f"{base}/competitors/{other.json()['id']}", json={"name": "RIVALTRIPS"}, headers=h
+    )
+    assert renamed.status_code == 409
+    kept = await client.put(
+        f"{base}/competitors/{comp.json()['id']}", json={"name": "Rivaltrips"}, headers=h
+    )
+    assert kept.status_code == 200
     blocked = await client.post(
         f"{base}/audiences",
         json={"name": "Pilgrims", "definition": {"interests": ["Hindu temples"]}},

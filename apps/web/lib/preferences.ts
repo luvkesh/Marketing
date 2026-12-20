@@ -39,11 +39,29 @@ export function chosenLocale(value: string | null | undefined): Locale {
 
 export const themeSnapshot = (): string => cookieValue(document.cookie, THEME_COOKIE);
 
+/** The browser bar colour for light and dark pages (the landing page's own backgrounds). */
+export const THEME_COLOR = { light: "#ffffff", dark: "#0d0e12" } as const;
+
+/**
+ * The `theme-color` entries: one per device setting, both following the person's choice when
+ * they picked light or dark, so the browser bar matches the page and not only the device.
+ */
+export function themeColors(theme: Theme): { media: string; color: string }[] {
+  const pick = (device: "light" | "dark") => THEME_COLOR[theme === "auto" ? device : theme];
+  return [
+    { media: "(prefers-color-scheme: light)", color: pick("light") },
+    { media: "(prefers-color-scheme: dark)", color: pick("dark") },
+  ];
+}
+
 /** Remember the theme for a year and apply it to the page now. */
 export function setTheme(theme: Theme): void {
   const attribute = themeAttribute(theme);
   if (attribute) document.documentElement.dataset.theme = attribute;
   else delete document.documentElement.dataset.theme;
+  for (const { media, color } of themeColors(theme)) {
+    document.querySelector(`meta[name="theme-color"][media="${media}"]`)?.setAttribute("content", color);
+  }
   writeCookie(THEME_COOKIE, theme === "auto" ? null : theme);
 }
 

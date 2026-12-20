@@ -69,3 +69,13 @@ export const ACTION_NAMES: Record<string, string> = {
 
 /** "content.publish" → "Publish content"; an action not listed reads "Content · publish". */
 export const actionName = (key: string): string => ACTION_NAMES[key] ?? words(key);
+
+/**
+ * The first letter of a name, for an avatar: a whole character (an emoji or an accented letter
+ * stays whole, never half of a surrogate pair), in capitals; "?" for an empty name.
+ */
+export function initial(name: string): string {
+  const text = name.trim();
+  const first = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)[Symbol.iterator]().next().value;
+  return first ? first.segment.toUpperCase() : "?";
+}

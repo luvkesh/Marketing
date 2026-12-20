@@ -309,6 +309,7 @@ async def list_competitors(s: Read, maker: Maker) -> Any:
 async def create_competitor(body: CompetitorIn, s: WriteCatalog, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
+        await catalog.ensure_competitor_name_free(session, s.brand_id, body.name)
         return await crud.create_row(session, s.ctx, Competitor, s.brand_id, body.model_dump())
 
 
@@ -317,6 +318,9 @@ async def put_competitor(
     competitor_id: UUID, body: CompetitorIn, s: WriteCatalog, maker: Maker
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
+        await catalog.ensure_competitor_name_free(
+            session, s.brand_id, body.name, except_id=competitor_id
+        )
         return await crud.update_row(
             session, s.ctx, Competitor, s.brand_id, competitor_id, body.model_dump()
         )

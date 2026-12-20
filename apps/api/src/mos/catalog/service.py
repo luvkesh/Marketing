@@ -5,8 +5,13 @@ import io
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
+from uuid import UUID
 
-from mos.catalog.models import AVAILABILITY
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.catalog.models import AVAILABILITY, Competitor
+from mos.core.errors import ProblemError
 from mos.core.money import to_minor
 
 
@@ -105,3 +110,21 @@ def parse_products_csv(text: str, default_currency: str) -> ImportResult:
         except (ValueError, KeyError) as exc:
             result.errors.append({"line": line, "error": str(exc)})
     return result
+
+
+async def ensure_competitor_name_free(
+    session: AsyncSession, brand_id: UUID, name: str, *, except_id: UUID | None = None
+) -> None:
+    """Refuse a competitor whose name differs from one on the list only in letter case.
+
+    The unique constraint on ``(brand_id, name)`` is case-sensitive, so "Rival Bakes" and
+    "rival bakes" would both be saved. Same 409 ``conflict`` as the constraint gives.
+    """
+    stmt = select(Competitor.id).where(
+        Competitor.brand_id == brand_id,
+        func.lower(func.btrim(Competitor.name)) == name.strip().lower(),
+    )
+    if except_id is not None:
+        stmt = stmt.where(Competitor.id != except_id)
+    if (await session.scalars(stmt.limit(1))).first() is not None:
+        raise ProblemError(409, "conflict", "competitor conflicts with an existing record")

@@ -161,6 +161,21 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
     return entry
 
 
+def record_only(script_id: str, web: str) -> int:
+    path = HERE / "scripts" / f"{script_id}.yaml"
+    problems = check(path, HERE / "fixtures")
+    if problems:
+        print("\n".join(problems))
+        return 1
+    script = load(path)
+    work = HERE / "work" / script.id
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "script.json").write_text(script.model_dump_json(by_alias=True))
+    _node("record.mjs", str(work / "script.json"), str(work / "rec"), "--web", web)
+    print(f"recorded: {work / 'rec'}")
+    return 0
+
+
 def _poster(film: Film, p: Any, path: Path) -> None:
     apps = [sp for sp in p.scenes if sp.scene.type == "app"]
     t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2

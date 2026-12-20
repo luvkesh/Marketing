@@ -142,6 +142,17 @@ async function main() {
     ctx.base = base;
   }
 
+  // A video that signs up on screen (fixture "none") learns its business from the address.
+  const learnBase = (page) => {
+    if (base) return;
+    const m = new URL(page.url()).pathname.match(/^\/o\/([^/]+)\/b\/([^/]+)(\/|$)/);
+    if (m) {
+      Object.assign(ids, { org: m[1], brand: m[2] });
+      base = `/o/${m[1]}/b/${m[2]}`;
+      ctx.base = base;
+    }
+  };
+
   let shotCount = 0;
   const shoot = async (page) => {
     await settle(page);
@@ -169,8 +180,18 @@ async function main() {
         break;
       case "type": {
         await t.click();
-        await t.fill("");
         const text = expandDates(step.text);
+        // Date and time fields take keys in the browser locale's order (DD/MM/YYYY in
+        // en-IN), so typing ISO dates garbles them: fill those whole.
+        const picker = await t.evaluate(
+          (el) => el instanceof HTMLInputElement && ["date", "time", "datetime-local", "month", "week"].includes(el.type),
+        );
+        if (picker) {
+          await t.fill(text);
+          ev.typing = [];
+          break;
+        }
+        await t.fill("");
         const n = record ? Math.min(MAX_TYPING_SHOTS, Math.max(1, Math.ceil(text.length / 4))) : 1;
         ev.typing = [];
         for (let i = 1; i <= n; i++) {
@@ -239,7 +260,10 @@ async function main() {
       const page = scene.as ? await ctx.as(scene.as) : owner;
       try {
         if (scene.route) await page.goto(route(base, scene.route));
-        for (const step of scene.setup ?? []) await perform(page, step, {}, false);
+        for (const step of scene.setup ?? []) {
+          await perform(page, step, {}, false);
+          learnBase(page);
+        }
         if (scene.setup?.length && scene.route) await page.goto(route(base, scene.route));
         const start = await shoot(page);
         const events = [];
@@ -247,7 +271,8 @@ async function main() {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
           if (step.do === "type") ev.text = expandDates(step.text);
           await perform(page, step, ev, true);
-          if (!["ring", "zoom", "wait"].includes(step.do)) ev.after = await shoot(page);
+          learnBase(page);
+          if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);
           events.push(ev);
         }
         scenes.push({ id: scene.id, type: "app", start, events, url: new URL(page.url()).pathname });

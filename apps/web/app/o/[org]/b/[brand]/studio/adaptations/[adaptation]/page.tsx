@@ -197,6 +197,8 @@ export default async function AdaptationPage({
             me={me.id}
             canWrite={canWrite}
             canApprove={canApprove}
+            aiCanHandle={noted.ai_can_handle}
+            runs={noted.runs}
           />
           <PostPreview
             brandName={brandRow.name}

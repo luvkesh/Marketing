@@ -47,6 +47,8 @@ turned into Temporal calls:
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
   opportunity analyst answer once (its candidates then wait for people, or the request
   fails);
+- ``creative.note_run_requested`` starts ``DraftNotes``, which has the note editor handle a
+  draft's open notes once (a new version sent for checks, replies, or the ask fails);
 - ``publishing.publication.scheduled`` (by API) starts ``Publish``, which publishes it at its
   time, and ``publishing.publication.rescheduled`` / ``cancelled`` signal it to read the
   publication again (signal-with-start, so a rescheduled hold starts a new run);
@@ -156,6 +158,7 @@ from mos.orchestration.types import (
     ContentProductionRunRequest,
     CrmSyncRequest,
     DataExportRequest,
+    DraftNotesRunRequest,
     EmailCampaignRequest,
     EmailTestSendRequest,
     GraphRequest,
@@ -200,6 +203,7 @@ from mos.orchestration.workflows import (
     ContentProductionWorkflow,
     CrmSyncWorkflow,
     DataExportWorkflow,
+    DraftNotesWorkflow,
     EmailCampaignWorkflow,
     EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
@@ -228,7 +232,7 @@ from mos.orchestration.workflows import (
 )
 from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
-from mos.outbox.relay import relay_batch
+from mos.outbox.relay import UndeliverableError, relay_batch
 from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
@@ -274,6 +278,7 @@ class Relay:
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
+            "creative.note_run_requested": self._start_draft_notes,
             "publishing.publication.scheduled": self._start_publish,
             "publishing.publication.rescheduled": self._start_publish,
             "publishing.publication.cancelled": self._signal_publish,
@@ -304,8 +309,20 @@ class Relay:
     async def deliver(self, event: OutboxEvent) -> None:
         await stream.publish(self._redis, event, self._maxlen)
         handler = self._handlers.get(event.event_type)
-        if handler is not None:
+        if handler is None:
+            return
+        try:
             await handler(event)
+        except (KeyError, TypeError, ValueError) as exc:
+            # The event's own content does not make a request (a missing brand or field, a
+            # value that is not an id or a date): the same every time it is tried.
+            raise UndeliverableError(f"{type(exc).__name__}: {exc}") from exc
+        except RPCError as exc:
+            # Temporal refused the call itself as malformed; an outage or a timeout is
+            # another status and is tried again with the batch.
+            if exc.status != RPCStatusCode.INVALID_ARGUMENT:
+                raise
+            raise UndeliverableError(f"Temporal refused the request: {exc.message}") from exc
 
     async def _start_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
@@ -554,6 +571,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # analysed once already
             await self._client.start_workflow(
                 OpportunitySuggestionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_draft_notes(self, event: OutboxEvent) -> None:
+        request = DraftNotesRunRequest(org_id=event.organization_id, run_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # handled once already
+            await self._client.start_workflow(
+                DraftNotesWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

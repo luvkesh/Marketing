@@ -3,6 +3,7 @@ import "server-only";
 import type { ApiClient } from "@mos/api-client";
 import { cookies } from "next/headers";
 
+import { callingCode, DEFAULT_COUNTRY } from "@/lib/countries";
 import type { Locale } from "@/lib/i18n";
 
 import { COMPACT_KEY, GROUPS_KEY, type SavedNav } from "./nav-state";
@@ -38,4 +39,25 @@ export async function defaultCurrency(client: ApiClient, org: string): Promise<s
   } catch {
     return "INR";
   }
+}
+
+/**
+ * The country the organization works from (lib/countries.ts). A failed read falls back to
+ * India, which is what every organization had before the country was kept.
+ */
+export async function orgCountry(client: ApiClient, org: string): Promise<string> {
+  try {
+    const result = await client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } });
+    return result.data?.country ?? DEFAULT_COUNTRY;
+  } catch {
+    return DEFAULT_COUNTRY;
+  }
+}
+
+/**
+ * The calling code given to a phone number written without one: the organization's
+ * country's. The API needs one, so a country whose code we do not know keeps India's.
+ */
+export async function defaultCallingCode(client: ApiClient, org: string): Promise<string> {
+  return callingCode(await orgCountry(client, org)) ?? callingCode(DEFAULT_COUNTRY)!;
 }

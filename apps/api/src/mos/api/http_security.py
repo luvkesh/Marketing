@@ -7,6 +7,7 @@ documentation pages (``/docs``, ``/redoc``) load their own scripts and keep no p
 """
 
 import hashlib
+import json
 import logging
 from collections.abc import Iterable
 
@@ -74,6 +75,88 @@ class SecurityHeadersMiddleware:
             await send(message)
 
         await self.app(scope, receive, send_with_headers)
+
+
+class BodyLimitMiddleware:
+    """Refuse a request body larger than ``max_bytes`` with 413, without reading it all.
+
+    Every route reads its body into memory before checking it, so without a limit one
+    caller can make the process hold as much as they care to send. A declared
+    ``Content-Length`` over the limit is refused before a byte is read; a body without one
+    (chunked) is counted as it arrives and refused once it passes the limit.
+    """
+
+    def __init__(self, app: ASGIApp, *, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or self.max_bytes <= 0:
+            await self.app(scope, receive, send)
+            return
+        declared = next(
+            (value for name, value in scope.get("headers") or [] if name == b"content-length"),
+            None,
+        )
+        if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
+            await self._refuse(send)
+            return
+        seen = 0
+        started = False
+        refused = False
+
+        async def counted() -> Message:
+            nonlocal seen, refused
+            if refused:
+                return {"type": "http.disconnect"}
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body") or b"")
+                if seen > self.max_bytes:
+                    refused = True
+                    if not started:
+                        await self._refuse(send)
+                    # The route sees a caller that went away and stops reading.
+                    return {"type": "http.disconnect"}
+            return message
+
+        async def forward(message: Message) -> None:
+            nonlocal started
+            if refused:
+                return  # the 413 is the answer; whatever the route says after is dropped
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, counted, forward)
+        except Exception:
+            # After a refusal the route fails on the "caller went away" it was shown; that
+            # is this middleware's doing and already answered, not an error to report.
+            if not refused:
+                raise
+
+    async def _refuse(self, send: Send) -> None:
+        body = json.dumps(
+            {
+                "type": "about:blank",
+                "status": 413,
+                "code": "body_too_large",
+                "title": f"at most {self.max_bytes} bytes per request",
+            }
+        ).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [
+                    (b"content-type", b"application/problem+json"),
+                    (b"content-length", str(len(body)).encode()),
+                    (b"connection", b"close"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
 
 
 def subject_key(issuer: str, subject: str) -> str:

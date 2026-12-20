@@ -1,6 +1,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import { formatMinor } from "@/lib/money";
+import { count } from "@/lib/numbers";
 
 type Limit = Schemas["LimitOut"];
 
@@ -21,7 +22,7 @@ export const LIMIT_HINT: Record<Limit["limit"], string> = {
 /** "3 of 5", "USD 4.20 of USD 10.00", or "3 (no limit)". */
 export function usageText(limit: Limit, currency: string): string {
   const show = (n: number) =>
-    limit.limit === "ai_spend_month_minor" ? formatMinor(n, currency) : n.toLocaleString("en-IN");
+    limit.limit === "ai_spend_month_minor" ? formatMinor(n, currency) : count(n);
   return limit.allowed === null ? `${show(limit.used)} (no limit)` : `${show(limit.used)} of ${show(limit.allowed)}`;
 }
 

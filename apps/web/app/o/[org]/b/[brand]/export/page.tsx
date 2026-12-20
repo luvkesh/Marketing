@@ -8,6 +8,7 @@ import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCou
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
+import { count } from "@/lib/numbers";
 
 
 export default async function DataExportPage({
@@ -28,7 +29,7 @@ export default async function DataExportPage({
   const header = (
     <PageHeader
       title="Export and deletion"
-      description="Download everything this organization holds in Super Grow OS, or delete the organization and its data."
+      description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
     />
   );
   if (!EXPORT_ROLES.includes(role)) {
@@ -104,7 +105,7 @@ export default async function DataExportPage({
                       {e.size_bytes !== null ? (
                         <>
                           <p>
-                            {fileSize(e.size_bytes)} · {rowCount(e.tables).toLocaleString("en-IN")} records
+                            {fileSize(e.size_bytes)} · {count(rowCount(e.tables))} records
                           </p>
                           {e.sha256 ? (
                             <p className="break-all text-[12px]" title="SHA-256 of the file, to check the download">

@@ -57,7 +57,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
 
   // Asked, made and downloaded are all in the audit log.
   await openPage(page, "Activity history");
-  for (const action of ["data_export.requested", "data_export.ready", "data_export.downloaded"]) {
+  for (const action of ["Data export requested", "Data export ready", "Data export downloaded"]) {
     await expect(page.getByText(action, { exact: true })).toBeVisible();
   }
 });

@@ -56,6 +56,7 @@ from mos.orchestration.activities import (
     CrmSyncActivities,
     CrmSyncCheckActivities,
     DeletionActivities,
+    DraftNotesActivities,
     EmailCampaignActivities,
     EmailCampaignCheckActivities,
     EmailTestSendActivities,
@@ -117,6 +118,7 @@ from mos.orchestration.workflows import (
     ContentProductionWorkflow,
     CrmSyncWorkflow,
     DataExportWorkflow,
+    DraftNotesWorkflow,
     EmailCampaignWorkflow,
     EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
@@ -206,6 +208,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         questions = ResearchQuestionActivities(deps.maker)
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
+        note_edits = DraftNotesActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
@@ -252,6 +255,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ResearchQuestionWorkflow,
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
+            DraftNotesWorkflow,
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
             PublishWorkflow,
@@ -325,6 +329,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
+            note_edits.prepare,
+            note_edits.record,
+            note_edits.fail,
             triages.prepare,
             triages.record,
             triages.fail,

@@ -141,6 +141,7 @@ CREDIT_ACTION: Final[Mapping[str, Action]] = {
 CREDIT_FREE: Final = frozenset(
     {
         "d4.copywriter",
+        "d4.note_editor",
         "d4.social_writer",
         "d5.brand_guardian",
         "d9.community_manager",

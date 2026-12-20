@@ -653,6 +653,33 @@ class OpportunitySuggestionReport(BaseModel):
     reason: str | None = None
 
 
+class DraftNotesRunRequest(BaseModel):
+    """Have the note editor handle one ask's open notes (``DraftNotes``, R.1.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"draft-notes:{self.run_id}"
+
+
+class DraftNotesStep(BaseModel):
+    """What runs next: the note editor's task, or nothing."""
+
+    next: Literal["edit", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class DraftNotesReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class CommunityTriageRequest(BaseModel):
     """Sort one person's batch of new comments (``CommunityTriage``, 5.6.1 part 2)."""
 

@@ -37,7 +37,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
@@ -607,6 +607,17 @@ export default function CssLibrary() {
           <p className="mt-3 text-[13px] text-fg-muted">
             Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
           </p>
+        </Section>
+
+        <Section id="logo" title="Logo" intro="The AUTOGROWX wordmark and its X icon. Forest green with a gold arrow on light pages; the green turns lighter on dark pages so the letters stay readable. Use the parts, never a picture of the logo.">
+          <div className="flex flex-wrap items-center gap-8">
+            <BrandLogo id="css-lib-logo" className="mos-logo h-8" />
+            <BrandGlyph id="css-lib-glyph" size={56} />
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
+          </p>
+          <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">

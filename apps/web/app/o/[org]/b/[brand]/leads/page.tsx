@@ -86,7 +86,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
                 ))}
               </Select>
             </Field>
-            <Disclosure label="More options" openLabel="Fewer options">
+            <Disclosure keepMounted label="More options" openLabel="Fewer options">
               <div className="pt-2">
                 <Field id="crm-min" label="Lowest score to send" hint="30 sends warm and hot leads.">
                   <Input id="crm-min" name="min_score" type="number" min={0} max={100} defaultValue={30} />

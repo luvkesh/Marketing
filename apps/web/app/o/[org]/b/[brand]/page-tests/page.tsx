@@ -10,6 +10,7 @@ import { conclusionText, points, slugFrom, testStatus } from "@/lib/page-tests";
 import { inZone } from "@/lib/publishing";
 
 import { addVariant, createPageTest, endPageTest, startPageTest } from "./actions";
+import { count } from "@/lib/numbers";
 
 type PageTest = components["schemas"]["PageTestOut"];
 type Metric = components["schemas"]["ResultsOut"]["pages"][number]["rate"];
@@ -168,7 +169,7 @@ function NewTest({
             <Input id="pt-effect" name="effect" inputMode="decimal" defaultValue="1" required />
           </Field>
         </div>
-        <Disclosure label="More options" openLabel="Fewer options">
+        <Disclosure keepMounted label="More options" openLabel="Fewer options">
           <div className="flex flex-wrap gap-3 pt-2">
             <Field id="pt-days" label="Longest run (days)">
               <Input id="pt-days" name="max_days" type="number" min={7} max={90} defaultValue={28} />
@@ -280,7 +281,7 @@ function TestItem({
               </ul>
             ) : null}
             {results.required_sessions ? (
-              <p className="text-fg-muted">Each page needs {results.required_sessions.toLocaleString("en-IN")} visits for a fair answer.</p>
+              <p className="text-fg-muted">Each page needs {count(results.required_sessions)} visits for a fair answer.</p>
             ) : null}
           </div>
         ) : null}

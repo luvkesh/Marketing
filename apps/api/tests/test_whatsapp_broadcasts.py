@@ -384,6 +384,22 @@ async def test_an_agent_s_first_broadcast_on_a_number_waits_for_a_person(
         assert not await first(session)
 
 
+async def test_a_draft_can_be_cancelled_and_is_never_sent(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    _, template = await ready(t, test_db, s3_store, f"waba-{uuid4().hex[:8]}")
+    await budget(t, test_db)
+    await contact(t, "+919876500611", opt_in())
+    row = (await draft(t, template)).json()
+    assert row["status"] == "draft"
+    r = await t.call("marketer", "POST", f"/whatsapp-broadcasts/{row['id']}/cancel")
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["counts"]["skipped"]) == ("cancelled", 0)
+    assert (await ask(t, row)).status_code == 409
+    again = await t.call("marketer", "POST", f"/whatsapp-broadcasts/{row['id']}/cancel")
+    assert problem(again) == (409, "not_cancellable")
+
+
 async def test_a_cancelled_broadcast_sends_no_more_and_messages_move_only_forward(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
 ) -> None:

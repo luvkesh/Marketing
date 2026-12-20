@@ -1,7 +1,7 @@
 import re
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -103,6 +103,14 @@ class ClaimPatch(BaseModel):
     valid_from: date | None = None
     valid_to: date | None = None
 
+    @field_validator("markets")
+    @classmethod
+    def _iso(cls, v: list[str] | None) -> list[str] | None:
+        # The same rule as a new statement: an edit used to store any text as a market.
+        if v is not None and any(len(m) != 2 or not m.isupper() for m in v):
+            raise ValueError("markets must be ISO 3166-1 alpha-2 codes")
+        return v
+
     @field_validator("disclosure")
     @classmethod
     def _one_line(cls, v: str | None) -> str | None:
@@ -134,26 +142,31 @@ Availability = Literal[
 ]
 
 
+# The column is a BIGINT: a larger amount was a server error. A trillion units of any
+# currency is far above any real price.
+MAX_PRICE_MINOR = 10**17
+
+
 class ProductIn(BaseModel):
     sku: str = Field(min_length=1, max_length=100)
     name: str = Field(min_length=1, max_length=300)
-    category: str | None = None
-    description: str | None = None
+    category: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=20_000)
     currency: str = Iso3
-    price_minor: int | None = Field(default=None, ge=0)
-    unit_cost_minor: int | None = Field(default=None, ge=0)
+    price_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
     availability: Availability = "not_applicable"
-    inventory_source: str | None = None
+    inventory_source: str | None = Field(default=None, max_length=100)
 
 
 class ProductPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=300)
-    category: str | None = None
-    description: str | None = None
-    price_minor: int | None = Field(default=None, ge=0)
-    unit_cost_minor: int | None = Field(default=None, ge=0)
+    category: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=20_000)
+    price_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
     availability: Availability | None = None
-    inventory_source: str | None = None
+    inventory_source: str | None = Field(default=None, max_length=100)
     status: Literal["active", "archived"] | None = None
 
 
@@ -186,8 +199,10 @@ class ImportOut(BaseModel):
 
 class MarketIn(BaseModel):
     country: str = Iso2
-    region: str = ""
-    languages: list[str] = []
+    region: str = Field(default="", max_length=100)
+    languages: list[Annotated[str, Field(min_length=2, max_length=16)]] = Field(
+        default=[], max_length=50
+    )
     currency: str = Iso3
     status: Literal["active", "planned", "paused", "exited"] = "active"
 

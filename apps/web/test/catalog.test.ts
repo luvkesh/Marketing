@@ -65,3 +65,14 @@ describe("buildDefinition", () => {
     expect(fieldValue(definition, "interests")).toBe("");
   });
 });
+
+describe("money is grouped its currency's way", () => {
+  it("keeps lakhs for rupees and uses thousands for other currencies", async () => {
+    const { moneyLocale } = await import("@/lib/money");
+    expect(formatMinor(10000000, "INR")).toBe("₹1,00,000.00");
+    expect(formatMinor(10000000, "USD")).toBe("$100,000.00");
+    expect(formatMinor(10000000, "EUR")).toBe("€100,000.00");
+    expect(moneyLocale("inr")).toBe("en-IN");
+    expect(moneyLocale("AED")).toBe("en");
+  });
+});

@@ -914,7 +914,7 @@ Owner-approved idea from the Plan and Create review: a reviewer suggests a chang
 |---|---|---|---|---|
 | R.1.1 | `draft_note` on master content and channel adaptations: a comment on a field or a suggested change (the exact passage and its replacement); a person who writes applies suggestions as a new version, or answers; the note's writer or an approver sets it aside; deciding on the content closes what is open | M | 4.1.2, 4.2.2 | a passage that is not in the field exactly once is refused, never guessed; a change over the format's limits is refused whole; the person who applies is the new version's author; isolation tests |
 | R.1.2 | Studio: notes beside each text of the main version and each channel version, "Suggest a change", apply one or all, answer, set aside; "Back to draft" carries the notes | M | R.1.1 | browser test |
-| R.1.3 | The AI handles the notes on a draft: suggestions applied in code, comments answered or written in by the writer agent, the new version sent for checks; never approves | M | R.1.1 | agent eval at 80% before it is active; a run that changes text outside a note is refused |
+| R.1.3 | (built 2026-12-19, switched on 2026-12-20 after `d4.note_editor@1` scored 100% in its live eval: `mos.creative.note_runs`, table `draft_note_run` migration 0261, `POST /draft-notes/runs`, workflow `DraftNotes`, Studio button "Let the AI handle these notes" shown only while the editor has an active version) The AI handles the notes on a draft: suggestions applied in code, comments answered or written in by the writer agent, the new version sent for checks; never approves | M | R.1.1 | agent eval at 80% before it is active; a run that changes text outside a note is refused |
 
 ## Snap a photo, get a post (task level, 2026-12-19)
 

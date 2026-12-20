@@ -2,7 +2,9 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import { languageLabel } from "@/lib/whatsapp";
 import { broadcastable, broadcastStatus, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
@@ -11,12 +13,12 @@ import { createBroadcast } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** The brand's WhatsApp broadcasts (6.6.2), newest first, and writing a new one. */
 export default async function Broadcasts({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp/broadcasts`);
   const path = { org_id: org, brand_id: brand };
@@ -53,7 +55,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                     {b.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
-                  {b.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
                     {b.template_name} · {b.recipient_count ? `${b.recipient_count.toLocaleString("en-IN")} people · ` : ""}
                     {b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}

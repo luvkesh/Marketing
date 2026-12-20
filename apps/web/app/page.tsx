@@ -1,4 +1,6 @@
 import "./landing.css";
+import "@mos/ui/css/landing-story.css";
+import "@mos/ui/css/landing-motion.css";
 
 import { InlineAlert } from "@mos/ui";
 import { ArrowRight, Plus } from "lucide-react";
@@ -11,12 +13,14 @@ import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
 import {
   Chapter,
   ChannelStrip,
+  ChapterNav,
   PowersGrid,
   Saying,
   StepsSection,
   TeamBand,
   VersusSection,
 } from "@/components/landing-showcase";
+import { EverywhereSection, HubSection, ProofSection } from "@/components/landing-story";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
@@ -74,10 +78,10 @@ function Logo({ id }: { id: string }) {
 
 /** 3D icons floating around the hero headline, on wide screens only. */
 const HERO_ICONS = [
-  { name: "rocket", className: "left-[6%] top-[18%]", size: 96, delay: "0s" },
-  { name: "trending-up", className: "right-[7%] top-[14%]", size: 104, delay: "1.2s" },
-  { name: "megaphone", className: "left-[11%] top-[52%]", size: 84, delay: "0.6s" },
-  { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, delay: "1.8s" },
+  { name: "rocket", className: "left-[6%] top-[18%]", size: 96, depth: 1.6 },
+  { name: "trending-up", className: "right-[7%] top-[14%]", size: 104, depth: 2.2 },
+  { name: "megaphone", className: "left-[11%] top-[52%]", size: 84, depth: 0.9 },
+  { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, depth: 1.3 },
 ];
 
 export default async function Landing({
@@ -124,6 +128,7 @@ export default async function Landing({
             </a>
           </div>
         </div>
+        <div className="sgm-progress" aria-hidden="true" />
       </header>
 
       <main id="main" className="sg-sky sg-sky-page">
@@ -138,29 +143,36 @@ export default async function Landing({
         <section aria-labelledby="hero-title" className="relative isolate px-5 pt-20 text-center md:pt-28">
           <div className="sg-glow -z-10" aria-hidden="true" />
           {HERO_ICONS.map((i) => (
-            <Icon3D
+            <span
               key={i.name}
-              name={i.name}
-              size={i.size}
-              className={`sg-float pointer-events-none absolute hidden lg:block ${i.className}`}
-            />
+              className={`sgm-par pointer-events-none absolute hidden lg:block ${i.className}`}
+              style={{ "--depth": i.depth } as React.CSSProperties}
+            >
+              <Icon3D name={i.name} size={i.size} className="sg-float" />
+            </span>
           ))}
-          <p className="sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
+          <p className="sgm-intro sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
             <span className="sg-dot size-1.5 rounded-full" aria-hidden="true" />
             Your AI marketing team
           </p>
           <h1
             id="hero-title"
-            className="sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
+            className="sgm-intro-title sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
           >
             Marketing that
             <br />
             <span className="sg-gradient">runs itself.</span>
           </h1>
-          <p className="sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
+          <p
+            className="sgm-intro sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl"
+            style={{ "--d": "250ms" } as React.CSSProperties}
+          >
             Set a goal. Set a budget. {SITE_NAME} does the rest, day and night.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div
+            className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
+            style={{ "--d": "400ms" } as React.CSSProperties}
+          >
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
               Start growing <ArrowRight className="size-4" aria-hidden="true" />
             </a>
@@ -170,34 +182,51 @@ export default async function Landing({
             <LandingTour />
           </div>
 
-          <div className="mx-auto mt-20 max-w-5xl md:mt-24">
+          <div
+            className="sgm-intro sgm-stage mx-auto mt-20 max-w-5xl md:mt-24"
+            style={{ "--d": "550ms" } as React.CSSProperties}
+          >
             <LandingVideo />
           </div>
         </section>
 
         <ChannelStrip />
 
-        <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
-          <h2 id="pain-title" className="sg-title text-4xl font-semibold md:text-5xl">
-            Marketing is a full-time job.
-          </h2>
-          <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {PAINS.map((p, i) => (
-              <li key={p.pain} className="sg-pain">
-                <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
-                {/* The inner span stays inline, so the strike-through follows each line of the text. */}
-                <span>
-                  <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
-                    {p.pain}
+        {/* The pitch: the problem in detail first, then the matching fix. */}
+        <EverywhereSection />
+
+        <ProofSection />
+
+        {/* Pinned while it plays out, where motion is on: see .sgm-pin in landing-motion.css. */}
+        <section aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
+          <div className="sgm-pin-stage">
+            <h2 id="pain-title" className="sgm-pin-title sg-title text-4xl font-semibold md:text-6xl">
+              Marketing is a full-time job.
+            </h2>
+            <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+              {PAINS.map((p, i) => (
+                <li
+                  key={p.pain}
+                  className="sgm-pin-item sg-pain"
+                  style={{ "--i": i } as React.CSSProperties}
+                >
+                  <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
+                  {/* The inner span stays inline, so the strike-through follows each line of the text. */}
+                  <span>
+                    <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
+                      {p.pain}
+                    </span>
                   </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-10 text-xl font-semibold md:text-2xl">
-            <span className="sg-gradient">Hand all of it over.</span>
-          </p>
+                </li>
+              ))}
+            </ul>
+            <p className="sgm-pin-end mt-10 text-2xl font-semibold md:text-4xl">
+              <span className="sg-gradient">Hand all of it over.</span>
+            </p>
+          </div>
         </section>
+
+        <HubSection />
 
         <TeamBand />
 
@@ -205,17 +234,20 @@ export default async function Landing({
           <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-4xl text-center">
             <p className="sg-eyebrow">What it does</p>
-            <h2 id="product-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+            <h2 id="product-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
               Five jobs. <span className="sg-gradient">Done for you.</span>
             </h2>
             <Saying />
           </div>
-          <div className="mt-24 flex flex-col gap-32 md:mt-32 md:gap-48">
-            {FEATURES.map((f, i) => (
-              <Chapter key={f.title} index={i} feature={f}>
-                <FeatureDemo art={f.art} />
-              </Chapter>
-            ))}
+          <div className="sgm-chapters mt-24 md:mt-32">
+            <ChapterNav />
+            <div className="flex flex-col gap-32 pt-20 md:gap-48">
+              {FEATURES.map((f, i) => (
+                <Chapter key={f.title} index={i} feature={f}>
+                  <FeatureDemo art={f.art} />
+                </Chapter>
+              ))}
+            </div>
           </div>
           </div>
         </section>
@@ -228,7 +260,7 @@ export default async function Landing({
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
             <div className="md:w-[44%]">
               <p className="sg-eyebrow sg-eyebrow-light">Control</p>
-              <h2 id="control-title" className="sg-title sg-title-light mt-3 text-4xl font-semibold md:text-5xl">
+              <h2 id="control-title" className="sgm-head sg-title sg-title-light mt-3 text-4xl font-semibold md:text-5xl">
                 It runs.
                 <br />
                 You rule.
@@ -242,7 +274,7 @@ export default async function Landing({
                 ))}
               </ul>
             </div>
-            <div className="w-full md:w-[56%]">
+            <div className="sgm-tilt w-full md:w-[56%]">
               <ControlDemo />
             </div>
           </div>
@@ -252,7 +284,7 @@ export default async function Landing({
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">
-            <h2 id="faq-title" className="sg-title text-4xl font-semibold md:text-5xl">
+            <h2 id="faq-title" className="sgm-head sg-title text-4xl font-semibold md:text-5xl">
               Questions
             </h2>
             <div>
@@ -270,7 +302,7 @@ export default async function Landing({
         </section>
 
         <section aria-labelledby="cta-title" className="px-5 pb-24 md:pb-32">
-          <div className="sg-cta relative isolate mx-auto max-w-6xl overflow-hidden px-6 py-20 text-center md:py-28">
+          <div className="sgm-expand sg-cta relative isolate mx-auto max-w-6xl overflow-hidden px-6 py-20 text-center md:py-28">
             <Icon3D name="rocket" size={140} className="sg-float sg-cta-icon-l absolute hidden md:block" />
             <Icon3D name="party-popper" size={120} className="sg-float sg-cta-icon-r absolute hidden md:block" />
             <h2 id="cta-title" className="sg-title sg-title-light mx-auto max-w-4xl text-4xl font-semibold md:text-7xl">

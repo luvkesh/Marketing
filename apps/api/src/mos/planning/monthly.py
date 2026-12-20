@@ -57,10 +57,13 @@ from mos.outbox import service as outbox
 from mos.planning import calendar
 from mos.planning import strategy as strategies
 from mos.planning.models import (
+    LIVE_KIT,
     OPEN_PLAN,
     WAITING_PLAN,
     CalendarEntry,
     Campaign,
+    MarketingStrategy,
+    MonthKit,
     MonthlyPlan,
 )
 from mos.research.models import ResearchFinding
@@ -72,6 +75,7 @@ PLANNER = "cmo.monthly_planner"
 REQUESTED = "planning.monthly_plan_requested"
 MAX_ATTEMPTS = 2
 MAX_CONSTRAINTS = 30
+KIT_WAITS = "Part of a one-click month plan: one approval covers its ideas, strategy and calendar."
 _GRADES = {"A": 0, "B": 1, "C": 2, "D": 3}
 
 
@@ -120,9 +124,11 @@ async def request_plan(
     entries_wanted: int,
     constraints: Sequence[str] = (),
     now: datetime | None = None,
+    month_kit_id: UUID | None = None,
 ) -> MonthlyPlan:
     """A person asks the planner for a month (any day of it). The workflow starts from the
-    outbox event; one plan at a time is drafted for a brand and month."""
+    outbox event; one plan at a time is drafted for a brand and month. A plan asked for by a
+    month kit (``month_kit_id``, backlog 3.4.4) is started by the kit's own workflow."""
     who = _person(ctx)
     brand = await _brand(session, brand_id)
     month = first_of(month)
@@ -163,6 +169,7 @@ async def request_plan(
         attempts=0,
         items=[],
         data_realm=await org_realm(session, ctx),
+        month_kit_id=month_kit_id,
     )
     session.add(plan)
     await session.flush()
@@ -173,9 +180,15 @@ async def request_plan(
         "monthly_plan.requested",
         "monthly_plan",
         plan.id,
-        data | {"entries_wanted": entries_wanted, "constraints": len(kept)},
+        data
+        | {
+            "entries_wanted": entries_wanted,
+            "constraints": len(kept),
+            "month_kit_id": str(month_kit_id) if month_kit_id else None,
+        },
     )
-    await outbox.emit(session, ctx, REQUESTED, "monthly_plan", plan.id, data, brand_id=brand_id)
+    if month_kit_id is None:
+        await outbox.emit(session, ctx, REQUESTED, "monthly_plan", plan.id, data, brand_id=brand_id)
     return plan
 
 
@@ -226,6 +239,30 @@ async def one(session: AsyncSession, brand_id: UUID, plan_id: UUID) -> Listed:
     return found[0]
 
 
+# --- plans of a month kit ------------------------------------------------------------------
+
+
+async def kit_strategy(session: AsyncSession, plan: MonthlyPlan) -> MarketingStrategy | None:
+    """The strategy version drafted with the plan's month kit while it waits for the same
+    approval: the plan may use its pillars, and can only be applied once it is approved."""
+    if plan.month_kit_id is None:
+        return None
+    kit = await session.get(MonthKit, plan.month_kit_id)
+    if kit is None or kit.strategy_id is None:
+        return None
+    strategy = await session.get(MarketingStrategy, kit.strategy_id)
+    if strategy is None or strategy.status != "in_review":
+        return None
+    return strategy
+
+
+async def _kit_live(session: AsyncSession, plan: MonthlyPlan) -> bool:
+    if plan.month_kit_id is None:
+        return False
+    kit = await session.get(MonthKit, plan.month_kit_id)
+    return kit is not None and kit.status in LIVE_KIT
+
+
 # --- what the planner sees -----------------------------------------------------------------
 
 
@@ -255,6 +292,12 @@ async def planner_input(
                         key=p["key"], name=p["name"], mix_target_pct=p.get("mix_target_pct")
                     ),
                 )
+    drafted = await kit_strategy(session, plan)
+    for p in drafted.pillars if drafted is not None else []:
+        pillars.setdefault(
+            p["key"],
+            PlanPillar(key=p["key"], name=p["name"], mix_target_pct=p.get("mix_target_pct")),
+        )
 
     campaigns = await session.scalars(
         select(Campaign)
@@ -361,8 +404,15 @@ def _issue(code: str, message: str) -> dict[str, str]:
 
 
 async def _issues_of(
-    session: AsyncSession, plan: MonthlyPlan, brand: Brand, item: PlannedItem, now: datetime
+    session: AsyncSession,
+    plan: MonthlyPlan,
+    brand: Brand,
+    item: PlannedItem,
+    now: datetime,
+    drafted: MarketingStrategy | None = None,
 ) -> list[dict[str, str]]:
+    """``drafted``: the kit's strategy still in review. A pillar of it passes while the plan
+    is drafted (the pillar check is the calendar's last, so everything else held)."""
     found: list[dict[str, str]] = []
     if first_of(item.day) != plan.month:
         found.append(_issue("outside_month", f"{item.day} is not in {month_label(plan.month)}"))
@@ -372,7 +422,14 @@ async def _issues_of(
     try:
         await calendar.check_fields(session, plan.brand_id, fields)
     except ProblemError as e:
-        found.append(_issue(e.code, e.title))
+        waits = (
+            e.code == "pillar_not_in_strategy"
+            and drafted is not None
+            and drafted.period_start <= item.day <= drafted.period_end
+            and any(p.get("key") == item.pillar_key for p in drafted.pillars)
+        )
+        if not waits:
+            found.append(_issue(e.code, e.title))
     return found
 
 
@@ -385,9 +442,10 @@ async def check_items(
     """The items as stored on the plan, each with the issues the rules found."""
     brand = await _brand(session, plan.brand_id)
     moment = now or datetime.now(UTC)
+    drafted = await kit_strategy(session, plan)
     out: list[dict[str, Any]] = []
     for item in items:
-        issues = await _issues_of(session, plan, brand, item, moment)
+        issues = await _issues_of(session, plan, brand, item, moment, drafted)
         out.append(item.model_dump(mode="json") | {"issues": issues, "entry_id": None})
     return out
 
@@ -544,6 +602,12 @@ async def decide(
     request = submitted.request
     plan.action_request_id = request.id
     passed = review is not None and review.verdict == "pass"
+    waits = request.decision in ("allow", "needs_approval") or (
+        request.reasons and request.reasons[-1]["code"] == "advisory_only"
+    )
+    if plan.month_kit_id is not None and waits:
+        # Never applied on its own: its pillars and ideas wait for the same approval.
+        return await _close(session, ctx, plan, "proposed", KIT_WAITS)
     if request.decision == "allow" and passed:
         await _apply(session, ctx, plan, f"Planned by the AI planner for {month_label(plan.month)}")
         return await _close(session, ctx, plan, "applied", None)
@@ -616,7 +680,7 @@ async def _apply(session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan, reas
 
 
 async def _waiting(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, plan_id: UUID
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, plan_id: UUID, with_kit: bool
 ) -> MonthlyPlan:
     _person(ctx)
     plan = await session.get(MonthlyPlan, plan_id, with_for_update=True)
@@ -624,6 +688,13 @@ async def _waiting(
         raise not_found("monthly plan")
     if plan.status not in WAITING_PLAN:
         raise ProblemError(409, f"plan_{plan.status}", f"the plan is {plan.status}")
+    if not with_kit and await _kit_live(session, plan):
+        raise ProblemError(
+            409,
+            "part_of_month_kit",
+            "this plan is part of a one-click month plan: approve or reject that instead",
+            {"month_kit_id": str(plan.month_kit_id)},
+        )
     return plan
 
 
@@ -658,10 +729,12 @@ async def approve(
     plan_id: UUID,
     *,
     note: str | None = None,
+    with_kit: bool = False,
 ) -> MonthlyPlan:
     """The valid items become entries in the person's name (422 ``nothing_to_apply`` when
-    none is valid any more)."""
-    plan = await _waiting(session, ctx, brand_id, plan_id)
+    none is valid any more). A plan of a month kit that still waits is decided with its kit
+    (``with_kit``, by ``mos.planning.month_kits``); alone it answers 409."""
+    plan = await _waiting(session, ctx, brand_id, plan_id, with_kit)
     made = await _apply(session, ctx, plan, f"From the monthly plan for {month_label(plan.month)}")
     if made == 0:
         raise ProblemError(
@@ -677,8 +750,9 @@ async def reject(
     plan_id: UUID,
     *,
     note: str | None = None,
+    with_kit: bool = False,
 ) -> MonthlyPlan:
-    plan = await _waiting(session, ctx, brand_id, plan_id)
+    plan = await _waiting(session, ctx, brand_id, plan_id, with_kit)
     return await _decided(session, ctx, plan, "rejected", note, 0)
 
 

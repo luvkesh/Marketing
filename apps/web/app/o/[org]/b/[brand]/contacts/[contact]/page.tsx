@@ -3,17 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { CHANNEL_LABEL, CONTACT_ROLES, methodLabel, reach, sourceLabel, type Channel } from "@/lib/contacts";
 
 import { recordConsent } from "../actions";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** One contact: whether each channel can reach them, and every consent event, newest first. */
 export default async function ContactPage({ params }: { params: Promise<{ org: string; brand: string; contact: string }> }) {
   const { org, brand, contact } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/contacts/${contact}`;
   const client = await api(here);

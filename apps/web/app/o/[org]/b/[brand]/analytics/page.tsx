@@ -11,12 +11,14 @@ import { MoreFields } from "@/components/more-fields";
 import { ResultsOverview } from "@/components/results-overview";
 import { TrendChart } from "@/components/trend-chart";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
 import { categoryName, kpiName } from "@/lib/kpi-names";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { problemState } from "@/lib/form";
-import { defaultWindow } from "@/lib/periods";
+import { dayLabel, defaultWindow } from "@/lib/periods";
 import {
   bucketLabel,
   GRANULARITIES,
@@ -32,7 +34,6 @@ import { calculate, inspectPoint } from "./actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN_OBSERVATIONS = 200;
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const label = (classification: string) => CLASSIFICATION_LABELS[classification as Classification] ?? classification;
 const CLASSIFIED = ["measured", "calculated", "estimated", "forecast", "proxy"] as const;
 /** The classification in plain words, with the platform's term and a line on demand. */
@@ -60,6 +61,7 @@ export default async function Analytics({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const query = await searchParams;
   const { calculation } = query;
   const window = defaultWindow(new Date());
@@ -133,12 +135,17 @@ export default async function Analytics({
                     <KpiName id={calc.kpi_key} registryName={kpi?.name} />
                   </h2>
                   <p className="text-[13px] text-fg-muted">
-                    {calc.period_start} to {calc.period_end} · <Classified classification={calc.classification} /> ·{" "}
+                    {dayLabel(calc.period_start)} to {dayLabel(calc.period_end)} · <Classified classification={calc.classification} /> ·{" "}
                     {calc.data_realm === "demo" ? "demo numbers" : `${calc.data_realm} numbers`}
                   </p>
                 </div>
                 <Drawer trigger="How it was worked out" title={`${plainName(calc.kpi_key)}: how it was worked out`}>
-                  <Inspector explained={explained} kpi={kpi} sourceName={(id) => sourceById.get(id)?.name ?? id} />
+                  <Inspector
+                    explained={explained}
+                    kpi={kpi}
+                    sourceName={(id) => sourceById.get(id)?.name ?? id}
+                    when={(iso) => dateTime(iso, zone)}
+                  />
                 </Drawer>
               </div>
               <MetricValue
@@ -493,10 +500,13 @@ function Inspector({
   explained,
   kpi,
   sourceName,
+  when,
 }: {
   explained: Explained;
   kpi: Kpi | undefined;
   sourceName: (id: string) => string;
+  /** A moment on the brand's own clock. */
+  when: (iso: string) => string;
 }) {
   const calc = explained.calculation;
   const unitOf = (metric: string) => kpi?.inputs[metric] ?? "count";
@@ -604,7 +614,7 @@ function Inspector({
           {explained.runs.map((r) => (
             <li key={r.id} className="rounded-md border border-border p-2">
               <p>
-                {sourceName(r.data_source_id)} · {r.window_start} to {r.window_end} · {r.records} records · read{" "}
+                {sourceName(r.data_source_id)} · {dayLabel(r.window_start)} to {dayLabel(r.window_end)} · {r.records} records · read{" "}
                 {when(r.started_at)}
               </p>
               <p className="break-all font-mono text-fg-muted">SHA-256 {r.raw_sha256 ?? "not stored"}</p>

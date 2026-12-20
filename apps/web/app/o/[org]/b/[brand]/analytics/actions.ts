@@ -8,6 +8,10 @@ import { type FormState, optional, problemState, text } from "@/lib/form";
 const REALMS = ["live", "demo"] as const;
 
 async function store(org: string, brand: string, form: FormData): Promise<{ id?: string; state?: FormState }> {
+  // Said here in plain words; the API would only answer that some fields are not valid.
+  if (text(form, "period_end") < text(form, "period_start")) {
+    return { state: { error: "The period must end on or after its first day." } };
+  }
   const client = await api(`/o/${org}/b/${brand}/analytics`);
   const realm = text(form, "realm");
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/calculations", {

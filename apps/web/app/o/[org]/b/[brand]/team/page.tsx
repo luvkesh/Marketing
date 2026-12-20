@@ -78,7 +78,7 @@ export default async function Team({
                     <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
-                        {m.status === "revoked" ? "removed" : m.status}
+                        {m.status === "revoked" ? "Removed" : m.status.charAt(0).toUpperCase() + m.status.slice(1)}
                       </Badge>
                     </td>
                     {canManage ? (

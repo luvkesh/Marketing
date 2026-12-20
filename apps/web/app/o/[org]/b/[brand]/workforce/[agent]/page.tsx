@@ -6,6 +6,7 @@ import { formatNanos, share } from "@/lib/costs";
 import { spendLabel } from "@/lib/workflows";
 import {
   activityLabel,
+  agentDoes,
   agentName,
   departmentName,
   durationLabel,
@@ -76,7 +77,7 @@ export default async function Agent({
         </Link>{" "}
         / {departmentName(detail.department)}
       </p>
-      <PageHeader title={name} description={shown?.role ?? ""} />
+      <PageHeader title={name} description={agentDoes(detail.id, shown?.role ?? "")} />
       <Tabs defaultValue="overview">
         <TabsList aria-label="About this AI helper">
           <TabsTrigger value="overview">Overview</TabsTrigger>

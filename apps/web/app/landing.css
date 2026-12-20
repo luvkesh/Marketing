@@ -240,25 +240,8 @@
   color: var(--sg-fg);
 }
 
-/* Product shot: rounded, on a soft gradient border, with a gentle glow. */
-.sg-shot {
-  position: relative;
-  border-radius: 28px;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgb(66 133 244 / 0.5), rgb(155 114 203 / 0.4), rgb(217 101 112 / 0.4));
-  box-shadow: 0 30px 80px -30px rgb(66 72 140 / 0.35);
-}
-.sg-shot img {
-  border-radius: 26.5px;
-  display: block;
-}
-
-/* The product tour: the first picture is an image and the video is laid over it once it plays. */
-.sg-video {
-  position: relative;
-  overflow: hidden;
-  border-radius: 26.5px;
-}
+/* The product tour: the first picture is an image and the video is laid over it once it plays.
+   The rounded frame around both is the library's `mos-frame`. */
 .sg-video video {
   position: absolute;
   inset: 0;

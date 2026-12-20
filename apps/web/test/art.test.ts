@@ -30,12 +30,12 @@ describe("gold and emerald 3D icons", () => {
     expect(files.length).toBe(ART.length);
   });
 
-  it("has the small menu size for every menu icon", () => {
+  it("has the small menu size for every menu icon, the pages inside a group included", () => {
     for (const item of [...NAV, ...NAV_GROUPS]) {
-      if (!item.icon) continue;
-      const path = file(artSrc(NAV_ART[item.icon], true));
-      expect(existsSync(path), item.icon).toBe(true);
-      expect(statSync(path).size, item.icon).toBeLessThan(6_000);
+      const name = item.icon ? NAV_ART[item.icon] : PAGE_ART[(item as { segment: string }).segment];
+      const path = file(artSrc(name!, true));
+      expect(existsSync(path), name).toBe(true);
+      expect(statSync(path).size, name).toBeLessThan(6_000);
     }
   });
 

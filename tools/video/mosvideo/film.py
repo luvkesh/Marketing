@@ -317,16 +317,14 @@ class Film:
                 self._pill(frame, f"cap-{sp.scene.id}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)
         else:
             frame = np.full((H, W, 3), 245, np.uint8)
-        if sp.first_in_chapter:
+        # A card's own heading names its chapter, and a chapter pill on it ran into that
+        # heading (and, cross-fading, into the title card's): the pill is for app scenes.
+        if sp.first_in_chapter and sp.scene.type == "app":
             a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - 3.6) / 0.5))
             lay = self.layout.get(f"chapter-{sp.chapter}", {"w": 0, "h": 0})
             cap = self.layout.get(f"cap-{sp.scene.id}")
-            y = H - 48 - (cap["h"] + 16 if cap and sp.scene.type == "app" else 0) - lay["h"]
-            if sp.scene.type == "card":
-                y = 64
-                self._pill(frame, f"chapter-{sp.chapter}", 120, y, a)
-            else:
-                self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, y, a)
+            y = H - 48 - (cap["h"] + 16 if cap else 0) - lay["h"]
+            self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, y, a)
         # Cross-fade from wherever the film was when this scene began.
         start_frame = self._from
         if t - sp.start < CROSS and start_frame is not None:

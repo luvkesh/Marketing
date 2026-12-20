@@ -15,6 +15,7 @@
 @import "./css/frame.css";
 @import "./css/brand.css";
 @import "./css/brand-tile.css";
+@import "./css/academy.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */

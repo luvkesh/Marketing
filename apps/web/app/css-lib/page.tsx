@@ -106,6 +106,7 @@ const SECTIONS = [
   ["status", "Status"],
   ["cards", "Cards and tiles"],
   ["setup", "Setup kit"],
+  ["videos", "Videos"],
   ["numbers", "Numbers"],
 ] as const;
 
@@ -625,6 +626,46 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-meter</p>
+              <div className="mos-meter" style={{ "--at": 0.4 } as CSSProperties} role="img" aria-label="4 of 10 finished" />
+              <p className="text-[13px] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-cover</p>
+              <span className="mos-cover">
+                <span className="mos-cover-art">
+                  <Art name="compass" size={64} />
+                </span>
+                <span className="mos-cover-done">Finished</span>
+                <span className="mos-cover-time">4:12</span>
+              </span>
+              <p className="text-[13px] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-chapters</p>
+              <ol className="mos-chapters">
+                <li>
+                  <button type="button" className="mos-chapter">
+                    <span>0:00</span>
+                    <span>Why goals come first</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" className="mos-chapter" aria-current="true">
+                    <span>1:05</span>
+                    <span>The steps to a sale</span>
+                  </button>
+                </li>
+              </ol>
+              <p className="text-[13px] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
         </Section>
 
         <Section

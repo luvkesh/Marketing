@@ -22,6 +22,7 @@ export const HI_PAGES: Record<string, string> = {
   home: "होम",
   approvals: "मंज़ूरियाँ",
   ask: "पूछें",
+  academy: "अकादमी",
   objectives: "लक्ष्य",
   opportunities: "आइडिया",
   strategy: "रणनीति",

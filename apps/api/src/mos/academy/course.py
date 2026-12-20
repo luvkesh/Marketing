@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 COURSE_FILE = Path(__file__).with_name("course.yaml")
+LESSON_KEYS = {"id", "title", "summary", "try"}
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,11 @@ class Module:
 @cache
 def modules() -> tuple[Module, ...]:
     data = yaml.safe_load(COURSE_FILE.read_text(encoding="utf-8"))
+    for m in data["modules"]:
+        for x in m["lessons"]:
+            # A comma in an unquoted flow-map title splits it into a stray key.
+            if set(x) != LESSON_KEYS:
+                raise ValueError(f"course.yaml lesson {x.get('id')}: keys {sorted(x)}")
     return tuple(
         Module(
             m["id"],

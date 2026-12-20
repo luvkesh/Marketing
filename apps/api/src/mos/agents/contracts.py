@@ -774,6 +774,54 @@ class ExternalReplyDraft(_Contract):
     rationale: str = Field(min_length=3, max_length=500)
 
 
+# --- d9.sales_assistant (the WhatsApp sales assistant) ---------------------------------------
+
+SalesIntent = Literal[
+    "product_question", "greeting", "thanks", "order_or_booking", "complaint", "other"
+]
+
+
+class SalesProduct(_Contract):
+    """One product of the brand's catalog, as the company entered it."""
+
+    ref: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=300)
+    category: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=1_000)
+    # The exact price with its currency ("4999.00 INR"); None when the catalog has none.
+    price: str | None = Field(default=None, max_length=40)
+    availability: str = Field(max_length=20)
+
+
+class SalesTurn(_Contract):
+    """An earlier message of the chat, oldest first."""
+
+    role: Literal["customer", "brand"]
+    text: str = Field(min_length=1, max_length=4_000)
+
+
+class SalesAnswerRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    # The customer's newest message, the one to answer.
+    message: str = Field(min_length=1, max_length=10_000)
+    conversation: list[SalesTurn] = Field(default_factory=list, max_length=12)
+    # The catalog's products that may bear on the message, and nothing else to sell from.
+    products: list[SalesProduct] = Field(min_length=1, max_length=40)
+    reply_limit: int = Field(ge=1, le=10_000)
+
+
+class SalesAnswer(_Contract):
+    intent: SalesIntent
+    # None when a person must answer; ``handoff_reason`` says why.
+    answer: str | None = Field(default=None, max_length=10_000)
+    product_refs: list[str] = Field(default_factory=list, max_length=40)
+    handoff: bool
+    handoff_reason: str | None = Field(default=None, max_length=300)
+    confidence: Confidence
+    rationale: str = Field(min_length=3, max_length=500)
+
+
 # --- d0.assistant (the in-app assistant) -----------------------------------------------------
 
 
@@ -877,6 +925,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "paid_media.decision_proposals@1": MediaDecisionProposals,
     "community.external_reply_request@1": ExternalReplyRequest,
     "community.external_reply@1": ExternalReplyDraft,
+    "sales.answer_request@1": SalesAnswerRequest,
+    "sales.answer@1": SalesAnswer,
     "assistant.turn_request@1": AssistantTurnRequest,
     "assistant.reply@1": AssistantReply,
 }

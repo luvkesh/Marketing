@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from "lucide-react
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { TOUR } from "@/lib/site";
 
 function show(target: string): void {
@@ -49,6 +50,8 @@ export function LandingTour() {
       const el = player();
       loaded.current = i;
       el.src = step.audio;
+      // The product video's commentary goes quiet while the tour talks.
+      announceSound("tour");
       el.play().then(
         () => setFailed(false),
         (e: unknown) => {
@@ -85,6 +88,16 @@ export function LandingTour() {
     if (loaded.current !== index) start(index);
   }, [index, step, start]);
 
+  // And the tour waits, paused, when the visitor turns the video's sound on.
+  useEffect(
+    () =>
+      onOtherSound("tour", () => {
+        audio.current?.pause();
+        setPaused(true);
+      }),
+    [],
+  );
+
   useEffect(() => {
     if (index === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -117,6 +130,7 @@ export function LandingTour() {
     if (!el) return;
     if (paused) {
       setPaused(false);
+      announceSound("tour");
       el.play().catch(() => setFailed(true));
     } else {
       setPaused(true);

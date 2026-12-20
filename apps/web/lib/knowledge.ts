@@ -50,11 +50,16 @@ export function formatBytes(n: number): string {
 export function parseFactValue(input: string): unknown {
   const trimmed = input.trim();
   if (!trimmed) return null;
+  let parsed: unknown;
   try {
-    return JSON.parse(trimmed);
+    parsed = JSON.parse(trimmed);
   } catch {
     return trimmed;
   }
+  // A number JavaScript cannot hold exactly (a long phone or account number, 1e400)
+  // stays as the text typed: as a number its digits would change.
+  if (typeof parsed === "number" && String(parsed) !== trimmed) return trimmed;
+  return parsed;
 }
 
 export function showValue(value: unknown): string {

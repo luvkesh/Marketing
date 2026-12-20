@@ -42,7 +42,8 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
-import { ChannelLogo, PlainTile } from "@/components/channel-logo";
+import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
+import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
@@ -118,6 +119,7 @@ const SECTIONS = [
   ["logo", "Logo"],
   ["business-mark", "Business mark"],
   ["channel-tiles", "Channel tiles"],
+  ["calendar", "Calendar entries"],
   ["frame", "Frame"],
   ["numbers", "Numbers"],
   ["flow", "How it works"],
@@ -681,7 +683,63 @@ export default function CssLibrary() {
           <p className="mt-3 text-[13px] text-fg-muted">
             mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
           </p>
-          <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />`}</Code>
+          <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />\n<ChannelTile channel={entry.channel} size={20} /> // either one, picked by channel`}</Code>
+        </Section>
+
+        <Section id="calendar" title="Calendar entries" intro="The calendar's parts: an entry as a chip tinted in its channel's colour with its tile, as a week card, and the filter pills with a picture and a count. The month and week grids are one mos-liquid panel (cal-month) with flat days inside; today is an emerald disc with a gold rim.">
+          <div className="flex max-w-xl flex-col gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(["idea", "planned", "in_production", "ready"] as const).map((st, i) => {
+                const Icon = STATUS_ICON[st];
+                return (
+                  <button key={st} type="button" className="cal-key" aria-pressed={i < 3}>
+                    <span className="cal-key-icon" data-status={st}>
+                      <Icon aria-hidden="true" />
+                    </span>
+                    {["Idea", "Planned", "In production", "Ready"][i]}
+                    <span className="cal-key-count">{i + 2}</span>
+                  </button>
+                );
+              })}
+              <span className="cal-key" data-channel="instagram">
+                <ChannelTile channel="instagram" size={18} className="cal-tile" />
+                Instagram
+                <span className="cal-key-count">5</span>
+              </span>
+            </div>
+            <div className="grid max-w-xs gap-1">
+              {[
+                ["instagram", "planned", "10:00", "Monsoon getaway deals"],
+                ["youtube", "ready", "17:00", "Packing tips video"],
+                ["x", "idea", "13:00", "Travel quiz"],
+                ["email", "cancelled", "08:00", "Festive offers"],
+              ].map(([ch, st, time, topic]) => (
+                <span key={topic} className="cal-chip" data-layout="cell" data-channel={ch} data-status={st}>
+                  <ChannelTile channel={ch!} size={16} className="cal-tile" />
+                  <span className="cal-chip-time">{time}</span>
+                  <span className="cal-chip-topic">{topic}</span>
+                </span>
+              ))}
+            </div>
+            <span className="cal-chip max-w-44" data-layout="card" data-channel="whatsapp" data-status="planned">
+              <ChannelTile channel="whatsapp" size={22} className="cal-tile" />
+              <span className="cal-chip-body">
+                <span className="cal-chip-line">
+                  <span className="cal-chip-time">14:00</span>
+                  <span className="cal-chip-tag" data-tone="info">
+                    <STATUS_ICON.planned aria-hidden="true" className="cal-chip-tag-icon" />
+                    Planned
+                  </span>
+                </span>
+                <span className="cal-chip-topic">Deal of the day</span>
+                <span className="cal-chip-where">WhatsApp broadcast</span>
+              </span>
+            </span>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
+          </p>
+          <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
         </Section>
 
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">

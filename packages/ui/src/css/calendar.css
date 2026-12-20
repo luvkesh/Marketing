@@ -1,8 +1,10 @@
 /*
- * The calendar's month view. Each channel has its product's own brand colour (the logos are
- * in components/channel-icon.tsx); a chip mixes it with the theme's surface and text tokens,
+ * The calendar's month and week views. Each entry shows its channel as an app-style tile
+ * (library part mos-brand-tile, drawn by ChannelTile in components/channel-logo.tsx) and is
+ * tinted with that product's own brand colour, mixed with the theme's surface and text tokens
  * so the same colours read well in light and in dark. X is black on light and white on dark,
- * as its own logo is.
+ * as its own logo is. The grid itself is one liquid-glass panel (mos-liquid); days inside it are
+ * flat, never boxes of their own.
  */
 .cal-chip,
 .cal-dot,
@@ -34,31 +36,111 @@
   --cal-c: #7c4ddb;
 }
 
-.cal-icon {
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--cal-c);
+/* The grid: one glass panel with hairlines between the days. */
+.cal-month {
+  overflow: hidden;
+  border-radius: 22px;
+}
+.cal-weekday {
+  padding: 0.6rem 0.25rem 0.5rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--mos-border) 70%, transparent);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mos-text-muted);
+}
+@media (min-width: 640px) {
+  th.cal-weekday {
+    padding-inline: 0.6rem;
+    text-align: right;
+  }
+}
+.cal-weekday[data-weekend="true"] {
+  color: color-mix(in oklab, var(--mos-accent-fill) 55%, var(--mos-text-muted));
+}
+
+.cal-cell {
+  border-color: color-mix(in oklab, var(--mos-border) 70%, transparent);
+  transition:
+    background-color 150ms,
+    box-shadow 150ms;
+}
+.cal-cell[data-weekend="true"] {
+  background: color-mix(in oklab, var(--mos-surface-muted) 45%, transparent);
+}
+.cal-cell[data-outside="true"] {
+  background: color-mix(in oklab, var(--mos-surface-muted) 80%, transparent);
+}
+/* Today: a soft emerald wash, as the app's filled buttons. */
+.cal-cell[aria-current="date"] {
+  background: linear-gradient(
+    170deg,
+    color-mix(in oklab, var(--mos-accent-fill) 13%, transparent),
+    color-mix(in oklab, #d4a73a 7%, transparent)
+  );
+}
+@media (max-width: 639.98px) {
+  .cal-cell[data-picked="true"] {
+    background: var(--mos-accent-soft);
+  }
+}
+
+/* The day's number; today's is an emerald disc with a gold rim. */
+.cal-daynum {
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mos-text);
+}
+.cal-cell[data-past="true"] .cal-daynum,
+.cal-cell[data-outside="true"] .cal-daynum {
+  color: var(--mos-text-muted);
+}
+.cal-cell[aria-current="date"] .cal-daynum {
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(180deg, #0a7d56, #055c40);
+  box-shadow:
+    inset 0 0 0 1px #d4a73a,
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 4px 10px -4px rgb(7 112 77 / 0.6);
 }
 
 .cal-chip {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
   min-width: 0;
-  border-radius: 7px;
-  padding: 2px 6px 2px 5px;
+  border-radius: 8px;
+  padding: 2px 6px 2px 2px;
   font-size: 12px;
   line-height: 1.35;
-  background: color-mix(in oklab, var(--cal-c) 14%, var(--mos-surface));
-  color: color-mix(in oklab, var(--cal-c) 45%, var(--mos-text));
+  background: color-mix(in oklab, var(--cal-c) 13%, var(--mos-surface));
+  color: color-mix(in oklab, var(--cal-c) 42%, var(--mos-text));
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 22%, transparent);
   transition:
     background-color 150ms,
     box-shadow 150ms,
+    transform 150ms,
     opacity 150ms;
 }
 .cal-chip:hover {
-  background: color-mix(in oklab, var(--cal-c) 24%, var(--mos-surface));
+  background: color-mix(in oklab, var(--cal-c) 22%, var(--mos-surface));
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in oklab, var(--cal-c) 35%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--cal-c) 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cal-chip:hover {
+    transform: translateY(-1px);
+  }
 }
 .cal-chip:focus-visible {
   outline: 2px solid var(--mos-focus);
@@ -69,6 +151,43 @@
 }
 .cal-chip[data-dragging="true"] {
   opacity: 0.4;
+}
+/* The phone's day list: roomier, with the channel and the status in words. */
+.cal-chip[data-layout="row"] {
+  gap: 0.5rem;
+  border-radius: 12px;
+  padding: 7px 10px 7px 7px;
+  font-size: 13px;
+}
+/* A week column's card: the tile beside time, status, topic and channel on their own lines. */
+.cal-chip[data-layout="card"] {
+  align-items: flex-start;
+  gap: 0.45rem;
+  border-radius: 12px;
+  padding: 7px 8px 8px 7px;
+}
+.cal-chip-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.cal-chip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.cal-chip[data-layout="card"] .cal-chip-topic {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  line-height: 1.3;
+}
+.cal-chip[data-layout="card"] .cal-chip-tag {
+  margin-left: 0;
 }
 /* An idea is not on the plan yet: an outline in place of a fill. */
 .cal-chip[data-status="idea"] {
@@ -84,30 +203,58 @@
   color: var(--mos-text-muted);
   text-decoration: line-through;
 }
+.cal-chip[data-status="cancelled"] .cal-tile,
+.cal-dot[data-status="cancelled"] {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
 .cal-chip-time {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
 .cal-chip-topic {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
 }
-.cal-chip-tag {
+.cal-chip-where {
+  font-weight: 400;
+  opacity: 0.75;
+}
+.cal-chip[data-layout="card"] .cal-chip-where {
+  font-size: 11px;
+}
+.cal-chip-ready {
   flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  color: var(--mos-success);
+}
+.cal-chip-tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
   margin-left: auto;
   border-radius: 999px;
-  padding: 0 5px;
+  padding: 0 6px;
   font-size: 10px;
   font-weight: 600;
   text-decoration: none;
-  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 18%, var(--mos-surface));
+  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 16%, var(--mos-surface));
   color: var(--tag, var(--mos-text-muted));
 }
+.cal-chip-ready + .cal-chip-tag,
 .cal-chip-tag + .cal-chip-tag {
   margin-left: 0;
+}
+.cal-chip-tag-icon {
+  width: 10px;
+  height: 10px;
 }
 .cal-chip-tag[data-tone="success"] {
   --tag: var(--mos-success);
@@ -121,49 +268,107 @@
 .cal-chip-tag[data-tone="info"] {
   --tag: var(--mos-info);
 }
-
-/* Phone: a day shows the logos of what goes out on it. */
-.cal-dot {
-  display: block;
+.cal-tile {
   flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--cal-c);
+}
+.cal-chip[data-layout="cell"] .cal-tile {
+  border-radius: 5px;
+}
+
+/* Phone: a day shows the tiles of what goes out on it. */
+.cal-dot {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 .cal-dot[data-status="idea"] {
   opacity: 0.5;
 }
-.cal-dot[data-status="cancelled"] {
-  color: var(--mos-border);
-}
 
+/* The filters: glass pills with a picture and a count. */
 .cal-key {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.4rem;
   border-radius: 999px;
-  border: 1px solid var(--mos-border);
-  padding: 4px 11px 4px 9px;
-  font-size: 12px;
+  border: 1px solid var(--mos-liquid-rim);
+  padding: 3px 4px 3px 4px;
+  padding-right: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--mos-text);
-  background: var(--mos-surface);
+  background: var(--mos-liquid-fill);
+  box-shadow:
+    var(--mos-liquid-shine),
+    0 0 0 0.5px var(--mos-liquid-edge),
+    0 2px 8px -4px rgb(0 0 0 / 0.18);
   transition:
     background-color 150ms,
+    color 150ms,
     opacity 150ms;
-}
-.cal-key .cal-icon {
-  width: 14px;
-  height: 14px;
 }
 .cal-key:hover {
   background: var(--mos-surface-muted);
 }
-.cal-key[aria-pressed="false"] {
+.cal-key:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
+}
+.cal-key-count {
+  min-width: 1.35rem;
+  border-radius: 999px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--mos-text-muted);
+  background: var(--mos-surface-muted);
+}
+.cal-key-reset {
+  padding: 4px 11px 4px 9px;
   color: var(--mos-text-muted);
 }
-.cal-key[aria-pressed="false"] .cal-icon {
+.cal-key[aria-pressed="false"] {
   color: var(--mos-text-muted);
-  opacity: 0.6;
+  background: transparent;
+  box-shadow: none;
+}
+.cal-key[aria-pressed="false"] .cal-tile,
+.cal-key[aria-pressed="false"] .cal-key-icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.cal-key[aria-pressed="false"] .cal-key-count {
+  text-decoration: line-through;
+}
+
+/* A status's picture in a small tinted disc. */
+.cal-key-icon {
+  --st: var(--mos-text-muted);
+  display: inline-grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--st);
+  background: color-mix(in oklab, var(--st) 16%, var(--mos-surface));
+}
+.cal-key-icon > svg {
+  width: 11px;
+  height: 11px;
+}
+.cal-key-icon[data-status="idea"] {
+  --st: #b8860b;
+}
+.cal-key-icon[data-status="planned"] {
+  --st: var(--mos-info);
+}
+.cal-key-icon[data-status="in_production"] {
+  --st: var(--mos-warning);
+}
+.cal-key-icon[data-status="ready"] {
+  --st: var(--mos-success);
 }
 
 /* The day a dragged entry would land on. */
@@ -172,7 +377,26 @@
   box-shadow: inset 0 0 0 2px var(--mos-accent);
 }
 .cal-add {
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--mos-text-muted);
   opacity: 0;
+  transition:
+    opacity 150ms,
+    background-color 150ms,
+    color 150ms;
+}
+.cal-add:hover {
+  background: var(--mos-accent-soft);
+  color: var(--mos-accent);
+}
+.cal-add:focus-visible,
+.cal-week-add:focus-visible,
+.cal-more:focus-visible {
+  outline: 2px solid var(--mos-focus);
 }
 .cal-cell:hover .cal-add,
 .cal-add:focus-visible {
@@ -182,4 +406,83 @@
   .cal-add {
     opacity: 1;
   }
+}
+.cal-more {
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mos-text-muted);
+}
+.cal-more:hover {
+  color: var(--mos-accent);
+}
+
+/* The week: seven columns in one glass panel (stacked days on a phone). */
+.cal-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .cal-week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .cal-week-day + .cal-week-day {
+    border-left-width: 1px;
+  }
+}
+@media (max-width: 767.98px) {
+  .cal-week-day + .cal-week-day {
+    border-top-width: 1px;
+  }
+}
+.cal-week-day {
+  display: flex;
+  min-height: 15rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.5rem;
+}
+@media (max-width: 767.98px) {
+  .cal-week-day {
+    min-height: 0;
+  }
+}
+.cal-week-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.cal-week-head .cal-weekday {
+  padding: 0;
+  border: 0;
+}
+.cal-empty {
+  font-size: 12px;
+  color: var(--mos-text-muted);
+}
+.cal-week-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  margin-top: auto;
+  border-radius: 999px;
+  padding: 2px 9px 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mos-text-muted);
+  opacity: 0.7;
+  transition:
+    opacity 150ms,
+    background-color 150ms,
+    color 150ms;
+}
+.cal-week-day:hover .cal-week-add,
+.cal-week-add:focus-visible {
+  opacity: 1;
+}
+.cal-week-add:hover {
+  background: var(--mos-accent-soft);
+  color: var(--mos-accent);
 }

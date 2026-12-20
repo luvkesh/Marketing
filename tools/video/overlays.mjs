@@ -18,6 +18,7 @@ const ROOT = path.resolve(HERE, "../..");
 const require = createRequire(path.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 
+const PILL_PAD = 60;
 const W = 1920;
 const H = 1080;
 
@@ -52,14 +53,14 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .title { position: absolute; left: 120px; top: 330px; width: 1150px; font-size: 92px; line-height: 1.08; font-weight: 700; letter-spacing: -.02em; color: var(--green); }
 .card .title { top: 200px; font-size: 80px; }
 .summary { position: absolute; left: 120px; width: 1100px; font-size: 38px; line-height: 1.4; color: var(--soft); font-weight: 400; }
-.points { position: absolute; left: 120px; top: 380px; width: 1150px; display: flex; flex-direction: column; gap: 28px; }
+.points { position: absolute; left: 120px; top: 380px; width: 1150px; display: flex; flex-direction: column; gap: 36px; }
 .point { display: flex; align-items: center; gap: 28px; padding: 26px 36px; border-radius: 28px; width: fit-content; max-width: 1150px;
-  background: rgba(255,255,255,.86); box-shadow: 0 12px 40px rgba(11,59,39,.10), inset 0 0 0 1.5px rgba(11,90,55,.10);
+  background: rgba(255,255,255,.86); box-shadow: 0 6px 16px rgba(11,59,39,.10), inset 0 0 0 1.5px rgba(11,90,55,.10);
   font-size: 44px; line-height: 1.3; font-weight: 500; }
 .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 7px rgba(227,170,60,.22); }
 .stage.points-only .title, .stage.points-only .icon, .stage.points-only .logo { visibility: hidden; }
 .stage:not(.points-only) .point { visibility: hidden; }
-.pill { position: absolute; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;
+.pill { position: absolute; left: ${PILL_PAD}px; top: ${PILL_PAD}px; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;
   padding: 18px 30px; border-radius: 999px; background: rgba(255,255,255,.94);
   box-shadow: 0 10px 34px rgba(11,59,39,.16), inset 0 0 0 1.5px rgba(11,90,55,.12); font-size: 36px; font-weight: 600; }
 .pill.chapter { font-size: 28px; padding: 14px 26px; color: var(--green); }
@@ -112,9 +113,13 @@ async function main() {
       });
     }
     if (item.kind === "caption" || item.kind === "chapter") {
-      await page.locator("#pill").screenshot({ path: file(), omitBackground: true });
+      // The picture takes in the pill's whole shadow (0 10px 34px reaches 44 px below and
+      // 34 px to the sides): cut at the pill's own edge, the shadow ended in a hard line
+      // (owner, 2026-12-20: "the shadow on the labels are broken ... sharply cut").
       const b = await page.locator("#pill").boundingBox();
-      layout[item.key] = { w: Math.round(b.width), h: Math.round(b.height) };
+      const clip = { x: b.x - PILL_PAD, y: b.y - PILL_PAD, width: b.width + 2 * PILL_PAD, height: b.height + 2 * PILL_PAD };
+      await page.screenshot({ path: file(), omitBackground: true, clip });
+      layout[item.key] = { w: Math.round(b.width), h: Math.round(b.height), pad: PILL_PAD };
       continue;
     }
     await page.screenshot({ path: file(), omitBackground: false });
@@ -125,7 +130,9 @@ async function main() {
         points: await page.$$eval(".point", (els) =>
           els.map((e) => {
             const r = e.getBoundingClientRect();
-            return [Math.floor(r.x) - 14, Math.floor(r.y) - 12, Math.ceil(r.width) + 28, Math.ceil(r.height) + 38];
+            // Each point's slice holds its shadow (0 6px 16px: 10 px above, 22 px below,
+            // 16 px to the sides) and stops halfway into the 36 px gap to the next point.
+            return [Math.floor(r.x) - 18, Math.floor(r.y) - 12, Math.ceil(r.width) + 36, Math.ceil(r.height) + 36];
           }),
         ),
       };

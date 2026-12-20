@@ -247,8 +247,7 @@ chapters:
           - en: It's checked like any upload, and its cost is shown before you ask.
             hi: इसे किसी भी अपलोड की तरह जाँचा जाता है, और इसकी क़ीमत पूछने से पहले ही दिख जाती है।
         steps:
-          - { do: zoom, target: { testid: asset }, scale: 1.3, line: 0 }
-          - { do: zoom, scale: 1 }
+          - { do: ring, target: { label: Right to use }, line: 0 }
           - { do: scroll, target: { role: heading, name: Generate an image } }
           - { do: type, target: { label: Title, exact: true, nth: 1 }, text: Misty hill road at sunrise, line: 1 }
           - { do: type, target: { label: Describe the image }, text: "Misty hill road at sunrise: a winding road through green tea hills in morning mist" }

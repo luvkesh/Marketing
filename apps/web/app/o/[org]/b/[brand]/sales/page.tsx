@@ -135,7 +135,7 @@ export default async function Sales({
                     <td className="px-3 py-2">{formatMinor(o.value_minor, o.currency)}</td>
                     <td className="px-3 py-2">{o.refunded_minor ? formatMinor(o.refunded_minor, o.currency) : "–"}</td>
                     <td className="px-3 py-2 text-[13px]">
-                      {o.source === "api" ? "Your systems" : o.source === "csv" ? "A file" : "Sample"}
+                      {o.source === "api" ? "Your systems" : o.source === "csv" ? "A file" : o.source === "paylink" ? "A payment link" : "Sample"}
                     </td>
                   </tr>
                 ))}

@@ -10,13 +10,13 @@ export function CreateOrganizationForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
-      <Field id="name" label="Company name" hint="The legal or trading name of the business.">
+      <Field id="name" label="Company name" hint="The name your customers know you by.">
         <Input id="name" name="name" required maxLength={200} />
       </Field>
-      <Field id="brand_name" label="First brand" hint="You can add more brands later.">
+      <Field id="brand_name" label="First brand" hint="Often the same as the company. You can add more brands later.">
         <Input id="brand_name" name="brand_name" required maxLength={200} />
       </Field>
-      <p className="text-[13px] text-fg-muted">Defaults: INR, Asia/Kolkata. Change them in settings.</p>
+      <p className="text-[13px] text-fg-muted">Starts in Indian rupees and India time. You can change both in Settings.</p>
       <Button type="submit" disabled={pending}>
         {pending ? "Creating…" : "Create organization"}
       </Button>

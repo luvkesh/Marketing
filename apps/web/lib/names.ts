@@ -6,7 +6,10 @@
 
 /** organic_social → "Organic social"; ads.pause → "Ads · pause". */
 export function words(key: string): string {
-  const text = key.replaceAll("_", " ").replaceAll(".", " · ");
+  const text = key
+    .replaceAll("_", " ")
+    .replaceAll(".", " · ")
+    .replace(/\b(seo|cmo|crm|kpi|ai)\b/g, (w) => w.toUpperCase());
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

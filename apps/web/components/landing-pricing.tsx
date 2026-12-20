@@ -9,6 +9,7 @@ import {
   SITE_PACKS,
   SITE_PLANS,
   type SiteLine,
+  coinStacks,
   contactEmail,
   grouped,
   gstPercent,
@@ -27,6 +28,17 @@ function Lines({ lines }: { lines: readonly SiteLine[] }) {
         </li>
       ))}
     </>
+  );
+}
+
+/** More credits, a bigger pile: one more stack of coins at each step (lib/site-pricing.ts). */
+function CoinPile({ credits, size }: { credits: number; size: number }) {
+  return (
+    <span className="flex shrink-0 items-end -space-x-3" aria-hidden="true">
+      {Array.from({ length: coinStacks(credits) }, (_, i) => (
+        <Icon3D key={i} name="sm/coins" size={size} />
+      ))}
+    </span>
   );
 }
 
@@ -57,7 +69,7 @@ export function PricingSection() {
             className={`${p.popular ? "sg-frame" : "sg-card overflow-visible"} relative flex flex-col rounded-[28px] p-8`}
           >
             {p.popular ? (
-              <span className="sg-tag absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-6! py-2! text-base! tracking-wide">
+              <span className="sg-tag absolute right-7 top-0 -translate-y-1/2 px-6! py-2! text-base! tracking-wide">
                 Popular
               </span>
             ) : null}
@@ -71,7 +83,7 @@ export function PricingSection() {
               <span className="sg-muted text-base"> a month</span>
             </p>
             <p className="mt-4 flex items-center gap-2 text-[15px] font-semibold">
-              <Icon3D name="sm/coins" size={30} />
+              <CoinPile credits={p.creditsMonth} size={30} />
               {grouped(p.creditsMonth)} credits every month
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
@@ -115,7 +127,7 @@ export function PricingSection() {
           <ul className="mt-6 grid flex-1 grid-cols-3 gap-3">
             {SITE_PACKS.map((k) => (
               <li key={k.key} className="flex flex-col items-center justify-center px-2 py-5 text-center">
-                <Icon3D name="sm/coins" size={36} />
+                <CoinPile credits={k.credits} size={36} />
                 <p className="sg-title mt-2 text-2xl font-semibold">{rupees(k.priceMinor)}</p>
                 <p className="sg-muted mt-1 text-sm">{grouped(k.credits)} credits</p>
               </li>

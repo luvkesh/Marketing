@@ -147,3 +147,11 @@ export function grouped(n: number): string {
 export function gstPercent(): string {
   return `${GST_BASIS_POINTS / 100}%`;
 }
+
+/**
+ * How many stacks of coins stand for a number of credits: one more at each step, so a bigger
+ * pack or plan shows a bigger pile (owner, 2026-12-20). 1 to 4.
+ */
+export function coinStacks(credits: number): number {
+  return 1 + [1500, 4000, 10000].filter((step) => credits >= step).length;
+}

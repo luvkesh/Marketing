@@ -10,6 +10,7 @@ import {
   SITE_CREDIT_COSTS,
   SITE_PACKS,
   SITE_PLANS,
+  coinStacks,
   contactEmail,
   grouped,
   gstPercent,
@@ -107,6 +108,12 @@ describe("landing page prices", () => {
     expect(contactEmail({ MOS_CONTACT_EMAIL: "sales@example.com" })).toBe("sales@example.com");
     expect(contactEmail({ MOS_CONTACT_EMAIL: "x@y.com?bcc=z@w.com" })).toBeNull();
     expect(contactEmail({ MOS_CONTACT_EMAIL: "not an address" })).toBeNull();
+  });
+
+  it("piles more coins for more credits, never the same pile for two plans or two packs", () => {
+    expect(SITE_PACKS.map((k) => coinStacks(k.credits))).toEqual([1, 2, 3]);
+    expect(SITE_PLANS.map((p) => coinStacks(p.creditsMonth))).toEqual([2, 3, 4]);
+    expect(coinStacks(0)).toBe(1);
   });
 
   it("writes money and counts the Indian way, with no fractions invented", () => {

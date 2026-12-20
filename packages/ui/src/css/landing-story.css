@@ -140,14 +140,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 22px 26px;
-  border-radius: 30px;
+  padding: 20px 24px;
+  border-radius: 999px;
   background: var(--sg-surface);
   border: 1px solid var(--sg-line);
   box-shadow: 0 24px 60px -28px rgb(20 24 60 / 0.5);
   font-size: 17px;
   font-weight: 600;
   transform: translate(-50%, -50%);
+}
+/* The real logo, the AUTOGROWX wordmark (owner, 2026-12-20: "The actual AutoGrowX logo should
+   be in the centre"). */
+.sgs-hub-core .sgs-hub-logo {
+  height: 15px;
+}
+@media (min-width: 1024px) {
+  .sgs-hub-core .sgs-hub-logo {
+    height: 18px;
+  }
 }
 .sgs-hub ul {
   position: absolute;
@@ -816,6 +826,401 @@
 }
 .sgd-post-web .sgd-post-cta {
   color: var(--sg-bg);
+}
+/* The words on the picture, set like a designer would (owner, 2026-12-20: "fancy post on the
+   images that merge with the image well. Like great pieces of arts"). Sizes follow the
+   picture's width (container units), so a post reads the same at every size. */
+.sgd-post-art {
+  container-type: inline-size;
+  overflow: hidden;
+}
+.sgd-post-word {
+  position: absolute;
+  inset-inline: 0;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* A giant word printed into the photo: blended, so the picture's light shows through it. */
+.sgd-art-poster .sgd-post-words {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 38%, transparent 55%, rgb(0 0 0 / 0.7));
+}
+.sgd-art-poster .sgd-post-word {
+  top: 5cqi;
+  font-size: min(27cqi, calc(150cqi / var(--len, 6)));
+  color: rgb(255 255 255 / 0.92);
+  mix-blend-mode: overlay;
+}
+.sgd-art-poster .sgd-post-headline {
+  font-size: 8.4cqi;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+/* An outlined word across the middle, the photo seen through its letters. */
+.sgd-art-outline .sgd-post-words {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, transparent 50%, rgb(0 0 0 / 0.72));
+}
+.sgd-art-outline .sgd-post-word {
+  top: 34%;
+  font-size: min(25cqi, calc(145cqi / var(--len, 6)));
+  color: transparent;
+  -webkit-text-stroke: 0.45cqi rgb(255 255 255 / 0.95);
+  text-shadow: 0 0 40px rgb(0 0 0 / 0.25);
+}
+/* An editorial cover: a small spaced kicker between rules over an italic serif title. */
+.sgd-art-serif .sgd-post-words {
+  padding: 30% 8cqi 7cqi;
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.66) 70%);
+}
+.sgd-post-kicker {
+  display: flex;
+  align-items: center;
+  gap: 3cqi;
+  margin-bottom: 2.5cqi;
+  font-size: 3.4cqi;
+  font-weight: 650;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+.sgd-post-kicker::before,
+.sgd-post-kicker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(255 255 255 / 0.6);
+}
+.sgd-art-serif .sgd-post-headline {
+  font-family: var(--font-premium);
+  font-size: 13cqi;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+/* A handwritten note on the photo, with a gold marker stroke under it. */
+.sgd-art-hand .sgd-post-words {
+  padding: 30% 7cqi 7cqi;
+}
+.sgd-art-hand .sgd-post-headline {
+  display: inline;
+  font-family: var(--font-hand);
+  font-size: 15cqi;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: 0;
+  rotate: -4deg;
+  background-image: linear-gradient(transparent 62%, rgb(212 167 58 / 0.55) 62%, rgb(212 167 58 / 0.55) 90%, transparent 90%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.sgd-art-hand .sgd-post-line {
+  margin-top: 3cqi;
+  font-size: 3.6cqi;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* A joined carousel: one wide picture across five square slides, and words cut at a slide's
+   edge that carry on in the next (owner: "Loooooo | oooooo | ngggg | Weekend | Alert"). */
+.sgd-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.sgd-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.sgd-slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  container-type: inline-size;
+  scroll-snap-align: start;
+}
+.sgd-slide-pano {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 500%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-slide:nth-child(2) .sgd-slide-pano {
+  left: -100%;
+}
+.sgd-slide:nth-child(3) .sgd-slide-pano {
+  left: -200%;
+}
+.sgd-slide:nth-child(4) .sgd-slide-pano {
+  left: -300%;
+}
+.sgd-slide:nth-child(5) .sgd-slide-pano {
+  left: -400%;
+}
+.sgd-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.32));
+}
+.sgd-slide-word {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 25cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow: 0 1cqi 6cqi rgb(0 0 0 / 0.3);
+}
+.sgd-slide-end {
+  text-align: right;
+}
+.sgd-slide-start {
+  text-align: left;
+}
+.sgd-slide-fill {
+  display: flex;
+  justify-content: center;
+  font-size: 30cqi;
+}
+.sgd-slide-centre {
+  text-align: center;
+  font-size: 22cqi;
+}
+.sgd-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+}
+.sgd-carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: var(--sg-fg);
+  background: var(--sg-soft);
+}
+.sgd-carousel-arrow:disabled {
+  opacity: 0.35;
+}
+.sgd-carousel-dots {
+  display: flex;
+  gap: 5px;
+}
+.sgd-carousel-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sg-line);
+}
+.sgd-carousel-dots span[data-on] {
+  background: var(--sg-blue);
+}
+.sgd-carousel-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px 10px 0;
+}
+.sgd-carousel-strip .sgd-slide {
+  border-radius: 4px;
+}
+.sgd-carousel-note {
+  padding: 6px 12px 12px;
+  font-size: 12px;
+  color: var(--sg-muted);
+}
+
+/* A short reel: scenes drift and cross-fade while captions pop in (motion below). */
+.sgd-reel {
+  max-width: 270px;
+}
+.sgd-reel-stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #000000;
+}
+.sgd-reel-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%, transparent 70%, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+.sgd-reel-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.sgd-reel-scene:first-child {
+  opacity: 1;
+}
+.sgd-reel-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-reel-caption {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  top: 44%;
+  font-size: 11cqi;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+  color: #ffffff;
+  text-shadow: 0 1cqi 5cqi rgb(0 0 0 / 0.55);
+}
+.sgd-reel-progress {
+  position: absolute;
+  z-index: 2;
+  top: 4cqi;
+  left: 5cqi;
+  right: 5cqi;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.35);
+}
+.sgd-reel-progress span {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transform-origin: left;
+  transform: scaleX(0.33);
+}
+.sgd-reel-tag {
+  position: absolute;
+  z-index: 2;
+  top: 9cqi;
+  left: 5cqi;
+  font-size: 5cqi;
+  font-weight: 750;
+  color: #ffffff;
+}
+.sgd-reel-rail {
+  position: absolute;
+  z-index: 2;
+  right: 4cqi;
+  bottom: 22cqi;
+  display: flex;
+  flex-direction: column;
+  gap: 5cqi;
+  color: #ffffff;
+}
+.sgd-reel-foot {
+  position: absolute;
+  z-index: 2;
+  left: 5cqi;
+  bottom: 5cqi;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.sgd-reel-foot b,
+.sgd-reel-foot small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sgd-reel-foot small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sgd-reel-scene {
+    animation: sgd-reel-scene 12s linear infinite both;
+  }
+  .sgd-reel-caption {
+    animation: sgd-reel-pop 12s ease-out infinite both;
+  }
+  .sgd-reel-scene:nth-child(2),
+  .sgd-reel-scene:nth-child(2) .sgd-reel-caption {
+    animation-delay: 4s;
+  }
+  .sgd-reel-scene:nth-child(3),
+  .sgd-reel-scene:nth-child(3) .sgd-reel-caption {
+    animation-delay: 8s;
+  }
+  .sgd-reel-progress span {
+    animation: sgd-reel-bar 12s linear infinite;
+  }
+}
+@keyframes sgd-reel-scene {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) translate(2%, 1%);
+  }
+  3%,
+  33% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: scale(1) translate(-2%, -1%);
+  }
+}
+@keyframes sgd-reel-pop {
+  0%,
+  3% {
+    opacity: 0;
+    translate: 0 18%;
+    scale: 0.92;
+  }
+  7%,
+  31% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sgd-reel-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 @keyframes sgd-pic-in {
   from {

@@ -4989,6 +4989,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Brand Logo
+         * @description The brand's logo for the app's top bar, or null when it has none yet.
+         */
+        get: operations["get_brand_logo_api_v1_orgs__org_id__brands__brand_id__logo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
         parameters: {
             query?: never;
@@ -5561,6 +5581,44 @@ export interface paths {
         /** Reject Plan */
         post: operations["reject_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__reject_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Channels */
+        get: operations["my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set My Number */
+        put: operations["set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put"];
+        post?: never;
+        /**
+         * Remove My Number
+         * @description Removes the caller's number; their WhatsApp digests stop (each run is skipped).
+         */
+        delete: operations["remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7262,6 +7320,26 @@ export interface paths {
         };
         /** Get Reply */
         get: operations["get_reply_api_v1_orgs__org_id__brands__brand_id__replies__reply_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Business Draft
+         * @description The newest setup answers the AI team wrote for this brand, or null.
+         */
+        get: operations["latest_business_draft_api_v1_orgs__org_id__brands__brand_id__research_business_drafts_latest_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13002,6 +13080,20 @@ export interface components {
              */
             updated_at: string;
         };
+        /** BrandLogoOut */
+        BrandLogoOut: {
+            /**
+             * Source
+             * @description library: a logo kept in the media library; website: the first logo the latest website scan found, until one is kept.
+             * @enum {string}
+             */
+            source: "library" | "website";
+            /**
+             * Url
+             * @description A short-lived link (an hour) to the picture.
+             */
+            url: string;
+        };
         /** BrandMentionOut */
         BrandMentionOut: {
             /** Data Realm */
@@ -13354,6 +13446,14 @@ export interface components {
             id: string;
             /** Pages Scanned */
             pages_scanned: number;
+            /**
+             * Picture Links
+             * @description Short-lived links (an hour) to our own copies of the logos and photos found, by their address on the site. A picture not listed is shown from the site.
+             * @default {}
+             */
+            picture_links: {
+                [key: string]: string;
+            };
             /** Previous Scan Id */
             previous_scan_id: string | null;
             /** Reason */
@@ -13988,6 +14088,104 @@ export interface components {
             permissions: string[];
             /** Privileged */
             privileged: boolean;
+        };
+        /**
+         * BusinessAnswersOut
+         * @description The business profiler's setup answers, for setup to show filled in. Competitors are
+         *     ideas from what the agent knows of the market, not from the pages.
+         */
+        BusinessAnswersOut: {
+            /** Business Category */
+            business_category: string | null;
+            /** Business Models */
+            business_models: string[];
+            /** Citations */
+            citations: components["schemas"]["BusinessCitationOut"][];
+            /** Competitors */
+            competitors: components["schemas"]["BusinessCompetitorOut"][];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Countries */
+            countries: string[];
+            /** Gaps */
+            gaps: string[];
+            /** Goals */
+            goals: string[];
+            /** Industry */
+            industry: string | null;
+            /** Languages */
+            languages: string[];
+            /** Products And Services Summary */
+            products_and_services_summary: string | null;
+            /** Sales Channels */
+            sales_channels: string[];
+            /** Summary */
+            summary: string;
+            /** Unique Selling Propositions */
+            unique_selling_propositions: string[];
+            /**
+             * Warnings
+             * @description What a person should check before saving them.
+             */
+            warnings: string[];
+        };
+        /** BusinessCitationOut */
+        BusinessCitationOut: {
+            /** Quote */
+            quote: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Title */
+            title: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** BusinessCompetitorOut */
+        BusinessCompetitorOut: {
+            /** Domain */
+            domain: string | null;
+            /** Name */
+            name: string;
+            /** Why */
+            why: string;
+        };
+        /**
+         * BusinessDraftOut
+         * @description A run of the business profiler after setup's read of the site. ``reason`` says why it
+         *     failed; setup then keeps the answers code read.
+         */
+        BusinessDraftOut: {
+            answers: components["schemas"]["BusinessAnswersOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Site Read Id
+             * Format: uuid
+             */
+            site_read_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "drafting" | "proposed" | "failed";
         };
         /** Button */
         Button: {
@@ -21165,6 +21363,39 @@ export interface components {
              * @description The draft it was asked on.
              */
             version_id: string;
+        };
+        /** NoticeChannelsOut */
+        NoticeChannelsOut: {
+            /**
+             * Email Available
+             * @description Whether this deployment can send email notices.
+             */
+            email_available: boolean;
+            /**
+             * Whatsapp Available
+             * @description Whether this deployment has its own WhatsApp number for notices.
+             */
+            whatsapp_available: boolean;
+            /** Whatsapp Consented At */
+            whatsapp_consented_at: string | null;
+            /**
+             * Whatsapp Number
+             * @description The caller's own number, masked; null when they gave none.
+             */
+            whatsapp_number: string | null;
+        };
+        /** NoticePhoneIn */
+        NoticePhoneIn: {
+            /**
+             * Consent
+             * @description The person's yes to WhatsApp messages on this number.
+             */
+            consent: boolean;
+            /**
+             * Phone
+             * @description With its country code.
+             */
+            phone: string;
         };
         /**
          * NumberAbove
@@ -42720,6 +42951,38 @@ export interface operations {
             };
         };
     };
+    get_brand_logo_api_v1_orgs__org_id__brands__brand_id__logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandLogoOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get: {
         parameters: {
             query?: never;
@@ -44082,6 +44345,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MonthlyPlanOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticePhoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChannelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -47794,6 +48155,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_business_draft_api_v1_orgs__org_id__brands__brand_id__research_business_drafts_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDraftOut"] | null;
                 };
             };
             /** @description Validation Error */

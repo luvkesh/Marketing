@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
 import { ControlDemo, FeatureDemo, StoryDemo } from "@/components/landing-demos";
+import { PricingSection } from "@/components/landing-pricing";
 import {
   Chapter,
   ChapterNav,
@@ -100,6 +101,9 @@ export default async function Landing({
             </a>
             <a href="#result" className="sg-link">
               What you get
+            </a>
+            <a href="#pricing" className="sg-link">
+              Pricing
             </a>
             <a href="#faq" className="sg-link">
               FAQ
@@ -322,6 +326,8 @@ export default async function Landing({
         </section>
 
         <VersusSection />
+
+        <PricingSection />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">

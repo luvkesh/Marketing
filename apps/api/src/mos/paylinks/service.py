@@ -234,6 +234,15 @@ async def get(session: AsyncSession, brand_id: UUID, link_id: UUID) -> PaymentLi
     return row
 
 
+async def by_ids(session: AsyncSession, brand_id: UUID, ids: list[UUID]) -> list[PaymentLink]:
+    if not ids:
+        return []
+    rows = await session.scalars(
+        select(PaymentLink).where(PaymentLink.brand_id == brand_id, PaymentLink.id.in_(ids))
+    )
+    return list(rows)
+
+
 async def archive(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, link_id: UUID, *, now: datetime
 ) -> PaymentLink:

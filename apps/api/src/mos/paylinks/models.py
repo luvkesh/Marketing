@@ -8,6 +8,11 @@
   change (a printed QR code cannot); it is archived instead, and a new one made.
 - ``payment_link_open_day``: how often a link's page was opened in a browser, per UTC day.
   A count only: nothing about the visitor is kept.
+- ``payment_link_payment``: one payment recorded against a link (backlog P.1.2): its amount
+  in paise, when it was paid and the bank's reference number, which is unique per brand so
+  a payment counts once. Each is also a first-party order (``customer_order``, source
+  ``paylink``), which is what Sales, attribution and the Money page count. A mistake is
+  undone (the order is refunded in full), never deleted.
 """
 
 from datetime import date, datetime
@@ -24,6 +29,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,6 +43,9 @@ from mos.paylinks.upi import (
     UPI_ID,
 )
 
+PAYMENT_SOURCES = ("manual",)
+PAYMENT_STATUSES = ("counted", "undone")
+MAX_REFERENCE = 40
 PLACEMENTS = ("whatsapp", "instagram", "facebook", "email", "website", "poster", "other")
 STATUSES = ("active", "archived")
 CODE_LENGTH = 8
@@ -124,3 +133,51 @@ class PaymentLinkOpenDay(Base):
     link_id: Mapped[UUID] = mapped_column(primary_key=True)
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     opens: Mapped[int] = mapped_column(Integer)
+
+
+class PaymentLinkPayment(IdMixin, Base):
+    __tablename__ = "payment_link_payment"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "link_id"],
+            ["payment_link.organization_id", "payment_link.brand_id", "payment_link.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "order_id"],
+            ["customer_order.organization_id", "customer_order.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "brand_id", "reference"),
+        UniqueConstraint("order_id"),
+        Index("ix_payment_link_payment_link", "link_id", "paid_at"),
+        CheckConstraint(_in("source", PAYMENT_SOURCES), name="source_valid"),
+        CheckConstraint(_in("status", PAYMENT_STATUSES), name="status_valid"),
+        CheckConstraint("currency = 'INR'", name="currency_inr"),
+        CheckConstraint(
+            f"amount_minor BETWEEN {MIN_AMOUNT_MINOR} AND {MAX_AMOUNT_MINOR}", name="amount_range"
+        ),
+        CheckConstraint("reference ~ '^[A-Z0-9]+$'", name="reference_format"),
+        CheckConstraint("(status = 'undone') = (undone_at IS NOT NULL)", name="undone_when"),
+        CheckConstraint("status <> 'undone' OR undone_reason IS NOT NULL", name="undone_why"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    link_id: Mapped[UUID]
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3))
+    paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The bank's reference number for the payment (UPI calls it the UTR), upper case.
+    reference: Mapped[str] = mapped_column(String(MAX_REFERENCE))
+    source: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10), default="counted")
+    order_id: Mapped[UUID]
+    recorded_by: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    undone_by: Mapped[UUID | None]
+    undone_reason: Mapped[str | None] = mapped_column(String(200))

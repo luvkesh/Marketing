@@ -1,20 +1,23 @@
 """Tracked UPI payment links and QR codes (backlog EP.1)."""
 
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from typing import Any
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 from uuid import UUID, uuid4
 
 import pytest
-from httpx import AsyncClient
-from sqlalchemy import select
+from httpx import AsyncClient, Response
+from sqlalchemy import func, select
 
 from mos.audit.models import AuditEvent
+from mos.commerce import api as commerce
+from mos.commerce.models import CustomerOrder, OrderTouchpoint
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.paylinks import qr, service, tokens, upi
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import add_member, auth, make_client, user_id_of
 from tests.test_calendar import Team, team
 from tests.test_campaigns import YEAR
 
@@ -39,10 +42,25 @@ async def listed(t: Team, who: str = "viewer", query: str = "") -> list[dict[str
     return out
 
 
+async def put_payee(
+    t: Team, body: dict[str, Any], who: str = "owner", *, mfa: bool = True
+) -> Response:
+    """Naming the UPI ID needs a second factor used just now (MFA step-up)."""
+    return await t.client.put(
+        f"{t.base}/payment-payee", json=body, headers=auth(t.subs[who], mfa=mfa)
+    )
+
+
+async def set_payee(t: Team, body: dict[str, Any]) -> dict[str, Any]:
+    r = await put_payee(t, body)
+    assert r.status_code == 200, r.text
+    out: dict[str, Any] = r.json()
+    return out
+
+
 async def with_payee(client: AsyncClient, test_db: DbHandles, **fields: Any) -> Team:
     t = await team(client, test_db)
-    r = await t.call("owner", "PUT", "/payment-payee", {**PAYEE, **fields})
-    assert r.status_code == 200, r.text
+    await set_payee(t, {**PAYEE, **fields})
     return t
 
 
@@ -120,15 +138,19 @@ async def test_only_an_owner_names_where_payments_go_and_changes_are_audited(
     t = await team(client, test_db)
     assert (await t.call("viewer", "GET", "/payment-payee")).json() is None
     for who in ("marketer", "approver", "viewer"):
-        assert (await t.call(who, "PUT", "/payment-payee", PAYEE)).status_code == 403
-    bad = await t.call("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "not a upi id"})
+        assert (await put_payee(t, PAYEE, who)).status_code == 403
+    # An owner who has not just used a second factor is asked to (RFC 9470).
+    stale = await put_payee(t, PAYEE, mfa=False)
+    assert stale.status_code == 401
+    assert "insufficient_user_authentication" in stale.headers["www-authenticate"]
+    bad = await put_payee(t, {**PAYEE, "upi_id": "not a upi id"})
     assert (bad.status_code, bad.json()["code"]) == (422, "invalid_upi_id")
 
-    first = await t.made("owner", "PUT", "/payment-payee", PAYEE)
+    first = await set_payee(t, PAYEE)
     assert (first["upi_id"], first["payee_name"]) == ("hillstays@okaxis", "Hill Stays")
     # The same again changes nothing, and is not audited again.
-    await t.made("owner", "PUT", "/payment-payee", PAYEE)
-    changed = await t.made("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "hill@ybl"})
+    await set_payee(t, PAYEE)
+    changed = await set_payee(t, {**PAYEE, "upi_id": "hill@ybl"})
     assert changed["upi_id"] == "hill@ybl"
     assert (await t.made("viewer", "GET", "/payment-payee", None))["upi_id"] == "hill@ybl"
 
@@ -152,7 +174,7 @@ async def test_a_link_needs_a_payee_and_gets_a_code_a_page_and_an_address(
     t = await team(client, test_db)
     early = await t.call("marketer", "POST", "/payment-links", link())
     assert (early.status_code, early.json()["code"]) == (409, "payee_required")
-    await t.made("owner", "PUT", "/payment-payee", PAYEE)
+    await set_payee(t, PAYEE)
     assert (await t.call("viewer", "POST", "/payment-links", link())).status_code == 403
     unknown = await t.call("marketer", "POST", "/payment-links", link(campaign_id=str(uuid4())))
     assert (unknown.status_code, unknown.json()["code"]) == (422, "unknown_campaign")
@@ -234,6 +256,9 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
         True,
     )
     assert shown["upi_uri"] == made["upi_uri"]
+    code = await client.get(f"/api/v1/pay/{token}/qr")
+    assert code.headers["content-type"] == "image/svg+xml"
+    assert code.content == qr.image(made["upi_uri"], "svg")
     # Reading the page counts nothing; the browser's own call does.
     assert (await t.made("viewer", "GET", f"/payment-links/{made['id']}", None))["opens"] == 0
     for _ in range(3):
@@ -259,6 +284,7 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
     after = (await client.get(f"/api/v1/pay/{token}")).json()
     assert (after["active"], after["upi_id"], after["upi_uri"]) == (False, "", "")
     assert (await client.post(f"/api/v1/pay/{token}/opened")).status_code == 404
+    assert (await client.get(f"/api/v1/pay/{token}/qr")).status_code == 404
     qr_gone = await t.call("viewer", "GET", f"/payment-links/{made['id']}/qr")
     assert (qr_gone.status_code, qr_gone.json()["code"]) == (409, "link_archived")
     assert await listed(t, query="?status=active") == []
@@ -270,7 +296,7 @@ async def test_a_changed_upi_id_reaches_every_page_and_marks_older_links(
     t = await with_payee(client, test_db)
     made = await t.made("marketer", "POST", "/payment-links", link())
     token = made["page_url"].rsplit("/", 1)[1]
-    await t.made("owner", "PUT", "/payment-payee", {**PAYEE, "upi_id": "new@ybl", "merchant": True})
+    await set_payee(t, {**PAYEE, "upi_id": "new@ybl", "merchant": True})
     shown = (await client.get(f"/api/v1/pay/{token}")).json()
     assert shown["upi_id"] == "new@ybl"
     assert f"tr={made['code']}" in shown["upi_uri"]
@@ -296,3 +322,221 @@ async def test_another_organization_reaches_no_link(
     crossed = tokens.token(get_settings().payment_link_token_key, UUID(a.org), UUID(theirs["id"]))
     assert (await client.get(f"/api/v1/pay/{crossed}")).status_code == 404
     assert (await client.post(f"/api/v1/pay/{crossed}/opened")).status_code == 404
+
+
+# --- payments (backlog P.1.2) -----------------------------------------------------------------
+
+NOW = datetime.now(UTC)
+
+
+def paid(reference: str = "412345678901", **fields: Any) -> dict[str, Any]:
+    return {
+        "amount_minor": 49_900,
+        "paid_at": (NOW - timedelta(hours=2)).isoformat(),
+        "reference": reference,
+        **fields,
+    }
+
+
+async def analyst_team(client: AsyncClient, test_db: DbHandles) -> Team:
+    t = await with_payee(client, test_db)
+    owner_id = await user_id_of(client, t.subs["owner"])
+    t.subs["analyst"], _ = await add_member(test_db, UUID(t.org), owner_id, "analyst")
+    return t
+
+
+async def test_a_recorded_payment_counts_once_as_an_order_with_its_link_as_the_touchpoint(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    campaign = await t.made(
+        "marketer", "POST", "/campaigns", {"name": "Diwali", "campaign_type": "seasonal", **YEAR}
+    )
+    made = await t.made(
+        "marketer",
+        "POST",
+        "/payment-links",
+        link(placement="whatsapp", campaign_id=campaign["id"]),
+    )
+    path = f"/payment-links/{made['id']}/payments"
+    # No payment yet: the money is unknown, not zero.
+    assert (made["payments"], made["received"]["status"], made["received"]["value"]) == (
+        0,
+        "unavailable",
+        None,
+    )
+    for who in ("marketer", "viewer", "approver"):
+        assert (await t.call(who, "POST", path, paid())).status_code == 403
+
+    first = await t.call("analyst", "POST", path, paid(reference=" 4123 4567 8901 "))
+    assert first.status_code == 201, first.text
+    payment = first.json()
+    assert (payment["reference"], payment["status"], payment["source"]) == (
+        "412345678901",
+        "counted",
+        "manual",
+    )
+    again = await t.call("owner", "POST", path, paid())
+    assert (again.status_code, again.json()["code"]) == (409, "reference_taken")
+    for bad, code in (
+        (paid("AB1"), None),
+        (paid("has-dashes-1234"), "invalid_reference"),
+        (paid("412345678902", paid_at="2026-12-01T10:00:00"), "invalid_time"),
+        (paid("412345678903", paid_at=(NOW + timedelta(days=1)).isoformat()), "invalid_time"),
+    ):
+        r = await t.call("analyst", "POST", path, bad)
+        assert r.status_code == 422, r.text
+        if code:
+            assert r.json()["code"] == code
+    await t.made("analyst", "POST", path, paid("412345678904", amount_minor=10_000))
+
+    shown = await t.made("viewer", "GET", f"/payment-links/{made['id']}", None)
+    assert (shown["payments"], shown["received"]["value"], shown["received"]["currency"]) == (
+        2,
+        "59900",
+        "INR",
+    )
+    assert shown["received"]["classification"] == "calculated"
+
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        order = await s.scalar(
+            select(CustomerOrder).where(CustomerOrder.id == UUID(payment["order_id"]))
+        )
+        assert order is not None
+        assert (order.source, order.data_realm, order.value_minor, order.currency) == (
+            "paylink",
+            "live",
+            49_900,
+            "INR",
+        )
+        assert order.external_id == f"paylink:{made['code']}:412345678901"
+        touch = await s.scalar(select(OrderTouchpoint).where(OrderTouchpoint.order_id == order.id))
+        assert touch is not None
+        assert (touch.channel, touch.utm_medium, touch.utm_content) == (
+            "whatsapp",
+            "payment_link",
+            made["code"],
+        )
+        assert touch.campaign_ref == UUID(campaign["id"])
+        orders = await s.scalar(select(func.count()).select_from(CustomerOrder))
+        assert orders == 2
+        events = list(
+            await s.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "payment_link.payment_recorded")
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert [e.data["reference"] for e in events] == ["412345678901", "412345678904"]
+
+
+async def test_a_fixed_amount_link_takes_only_its_amount(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    made = await t.made("marketer", "POST", "/payment-links", link(amount_minor=49_900))
+    path = f"/payment-links/{made['id']}/payments"
+    wrong = await t.call("analyst", "POST", path, paid(amount_minor=50_000))
+    assert (wrong.status_code, wrong.json()["code"]) == (422, "amount_mismatch")
+    assert (await t.call("analyst", "POST", path, paid())).status_code == 201
+    # An archived link still takes payments: its poster is still on the wall.
+    await t.made("marketer", "POST", f"/payment-links/{made['id']}/archive", None)
+    assert (await t.call("analyst", "POST", path, paid("412345678999"))).status_code == 201
+
+
+async def test_an_undone_payment_leaves_the_totals_and_refunds_its_order(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    made = await t.made("marketer", "POST", "/payment-links", link())
+    path = f"/payment-links/{made['id']}/payments"
+    kept = await t.made("analyst", "POST", path, paid("412345678901", amount_minor=20_000))
+    wrong = await t.made("analyst", "POST", path, paid("412345678902", amount_minor=70_000))
+    undo = f"{path}/{wrong['id']}/undo"
+    assert (await t.call("marketer", "POST", undo, {"reason": "typed twice"})).status_code == 403
+    assert (await t.call("analyst", "POST", undo, {"reason": " "})).status_code == 422
+    undone = await t.made("analyst", "POST", undo, {"reason": "entered on the wrong link"})
+    assert (undone["status"], undone["undone_reason"]) == ("undone", "entered on the wrong link")
+    again = await t.made("analyst", "POST", undo, {"reason": "second try"})
+    assert (again["undone_at"], again["undone_reason"]) == (
+        undone["undone_at"],
+        "entered on the wrong link",
+    )
+    assert (
+        await t.call("analyst", "POST", f"{path}/{uuid4()}/undo", {"reason": "none"})
+    ).status_code == 404
+
+    rows = (await t.call("viewer", "GET", path)).json()
+    assert {r["id"]: r["status"] for r in rows} == {kept["id"]: "counted", wrong["id"]: "undone"}
+    shown = await t.made("viewer", "GET", f"/payment-links/{made['id']}", None)
+    assert (shown["payments"], shown["received"]["value"]) == (1, "20000")
+    # Its reference stays taken: the same payment is not entered again by accident.
+    retry = await t.call("analyst", "POST", path, paid("412345678902", amount_minor=70_000))
+    assert retry.status_code == 409
+
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        order = await s.scalar(
+            select(CustomerOrder).where(CustomerOrder.id == UUID(wrong["order_id"]))
+        )
+        assert order is not None
+        assert (order.value_minor, order.refunded_minor) == (70_000, 70_000)
+        revenue = await commerce.revenue(
+            s, UUID(t.brand), NOW - timedelta(days=1), NOW + timedelta(days=1)
+        )
+    assert [(r.currency, r.net_minor) for r in revenue] == [("INR", 20_000)]
+
+
+async def test_the_summary_adds_up_links_in_a_window_and_is_unavailable_without_payments(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    empty = await t.made("viewer", "GET", "/payment-links-summary", None)
+    assert (empty["payments"], empty["received"]["status"], empty["links"]) == (
+        0,
+        "unavailable",
+        [],
+    )
+    poster = await t.made("marketer", "POST", "/payment-links", link())
+    bio = await t.made(
+        "marketer", "POST", "/payment-links", link(name="Bio", placement="instagram")
+    )
+    await t.made("marketer", "POST", "/payment-links", link(name="Unused"))
+    old = (NOW - timedelta(days=40)).isoformat()
+    for target, body in (
+        (poster, paid("412345678901", amount_minor=10_000)),
+        (poster, paid("412345678902", amount_minor=15_000, paid_at=old)),
+        (bio, paid("412345678903", amount_minor=90_000)),
+    ):
+        await t.made("analyst", "POST", f"/payment-links/{target['id']}/payments", body)
+
+    whole = await t.made("viewer", "GET", "/payment-links-summary", None)
+    assert (whole["payments"], whole["received"]["value"]) == (3, "115000")
+    assert [(r["code"], r["payments"], r["received"]["value"]) for r in whole["links"]] == [
+        (bio["code"], 1, "90000"),
+        (poster["code"], 2, "25000"),
+    ]
+    start = quote((NOW - timedelta(days=7)).isoformat())
+    recent = await t.made("viewer", "GET", f"/payment-links-summary?start={start}", None)
+    assert (recent["payments"], recent["received"]["value"]) == (2, "100000")
+    bad = await t.call("viewer", "GET", "/payment-links-summary?start=2026-12-01T00:00:00")
+    assert (bad.status_code, bad.json()["code"]) == (422, "invalid_window")
+
+
+async def test_another_organization_records_nothing_on_a_link(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    a = await analyst_team(client, test_db)
+    b = await analyst_team(client, test_db)
+    theirs = await b.made("marketer", "POST", "/payment-links", link())
+    payment = await b.made("analyst", "POST", f"/payment-links/{theirs['id']}/payments", paid())
+    path = f"/payment-links/{theirs['id']}/payments"
+    assert (await a.call("analyst", "POST", path, paid("412345678955"))).status_code == 404
+    assert (await a.call("analyst", "GET", path)).status_code == 404
+    undo = await a.call("analyst", "POST", f"{path}/{payment['id']}/undo", {"reason": "not mine"})
+    assert undo.status_code == 404
+    # The same reference in another organization is another payment.
+    mine = await a.made("marketer", "POST", "/payment-links", link())
+    assert (
+        await a.call("analyst", "POST", f"/payment-links/{mine['id']}/payments", paid())
+    ).status_code == 201
+    assert (await a.made("viewer", "GET", "/payment-links-summary", None))["payments"] == 1

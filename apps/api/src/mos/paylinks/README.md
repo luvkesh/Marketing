@@ -37,10 +37,25 @@ code and the QR image is made in process (`segno`).
 - UPI apps and banks set their own limits and may refuse an address with a fixed amount to
   a personal UPI ID. We do not guess those limits.
 
+## Payments (EP.1 task P.1.2)
+
+- A person with `data.manage` records a payment against a link: amount, time and the
+  bank's reference number (UTR). The reference is unique per brand, so the same payment
+  entered twice is refused (409 `reference_taken`).
+- Each payment is a first-party order (`customer_order`, source `paylink`, external id
+  `paylink:<code>:<reference>`) with one touchpoint: source = the link's placement, medium
+  `payment_link`, campaign = the link's campaign, content = the link's code. Sales,
+  attribution and the Money page count it as they count every order. The payment-link
+  totals are a view of the same orders: never add them to Sales.
+- A mistake is undone with a reason: the order is refunded in full and the payment leaves
+  the link's total. Its reference stays taken.
+- A link's money is `unavailable` until it has a counted payment.
+
 ## Rules
 
-- Only owners (`payments.manage`) set or change the UPI ID. Every change is audited with
-  the old and the new UPI ID.
+- Only owners (`payments.manage`) set or change the UPI ID, and only just after using a
+  second factor (MFA step-up), because a changed UPI ID redirects money. Every change is
+  audited with the old and the new UPI ID.
 - A link's terms never change after it is made: a printed QR code cannot. Archive it and
   make another.
 - The share page (`<MOS_PAYMENT_PAGE_URL>/<token>`) always pays the brand's current UPI ID.

@@ -30,8 +30,9 @@ def _tick(freq: float, dur: float = 0.09, gain: float = 0.12) -> np.ndarray:
     return (body * np.exp(-t * 55) * gain).astype(np.float32)
 
 
-def mix(plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood: str, seed: int,
-        work: Path) -> Path:
+def mix(
+    plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood: str, seed: int, work: Path
+) -> Path:
     n = int((plan.total + 0.5) * RATE)
     voice = np.zeros(n, np.float32)
     speaking = np.zeros(n, np.float32)
@@ -51,17 +52,17 @@ def mix(plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood:
     sfx = np.zeros(n, np.float32)
     rng = np.random.default_rng(seed)
     for sp in plan.scenes:
-        for cue in sp.events:
-            do = cue.ev["do"]
+        for ev_cue in sp.events:
+            do = ev_cue.ev["do"]
             if do in ("click", "select", "upload"):
                 x = _tick(659.3, 0.14, 0.06)
                 x[: int(0.09 * RATE)] += _tick(1318.5)
-                i = int(cue.t * RATE)
+                i = int(ev_cue.t * RATE)
                 sfx[i : i + len(x)] += x[: n - i]
             if do == "type":
-                dur = typing_time(cue.ev.get("text", ""))
-                k = cue.t + 0.08
-                while k < cue.t + dur:
+                dur = typing_time(ev_cue.ev.get("text", ""))
+                k = ev_cue.t + 0.08
+                while k < ev_cue.t + dur:
                     x = _tick(float(rng.choice([1567.98, 1760.0, 1975.5])), 0.05, 0.05)
                     i = int(k * RATE)
                     sfx[i : i + len(x)] += x[: n - i]
@@ -89,14 +90,31 @@ def mix(plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood:
 def _loudnorm(src: Path, dst: Path) -> None:
     target = "I=-16:TP=-1.5:LRA=11"
     probe = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(src), "-af", f"loudnorm={target}:print_format=json", "-f", "null", "-"],
-        capture_output=True, text=True, check=True,
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            str(src),
+            "-af",
+            f"loudnorm={target}:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     text = probe.stderr
     m = json.loads(text[text.rindex("{") : text.rindex("}") + 1])
-    af = (f"loudnorm={target}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
-          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-ar", "48000", str(dst)], check=True)
+    af = (
+        f"loudnorm={target}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+        f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-ar", "48000", str(dst)],
+        check=True,
+    )
 
 
 def vtt(plan: Plan, chapter_titles: list[str]) -> tuple[str, str]:

@@ -18,8 +18,19 @@ LEAD = 0.55  # silence at the start of a scene
 GAP = 0.42  # between two lines of a scene
 TAIL = 0.75  # after a scene's last line
 POINTER_MOVE = 0.75  # the pointer travels this long before a click lands
-MIN_APART = {"click": 1.2, "type": 1.2, "select": 1.2, "hover": 1.0, "upload": 1.2, "goto": 1.2,
-             "press": 0.8, "scroll": 0.9, "ring": 0.5, "zoom": 0.4, "wait": 0.2}
+MIN_APART = {
+    "click": 1.2,
+    "type": 1.2,
+    "select": 1.2,
+    "hover": 1.0,
+    "upload": 1.2,
+    "goto": 1.2,
+    "press": 0.8,
+    "scroll": 0.9,
+    "ring": 0.5,
+    "zoom": 0.4,
+    "wait": 0.2,
+}
 POINTER = {"click", "type", "select", "hover", "upload"}
 
 
@@ -62,7 +73,9 @@ class Plan:
     total: float
 
 
-def _place_events(rec: dict[str, Any], lines: list[LineCue], start: float, end: float) -> tuple[list[EventCue], float]:
+def _place_events(
+    rec: dict[str, Any], lines: list[LineCue], start: float, end: float
+) -> tuple[list[EventCue], float]:
     events = rec.get("events", [])
     if not events:
         return [], end
@@ -94,7 +107,11 @@ def _place_events(rec: dict[str, Any], lines: list[LineCue], start: float, end: 
     busy_until = last
     for ev, t in zip(events, times, strict=True):
         need = MIN_APART.get(ev["do"], 0.8)
-        t = max(t, busy_until + (need if cues else 0.0), start + (POINTER_MOVE + 0.15 if ev["do"] in POINTER else 0.3))
+        t = max(
+            t,
+            busy_until + (need if cues else 0.0),
+            start + (POINTER_MOVE + 0.15 if ev["do"] in POINTER else 0.3),
+        )
         if ev.get("before"):
             t = max(t, busy_until + 0.9)
         cues.append(EventCue(t, ev))
@@ -103,8 +120,9 @@ def _place_events(rec: dict[str, Any], lines: list[LineCue], start: float, end: 
     return cues, max(end, last + 1.1)
 
 
-def plan(script: Script, lang: str, durations: dict[str, list[float]], title_dur: float,
-         rec: dict[str, Any] | None) -> Plan:
+def plan(
+    script: Script, lang: str, durations: dict[str, list[float]], title_dur: float, rec: dict[str, Any] | None
+) -> Plan:
     """durations: scene id -> length in seconds of each spoken line in this language."""
     recs = {s["id"]: s for s in (rec or {}).get("scenes", [])}
     t = 0.0

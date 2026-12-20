@@ -245,7 +245,7 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
     for name in script.icons():
         if not (ICONS_DIR / f"{name}.webp").exists():
             problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
-    if fixtures is not None and script.fixture != "none":
-        if not (fixtures / f"{script.fixture}.mjs").exists():
-            problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")
+    no_fixture = fixtures is not None and not (fixtures / f"{script.fixture}.mjs").exists()
+    if script.fixture != "none" and no_fixture:
+        problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")
     return problems

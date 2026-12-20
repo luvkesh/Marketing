@@ -217,6 +217,23 @@ jobs:
           --config p/python --config p/typescript --config p/react --config p/dockerfile
           --config p/terraform --config tools/semgrep/mos.yaml
 
+  video-scripts:
+    name: Video scripts and pipeline (check, lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --group dev
+      - run: uv run python -m mosvideo check
+      - run: uv run ruff check mosvideo tests && uv run ruff format --check mosvideo tests
+      - run: uv run mypy mosvideo
+      - run: uv run pytest -q tests
+
   terraform:
     name: Terraform (format, validate)
     runs-on: ubuntu-latest

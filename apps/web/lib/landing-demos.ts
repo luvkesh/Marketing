@@ -168,6 +168,13 @@ const TEMPLATES: Record<GoalId, Template[]> = {
     { day: 18, channel: "Website", title: (b) => `A page for ${b.season}`, why: "Gives every post and ad one place to send people.", pic: "ad", post: (b) => ({ headline: `${cap(b.season)}, all on one page`, line: "Everything you need to decide", cta: b.buy, look: "serif" }) },
     { day: 23, channel: "Ads", title: (b) => `${cap(b.offer)}, inside your budget limit`, why: "Paid reach, capped at the amount you set.", pic: "deal", post: (b) => ({ headline: cap(b.offer), line: "Made for people near you", cta: b.buy, look: "outline", word: b.word }) },
     { day: 27, channel: "Email", title: () => "Last call before the month ends", why: "A reminder for people who looked and left.", pic: "season", post: (b) => ({ headline: "Last call", line: `${cap(b.offer)}, before the month ends`, cta: b.buy, look: "poster", word: "Last call" }) },
+    // Weekends too (owner, 2026-12-20: "don't leave out Saturday, Sunday ... we are showing a 24x7x365 team").
+    { day: 6, channel: "Instagram", title: (b) => `Weekend story: ${b.offer}`, why: "People plan and buy on weekends, so the post is there when they look.", pic: "offer", post: (b) => ({ headline: "This weekend?", line: `${cap(b.offer)}, ready when you are`, cta: b.buy, look: "hand" }) },
+    { day: 7, channel: "WhatsApp", title: () => "Replies to weekend messages", why: "Your AI team answers within minutes on a Sunday, and hands tricky ones to you." },
+    { day: 14, channel: "Facebook", title: (b) => `Sunday post: ${b.offer}`, why: "Sunday evening is when many people plan the week ahead.", pic: "ad", post: (b) => ({ headline: "Sunday plans, sorted", line: cap(b.offer), cta: b.buy, look: "serif" }) },
+    { day: 20, channel: "Ads", title: () => "Weekend ad check", why: "Spend is checked every day, weekends too, and never passes your limit." },
+    { day: 21, channel: "Instagram", title: (b) => `Another happy weekend: ${b.proof}`, why: "Fresh proof on the day people have time to read it.", pic: "proof", post: (b) => ({ headline: "Another happy weekend", line: cap(b.proof), cta: b.buy, look: "outline", word: "Sunday" }) },
+    { day: 28, channel: "Email", title: () => "Weekly results, in plain words", why: "Sent on Sunday evening, ready for your Monday." },
   ],
   enquiries: [
     { day: 1, channel: "Website", title: (b) => `Answer page: "${b.question}"`, why: "The question people ask most, answered on your site.", pic: "guide", post: (b) => ({ headline: b.question, line: "Answered by our team", cta: "Read the answer", look: "serif" }) },
@@ -186,6 +193,14 @@ const TEMPLATES: Record<GoalId, Template[]> = {
       reel: { more: ["guide", "chat"], captions: (b) => ["Three things to know", `About ${b.offer}`, "Ask us the fourth"] },
       post: (b) => ({ headline: `Three things to know about ${b.offer}`, line: "Ask us the fourth", cta: "Ask a question", look: "poster" }),
     },
+    // Weekends too: questions come in on Saturdays and Sundays as well.
+    { day: 6, channel: "WhatsApp", title: () => "Weekend questions, answered in minutes", why: "People ask on weekends; your AI team replies and hands tricky ones to you." },
+    { day: 7, channel: "Instagram", title: () => "Ask us on a Sunday", why: "Tells people a reply comes even on a day off.", pic: "proof", post: () => ({ headline: "Ask us on a Sunday", line: "We reply on weekends too", cta: "Send a message", look: "poster", word: "Sunday" }) },
+    { day: 13, channel: "Facebook", title: () => "Replies to weekend comments", why: "Weekend browsers become Monday enquiries when someone answers them." },
+    { day: 14, channel: "Email", title: () => "Weekend enquiries, sorted for Monday", why: "Every weekend enquiry is tagged and waiting, so none goes cold." },
+    { day: 20, channel: "Ads", title: () => "Weekend enquiry ad check", why: "Paid reach on the days people have time to ask, capped at your limit." },
+    { day: 27, channel: "WhatsApp", title: () => "A follow-up for last week's questions", why: "A friendly nudge, only to people who agreed to hear from you." },
+    { day: 28, channel: "Website", title: () => "Site chat answers, all weekend", why: "Questions on your site get an answer at any hour." },
   ],
   visits: [
     { day: 2, channel: "Website", title: (b) => `Guide: "${b.question}"`, why: "A page written for a search people already make.", pic: "guide", post: (b) => ({ headline: b.question, line: "Our full guide", cta: "Read the guide", look: "serif" }) },
@@ -204,6 +219,12 @@ const TEMPLATES: Record<GoalId, Template[]> = {
     { day: 19, channel: "Email", title: () => "This month's most-read page", why: "Brings back people who already know you.", pic: "deal", post: (b) => ({ headline: "This month's most-read page", line: `All about ${b.offer}`, cta: "Read it", look: "hand" }) },
     { day: 24, channel: "Website", title: () => "Fixes for slow or hard-to-find pages", why: "Drafted for you, live only after checks and your yes." },
     { day: 28, channel: "Facebook", title: (b) => `${cap(b.proof)}, with a link`, why: "A story that earns the click.", pic: "proof", post: (b) => ({ headline: `${cap(b.proof)}, in full`, line: "The whole story is on our site", cta: "Read the story", look: "serif" }) },
+    // Weekends too: weekend reading brings visits.
+    { day: 7, channel: "Instagram", title: () => "Sunday reading", why: "Sunday is a good day for a longer read.", pic: "guide", post: (b) => ({ headline: "Sunday reading", line: `Our guide to ${b.offer}`, cta: "Link in bio", look: "hand" }) },
+    { day: 13, channel: "Facebook", title: (b) => `The full guide to ${b.offer}`, why: "Weekend scrollers have time to click through.", pic: "offer", post: (b) => ({ headline: `${cap(b.offer)}: the full guide`, line: "New on our site", cta: "Read more", look: "poster", word: b.word }) },
+    { day: 20, channel: "Website", title: () => "Check every page loads fast", why: "Checked on weekends too; fixes wait for your yes." },
+    { day: 21, channel: "Email", title: () => "Your Sunday read", why: "A calm Sunday email gets read, not skimmed.", pic: "team", post: (b) => ({ headline: "Your Sunday read", line: `What's new about ${b.offer}`, cta: "Read it", look: "serif" }) },
+    { day: 27, channel: "Instagram", title: (b) => `Weekend guide: ${b.season}`, why: "Sends weekend planners to the page that helps them.", pic: "deal", post: (b) => ({ headline: "Weekend guide", line: `${cap(b.season)}, planned`, cta: "Link in bio", look: "outline", word: "Weekend" }) },
   ],
 };
 
@@ -259,7 +280,7 @@ const picture = (b: Business, kind: PicKind): PlanPicture => ({
 /** The example month for one kind of business and one goal. */
 export function examplePlan(business: BusinessId, goal: GoalId): PlanItem[] {
   const b = BUSINESSES.find((x) => x.id === business) ?? BUSINESSES[0]!;
-  return TEMPLATES[goal].map((t) => ({
+  return [...TEMPLATES[goal]].sort((x, y) => x.day - y.day).map((t) => ({
     day: t.day,
     channel: t.channel,
     title: t.title(b),

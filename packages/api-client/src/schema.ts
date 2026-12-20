@@ -3484,6 +3484,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Draft Notes
+         * @description The notes on the content the version belongs to (the brief's master content, or one
+         *     channel format of it), oldest first.
+         */
+        get: operations["list_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_get"];
+        put?: never;
+        /**
+         * Add Draft Note
+         * @description A comment or a suggested change on a version being written or checked; 409
+         *     ``version_closed`` or ``too_many_notes``, 422 ``unknown_field``, ``quote_not_found``,
+         *     ``quote_ambiguous`` (a suggestion's passage is in the text more than once),
+         *     ``suggestion_incomplete``, ``nothing_changes`` or ``comment_required``.
+         */
+        post: operations["add_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Draft Notes
+         * @description Writes a new draft version with the suggestions applied (``creative.write``); the
+         *     person applying is its author. 409 ``version_not_draft``, ``not_an_open_suggestion`` or
+         *     ``quote_gone`` (the text changed; ``detail`` names the notes), and whatever the new
+         *     version itself breaks (422 ``over_format_limit``; nothing is cut).
+         */
+        post: operations["apply_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Draft Note
+         * @description The writer's answer in place of a change (``creative.write``); 409 ``note_settled``.
+         */
+        post: operations["answer_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settle Draft Note
+         * @description Sets a note aside or opens it again: the person who wrote it, or
+         *     ``content.approve``; 409 ``invalid_transition``.
+         */
+        post: operations["settle_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
         parameters: {
             query?: never;
@@ -11294,6 +11386,43 @@ export interface components {
             sync_run_id: string | null;
             value: components["schemas"]["MetricValue"];
         };
+        /** AppliedOut */
+        AppliedOut: {
+            /** Notes */
+            notes: components["schemas"]["DraftNoteOut"][];
+            /**
+             * Subject Id
+             * Format: uuid
+             * @description The new version, a draft, that carries the changes.
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+            /** Version */
+            version: number;
+        };
+        /** ApplyIn */
+        ApplyIn: {
+            /**
+             * Note Ids
+             * @description Open suggestions, applied in order.
+             */
+            note_ids: string[];
+            /**
+             * Subject Id
+             * Format: uuid
+             * @description The draft version to apply the suggestions to.
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -16855,6 +16984,165 @@ export interface components {
         DownloadOut: {
             /** Url */
             url: string;
+        };
+        /** DraftNoteIn */
+        DraftNoteIn: {
+            /**
+             * Body
+             * @description The comment, or why the change is suggested (optional for a suggestion).
+             */
+            body?: string | null;
+            /**
+             * Field
+             * @description A text of the version: concept, headline, core_message, body or cta for master content; a copy field for an adaptation, list items as ``field[i]``.
+             */
+            field: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "comment" | "suggestion";
+            /**
+             * Quote
+             * @description The exact passage the note is about. A suggestion needs it, and it must be in the field exactly once.
+             */
+            quote?: string | null;
+            /**
+             * Replacement
+             * @description Suggestions only: the text to put in place of the passage; empty removes the passage.
+             */
+            replacement?: string | null;
+            /**
+             * Subject Id
+             * Format: uuid
+             * @description The version the note is written on.
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+        };
+        /** DraftNoteOut */
+        DraftNoteOut: {
+            /**
+             * Applied In Id
+             * @description The version that carries the change.
+             */
+            applied_in_id: string | null;
+            /**
+             * Author User Id
+             * Format: uuid
+             */
+            author_user_id: string;
+            /** Body */
+            body: string | null;
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /** Channel */
+            channel: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Field */
+            field: string;
+            /**
+             * Fits
+             * @description Listing only: whether this open suggestion's passage is in the listed version's field exactly once, so it can be applied to it.
+             */
+            fits?: boolean | null;
+            /** Format */
+            format: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "comment" | "suggestion";
+            /**
+             * Made On Id
+             * Format: uuid
+             * @description The version it was written on.
+             */
+            made_on_id: string;
+            /** Made On Version */
+            made_on_version: number;
+            /** Quote */
+            quote: string | null;
+            /** Replacement */
+            replacement: string | null;
+            /** Replied At */
+            replied_at: string | null;
+            /**
+             * Replied By Id
+             * @description A person, or the agent run that answered.
+             */
+            replied_by_id: string | null;
+            /** Replied By Type */
+            replied_by_type: ("user" | "agent" | "system") | null;
+            /** Reply */
+            reply: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolved By Id */
+            resolved_by_id: string | null;
+            /** Resolved By Type */
+            resolved_by_type: ("user" | "agent" | "system") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "applied" | "answered" | "dismissed";
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** DraftNotesOut */
+        DraftNotesOut: {
+            /**
+             * Notes
+             * @description Oldest first, across versions.
+             */
+            notes: components["schemas"]["DraftNoteOut"][];
+            /**
+             * Open
+             * @description Open notes on this content (at most 50).
+             */
+            open: number;
+            /**
+             * Status
+             * @description The listed version's status; suggestions apply to a draft.
+             */
+            status: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+            /** Version */
+            version: number;
         };
         /** DraftOut */
         DraftOut: {
@@ -23187,13 +23475,6 @@ export interface components {
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
         };
-        /** ReplyIn */
-        ReplyIn: {
-            /** Idempotency Key */
-            idempotency_key: string;
-            /** Text */
-            text: string;
-        };
         /** ReplyOut */
         ReplyOut: {
             /** Action Request Id */
@@ -26210,6 +26491,14 @@ export interface components {
              */
             period_start: string;
             value: components["schemas"]["MetricValue"];
+        };
+        /** SettleIn */
+        SettleIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "dismissed" | "open";
         };
         /**
          * ShareOut
@@ -29696,6 +29985,13 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** ReplyIn */
+        mos__api__community_routes__ReplyIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Text */
+            text: string;
+        };
         /** ChangeOut */
         mos__api__competitor_routes__ChangeOut: {
             /**
@@ -29856,6 +30152,11 @@ export interface components {
              * @enum {string}
              */
             status: "new" | "shortlisted" | "dismissed";
+        };
+        /** ReplyIn */
+        mos__api__draft_note_routes__ReplyIn: {
+            /** Reply */
+            reply: string;
         };
         /** ReasonOut */
         mos__api__experiment_routes__ReasonOut: {
@@ -35883,7 +36184,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReplyIn"];
+                "application/json": components["schemas"]["mos__api__community_routes__ReplyIn"];
             };
         };
         responses: {
@@ -38061,6 +38362,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerGroupMembersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_get: {
+        parameters: {
+            query: {
+                subject_type: "master_content" | "channel_adaptation";
+                subject_id: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftNotesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftNoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppliedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__draft_note_routes__ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftNoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settle_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftNoteOut"];
                 };
             };
             /** @description Validation Error */

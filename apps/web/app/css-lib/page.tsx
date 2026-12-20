@@ -442,6 +442,12 @@ export default function CssLibrary() {
               </span>
             </div>
           </div>
+          <Card className="mt-4 flex flex-col gap-4" data-testid="css-lib-nested">
+            <p className="font-semibold">An EmptyState inside a Card</p>
+            <EmptyState title="Drawn flat: no box inside a box" icon={Inbox}>
+              Glass inside glass (an empty state, a card or a mos-liquid panel) loses its fill, rim, shadow and shine.
+            </EmptyState>
+          </Card>
         </Section>
 
         <Section

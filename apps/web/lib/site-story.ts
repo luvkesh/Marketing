@@ -114,3 +114,38 @@ export function monthYear(date: string): string {
     timeZone: "UTC",
   });
 }
+
+/**
+ * How it works, told as the landing film tells it (owner, 2026-12-20: "The homepage should also
+ * be the same story. A bit more expanded. And interactive."): set it up once, decide how much it
+ * does alone, check in each day, look at the numbers each week. `id` is the section's id on the
+ * page (step-<id>), which the audio tour also uses.
+ */
+export type JourneyStep = { id: string; label: string; title: string; lead: string };
+
+export const JOURNEY: JourneyStep[] = [
+  {
+    id: "setup",
+    label: "Step one",
+    title: "Set it up, once.",
+    lead: "Give it your website and your Instagram page. Your AI team reads your site and fills in the answers. You just check them, pick your goals and connect your accounts.",
+  },
+  {
+    id: "control",
+    label: "Step two",
+    title: "Decide how much it does on its own.",
+    lead: "Start with suggestions only. Let it prepare the work and ask you first. Or let routine work run by itself, inside your rules and budgets.",
+  },
+  {
+    id: "daily",
+    label: "Step three",
+    title: "Your daily check-in.",
+    lead: "Your AI team plans, writes and checks the work. You open Home and see what's waiting. Read the post exactly as it will go out, and approve it with one click.",
+  },
+  {
+    id: "weekly",
+    label: "Every week",
+    title: "Look at the numbers.",
+    lead: "See what's growing, and what isn't. Every number comes straight from your own accounts, and shows how it was worked out.",
+  },
+];

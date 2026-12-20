@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { POWERS, STEPS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
+import { OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
 
 const ROOT = join(__dirname, "..");
 const AGENTS = join(ROOT, "..", "api", "src", "mos", "agents", "definitions");
@@ -68,7 +68,7 @@ describe("landing page showcase", () => {
   });
 
   it("has a picture for every card", () => {
-    for (const icon of [...TEAM, ...POWERS].map((x) => x.icon)) {
+    for (const icon of [...TEAM, ...POWERS, ...OUTCOMES].map((x) => x.icon)) {
       expect(existsSync(join(ROOT, "public", "art", "icons", `${icon}.webp`)), icon).toBe(true);
     }
   });
@@ -85,7 +85,7 @@ describe("landing page showcase", () => {
     const [team, tools] = stats();
     expect(team?.value).toBe(String(TEAM.length));
     expect(Number.parseInt(tools?.value ?? "0", 10)).toBeLessThanOrEqual(NAV.length);
-    const words = JSON.stringify([TEAM, TEAM_POINTS, POWERS, VERSUS, STEPS]);
+    const words = JSON.stringify([TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES]);
     expect(words).not.toMatch(/guarantee|best|#1|customers love|\d+\s?(%|x\b)|trusted by/i);
   });
 });

@@ -73,32 +73,13 @@ export const VERSUS: Versus[] = [
   { before: "Marketing that stops when people stop working.", after: "You always stay in control." },
 ];
 
-/**
- * `shot` is a picture of the app's own screen for that step (public/landing/setup), taken
- * from the setup wizard and AI permissions page; `alt` says what it shows.
- */
-export type Step = { title: string; body: string; shot: string; alt: string };
+export type Outcome = { title: string; sub: string; icon: string };
 
-/** Guided setup, as the app runs it (owner's words, 2026-12-20). */
-export const STEPS: Step[] = [
-  {
-    title: "Tell us about your business.",
-    body: "Connect your website. AutoGrow X learns about your brand.",
-    shot: "/landing/setup/1-reading.webp",
-    alt: "The app reading a website: found your website, looking for your pages, picking out your name, colours, logo and products, filling in your answers.",
-  },
-  {
-    title: "Set your goals and budgets.",
-    body: "More sales. More enquiries. More traffic. You decide.",
-    shot: "/landing/setup/2-goals.webp",
-    alt: "Goals suggested from the website, such as more sales, more enquiries and getting better known.",
-  },
-  {
-    title: "Switch on your AI team.",
-    body: "Choose your level of autonomy. Your marketing team gets to work.",
-    shot: "/landing/setup/3-autonomy.webp",
-    alt: "The AI permissions page: how much the AI may do alone for planning, social posts, paid ads and reporting.",
-  },
+/** "So, what do you get?" as the landing film ends (2026-12-20). */
+export const OUTCOMES: Outcome[] = [
+  { title: "A whole month, planned.", sub: "Posts for every week, on your calendar.", icon: "calendar" },
+  { title: "Every post, checked before it goes out.", sub: "Against your own rules.", icon: "shield-check" },
+  { title: "A quiet Home that says: all clear.", sub: "Nothing waiting for you.", icon: "house" },
 ];
 
 export type Stat = { value: string; label: string };

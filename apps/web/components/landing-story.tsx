@@ -43,7 +43,7 @@ export function EverywhereSection() {
           ))}
         </p>
         <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
-          Keeping up is <span className="sg-gradient">a full-time job.</span>
+          And when the month ends, <span className="sg-gradient">what actually worked?</span>
         </p>
       </div>
     </section>
@@ -108,15 +108,16 @@ export function HubSection() {
   return (
     <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-4xl text-center">
-        <p className="sg-eyebrow">The fix</p>
+        <p className="sg-eyebrow">There&apos;s a calmer way</p>
         <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
           Meet <span className="sg-gradient">{SITE_NAME}.</span>
         </h2>
         <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">
-          Your entire marketing department. Working as one.
+          An AI marketing team that does the daily work for you.
         </p>
         <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
-          One goal. One budget. One AI-powered team that plans, creates, publishes, advertises and measures.
+          Your entire marketing department, working as one. One goal. One budget. One AI-powered team that plans,
+          creates, publishes, advertises and measures.
         </p>
       </div>
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">

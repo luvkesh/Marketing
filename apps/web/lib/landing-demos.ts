@@ -281,3 +281,49 @@ export const CONTROL_ROWS: ControlRow[] = [
 ];
 
 export const PAUSED_LINE = "Paused. Nothing goes out until you switch it back on.";
+
+/* ---------- Set it up, once (the film's step one) ---------- */
+
+/** The four parts of setup, as the app's setup wizard runs them. */
+export const SETUP_STAGES = ["Your website", "Check the answers", "Your goals", "Your accounts"] as const;
+
+/** What the reading screen says while it reads, in the app's own words. */
+export const SETUP_READING = [
+  "Found your website",
+  "Looking for your pages",
+  "Picking out your name, colours, logo and products",
+  "Filling in your answers",
+] as const;
+
+/** The answers the example fills in from the made-up website. */
+export const SETUP_ANSWERS = [
+  { id: "name", label: "Business name", value: "Sunrise Holidays" },
+  { id: "sell", label: "What you sell", value: "Holiday packages to Kerala and Goa" },
+  { id: "who", label: "Who buys", value: "Families and couples planning a break" },
+  { id: "voice", label: "How you sound", value: "Warm and friendly" },
+] as const;
+
+/** Goals as the setup offers them; `suggested` ones start picked, as the app suggests them. */
+export const SETUP_GOALS = [
+  { id: "sales", label: "More sales", icon: "shopping-bag", suggested: true },
+  { id: "enquiries", label: "More enquiries", icon: "messages-square", suggested: true },
+  { id: "visits", label: "More website visitors", icon: "globe", suggested: false },
+  { id: "known", label: "Get better known", icon: "megaphone", suggested: true },
+] as const;
+
+/** Accounts the example connects; each one opens the platform's own sign-in in the app. */
+export const SETUP_ACCOUNTS = ["Instagram", "Facebook", "Google", "WhatsApp"] as const;
+
+/* ---------- Your daily check-in (the film's step three) ---------- */
+
+export const DAILY_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+export const DAILY_DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+/** The post waiting on Home, exactly as it will go out. */
+export const DAILY_POST = {
+  channel: "Instagram",
+  day: 1,
+  time: "10:00",
+  title: "Monsoon in Kerala",
+  text: "The rain is on its way, and Kerala is never greener. Our monsoon trips are open. Come sit by the backwaters with a cup of chai.",
+} as const;

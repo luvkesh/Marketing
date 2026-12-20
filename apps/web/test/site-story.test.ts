@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CHANNEL_BRANDS } from "@/lib/channel-brands";
-import { POWERS, STEPS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
-import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear } from "@/lib/site-story";
+import { OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
+import { DEMANDS, EVERYWHERE, HUB, JOURNEY, PROOF, monthYear } from "@/lib/site-story";
 
 const ROOT = join(__dirname, "..");
 const API = join(ROOT, "..", "api", "src", "mos");
@@ -43,14 +43,13 @@ describe("landing page story: problem, then fix", () => {
   });
 
   it("keeps figures in the research cards only, and claims nothing it cannot back", () => {
-    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, STEPS]);
+    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES, JOURNEY]);
     expect(ours).not.toMatch(/\d+\s?%|guarantee|customers love|trusted by|testimonial|fortune 500/i);
   });
 
-  it("shows each setup step with a picture of the app's own screen", () => {
-    for (const st of STEPS) {
-      expect(existsSync(join(ROOT, "public", st.shot)), st.title).toBe(true);
-      expect(st.alt.length, st.title).toBeGreaterThan(20);
-    }
+  it("tells how it works in the film's four steps, each with its own section", () => {
+    expect(JOURNEY.map((s) => s.label)).toEqual(["Step one", "Step two", "Step three", "Every week"]);
+    expect(new Set(JOURNEY.map((s) => s.id)).size).toBe(JOURNEY.length);
   });
+
 });

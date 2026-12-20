@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CirclePause, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CirclePause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
@@ -12,6 +12,9 @@ import {
   BUDGET_STEP,
   BUSINESSES,
   CONTROL_ROWS,
+  DAILY_DAYS,
+  DAILY_DAY_NAMES,
+  DAILY_POST,
   FORMATS,
   GOALS,
   MODES,
@@ -19,6 +22,11 @@ import {
   PROOFS,
   PUBLISH_CHANNELS,
   PUBLISH_STAGES,
+  SETUP_ACCOUNTS,
+  SETUP_ANSWERS,
+  SETUP_GOALS,
+  SETUP_READING,
+  SETUP_STAGES,
   TONES,
   VOICE_BRIEF,
   VOICE_CHECKS,
@@ -562,6 +570,323 @@ export function ControlDemo() {
       </div>
     </div>
   );
+}
+
+/* ---------- Set it up, once ---------- */
+
+function reduced(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** The setup wizard in four short parts: website, answers, goals, accounts. */
+export function SetupDemo() {
+  const [stage, setStage] = useState(0);
+  const [read, setRead] = useState(-1);
+  const [goals, setGoals] = useState<string[]>(() => SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id));
+  const [connected, setConnected] = useState<string[]>([]);
+  const reading = read >= 0 && read < SETUP_READING.length;
+  useEffect(() => {
+    if (!reading) return;
+    const timer = window.setTimeout(
+      () => {
+        if (read + 1 >= SETUP_READING.length) {
+          setRead(SETUP_READING.length);
+          setStage(1);
+        } else setRead(read + 1);
+      },
+      reduced() ? 0 : 650,
+    );
+    return () => window.clearTimeout(timer);
+  }, [read, reading]);
+  const done = connected.length === SETUP_ACCOUNTS.length;
+  const restart = () => {
+    setStage(0);
+    setRead(-1);
+    setConnected([]);
+    setGoals(SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id));
+  };
+  return (
+    <div className="sgd">
+      <Window title="Set up your business">
+        <ol className="sgd-setup-steps" aria-label="Setup steps">
+          {SETUP_STAGES.map((label, i) => (
+            <li key={label} aria-current={i === stage ? "step" : undefined} className={i < stage ? "sgd-setup-done" : ""}>
+              <span className="sgd-setup-n" aria-hidden="true">
+                {i < stage ? <Check className="size-3" strokeWidth={3.5} /> : i + 1}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ol>
+        <div className="sgd-setup-body" aria-live="polite">
+          {stage === 0 ? (
+            <div className="sgd-setup-site">
+              <label className="sgd-setup-field">
+                <span>Your website</span>
+                <input readOnly value="sunriseholidays.example" />
+              </label>
+              <label className="sgd-setup-field">
+                <span>Your Instagram page</span>
+                <input readOnly value="@sunriseholidays" />
+              </label>
+              {read < 0 ? (
+                <div className="sgd-actions">
+                  <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setRead(0)}>
+                    <Icon3D name="sparkles" size={20} className="sgd-art" /> Read and fill in for me
+                  </button>
+                </div>
+              ) : (
+                <ul className="sgd-setup-reading">
+                  {SETUP_READING.map((line, i) => (
+                    <li key={line} className={i < read ? "sgd-read-done" : i === read ? "sgd-read-now" : ""}>
+                      <span className="sgd-read-dot" aria-hidden="true">
+                        {i < read ? <Check className="size-3" strokeWidth={3.5} /> : null}
+                      </span>
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
+          {stage === 1 ? (
+            <div className="sgd-setup-answers">
+              {SETUP_ANSWERS.map((a) => (
+                <label key={a.id} className="sgd-setup-field">
+                  <span>
+                    {a.label} <em className="sgd-setup-from">From your website</em>
+                  </span>
+                  <input defaultValue={a.value} />
+                </label>
+              ))}
+              <div className="sgd-actions">
+                <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setStage(2)}>
+                  Looks right <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+                <p className="sgd-hint">Change anything that&apos;s off. It&apos;s all yours to edit.</p>
+              </div>
+            </div>
+          ) : null}
+          {stage === 2 ? (
+            <div>
+              <p className="sgd-setup-ask">
+                What would make this a great year? <span className="sg-badge">Suggested for you</span>
+              </p>
+              <div className="sgd-setup-goals" role="group" aria-label="Your goals">
+                {SETUP_GOALS.map((g) => {
+                  const on = goals.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      aria-pressed={on}
+                      className="sgd-goal"
+                      onClick={() => setGoals((all) => (on ? all.filter((x) => x !== g.id) : [...all, g.id]))}
+                    >
+                      <Icon3D name={g.icon} size={44} className="sgd-art" />
+                      {g.label}
+                      {on ? (
+                        <span className="sgd-goal-tick" aria-hidden="true">
+                          <Check className="size-3" strokeWidth={3.5} />
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="sgd-actions">
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-primary sgd-btn"
+                  disabled={goals.length === 0}
+                  onClick={() => setStage(3)}
+                >
+                  Save and continue <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {stage === 3 ? (
+            <div>
+              <ul className="sgd-setup-accounts">
+                {SETUP_ACCOUNTS.map((a) => {
+                  const on = connected.includes(a);
+                  return (
+                    <li key={a}>
+                      <span className="sgd-publish-name">
+                        <ChannelIcon name={a} />
+                        {a}
+                      </span>
+                      {on ? (
+                        <span className="sgd-setup-ok">
+                          <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> Connected
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                          onClick={() => setConnected((all) => [...all, a])}
+                        >
+                          Connect {a}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="sgd-actions">
+                {done ? (
+                  <>
+                    <p className="sgd-setup-finish">
+                      <Icon3D name="rocket" size={28} className="sgd-art" /> All set. Your AI team gets to work.
+                    </p>
+                    <button type="button" className="sg-btn sg-btn-ghost sgd-btn" onClick={restart}>
+                      <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                    </button>
+                  </>
+                ) : (
+                  <p className="sgd-hint">You sign in on their own pages. It never sees a password.</p>
+                )}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Your daily check-in ---------- */
+
+/** Home with one post waiting: read it, approve it, then drag it to another day if you like. */
+export function DailyDemo() {
+  const [approved, setApproved] = useState(false);
+  const [day, setDay] = useState<number>(DAILY_POST.day);
+  const [moved, setMoved] = useState(false);
+  const [over, setOver] = useState<number | null>(null);
+  const move = (to: number) => {
+    const next = Math.max(0, Math.min(DAILY_DAYS.length - 1, to));
+    setDay(next);
+    setMoved(next !== DAILY_POST.day);
+  };
+  return (
+    <div className="sgd">
+      <Window title="Home">
+        <div className="sgd-daily">
+          <p className="sgd-daily-head" aria-live="polite">
+            <Icon3D name={approved ? "badge-check" : "bell"} size={30} className="sgd-art" />
+            {approved ? "All clear. Nothing is waiting for you." : "Good morning. One post is waiting for you."}
+          </p>
+          {approved ? null : (
+            <article className="sgd-daily-post">
+              <p className="sgd-plan-when">
+                <ChannelIcon name={DAILY_POST.channel} />
+                {DAILY_POST.channel} · {DAILY_DAY_NAMES[DAILY_POST.day]} at {DAILY_POST.time}
+              </p>
+              <p className="sgd-daily-title">{DAILY_POST.title}</p>
+              <p className="sgd-daily-text">{DAILY_POST.text}</p>
+              <ul className="sgd-checks">
+                {VOICE_CHECKS.map((c) => (
+                  <li key={c} className="sg-badge sgd-check sgd-check-on">
+                    <Icon3D name="badge-check" size={20} className="sgd-art" /> {c}
+                  </li>
+                ))}
+              </ul>
+              <div className="sgd-actions">
+                <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setApproved(true)}>
+                  <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Approve
+                </button>
+              </div>
+            </article>
+          )}
+          {approved ? (
+            <div className="sgd-daily-week">
+              <p className="sgd-choice-label">This week · drag the post to another day</p>
+              <ol className="sgd-week" aria-label="This week">
+                {DAILY_DAYS.map((d, i) => (
+                  <li
+                    key={d}
+                    className={`sgd-week-day ${over === i ? "sgd-week-over" : ""}`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setOver(i);
+                    }}
+                    onDragLeave={() => setOver((o) => (o === i ? null : o))}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setOver(null);
+                      move(i);
+                    }}
+                  >
+                    <span className="sgd-week-name">{d}</span>
+                    {i === day ? (
+                      <span
+                        className="sgd-week-post"
+                        draggable
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", "post")}
+                        onDragEnd={() => setOver(null)}
+                      >
+                        <ChannelIcon name={DAILY_POST.channel} size={22} />
+                        {DAILY_POST.time}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="sgd-week-drop"
+                        aria-label={`Move the post to ${DAILY_DAY_NAMES[i]}`}
+                        onClick={() => move(i)}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <div className="sgd-actions sgd-actions-row">
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  disabled={day === 0}
+                  onClick={() => move(day - 1)}
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" /> A day earlier
+                </button>
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  disabled={day === DAILY_DAYS.length - 1}
+                  onClick={() => move(day + 1)}
+                >
+                  A day later <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="sgd-hint sgd-daily-note" aria-live="polite">
+                {moved
+                  ? `Moved to ${DAILY_DAY_NAMES[day]}. It keeps its time: ${DAILY_POST.time}.`
+                  : `Approved. It goes out ${DAILY_DAY_NAMES[day]} at ${DAILY_POST.time}.`}
+              </p>
+              <div className="sgd-actions">
+                <button
+                  type="button"
+                  className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
+                  onClick={() => {
+                    setApproved(false);
+                    setDay(DAILY_POST.day);
+                    setMoved(false);
+                  }}
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/** The example in its own soft stage, as the feature examples are. */
+export function StoryDemo({ which }: { which: "setup" | "daily" }) {
+  return <div className="sg-stage sg-stage-plan sgd-stage">{which === "setup" ? <SetupDemo /> : <DailyDemo />}</div>;
 }
 
 const DEMOS: Record<Art, () => React.JSX.Element> = {

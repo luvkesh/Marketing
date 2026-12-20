@@ -263,7 +263,7 @@ async def first_party_revenue(
         "end": window[1],
         "data_realm": data_realm,
         "classification": "measured" if rows else "unavailable",
-        "reason": None if rows else "no first-party orders in this window",
+        "reason": None if rows else "No orders from your own shop in this period.",
         "by_currency": [r.__dict__ for r in rows],
     }
 

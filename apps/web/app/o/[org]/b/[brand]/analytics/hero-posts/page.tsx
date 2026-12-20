@@ -46,7 +46,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>
-          Back to Analytics
+          Back to Results
         </Link>
         <ActionForm action={refreshHeroPosts.bind(null, org, brand)} submitLabel="Check posts now" pendingLabel="Checking…" variant="secondary" />
       </div>

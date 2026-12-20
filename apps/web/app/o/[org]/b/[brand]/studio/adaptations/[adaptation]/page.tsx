@@ -18,6 +18,7 @@ import { SUBMITTER_ROLES } from "@/lib/whatsapp";
 import { moveAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
 import { SitePagePanel } from "../../site-page-panel";
+import { TranslationsPanel } from "../../translations-panel";
 import { WhatsAppTemplatePanel } from "../../whatsapp-template-panel";
 
 export default async function AdaptationPage({
@@ -60,6 +61,19 @@ export default async function AdaptationPage({
       .then(data),
   ]);
   const notes = noted.notes;
+  // Other languages and markets of approved content (backlog H.6.4, L.3).
+  const [translations, brandLanguages, markets] =
+    adaptation.status === "approved"
+      ? await Promise.all([
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations", {
+              params: { path: { ...path, adaptation_id: adaptation.id } },
+            })
+            .then(data),
+          client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", { params: { path } }).then(data),
+          client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", { params: { path } }).then(data),
+        ])
+      : [[], null, []];
   const openNotes = notes.filter((n) => n.status === "open").length;
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // Website content becomes a page of the brand's site, not a post (backlog 6.4.1).
@@ -318,6 +332,19 @@ export default async function AdaptationPage({
               adaptation={adaptation}
               templates={templates}
               canSubmit={SUBMITTER_ROLES.includes(role)}
+            />
+          ) : null}
+          {adaptation.status === "approved" ? (
+            <TranslationsPanel
+              org={org}
+              brand={brand}
+              adaptation={{ id: adaptation.id, copy: adaptation.copy as Record<string, string | string[]> }}
+              translations={translations}
+              languages={brandLanguages?.languages ?? []}
+              mainLanguage={brandLanguages?.main_language ?? null}
+              markets={markets}
+              canWrite={canWrite}
+              canApprove={canApprove}
             />
           ) : null}
           <QaPanel reviews={reviews} timeZone={brandRow.timezone} />

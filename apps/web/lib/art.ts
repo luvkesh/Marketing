@@ -134,6 +134,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   company: "building",
   catalog: "package",
+  languages: "globe",
   audiences: "users",
   guidelines: "paintbrush",
   claims: "badge-check",

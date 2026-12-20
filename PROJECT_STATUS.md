@@ -12,6 +12,11 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Local reach, part 3: Languages and markets page and Studio versions per market" (backlog L.2 page, L.3 panel / H.6.4, no migration, stacked on part 2).
+  - New page "Languages and markets" (Your business, `/languages`, in the menu with a Hindi name, voice guide, art and an assistant destination): the brand's languages, main language and words never translated; each market with its places (a state or city picker for India), languages, currency and status; add or change a market. Products no longer lists markets as an alias.
+  - Studio: an approved adaptation shows "Other languages": the newest version per language and market with its checks, approve or send back (not by its writer), and a form to write a version for a language or a market.
+  - Verified: vitest (`test/languages.test.ts`, `test/places.test.ts`), typecheck, lint, build; e2e `languages.spec.ts` (market with a state, overlap refused, form resets; a Tamil version failing then passing its checks, approved by another person) and `ads.spec.ts`; `tests/test_assistant.py`.
+  - Not done: the AI draft of a version (`d4.translator`, L.4); an ad draft from a market (L.5).
 - PR "Local reach, part 2: markets with places and versions priced in their currency" (backlog L.2, L.3 API, migration 0365, stacked on part 1).
   - The markets setup already makes (country, region, currency) now take places inside the country (`IN-TN`, `IN-MH/Pune`; none: the whole country) and brand language codes. A language version can be for a market: in one of its languages, its prices in its currency. New check `prices_set@1` (`mos.languages.prices` finds a currency marker next to a number: ₹, Rs, $, S$, AED…): every price is in the market's currency and none is lost; when the currency differs, prices are left out of `figures_kept@1` and every other figure must still match. The product never converts money. Odia, Assamese and Urdu join the brand languages.
   - A market's currency, and a language versions were written in, stay while those versions exist (409 `market_in_use`); such a market is marked exited instead of deleted, and gets no new versions (409 `market_exited`).

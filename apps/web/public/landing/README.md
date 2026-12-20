@@ -76,7 +76,7 @@ other agents together and say - there are numberous agents - you get the gist. s
 like that."; of the Reach, Clicks and Sales cards, "use 3 different icons with ? marks.";
 with a picture of the reading scene, "Animations are breaking within the video"; with a
 picture of the big step number, "some text is getting cut"; and, of the product's name,
-"SuperGrow OS can be AUTOGROW X". The fourth pass, which is the film here:
+"SuperGrow OS can be AUTOGROW X". The fourth pass:
 
 - **No swoosh is left.** The third cut had one noise whoosh, played 27 times, and 13 more
   swells in the music. Every sound effect was made again as a short tuned instrument (taps,
@@ -120,6 +120,61 @@ picture of the big step number, "some text is getting cut"; and, of the product'
   the voice track, the longest pause between two lines is 1.1 seconds; the last 1.7 seconds
   are music under the end card.
 
+The owner then sent twelve numbered notes on that cut, each with a picture of it
+(2026-12-20): "1. The logos need to be corrected. Use the ones approved. 2. There is a white
+gap in the sales icon instead of transparent. 3. The white BG is not looking good in the
+dark environment. Use use but with colourful background gredient maybe. Also the voiceover,
+of this section from "and many more should be more expanded, there is no gap before next
+line. And no voice modulation in you get the point." Also sounds a bit rushed. You can maybe
+slow down 1-2 seconds by adding a bit more gap between sentences. 4. The neither highlight,
+neither underline point is being fixed. 5. The 2x (double) background box is also fixed I
+guess. So use the correct interfaces." "6. Use correct icons and background gradient. 7. This
+screen is too technical. It needs to be simplified in actual and then in this video. 8. Daily
+Check in - clarity that this is required at the beginning or if user keeps control with
+them. Not in level 5. 9 & 11. Use correct icons and make the calendar visually prettier and
+more functional. In video and actually. 10. We can also add a feature to address and fix
+issues when KPIs drop and take a dip directly from reports to action screen. In actual
+product and then the video. 12. Use icons for every option mentioned. In actual product and
+then this video." And, of the calendar: "don't leave out Saturday, Sunday. It important to
+fill that also as we are showing a 24x7x365 team." The fifth pass, which is the film here:
+
+- **The app's own logo tiles** (1 and 6). The owner had approved the app-style tiles for the
+  landing page ("these style of icons are much better"): the mark in white on the brand's
+  own colour, the four-colour Google G on white, X and Threads on black. The film now draws
+  every channel that way, from the same data as the page (`lib/channel-brands.ts`, the
+  library part `mos-brand-tile`), in the pile-up and in the accounts scene. There each
+  account's card has a gradient in its own colour, and the hub in the middle is the
+  AutoGrow X wordmark.
+- **The bag's handle is see-through** (2). The shopping-bag icon had opaque white inside its
+  two handles; the film's copy has that cleared. The app's own icon file still has it.
+- **Colour on the dark, and room to breathe** (3). The "Pictures", "Short videos" and "Ads"
+  cards are gradients (orange to pink, violet, blue to teal) where they were white. The line
+  is longer and slower: "And there are many more. Pictures, short videos, ads: all handled
+  for you. You get the idea!" takes 5.8 seconds where it took 3.8. Each sentence is now
+  spoken on its own and joined with a pause (0.4 and 0.45 seconds), which also gives "You get
+  the idea!" its own rise and fall: measured, it runs 15 semitones from top to bottom where
+  it ran 8 inside the one-take line. There is a second of quiet before "Step one".
+- **The corrected screens** (4 and 5). Every app scene was recorded again from the branch of
+  PR 423, which has the marker stroke behind "in 3 minutes" and no card stacked behind the
+  setup card, on top of the app-wide "no box inside a box" pass (PR 430). The three result
+  pictures are each cut on one card's own edge and corners. **So this film shows screens of
+  PR 423: put it on the page after that PR merges.**
+- **When the daily check-in is needed** (8). The step-three card now says, in the voice and
+  on the picture, "You need it at the start, or while you keep control.", and shows the five
+  levels: the first four carry "Daily check-in: you approve what goes out", the fifth "Acts
+  on its own: the top level, within your limits" (the app's own name for it is "Act within
+  limits"; what always needs a person still does, which the dial scene before it says).
+- **Every weekend has a post.** The demo business's January has a post on every day but one
+  (the Wednesday the dragged post lands on), Saturdays and Sundays included; they were added
+  through the app's own "Plan an entry" form. The planned-month picture of the result says
+  "Every week and every weekend, on your calendar."
+- **Waiting for the app** (7, 9 to 12). The AI permissions page, the calendar, the results
+  page and the quality checks are shown as the app has them today. The owner asked for each
+  to change in the app first; the film records those screens again when they have.
+- **The length**: 29 lines and 98.6 seconds of speech in 119.375 (47.75 bars). The longest
+  pause between two lines is still 1.1 seconds; the last half second is music under the end
+  card.
+
 So this cut is a story in four parts:
 
 1. **The problem** (motion graphics): the work piles up, every channel wants something, and
@@ -130,8 +185,9 @@ So this cut is a story in four parts:
    set it up once (the website and Instagram page typed in, the app reading the website,
    the filled-in answers checked, goals tapped, the four kinds of account it connects to);
    decide how much the AI does on its own (the five levels, a preview of a level change that
-   is not saved, pausing the brand); the daily check-in (Home shows one approval waiting, it
-   is read and approved, a post is dragged to another day on the calendar); and once a week
+   is not saved, pausing the brand); the daily check-in (a card that says when it is needed,
+   Home shows one approval waiting, it is read and approved, a post is dragged to another day
+   on the calendar); and once a week
    the numbers (the key numbers, one of them over time, and how it is worked out).
 4. **The result**: three real screens of the same demo business (a planned month, a post's
    quality checks, Home saying "All clear"), and the end card with the name, "Marketing that
@@ -152,10 +208,10 @@ print says, so the voice does not claim it is read.
 | --- | --- | --- |
 | App scenes | Recorded from this app on the demo business Sunrise Holidays (and, for the setup scenes, a new business with the same name made for the recording, whose website is a stand-in page served on the recording machine). Each action is really performed by Playwright (pointer moved, button pressed, letters typed, post dragged), and the page is photographed after it at three device pixels per CSS pixel. A recording browser shows no pointer, so the film's layout page draws the pointer, its path between the recorded positions, a ripple at each click and a glowing frame round the thing to look at. | Ours. |
 | Motion graphics | Drawn by the film's layout page (HTML and CSS), frame by frame with Playwright at 1920×1200. The words are set in Sora, the app's own typeface (SIL Open Font License 1.1, from the `@fontsource-variable/sora` package the app already uses). The 3D icons are the app's own (`public/art/icons`), in the cleaner cut of PR 396. The eleven agent pictures are the app's own (`public/art/heroes`), in the new look of PR 417, which was still open on that day. The AutoGrow X wordmark and X icon are the owner's logo as redrawn for the app in PR 438 (project files, `autogrow-x/`). | Ours; the typeface under the OFL. |
-| Channel logos | The official marks of Instagram, Facebook, WhatsApp, YouTube, X, Threads, Pinterest, Google, Google Ads, Google Analytics and Google Search Console, as the app already draws them (`lib/channel-brands.ts`), shown small, unaltered and in their own colours, only to say which accounts and channels the product works with. | Each mark belongs to its owner. Used to name the service, not as our branding; never recoloured, stretched or combined. |
+| Channel logos | The official marks of Instagram, Facebook, WhatsApp, YouTube, X, Threads, Pinterest, Google, Google Ads, Google Analytics and Google Search Console, from the app's own list (`lib/channel-brands.ts`, Simple Icons 16.41.0), drawn as the app's tiles (`ChannelLogo tile`): the unaltered mark in white on the brand's own colour, or in its own colours on white. They are shown small, only to say which accounts and channels the product works with. The website and email tiles are not brands: they are the globe and envelope of the Lucide icon set the app already uses. | Each mark belongs to its owner. Used to name the service, not as our branding; never redrawn, stretched or combined. Lucide (`lucide-react` 1.94.0) is under the ISC License. |
 | Voice | A computer voice, not a recording of a person: the Kokoro v1.0 text-to-speech model (Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M). The sound is the model's voice `af_heart` (American English, female); its melody and rhythm are moved toward and a little past those of the model's voice `af_sarah`, which gives a livelier delivery at the same pitch. Speed 1.05. Run on our own machine with the `kokoro-onnx` package (https://github.com/thewh1teagle/kokoro-onnx, model files from its `model-files-v1.0` release) and the model's own pronunciation step, `misaki` (https://github.com/hexgrad/misaki). | The model and `misaki` are under the Apache License 2.0 and `kokoro-onnx` under the MIT License; all allow commercial use. |
 | Music | Original. A script (`music2.py`) builds every sound from sine waves, sawtooth waves and noise: no samples, loops or recordings from anywhere else. | Ours. No outside licence is needed. |
-| Sound effects | Original. A script (`sfx.py`) reads the film's plan and makes each sound at the moment of its action, from sine waves shaped into small tuned instruments (taps, plucks, bells, a thumb piano, bubbles, low thuds, notes played backwards): 138 in all, 69 different kinds, each tuned to the chord under it. No noise whoosh, no samples. | Ours. No outside licence is needed. |
+| Sound effects | Original. A script (`sfx.py`) reads the film's plan and makes each sound at the moment of its action, from sine waves shaped into small tuned instruments (taps, plucks, bells, a thumb piano, bubbles, low thuds, notes played backwards): 143 in all, 74 different kinds, each tuned to the chord under it. No noise whoosh, no samples. | Ours. No outside licence is needed. |
 
 Read on 2026-12-19: the licence files shipped with the `kokoro-onnx` and `misaki` packages, and
 the Apache License 2.0 text in the Kokoro v1.0 model package. The voice is the one the owner
@@ -175,6 +231,9 @@ in just after it, and the last chord lands with the end card. It starts restless
 settles on "There's a calmer way" and opens into C major as the product is named; the
 groove starts with the AI team. Where the third cut had a noise swell before each new part,
 this one plays the coming chord backwards or a short drum pickup, a different one each time.
+In the fifth cut the team's turn of chords is a bar longer, for the slower "and many more",
+the groove comes back softly under the second bar of the daily check-in card, and the last
+chord lands on a bar line.
 
 The voice is mixed well above the music: about 9 dB when the voice pauses and a further 6 dB
 under each line. The sound effects sit under both (their loudest peak is about 4 dB above the
@@ -195,10 +254,10 @@ the video is on screen, or the visitor presses Play.
 
 | File | Picture | Settings | Size |
 | --- | --- | --- | --- |
-| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.65 MB |
-| `tour-small.mp4` | 1280×800 (Lanczos) | x264 `-preset veryslow -crf 32.5 -g 90 -refs 4`, High profile, level 4.0; AAC 96 kbit/s | 5.81 MB |
-| `tour.webm` | 1280×800 (Lanczos) | VP9 in two passes, `-b:v 0 -crf 49 -g 90 -row-mt 1`; Opus 72 kbit/s | 5.52 MB |
-| `tour-poster.webp` | 1920×1200, the frame at 50.2 seconds (the goals scene, five goals ticked) | `libwebp -quality 86 -compression_level 6` | 86 KB |
+| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.91 MB |
+| `tour-small.mp4` | 1280×800 (Lanczos) | x264 `-preset veryslow -crf 32.5 -g 90 -refs 4`, High profile, level 4.0; AAC 96 kbit/s | 5.92 MB |
+| `tour.webm` | 1280×800 (Lanczos) | VP9 in two passes, `-b:v 0 -crf 49 -g 90 -row-mt 1`; Opus 72 kbit/s | 5.60 MB |
+| `tour-poster.webp` | 1920×1200, the frame at 52.7 seconds (the goals scene, five goals ticked) | `libwebp -quality 86 -compression_level 6` | 87 KB |
 
 The 36-second tour, which the owner had asked to be sharper, was made at `-crf 26` and
 `-crf 30`. This film moves far more (the backdrop never stands still, windows tilt and
@@ -214,18 +273,24 @@ cuts had one every 10 (`-g 90`, was `-g 300`): the page now shows the browser's 
 and a visitor who moves along its bar lands on a picture sooner. Keyframes cost bytes, so the
 MP4 files are a step lighter again, `-crf 29` and `-crf 32.5` (at `-crf 32` the phone copy came
 to 6.03 MB, over its ceiling). Measured on four frames against the drawn picture, the sharp
-file is 35.4 to 38.1 dB PSNR. **The files still sit near the ceilings** (13.65 MB of 14, 5.81
-and 5.52 MB of 6): a longer or busier cut will need a step lighter again, or a decision to
-raise them. The poster must stay a frame of the goals scene: the page describes that picture
-to screen readers.
+file is 35.4 to 38.1 dB PSNR.
+
+The fifth cut is the same length at the same settings. It has more colour (the gradient
+cards and the logo tiles), and its files are a little heavier: 13.91 MB, 5.92 MB and
+5.60 MB. Measured on four frames against the drawn picture, the sharp file is 35.3 to
+38.5 dB PSNR. **The files sit close under the ceilings** (13.91 MB of 14, 5.92 and 5.60 MB
+of 6): a longer or busier cut will need a step lighter again, or a decision to raise them.
+The poster must stay a frame of the goals scene: the page describes that picture to screen
+readers.
 
 ## Making it again
 
 The sources are kept with the project's files (`landing-video/source`, the folders
-`v7-story`, `v8-story`, `v9-story` and `v10-story`, one for each cut, with a README), not here:
+`v7-story`, `v8-story`, `v9-story`, `v10-story` and `v11-story`, one for each cut, with a README), not here:
 `lines.json` (the words), `story.py` (scenes, beats and timings, from the lengths of the
 recorded lines and clips), `rec.js` and `clips.js` (the recorder and the eight recorded
-clips), `scan_site.py` (the stand-in website for the setup scene), `film.html` and
+clips), `scan_site.py` (the stand-in website for the setup scene), `seed-weekends.js` (the
+weekend posts of the demo calendar), `mkbrands.js` (the logo tiles, from the app's list), `film.html` and
 `render.js` (the layout page and the frame-by-frame draw), `audit-text.js` (the check for cut
 words), `music2.py`, `sfx.py` and `mix.py` (the sound), and a README with the exact commands. Record it again
 after a visible change to the screens it shows. `apps/web/test/site.test.ts` refuses files

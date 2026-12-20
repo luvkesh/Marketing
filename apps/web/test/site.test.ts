@@ -19,6 +19,7 @@ import {
   structuredData,
   videoPartAt,
 } from "@/lib/site";
+import { LEVELS } from "@/lib/autonomy";
 import { TEAM } from "@/lib/site-showcase";
 
 describe("landing page search data", () => {
@@ -158,6 +159,14 @@ describe("landing page search data", () => {
     expect(few?.say).toMatch(/copywriter.*social writer.*analyst/i);
     expect(VIDEO_TOUR.parts[team + 2]?.say).toMatch(/many more.*pictures.*short videos.*ads/i);
     expect(words).not.toMatch(/designer|ads manager|media buyer|video producer/i);
+    // The owner, of the fourth cut: "Daily Check in - clarity that this is required at the beginning or if
+    // user keeps control with them. Not in level 5." So the step's card says when the check-in is needed,
+    // in the voice and on the picture, and that the top level acts on its own (inside the owner's limits,
+    // which is the app's own name for that level: lib/autonomy.ts).
+    const daily = VIDEO_TOUR.parts.find((p) => p.title === "Step three: your daily check-in.");
+    expect(daily?.say).toMatch(/at the start, or while you keep control/i);
+    expect(daily?.text).toMatch(/top level acts on its own, within your limits/i);
+    expect(LEVELS[Math.max(...Object.keys(LEVELS).map(Number))]?.name).toBe("Act within limits");
     // These are the agents as they are drawn in the film (the three with their role and line, the others
     // with their role). When the team or a line changes, this fails: draw the film's team scene again,
     // then change this list.
@@ -196,12 +205,14 @@ describe("landing page search data", () => {
     expect(videoPartAt(21)?.title).toBe("An army of experts.");
     expect(videoPartAt(23.75)?.title).toBe("Meet a few of them.");
     expect(videoPartAt(31)?.title).toBe("And many more.");
-    expect(videoPartAt(36)?.title).toBe("Step one: set it up, once.");
-    expect(videoPartAt(38.5)?.title).toBe("Give it your website.");
-    expect(videoPartAt(63.5)?.title).toBe("Or let routine work run by itself.");
-    expect(videoPartAt(84.5)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(95.5)?.title).toBe("See what's growing, and what isn't.");
-    expect(videoPartAt(98.5)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(37.4)?.title).toBe("And many more.");
+    expect(videoPartAt(38)?.title).toBe("Step one: set it up, once.");
+    expect(videoPartAt(41)?.title).toBe("Give it your website.");
+    expect(videoPartAt(66)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(80)?.title).toBe("Step three: your daily check-in.");
+    expect(videoPartAt(87)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(98)?.title).toBe("See what's growing, and what isn't.");
+    expect(videoPartAt(101)?.title).toBe("Straight from your own accounts.");
     expect(videoPartAt(119.3)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });

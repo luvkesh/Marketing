@@ -109,6 +109,10 @@ def _zoom_rect(box: list[float], scale: float) -> tuple[float, float, float, flo
     return (x, y, w, h)
 
 
+# How long the chapter pill shows at the start of a chapter, before the caption comes in.
+CHAPTER_SHOWN = 4.1
+
+
 class AppScene:
     """Everything that changes over time in a recorded scene, worked out once."""
 
@@ -290,7 +294,9 @@ class Film:
     def _pill(self, frame: np.ndarray, key: str, x: int, y: int, a: float) -> None:
         p = self.ov / f"{key}.png"
         if a > 0 and p.exists():
-            _over(frame, _read(str(p), alpha=True), x, y, a)
+            # (x, y) is the pill's own corner; its picture also holds the shadow around it.
+            pad = int(self.layout.get(key, {}).get("pad", 0))
+            _over(frame, _read(str(p), alpha=True), x - pad, y - pad, a)
 
     def frame(self, t: float) -> np.ndarray:
         plan = self.plan
@@ -312,21 +318,23 @@ class Film:
             frame = self.apps[sp.scene.id].draw(t)
             a = ease((t - sp.start - 0.5) / 0.4) * (1 - ease((t - sp.end + 0.6) / 0.4))
             a *= self.apps[sp.scene.id].caption_room(t)
+            if sp.first_in_chapter:
+                # The chapter pill speaks first; the caption follows once it has gone, so two
+                # labels never stand one above the other (owner, 2026-12-20: "Some labels are
+                # appearing twice").
+                a *= ease((t - sp.start - CHAPTER_SHOWN - 0.1) / 0.4)
             lay = self.layout.get(f"cap-{sp.scene.id}")
             if lay:
                 self._pill(frame, f"cap-{sp.scene.id}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)
         else:
             frame = np.full((H, W, 3), 245, np.uint8)
-        if sp.first_in_chapter:
-            a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - 3.6) / 0.5))
+        # A card's own heading names its chapter, and a chapter pill on it ran into that
+        # heading (and, cross-fading, into the title card's): the pill is for app scenes.
+        if sp.first_in_chapter and sp.scene.type == "app":
+            a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - CHAPTER_SHOWN + 0.5) / 0.5))
             lay = self.layout.get(f"chapter-{sp.chapter}", {"w": 0, "h": 0})
-            cap = self.layout.get(f"cap-{sp.scene.id}")
-            y = H - 48 - (cap["h"] + 16 if cap and sp.scene.type == "app" else 0) - lay["h"]
-            if sp.scene.type == "card":
-                y = 64
-                self._pill(frame, f"chapter-{sp.chapter}", 120, y, a)
-            else:
-                self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, y, a)
+            # Where the caption will sit: the caption waits until the chapter pill has gone.
+            self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)
         # Cross-fade from wherever the film was when this scene began.
         start_frame = self._from
         if t - sp.start < CROSS and start_frame is not None:

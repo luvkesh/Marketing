@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { can, roleIn } from "@/lib/roles";
 import { Art } from "@/components/art";
-import { ChannelIcon } from "@/components/channel-icon";
+import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
@@ -238,7 +238,7 @@ export default async function MonthPlan({
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
                     <span data-channel={p.channel} className="mp-channel">
-                      <ChannelIcon channel={p.channel} className="h-4 w-4" />
+                      <ChannelTile channel={p.channel} size={18} />
                     </span>
                     {p.time} · {placement(p)}
                     {p.pillar_key

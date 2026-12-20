@@ -14,9 +14,9 @@ import { ALERT_KINDS, alertHref, alertsMessage } from "@/lib/alerts";
 import { api, data } from "@/lib/api";
 
 import { markAllRead, markRead } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function Alerts({
   params,
@@ -26,6 +26,8 @@ export default async function Alerts({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = alertsMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/alerts`;
   const client = await api(base);

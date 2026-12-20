@@ -17,6 +17,8 @@ import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
 import { changeLines, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
 /** Approvals counted here; more reads "99+". */
 const WAITING_LIMIT = 100;
@@ -24,8 +26,6 @@ const WAITING_LIMIT = 100;
 const GOALS_SHOWN = 4;
 const RECENT_SHOWN = 5;
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 function Tile({
   label,
@@ -71,6 +71,8 @@ export default async function BrandHome({
   params: Promise<{ org: string; brand: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
@@ -157,7 +159,7 @@ export default async function BrandHome({
   const status = pauseStatus(pauses, brand);
   const running = status.tone === "neutral";
   const realm = organization.data_realm === "demo" ? "demo" : "live";
-  const month = monthOf(new Date());
+  const month = monthOf(new Date(), zone);
   const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
 
   // Each active goal's main target, with the number so far this month (never computed here).

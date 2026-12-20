@@ -4,10 +4,13 @@ The verifier only needs the issuer, the audience and a way to resolve signing ke
 switching between WorkOS, Clerk, Auth0 or Keycloak is configuration, not code.
 """
 
+import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+import httpx
 import jwt
 from jwt import PyJWKClient
 
@@ -16,6 +19,9 @@ from mos.core.errors import ProblemError
 from mos.iam.step_up import UNKNOWN, Authentication, parse_amr
 
 KeyResolver = Callable[[str], Any]  # token -> verification key
+EmailLookup = Callable[[str, str], str | None]  # (verified token, subject) -> email
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -37,7 +43,9 @@ class TokenVerifier:
         key_resolver: KeyResolver,
         algorithms: tuple[str, ...] = ("RS256", "ES256"),
         leeway_seconds: int = 30,
+        email_lookup: EmailLookup | None = None,
     ) -> None:
+        self.email_lookup = email_lookup
         self.issuer = issuer
         self.audience = audience
         self.key_resolver = key_resolver
@@ -57,9 +65,24 @@ class TokenVerifier:
                 options={"require": ["exp", "iat", "iss", "aud", "sub"]},
             )
         except jwt.PyJWTError as exc:
+            log.warning(
+                "token refused",
+                extra={
+                    "reason": type(exc).__name__,
+                    "expected_aud": self.audience,
+                    "expected_iss": self.issuer,
+                },
+            )
             raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
         email = payload.get("email")
+        if (not isinstance(email, str) or "@" not in email) and self.email_lookup is not None:
+            # Some providers (WorkOS AuthKit) leave the email out of access tokens; the
+            # provider's userinfo endpoint answers it for the same, already verified, token.
+            email = self.email_lookup(token, str(payload["sub"]))
         if not isinstance(email, str) or "@" not in email:
+            log.warning(
+                "token refused", extra={"reason": "no email claim", "claims": sorted(payload)}
+            )
             raise ProblemError(401, "unauthenticated", "token has no email claim")
         name = payload.get("name")
         auth_time = payload.get("auth_time")
@@ -95,10 +118,87 @@ def verifier_from_settings(settings: Settings, audience: str | None = None) -> T
         )
     if not settings.auth_issuer:
         return None  # auth not configured: every protected endpoint answers 401
-    jwks_url = settings.auth_jwks_url or f"{settings.auth_issuer.rstrip('/')}/.well-known/jwks.json"
-    client = PyJWKClient(jwks_url, cache_keys=True, lifespan=3600)
+    issuer = settings.auth_issuer
+    clients: list[PyJWKClient] = []
+
+    def resolve(token: str) -> Any:
+        # Built on first use: the signing keys' address comes from the provider's discovery
+        # document (WorkOS AuthKit serves them at /oauth2/jwks, not /.well-known/jwks.json).
+        if not clients:
+            url = settings.auth_jwks_url or _discover_jwks_url(issuer)
+            clients.append(
+                PyJWKClient(url, cache_keys=True, lifespan=3600, headers={"User-Agent": _AGENT})
+            )
+        return clients[0].get_signing_key_from_jwt(token).key
+
     return TokenVerifier(
-        issuer=settings.auth_issuer,
-        audience=audience,
-        key_resolver=lambda token: client.get_signing_key_from_jwt(token).key,
+        issuer=issuer, audience=audience, key_resolver=resolve, email_lookup=_userinfo_email(issuer)
+    )
+
+
+def _userinfo_email(issuer: str, ttl_seconds: float = 3600.0) -> EmailLookup:
+    """Asks the provider's userinfo endpoint (from discovery) for the signed-in person's
+    email, remembered per subject for an hour so a page load makes at most one call."""
+    known: dict[str, tuple[float, str]] = {}
+    endpoint: list[str | None] = []
+
+    def lookup(token: str, subject: str) -> str | None:
+        now = time.monotonic()
+        hit = known.get(subject)
+        if hit and now - hit[0] < ttl_seconds:
+            return hit[1]
+        if not endpoint:
+            uri = _discovery(issuer).get("userinfo_endpoint")
+            endpoint.append(uri if isinstance(uri, str) and uri.startswith("https://") else None)
+        if endpoint[0] is None:
+            return None
+        try:
+            response = httpx.get(
+                endpoint[0],
+                headers={"Authorization": f"Bearer {token}", "User-Agent": _AGENT},
+                timeout=5.0,
+            )
+            response.raise_for_status()
+            body = response.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            log.warning("userinfo failed", extra={"reason": type(exc).__name__})
+            return None
+        # The answer must be about the token's own subject (OIDC Core 5.3.2).
+        email = body.get("email") if isinstance(body, dict) and body.get("sub") == subject else None
+        if not isinstance(email, str) or "@" not in email:
+            return None
+        known[subject] = (now, email)
+        return email
+
+    return lookup
+
+
+_AGENT = "mos-api"
+
+
+def _discovery(issuer: str) -> dict[str, Any]:
+    """The issuer's OpenID discovery document, or an empty one when it cannot be read."""
+    try:
+        response = httpx.get(
+            f"{issuer.rstrip('/')}/.well-known/openid-configuration",
+            headers={"User-Agent": _AGENT},
+            timeout=5.0,
+        )
+        response.raise_for_status()
+        body = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        log.warning("oidc discovery failed", extra={"reason": type(exc).__name__})
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def _discover_jwks_url(issuer: str) -> str:
+    """``jwks_uri`` from the issuer's OpenID discovery document, or the conventional
+    ``/.well-known/jwks.json`` when the document cannot be read."""
+    base = issuer.rstrip("/")
+    uri = _discovery(issuer).get("jwks_uri")
+    return (
+        uri
+        if isinstance(uri, str) and uri.startswith("https://")
+        else f"{base}/.well-known/jwks.json"
     )

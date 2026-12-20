@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   APPROVAL_STATUSES,
   contentEntries,
@@ -19,10 +20,11 @@ import {
 } from "@/lib/approvals";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
+import { dateTime } from "@/lib/when";
 
 import { approveTogether, decideApproval } from "./actions";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
 
 export default async function Approvals({
   params,
@@ -37,7 +39,8 @@ export default async function Approvals({
   const decided = decidedMessage(query.decided);
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
-  const [me, approvals] = await Promise.all([
+  const [timeZone, me, approvals] = await Promise.all([
+    brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
@@ -50,6 +53,7 @@ export default async function Approvals({
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const together = canDecide && approvals.filter((a) => a.status === "pending" && a.low_risk).length >= 2;
+  const when = (iso: string) => dateTime(iso, timeZone);
 
   return (
     <>
@@ -57,14 +61,14 @@ export default async function Approvals({
         title="Approvals"
         description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
-      <nav aria-label="Approval status" className="mb-6 flex gap-1 border-b border-border">
+      <nav aria-label="Approval status" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
             href={`${base}?status=${s}`}
             aria-current={s === status ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
+              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
               s === status ? "border-accent font-medium" : "border-transparent text-fg-muted hover:text-fg",
             )}
           >
@@ -126,7 +130,7 @@ export default async function Approvals({
                     <dd>{formatMinor(request.estimated_cost_minor, request.currency)}</dd>
                   </>
                 ) : null}
-                <dt className="text-fg-muted">Why it waits</dt>
+                <dt className="text-fg-muted">{a.status === "pending" ? "Why it waits" : "Why it needed a yes"}</dt>
                 <dd>
                   <ul>
                     {request.reasons.map((r) => (
@@ -134,6 +138,12 @@ export default async function Approvals({
                     ))}
                   </ul>
                 </dd>
+                {a.decided_at ? (
+                  <>
+                    <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
+                    <dd>{when(a.decided_at)}</dd>
+                  </>
+                ) : null}
                 {a.comment ? (
                   <>
                     <dt className="text-fg-muted">Comment</dt>
@@ -172,14 +182,6 @@ export default async function Approvals({
                   ) : null}
                   <dt className="text-fg-muted">Asked</dt>
                   <dd>{when(a.created_at)}</dd>
-                  {a.decided_at ? (
-                    <>
-                      <dt className="text-fg-muted">
-                        {a.status === "approved" || a.status === "rejected" ? "Decided" : "Closed"}
-                      </dt>
-                      <dd>{when(a.decided_at)}</dd>
-                    </>
-                  ) : null}
                   <dt className="text-fg-muted">Who may decide</dt>
                   <dd className="font-mono text-[12px]">{a.required_permission}</dd>
                   <dt className="text-fg-muted">Content fingerprint</dt>

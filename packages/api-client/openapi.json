@@ -7301,6 +7301,41 @@
         "title": "BuiltInRoleOut",
         "type": "object"
       },
+      "Button": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "BOOK",
+              "ORDER",
+              "SHOP",
+              "LEARN_MORE",
+              "SIGN_UP",
+              "CALL"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://[^\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "Button",
+        "type": "object"
+      },
       "CalculationIn": {
         "additionalProperties": false,
         "properties": {
@@ -18953,6 +18988,32 @@
         "title": "HoldIn",
         "type": "object"
       },
+      "HoursIn": {
+        "additionalProperties": false,
+        "description": "The whole week: a day with no period is closed that day.",
+        "properties": {
+          "kind": {
+            "const": "hours",
+            "title": "Kind",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "maxItems": 21,
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "periods"
+        ],
+        "title": "HoursIn",
+        "type": "object"
+      },
       "ImageGenerationIn": {
         "additionalProperties": false,
         "description": "A new version of the image asset ``asset_id``, or the first of a new asset named\n``title``. The same request (prompts, ratio, seed, format) on the same model returns\nthe version already made, at no cost; give another seed for another take.",
@@ -20701,6 +20762,334 @@
           "version"
         ],
         "title": "LinkSourceOut",
+        "type": "object"
+      },
+      "ListingUpdateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "discriminator": {
+              "mapping": {
+                "hours": "#/components/schemas/HoursIn",
+                "offer": "#/components/schemas/OfferIn",
+                "photo": "#/components/schemas/PhotoIn",
+                "special_hours": "#/components/schemas/SpecialHoursIn",
+                "update": "#/components/schemas/UpdateIn"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OfferIn"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateIn"
+              },
+              {
+                "$ref": "#/components/schemas/HoursIn"
+              },
+              {
+                "$ref": "#/components/schemas/SpecialHoursIn"
+              },
+              {
+                "$ref": "#/components/schemas/PhotoIn"
+              }
+            ],
+            "title": "Change"
+          },
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "description": "The connected Google Business Profile.",
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "change",
+          "idempotency_key"
+        ],
+        "title": "ListingUpdateIn",
+        "type": "object"
+      },
+      "ListingUpdateOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "asset_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Version Id"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "content": {
+            "additionalProperties": true,
+            "description": "What was asked for, as checked.",
+            "title": "Content",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "offer",
+              "update",
+              "hours",
+              "special_hours",
+              "photo"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "routine": {
+            "description": "One special day's hours or a photo from the library.",
+            "title": "Routine",
+            "type": "boolean"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "live",
+              "unknown",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the listing read back showed it.",
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "integration_account_id",
+          "channel",
+          "kind",
+          "content",
+          "starts_on",
+          "ends_on",
+          "asset_version_id",
+          "routine",
+          "status",
+          "attempts",
+          "action_request_id",
+          "external_id",
+          "verified_at",
+          "reason",
+          "data_realm",
+          "requested_by",
+          "created_at"
+        ],
+        "title": "ListingUpdateOut",
+        "type": "object"
+      },
+      "ListingUpkeepOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__listing_routes__CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The week's hours last set from here."
+          },
+          "in_progress": {
+            "description": "Changes asked for and not live yet.",
+            "title": "In Progress",
+            "type": "integer"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "last_photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_post": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "running_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ListingUpdateOut"
+            },
+            "title": "Running Offers",
+            "type": "array"
+          },
+          "special_days": {
+            "description": "Special days still ahead.",
+            "items": {
+              "$ref": "#/components/schemas/ListingUpdateOut"
+            },
+            "title": "Special Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "account_name",
+          "platform",
+          "data_realm",
+          "rule",
+          "running_offers",
+          "last_post",
+          "hours",
+          "special_days",
+          "last_photo",
+          "in_progress",
+          "checks"
+        ],
+        "title": "ListingUpkeepOut",
         "type": "object"
       },
       "LogoSlot": {
@@ -23108,6 +23497,86 @@
           "observed_at"
         ],
         "title": "ObservationOut",
+        "type": "object"
+      },
+      "OfferIn": {
+        "additionalProperties": false,
+        "properties": {
+          "coupon_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon Code"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "kind": {
+            "const": "offer",
+            "title": "Kind",
+            "type": "string"
+          },
+          "redeem_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://[^\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redeem Url"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "OfferIn",
         "type": "object"
       },
       "OpportunityCandidateOut": {
@@ -26004,6 +26473,81 @@
           "pauses"
         ],
         "title": "PausesOut",
+        "type": "object"
+      },
+      "Period": {
+        "additionalProperties": false,
+        "properties": {
+          "close": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$",
+            "title": "Close",
+            "type": "string"
+          },
+          "day": {
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "open": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$",
+            "title": "Open",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "open",
+          "close"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
+      "PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "category": {
+            "default": "ADDITIONAL",
+            "enum": [
+              "COVER",
+              "PROFILE",
+              "EXTERIOR",
+              "INTERIOR",
+              "PRODUCT",
+              "AT_WORK",
+              "FOOD_AND_DRINK",
+              "MENU",
+              "COMMON_AREA",
+              "ROOMS",
+              "TEAMS",
+              "ADDITIONAL"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "kind": {
+            "const": "photo",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "asset_version_id"
+        ],
+        "title": "PhotoIn",
         "type": "object"
       },
       "PillarIn": {
@@ -38085,6 +38629,69 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "SpecialHoursIn": {
+        "additionalProperties": false,
+        "properties": {
+          "close": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close"
+          },
+          "closed": {
+            "default": false,
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kind": {
+            "const": "special_hours",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          }
+        },
+        "required": [
+          "kind",
+          "day"
+        ],
+        "title": "SpecialHoursIn",
+        "type": "object"
+      },
       "SpendCheckOut": {
         "properties": {
           "acknowledged_at": {
@@ -41423,6 +42030,38 @@
           "plan"
         ],
         "title": "UpcomingOut",
+        "type": "object"
+      },
+      "UpdateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "button": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Button"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "const": "update",
+            "title": "Kind",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "summary"
+        ],
+        "title": "UpdateIn",
         "type": "object"
       },
       "UploadIn": {
@@ -45884,6 +46523,45 @@
           "points"
         ],
         "title": "FactOut",
+        "type": "object"
+      },
+      "mos__api__listing_routes__CheckOut": {
+        "properties": {
+          "facts": {
+            "additionalProperties": true,
+            "description": "A day, a name or a count for the page's words.",
+            "title": "Facts",
+            "type": "object"
+          },
+          "fix": {
+            "description": "The kind of change that settles it.",
+            "enum": [
+              "offer",
+              "update",
+              "hours",
+              "special_hours",
+              "photo"
+            ],
+            "title": "Fix",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "nothing_posted",
+              "offer_ending",
+              "special_day",
+              "no_new_photo"
+            ],
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "fix",
+          "facts"
+        ],
+        "title": "CheckOut",
         "type": "object"
       },
       "mos__api__objective_routes__TargetIn": {
@@ -67778,6 +68456,334 @@
         "summary": "Reject Learning",
         "tags": [
           "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates": {
+      "get": {
+        "operationId": "list_listing_updates_api_v1_orgs__org_id__brands__brand_id__listing_updates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "offer",
+                    "update",
+                    "hours",
+                    "special_hours",
+                    "photo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queued",
+                    "awaiting_approval",
+                    "live",
+                    "unknown",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingUpdateOut"
+                  },
+                  "title": "Response List Listing Updates Api V1 Orgs  Org Id  Brands  Brand Id  Listing Updates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Listing Updates",
+        "tags": [
+          "listing"
+        ]
+      },
+      "post": {
+        "description": "Queue a change to the business listing. The listing update workflow asks the Action\nGateway as this person and sends it through the connector worker; it is ``live`` only\nonce the listing read back shows it.",
+        "operationId": "request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingUpdateOut"
+                }
+              }
+            },
+            "description": "Replay of the same request."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Listing Update",
+        "tags": [
+          "listing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates/{update_id}": {
+      "get": {
+        "operationId": "get_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates__update_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "update_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Update Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Listing Update",
+        "tags": [
+          "listing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-upkeep": {
+      "get": {
+        "description": "Per connected business listing: what this app set and saw confirmed, and what needs\nattention next (``listing_upkeep@1``, in code). Changes made in Google's own app are\nnot read back yet.",
+        "operationId": "listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingUpkeepOut"
+                  },
+                  "title": "Response Listing Upkeep Now Api V1 Orgs  Org Id  Brands  Brand Id  Listing Upkeep Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listing Upkeep Now",
+        "tags": [
+          "listing"
         ]
       }
     },

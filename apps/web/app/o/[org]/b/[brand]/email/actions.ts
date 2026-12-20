@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { tagsOf } from "@/lib/contacts";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { count } from "@/lib/numbers";
 import { withOffset } from "@/lib/publishing";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/email`;
@@ -17,7 +16,7 @@ const EMAIL_MESSAGES: Record<string, string> = {
   adaptation_not_approved: "Only an approved email can be sent.",
   qa_not_passed: "The email's latest checks have not passed.",
   realm_mismatch: "A simulated provider sends to sample contacts only, and a live provider never does.",
-  not_cancellable: "Only a campaign on its way can be cancelled.",
+  not_cancellable: "Only a draft or a campaign on its way can be cancelled. This one has finished.",
   same_subject: "The second subject line is the same as the email's own. Write a different one to test.",
   send_time_too_soon: "Pick a time at least 10 minutes from now, or leave the time empty to send now.",
   send_time_too_late: "Pick a time within the next 60 days.",
@@ -78,10 +77,11 @@ export async function sendCampaign(
   if (result.error) return problem(result.error);
   revalidatePath(`${root(org, brand)}/${campaign}`);
   const row = result.data;
-  if (row.status === "failed") return { error: row.reason ?? "Your rules, AI permissions or pause settings did not allow this send." };
-  if (row.status === "awaiting_approval") return { ok: "Waiting for approval: it is sent once someone approves it." };
-  if (row.send_at) return { ok: `Scheduled for ${count(row.recipient_count)} recipients.` };
-  return { ok: `Queued for ${count(row.recipient_count)} recipients. It goes out in batches.` };
+  // The send card goes once the campaign leaves draft, so the page says what happened (?done=).
+  // A refusal shows as the campaign's reason at the top of the page.
+  if (row.status === "failed") redirect(`${root(org, brand)}/${campaign}`);
+  const done = row.status === "awaiting_approval" ? "approval" : row.send_at ? "scheduled" : "queued";
+  redirect(`${root(org, brand)}/${campaign}?done=${done}`);
 }
 
 /** Sends one copy to the person asking, at their own sign-in address. */
@@ -109,6 +109,7 @@ export async function cancelCampaign(
   org: string,
   brand: string,
   campaign: string,
+  draft: boolean,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
@@ -118,5 +119,6 @@ export async function cancelCampaign(
   });
   if (result.error) return problem(result.error);
   revalidatePath(`${root(org, brand)}/${campaign}`);
-  return { ok: "Cancelled. Recipients not reached yet are skipped." };
+  revalidatePath(root(org, brand));
+  redirect(`${root(org, brand)}/${campaign}?done=${draft ? "discarded" : "cancelled"}`);
 }

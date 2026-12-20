@@ -57,3 +57,40 @@ export async function emailMeDaily(org: string, brand: string, _prev: FormState,
   revalidatePath(base(org, brand));
   redirect(`${base(org, brand)}?decided=digest-on`);
 }
+
+/** Saves the signed-in person's own WhatsApp number for notices, with their yes. */
+export async function saveMyNumber(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { phone: optional(form, "phone") ?? "", consent: form.get("consent") === "yes" },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}?decided=number-saved`);
+}
+
+/** Removes the signed-in person's own WhatsApp number; their WhatsApp digest stops. */
+export async function removeMyNumber(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp", {
+    params: { path: { org_id: org, brand_id: brand } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}?decided=number-removed`);
+}
+
+/** Turns on the signed-in person's own daily WhatsApp message of what waits for them. */
+export async function whatsappMeDaily(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const made = digestPayload(form, "whatsapp");
+  if ("error" in made) return { error: made.error };
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: made.body,
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}?decided=whatsapp-on`);
+}

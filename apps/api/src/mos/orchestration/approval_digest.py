@@ -58,6 +58,7 @@ class ApprovalDigestActivities:
     store: ObjectStore
     tokens: TokenConfig | None
     sender: NoticeSender | None
+    whatsapp: NoticeSender | None = None
 
     @activity.defn(name="approval_digest_send")
     async def send(self, request: ApprovalDigestRequest) -> ApprovalDigestReport:
@@ -66,7 +67,13 @@ class ApprovalDigestActivities:
         ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
         async with tenant_session(ctx, self.maker) as session:
             done = await sending.send(
-                session, ctx, self.store, self.tokens, self.sender, request.digest_id
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                self.sender,
+                request.digest_id,
+                whatsapp=self.whatsapp,
             )
         return ApprovalDigestReport(status=done.status, reason=done.reason)
 

@@ -45,7 +45,7 @@ export default async function BrandShell({
   const client = await api(`${base}/home`);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
-  const [me, organization, brands, pauses, deletion, waiting, plan, others] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -66,6 +66,11 @@ export default async function BrandShell({
     client
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? null)
+      .catch(() => null),
+    // The business's logo on the account button: a failure shows the plain icon.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/logo", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data?.url ?? null)
       .catch(() => null),
     // The account switcher's other accounts and their businesses: asked only when there are
     // several, so a single account costs no extra call (its own businesses come from /me).
@@ -125,6 +130,7 @@ export default async function BrandShell({
       canAddAccount={canAddAccount(signedIn)}
       theme={theme}
       savedNav={savedNav}
+      logo={logo}
       labels={{
         theme: {
           label: t("theme.label"),

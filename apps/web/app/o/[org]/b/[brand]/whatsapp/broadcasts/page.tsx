@@ -7,7 +7,7 @@ import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import { languageLabel } from "@/lib/whatsapp";
-import { broadcastable, broadcastStatus, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
+import { broadcastable, broadcastStatus, IN_FLIGHT, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
 
 import { createBroadcast } from "../actions";
 import { count } from "@/lib/numbers";
@@ -59,7 +59,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                   {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
                     {b.template_name} · {b.recipient_count ? `${count(b.recipient_count)} people · ` : ""}
-                    {b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}
+                    {IN_FLIGHT.has(b.status) && b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}
                     {when(b.created_at)}
                   </span>
                 </li>

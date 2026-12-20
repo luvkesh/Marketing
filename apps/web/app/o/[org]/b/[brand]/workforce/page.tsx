@@ -14,19 +14,21 @@ import {
   departmentTerm,
   VERSION_STATUS,
 } from "@/lib/workforce";
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
 /** One AI helper as a tile: its picture, what it does, and what it did lately. */
 function AgentTile({
   agent,
   href,
   team,
+  when,
   lead = false,
 }: {
   agent: AgentSummary;
   href: string;
+  /** Shows a moment on the brand's own clock. */
+  when: (iso: string) => string;
   team: React.ReactNode;
   lead?: boolean;
 }) {
@@ -63,6 +65,8 @@ export default async function Workforce({
   params: Promise<{ org: string; brand: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}/workforce`;
   const client = await api(base);
   const view = data(
@@ -128,7 +132,7 @@ export default async function Workforce({
           ) : (
             <ul className="contents">
               {view.cmo.map((a) => (
-                <AgentTile
+                <AgentTile when={when}
                   key={a.id}
                   agent={a}
                   href={href(a.id)}
@@ -151,7 +155,7 @@ export default async function Workforce({
             <h2 className="sr-only">{departmentName(d.key)}</h2>
             <ul className="contents">
               {d.agents.map((a) => (
-                <AgentTile key={a.id} agent={a} href={href(a.id)} team={team(d.key, d.code)} />
+                <AgentTile when={when} key={a.id} agent={a} href={href(a.id)} team={team(d.key, d.code)} />
               ))}
             </ul>
           </section>

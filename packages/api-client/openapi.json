@@ -34455,6 +34455,252 @@
         "title": "RunSummaryOut",
         "type": "object"
       },
+      "SalesAssistantAnswerOut": {
+        "properties": {
+          "agent_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Ref"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The assistant's words, sent or not.",
+            "title": "Answer"
+          },
+          "comment_id": {
+            "format": "uuid",
+            "title": "Comment Id",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "handoff_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "assistant_asked",
+                  "intent",
+                  "not_confident",
+                  "always_human",
+                  "no_product",
+                  "invalid_answer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "product_refs": {
+            "description": "SKUs of the products the answer rests on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Product Refs",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a person answers, or why nothing was done.",
+            "title": "Reason"
+          },
+          "reply_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reply asked of the Action Gateway, if any.",
+            "title": "Reply Id"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "answering",
+              "replied",
+              "drafted",
+              "handed_off",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "comment_id",
+          "status",
+          "answer",
+          "intent",
+          "confidence",
+          "product_refs",
+          "handoff_code",
+          "reason",
+          "agent_ref",
+          "reply_id",
+          "data_realm",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "SalesAssistantAnswerOut",
+        "type": "object"
+      },
+      "SalesAssistantIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "SalesAssistantIn",
+        "type": "object"
+      },
+      "SalesAssistantOut": {
+        "properties": {
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "level": {
+            "description": "The brand's autonomy level for WhatsApp replies (1 to 5).",
+            "title": "Level",
+            "type": "integer"
+          },
+          "products": {
+            "description": "Active products in the catalog it answers from.",
+            "title": "Products",
+            "type": "integer"
+          },
+          "ready": {
+            "description": "The assistant passed its evaluation; it cannot be turned on before.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "sends_alone": {
+            "description": "At this level a routine answer goes out without a person.",
+            "title": "Sends Alone",
+            "type": "boolean"
+          },
+          "waiting": {
+            "description": "Messages it is reading now.",
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "ready",
+          "products",
+          "level",
+          "sends_alone",
+          "waiting",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "SalesAssistantOut",
+        "type": "object"
+      },
       "SalesImportIn": {
         "properties": {
           "csv": {
@@ -87228,6 +87474,211 @@
         "summary": "Get Review",
         "tags": [
           "weekly review"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant": {
+      "get": {
+        "operationId": "get_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesAssistantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Sales Assistant",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "put": {
+        "description": "Turn the assistant on or off. Refused while it has not passed its evaluation\n(``assistant_not_ready``) or the catalog is empty (``no_products``).",
+        "operationId": "set_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesAssistantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesAssistantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Sales Assistant",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers": {
+      "get": {
+        "description": "What the assistant did with each message, newest first (at most 200).",
+        "operationId": "list_sales_assistant_answers_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_answers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "comment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SalesAssistantAnswerOut"
+                  },
+                  "title": "Response List Sales Assistant Answers Api V1 Orgs  Org Id  Brands  Brand Id  Whatsapp Assistant Answers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sales Assistant Answers",
+        "tags": [
+          "conversations"
         ]
       }
     },

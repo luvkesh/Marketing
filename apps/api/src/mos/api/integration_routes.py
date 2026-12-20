@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
+from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
-from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow

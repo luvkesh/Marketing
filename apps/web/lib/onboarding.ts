@@ -7,6 +7,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import type { Category } from "./objectives";
+import { todayIn } from "./when";
 
 export type StepKey = "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
 
@@ -148,11 +149,11 @@ export const QUICK_GOALS: readonly { name: string; category: Category; hint: str
 ];
 
 /**
- * The twelve months starting `today` (India time), as goal dates. Not the calendar year: a
+ * The twelve months starting `today` on the brand's clock, as goal dates. Not the calendar year: a
  * business that signs up in December would get goals that end within days.
  */
-export function nextTwelveMonths(today: Date): { start: string; end: string } {
-  const start = today.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+export function nextTwelveMonths(today: Date, timeZone: string): { start: string; end: string } {
+  const start = todayIn(timeZone, today);
   const [y, m, d] = start.split("-").map(Number) as [number, number, number];
   // The day before the same date next year (29 Feb rolls to 1 Mar, so its year ends 28 Feb).
   const end = new Date(Date.UTC(y + 1, m - 1, d) - 86_400_000).toISOString().slice(0, 10);

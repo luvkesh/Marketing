@@ -12,6 +12,7 @@
   --sg-line: #e3e7ee;
   --sg-fg: #1f1f1f;
   --sg-muted: #444746;
+  /* Small grey text: dark enough to read on the soft grey panels (4.5:1 or better). */
   --sg-dim: #5f6368;
   --sg-surface: #ffffff;
   --sg-header: rgb(255 255 255 / 0.8);
@@ -429,35 +430,30 @@
   background: var(--sg-soft);
 }
 .sg-pain-text {
-  position: relative;
   font-weight: 600;
   font-size: 17px;
-}
-/* A gradient line strikes each pain through, as if crossed off a list. */
-.sg-pain-text::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  top: 55%;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--sg-gradient);
-  transform-origin: left;
+  /* A gradient line strikes each pain through, as if crossed off a list. It is drawn as the
+     text's own background, so words that wrap onto a second line are struck on both lines. */
+  padding: 0 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: var(--sg-gradient);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 3px;
   animation: sg-strike 5s ease-in-out infinite;
-  animation-delay: inherit;
 }
 @keyframes sg-strike {
   0%,
   20% {
-    transform: scaleX(0);
+    background-size: 0% 3px;
   }
   40%,
   85% {
-    transform: scaleX(1);
+    background-size: 100% 3px;
   }
   100% {
-    transform: scaleX(0);
+    background-size: 0% 3px;
   }
 }
 
@@ -496,6 +492,15 @@
   right: -14px;
   z-index: 2;
 }
+/* On a phone the picture sits above the window instead of covering its label. */
+@media (max-width: 639px) {
+  .sg-stage-icon {
+    width: 76px;
+    height: 76px;
+    top: -42px;
+    right: -6px;
+  }
+}
 
 .sg-window {
   color: var(--sg-fg);
@@ -525,7 +530,7 @@
   background: var(--sg-gradient);
 }
 .sg-tag-live {
-  background: #1e8e3e;
+  background: #188038;
 }
 
 /* Plan: a calendar filling itself in. */
@@ -975,19 +980,24 @@
 /* The audio tour's player: a small card fixed to the bottom while the tour runs. */
 .sg-tour {
   position: fixed;
-  left: 50%;
+  right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 30;
-  width: min(34rem, calc(100vw - 1.5rem));
-  transform: translateX(-50%);
+  width: min(23rem, calc(100vw - 2rem));
   overflow: hidden;
   border: 1px solid var(--sg-line);
-  border-radius: 1.25rem;
+  border-radius: 1.1rem;
   background: var(--sg-tour);
   backdrop-filter: blur(16px);
   box-shadow: 0 24px 60px -20px rgb(20 18 43 / 0.45);
-  padding: 1.1rem 1rem 0.8rem 1.25rem;
+  padding: 0.85rem 0.6rem 0.6rem 1rem;
   color: var(--sg-fg);
+}
+.sg-tour-words {
+  margin: 0.15rem 0.4rem 0.6rem 0;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
 }
 .sg-tour-bar {
   position: absolute;
@@ -1006,11 +1016,24 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 999px;
   color: var(--sg-fg);
   transition: background 150ms;
+}
+.sg-tour-cc {
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem;
+  padding: 0 0.2rem;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+.sg-tour-btn[data-on] {
+  background: var(--sg-soft);
+  color: var(--sg-fg-strong);
 }
 .sg-tour-btn:hover:not(:disabled) {
   background: var(--sg-soft);
@@ -1035,5 +1058,8 @@
   }
   .sg-line {
     stroke-dashoffset: 0;
+  }
+  .sg-pain-text {
+    background-size: 100% 3px;
   }
 }

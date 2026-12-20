@@ -278,8 +278,12 @@ export default async function BrandHome({
             footer={
               done === steps.length ? (
                 <More href={`${base}/objectives`}>See your goals</More>
+              ) : profile === null ? (
+                <More href={`${base}/setup`}>Start the guided setup</More>
               ) : (
-                <More href={`${base}/setup`}>Finish setup</More>
+                // The steps counted here are the "Brand setup" list further down this page, not
+                // the guided setup's own steps, so the link goes to that list.
+                <More href="#setup">See what&apos;s left</More>
               )
             }
           >

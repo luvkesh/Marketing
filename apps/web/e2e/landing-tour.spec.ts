@@ -1,32 +1,35 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { TOUR } from "../lib/site";
 
-test("landing page audio tour: silent until asked, then plays each part's recording and can be paused, skipped and closed", async ({
-  page,
-}) => {
-  // Record what would be played instead of playing sound: the test browser has no speakers.
+// Record what would be played instead of playing sound: the test browser has no speakers.
+async function recordSound(page: Page) {
   await page.addInitScript(() => {
     const played: string[] = [];
-    const pauses: string[] = [];
-    Object.assign(window, { __played: played, __pauses: pauses, __last: null });
+    Object.assign(window, { __played: played, __last: null });
     HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
       played.push(new URL(this.src).pathname);
       Object.assign(window, { __last: this });
       return Promise.resolve();
     };
-    HTMLMediaElement.prototype.pause = function pause(this: HTMLMediaElement) {
-      pauses.push(this.src ? new URL(this.src).pathname : "");
-    };
+    HTMLMediaElement.prototype.pause = () => undefined;
   });
-  const played = () => page.evaluate(() => (window as unknown as { __played: string[] }).__played);
-  const pauses = () => page.evaluate(() => (window as unknown as { __pauses: string[] }).__pauses);
-  const finishPart = () =>
-    page.evaluate(() => (window as unknown as { __last: HTMLMediaElement }).__last.dispatchEvent(new Event("ended")));
-  const say = (i: number) => TOUR[i]?.say ?? "";
-  const audio = (i: number) => TOUR[i]?.audio ?? "";
+}
 
-  // No recording is fetched before the visitor asks for the tour.
+const played = (page: Page) => page.evaluate(() => (window as unknown as { __played: string[] }).__played);
+const isMuted = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __last: HTMLMediaElement }).__last.muted);
+const finishPart = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __last: HTMLMediaElement }).__last.dispatchEvent(new Event("ended")));
+const scrollTo = (page: Page, id: string) =>
+  page.evaluate((target) => {
+    const el = document.getElementById(target);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3, behavior: "instant" });
+  }, id);
+const audio = (i: number) => TOUR[i]?.audio ?? "";
+
+test("landing page audio tour: silent until asked, then plays each part as the visitor scrolls to it", async ({ page }) => {
+  await recordSound(page);
   const fetched: string[] = [];
   page.on("request", (r) => {
     if (r.url().includes("/landing/tour/")) fetched.push(r.url());
@@ -34,35 +37,54 @@ test("landing page audio tour: silent until asked, then plays each part's record
   await page.goto("/");
   const player = page.getByRole("region", { name: "Audio tour" });
   await expect(player).toBeHidden();
-  expect(await played()).toEqual([]);
+  expect(await played(page)).toEqual([]);
   expect(fetched).toEqual([]);
 
   await page.getByRole("button", { name: "Listen to the tour" }).click();
-  await expect(player).toContainText(say(0));
   await expect(player).toContainText(`1 of ${TOUR.length}`);
-  await expect.poll(played).toEqual([audio(0)]);
+  await expect.poll(() => played(page)).toEqual([audio(0)]);
 
-  // When one part has played, the next starts by itself and its part of the page is shown.
-  await finishPart();
-  await expect(player).toContainText(say(1));
-  await expect.poll(played).toEqual([audio(0), audio(1)]);
+  // Captions are off until CC is pressed.
+  await expect(player).not.toContainText(TOUR[0]?.say ?? "");
+  await page.getByRole("button", { name: "Captions" }).click();
+  await expect(player).toContainText(TOUR[0]?.say ?? "");
+  await expect(page.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "true");
 
-  await page.getByRole("button", { name: "Next part" }).click();
-  await expect(player).toContainText(say(2));
-  await expect(page.getByRole("heading", { name: "It plans your month." })).toBeInViewport();
-  await expect.poll(async () => (await played()).at(-1)).toBe(audio(2));
+  // The player sits at the bottom right.
+  const box = await player.boundingBox();
+  const view = page.viewportSize();
+  expect(box && view && box.x + box.width).toBeGreaterThan((view?.width ?? 0) - 40);
+  expect(box && view && box.x).toBeGreaterThan((view?.width ?? 0) / 2);
 
-  // Pausing stops the sound; resuming carries on with the same part.
+  // When a part ends the page stays where it is and the tour waits for the visitor to scroll.
+  const y = await page.evaluate(() => window.scrollY);
+  await finishPart(page);
+  await expect(player).toContainText("Scroll on for the next part");
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  expect(await played(page)).toEqual([audio(0)]);
+
+  await scrollTo(page, "pain-title");
+  await expect(player).toContainText(`2 of ${TOUR.length}`);
+  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(1));
+  await expect(player).toContainText(TOUR[1]?.say ?? "");
+
+  // Mute keeps the tour going without sound.
+  // Its button says whose sound it is: the video above has its own "Turn sound on".
+  await page.getByRole("button", { name: "Mute the tour", exact: true }).click();
+  expect(await isMuted(page)).toBe(true);
+  await page.getByRole("button", { name: "Unmute the tour", exact: true }).click();
+  expect(await isMuted(page)).toBe(false);
+
+  // While paused, scrolling plays nothing; resuming plays the part now in view.
   await page.getByRole("button", { name: "Pause the tour" }).click();
-  await expect.poll(async () => (await pauses()).at(-1)).toBe(audio(2));
-  const before = (await played()).length;
+  const before = (await played(page)).length;
+  await scrollTo(page, "feature-plan");
+  await expect(player).toContainText(`3 of ${TOUR.length}`);
+  await page.waitForTimeout(300);
+  expect((await played(page)).length).toBe(before);
   await page.getByRole("button", { name: "Resume the tour" }).click();
-  await expect.poll(async () => (await played()).length).toBe(before + 1);
-  expect((await played()).at(-1)).toBe(audio(2));
-
-  await page.getByRole("button", { name: "Previous part" }).click();
-  await expect(player).toContainText(say(1));
-  await expect.poll(async () => (await played()).at(-1)).toBe(audio(1));
+  await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(2));
 
   await page.keyboard.press("Escape");
   await expect(player).toBeHidden();
@@ -76,7 +98,5 @@ test("landing page audio tour: shows the words when a recording cannot play", as
   await page.getByRole("button", { name: "Listen to the tour" }).click();
   const player = page.getByRole("region", { name: "Audio tour" });
   await expect(player).toContainText(TOUR[0]?.say ?? "");
-  await expect(player).toContainText("shown as text");
-  await page.getByRole("button", { name: "Next part" }).click();
-  await expect(player).toContainText(TOUR[1]?.say ?? "");
+  await expect(player).toContainText("words are shown");
 });

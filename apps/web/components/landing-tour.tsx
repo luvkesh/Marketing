@@ -1,44 +1,58 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { TOUR } from "@/lib/site";
 
-function show(target: string): void {
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById(target)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+/**
+ * The part of the page the visitor is reading: the last tour part whose heading has come up
+ * past 60% of the window's height. The parts are in page order, so this follows the scroll.
+ */
+function sectionInView(): number {
+  const line = window.innerHeight * 0.6;
+  let at = 0;
+  TOUR.forEach((step, i) => {
+    const el = document.getElementById(step.target);
+    if (el && el.getBoundingClientRect().top <= line) at = i;
+  });
+  return at;
 }
 
 /**
  * The landing page's audio tour (lib/site.ts TOUR). Nothing loads or plays until the visitor
- * presses "Listen to the tour"; then each step scrolls its part of the page into view and plays
- * its recording (public/landing/tour/, one warm recorded voice for everyone instead of the
- * browser's own voices). The words are also shown in the player, which is the whole tour when
- * a recording cannot play. The player is placed at the page's root, because the hero section
- * it is opened from is its own stacking layer and later sections would cover it.
+ * presses "Listen to the tour". After that the page never moves by itself: each part's
+ * recording (public/landing/tour/) plays when the visitor scrolls to its part of the page, and
+ * the tour waits there until they scroll on. The small player sits at the bottom right with
+ * play/pause, mute, captions (off until CC is pressed) and close. When a recording cannot play,
+ * the captions come on so the words are still there. The player is placed at the page's root,
+ * because the hero section it is opened from is its own stacking layer.
  */
 export function LandingTour() {
-  const [index, setIndex] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [captions, setCaptions] = useState(false);
+  const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
   const [host, setHost] = useState<Element | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   // One element for the whole tour: a browser lets it play once the visitor has pressed play on it.
   const audio = useRef<HTMLAudioElement | null>(null);
-  // The part whose recording the element holds now, so a step is never started twice.
+  // The part whose recording the element holds now, so a part is never started twice in a row.
   const loaded = useRef<number | null>(null);
 
   const player = useCallback((): HTMLAudioElement => {
     if (audio.current) return audio.current;
     const el = new Audio();
     el.preload = "auto";
-    el.addEventListener("ended", () => {
-      setIndex((i) => (i === null || i + 1 >= TOUR.length ? null : i + 1));
+    el.addEventListener("ended", () => setFinished(true));
+    el.addEventListener("error", () => {
+      if (el.getAttribute("src")) setFailed(true);
     });
-    el.addEventListener("error", () => setFailed(true));
     audio.current = el;
     return el;
   }, []);
@@ -49,6 +63,7 @@ export function LandingTour() {
       if (!step) return;
       const el = player();
       loaded.current = i;
+      setFinished(false);
       el.src = step.audio;
       // The product video's commentary goes quiet while the tour talks.
       announceSound("tour");
@@ -74,19 +89,33 @@ export function LandingTour() {
 
   const close = useCallback(() => {
     stop();
-    setIndex(null);
+    setOpen(false);
     setPaused(false);
+    setFinished(false);
     setFailed(false);
     opener.current?.focus();
   }, [stop]);
 
-  const step = index === null ? undefined : TOUR[index];
+  // Follow the visitor's scrolling: a new part of the page plays its part of the tour.
+  useEffect(() => {
+    if (!open) return;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setIndex(sectionInView()));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [open]);
 
   useEffect(() => {
-    if (index === null || !step) return;
-    show(step.target);
-    if (loaded.current !== index) start(index);
-  }, [index, step, start]);
+    if (open && !paused && loaded.current !== index) start(index);
+  }, [open, paused, index, start]);
 
   // And the tour waits, paused, when the visitor turns the video's sound on.
   useEffect(
@@ -99,7 +128,7 @@ export function LandingTour() {
   );
 
   useEffect(() => {
-    if (index === null) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
@@ -113,30 +142,45 @@ export function LandingTour() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pagehide", onHide);
     };
-  }, [index, close]);
+  }, [open, close]);
 
   useEffect(() => stop, [stop]);
 
-  const go = (to: number) => {
-    const i = Math.min(Math.max(to, 0), TOUR.length - 1);
+  const begin = (from: Element) => {
+    setHost(from.closest(".sg") ?? document.body);
+    const i = sectionInView();
+    setIndex(i);
     setPaused(false);
+    setOpen(true);
     // Started here, inside the press, because some browsers only let sound start from one.
     start(i);
-    setIndex(i);
   };
 
   const togglePause = () => {
-    const el = audio.current;
-    if (!el) return;
     if (paused) {
       setPaused(false);
-      announceSound("tour");
-      el.play().catch(() => setFailed(true));
+      // Scrolled to another part while paused: that part starts; otherwise carry on.
+      if (loaded.current === index && !finished) {
+        announceSound("tour");
+        audio.current?.play().catch(() => setFailed(true));
+      } else start(index);
     } else {
       setPaused(true);
-      el.pause();
+      audio.current?.pause();
     }
   };
+
+  const toggleMute = () => {
+    setMuted((m) => {
+      const next = !m;
+      player().muted = next;
+      return next;
+    });
+  };
+
+  const step = TOUR[index];
+  const showWords = captions || failed;
+  const last = index === TOUR.length - 1;
 
   return (
     <>
@@ -144,64 +188,67 @@ export function LandingTour() {
         ref={opener}
         type="button"
         className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]"
-        aria-expanded={index !== null}
+        aria-expanded={open}
         onClick={(e) => {
-          setHost(e.currentTarget.closest(".sg") ?? document.body);
-          if (index === null) go(0);
-          else close();
+          if (open) close();
+          else begin(e.currentTarget);
         }}
       >
         <Volume2 className="size-4" aria-hidden="true" />
         Listen to the tour
       </button>
 
-      {index !== null && step && host ? createPortal(
+      {open && step && host ? createPortal(
         <section aria-label="Audio tour" className="sg-tour">
           <div className="sg-tour-bar" aria-hidden="true">
             <span style={{ width: `${((index + 1) / TOUR.length) * 100}%` }} />
           </div>
-          <div className="flex items-start gap-3">
+          {showWords ? (
+            <p className="sg-tour-words" aria-live="polite">
+              {step.say}
+            </p>
+          ) : null}
+          {failed ? <p className="sg-dim mb-2 text-xs">The sound could not play here, so the words are shown.</p> : null}
+          <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1 text-left">
-              <p className="sg-eyebrow">
+              <p className="sg-eyebrow truncate">
                 {step.label} · {index + 1} of {TOUR.length}
               </p>
-              <p className="mt-1.5 text-[15px] leading-relaxed">{step.say}</p>
-              {failed ? (
-                <p className="sg-dim mt-1.5 text-xs">The sound could not play here, so the tour is shown as text.</p>
-              ) : null}
+              <p className="sg-dim truncate text-xs" aria-live="polite">
+                {paused ? "Paused" : finished ? (last ? "That's the tour. Thanks for listening!" : "Scroll on for the next part") : "Playing"}
+              </p>
             </div>
+            <button
+              type="button"
+              className="sg-tour-btn sg-tour-btn-main"
+              aria-label={paused ? "Resume the tour" : "Pause the tour"}
+              onClick={togglePause}
+            >
+              {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="sg-tour-btn"
+              aria-label={muted ? "Unmute the tour" : "Mute the tour"}
+              aria-pressed={muted}
+              onClick={toggleMute}
+            >
+              {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="sg-tour-btn"
+              aria-label="Captions"
+              aria-pressed={captions}
+              data-on={captions || undefined}
+              onClick={() => setCaptions((c) => !c)}
+            >
+              <span className="sg-tour-cc" aria-hidden="true">
+                CC
+              </span>
+            </button>
             <button type="button" className="sg-tour-btn" aria-label="Close the tour" onClick={close}>
               <X className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              className="sg-tour-btn"
-              aria-label="Previous part"
-              disabled={index === 0}
-              onClick={() => go(index - 1)}
-            >
-              <ChevronLeft className="size-5" aria-hidden="true" />
-            </button>
-            {failed ? null : (
-              <button
-                type="button"
-                className="sg-tour-btn sg-tour-btn-main"
-                aria-label={paused ? "Resume the tour" : "Pause the tour"}
-                onClick={togglePause}
-              >
-                {paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
-              </button>
-            )}
-            <button
-              type="button"
-              className="sg-tour-btn"
-              aria-label="Next part"
-              disabled={index === TOUR.length - 1}
-              onClick={() => go(index + 1)}
-            >
-              <ChevronRight className="size-5" aria-hidden="true" />
             </button>
           </div>
         </section>,

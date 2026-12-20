@@ -13,7 +13,7 @@ from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.creative import assets, generations, licences, renders, templates
+from mos.creative import assets, brand_logo, generations, licences, renders, templates
 from mos.creative.inspect import IMAGE_TYPES
 from mos.creative.models import MAX_TAGS, AssetLicense, AssetVersion, CreativeAsset
 from mos.model_gateway.media import ASPECT_RATIOS, MAX_PROMPT, MAX_SEED, ImageRequest
@@ -573,3 +573,19 @@ async def render_template(
             assets.verify, maker, s.ctx, store, scanner, limits, s.brand_id, made.version.id
         )
     return out
+
+
+class BrandLogoOut(BaseModel):
+    url: str = Field(description="A short-lived link (an hour) to the picture.")
+    source: Literal["library", "website"] = Field(
+        description="library: a logo kept in the media library; website: the first logo the "
+        "latest website scan found, until one is kept."
+    )
+
+
+@router.get("/logo", response_model=BrandLogoOut | None)
+async def get_brand_logo(s: Read, maker: Maker, store: Store) -> BrandLogoOut | None:
+    """The brand's logo for the app's top bar, or null when it has none yet."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await brand_logo.logo(session, store, s.brand_id)
+        return BrandLogoOut(url=found.url, source=found.source) if found is not None else None

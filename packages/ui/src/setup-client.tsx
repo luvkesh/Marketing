@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, useId, useState } from "react";
+import { ImageOff, Plus, X } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "./cn";
 
@@ -150,7 +150,7 @@ export function RangeChoice({
           value={at}
           aria-valuetext={stop?.label}
           onChange={(e) => setAt(Number(e.target.value))}
-          style={{ "--fill": `${fill}%` } as CSSProperties}
+          style={{ "--at": fill / 100 } as CSSProperties}
         />
         <input type="hidden" name={name} value={stop?.value ?? ""} />
       </div>
@@ -159,5 +159,54 @@ export function RangeChoice({
         <span>{stops[stops.length - 1]?.label}</span>
       </div>
     </div>
+  );
+}
+
+/**
+ * A picture from another site (the business's own website, read by the setup scan). If the
+ * browser cannot load it (the site blocks other pages from showing it, or it has moved), a calm
+ * `mos-picture-missing` tile takes its place instead of the browser's broken-image frame.
+ * No referrer is sent, so sites that refuse pictures shown on other pages still serve them.
+ */
+export function SitePicture({
+  src,
+  alt,
+  className,
+  missingClassName,
+  missingLabel = "Can't show this one",
+}: {
+  src: string;
+  alt: string;
+  /** Classes for the picture itself. */
+  className?: string;
+  /** Classes for the stand-in tile, e.g. to fill a photo tile's square. */
+  missingClassName?: string;
+  missingLabel?: string;
+}) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [missing, setMissing] = useState(false);
+  // A picture that failed before the page came alive never fires onError again: check it once.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setMissing(true);
+  }, []);
+  if (missing) {
+    return (
+      <span className={cn("mos-picture-missing", missingClassName)} role="img" aria-label={`${alt} (could not be shown)`}>
+        <ImageOff aria-hidden="true" className="size-4" />
+        <span>{missingLabel}</span>
+      </span>
+    );
+  }
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setMissing(true)}
+    />
   );
 }

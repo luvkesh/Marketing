@@ -57,6 +57,14 @@
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0.12);
+  /* Liquid glass slider (mos-range, mos-stops): the open track and the clear glass knob. */
+  --mos-range-track: rgb(255 255 255 / 0.92);
+  --mos-range-track-edge: rgb(0 0 0 / 0.1);
+  --mos-knob-fill: rgb(255 255 255 / 0.16);
+  --mos-knob-rim: rgb(255 255 255 / 0.95);
+  --mos-knob-edge: rgb(0 0 0 / 0.22);
+  --mos-knob-sheen: rgb(255 255 255 / 0.6);
+  --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.12);
   --mos-field: rgb(255 255 255 / 0.7);
   /* Elevation: three soft levels (cards, popovers, panels). */
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.04);
@@ -102,6 +110,13 @@
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
+  --mos-range-track: rgb(255 255 255 / 0.14);
+  --mos-range-track-edge: rgb(0 0 0 / 0.5);
+  --mos-knob-fill: rgb(255 255 255 / 0.07);
+  --mos-knob-rim: rgb(255 255 255 / 0.42);
+  --mos-knob-edge: rgb(0 0 0 / 0.6);
+  --mos-knob-sheen: rgb(255 255 255 / 0.22);
+  --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
   --mos-field: rgb(255 255 255 / 0.06);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -142,6 +157,13 @@
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
+    --mos-range-track: rgb(255 255 255 / 0.14);
+    --mos-range-track-edge: rgb(0 0 0 / 0.5);
+    --mos-knob-fill: rgb(255 255 255 / 0.07);
+    --mos-knob-rim: rgb(255 255 255 / 0.42);
+    --mos-knob-edge: rgb(0 0 0 / 0.6);
+    --mos-knob-sheen: rgb(255 255 255 / 0.22);
+    --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
     --mos-field: rgb(255 255 255 / 0.06);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -243,15 +265,35 @@
    is Caveat, handwriting for a word or two worth circling; `mos-premium` is
    Instrument Serif, for titles that should feel premium. Fonts are
    self-hosted (Fontsource, OFL) and loaded once in the app's root layout. */
+/* A highlighter stroke: a slightly tilted, marker-gold swipe behind the lower two thirds of
+   the words, with soft, uneven ends like a real pen stroke. It is drawn behind the text
+   (::before, under an isolated stacking context), so the words stay on top and readable
+   in both themes. Its own line box (inline-block, line-height 1) keeps the stroke on the
+   words at every size; on a narrow screen the words wrap onto their own line. */
 .mos-hand {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
   font-family: var(--font-hand);
   font-weight: 600;
-  font-size: 1.6em;
-  line-height: 0.8;
+  font-size: 1.3em;
+  line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
-  background-image: linear-gradient(transparent 62%, rgb(212 167 58 / 0.32) 62%, rgb(212 167 58 / 0.32) 92%, transparent 92%);
-  padding-inline: 0.12em;
+  max-width: 100%;
+  padding-inline: 0.12em 0.16em;
+}
+.mos-hand::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.34em -0.06em 0.02em -0.1em;
+  border-radius: 0.5em 0.22em 0.6em 0.18em / 0.6em 0.4em 0.5em 0.4em;
+  background:
+    linear-gradient(97deg, rgb(255 196 61 / 0.25), rgb(255 196 61 / 0.7) 6%, rgb(255 186 45 / 0.62) 55%, rgb(255 196 61 / 0.7) 94%, rgb(255 196 61 / 0.2)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 45%);
+  transform: rotate(-1.6deg) skewX(-10deg);
+  pointer-events: none;
 }
 .mos-premium {
   font-family: var(--font-premium);
@@ -453,86 +495,124 @@ em.mos-premium {
   padding-inline: 0.375rem;
 }
 
-/* A liquid glass range slider. Set the filled share with an inline
-   style={{ "--value": `${percent}%` }} (a run-time value), e.g.
-   <input type="range" className="mos-range" />. */
+/* A liquid glass range slider: a slim emerald track and a clear glass pill knob that the
+   track shows through (owner, 2026-12-20: "Liquid Glass style ... everywhere"). Set where
+   the knob is as a share from 0 to 1 with an inline style={{ "--at": share }} (a run-time
+   value), e.g. <input type="range" className="mos-range" />; the green fill then ends under
+   the knob's middle. mos-stops (setup kit) shares this look. */
 .mos-range {
-  --value: 50%;
+  --at: 0.5;
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  height: 28px;
+  height: 32px;
   background: transparent;
   cursor: pointer;
 }
-.mos-range::-webkit-slider-runnable-track {
-  height: 10px;
+.mos-range::-webkit-slider-runnable-track,
+.mos-stops::-webkit-slider-runnable-track {
+  height: 8px;
   border-radius: 999px;
-  border: 1px solid var(--mos-liquid-rim);
   background:
-    linear-gradient(90deg, #0a7d56, #07704d) 0 / var(--value) 100% no-repeat,
-    linear-gradient(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.2)),
-    var(--mos-liquid-fill);
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), inset 0 1px 2px rgb(0 0 0 / 0.08);
+    linear-gradient(90deg, #0a7d56, #13915f) 0 / calc(var(--at) * 100% + (0.5 - var(--at)) * 46px) 100%
+      no-repeat,
+    var(--mos-range-track);
+  box-shadow: 0 0 0 0.5px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
-.mos-range::-moz-range-track {
-  height: 10px;
+.mos-range::-moz-range-track,
+.mos-stops::-moz-range-track {
+  height: 8px;
   border-radius: 999px;
-  border: 1px solid var(--mos-liquid-rim);
-  background: linear-gradient(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.2)), var(--mos-liquid-fill);
-  box-shadow: var(--mos-liquid-shine), 0 0 0 0.5px var(--mos-liquid-edge), inset 0 1px 2px rgb(0 0 0 / 0.08);
+  background: var(--mos-range-track);
+  box-shadow: 0 0 0 0.5px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
-.mos-range::-moz-range-progress {
-  height: 10px;
+.mos-range::-moz-range-progress,
+.mos-stops::-moz-range-progress {
+  height: 8px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0a7d56, #07704d);
+  background: linear-gradient(90deg, #0a7d56, #13915f);
 }
-.mos-range::-webkit-slider-thumb {
+/* The knob: see-through glass with a bright rim, a light caught at the top-left, a diagonal
+   sheen and a soft shadow underneath. */
+.mos-range::-webkit-slider-thumb,
+.mos-stops::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -8px;
+  width: 46px;
+  height: 28px;
+  margin-top: -10px;
   border-radius: 999px;
-  border: 1px solid var(--mos-liquid-rim);
+  border: 1px solid var(--mos-knob-rim);
   background:
-    radial-gradient(circle at 50% 28%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 60%),
-    linear-gradient(180deg, #ffffff, #e9e9ee);
+    linear-gradient(118deg, transparent 34%, var(--mos-knob-sheen) 47%, transparent 60%),
+    radial-gradient(90% 70% at 28% 8%, var(--mos-knob-sheen), transparent 55%),
+    var(--mos-knob-fill);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    0 0 0 0.5px rgb(0 0 0 / 0.12),
-    0 3px 10px rgb(0 0 0 / 0.22);
+    inset 0 1px 1px var(--mos-knob-rim),
+    inset 0 -3px 6px rgb(0 0 0 / 0.06),
+    0 0 0 0.5px var(--mos-knob-edge),
+    var(--mos-knob-shadow);
+  transition: transform 0.15s ease;
 }
-.mos-range::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
+.mos-range::-moz-range-thumb,
+.mos-stops::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 46px;
+  height: 28px;
   border-radius: 999px;
-  border: 1px solid var(--mos-liquid-rim);
+  border: 1px solid var(--mos-knob-rim);
   background:
-    radial-gradient(circle at 50% 28%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 60%),
-    linear-gradient(180deg, #ffffff, #e9e9ee);
+    linear-gradient(118deg, transparent 34%, var(--mos-knob-sheen) 47%, transparent 60%),
+    radial-gradient(90% 70% at 28% 8%, var(--mos-knob-sheen), transparent 55%),
+    var(--mos-knob-fill);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    0 0 0 0.5px rgb(0 0 0 / 0.12),
-    0 3px 10px rgb(0 0 0 / 0.22);
+    inset 0 1px 1px var(--mos-knob-rim),
+    inset 0 -3px 6px rgb(0 0 0 / 0.06),
+    0 0 0 0.5px var(--mos-knob-edge),
+    var(--mos-knob-shadow);
+  transition: transform 0.15s ease;
 }
-.mos-range:focus-visible {
+.mos-range:active::-webkit-slider-thumb,
+.mos-stops:active::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+.mos-range:active::-moz-range-thumb,
+.mos-stops:active::-moz-range-thumb {
+  transform: scale(1.08);
+}
+.mos-range:focus-visible,
+.mos-stops:focus-visible {
   outline: none;
 }
-.mos-range:focus-visible::-webkit-slider-thumb {
+.mos-range:focus-visible::-webkit-slider-thumb,
+.mos-stops:focus-visible::-webkit-slider-thumb {
   box-shadow:
+    inset 0 1px 1px var(--mos-knob-rim),
     0 0 0 3px var(--mos-surface),
     0 0 0 5px var(--mos-focus),
-    0 3px 10px rgb(0 0 0 / 0.22);
+    var(--mos-knob-shadow);
 }
-.mos-range:focus-visible::-moz-range-thumb {
+.mos-range:focus-visible::-moz-range-thumb,
+.mos-stops:focus-visible::-moz-range-thumb {
   box-shadow:
+    inset 0 1px 1px var(--mos-knob-rim),
     0 0 0 3px var(--mos-surface),
     0 0 0 5px var(--mos-focus),
-    0 3px 10px rgb(0 0 0 / 0.22);
+    var(--mos-knob-shadow);
 }
-.mos-range:disabled {
+.mos-range:disabled,
+.mos-stops:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-range::-webkit-slider-thumb,
+  .mos-stops::-webkit-slider-thumb {
+    transition: none;
+  }
+  .mos-range::-moz-range-thumb,
+  .mos-stops::-moz-range-thumb {
+    transition: none;
+  }
 }
 
 /*

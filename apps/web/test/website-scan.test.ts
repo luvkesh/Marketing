@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type BrandScan, type SiteRead, changeLines, pageLabel, priceShown, readFailure, readProgress, pictureState, scanState, wasKept } from "@/lib/website-scan";
+import { type BrandScan, type SiteRead, changeLines, pageLabel, priceShown, readFailure, readProgress, pictureSrc, pictureState, scanState, wasKept } from "@/lib/website-scan";
 
 const read = (status: SiteRead["status"], id = "r1"): SiteRead =>
   ({
@@ -24,6 +24,13 @@ const scan = (over: Partial<BrandScan> = {}): BrandScan =>
   }) as unknown as BrandScan;
 
 describe("website scan", () => {
+  it("shows our own copy of a picture when there is one, else the site's", () => {
+    const copied = scan({ picture_links: { "https://example.com/logo.png": "https://store.test/copy?sig=1" } });
+    expect(pictureSrc(copied, "https://example.com/logo.png")).toBe("https://store.test/copy?sig=1");
+    expect(pictureSrc(copied, "https://example.com/beach.jpg")).toBe("https://example.com/beach.jpg");
+    expect(pictureSrc(scan(), "https://example.com/logo.png")).toBe("https://example.com/logo.png");
+  });
+
   it("knows where the scan stands", () => {
     expect(scanState(null, null)).toBe("none");
     expect(scanState(read("reading"), null)).toBe("reading");

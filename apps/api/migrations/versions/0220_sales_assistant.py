@@ -9,7 +9,7 @@ was asked of the Action Gateway as a reply, kept as a draft, or handed to a pers
 gateway is asked in the agent's name. Expand only: existing replies keep NULL.
 
 Revision ID: 0220
-Revises: 0150
+Revises: 0230
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0220"
-down_revision = "0150"
+down_revision = "0230"
 branch_labels = None
 depends_on = None
 

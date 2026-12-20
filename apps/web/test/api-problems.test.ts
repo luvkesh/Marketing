@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+
+import { addressNotValid } from "@/lib/api-problems";
+
+const problem = (detail: unknown, code = "validation_failed") => ({
+  title: "request validation failed",
+  status: 422,
+  code,
+  detail,
+});
+const inPath = { loc: ["path", "campaign_id"], msg: "Input should be a valid UUID", type: "uuid_parsing" };
+const inQuery = { loc: ["query", "days"], msg: "Input should be a valid integer", type: "int_parsing" };
+
+describe("an address whose id is not an id", () => {
+  it("is a page that does not exist when every error names a path parameter", () => {
+    expect(addressNotValid(422, problem([inPath]))).toBe(true);
+    expect(addressNotValid(422, problem([inPath, { ...inPath, loc: ["path", "brand_id"] }]))).toBe(true);
+  });
+
+  it("stays an error for a bad query value, a bad body or another refusal", () => {
+    expect(addressNotValid(422, problem([inQuery]))).toBe(false);
+    expect(addressNotValid(422, problem([inPath, inQuery]))).toBe(false);
+    expect(addressNotValid(422, problem([{ loc: ["body", "name"], msg: "", type: "missing" }]))).toBe(false);
+    expect(addressNotValid(422, problem([]))).toBe(false);
+    expect(addressNotValid(422, problem("too many points", "too_many_points"))).toBe(false);
+    expect(addressNotValid(400, problem([inPath]))).toBe(false);
+    expect(addressNotValid(422, undefined)).toBe(false);
+  });
+});

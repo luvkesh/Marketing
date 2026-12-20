@@ -1,10 +1,13 @@
 import { Card, Field, InlineAlert, Input } from "@mos/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 
 import { stopEverything } from "./actions";
+
+export const metadata: Metadata = { title: "Emergency stop" };
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 

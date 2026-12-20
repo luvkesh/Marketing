@@ -1,5 +1,6 @@
 import { isProblem } from "@mos/api-client";
 import { Button, Card, InlineAlert } from "@mos/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -10,6 +11,8 @@ import { invitationProblem, roleLabel } from "@/lib/team";
 
 import { acceptInvitation } from "./actions";
 import { invitationPath } from "./path";
+
+export const metadata: Metadata = { title: "Invitation" };
 
 export const dynamic = "force-dynamic";
 

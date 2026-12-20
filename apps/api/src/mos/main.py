@@ -37,6 +37,7 @@ from mos.api.creative_routes import router as creative_router
 from mos.api.creator_routes import router as creator_router
 from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
@@ -91,6 +92,8 @@ from mos.api.season_routes import router as season_router
 from mos.api.second_step_routes import me_router as second_step_me_router
 from mos.api.second_step_routes import sign_in_router as second_step_sign_in_router
 from mos.api.spend_check_routes import router as spend_check_router
+from mos.api.stock_routes import keys_from as stock_keys_from
+from mos.api.stock_routes import router as stock_router
 from mos.api.strategy_routes import router as strategy_router
 from mos.api.tracked_link_routes import public_router as tracked_link_page_router
 from mos.api.tracked_link_routes import router as tracked_link_router
@@ -107,6 +110,7 @@ from mos.api.whatsapp_routes import router as whatsapp_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.stock import Library
 from mos.core.config import Settings, get_settings
 from mos.core.db import get_sessionmaker, limit_statement_time
 from mos.core.errors import install_handlers
@@ -120,6 +124,7 @@ from mos.core.observability import (
     instrument_engine,
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.creative.stock import libraries
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.iam.code_senders import Channel, CodeSender, build_senders
 from mos.iam.second_step import SecondStep
@@ -151,6 +156,8 @@ def create_app(
     media: MediaGateway | None = None,
     second_factors: SecondFactors | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
+    stock_http: httpx.AsyncClient | None = None,
+    stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -216,6 +223,15 @@ def create_app(
         app.state.second_factors,
     )
     app.state.second_step_done = None
+    # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
+    if settings.stock_twin and stock_libraries is None and stock_http is None:
+        from mos.creative.stock_twin import TWIN_KEYS, StockWorld
+
+        stock_libraries, stock_http = libraries(TWIN_KEYS), StockWorld().client()
+    app.state.stock_libraries = (
+        stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
+    )
+    app.state.stock_http = stock_http or httpx.AsyncClient(follow_redirects=False)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -224,6 +240,7 @@ def create_app(
     app.include_router(objective_router)
     app.include_router(knowledge_router)
     app.include_router(creative_router)
+    app.include_router(stock_router)
     app.include_router(generated_video_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
@@ -261,6 +278,7 @@ def create_app(
     app.include_router(spend_check_router)
     app.include_router(report_router)
     app.include_router(anomaly_router)
+    app.include_router(dip_router)
     app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)

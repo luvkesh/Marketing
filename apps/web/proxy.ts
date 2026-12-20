@@ -17,6 +17,9 @@ export function proxy(request: NextRequest) {
   // reached from Home would keep Home's policy: every app page allows https pictures (images
   // only; scripts, frames and fetches stay on this site).
   const siteImages = /^\/o(\/|$)/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The free libraries page plays sound and video previews from each library's own address:
+  // only on that page (it is opened with a full page load, so its own policy applies).
+  const stockPage = /^\/o\/[^/]+\/b\/[^/]+\/assets\/stock$/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.
@@ -25,7 +28,7 @@ export function proxy(request: NextRequest) {
     // Pictures in the media library and on ads are short-lived links to object storage;
     // setup also shows the pictures found on the business's own website.
     `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}`,
-    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     "frame-ancestors 'none'",

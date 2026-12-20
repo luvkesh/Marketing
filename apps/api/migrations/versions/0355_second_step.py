@@ -6,7 +6,7 @@ an organization: row-level security shows a row only to its own person
 (``user_id = mos_current_user()``). Codes are stored as keyed hashes, never as text.
 
 Revision ID: 0355
-Revises: 0315
+Revises: 0340
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import grant_dml, ident
 
 revision = "0355"
-down_revision = "0315"
+down_revision = "0340"
 branch_labels = None
 depends_on = None
 

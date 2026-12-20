@@ -243,6 +243,7 @@ NATURAL_KEYS: dict[str, str] = {
     "currency": "INR",
     "ref": "home",
     "agent_id": "d10.data_analyst",
+    "kpi": "impressions",
 }
 
 # Routes outside any organization: nothing in the path names a tenant.

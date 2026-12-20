@@ -1,5 +1,8 @@
-"""Read a brand's contacts' activity and score it (``lead-score@1``). Computed on read:
-nothing is stored, so a score always reflects the facts as they are now."""
+"""Read a brand's contacts' activity and score it (``lead-score@2``). Computed on read:
+nothing is stored, so a score always reflects the facts as they are now.
+
+Orders count through the organization's customer reference key (``order_key``): without it
+(no order ever named a customer) no order can match a contact."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -9,6 +12,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.commerce.customers import contact_references
+from mos.commerce.models import CustomerOrder
 from mos.community.models import CommunityComment
 from mos.community.whatsapp import CHANNEL, CONTACT, STOPPED, STOPPED_NO_NUMBER
 from mos.contacts import service as contacts
@@ -25,8 +30,47 @@ class Lead:
     score: Score
 
 
+async def contact_orders(
+    session: AsyncSession,
+    brand_id: UUID,
+    order_key: bytes | None,
+    contacts: Sequence[Contact],
+    *,
+    since: datetime | None = None,
+) -> dict[UUID, list[CustomerOrder]]:
+    """Each contact's orders, newest first: the brand's orders whose customer reference is
+    that of the contact's email address or phone number, of the contact's own data realm
+    (demo orders never reach a live contact)."""
+    out: dict[UUID, list[CustomerOrder]] = {c.id: [] for c in contacts}
+    if order_key is None or not contacts:
+        return out
+    owner: dict[tuple[str, str], UUID] = {}
+    for contact in contacts:
+        for ref in contact_references(order_key, contact.email, contact.phone):
+            owner[(ref, contact.data_realm)] = contact.id
+    refs = sorted({ref for ref, _ in owner})
+    for start in range(0, len(refs), 1_000):
+        stmt = select(CustomerOrder).where(
+            CustomerOrder.brand_id == brand_id,
+            CustomerOrder.customer_ref.in_(refs[start : start + 1_000]),
+        )
+        if since is not None:
+            stmt = stmt.where(CustomerOrder.ordered_at >= since)
+        for order in await session.scalars(stmt):
+            found = owner.get((order.customer_ref or "", order.data_realm))
+            if found is not None:
+                out[found].append(order)
+    for orders in out.values():
+        orders.sort(key=lambda o: (o.ordered_at, o.id), reverse=True)
+    return out
+
+
 async def _facts(
-    session: AsyncSession, brand_id: UUID, since: datetime, ids: Sequence[UUID] | None
+    session: AsyncSession,
+    brand_id: UUID,
+    since: datetime,
+    ids: Sequence[UUID] | None,
+    order_key: bytes | None = None,
 ) -> dict[UUID, list[Fact]]:
     out: dict[UUID, list[Fact]] = {}
 
@@ -72,14 +116,31 @@ async def _facts(
     for contact_id, read_at in await session.execute(reads):
         if read_at is not None:
             add(contact_id, "broadcast_read", read_at)
+
+    if order_key is not None:
+        people = select(Contact).where(Contact.brand_id == brand_id)
+        if ids is not None:
+            people = people.where(Contact.id.in_(ids))
+        people_rows = list(await session.scalars(people.order_by(Contact.id)))
+        orders = await contact_orders(session, brand_id, order_key, people_rows, since=since)
+        for contact_id, rows in orders.items():
+            for order in rows:
+                # An order refunded in full is not a purchase.
+                if order.refunded_minor < order.value_minor:
+                    add(contact_id, "purchase", order.ordered_at)
     return out
 
 
 async def ranked(
-    session: AsyncSession, brand_id: UUID, now: datetime, limit: int = 50
+    session: AsyncSession,
+    brand_id: UUID,
+    now: datetime,
+    limit: int = 50,
+    *,
+    order_key: bytes | None = None,
 ) -> list[Lead]:
     """The brand's scored contacts, highest first; contacts with no score are left out."""
-    facts = await _facts(session, brand_id, now - WINDOW, None)
+    facts = await _facts(session, brand_id, now - WINDOW, None, order_key)
     if not facts:
         return []
     rows = await session.scalars(
@@ -91,8 +152,15 @@ async def ranked(
     return leads[: min(limit, MAX_LISTED)]
 
 
-async def one(session: AsyncSession, brand_id: UUID, contact_id: UUID, now: datetime) -> Lead:
+async def one(
+    session: AsyncSession,
+    brand_id: UUID,
+    contact_id: UUID,
+    now: datetime,
+    *,
+    order_key: bytes | None = None,
+) -> Lead:
     """One contact's score, or why there is none (404 for another brand's contact)."""
     contact = await contacts.get(session, brand_id, contact_id)
-    facts = await _facts(session, brand_id, now - WINDOW, [contact.id])
+    facts = await _facts(session, brand_id, now - WINDOW, [contact.id], order_key)
     return Lead(contact, score(facts.get(contact.id, []), now))

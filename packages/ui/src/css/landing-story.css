@@ -697,3 +697,98 @@
   font-weight: 500;
   color: var(--sg-muted);
 }
+
+/* ---------- Month plan: each planned day shows the picture that goes out with it ---------- */
+/* Owner 2026-12-20: "This should be with the images that will go out that day in most posts."
+   The picture fills the day's tile, the day number sits on it, the channel is a small badge. */
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic {
+  position: relative;
+  overflow: hidden;
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-cal .sgd-cal-has-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(0 0 0 / 0.45), transparent 45%);
+  pointer-events: none;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+.sgd-cal-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-badge img,
+.sgd-cal .sgd-cal-on .sgd-cal-badge svg {
+  width: 15px;
+  height: 15px;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--sg-blue),
+    0 10px 22px -12px rgb(40 60 120 / 0.55);
+}
+.sgd-plan-pic {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 16px;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -22px rgb(20 30 60 / 0.55);
+  animation: sgd-pic-in 320ms ease-out both;
+}
+@keyframes sgd-pic-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgd-plan-pic {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .sgd-cal-badge {
+    right: 2px;
+    bottom: 2px;
+    width: 18px;
+    height: 18px;
+  }
+  .sgd-cal .sgd-cal-on .sgd-cal-badge img,
+  .sgd-cal .sgd-cal-on .sgd-cal-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+  .sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+    top: 3px;
+    left: 5px;
+  }
+}

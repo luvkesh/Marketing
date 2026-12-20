@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, CirclePause, Play, RotateCcw } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
@@ -187,21 +188,44 @@ function PlanDemo() {
                 <button
                   key={day}
                   type="button"
-                  className="sg-cal-cell sgd-cal-on"
+                  className={p.picture ? "sg-cal-cell sgd-cal-on sgd-cal-has-pic" : "sg-cal-cell sgd-cal-on"}
                   aria-pressed={index === picked}
                   aria-label={`Day ${day}: ${p.channel}, ${p.title}`}
                   style={{ animationDelay: `${index * 90}ms` }}
                   onClick={() => setPicked(index)}
                 >
-                  <span className="sg-cal-day">{day}</span>
-                  <span className="sgd-cal-chip">
-                    <ChannelIcon name={p.channel} size={28} />
-                  </span>
+                  {p.picture ? (
+                    <>
+                      <Image src={p.picture.src} alt="" width={160} height={160} sizes="80px" className="sgd-cal-pic" />
+                      <span className="sg-cal-day">{day}</span>
+                      <span className="sgd-cal-badge">
+                        <ChannelIcon name={p.channel} size={18} />
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sg-cal-day">{day}</span>
+                      <span className="sgd-cal-chip">
+                        <ChannelIcon name={p.channel} size={28} />
+                      </span>
+                    </>
+                  )}
                 </button>
               );
             })}
           </div>
           <div className="sgd-plan-item" aria-live="polite">
+            {item.picture ? (
+              <Image
+                key={item.picture.src}
+                src={item.picture.src}
+                alt={item.picture.alt}
+                width={640}
+                height={640}
+                sizes="(min-width: 700px) 300px, 90vw"
+                className="sgd-plan-pic"
+              />
+            ) : null}
             <p className="sgd-plan-when">
               <ChannelIcon name={item.channel} />
               Day {item.day} · {item.channel}
@@ -210,7 +234,7 @@ function PlanDemo() {
             <p className="sgd-plan-why">
               <b>Why:</b> {item.why}
             </p>
-            <p className="sgd-hint">Tap any coloured day.</p>
+            <p className="sgd-hint">Tap any planned day. Example pictures.</p>
           </div>
         </div>
       </Window>

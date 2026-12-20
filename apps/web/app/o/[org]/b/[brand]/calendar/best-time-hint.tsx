@@ -51,8 +51,16 @@ export function BestTimeHint({ times, placementId, timeId }: { times: readonly B
       setUsed(false);
     };
     read();
+    // A form reset (after the entry is added) fires no change event: read the select again
+    // once the reset has put its value back.
+    const form = select.form;
+    const onReset = () => window.setTimeout(read, 0);
     select.addEventListener("change", read);
-    return () => select.removeEventListener("change", read);
+    form?.addEventListener("reset", onReset);
+    return () => {
+      select.removeEventListener("change", read);
+      form?.removeEventListener("reset", onReset);
+    };
   }, [placementId]);
 
   const t = bestTimeFor(times, channel);

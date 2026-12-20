@@ -1,12 +1,21 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
 import { can, roleIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 import { api, data } from "@/lib/api";
 
-import { addCompetitor, addWatch, checkNow, decideChange, setWatchStatus } from "./actions";
+import {
+  addCompetitor,
+  addWatch,
+  changeCompetitor,
+  checkNow,
+  decideChange,
+  removeCompetitor,
+  setWatchStatus,
+} from "./actions";
 
 const KIND_LABEL: Record<string, string> = {
   page: "Web page",
@@ -39,6 +48,29 @@ export default async function Competitors({
   ]);
   // Viewers and approvers read this page: the controls are for people who may change it.
   const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canEditCompetitors = can(roleIn(me, org), "catalog.write");
+  // How each page or account stands now: its newest reading says whether it is still being
+  // read (the time a reading was asked for is not the time it was read).
+  const latest = new Map(
+    await Promise.all(
+      watches
+        .filter((w) => w.kind !== "ad_link")
+        .map(async (w) => {
+          const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/snapshots", {
+            params: { path: { ...path, watch_id: w.id }, query: { limit: 1 } },
+          });
+          return [w.id, r.data?.[0] ?? null] as const;
+        }),
+    ),
+  );
+  const readState = (w: (typeof watches)[number]): string => {
+    if (w.kind === "ad_link") return `Saved ${dateTime(w.created_at, zone)}`;
+    const snap = latest.get(w.id) ?? null;
+    if (snap?.status === "reading") return "Being read";
+    if (snap?.status === "failed") return "The last reading did not work";
+    const at = snap?.read_at ?? null;
+    return at ? `Last read ${dateTime(at, zone)}` : "Not read yet";
+  };
   const fresh = changes.filter((c) => c.status === "new");
   const byWatch = new Map(watches.map((w) => [w.id, w]));
   const nameOf = new Map(competitors.map((c) => [c.id, c.name]));
@@ -65,7 +97,7 @@ export default async function Competitors({
               return (
                 <Card key={c.id} data-testid="competitor-change">
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-medium">{c.summary}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">{c.summary}</span>
                     {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                   </div>
                   <p className="mt-1 text-[13px] text-fg-muted">
@@ -126,13 +158,7 @@ export default async function Competitors({
                           <span className="min-w-0 flex-1 truncate">{w.label ?? w.target}</span>
                           {w.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                           {w.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
-                          <span className="text-fg-muted">
-                            {w.last_read_at
-                              ? `Last checked ${dateTime(w.last_read_at, zone)}`
-                              : w.kind === "ad_link"
-                                ? "Saved"
-                                : "Not read yet"}
-                          </span>
+                          <span className="text-fg-muted">{readState(w)}</span>
                           {canWrite && w.kind !== "ad_link" && w.status === "active" ? (
                             <ActionForm
                               action={checkNow.bind(null, org, brand, w.id)}
@@ -158,6 +184,40 @@ export default async function Competitors({
                       ))}
                     </ul>
                   )}
+                  {canEditCompetitors ? (
+                    <Disclosure label="Change or remove" openLabel="Hide" className="mt-2">
+                      <div className="flex flex-col gap-3 pt-2">
+                        <ActionForm
+                          action={changeCompetitor.bind(null, org, brand, comp.id, {
+                            social_handles: comp.social_handles,
+                            notes: comp.notes ?? null,
+                          })}
+                          submitLabel="Save"
+                          variant="secondary"
+                          className="grid gap-3 sm:grid-cols-2"
+                        >
+                          <Field id={`competitor-name-${comp.id}`} label="Name">
+                            <Input id={`competitor-name-${comp.id}`} name="name" required maxLength={200} defaultValue={comp.name} />
+                          </Field>
+                          <Field id={`competitor-domains-${comp.id}`} label="Websites (comma separated)">
+                            <Input
+                              id={`competitor-domains-${comp.id}`}
+                              name="domains"
+                              placeholder="example.com"
+                              defaultValue={comp.domains.join(", ")}
+                            />
+                          </Field>
+                        </ActionForm>
+                        <ConfirmAction
+                          action={removeCompetitor.bind(null, org, brand, comp.id)}
+                          label="Remove"
+                          question={`Remove ${comp.name}? What you watch about them and the changes found go too.`}
+                          confirmLabel="Yes, remove"
+                          pendingLabel="Removing…"
+                        />
+                      </div>
+                    </Disclosure>
+                  ) : null}
                 </Card>
               );
             })}
@@ -176,7 +236,7 @@ export default async function Competitors({
             className="grid gap-3 sm:grid-cols-2"
           >
             <Field id="competitor-name" label="Name">
-              <Input id="competitor-name" name="name" required />
+              <Input id="competitor-name" name="name" required maxLength={200} />
             </Field>
             <Field id="competitor-domains" label="Websites (comma separated)">
               <Input id="competitor-domains" name="domains" placeholder="example.com" />

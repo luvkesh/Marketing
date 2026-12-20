@@ -70,6 +70,15 @@ export function byName<T extends { name: string }>(kpis: readonly T[]): T[] {
 }
 
 /** A goal's default dates: a year from today, so a goal added in December is not already over. */
+/** How far from today a goal's dates may reach either way (the API's GOAL_YEARS). */
+export const GOAL_YEARS = 10;
+
+/** The first and last day a goal's date inputs offer: within GOAL_YEARS years of today. */
+export function goalDateBounds(today: string): { min: string; max: string } {
+  const year = Number(today.slice(0, 4));
+  return { min: `${year - GOAL_YEARS}-01-01`, max: `${year + GOAL_YEARS}-12-31` };
+}
+
 export function defaultTimeframe(today: string): { start: string; end: string } {
   const d = new Date(`${today}T00:00:00Z`);
   const end = new Date(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate() - 1));

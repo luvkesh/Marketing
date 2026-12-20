@@ -91,7 +91,7 @@ export default async function Campaigns({
         description="Your campaigns, from a year-long programme to a short burst inside it. Each names its goals and the numbers that prove it works."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="camp-stats" aria-label="Campaigns at a glance">
             {STATS.map((st) => (
               <div key={st.label} className="camp-stat">

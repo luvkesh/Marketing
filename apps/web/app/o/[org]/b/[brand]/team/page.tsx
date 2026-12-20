@@ -12,9 +12,9 @@ import {
 } from "@/lib/team";
 
 import { changeRole, invite, setMemberStatus, withdrawInvitation } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export default async function Team({
   params,
@@ -24,6 +24,8 @@ export default async function Team({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = teamMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/team`;
   const client = await api(base);
@@ -76,7 +78,7 @@ export default async function Team({
                     <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
-                        {m.status === "revoked" ? "removed" : m.status}
+                        {m.status === "revoked" ? "Removed" : m.status.charAt(0).toUpperCase() + m.status.slice(1)}
                       </Badge>
                     </td>
                     {canManage ? (

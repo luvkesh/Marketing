@@ -10,7 +10,7 @@ that keeps owner-only permissions out of custom roles names it too. No role coul
 before: it did not exist.
 
 Revision ID: 0240
-Revises: 0230
+Revises: 0220
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0240"
-down_revision = "0230"
+down_revision = "0220"
 branch_labels = None
 depends_on = None
 

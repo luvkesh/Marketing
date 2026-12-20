@@ -23,9 +23,9 @@ import {
 } from "@/lib/policies";
 
 import { removeRule, saveRule, setRuleMode } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateOnly, dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
 const DECISION_WORDS: Record<string, string> = { allow: "went ahead", needs_approval: "asked for approval", deny: "stopped" };
 
 export default async function PolicyRules({
@@ -36,6 +36,9 @@ export default async function PolicyRules({
   searchParams: Promise<Search>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
+  const day = (iso: string) => dateOnly(iso, zone);
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/policies`;
   const client = await api(base);
@@ -362,7 +365,7 @@ export default async function PolicyRules({
                       </Field>
                     </div>
                     <Field id="timezone" label="Time zone" hint="For example Asia/Kolkata.">
-                      <Input id="timezone" name="timezone" required defaultValue={value("timezone", "Asia/Kolkata")} />
+                      <Input id="timezone" name="timezone" required defaultValue={value("timezone", zone)} />
                     </Field>
                     <fieldset className="flex flex-col gap-1">
                       <legend className="mb-1 text-sm font-medium">Working days</legend>

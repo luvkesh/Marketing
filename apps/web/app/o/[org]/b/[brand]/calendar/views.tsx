@@ -11,7 +11,6 @@ import {
   type Entry,
   ENTRY_MOVES,
   ENTRY_STATUS,
-  monthGrid,
   placement,
   timeOf,
 } from "@/lib/calendar";
@@ -22,7 +21,6 @@ import type { PostMark } from "@/lib/publishing";
 import { moveEntry } from "./actions";
 import type { Names } from "./choices";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 type Marks = ReadonlyMap<string, PostMark>;
 const NO_MARKS: Marks = new Map();
 
@@ -55,68 +53,6 @@ function EntryLink({ e, href, compact = false, mark }: { e: Entry; href: string;
       {e.data_realm !== "live" ? <span className="ml-1 text-warning">(demo)</span> : null}
       <PostMarker mark={mark} />
     </Link>
-  );
-}
-
-export function MonthView({
-  anchor,
-  today,
-  entries,
-  href,
-  marks = NO_MARKS,
-}: {
-  anchor: string;
-  today: string;
-  entries: Entry[];
-  href: (id: string) => string;
-  marks?: Marks;
-}) {
-  const month = anchor.slice(0, 7);
-  const map = byDay(entries);
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full table-fixed border-collapse text-left">
-        <caption className="sr-only">Entries by day</caption>
-        <thead>
-          <tr>
-            {WEEKDAYS.map((d) => (
-              <th key={d} scope="col" className="border-b border-border px-1 py-1 text-[12px] font-medium text-fg-muted">
-                {d}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {monthGrid(anchor).map((week) => (
-            <tr key={week[0]}>
-              {week.map((day) => {
-                const list = map.get(day) ?? [];
-                const inMonth = day.slice(0, 7) === month;
-                return (
-                  <td
-                    key={day}
-                    aria-label={`${dayLabel(day)}${list.length ? `, ${list.length} ${list.length === 1 ? "entry" : "entries"}` : ""}`}
-                    className={`h-24 border border-border p-1 align-top ${inMonth ? "" : "bg-surface-muted"}`}
-                  >
-                    <div className={`mb-1 text-[12px] tabular-nums ${day === today ? "font-semibold text-accent" : inMonth ? "" : "text-fg-muted"}`}>
-                      {Number(day.slice(8))}
-                      {day === today ? <span className="sr-only"> (today)</span> : null}
-                    </div>
-                    <ul className="flex flex-col gap-0.5">
-                      {list.map((e) => (
-                        <li key={e.id}>
-                          <EntryLink e={e} href={href(e.id)} compact mark={marks.get(e.id)} />
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 

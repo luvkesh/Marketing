@@ -1,14 +1,16 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import {
+  ENTERPRISE,
   GST_BASIS_POINTS,
   PACK_VALID_MONTHS,
   SITE_CREDIT_COSTS,
   SITE_PACKS,
   SITE_PLANS,
+  contactEmail,
   grouped,
   gstPercent,
   rupees,
@@ -69,11 +71,42 @@ describe("landing page prices", () => {
       growth: "[campaigns, ads, insights]",
       scale: "[campaigns, ads, insights, team_tools]",
     });
-    const words = (key: string) => (SITE_PLANS.find((p) => p.key === key)?.adds ?? []).join(" ");
+    const words = (key: string) =>
+      (SITE_PLANS.find((p) => p.key === key)?.adds ?? []).map((a) => a.text).join(" ");
     expect(words("starter")).not.toMatch(/campaign|ads|competitor|roles|export/i);
     expect(words("growth")).toMatch(/campaigns/i);
     expect(words("growth")).not.toMatch(/roles|export|saved reports/i);
     expect(words("scale")).toMatch(/roles/i);
+  });
+
+  it("has a picture for every plan, line and credit cost, in both sizes", () => {
+    const icons = [
+      "coins",
+      "wallet",
+      "users",
+      "calendar",
+      "gift",
+      ENTERPRISE.icon,
+      ...ENTERPRISE.adds.map((a) => a.icon),
+      ...SITE_PLANS.flatMap((p) => [p.icon, ...p.adds.map((a) => a.icon)]),
+      ...SITE_CREDIT_COSTS.map((c) => c.icon),
+    ];
+    const missing = icons.flatMap((i) =>
+      [`${i}.webp`, `sm/${i}.webp`].filter((f) => !existsSync(resolve(__dirname, "../public/art/icons", f))),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("marks only Growth as popular and names no price for Enterprise", () => {
+    expect(SITE_PLANS.filter((p) => p.popular).map((p) => p.key)).toEqual(["growth"]);
+    expect(JSON.stringify(ENTERPRISE)).not.toMatch(/₹|\d/);
+  });
+
+  it("writes to a contact address only when a real one is set", () => {
+    expect(contactEmail({})).toBeNull();
+    expect(contactEmail({ MOS_CONTACT_EMAIL: "sales@example.com" })).toBe("sales@example.com");
+    expect(contactEmail({ MOS_CONTACT_EMAIL: "x@y.com?bcc=z@w.com" })).toBeNull();
+    expect(contactEmail({ MOS_CONTACT_EMAIL: "not an address" })).toBeNull();
   });
 
   it("writes money and counts the Indian way, with no fractions invented", () => {

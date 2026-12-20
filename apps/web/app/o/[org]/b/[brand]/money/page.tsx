@@ -284,7 +284,7 @@ export default async function Money({
                   size="lg"
                 />
                 <span className="text-[13px] text-fg-muted">
-                  {links.payments.toLocaleString("en-IN")} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
+                  {count(links.payments)} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
                 </span>
               </div>
               <ul className="flex flex-col gap-1 text-sm" data-testid="money-links-rows">
@@ -296,7 +296,7 @@ export default async function Money({
                     <span className="text-fg-muted">
                       {" "}
                       · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? "INR")} from{" "}
-                      {l.payments.toLocaleString("en-IN")} {l.payments === 1 ? "payment" : "payments"}
+                      {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>
                 ))}

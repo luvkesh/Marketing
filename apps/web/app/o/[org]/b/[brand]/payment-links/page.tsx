@@ -1,3 +1,4 @@
+import { count } from "@/lib/numbers";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
@@ -142,8 +143,8 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
                     </td>
                     <td className="px-3 py-2">{placementLabel(l.placement)}</td>
                     <td className="px-3 py-2">{amountLine(l)}</td>
-                    <td className="px-3 py-2 tabular-nums">{l.opens.toLocaleString("en-IN")}</td>
-                    <td className="px-3 py-2 tabular-nums">{l.payments.toLocaleString("en-IN")}</td>
+                    <td className="px-3 py-2 tabular-nums">{count(l.opens)}</td>
+                    <td className="px-3 py-2 tabular-nums">{count(l.payments)}</td>
                     <td className="px-3 py-2" data-testid="link-row-received">
                       <MetricValue
                         value={moneyValue(l.received.value, l.received.currency)}

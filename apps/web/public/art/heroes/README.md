@@ -9,3 +9,10 @@ approvals team picture.
   project's Figma file), on plain white.
 - Cut out with `cut-heroes.py` (the icons' cut3 matte, plus enclosed white gaps removed and feet
   set on the bottom edge), 560 px WebP. Sources and script: project files `app-3d/heroes/`.
+
+Second drawing (owner, 2026-12-20 07:34Z: "each bot should have different look, clothing, eye
+wear, etc."): 11 more runs, each specialist with its own build, outfit and eyewear (general's coat,
+safari explorer, tweed detective, scout, poet, hoodie, knight, aviator, cardigan, lab coat, butler).
+The ones with white clothes (data, assistant, social, seo, copywriter, community) are cut with
+`cut-heroes-strict.py ... 247 6 100000000`: only pure white touching the edge is background, so
+white coats, gloves and shoes stay.

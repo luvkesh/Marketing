@@ -283,9 +283,7 @@ export default async function Setup({
             </label>
             <label className="mos-chip self-start">
               <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
-              <span aria-hidden="true" className="mos-chip-emoji">
-                ✅
-              </span>
+              <span aria-hidden="true" className="mos-chip-box" />
               This is our own website, and the AI may read it
             </label>
             <p className="text-[13px] text-fg-muted">

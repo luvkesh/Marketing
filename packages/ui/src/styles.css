@@ -239,15 +239,23 @@
    is Caveat, handwriting for a word or two worth circling; `mos-premium` is
    Instrument Serif, for titles that should feel premium. Fonts are
    self-hosted (Fontsource, OFL) and loaded once in the app's root layout. */
+/* The gold band sits under the lower half of the letters and is as wide as the words. Its own
+   line box (line-height 1, inline-block) keeps the band on the text at every size, and on a
+   narrow screen the words wrap onto their own line instead of running out of the page. */
 .mos-hand {
+  display: inline-block;
   font-family: var(--font-hand);
-  font-weight: 600;
-  font-size: 1.6em;
-  line-height: 0.8;
+  font-weight: 500;
+  font-size: 1.3em;
+  line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
-  background-image: linear-gradient(transparent 62%, rgb(212 167 58 / 0.32) 62%, rgb(212 167 58 / 0.32) 92%, transparent 92%);
-  padding-inline: 0.12em;
+  max-width: 100%;
+  padding-inline: 0.08em 0.14em;
+  border-radius: 0.12em;
+  background-image: linear-gradient(transparent 52%, rgb(212 167 58 / 0.34) 52%, rgb(212 167 58 / 0.34) 86%, transparent 86%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .mos-premium {
   font-family: var(--font-premium);

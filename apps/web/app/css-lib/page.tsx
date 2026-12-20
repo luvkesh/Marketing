@@ -492,7 +492,19 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+                <div className="flex flex-wrap gap-2">
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_off" />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, not ticked
+                  </label>
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_on" defaultChecked />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, ticked
+                  </label>
+                </div>
                 <ChipChoice
                   name="lib_countries"
                   legend="ChipChoice"

@@ -4,7 +4,8 @@ Reading campaigns needs ``brand.read``; their recipients, the audience count and
 senders' domains are about contacts, so they need ``contacts.read``. Writing a campaign
 needs ``creative.write``. Asking to send one, or cancelling it, needs ``actions.execute``:
 one ``email.send`` request to the Action Gateway decides the whole campaign, as that
-person, and the EmailCampaign workflow sends it in batches.
+person, and the EmailCampaign workflow sends it in batches, at a set time when one is given.
+A test send to the person asking (``email.test_send``) needs ``actions.execute`` too.
 """
 
 from datetime import UTC, date, datetime
@@ -19,12 +20,15 @@ from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, so
 from mos.contacts.models import MAX_TAG
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
-from mos.email import campaigns
+from mos.email import campaigns, proofs
 from mos.email.models import (
     CAMPAIGN_STATUSES,
+    MAX_SUBJECT,
     MAX_TAGS,
     MESSAGE_STATUSES,
+    TEST_STATUSES,
     EmailCampaign,
+    TestSend,
 )
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
@@ -40,6 +44,8 @@ IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0
 Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
 CampaignStatus = Literal[CAMPAIGN_STATUSES]  # type: ignore[valid-type]
 MessageStatus = Literal[MESSAGE_STATUSES]  # type: ignore[valid-type]
+TestStatus = Literal[TEST_STATUSES]  # type: ignore[valid-type]
+Variant = Literal["a", "b"]
 
 
 class EmailCampaignIn(BaseModel):
@@ -60,10 +66,50 @@ class EmailCampaignIn(BaseModel):
         max_length=MAX_TAGS,
         description="Contacts with any of these tags; every contact who agreed to email if empty.",
     )
+    subject_b: str | None = Field(
+        default=None,
+        max_length=MAX_SUBJECT,
+        description="A second subject line to test: half the recipients, at random, get it.",
+    )
 
 
 class EmailSendIn(BaseModel):
     idempotency_key: IdemKey
+    send_at: datetime | None = Field(
+        default=None,
+        description="When the first batch goes, 10 minutes to 60 days ahead; now if empty.",
+    )
+
+
+class EmailTestIn(BaseModel):
+    idempotency_key: IdemKey
+    variant: Variant = Field(default="a", description="b: the second subject line.")
+
+
+class EmailTestOut(BaseModel):
+    id: UUID
+    campaign_id: UUID
+    variant: Variant
+    requested_by: UUID
+    status: TestStatus
+    reason: str | None
+    action_request_id: UUID | None
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class EmailVariantOut(BaseModel):
+    """One subject line's half of a campaign that tests two: counts, not rates. Opens are
+    not measured, so there is no winner."""
+
+    variant: Variant
+    subject: str
+    recipients: int
+    sent: int = Field(description="Taken by the provider, or sent without an answer.")
+    delivered: int
+    bounced: int
+    complained: int = Field(description="Marked as spam.")
+    unsubscribed: int
 
 
 class EmailCountsOut(BaseModel):
@@ -86,6 +132,8 @@ class EmailCampaignOut(BaseModel):
     reply_to: str | None
     audience_tags: list[str]
     content_hash: str
+    subject_b: str | None = Field(description="The second subject line it tests, if any.")
+    send_at: datetime | None = Field(description="The set time for the first batch, if any.")
     status: CampaignStatus
     reason: str | None = Field(description="Why it failed or is waiting.")
     created_by: UUID
@@ -135,6 +183,21 @@ class CampaignMessageOut(BaseModel):
     error: str | None
     skip_reason: str | None
     sent_at: datetime | None
+    variant: Variant | None = Field(description="Which subject line it carries, when two.")
+
+
+def _test_out(row: TestSend) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "campaign_id": row.campaign_id,
+        "variant": row.variant,
+        "requested_by": row.requested_by,
+        "status": row.status,
+        "reason": row.reason,
+        "action_request_id": row.action_request_id,
+        "created_at": row.created_at,
+        "finished_at": row.finished_at,
+    }
 
 
 def _out(row: EmailCampaign, counts: dict[str, int] | None = None) -> dict[str, Any]:
@@ -149,6 +212,8 @@ def _out(row: EmailCampaign, counts: dict[str, int] | None = None) -> dict[str, 
         "reply_to": row.reply_to,
         "audience_tags": list(row.audience_tags),
         "content_hash": row.content_hash,
+        "subject_b": row.subject_b,
+        "send_at": row.send_at,
         "status": row.status,
         "reason": row.reason,
         "created_by": row.created_by,
@@ -223,7 +288,8 @@ async def list_email_campaigns(
 @router.post("/brands/{brand_id}/email-campaigns", response_model=EmailCampaignOut, status_code=201)
 async def create_email_campaign(body: EmailCampaignIn, s: Write, maker: Maker) -> Any:
     """Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422
-    ``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``."""
+    ``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``,
+    ``same_subject`` (the second subject line is the email's own)."""
     async with tenant_session(s.ctx, maker) as session:
         row = await campaigns.create(
             session,
@@ -237,6 +303,7 @@ async def create_email_campaign(body: EmailCampaignIn, s: Write, maker: Maker) -
                 from_name=body.from_name,
                 reply_to=body.reply_to,
                 audience_tags=list(body.audience_tags),
+                subject_b=body.subject_b,
             ),
         )
         return _out(row, await campaigns.counts(session, row.id))
@@ -272,11 +339,13 @@ async def send_email_campaign(
     """Chooses the recipients (contacts who agreed to email, not suppressed) and asks the
     Action Gateway once, as this person, with the recipient count: ``queued`` (allowed),
     ``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign
-    workflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,
-    ``content_changed``; 422 ``no_recipients``. The same key returns it again (200)."""
+    workflow then sends it in batches, the first at ``send_at`` when set. 409
+    ``domain_not_ready``, ``already_sent``, ``content_changed``; 422 ``no_recipients``,
+    ``send_time_too_soon``, ``send_time_too_late``, ``send_time_invalid``. The same key
+    returns it again (200)."""
     async with tenant_session(s.ctx, maker) as session:
         done = await campaigns.request_send(
-            session, s.ctx, s.brand_id, campaign_id, body.idempotency_key
+            session, s.ctx, s.brand_id, campaign_id, body.idempotency_key, send_at=body.send_at
         )
         out = _out(done.campaign, await campaigns.counts(session, done.campaign.id))
     if not done.created:
@@ -323,9 +392,56 @@ async def list_campaign_messages(
                 "error": m.message.error,
                 "skip_reason": m.message.skip_reason,
                 "sent_at": m.message.sent_at,
+                "variant": m.message.variant,
             }
             for m in found
         ]
+
+
+@router.post(
+    "/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends",
+    response_model=EmailTestOut,
+    status_code=202,
+)
+async def send_email_test(
+    campaign_id: UUID, body: EmailTestIn, s: Execute, maker: Maker, response: Response
+) -> Any:
+    """Sends one copy to the person asking, at their own sign-in address, subject starting
+    "[Test]": one ``email.test_send`` request to the Action Gateway as this person, sent by
+    the EmailTestSend workflow. 409 ``not_testable`` (already sent), ``domain_not_ready``,
+    ``content_changed``; 422 ``no_second_subject``; 429 ``too_many_tests`` (5 a day per
+    person per campaign). The same key returns it again (200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await proofs.request(
+            session, s.ctx, s.brand_id, campaign_id, body.idempotency_key, body.variant
+        )
+        out = _test_out(done.test)
+    if not done.created:
+        response.status_code = 200
+    return out
+
+
+@router.get(
+    "/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends",
+    response_model=list[EmailTestOut],
+)
+async def list_email_tests(campaign_id: UUID, s: Read, maker: Maker) -> Any:
+    """Its newest 20 test sends, newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await campaigns.get(session, s.brand_id, campaign_id)
+        return [_test_out(t) for t in await proofs.listed(session, row.id)]
+
+
+@router.get(
+    "/brands/{brand_id}/email-campaigns/{campaign_id}/subjects",
+    response_model=list[EmailVariantOut],
+)
+async def email_campaign_subjects(campaign_id: UUID, s: Read, maker: Maker) -> Any:
+    """For a campaign that tests two subject lines, what happened to each half; empty
+    otherwise."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await campaigns.get(session, s.brand_id, campaign_id)
+        return [v.__dict__ for v in await campaigns.variants(session, row)]
 
 
 class EmailMetricsOut(BaseModel):

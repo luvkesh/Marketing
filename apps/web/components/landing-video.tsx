@@ -19,9 +19,10 @@ function wantsCalm(): boolean {
 }
 
 /**
- * The product tour at the top of the landing page (lib/site.ts VIDEO_TOUR): a short video of
- * the app itself. A warm voice talks over quiet music, and each part's short words are
- * written on the picture.
+ * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): under two
+ * minutes, telling the problem, introducing the AI team, then the steps and the result, with
+ * real actions recorded in the app itself. A warm voice talks over quiet music, and each part's short words are written
+ * on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
  * image, so the page paints as fast as it did with the screenshot. The video file is not
@@ -125,74 +126,77 @@ export function LandingVideo() {
 
   return (
     <figure>
-      <div className="sg-shot">
-        <div className="sg-video">
-          <Image
-            src={VIDEO_TOUR.poster}
-            alt="Super Grow OS guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"
-            width={VIDEO_TOUR.width}
-            height={VIDEO_TOUR.height}
-            unoptimized
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 1024px, 100vw"
-            className="h-auto w-full"
+      {/* One rounded box from the library; its ring is drawn over the picture's own edge. */}
+      <div className="mos-frame sg-video">
+        <Image
+          src={VIDEO_TOUR.poster}
+          alt="Super Grow OS guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"
+          width={VIDEO_TOUR.width}
+          height={VIDEO_TOUR.height}
+          unoptimized
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="h-auto w-full"
+        />
+        <video
+          ref={video}
+          className={started ? "opacity-100" : "opacity-0"}
+          width={VIDEO_TOUR.width}
+          height={VIDEO_TOUR.height}
+          muted={!sound}
+          loop={!sound}
+          playsInline
+          preload="none"
+          aria-label={`${VIDEO_TOUR.title}. It plays without sound until you turn the sound on; its words are written below.`}
+          onPlaying={() => {
+            setStarted(true);
+            setPlaying(true);
+          }}
+          onPause={() => setPlaying(false)}
+          onEnded={ended}
+          onTimeUpdate={(event) => setNow(videoPartAt(event.currentTarget.currentTime))}
+        >
+          {/* A wide screen gets the sharp file and a phone the lighter one, which is as sharp as
+              its screen. The codec is named so a browser that cannot play a file skips to the
+              next one unasked. */}
+          <source
+            src={VIDEO_TOUR.mp4}
+            media="(min-width: 768px)"
+            type='video/mp4; codecs="avc1.640032, mp4a.40.2"'
           />
-          <video
-            ref={video}
-            className={started ? "opacity-100" : "opacity-0"}
-            width={VIDEO_TOUR.width}
-            height={VIDEO_TOUR.height}
-            muted={!sound}
-            loop={!sound}
-            playsInline
-            preload="none"
-            aria-label={`${VIDEO_TOUR.title}. It plays without sound until you turn the sound on; its words are written below.`}
-            onPlaying={() => {
-              setStarted(true);
-              setPlaying(true);
-            }}
-            onPause={() => setPlaying(false)}
-            onEnded={ended}
-            onTimeUpdate={(event) => setNow(videoPartAt(event.currentTarget.currentTime))}
-          >
-            {/* A wide screen gets the sharp file and a phone the lighter one, which is as sharp as
-                its screen. The codec is named so a browser that cannot play a file skips to the
-                next one unasked. */}
-            <source
-              src={VIDEO_TOUR.mp4}
-              media="(min-width: 768px)"
-              type='video/mp4; codecs="avc1.640032, mp4a.40.2"'
-            />
-            <source src={VIDEO_TOUR.small} type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
-            <source src={VIDEO_TOUR.webm} type='video/webm; codecs="vp9, opus"' />
-          </video>
-          <button type="button" onClick={toggleSound} className="sg-video-sound" aria-pressed={sound}>
-            {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-            {sound ? "Turn sound off" : "Turn sound on"}
-          </button>
-          <button
-            type="button"
-            onClick={toggle}
-            className={`sg-video-btn ${playing ? "sg-video-btn-small" : ""}`}
-            aria-label={playing ? "Pause the video" : "Play the video"}
-          >
-            {playing ? (
-              <Pause className="size-4" aria-hidden="true" />
-            ) : (
-              <Play className="size-7 translate-x-0.5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
+          <source src={VIDEO_TOUR.small} type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
+          <source src={VIDEO_TOUR.webm} type='video/webm; codecs="vp9, opus"' />
+        </video>
+        <button type="button" onClick={toggleSound} className="sg-video-sound" aria-pressed={sound}>
+          {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+          {sound ? "Turn sound off" : "Turn sound on"}
+        </button>
+        <button
+          type="button"
+          onClick={toggle}
+          className={`sg-video-btn ${playing ? "sg-video-btn-small" : ""}`}
+          aria-label={playing ? "Pause the video" : "Play the video"}
+        >
+          {playing ? (
+            <Pause className="size-4" aria-hidden="true" />
+          ) : (
+            <Play className="size-7 translate-x-0.5" aria-hidden="true" />
+          )}
+        </button>
       </div>
       <figcaption>
         {/* On a phone the words on the picture are too small to read, so they are repeated here. */}
         <p className="sg-muted mx-auto mt-5 min-h-[4.25rem] max-w-md text-[15px] leading-snug md:hidden" aria-hidden="true">
-          <span className="sg-video-now font-semibold">{now ? now.title : "A quick look inside."}</span>{" "}
+          <span className="sg-video-now font-semibold">{now ? now.title : "See how it works."}</span>{" "}
           {now ? now.text : "Press play to watch."}
         </p>
         <div className="sr-only">
-          <p>{VIDEO_TOUR.title}: a short video of the app on a demo business, with a voice and music. What the voice says:</p>
+          <p>
+            {VIDEO_TOUR.title}: a video of under two minutes, with a voice and music. It tells the problem, introduces
+            the AI team, then shows the steps and the result. Its app scenes are real actions on a demo business. What
+            the voice says:
+          </p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (
               <li key={item.start}>{item.say}</li>

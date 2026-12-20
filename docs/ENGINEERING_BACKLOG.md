@@ -888,6 +888,17 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## Snap a photo, get a post (task level, 2026-12-19)
+
+The owner chose this on 2026-12-19 (feature 2 of "Super Grow OS: new features and enhancements"): the owner uploads their own product or shop photo, and the app turns it into studio-style pictures, a caption for approval and a short vertical video. Built on the Bedrock media setup (OD-16, ADR-025) and the Studio. Docs read 2026-12-19: [Stability AI Image Services](https://docs.aws.amazon.com/bedrock/latest/userguide/stable-image-services.html) (Remove Background, Inpaint; request and answer), their model cards (US geographic profile only), [inference profile permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html), and the AWS Price List API for us-west-2 ($0.07 an output image each).
+
+| ID | Task | Size | Depends on | Acceptance |
+|---|---|---|---|---|
+| S.1 | Picture edits in the model gateway: `MediaGateway.edit` (`remove_background`, `inpaint` with a mask) on Stability AI Image Services, the fake, price table v3, task type `media.image_edit` | S | 4.2.4 | an edit is in the ledger at its price; an outage falls back, a filtered picture does not. **Built** 2026-12-19 |
+| S.2 | Studio pictures from one stored photo: the product is cut out once and placed on plain or painted backgrounds ("looks"); the product's own pixels are never redrawn; each picture is an asset version through the upload checks | M | S.1, 4.3.1 | the same photo and look cost nothing twice; a photo that is not the brand's is refused |
+| S.3 | "Snap a photo" in the Studio: take or choose a photo on the phone, pick looks, see the pictures | M | S.2 | browser test |
+| S.4 | A post from a picture: a calendar entry and brief with the picture, so the copywriter and social writer write the caption and people approve it | M | S.2, 4.1.4, 4.2.2 | nothing is published without the usual approvals |
+| S.5 | A short vertical video from the pictures (Luma Ray2, 9:16), offered on the same screen | S | S.3, OD-16 video | the video's price is shown before it is asked for |
 ## Google Business Profile upkeep (task level, 2026-12-19)
 The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
 
@@ -903,6 +914,23 @@ The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post
 | L.4 | Live connector `google_business_profile` (posts, hours, photos, and reviews with it): Google sign-in with `business.manage`; finds a post or photo it made before sending again (Google takes no idempotency key); merges special hours with the days already set | L | L.1 | conformance kit; needs the owner's Google Business Profile API access |
 
 **What the owner supplies before it goes live:** Google Business Profile API access (an application to Google; the profile verified for 60 days) and a Google OAuth client with the `business.manage` scope.
+## WhatsApp AI sales assistant (feature 1 of the 2026-12-19 top five)
+
+Asked by the owner on 2026-12-19 ("add all 5"; the list is in the features doc of that day). The assistant answers customers who write to the brand's WhatsApp number, day and night, from the product catalog, and hands the chat to a person when it is not sure. Built on the WhatsApp inbox (6.6.3), the simulated twin and the Action Gateway; nothing new is sent any other way.
+
+Ground rules:
+- the agent (`d9.sales_assistant`, department community) has one read tool (`guidelines.read`), sees the message, the chat so far and the catalog's products, never a phone number, and is active only with an evaluation of at least 80%;
+- every answer is checked in code before anything else: a price or percentage only from a product it cites, any other number only from a cited product or the customer's own words, no link, within WhatsApp's length (`sales.answer@1` in `mos.agents.validation`);
+- code, never the model alone, decides when a person answers (`mos.community.sales_assistant.decide`): the assistant asked for one, an order, booking or complaint, less than full confidence, an always-human topic in the answer, or an answer about products that cites none. The model's own intent and confidence can only send a message to a person;
+- a message the escalation rule sent to a person, a STOP, and a chat where a person is already needed are never given to it;
+- an answer that passes is a `whatsapp.reply` asked of the Action Gateway in the agent's name, so the brand's autonomy level decides: L1 keeps it as a draft for a person, L2 and L3 wait for an approval, L4 and L5 send a routine answer (constraints 2 and 3). It is off for every brand until a person turns it on.
+
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| S.1.1 | **Built (2026-12-19, migration 0220):** the agent definition (draft), contracts `sales.answer_request@1` / `sales.answer@1`, the answer checks, the eval set (10 cases), `sales_assistant_setting` and `sales_assistant_answer`, `GET`/`PUT /whatsapp-assistant` and `GET /whatsapp-assistant/answers`, and `consider`: with it on, each customer's newest new message is given to it once | M | 6.6.3 | a draft agent cannot be turned on; an invented price blocks the answer; another organization sees nothing |
+| S.1.2 | The `SalesAssistant` workflow: run the agent, apply `decide`, hand off (the message is escalated with the reason and the assistant's draft kept) or ask the gateway for the reply as the agent with the routine rule (at most 50 a day per brand at L4) | M | S.1.1 | at L4 a routine answer is sent and verified on the twin; at L1 it waits as a draft; a hand-off sends nothing |
+| S.1.3 | Conversations page: the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
+| S.1.4 | Live eval of `d9.sales_assistant@1` and activation | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

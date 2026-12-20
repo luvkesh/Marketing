@@ -14,8 +14,9 @@ import {
   stateTone,
   taskCounts,
 } from "@/lib/workflows";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function Workflows({
   params,
@@ -25,6 +26,8 @@ export default async function Workflows({
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const status = runStatusFrom((await searchParams).status);
   const base = `/o/${org}/b/${brand}/workflows`;
   const client = await api(base);

@@ -68,10 +68,10 @@ describe("guided setup", () => {
 
   it("dates goals for the next twelve months, India time", () => {
     // 31 Dec 20:00 UTC is already 1 Jan in India.
-    expect(nextTwelveMonths(new Date("2026-12-31T20:00:00Z"))).toEqual({ start: "2027-01-01", end: "2027-12-31" });
+    expect(nextTwelveMonths(new Date("2026-12-31T20:00:00Z"), "Asia/Kolkata")).toEqual({ start: "2027-01-01", end: "2027-12-31" });
     // A December sign-up gets a full year, not the last days of this one.
-    expect(nextTwelveMonths(new Date("2026-12-19T10:00:00Z"))).toEqual({ start: "2026-12-19", end: "2027-12-18" });
-    expect(nextTwelveMonths(new Date("2028-02-29T10:00:00Z"))).toEqual({ start: "2028-02-29", end: "2029-02-28" });
+    expect(nextTwelveMonths(new Date("2026-12-19T10:00:00Z"), "Asia/Kolkata")).toEqual({ start: "2026-12-19", end: "2027-12-18" });
+    expect(nextTwelveMonths(new Date("2028-02-29T10:00:00Z"), "Asia/Kolkata")).toEqual({ start: "2028-02-29", end: "2029-02-28" });
   });
 
   it("turns what people paste into a domain, or refuses it", () => {

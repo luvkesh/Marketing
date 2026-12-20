@@ -22,8 +22,8 @@ from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
 from mos.community import replies
+from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
-from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES

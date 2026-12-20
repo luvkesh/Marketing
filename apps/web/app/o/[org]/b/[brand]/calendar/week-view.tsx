@@ -1,0 +1,84 @@
+"use client";
+
+import { Plus } from "lucide-react";
+
+import { byDay, dayHeading, days, type Entry } from "@/lib/calendar";
+import { dayLabel } from "@/lib/periods";
+
+import { Chip, type Marks, planOn, type Reschedule, useMoves } from "./chip";
+import { Filters, useFilters } from "./month-view";
+
+const WEEKDAY = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+
+/**
+ * The week as seven columns of cards, one card per entry with its channel's tile, time, status
+ * and topic. Cards drag to another day as in the month; each day has its own "Plan" button.
+ */
+export function WeekView({
+  start,
+  end,
+  today,
+  entries,
+  base,
+  marks = {},
+  reschedule,
+}: {
+  start: string;
+  end: string;
+  today: string;
+  entries: Entry[];
+  base: string;
+  marks?: Marks;
+  reschedule: Reschedule;
+}) {
+  const { shown, dragProps, dropProps, line } = useMoves(entries, reschedule);
+  const filters = useFilters();
+  const map = byDay(shown.filter(filters.keep));
+  return (
+    <div className="flex flex-col gap-3">
+      <Filters entries={shown} {...filters} />
+      <div className="cal-month cal-week mos-liquid">
+        {days(start, end).map((day, col) => {
+          const list = map.get(day) ?? [];
+          const isToday = day === today;
+          return (
+            <section
+              key={day}
+              aria-label={dayLabel(day)}
+              aria-current={isToday ? "date" : undefined}
+              {...dropProps(day)}
+              data-weekend={col > 4}
+              data-past={day < today}
+              className="cal-cell cal-week-day"
+            >
+              <h3 className="cal-week-head">
+                <span aria-hidden="true" className="cal-weekday">
+                  {WEEKDAY(day)}
+                </span>
+                <span aria-hidden="true" className="cal-daynum">
+                  {Number(day.slice(8))}
+                </span>
+                <span className="sr-only">
+                  {dayHeading(day)}
+                  {isToday ? " (today)" : ""}
+                </span>
+              </h3>
+              {list.length === 0 ? <p className="cal-empty">Nothing planned</p> : null}
+              <ul className="flex flex-col gap-1.5">
+                {list.map((e) => (
+                  <li key={e.id} className="min-w-0">
+                    <Chip e={e} href={`${base}/${e.id}`} mark={marks[e.id]} layout="card" {...dragProps(e)} />
+                  </li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => planOn(day)} aria-label={`Plan an entry on ${dayLabel(day)}`} className="cal-week-add">
+                <Plus aria-hidden="true" className="size-3.5" /> Plan
+              </button>
+            </section>
+          );
+        })}
+      </div>
+      {line}
+    </div>
+  );
+}

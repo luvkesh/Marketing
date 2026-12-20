@@ -172,9 +172,16 @@ async function main() {
       case "goto":
         await page.goto(route(base, step.route));
         break;
-      case "click":
+      case "click": {
+        const was = page.url();
         await t.click();
+        // A click can move to another page a moment later (a server action, then the client
+        // router), after the network has gone quiet. Give it a moment, so the picture and the
+        // next step's target are taken from the new page, not a blank or the old one.
+        await page.waitForURL((u) => u.toString() !== was, { timeout: 1_500 }).catch(() => {});
+        if (page.url() !== was) await page.waitForLoadState("domcontentloaded").catch(() => {});
         break;
+      }
       case "hover":
         await t.hover();
         break;

@@ -317,8 +317,7 @@ label.mp-tile {
   letter-spacing: -0.01em;
 }
 
-/* A post's channel: its official logo in the brand's own colour (set in calendar.css). */
+/* A post's channel: its app-style tile (library part mos-brand-tile). */
 .mp-channel {
   display: inline-flex;
-  color: var(--cal-c, var(--mos-text-muted));
 }

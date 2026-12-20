@@ -6,7 +6,9 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateOnly } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { platformLabel } from "@/lib/integrations";
 import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
@@ -27,12 +29,13 @@ const accountsOf = (client: Client, path: Path) =>
 const syncsOf = (client: Client, path: Path) =>
   client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs", { params: { path } }).then(data);
 
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 
 /** Lead scoring (growth backlog EG.5): the brand's contacts ranked by what they did, each
- * score with the facts behind it, worked out in code by rule lead-score@1. */
+ * score with the facts behind it, worked out in code by rule lead-score@2. */
 export default async function Leads({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateOnly(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/leads`);
   const me = await client.GET("/api/v1/me").then(data);
@@ -68,7 +71,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           <p className="text-[13px] text-fg-muted">
             Connect HubSpot or Zoho CRM on the{" "}
             <Link className="text-accent hover:underline" href={`${base}/integrations`}>
-              connections page
+              Connected accounts
             </Link>{" "}
             first.
           </p>

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
 import { config } from "@/lib/config";
-import { callbackUrl, oidcConfiguration } from "@/lib/oidc";
+import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
 import { parseMaxAge } from "@/lib/step-up";
 
@@ -11,7 +11,8 @@ import { parseMaxAge } from "@/lib/step-up";
  * `step_up=1` signs the person in again for a sensitive change (RFC 9470): the provider is
  * asked to prompt again, within `max_age`, with the configured `acr_values`.
  * `admin=1` signs an operator in to the platform admin area: always a fresh sign-in with
- * the step-up `acr_values`, for the admin API's audience.
+ * the step-up `acr_values`, through the admin sign-in's own client or for the admin API's
+ * audience.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -27,10 +28,10 @@ export async function GET(request: NextRequest) {
     }
     return new NextResponse("Sign-in is not configured.", { status: 503 });
   }
-  if (admin && !cfg.oidc.adminAudience) {
+  if (admin && !adminSignInConfigured()) {
     return new NextResponse("Platform admin sign-in is not configured.", { status: 503 });
   }
-  const oidc = await oidcConfiguration();
+  const oidc = await oidcConfiguration(admin);
   const transaction: LoginTransaction = {
     state: client.randomState(),
     nonce: client.randomNonce(),

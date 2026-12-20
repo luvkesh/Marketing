@@ -62,6 +62,9 @@ cases:
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'
       record: false
+    - key: how-it-works
+      description: 'How it works: the steps from connecting an account to results for each channel, and which work live.'
+      record: false
     - key: objectives
       description: 'Objectives: the goals marketing works towards and how each is measured.'
       record: true
@@ -123,6 +126,9 @@ cases:
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
+    - key: inbox
+      description: 'Inbox: comments, WhatsApp messages, reviews and community threads waiting for you, most urgent first.'
       record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
@@ -602,6 +608,9 @@ cases:
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'
       record: false
+    - key: how-it-works
+      description: 'How it works: the steps from connecting an account to results for each channel, and which work live.'
+      record: false
     - key: objectives
       description: 'Objectives: the goals marketing works towards and how each is measured.'
       record: true
@@ -663,6 +672,9 @@ cases:
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
+    - key: inbox
+      description: 'Inbox: comments, WhatsApp messages, reviews and community threads waiting for you, most urgent first.'
       record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'

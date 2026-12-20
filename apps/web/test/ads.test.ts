@@ -16,6 +16,7 @@ import {
   observedLine,
   overCampaigns,
   platformTerms,
+  refsLine,
   refsOf,
   spendCheckLine,
 } from "@/lib/ads";
@@ -84,6 +85,11 @@ describe("ads", () => {
 
   it("reads refs once each, trimmed", () => {
     expect(refsOf(" kpi:cpc, kpi:cpc,\nspend:1 ,, ")).toEqual(["kpi:cpc", "spend:1"]);
+    // People read what a decision rests on in words; the refs stay how the form names them.
+    expect(refsLine(["kpi:cpc", "ad_campaign:c-1", "spend:a", "spend:b", "calculation:x"], "c-1")).toBe(
+      "Cost per click, this campaign, 2 days of ad spend, a saved calculation",
+    );
+    expect(refsLine(["ad_campaign:c-2", "odd"], "c-1")).toBe("odd, another campaign");
   });
 
   it("builds a draft with its launch decision, money in minor units", () => {

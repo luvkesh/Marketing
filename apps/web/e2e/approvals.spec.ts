@@ -44,6 +44,8 @@ test("approvals: a person rejects with a reason and approves the exact content",
   await expect(page.getByText("Approved. It can now go ahead exactly as shown.")).toBeVisible();
   await page.getByRole("link", { name: "Approved", exact: true }).click();
   await expect(page.getByText("Weekend getaways to Jaipur")).toBeVisible();
+  // An approved request says what became of it, and never claims it went out before it did.
+  await expect(page.getByTestId("approval-outcome")).toContainText("Not carried out yet");
 });
 
 test("approvals: ticked low-risk requests are approved together", async ({ browser }) => {

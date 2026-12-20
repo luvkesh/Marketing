@@ -24,6 +24,7 @@
   "research": "This is Research. What you know about your market, competitors and customers, each finding with its source. Keep what is useful and archive the rest.",
   "knowledge": "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
   "website": "This is Website. See how your pages are doing, and review every change before it goes live. Checkout, account and legal pages are never touched.",
+  "inbox": "This is Inbox. Comments, WhatsApp messages, reviews and community threads that wait for you, in one queue, most urgent first. Reply or set them aside right here.",
   "community": "This is Comments and messages. Comments on your posts and messages to your WhatsApp number, in one place. Replies are written and sent by people.",
   "conversations": "This is Community threads. Public discussions in forums and communities where your brand could help. A reply always says it comes from you.",
   "email": "This is Email. Send approved emails to people who agreed to hear from you. Every email carries its own unsubscribe link.",
@@ -52,5 +53,6 @@
   "plan": "This is Plan and usage. What your plan allows, and how much of it you use now.",
   "export": "This is Export and delete. Download a copy of everything, or delete your organization. Only owners can use this page.",
   "audit": "This is Activity history. Every change, by a person or by the AI, with who made it and when. Nothing here can be edited or removed.",
-  "fallback": "Use the menu to move between pages, or press Ask at the top and say what you need in your own words."
+  "fallback": "Use the menu to move between pages, or press Ask at the top and say what you need in your own words.",
+  "how-it-works": "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey."
 }

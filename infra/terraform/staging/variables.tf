@@ -55,6 +55,32 @@ variable "oidc_request_audience" {
   default     = ""
 }
 
+variable "admin_oidc_client_id" {
+  description = <<-EOT
+    The platform admin sign-in's own OAuth client (backlog 1.7.3). With WorkOS AuthKit, a
+    second Connect OAuth app: every app's tokens carry the same audience, so the admin API
+    tells the admin sign-in apart by the token's client_id. Empty: /admin cannot sign in.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "platform_admin_subjects" {
+  description = "Login provider user ids allowed into /admin (WorkOS: user_...). Empty: nobody."
+  type        = list(string)
+  default     = []
+}
+
+variable "step_up_provider_requires_mfa" {
+  description = <<-EOT
+    True only once the login provider refuses every sign-in without a second factor
+    (WorkOS: Authentication, Features, Multi-factor auth set to Required). Its tokens say
+    nothing about the factor, so a recent sign-in then counts as one for step-up and /admin.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.40.0.0/16"

@@ -55,3 +55,15 @@ def identity(customer: CustomerIn) -> tuple[str, str] | None:
 
 def reference(key: bytes, kind: str, value: str) -> str:
     return hmac.new(key, f"mos.customer.v1\n{kind}\n{value}".encode(), hashlib.sha256).hexdigest()
+
+
+def contact_references(key: bytes, email: str | None, phone: str | None) -> list[str]:
+    """The references an order naming this contact carries: one for the email address and
+    one for the phone number, as kept on the contact (already in one form). An order named
+    by the brand's own customer id cannot be matched to a contact."""
+    refs: list[str] = []
+    if email:
+        refs.append(reference(key, "email", email))
+    if phone:
+        refs.append(reference(key, "phone", phone))
+    return refs

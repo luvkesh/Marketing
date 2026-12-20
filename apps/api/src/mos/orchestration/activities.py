@@ -54,6 +54,7 @@ from mos.orchestration import (
     assistant_turn,
     community_triage,
     content_production,
+    month_kit,
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
@@ -93,6 +94,8 @@ from mos.orchestration.types import (
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    MonthKitRunRequest,
+    MonthKitStep,
     MonthlyPlanRunRequest,
     MonthlyPlanStep,
     OpportunitySuggestionRunRequest,
@@ -464,6 +467,58 @@ class MonthlyPlanActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await monthly_plan.fail(session, ctx, request, reason)
+
+
+@dataclass
+class MonthKitActivities:
+    """The month kit's database steps (month_kit.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="month_kit_prepare")
+    async def prepare(self, request: MonthKitRunRequest) -> MonthKitStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_strategy")
+    async def strategy(self, request: MonthKitRunRequest) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.strategy(session, ctx, request)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_calendar")
+    async def calendar(self, request: MonthKitRunRequest, task_id: UUID | None) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.calendar(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_finish")
+    async def finish(self, request: MonthKitRunRequest) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await month_kit.finish(session, ctx, request)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="month_kit_fail")
+    async def fail(self, request: MonthKitRunRequest, reason: str) -> MonthKitStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await month_kit.fail(session, ctx, request, reason)
 
 
 @dataclass

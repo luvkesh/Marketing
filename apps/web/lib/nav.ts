@@ -41,6 +41,8 @@ export interface NavItem {
   aliases?: readonly string[];
   /** Roles that can open the page; undefined means every member. */
   roles?: readonly string[];
+  /** Set per organization: the plan that includes this page when theirs leaves it out. */
+  needsPlan?: string;
 }
 
 export const NAV_GROUPS: readonly NavGroup[] = [
@@ -58,6 +60,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
   { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
 
+  {
+    segment: "how-it-works",
+    label: "How it works",
+    group: "plan",
+    aliases: ["bird's eye view", "flow", "getting started", "channels", "what is live"],
+  },
   { segment: "objectives", label: "Goals", group: "plan", aliases: ["objectives", "targets", "kpi weights"] },
   { segment: "opportunities", label: "Ideas", group: "plan", aliases: ["opportunities", "topics"] },
   { segment: "strategy", label: "Strategy", group: "plan", aliases: ["positioning", "pillars"] },
@@ -86,10 +94,16 @@ export const NAV: readonly NavItem[] = [
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
+    segment: "inbox",
+    label: "Inbox",
+    group: "reach",
+    aliases: ["one inbox", "unified inbox", "queue", "everything waiting", "replies to send"],
+  },
+  {
     segment: "community",
     label: "Comments & messages",
     group: "reach",
-    aliases: ["community", "replies", "inbox", "social"],
+    aliases: ["community", "replies", "social"],
   },
   {
     segment: "conversations",

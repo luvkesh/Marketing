@@ -29,6 +29,7 @@ from mos.data_rights import deletion
 from mos.governance import service as governance
 from mos.iam import service as iam
 from mos.iam.models import AppUser
+from mos.plans import features
 from mos.scheduled_tasks import cadence, kinds
 from mos.scheduled_tasks.kinds import Kind, RunContext
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
@@ -149,6 +150,7 @@ async def create(
     """A new active task, run as the person in ``ctx``, who needs the kind's permission and
     access to the brand. The time zone defaults to the brand's; the data realm to the
     organization's."""
+    await features.require(session, ctx.org_id, "autopilot")
     found = kinds.kind_of(kind)
     who = _manage(ctx, brand_id, found)
     brand = await session.get(Brand, brand_id)
@@ -590,6 +592,13 @@ async def execute(
         word = "removed" if task.removed_at is not None else "paused"
         held = Refusal(f"task_{word}", f"The task was {word} before it ran.")
     held = held or await _held(session, run.organization_id, task, found)
+    # A plan without autopilot (pay as you go) runs work only when a person asks.
+    if (
+        held is None
+        and run.trigger == "schedule"
+        and await features.missing(session, run.organization_id, "autopilot") is not None
+    ):
+        held = Refusal("plan_no_autopilot", "The plan has no scheduled work, so it did not run.")
     if held is not None:
         _finish(run, "skipped", moment, refusal=held)
     else:

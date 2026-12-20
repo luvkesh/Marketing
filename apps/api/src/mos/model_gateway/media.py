@@ -47,6 +47,8 @@ from mos.model_gateway.types import (
     ProviderRejectedError,
     ProviderUnavailableError,
 )
+from mos.plans import credits
+from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
 MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v3.yaml"
@@ -466,6 +468,16 @@ class MediaGateway:
         assert found is not None  # noqa: S101 (checked for every route at construction)
         return found
 
+    @staticmethod
+    def _credit_key(generation_id: UUID) -> str:
+        return f"media:{generation_id}"
+
+    @staticmethod
+    def video_credits(request: VideoRequest) -> tuple[Action, int]:
+        """The price list's action for a video and how many of it: a started 5 seconds each."""
+        action: Action = "video_5s_720p" if request.resolution == "720p" else "video_5s_540p"
+        return action, -(-request.seconds // 5)
+
     async def image(
         self,
         session: AsyncSession,
@@ -530,6 +542,9 @@ class MediaGateway:
         # Raises QuotaExceededError before anything is called or written.
         await quota.check(session, ctx, self._quotas)
         generation_id = uuid7()
+        # An organization on a priced plan needs the credits for a picture before any
+        # provider is called (409 credits_exhausted), and pays once the picture is made.
+        metered = await credits.require(session, ctx, "image")
         attempts: list[MediaAttempt] = []
         image: GeneratedImage | None = None
         served: MediaRoute | None = None
@@ -569,6 +584,10 @@ class MediaGateway:
             image, served = made, route
             break
         result = ImageGeneration(generation_id, image, served, tuple(attempts), stopped)
+        if metered and image is not None:
+            await credits.spend(
+                session, ctx, "image", key=self._credit_key(generation_id), by="media gateway"
+            )
         data: dict[str, object] = {
             "task_type": task_type,
             "status": result.status,
@@ -614,6 +633,13 @@ class MediaGateway:
         for status in await quota.statuses(session, ctx, self._quotas):
             if status.used_nanos + pending_nanos + cheapest > status.limit_nanos:
                 raise quota.QuotaExceededError(status)
+        action, units = self.video_credits(request)
+        # A priced plan pays for the video before the provider is asked (starting is quick,
+        # and a started job cannot be left unpaid); it is given back if no video comes of it.
+        paid = await credits.spend(
+            session, ctx, action, key=self._credit_key(generation_id), by="media gateway",
+            units=units,
+        )  # fmt: skip
         outcome: VideoStart | None = None
         for route in self._video_routes:
             cost = self.video_cost(route, request)
@@ -649,6 +675,11 @@ class MediaGateway:
         if outcome is None:
             last = attempts[-1].error_kind if attempts else None
             outcome = VideoStart(generation_id, None, None, len(attempts), 0, "unavailable", last)
+        if paid and outcome.status != "started":
+            await credits.refund(
+                session, ctx, key=self._credit_key(generation_id), by="media gateway",
+                reason=f"the video did not start ({outcome.status})",
+            )  # fmt: skip
         await audit.record(
             session,
             ctx,
@@ -705,6 +736,11 @@ class MediaGateway:
             provider_request_id=provider_request_id, task_type=VIDEO_TASK_TYPE,
             cost=self.video_cost(started.route, request) if succeeded else 0,
         )  # fmt: skip
+        if not succeeded:
+            await credits.refund(
+                session, ctx, key=self._credit_key(started.generation_id), by="media gateway",
+                reason="the video was not made",
+            )  # fmt: skip
         await audit.record(
             session,
             ctx,

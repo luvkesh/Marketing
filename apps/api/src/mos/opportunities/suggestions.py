@@ -60,9 +60,15 @@ def _person(ctx: OrgContext) -> UUID:
 
 
 async def ask(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, focus: str | None = None
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    focus: str | None = None,
+    emit: bool = True,
 ) -> OpportunitySuggestion:
-    """Records a person's request with the brand's most relevant active findings."""
+    """Records a person's request with the brand's most relevant active findings.
+    ``emit=False``: the caller runs the workflow itself (a month kit, backlog 3.4.4)."""
     who = _person(ctx)
     text = " ".join(focus.split()) if focus else ""
     if len(text) > 500:
@@ -101,9 +107,10 @@ async def ask(
     await audit.record(
         session, ctx, "opportunity_suggestion.requested", "opportunity_suggestion", row.id, data
     )
-    await outbox.emit(
-        session, ctx, REQUESTED, "opportunity_suggestion", row.id, data, brand_id=brand_id
-    )
+    if emit:
+        await outbox.emit(
+            session, ctx, REQUESTED, "opportunity_suggestion", row.id, data, brand_id=brand_id
+        )
     return row
 
 

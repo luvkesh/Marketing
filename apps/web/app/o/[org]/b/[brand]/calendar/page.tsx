@@ -23,6 +23,7 @@ import {
 import { planEntry, rescheduleEntry } from "./actions";
 import { loadChoices } from "./choices";
 import { EntryFields } from "./entry-fields";
+import { ContentGaps } from "./gaps";
 import { MonthView } from "./month-view";
 import { Board, ListView, Timeline, WeekView } from "./views";
 
@@ -198,6 +199,7 @@ export default async function Calendar({
               </ul>
             </Card>
           ) : null}
+          <ContentGaps org={org} brand={brand} today={today} returnTo={returnTo} />
           <Card role="region" aria-labelledby="monthly-plans">
             <h2 id="monthly-plans" className="mb-2 font-medium">
               Monthly plans

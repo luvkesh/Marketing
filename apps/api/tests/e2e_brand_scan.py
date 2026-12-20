@@ -4,8 +4,9 @@ for the site's domain instead. Test data only; not part of the product.
 
     uv run python -m tests.e2e_brand_scan <org id> <brand id> <domain> [changed]
 
-The stand-in home page names the business, its tagline, a red theme colour, the Poppins
-font, a logo and one product (Goa trip, INR 24,999). With ``changed``, the tagline and
+The stand-in home page names the business (a travel agency in India serving the Emirates, in
+English with a Hindi version, on Instagram and WhatsApp), its tagline, a red theme colour, the
+Poppins font, a logo and one product (Goa trip, INR 24,999). With ``changed``, the tagline and
 theme colour are new and the product costs INR 21,999.
 """
 
@@ -25,6 +26,7 @@ from mos.iam.models import Membership
 from mos.research import brand_scan, capture
 from mos.research import site as sites
 from mos.research.fetch import FetchRefusedError, PageFetcher
+from mos.research.models import OPEN_SITE_READ, ResearchSiteRead
 
 
 def home(domain: str, changed: bool) -> bytes:
@@ -38,14 +40,24 @@ def home(domain: str, changed: bool) -> bytes:
         "url": f"{base}/goa",
         "offers": {"price": "21999" if changed else "24999", "priceCurrency": "INR"},
     }
-    return f"""<html><head><title>Scan Travels</title>
+    business = {
+        "@context": "https://schema.org",
+        "@type": "TravelAgency",
+        "name": "Scan Travels",
+        "address": {"@type": "PostalAddress", "addressCountry": "IN"},
+        "areaServed": ["AE"],
+        "sameAs": ["https://www.instagram.com/scantravels/"],
+    }
+    return f"""<html lang="en-IN"><head><title>Scan Travels</title>
+<link rel="alternate" hreflang="hi-IN" href="{base}/hi">
+<script type="application/ld+json">{json.dumps(business)}</script>
 <meta property="og:site_name" content="Scan Travels">
 <meta name="description" content="Flights and holidays.">
 <meta name="theme-color" content="{color}">
 <style>h1 {{ font-family: 'Poppins', sans-serif; color: {color}; }}</style>
 <script type="application/ld+json">{json.dumps(item)}</script>
 </head><body><h1>{tagline}</h1><img class="logo" src="/logo.png" alt="Scan Travels">
-<p>Holidays.</p></body></html>""".encode()
+<p>Holidays.</p><a href="https://wa.me/919800000000">Chat with us</a></body></html>""".encode()
 
 
 async def run(org_id: UUID, brand_id: UUID, domain: str, changed: bool) -> str:
@@ -84,7 +96,15 @@ async def run(org_id: UUID, brand_id: UUID, domain: str, changed: bool) -> str:
         raise SystemExit("the organization has no owner")
     person = OrgContext(org_id=org_id, actor_type="user", actor_id=owner, user_id=owner)
     async with tenant_session(person, maker) as session:
-        read_id = (await sites.request(session, person, brand_id, domain)).id
+        # Setup's first step may have asked for the read already: finish that one.
+        open_read = await session.scalar(
+            select(ResearchSiteRead.id).where(
+                ResearchSiteRead.brand_id == brand_id,
+                ResearchSiteRead.domain == domain,
+                ResearchSiteRead.status.in_(OPEN_SITE_READ),
+            )
+        )
+        read_id = open_read or (await sites.request(session, person, brand_id, domain)).id
     fetcher = PageFetcher(lambda: httpx.AsyncClient(transport=httpx.MockTransport(answer)), resolve)
     store = S3ObjectStore.from_settings(get_settings())
     for capture_id in await sites.discover(maker, fetcher, org_id, read_id, store):

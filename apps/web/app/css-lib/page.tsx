@@ -1,7 +1,19 @@
 import {
+  AiBadge,
   Badge,
   Button,
+  ChipChoice,
+  ChipInput,
+  HintBubble,
+  Orbit,
+  PictureChoice,
+  QuestionCard,
+  RangeChoice,
+  ScanChecklist,
+  StepBar,
+  StepRail,
   Card,
+  Carousel,
   EmptyState,
   Field,
   FieldGroup,
@@ -19,11 +31,14 @@ import {
 } from "@mos/ui";
 import { Inbox } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandMark } from "@/components/brand-mark";
+import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Design library" };
@@ -89,6 +104,8 @@ const SECTIONS = [
   ["choices", "Choices"],
   ["status", "Status"],
   ["cards", "Cards and tiles"],
+  ["setup", "Setup kit"],
+  ["numbers", "Numbers"],
 ] as const;
 
 /**
@@ -301,6 +318,20 @@ export default function CssLibrary() {
                 </div>
               </div>
               <div>
+                <p className="mb-2 text-[13px] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap)</p>
+                <div role="group" aria-label="Example even switcher" className="mos-segmented mos-segmented-even max-w-sm">
+                  <button type="button" aria-pressed="false">
+                    Ask me
+                  </button>
+                  <button type="button" aria-pressed="true">
+                    Do it
+                  </button>
+                  <button type="button" aria-pressed="false">
+                    Off
+                  </button>
+                </div>
+              </div>
+              <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
                   mos-range (a liquid glass slider; the filled part follows --value)
                 </label>
@@ -349,6 +380,24 @@ export default function CssLibrary() {
             </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
+          <Card className="mt-4 flex flex-col gap-3">
+            <p className="font-semibold">mos-timeline</p>
+            <ol className="mos-timeline text-sm">
+              <li data-tone="success">
+                <span className="font-medium">Placed an order · ₹4,500.00</span>
+                <span className="block text-[13px] text-fg-muted">12 Dec, 7:10 pm</span>
+              </li>
+              <li data-tone="info">
+                <span className="font-medium">Email delivered</span>
+                <span className="block text-[13px] text-fg-muted">Monsoon newsletter · 10 Dec, 9:00 am</span>
+              </li>
+              <li>
+                <span className="font-medium">Became a contact</span>
+                <span className="block text-[13px] text-fg-muted">Imported from a file · 1 Dec</span>
+              </li>
+            </ol>
+            <Code>{`<ol className="mos-timeline">\n  <li data-tone="success">…</li>\n</ol>`}</Code>
+          </Card>
         </Section>
 
         <Section id="cards" title="Cards and tiles" intro="Glass cards hold a topic; tiles are big tappable cards with a 3D picture.">
@@ -392,6 +441,268 @@ export default function CssLibrary() {
               </span>
             </div>
           </div>
+        </Section>
+
+        <Section
+          id="setup"
+          title="Setup kit"
+          intro="Playful parts for guided steps: one question per card, big 3D picture tiles that glow when chosen, chips, a slider, a progress rail, a hand-written hint and the orbit that spins while your AI team reads a website."
+        >
+          <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <StepRail
+              title="Example steps"
+              note="About 3 minutes"
+              steps={[
+                { key: "a", label: "Start here", href: "#setup", state: "done" },
+                { key: "b", label: "Your business", href: "#setup", state: "todo", current: true, art: <Art name="building" size={20} small /> },
+                { key: "c", label: "Your goals", href: "#setup", state: "todo", art: <Art name="target" size={20} small /> },
+              ]}
+            />
+            <div className="flex flex-col gap-6">
+              <QuestionCard
+                title="Who buys from you?"
+                hint="QuestionCard (mos-question, mos-question-art), stacked, with an AiBadge (mos-ai-badge)."
+                art={<Art name="users" size={72} />}
+                badge={<AiBadge />}
+                stacked
+                headingLevel={3}
+              >
+                <PictureChoice
+                  name="lib_models"
+                  legend="PictureChoice: mos-picture-grid, mos-picture, mos-picture-art, mos-picture-tick"
+                  multiple
+                  defaultValue={["b2c"]}
+                  options={[
+                    { value: "b2c", label: "People", hint: "Consumers", icon: <Art name="users" size={64} /> },
+                    { value: "b2b", label: "Businesses", hint: "Companies", glow: "blue", icon: <Art name="building" size={64} /> },
+                    { value: "d2c", label: "My own brand", hint: "Direct", glow: "gold", icon: <Art name="shopping-bag" size={64} /> },
+                    { value: "services", label: "Services", hint: "Expertise", glow: "rose", icon: <Art name="handshake" size={64} /> },
+                  ]}
+                />
+                <PictureChoice
+                  name="lib_goals"
+                  legend="PictureChoice round (data-round)"
+                  multiple
+                  round
+                  defaultValue={["sales"]}
+                  options={[
+                    { value: "sales", label: "More sales", icon: <Art name="shopping-bag" size={64} /> },
+                    { value: "known", label: "Get better known", icon: <Art name="megaphone" size={64} /> },
+                    { value: "search", label: "Show up in search", icon: <Art name="search" size={64} /> },
+                  ]}
+                />
+              </QuestionCard>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+                <ChipChoice
+                  name="lib_countries"
+                  legend="ChipChoice"
+                  defaultValue={["IN"]}
+                  options={[
+                    { value: "IN", label: "India", emoji: "🇮🇳" },
+                    { value: "AE", label: "United Arab Emirates", emoji: "🇦🇪" },
+                    { value: "SG", label: "Singapore", emoji: "🇸🇬" },
+                  ]}
+                />
+                <ChipInput name="lib_channels" legend="ChipInput (free text, posts one value per chip)" defaultValues={["Website"]} suggestions={["WhatsApp", "Instagram"]} />
+                <RangeChoice
+                  name="lib_spend"
+                  label="RangeChoice"
+                  defaultIndex={2}
+                  stops={[
+                    { value: "", label: "Not sure yet" },
+                    { value: "a", label: "Under ₹25K" },
+                    { value: "b", label: "₹25K–₹1L" },
+                    { value: "c", label: "₹1L+" },
+                  ]}
+                />
+                <label className="mos-hero-input flex items-center gap-3">
+                  <span className="sr-only">Example big field</span>
+                  <input placeholder="mos-hero-input: yourwebsite.com" />
+                </label>
+                <StepBar start={<span className="text-sm text-fg-muted">StepBar (mos-step-bar)</span>}>
+                  <HintBubble>Just fix what&apos;s off.</HintBubble>
+                  <Button type="button">Continue</Button>
+                </StepBar>
+              </QuestionCard>
+              <Card className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+                <div>
+                  <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>
+                  <p className="mb-4 text-[13px] text-fg-muted">
+                    Orbit: mos-orbit, mos-orbit-centre, mos-orbit-ring, mos-orbit-item; busy spins faster. Progress rail: mos-rail,
+                    mos-rail-step, mos-rail-dot, mos-rail-meter.
+                  </p>
+                  <ScanChecklist
+                    label="Example scan"
+                    items={[
+                      { label: "Found your website", state: "done" },
+                      { label: "Read 12 of 30 pages", state: "working" },
+                      { label: "Filling in your answers", state: "waiting" },
+                    ]}
+                  />
+                </div>
+                <Orbit
+                  busy
+                  centre={<Art name="globe" size={128} />}
+                  items={(["palette", "images", "package", "users", "target", "star"] as const).map((n) => (
+                    <Art key={n} name={n} size={52} />
+                  ))}
+                />
+              </Card>
+            </div>
+          </div>
+          <Code>{`<QuestionCard title="…" art={<Art …/>} badge={<AiBadge />} stacked>\n  <PictureChoice name="…" legend="…" multiple options={[…]} />\n</QuestionCard>`}</Code>
+        </Section>
+
+        <Section id="carousel" title="Carousel" intro="A row of cards that moves left and right: swipe, scroll or use the two glass buttons. The middle card is full size.">
+          <div className="overflow-hidden rounded-[28px] bg-[#0c0f1d] py-4">
+            <Carousel className="mos-carousel-on-dark" label="Example carousel" previousLabel="Previous card" nextLabel="Next card">
+              {["strategist", "copywriter", "data"].map((hero) => (
+                <li key={hero} className="mos-carousel-slide">
+                  <div className="mos-hero-card">
+                    <Image src={`/art/heroes/${hero}.webp`} alt="" width={560} height={560} unoptimized className="mos-hero-card-art" />
+                    <p className="mos-hero-card-name">mos-hero-card</p>
+                    <p className="mos-hero-card-job">mos-hero-card-art, mos-hero-card-name, mos-hero-card-job</p>
+                  </div>
+                </li>
+              ))}
+            </Carousel>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
+          </p>
+        </Section>
+
+        <Section
+          id="numbers"
+          title="Numbers"
+          intro="Key numbers the Apple Card way: one big number, a quiet label, the change in a tinted pill, two bars for now against before, and an activity list for the rest. Results and Money use them."
+        >
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <article className="mos-card-hero flex flex-col gap-3">
+              <span className="mos-figure-label">mos-card-hero · mos-figure-label</span>
+              <span className="mos-figure-value">₹12,33,114</span>
+              <span className="mos-figure-foot">
+                <span className="mos-delta" data-tone="success">
+                  ↑ Up 9.6%
+                </span>
+                <span>mos-figure-foot · mos-delta data-tone=&quot;success&quot;</span>
+              </span>
+              <div className="mos-pair" role="img" aria-label="Now against before">
+                <span className="mos-pair-now" style={{ "--share": "100%" } as CSSProperties} />
+                <span className="mos-pair-before" style={{ "--share": "91%" } as CSSProperties} />
+              </div>
+              <code className="font-mono text-[12px] text-fg-muted">mos-pair · mos-pair-now · mos-pair-before (--share)</code>
+            </article>
+            <ul className="mos-ledger">
+              {(
+                [
+                  ["1", "₹", "Ad spend", "mos-ledger-row · mos-ledger-mark data-hue=1", "₹51,795", "neutral", "No comparison"],
+                  ["2", "☺", "Cost to win a new customer", "mos-ledger-name · mos-ledger-note", "₹312", "danger", "↑ Up 4.0%"],
+                  ["3", "#", "Orders", "mos-ledger-amount", "213", "success", "↑ Up 9.2%"],
+                ] as const
+              ).map(([hue, mark, name, note, amount, tone, delta]) => (
+                <li key={name} className="mos-ledger-row">
+                  <span className="mos-ledger-mark" data-hue={hue} aria-hidden="true">
+                    {mark}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="mos-ledger-name">{name}</span>
+                    <span className="mos-ledger-note">{note}</span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="mos-ledger-amount">{amount}</span>
+                    <span className="mos-delta" data-tone={tone}>
+                      {delta}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <article className="mos-figure">
+              <span className="mos-figure-label">mos-figure</span>
+              <span className="mos-figure-value">6,25,570</span>
+              <span className="mos-figure-foot">
+                <span className="mos-delta" data-tone="danger">
+                  ↓ Down 3.1%
+                </span>
+                <span>data-tone=&quot;danger&quot;</span>
+              </span>
+            </article>
+          </div>
+        </Section>
+        <Section
+          id="flow"
+          title="How it works"
+          intro="The journey from setup to results: 3D pictures on a dotted road, a dot for each step's state, and a row per channel that opens to its journey. The How it works page and Home use them."
+        >
+          <div className="flex flex-col gap-6">
+            <FlowRoad />
+            <FlowRoad small />
+            <FlowKey />
+            <FlowMap
+              rows={flowRows([
+                { channel: "instagram", data_realm: "live", status: "connected" },
+                { channel: "whatsapp", data_realm: "demo", status: "connected" },
+              ]).slice(0, 7)}
+              base="#flow"
+              open="instagram"
+            />
+            <FlowLater />
+            <code className="font-mono text-[12px] text-fg-muted">
+              mos-flow-road (data-size=small) · mos-flow-stop · mos-flow-stop-label · mos-flow-stop-hint · mos-flow-key ·
+              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-head · mos-flow-row ·
+              mos-flow-channel · mos-flow-channel-name · mos-flow-logo (data-channel, data-art) · mos-flow-detail ·
+              mos-flow-cards · mos-flow-card · mos-flow-card-label · mos-flow-card-words · mos-flow-golive · mos-flow-later
+            </code>
+          </div>
+        </Section>
+
+        <Section
+          id="campaigns"
+          title="Campaign tiles"
+          intro="A campaign as one glass tile: its 3D picture, how far along it is, what it is for as chips, and pill actions. The Campaigns page uses them."
+        >
+          <div className="camp-stats">
+            <div className="camp-stat">
+              <Art name="rocket" size={40} />
+              <div>
+                <div className="camp-stat-number">3</div>
+                <div className="camp-stat-label">camp-stats · camp-stat</div>
+              </div>
+            </div>
+          </div>
+          <article className="camp-tile mt-4" aria-label="Example campaign">
+            <div className="camp-art">
+              <Art name="megaphone" size={56} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="camp-name">Monsoon escapes</h3>
+              <p className="camp-meta">camp-tile · camp-art · camp-name · camp-meta</p>
+            </div>
+            <div className="camp-body">
+              <div className="camp-time">
+                <span className="camp-bar" aria-hidden="true">
+                  <span style={{ width: "40%" }} />
+                </span>
+                <span>Day 12 of 30 (camp-time · camp-bar)</span>
+              </div>
+              <dl className="camp-chips">
+                <dt className="sr-only">Goals</dt>
+                <dd className="camp-chip">camp-chips · camp-chip</dd>
+              </dl>
+              <div className="camp-actions">
+                <button type="button" className="camp-pill">
+                  camp-actions · camp-pill
+                </button>
+              </div>
+              <div className="camp-panel">
+                <p className="camp-panel-title">camp-panel · camp-panel-title</p>
+              </div>
+            </div>
+          </article>
+          <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
         </Section>
       </main>
     </div>

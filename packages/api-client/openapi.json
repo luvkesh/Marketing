@@ -26442,6 +26442,261 @@
         "title": "PhotoIn",
         "type": "object"
       },
+      "PhotoLookOut": {
+        "properties": {
+          "cost_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What one picture in this look costs; none where it is not turned on.",
+            "title": "Cost Nanos"
+          },
+          "key": {
+            "enum": [
+              "white",
+              "soft_grey",
+              "warm",
+              "colour",
+              "marble",
+              "wood",
+              "outdoors",
+              "festive",
+              "pastel"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "description": "plain: a backdrop drawn in code; scene: a background painted by the model.",
+            "enum": [
+              "plain",
+              "scene"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "needs_colour": {
+            "title": "Needs Colour",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "needs_colour",
+          "cost_nanos"
+        ],
+        "title": "PhotoLookOut",
+        "type": "object"
+      },
+      "PhotoLooksOut": {
+        "properties": {
+          "available": {
+            "description": "Whether studio pictures are turned on here.",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "cutout_cost_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What cutting the product out of a new photo costs, once per photo.",
+            "title": "Cutout Cost Nanos"
+          },
+          "looks": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoLookOut"
+            },
+            "title": "Looks",
+            "type": "array"
+          },
+          "shapes": {
+            "items": {
+              "enum": [
+                "1:1",
+                "4:5",
+                "9:16"
+              ],
+              "type": "string"
+            },
+            "title": "Shapes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "currency",
+          "cutout_cost_nanos",
+          "shapes",
+          "looks"
+        ],
+        "title": "PhotoLooksOut",
+        "type": "object"
+      },
+      "PhotoShootIn": {
+        "additionalProperties": false,
+        "description": "One studio picture of the photo ``source_version_id`` in a look. The same request\nreturns the picture already made, at no cost; give another seed for another take of a\nscene look.",
+        "properties": {
+          "colour": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The backdrop of the colour look, as #rrggbb.",
+            "title": "Colour"
+          },
+          "look": {
+            "enum": [
+              "white",
+              "soft_grey",
+              "warm",
+              "colour",
+              "marble",
+              "wood",
+              "outdoors",
+              "festive",
+              "pastel"
+            ],
+            "title": "Look",
+            "type": "string"
+          },
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most each model call may cost, in US cents.",
+            "title": "Max Cost Minor"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967294.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "shape": {
+            "default": "1:1",
+            "enum": [
+              "1:1",
+              "4:5",
+              "9:16"
+            ],
+            "title": "Shape",
+            "type": "string"
+          },
+          "source_version_id": {
+            "format": "uuid",
+            "title": "Source Version Id",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 18,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "source_version_id",
+          "look"
+        ],
+        "title": "PhotoShootIn",
+        "type": "object"
+      },
+      "PhotoShootOut": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetOut"
+          },
+          "cost_nanos": {
+            "description": "What this request cost: the picture, and the cut-out when it was new.",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "cutout_version_id": {
+            "description": "The photo's cut-out the picture was made from.",
+            "format": "uuid",
+            "title": "Cutout Version Id",
+            "type": "string"
+          },
+          "reused": {
+            "description": "An earlier picture made from the same request.",
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AssetVersionOut"
+          }
+        },
+        "required": [
+          "asset",
+          "version",
+          "cutout_version_id",
+          "reused",
+          "cost_nanos",
+          "currency"
+        ],
+        "title": "PhotoShootOut",
+        "type": "object"
+      },
       "PillarIn": {
         "additionalProperties": false,
         "properties": {
@@ -30260,6 +30515,18 @@
             "format": "uuid",
             "title": "Requested By",
             "type": "string"
+          },
+          "requested_by_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the WhatsApp sales assistant asked for it; requested_by is then the person who had the assistant on.",
+            "title": "Requested By Agent"
           },
           "status": {
             "enum": [
@@ -54046,6 +54313,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/photo-shoots": {
+      "post": {
+        "description": "Makes a studio picture of the brand's photo (201; the version is ``verifying``\nuntil its checks finish) or returns the one made from the same request (``reused``).\nThe product is cut out once per photo and kept. 503 ``no_photo_editing`` where it is\nnot turned on; 422 ``photo_unusable``, ``photo_unlicensed``, ``no_subject``,\n``unreadable_image``, ``colour_required``, ``colour_not_used``,\n``generation_rejected``; 429 ``quota_exceeded``; 409 ``over_budget``; 503\n``generation_unavailable``.",
+        "operationId": "make_studio_picture_api_v1_orgs__org_id__brands__brand_id__assets_photo_shoots_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoShootIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoShootOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Studio Picture",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/renders": {
       "post": {
         "description": "Draws a template version with the inputs as a new image asset (201; ``verifying``\nuntil the upload checks finish) or returns the render of the same inputs (``reused``).\n422 ``inputs_invalid`` (slots unknown or required ones empty), ``inputs_unusable``\n(an image not stored, archived, of the wrong kind or without a licence valid today),\n``text_overflow``, ``unreadable_image``; 404 when the template version is not the\nbrand's.",
@@ -74986,6 +75322,65 @@
         "summary": "Add Page Test Variant",
         "tags": [
           "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks": {
+      "get": {
+        "description": "The looks a studio picture can have, with what each costs here.",
+        "operationId": "list_looks_api_v1_orgs__org_id__brands__brand_id__photo_shoots_looks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoLooksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Looks",
+        "tags": [
+          "assets"
         ]
       }
     },

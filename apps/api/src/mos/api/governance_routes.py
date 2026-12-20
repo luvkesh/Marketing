@@ -363,7 +363,7 @@ class CriterionOut(BaseModel):
         "policy_incidents",
         "publishing_success_rate",
     ]
-    threshold: str = Field(description="AUTONOMY_POLICY.md §6, e.g. '< 5%'.")
+    threshold: str = Field(description="AUTONOMY_POLICY.md §9, e.g. '< 5%'.")
     status: Literal["met", "not_met", "unavailable"] = Field(
         description="unavailable: its figure is missing, which is never a pass."
     )
@@ -395,7 +395,7 @@ async def promotion_suggestions(
 ) -> list[PromotionSuggestionOut]:
     """For each department and channel where the brand's agents asked for something or
     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
-    level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+    level higher is suggested (AUTONOMY_POLICY.md §9). Readable by whoever can read the
     autonomy settings. Never applied and nothing is written: a person raises a level with
     the preview."""
     if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
@@ -724,6 +724,10 @@ class ApprovalOut(BaseModel):
     decided_at: datetime | None
     comment: str | None
     created_at: datetime
+    low_risk: bool = Field(
+        description="May be approved together with others: it moves no money and waits only"
+        " because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9)."
+    )
     action_request: ApprovedActionOut
     outcome: ApprovalOutcomeOut | None = Field(
         default=None, description="For an approved request: what became of it. Null otherwise."
@@ -746,6 +750,7 @@ def _approval_out(
         decided_at=row.decided_at,
         comment=row.comment,
         created_at=row.created_at,
+        low_risk=approvals.low_risk(request),
         action_request=ApprovedActionOut.model_validate(request),
     )
 
@@ -773,6 +778,48 @@ async def list_approvals(
             session, [request.id for row, request in rows if row.status == "approved"]
         )
         return [_approval_out(row, request, now, found.get(request.id)) for row, request in rows]
+
+
+@router.get("/brands/{brand_id}/approvals/{approval_id}", response_model=ApprovalOut)
+async def get_approval(approval_id: UUID, s: BrandRead, maker: Maker) -> ApprovalOut:
+    async with tenant_session(s.ctx, maker) as session:
+        found = (
+            await session.execute(
+                select(Approval, ActionRequest)
+                .join(ActionRequest, ActionRequest.id == Approval.action_request_id)
+                .where(Approval.id == approval_id, Approval.brand_id == s.brand_id)
+            )
+        ).first()
+        if found is None:
+            raise not_found("approval")
+        return _approval_out(found[0], found[1], datetime.now(UTC))
+
+
+class ApproveTogetherIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    approval_ids: list[UUID] = Field(
+        min_length=1,
+        max_length=approvals.BULK_MAX,
+        description="Waiting low-risk approvals of this brand, each once.",
+    )
+
+
+@router.post("/brands/{brand_id}/approvals/approve-together", response_model=list[ApprovalOut])
+async def approve_together(
+    body: ApproveTogetherIn, s: BrandDecide, maker: Maker
+) -> list[ApprovalOut]:
+    """Approves several low-risk requests at once, all or none: one that moves money, that
+    a policy rule or a budget holds, that expired or that the caller asked for refuses the
+    whole call and is named in ``detail.approval_id``."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await approvals.approve_many(session, s.ctx, body.approval_ids, brand_id=s.brand_id)
+        now = datetime.now(UTC)
+        out = []
+        for row in rows:
+            request = await session.get(ActionRequest, row.action_request_id)
+            assert request is not None  # noqa: S101 (foreign key)
+            out.append(_approval_out(row, request, now))
+        return out
 
 
 class DecisionIn(BaseModel):

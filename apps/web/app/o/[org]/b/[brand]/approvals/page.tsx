@@ -1,4 +1,4 @@
-import { Badge, Card, cn, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
 
@@ -18,12 +18,14 @@ import {
   STATUS_TONE,
   statusFrom,
   timeLeft,
+  TOGETHER_FORM,
+  TOGETHER_MAX,
 } from "@/lib/approvals";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { dateTime } from "@/lib/when";
 
-import { decideApproval } from "./actions";
+import { approveTogether, decideApproval } from "./actions";
 
 const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
 
@@ -52,6 +54,8 @@ export default async function Approvals({
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = DECIDING_ROLES.includes(role);
   const now = new Date();
+  // Ticking is offered once two or more waiting requests may be approved together.
+  const together = canDecide && approvals.filter((a) => a.status === "pending" && a.low_risk).length >= 2;
   const when = (iso: string) => dateTime(iso, timeZone);
 
   return (
@@ -60,16 +64,12 @@ export default async function Approvals({
         title="Approvals"
         description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
-      <nav aria-label="Approval status" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+      <nav aria-label="Approval status" className="mos-segmented mb-6">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
             href={`${base}?status=${s}`}
             aria-current={s === status ? "page" : undefined}
-            className={cn(
-              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
-              s === status ? "border-accent font-medium" : "border-transparent text-fg-muted hover:text-fg",
-            )}
           >
             {STATUS_LABEL[s]}
           </Link>
@@ -85,6 +85,23 @@ export default async function Approvals({
             >
               When the AI prepares something its permissions do not let it do alone, it waits here for you.
             </EmptyState>
+          </Card>
+        ) : null}
+        {together ? (
+          <Card role="region" aria-label="Approve several at once" className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-medium">Approve several at once</h2>
+              <p className="text-[13px] text-fg-muted">
+                Tick the requests you have read, then approve them together, up to {TOGETHER_MAX} at a time. Anything
+                that involves money, or that one of your rules holds back, is still approved on its own.
+              </p>
+            </div>
+            <ActionForm
+              id={TOGETHER_FORM}
+              action={approveTogether.bind(null, org, brand)}
+              submitLabel="Approve the ticked requests"
+              className="flex flex-col gap-2"
+            />
           </Card>
         ) : null}
         {approvals.map((a) => {
@@ -191,6 +208,12 @@ export default async function Approvals({
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
                 <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+              ) : null}
+              {together && a.status === "pending" && a.low_risk ? (
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" form={TOGETHER_FORM} name="approval" value={a.id} className="size-4" />
+                  Tick to approve with others
+                </label>
               ) : null}
               {a.status === "pending" && canDecide ? (
                 <div className="grid gap-3 sm:grid-cols-2">

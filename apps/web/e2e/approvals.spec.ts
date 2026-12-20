@@ -47,3 +47,71 @@ test("approvals: a person rejects with a reason and approves the exact content",
   // An approved request says what became of it, and never claims it went out before it did.
   await expect(page.getByTestId("approval-outcome")).toContainText("Not carried out yet");
 });
+
+test("approvals: ticked low-risk requests are approved together", async ({ browser }) => {
+  const page = await onboard(browser, `appr-many-${Date.now()}@example.test`, "Batch Co", "Main");
+  for (const text of ["Diwali fares to Dubai", "Long weekend in Coorg", "Visa tips for Thailand"]) {
+    seedApproval(page, text);
+  }
+  await openPage(page, "Approvals");
+  const together = page.getByRole("region", { name: "Approve several at once" });
+  await together.getByRole("button", { name: "Approve the ticked requests" }).click();
+  await expect(together.getByText("Tick at least one request first.")).toBeVisible();
+
+  const requests = page.getByRole("region", { name: "Publish content request" });
+  await expect(requests).toHaveCount(3);
+  for (const text of ["Diwali fares to Dubai", "Visa tips for Thailand"]) {
+    await requests.filter({ hasText: text }).getByLabel("Tick to approve with others").check();
+  }
+  await together.getByRole("button", { name: "Approve the ticked requests" }).click();
+  await expect(page.getByText("2 requests approved. Each can now go ahead exactly as shown.")).toBeVisible();
+  // One request is left, so there is nothing to tick any more.
+  await expect(requests).toHaveCount(1);
+  await expect(requests.getByText("Long weekend in Coorg")).toBeVisible();
+  await expect(together).toHaveCount(0);
+  await page.getByRole("link", { name: "Approved", exact: true }).click();
+  await expect(page.getByText("Diwali fares to Dubai")).toBeVisible();
+  await expect(page.getByText("Visa tips for Thailand")).toBeVisible();
+});
+
+test("approvals: one request opens on its own page on a phone and is approved there", async ({ browser }) => {
+  const page = await onboard(browser, `appr-one-${Date.now()}@example.test`, "Pocket Co", "Main");
+  seedApproval(page, "New Year fares to Bali");
+  await openPage(page, "Approvals");
+  const fingerprint = page.getByRole("region", { name: "Publish content request" });
+  await expect(fingerprint.getByText("New Year fares to Bali")).toBeVisible();
+  // The digest's short link: /a/<org>/<brand>/<request> (the id is read from the request's form).
+  const id = (await fingerprint.locator("input[id^='approve-']").getAttribute("id"))!.replace("approve-", "");
+  const [, org, brand] = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname)!;
+  const link = `/a/${org}/${brand}/${id}`;
+
+  // Without a session the link asks for sign-in, will come back to itself, and decides nothing.
+  const stranger = await browser.newContext();
+  const outside = await stranger.newPage();
+  await outside.goto(link);
+  await expect(outside).toHaveURL(new RegExp(`/auth/.*returnTo=${encodeURIComponent(link)}$`));
+  await stranger.close();
+  expect((await page.request.get("/a/x/y/z", { maxRedirects: 0 })).status()).toBe(404);
+
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    storageState: await page.context().storageState(),
+  });
+  const small = await phone.newPage();
+  await small.goto(link);
+  const request = small.getByRole("region", { name: "Publish content request" });
+  await expect(request.getByText("New Year fares to Bali")).toBeVisible();
+  await expect(request.getByText("Channel specialist (AI, version 1)")).toBeVisible();
+  // The request fits the phone's width (the top bar's own width is another page's concern).
+  const box = await request.boundingBox();
+  expect(box!.x >= 0 && box!.x + box!.width <= 390).toBe(true);
+  await request.getByRole("button", { name: "Approve" }).click();
+  await expect(small.getByText("Approved. It can now go ahead exactly as shown.")).toBeVisible();
+
+  // The same link afterwards shows the decision and offers no buttons.
+  await small.goto(link);
+  await expect(small).toHaveURL(new RegExp(`/approvals/${id}$`));
+  await expect(small.getByText("This request is approved. There is nothing left to decide.")).toBeVisible();
+  await expect(small.getByRole("button", { name: "Approve" })).toHaveCount(0);
+  await phone.close();
+});

@@ -22,6 +22,7 @@ from mos.audit import service as audit
 from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
+from mos.governance.catalog import ACTION_TYPES
 from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.outbox import service as outbox
 
@@ -30,6 +31,8 @@ APPROVAL_TTL = timedelta(hours=48)
 REQUIRED_PERMISSION = "approvals.decide"
 # What the API shows: a pending approval past its expiry can no longer be decided.
 VIEW_STATUSES = ("pending", "approved", "rejected", "expired", "void")
+# How many low-risk approvals one person may approve in one go.
+BULK_MAX = 20
 
 
 def _now() -> datetime:
@@ -244,6 +247,80 @@ async def decide(
         raise ProblemError(422, "validation_failed", "a rejection needs a reason")
     await _close(session, ctx, row, wanted, comment=comment, decided_by=ctx.user_id, now=now)
     return row
+
+
+def low_risk(request: ActionRequest) -> bool:
+    """Whether the request may be approved together with others (AUTONOMY_POLICY.md §9).
+
+    A rule in code, from the catalogue and the gateway's own reasons: the action moves no
+    money (not financial, no spend, no estimated cost), is not one the catalogue keeps from
+    ever being routine, and waits only because of the autonomy level, so no policy rule and
+    no budget asked for a person. Anything else is decided one at a time.
+    """
+    action = ACTION_TYPES.get(request.action_type)
+    if action is None or action.financial or action.spends:
+        return False
+    if action.never_routine or action.always_human:
+        return False
+    if request.estimated_cost_minor:
+        return False
+    return bool(request.reasons) and all(r.get("step") == "autonomy" for r in request.reasons)
+
+
+async def approve_many(
+    session: AsyncSession,
+    ctx: OrgContext,
+    approval_ids: list[UUID],
+    *,
+    brand_id: UUID,
+    now: datetime | None = None,
+) -> list[Approval]:
+    """A person approves several low-risk approvals of one brand, all or none.
+
+    Each is decided by ``decide``, so every rule of a single decision holds (permission,
+    creator is not reviewer, expiry, the brand), and each leaves its own audit and outbox
+    events. One that is not low-risk, or that fails any of those rules, refuses the whole
+    call and names it. Rows are locked in id order.
+    """
+    ids = sorted(set(approval_ids))
+    if not ids or len(ids) != len(approval_ids):
+        raise ProblemError(422, "validation_failed", "name each approval once, at least one")
+    if len(ids) > BULK_MAX:
+        raise ProblemError(422, "validation_failed", f"at most {BULK_MAX} approvals at once")
+    decided: list[Approval] = []
+    for approval_id in ids:
+        row = await session.get(Approval, approval_id)
+        request = await session.get(ActionRequest, row.action_request_id) if row else None
+        # One this person cannot see is "not found" in ``decide``, before any other answer.
+        seen = row is not None and row.brand_id == brand_id and request is not None
+        if seen and request is not None and not low_risk(request):
+            raise ProblemError(
+                422,
+                "not_low_risk",
+                "this request is decided on its own, not with others",
+                {"approval_id": str(approval_id)},
+            )
+        try:
+            decided.append(
+                await decide(session, ctx, approval_id, approve=True, brand_id=brand_id, now=now)
+            )
+        except ProblemError as problem:
+            detail = problem.detail if isinstance(problem.detail, dict) else {}
+            raise ProblemError(
+                problem.status,
+                problem.code,
+                problem.title,
+                {**detail, "approval_id": str(approval_id)},
+            ) from problem
+    await audit.record(
+        session,
+        ctx,
+        "governance.approval.approved_together",
+        "brand",
+        brand_id,
+        {"approval_ids": [str(i) for i in ids]},
+    )
+    return decided
 
 
 async def expire(

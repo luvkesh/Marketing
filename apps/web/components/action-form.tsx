@@ -23,6 +23,7 @@ export function ActionForm({
   resetOnSuccess = false,
   pendingLabel = "Saving…",
   onSuccess,
+  id,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -33,6 +34,8 @@ export function ActionForm({
   pendingLabel?: string;
   /** Called once with each successful result, e.g. to move a panel on to its next step. */
   onSuccess?: (state: FormState) => void;
+  /** Lets fields elsewhere on the page join this form (their `form` attribute). */
+  id?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -51,6 +54,7 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   return (
     <form
+      id={id}
       ref={ref}
       onSubmit={(event) => {
         event.preventDefault();

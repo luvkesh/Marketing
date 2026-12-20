@@ -894,10 +894,23 @@ The owner chose this on 2026-12-19 (feature 2 of "Super Grow OS: new features an
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
 | S.1 | Picture edits in the model gateway: `MediaGateway.edit` (`remove_background`, `inpaint` with a mask) on Stability AI Image Services, the fake, price table v3, task type `media.image_edit` | S | 4.2.4 | an edit is in the ledger at its price; an outage falls back, a filtered picture does not. **Built** 2026-12-19 |
-| S.2 | Studio pictures from one stored photo: the product is cut out once and placed on plain or painted backgrounds ("looks"); the product's own pixels are never redrawn; each picture is an asset version through the upload checks | M | S.1, 4.3.1 | the same photo and look cost nothing twice; a photo that is not the brand's is refused |
+| S.2 | Studio pictures from one stored photo: the product is cut out once and placed on plain or painted backgrounds ("looks"); the product's own pixels are never redrawn; each picture is an asset version through the upload checks | M | S.1, 4.3.1 | the same photo and look cost nothing twice; a photo that is not the brand's is refused. **Built** 2026-12-19 (`mos.creative.photoshoots`, `photo_stage`, `POST /assets/photo-shoots`, `GET /photo-shoots/looks`; nine looks, three shapes) |
 | S.3 | "Snap a photo" in the Studio: take or choose a photo on the phone, pick looks, see the pictures | M | S.2 | browser test |
 | S.4 | A post from a picture: a calendar entry and brief with the picture, so the copywriter and social writer write the caption and people approve it | M | S.2, 4.1.4, 4.2.2 | nothing is published without the usual approvals |
 | S.5 | A short vertical video from the pictures (Luma Ray2, 9:16), offered on the same screen | S | S.3, OD-16 video | the video's price is shown before it is asked for |
+
+## Approve from your phone (task level, 2026-12-19)
+
+Owner approved 2026-12-19 (idea 2 of the Plan and Create review): a daily digest of what waits for approval, on email or WhatsApp, with Approve and Reject links, and approving several low-risk requests at once in the app. Ground rules: a link never carries the right to decide (the person signs in, and any second sign-in step applies as in the app, G.7.5); sending the digest is an action through the gateway and a connector; what is low-risk is decided in code.
+
+### EI.1 Approve from your phone
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| I.1.1 | Approve several at once: `low_risk` on every approval (rule in AUTONOMY_POLICY.md §9), `GET …/approvals/{id}`, `POST …/approvals/approve-together` (up to 20, all or none), tick boxes on the Approvals page | S | 2.2.4, 2.4.6 | a request that moves money is never approved with others. **Built** |
+| I.1.2 | One request on one page that fits a phone (`/approvals/<id>`), with Approve and Reject; the page a digest link opens after sign-in | S | I.1.1 | browser test on a phone viewport. **Built**: the page and the short link `/a/<org>/<brand>/<id>`, which asks for sign-in, returns to itself and then opens the page (a brand page's own sign-in redirect returns to Home) |
+| I.1.3 | Daily digest by email: each person chooses it and the hour (scheduled tasks, X.5.1); it lists what waits for them (never what they asked for themselves) with a link per request; sent as action `notify.approval_digest` through the gateway and the brand's email connector, once per person and day | M | I.1.2, 6.5.x | a digest never goes to someone who cannot decide; nothing is sent when nothing waits |
+| I.1.4 | The same digest on WhatsApp, to a number the person entered and confirmed, with a utility template Meta approved; counted against the budget like any paid message | M | I.1.3, 6.6.x | no message without the person's own opt-in |
+
 ## Google Business Profile upkeep (task level, 2026-12-19)
 The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
 
@@ -927,9 +940,9 @@ Ground rules:
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | S.1.1 | **Built (2026-12-19, migration 0220):** the agent definition (draft), contracts `sales.answer_request@1` / `sales.answer@1`, the answer checks, the eval set (10 cases), `sales_assistant_setting` and `sales_assistant_answer`, `GET`/`PUT /whatsapp-assistant` and `GET /whatsapp-assistant/answers`, and `consider`: with it on, each customer's newest new message is given to it once | M | 6.6.3 | a draft agent cannot be turned on; an invented price blocks the answer; another organization sees nothing |
-| S.1.2 | The `SalesAssistant` workflow: run the agent, apply `decide`, hand off (the message is escalated with the reason and the assistant's draft kept) or ask the gateway for the reply as the agent with the routine rule (at most 50 a day per brand at L4) | M | S.1.1 | at L4 a routine answer is sent and verified on the twin; at L1 it waits as a draft; a hand-off sends nothing |
-| S.1.3 | Conversations page: the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
-| S.1.4 | Live eval of `d9.sales_assistant@1` and activation | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
+| S.1.2 | **Built (2026-12-19, no migration):** the `SalesAssistant` workflow (`whatsapp.assistant_requested`; `mos.orchestration.sales_assistant`): run the agent, apply `decide`, hand off (the message is escalated with the reason and the assistant's draft kept) or ask the gateway for the reply as the agent with the routine rule (at most 50 a day per brand at L4) | M | S.1.1 | at L4 a routine answer is sent and verified on the twin; at L1 it waits as a draft; a hand-off sends nothing |
+| S.1.3 | **Built (2026-12-19; browser test `e2e/sales-assistant.spec.ts`):** on "Comments & messages": the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
+| S.1.4 | **Built (2026-12-19):** live eval of `d9.sales_assistant@1` scored 1.0 on its 10 cases (GitHub "Live agent evals" run 50516924189; a first unrecorded run scored 0.9) and the agent is active; browser test `e2e/sales-assistant.spec.ts` | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

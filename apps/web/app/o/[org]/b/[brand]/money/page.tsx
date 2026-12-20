@@ -91,14 +91,14 @@ export default async function Money({
             Last {days} days
           </h2>
           {demo ? <Badge tone="warning">demo</Badge> : null}
-          <nav aria-label="Period" className="flex gap-3 text-sm">
+          <nav aria-label="Period" className="mos-segmented">
             {WINDOWS.map((d) =>
               d === days ? (
-                <span key={d} className="font-medium" aria-current="page">
+                <span key={d} aria-current="page">
                   {d} days
                 </span>
               ) : (
-                <Link key={d} className="underline" href={here({ days: d })}>
+                <Link key={d} href={here({ days: d })}>
                   {d} days
                 </Link>
               ),

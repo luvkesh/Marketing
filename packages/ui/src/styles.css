@@ -44,6 +44,9 @@
   --mos-liquid-rim: rgb(255 255 255 / 0.85);
   --mos-liquid-edge: rgb(0 0 0 / 0.06);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
+  /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
+  --mos-liquid-glow: rgb(255 255 255 / 0.35);
+  --mos-liquid-glow-soft: rgb(255 255 255 / 0.12);
   --mos-field: rgb(255 255 255 / 0.7);
   /* Elevation: three soft levels (cards, popovers, panels). */
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.04);
@@ -87,6 +90,8 @@
   --mos-liquid-rim: rgb(255 255 255 / 0.14);
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --mos-liquid-glow: rgb(255 255 255 / 0.06);
+  --mos-liquid-glow-soft: rgb(255 255 255 / 0.025);
   --mos-field: rgb(255 255 255 / 0.06);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -125,6 +130,8 @@
     --mos-liquid-rim: rgb(255 255 255 / 0.14);
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+    --mos-liquid-glow: rgb(255 255 255 / 0.06);
+    --mos-liquid-glow-soft: rgb(255 255 255 / 0.025);
     --mos-field: rgb(255 255 255 / 0.06);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
@@ -273,7 +280,10 @@ em.mos-premium {
       0 0 0 0.5px var(--mos-liquid-edge),
       0 8px 32px -8px rgb(0 0 0 / 0.14);
   }
-  /* The shine: light caught in the top-left corner of the glass. */
+  /*
+   * The shine: light caught in the top-left corner of the glass. Much softer in dark mode
+   * (owner, 2026-12-20: the white top left was too bright on dark cards).
+   */
   .mos-liquid::before {
     content: "";
     position: absolute;
@@ -282,8 +292,8 @@ em.mos-premium {
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.35), transparent 55%),
-      radial-gradient(80% 50% at 100% 100%, rgb(255 255 255 / 0.12), transparent 60%);
+      radial-gradient(120% 60% at 0% 0%, var(--mos-liquid-glow), transparent 55%),
+      radial-gradient(80% 50% at 100% 100%, var(--mos-liquid-glow-soft), transparent 60%);
   }
 }
 
@@ -293,7 +303,7 @@ em.mos-premium {
   border-radius: 28px;
   border: 1px solid var(--mos-liquid-rim);
   background:
-    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.3), transparent 55%),
+    radial-gradient(120% 80% at 0% 0%, var(--mos-liquid-glow), transparent 55%),
     radial-gradient(60% 120% at 0% 0%, var(--mos-wash-2), transparent 70%),
     radial-gradient(50% 120% at 100% 0%, var(--mos-wash-4), transparent 70%),
     radial-gradient(70% 120% at 60% 130%, var(--mos-wash-1), transparent 70%),

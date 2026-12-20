@@ -9,7 +9,7 @@ import { Collapsible } from "radix-ui";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { Art } from "@/components/art";
-import { NAV_ART } from "@/lib/art";
+import { NAV_ART, PAGE_ART } from "@/lib/art";
 import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
@@ -54,6 +54,8 @@ export function SidebarNav({
     const href = `${base}/${item.segment}`;
     const active = item.segment === current;
     const art = item.icon ? NAV_ART[item.icon] : null;
+    // A page inside a group shows its own picture, smaller than the group's.
+    const pageArt = art ? null : (PAGE_ART[item.segment] ?? null);
     const body = (
       <Link
         href={href}
@@ -75,6 +77,7 @@ export function SidebarNav({
           />
         ) : null}
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}
+        {pageArt ? <Art name={pageArt} size={20} small className="relative size-5 shrink-0" /> : null}
         {compact ? null : <span className="relative truncate">{item.label}</span>}
       </Link>
     );

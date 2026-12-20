@@ -30,7 +30,7 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   await expect(page.getByText('Simulated Reddit account "Brand account" connected.')).toBeVisible();
 
   await openPage(page, "Community threads");
-  await expect(page.getByRole("heading", { name: "Conversations", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Community threads", exact: true })).toBeVisible();
   await expect(page.getByText("No communities yet")).toBeVisible();
 
   await page.getByLabel("Name", { exact: true }).fill("Travel subreddit");

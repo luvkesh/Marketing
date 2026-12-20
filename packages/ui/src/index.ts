@@ -11,6 +11,7 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+export { AdPreview } from "./ad-preview";
 export { Badge, Card, EmptyState, InlineAlert, PageHeader, type Tone } from "./display";
 export { Field, Input, Label, Select, Textarea } from "./form";
 export { Kbd } from "./kbd";

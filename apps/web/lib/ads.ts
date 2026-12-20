@@ -422,3 +422,94 @@ export function overCampaigns(c: Pick<SpendCheck, "campaigns" | "currency">): st
         `${x.campaign_ref}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (made on the platform itself, so nothing was set aside for it here)"}`,
     );
 }
+
+/** How a platform runs paid campaigns, as the connectors list says (`ConnectorOut.ads`). */
+export type AdRules = Schemas["ConnectorAdsOut"];
+
+/**
+ * The platforms' objectives (Meta) and campaign types (Google) in plain words, with a line
+ * on what each asks the platform for. The platform's own term is shown beside the words.
+ * An objective without an entry here is shown by its term.
+ */
+export const OBJECTIVE_WORDS: Record<string, { plain: string; explanation: string }> = {
+  OUTCOME_TRAFFIC: { plain: "Visits to your website", explanation: "The platform shows the ad to people likely to click through to your link." },
+  OUTCOME_AWARENESS: { plain: "Be seen by more people", explanation: "The platform shows the ad to as many people as it can for the budget." },
+  OUTCOME_ENGAGEMENT: { plain: "Likes, comments and messages", explanation: "The platform shows the ad to people likely to react, comment or message you." },
+  OUTCOME_LEADS: { plain: "Enquiries from possible customers", explanation: "The platform looks for people likely to leave their details or ask about you." },
+  OUTCOME_SALES: { plain: "Sales and bookings", explanation: "The platform looks for people likely to buy or book." },
+  OUTCOME_APP_PROMOTION: { plain: "Installs of your app", explanation: "The platform looks for people likely to install your app." },
+  SEARCH: { plain: "Show up in Google searches", explanation: "Text ads beside Google's results when people search for what you offer." },
+  DISPLAY: { plain: "Picture ads on other websites", explanation: "Image ads on websites and apps that show Google ads." },
+  VIDEO: { plain: "Video ads on YouTube", explanation: "Video ads before, during or beside YouTube videos." },
+  PERFORMANCE_MAX: { plain: "Everywhere Google shows ads", explanation: "Google chooses where to show the ad: Search, YouTube, Gmail, Maps and more." },
+  DEMAND_GEN: { plain: "Ads in YouTube, Discover and Gmail", explanation: "Picture and video ads in people's feeds on Google's apps." },
+  SHOPPING: { plain: "Your products in Google Shopping", explanation: "Product listings with a picture and price; needs a product feed." },
+};
+
+export const objectiveName = (objective: string): string => OBJECTIVE_WORDS[objective]?.plain ?? objective;
+
+/** A platform's objectives in the order a form offers them: as listed above, unknown ones last. */
+export function objectiveOrder(objectives: readonly string[]): string[] {
+  const rank = (o: string) => {
+    const i = Object.keys(OBJECTIVE_WORDS).indexOf(o);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...objectives].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * The objective a new campaign starts on: the first offered whose campaigns get an ad made
+ * here from the approved post (visits to the website, on Meta), else the platform's first.
+ */
+export function defaultObjective(rules: Pick<AdRules, "objectives" | "ad_objectives">): string {
+  return objectiveOrder(rules.objectives).find((o) => rules.ad_objectives.includes(o)) ?? rules.objectives[0] ?? "";
+}
+
+/** What this app makes on the platform for a campaign with this objective, in words. */
+export function madeHere(rules: Pick<AdRules, "ad_objectives" | "ad_group_objectives">, objective: string): string {
+  if (rules.ad_objectives.includes(objective)) return "This app makes the campaign and its ad from your approved post.";
+  if (rules.ad_group_objectives.includes(objective)) {
+    return "This app makes the campaign and who it reaches; you write its ads on the platform.";
+  }
+  return "This app makes the campaign only; you add its ads on the platform.";
+}
+
+/** The number that judges a campaign best fits what it aims for (when the platform gives it). */
+const SUGGESTED_KPI: Record<string, string> = {
+  OUTCOME_TRAFFIC: "cpc",
+  OUTCOME_AWARENESS: "cpm",
+  OUTCOME_ENGAGEMENT: "ctr",
+  SEARCH: "cpc",
+  DISPLAY: "cpm",
+  VIDEO: "cpm",
+};
+
+export function suggestedKpi(objective: string, kpis: readonly string[]): string {
+  const wanted = SUGGESTED_KPI[objective];
+  if (wanted && kpis.includes(wanted)) return wanted;
+  return kpis.includes("cpc") ? "cpc" : (kpis[0] ?? "cpc");
+}
+
+/** "www.example.com" for an https:// link, null for anything else. */
+export function linkHost(link: string): string | null {
+  try {
+    const url = new URL(link.trim());
+    return url.protocol === "https:" && url.hostname.includes(".") ? url.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What keeps the ad from being made from this post, in words, as the launch check
+ * (`ad_ready`) will judge it; empty when nothing does. Whether each image is a stored JPEG
+ * or PNG is checked at launch, not here.
+ */
+export function adGaps(creative: { text: string; images: readonly string[] } | undefined, link: string): string[] {
+  const out: string[] = [];
+  if (!creative) return ["Choose the post the ad is made from."];
+  if (!creative.text.trim()) out.push("The post has no text for the ad: add it in the Studio.");
+  if (creative.images.length === 0) out.push("The post has no picture: an ad here shows one.");
+  if (!linkHost(link)) out.push("Add where the ad links to: an https:// address.");
+  return out;
+}

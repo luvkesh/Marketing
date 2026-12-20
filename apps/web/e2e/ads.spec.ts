@@ -95,6 +95,11 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(writer.getByText("No paid campaigns yet")).toBeVisible();
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draftCampaign(writer, "Monsoon hill stations", 4);
+  // The aim comes from the platform's own list, in plain words; this one gets no ad made here.
+  await draft.getByLabel("What the ads should achieve").selectOption({ label: "Sales and bookings" });
+  await expect(draft.getByTestId("made-here")).toHaveText("This app makes the campaign only; you add its ads on the platform.");
+  await expect(draft.getByTestId("no-preview")).toBeVisible();
+  await expect(draft.getByLabel("Number that judges it")).toHaveValue("cpc");
   await fillDecision(draft, "Hill-station posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
   await draft.getByRole("button", { name: "Draft campaign" }).click();
   await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
@@ -237,13 +242,32 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draftCampaign(writer, "Toy trains", 10);
   await draft.getByLabel("Ad content").selectOption({ label: "linkedin post: Toy trains to the hills, from 2,499 rupees." });
-  await draft.getByText("Who sees the ads and what they aim for").click();
-  await draft.getByLabel("What the ads should achieve (optional)").fill("OUTCOME_TRAFFIC");
+  // Visits to the website is the first aim offered, as it makes an ad from the post; the
+  // preview shows the post's words and picture, and what is still missing.
+  await expect(draft.getByLabel("What the ads should achieve")).toHaveValue("OUTCOME_TRAFFIC");
+  await expect(draft.getByLabel("What the ads should achieve").locator("option:checked")).toHaveText("Visits to your website");
+  const preview = draft.getByTestId("ad-preview");
+  await expect(preview.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, from 2,499 rupees.");
+  await expect(preview.getByRole("img", { name: "The ad's picture" })).toBeVisible();
+  await expect(preview.getByTestId("ad-gaps")).toContainText("Add where the ad links to");
+  // Awareness is judged by cost per 1,000 views until a number is picked by hand.
+  await draft.getByLabel("What the ads should achieve").selectOption({ label: "Be seen by more people" });
+  await expect(draft.getByLabel("Number that judges it")).toHaveValue("cpm");
+  await draft.getByLabel("What the ads should achieve").selectOption({ label: "Visits to your website" });
+  await expect(draft.getByLabel("Number that judges it")).toHaveValue("cpc");
+  await expect(draft.getByLabel("Expected: number")).toHaveValue("cpc");
   await draft.getByLabel("Where the ad links to").fill("https://example.com/hills");
+  await expect(preview.getByTestId("ad-preview-host")).toHaveText("example.com");
+  await expect(preview.getByTestId("ad-ready")).toBeVisible();
+  await draft.getByText("Who sees the ads").click();
   await draft.getByLabel("Languages (optional)").fill("en");
   await fillDecision(draft, "Toy-train posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
   await draft.getByRole("button", { name: "Draft campaign" }).click();
   await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
+  // The draft shows the ad as it may look, from the same post.
+  const looks = writer.getByRole("region", { name: "How the ad may look" });
+  await expect(looks.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, from 2,499 rupees.");
+  await expect(looks.getByTestId("ad-preview-host")).toHaveText("example.com");
   await expect(writer.getByTestId("ad-checks").getByRole("listitem").filter({ hasText: "Fails" })).toHaveCount(0);
   await writer.getByRole("button", { name: "Launch campaign" }).click();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Launching");

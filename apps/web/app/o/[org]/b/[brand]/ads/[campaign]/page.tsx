@@ -1,5 +1,5 @@
 import type { Schemas } from "@mos/api-client";
-import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
+import { AdPreview, Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -25,6 +25,9 @@ import {
   LAUNCH_STATE,
   learning,
   interestsValue,
+  linkHost,
+  OBJECTIVE_WORDS,
+  objectiveName,
   MANAGER_ROLES,
   notOffered,
   observedLine,
@@ -268,13 +271,15 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, c, decisions, spend, accounts, groups] = await Promise.all([
+  const [me, c, decisions, spend, accounts, groups, connectors, brandRow] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/spend", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then((r) => r.data ?? null),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const manager = MANAGER_ROLES.includes(role);
@@ -316,6 +321,19 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     if (a) creatives.set(a.id, a);
   }
   const terms = platformTerms(account?.platform);
+  const rules = connectors.find((x) => x.platform === account?.platform)?.ads ?? null;
+  // Before launch, the ad as it may look, made from the draft's post (when an ad is made here).
+  const previewed =
+    c.status === "draft" && rules?.ad_objectives.includes(c.objective)
+      ? (creatives.get(c.adaptation_id) ??
+        (await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
+            params: { path: { org_id: org, brand_id: brand, adaptation_id: c.adaptation_id } },
+          })
+          .then((r) => r.data ?? null)))
+      : null;
+  const previewText = typeof previewed?.copy.text === "string" ? previewed.copy.text : "";
+  const previewImages = previewed?.asset_version_ids ?? [];
   const notes = notOffered(c.status, stillLearning && c.learning_until ? when(c.learning_until) : null, {
     group: group !== undefined,
     ad: shownAd !== undefined,
@@ -382,7 +400,10 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 Aim
               </Term>
             </dt>
-            <dd className="font-mono text-[13px]">{c.objective}</dd>
+            <dd>
+              {objectiveName(c.objective)}
+              {OBJECTIVE_WORDS[c.objective] ? <span className="text-[13px] text-fg-muted"> ({c.objective})</span> : null}
+            </dd>
             <dt className="text-fg-muted">
               <Term term={GLOSSARY.targeting.term} explanation={GLOSSARY.targeting.explanation}>
                 Who sees the ads
@@ -410,6 +431,27 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </dl>
         </Disclosure>
       </Card>
+
+      {previewed ? (
+        <Card role="region" aria-labelledby="ad-preview-title" className="mb-4 flex flex-col gap-3" data-testid="ad-preview">
+          <h2 id="ad-preview-title" className="font-medium">
+            How the ad may look
+          </h2>
+          <AdPreview
+            name={brandRow?.name ?? "Your brand"}
+            text={previewText}
+            image={previewImages[0] ? `${base}/assets/versions/${previewImages[0]}/file` : null}
+            host={linkHost(c.destination_url ?? "")}
+          />
+          <p className="text-[12px] text-fg-muted">
+            Made from{" "}
+            <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${c.adaptation_id}`}>
+              the approved post
+            </Link>
+            . A guide only: the platform crops the picture and lays the ad out for each place it shows it.
+          </p>
+        </Card>
+      ) : null}
 
       {c.status === "draft" ? (
         <Card role="region" aria-labelledby="ad-checks" className="mb-4 flex flex-col gap-3">
@@ -564,7 +606,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 </p>
               </fieldset>
             ) : null}
-            <DecisionFields kpi={c.kpi_key} refs={`kpi:${c.kpi_key}, ad_campaign:${c.id}`} />
+            <DecisionFields kpi={c.kpi_key} refs={`kpi:${c.kpi_key}, ad_campaign:${c.id}`} kpis={rules?.kpis} />
           </ActionForm>
         </Card>
       ) : null}

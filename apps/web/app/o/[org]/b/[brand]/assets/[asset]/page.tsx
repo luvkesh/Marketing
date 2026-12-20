@@ -17,6 +17,7 @@ import {
   VERSION_TONE,
   VIEWABLE,
   dimensions,
+  isAudio,
   isVideo,
   provenance,
   scanLabel,
@@ -91,8 +92,20 @@ export default async function AssetDetail({
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {current && VIEWABLE.has(current.status) && asset.kind !== "template" ? (
-            <Card className="relative aspect-[16/9] overflow-hidden bg-surface-muted p-0">
-              {isVideo(current) ? (
+            <Card
+              className={
+                isAudio(current) ? "p-4" : "relative aspect-[16/9] overflow-hidden bg-surface-muted p-0"
+              }
+            >
+              {isAudio(current) ? (
+                <audio
+                  src={`${base}/versions/${current.id}/file`}
+                  controls
+                  preload="metadata"
+                  aria-label={asset.title}
+                  className="w-full"
+                />
+              ) : isVideo(current) ? (
                 <video
                   src={`${base}/versions/${current.id}/file`}
                   controls

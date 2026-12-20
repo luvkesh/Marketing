@@ -40,8 +40,8 @@ from mos.agents.definition import AgentDefinition
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.catalog.models import Product
+from mos.community import replies, whatsapp
 from mos.community import service as community
-from mos.community import whatsapp
 from mos.community.assistant_models import (
     OPEN_ANSWERS,
     SalesAssistantAnswer,
@@ -49,7 +49,6 @@ from mos.community.assistant_models import (
 )
 from mos.community.escalation import escalation
 from mos.community.models import CommunityComment, CommunityReply
-from mos.community.replies import reply_limit
 from mos.connectors.sdk import InboundMessage
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -395,7 +394,7 @@ async def agent_input(session: AsyncSession, row: SalesAssistantAnswer) -> Sales
             )
             for p in chosen(products, said)
         ],
-        reply_limit=reply_limit(whatsapp.CHANNEL),
+        reply_limit=replies.reply_limit(whatsapp.CHANNEL),
     )
 
 
@@ -433,6 +432,221 @@ def decide(output: SalesAnswer) -> Decision:
     if output.intent == "product_question" and not output.product_refs:
         return Decision(False, "no_product", "Its answer names no product of the catalog.")
     return Decision(True)
+
+
+# --- the workflow's steps ----------------------------------------------------------------------
+
+DRAFT_ONLY: Final = (
+    "Your AI controls keep the assistant's answers as drafts for WhatsApp replies: send this "
+    "one yourself, or let WhatsApp replies run at a higher level."
+)
+HANDLED_FIRST: Final = "A person dealt with the message first."
+WROTE_AGAIN: Final = "The customer wrote again: the newer message is answered instead."
+TURNED_OFF: Final = "The assistant was turned off before it answered."
+
+
+async def _locked(session: AsyncSession, answer_id: UUID) -> SalesAssistantAnswer:
+    row = await session.get(SalesAssistantAnswer, answer_id, with_for_update=True)
+    if row is None:
+        raise not_found("answer")
+    return row
+
+
+async def get(session: AsyncSession, answer_id: UUID) -> SalesAssistantAnswer:
+    row = await session.get(SalesAssistantAnswer, answer_id)
+    if row is None:
+        raise not_found("answer")
+    return row
+
+
+async def _finish(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: SalesAssistantAnswer,
+    status: str,
+    reason: str | None,
+    now: datetime,
+) -> SalesAssistantAnswer:
+    row.status = status
+    row.reason = reason[:1000] if reason else None
+    row.finished_at = now
+    await session.flush()
+    data = {
+        "brand_id": str(row.brand_id),
+        "comment_id": str(row.comment_id),
+        "status": status,
+        "handoff_code": row.handoff_code,
+        "reason": row.reason,
+        "agent": row.agent_ref,
+        "reply_id": str(row.reply_id) if row.reply_id else None,
+        "product_refs": list(row.product_refs),
+        "checks": list(row.checks.get("issues", [])),
+    }
+    event = f"sales_assistant.{status}"
+    await audit.record(session, ctx, event, "sales_assistant_answer", row.id, data)
+    await outbox.emit(
+        session, ctx, event, "sales_assistant_answer", row.id, data, brand_id=row.brand_id
+    )
+    return row
+
+
+async def unwanted(session: AsyncSession, row: SalesAssistantAnswer) -> str | None:
+    """Why the message no longer needs the assistant's answer, if so: the assistant was
+    turned off, a person (or a rule) dealt with it, or the customer wrote again."""
+    setting = await _setting(session, row.brand_id)
+    if setting is None or not setting.enabled:
+        return TURNED_OFF
+    comment = await session.get(CommunityComment, row.comment_id)
+    if comment is None or comment.status != "new":
+        return HANDLED_FIRST
+    newer = await session.scalar(
+        select(CommunityComment.id)
+        .where(
+            CommunityComment.integration_account_id == comment.integration_account_id,
+            CommunityComment.author_ref == comment.author_ref,
+            CommunityComment.commented_at > comment.commented_at,
+        )
+        .limit(1)
+    )
+    return WROTE_AGAIN if newer is not None else None
+
+
+async def start(
+    session: AsyncSession, ctx: OrgContext, answer_id: UUID, instance_id: UUID, now: datetime
+) -> SalesAssistantAnswer:
+    """The workflow takes the message: ``answering``, or ``skipped`` when it no longer needs
+    an answer."""
+    row = await _locked(session, answer_id)
+    if row.status != "requested":
+        raise ProblemError(409, "not_requested", "the message is already being answered")
+    row.workflow_instance_id = instance_id
+    why = await unwanted(session, row)
+    if why is not None:
+        return await _finish(session, ctx, row, "skipped", why, now)
+    row.status = "answering"
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "sales_assistant.answering",
+        "sales_assistant_answer",
+        row.id,
+        {"brand_id": str(row.brand_id), "workflow_instance_id": str(instance_id)},
+    )
+    return row
+
+
+async def _hand_off(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: SalesAssistantAnswer,
+    code: str,
+    reason: str,
+    now: datetime,
+) -> SalesAssistantAnswer:
+    """A person answers: the message is escalated with the reason, like one the escalation
+    rule or the community manager sent to a person. Nothing is sent."""
+    comment = await session.get(CommunityComment, row.comment_id, with_for_update=True)
+    assert comment is not None  # noqa: S101 (composite FK)
+    if comment.status == "new":
+        comment.status = "escalated"
+        if comment.category is None:
+            comment.category = "escalate"
+            comment.categorized_by = "agent"
+        comment.escalated_because = f"{row.agent_ref or AGENT}: {reason}"[:300]
+    row.handoff_code = code
+    return await _finish(session, ctx, row, "handed_off", reason, now)
+
+
+async def record_invalid(
+    session: AsyncSession,
+    ctx: OrgContext,
+    answer_id: UUID,
+    execution_id: UUID,
+    agent_ref: str,
+    issues: list[str],
+    now: datetime,
+) -> SalesAssistantAnswer:
+    """The assistant's answer failed the output checks (an invented figure, a link, a product
+    it was not given): it is not kept, and a person answers."""
+    row = await _locked(session, answer_id)
+    if row.status not in OPEN_ANSWERS:
+        return row
+    row.agent_ref = agent_ref
+    row.agent_execution_id = execution_id
+    row.checks = {"issues": sorted(set(issues))}
+    why = await unwanted(session, row)
+    if why is not None:
+        return await _finish(session, ctx, row, "skipped", why, now)
+    found = ", ".join(sorted(set(issues))) or "validation_failed"
+    return await _hand_off(
+        session, ctx, row, "invalid_answer", f"Its answer failed the checks ({found}).", now
+    )
+
+
+async def record_answer(
+    session: AsyncSession,
+    ctx: OrgContext,
+    answer_id: UUID,
+    execution_id: UUID,
+    agent_ref: str,
+    output: SalesAnswer,
+    now: datetime,
+) -> SalesAssistantAnswer:
+    """Keeps the assistant's valid answer and decides in code what becomes of it: handed to a
+    person, kept as a draft (the brand's level is advisory), or asked of the Action Gateway
+    as a reply in the agent's name. Nothing is sent from here."""
+    row = await _locked(session, answer_id)
+    if row.status not in OPEN_ANSWERS:
+        return row
+    row.agent_ref = agent_ref
+    row.agent_execution_id = execution_id
+    row.intent = output.intent
+    row.confidence = output.confidence
+    row.product_refs = list(output.product_refs)
+    row.answer = (output.answer or "").strip() or None
+    why = await unwanted(session, row)
+    if why is not None:
+        return await _finish(session, ctx, row, "skipped", why, now)
+    decision = decide(output)
+    if not decision.send:
+        return await _hand_off(
+            session, ctx, row, decision.code or "assistant_asked", decision.reason or "", now
+        )
+    assert row.answer is not None  # noqa: S101 (decide sends only an answer)
+    level = await governance.resolve_autonomy(
+        session, row.brand_id, DEPARTMENT, whatsapp.CHANNEL, ACTION
+    )
+    if level < ASK_FROM_LEVEL:
+        return await _finish(session, ctx, row, "drafted", DRAFT_ONLY, now)
+    comment = await session.get(CommunityComment, row.comment_id, with_for_update=True)
+    assert comment is not None  # noqa: S101 (composite FK)
+    try:
+        async with session.begin_nested():
+            asked = await replies.request_as_agent(
+                session,
+                ctx,
+                comment,
+                text=row.answer,
+                agent_ref=agent_ref,
+                starter=row.started_by,
+                idempotency_key=f"sales-assistant:{row.id}",
+            )
+    except ProblemError as problem:
+        # The window closed, the account was disconnected: nothing to send any more.
+        return await _finish(session, ctx, row, "skipped", f"Not sent: {problem.title}.", now)
+    row.reply_id = asked.reply.id
+    return await _finish(session, ctx, row, "replied", None, now)
+
+
+async def mark_failed(
+    session: AsyncSession, ctx: OrgContext, answer_id: UUID, reason: str, now: datetime
+) -> SalesAssistantAnswer:
+    """The assistant could not run: the message waits in the inbox as any other."""
+    row = await _locked(session, answer_id)
+    if row.status not in OPEN_ANSWERS:
+        return row
+    return await _finish(session, ctx, row, "failed", reason, now)
 
 
 # --- reading ---------------------------------------------------------------------------------

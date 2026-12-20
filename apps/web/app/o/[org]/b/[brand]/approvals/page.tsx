@@ -1,4 +1,4 @@
-import { Badge, Card, cn, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
 
@@ -61,16 +61,12 @@ export default async function Approvals({
         title="Approvals"
         description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
-      <nav aria-label="Approval status" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+      <nav aria-label="Approval status" className="mos-segmented mb-6">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
             href={`${base}?status=${s}`}
             aria-current={s === status ? "page" : undefined}
-            className={cn(
-              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
-              s === status ? "border-accent font-medium" : "border-transparent text-fg-muted hover:text-fg",
-            )}
           >
             {STATUS_LABEL[s]}
           </Link>

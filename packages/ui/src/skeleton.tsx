@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
     <div
       aria-hidden="true"
       data-slot="skeleton"
-      className={cn("animate-pulse rounded-md bg-fg/8", className)}
+      className={cn("animate-pulse rounded-xl bg-fg/8", className)}
       {...props}
     />
   );

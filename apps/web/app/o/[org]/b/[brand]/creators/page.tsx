@@ -92,16 +92,15 @@ export default async function Creators({
           </Disclosure>
         </Card>
       ) : null}
-      <nav aria-label="Filter creators" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+      <nav aria-label="Filter creators" className="mos-segmented mb-4">
         {CREATOR_FILTERS.map((f) =>
           f.value === filter ? (
-            <span key={f.value} aria-current="page" className="rounded border border-accent px-2 py-1 font-medium">
+            <span key={f.value} aria-current="page">
               {f.label}
             </span>
           ) : (
             <Link
               key={f.value}
-              className="rounded border border-border px-2 py-1 hover:bg-surface-muted"
               href={f.value ? `${base}/creators?status=${f.value}` : `${base}/creators`}
             >
               {f.label}

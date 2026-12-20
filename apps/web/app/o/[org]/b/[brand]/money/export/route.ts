@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+
+import { api } from "@/lib/api";
+import { windowOf } from "@/lib/commercial";
+import { moneyCsv } from "@/lib/comparisons";
+import { modelOf, realmOf } from "@/lib/sales";
+
+/** The Money page as a CSV file: every figure against the period before, and per campaign. */
+export async function GET(request: Request, { params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const url = new URL(request.url);
+  const days = windowOf(url.searchParams.get("days") ?? undefined);
+  const data_realm = realmOf(url.searchParams.get("data") ?? undefined);
+  const model = modelOf(url.searchParams.get("model") ?? undefined);
+  const client = await api(`/o/${org}/b/${brand}/money`);
+  const path = { org_id: org, brand_id: brand };
+  const [compared, campaigns] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare", {
+      params: { path, query: { days, data_realm } },
+    }),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns", {
+      params: { path, query: { days, data_realm, model } },
+    }),
+  ]);
+  if (!compared.data || !campaigns.data) {
+    const status = compared.data ? campaigns.response.status : compared.response.status;
+    return new NextResponse("Not available", { status });
+  }
+  const name = `money-${compared.data.first_day}-to-${compared.data.last_day}${data_realm === "demo" ? "-demo" : ""}.csv`;
+  return new NextResponse(moneyCsv(compared.data, campaigns.data), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${name}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

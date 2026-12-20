@@ -8,6 +8,7 @@ import { Drawer } from "@/components/drawer";
 import { KpiName } from "@/components/kpi-name";
 import { MetricValue } from "@/components/metric-value";
 import { MoreFields } from "@/components/more-fields";
+import { ResultsOverview } from "@/components/results-overview";
 import { TrendChart } from "@/components/trend-chart";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
@@ -117,6 +118,7 @@ export default async function Analytics({
         </Link>
         <span className="text-fg-muted"> · which published posts beat the brand&apos;s usual ones, and why</span>
       </p>
+      <ResultsOverview org={org} brand={brand} query={query} />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">
           {!calc ? (

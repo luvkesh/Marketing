@@ -112,6 +112,10 @@ picture of the big step number, "some text is getting cut"; and, of the product'
   growing today."), and the name card and the end card show the owner's wordmark; the hub
   of the accounts scene is the X icon. The app pictures show the demo business's name, not
   the product's, so none was recorded again for this.
+- **The character stands in front of its card's border.** The owner, of this cut before it
+  went on the page: "The character should be above the stroke in the video." The gold
+  border that lights up as each of the three agents is named was drawn last, so it ran over
+  the character's head; it is drawn first now.
 - **The length**: 29 lines and 96.3 seconds of speech in 119.375 (47.75 bars). Measured on
   the voice track, the longest pause between two lines is 1.1 seconds; the last 1.7 seconds
   are music under the end card.
@@ -191,7 +195,7 @@ the video is on screen, or the visitor presses Play.
 
 | File | Picture | Settings | Size |
 | --- | --- | --- | --- |
-| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.66 MB |
+| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.65 MB |
 | `tour-small.mp4` | 1280×800 (Lanczos) | x264 `-preset veryslow -crf 32.5 -g 90 -refs 4`, High profile, level 4.0; AAC 96 kbit/s | 5.81 MB |
 | `tour.webm` | 1280×800 (Lanczos) | VP9 in two passes, `-b:v 0 -crf 49 -g 90 -row-mt 1`; Opus 72 kbit/s | 5.52 MB |
 | `tour-poster.webp` | 1920×1200, the frame at 50.2 seconds (the goals scene, five goals ticked) | `libwebp -quality 86 -compression_level 6` | 86 KB |
@@ -210,7 +214,7 @@ cuts had one every 10 (`-g 90`, was `-g 300`): the page now shows the browser's 
 and a visitor who moves along its bar lands on a picture sooner. Keyframes cost bytes, so the
 MP4 files are a step lighter again, `-crf 29` and `-crf 32.5` (at `-crf 32` the phone copy came
 to 6.03 MB, over its ceiling). Measured on four frames against the drawn picture, the sharp
-file is 35.4 to 38.1 dB PSNR. **The files still sit near the ceilings** (13.66 MB of 14, 5.81
+file is 35.4 to 38.1 dB PSNR. **The files still sit near the ceilings** (13.65 MB of 14, 5.81
 and 5.52 MB of 6): a longer or busier cut will need a step lighter again, or a decision to
 raise them. The poster must stay a frame of the goals scene: the page describes that picture
 to screen readers.

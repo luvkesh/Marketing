@@ -59,6 +59,28 @@ describe("landing page interactive examples", () => {
     }
   });
 
+  it("gives each goal its own posts: different words and, nearly always, different pictures", () => {
+    for (const b of BUSINESSES) {
+      const plans = GOALS.map((g) => examplePlan(b.id, g.id));
+      for (const plan of plans) for (const p of plan) if (p.picture) expect(p.post, `${b.id} day ${p.day}`).toBeDefined();
+      for (let i = 0; i < plans.length; i++) {
+        for (let j = i + 1; j < plans.length; j++) {
+          const a = plans[i]!;
+          const c = plans[j]!;
+          const headlines = new Set(a.map((p) => p.post?.headline));
+          expect(c.filter((p) => p.post && headlines.has(p.post.headline)).length).toBeLessThanOrEqual(1);
+        }
+      }
+      // More sales and More enquiries side by side share at most one picture (owner, 2026-12-20:
+      // "more sales and more enquiries are having the same content").
+      const [sales, enquiries] = plans;
+      const salesPics = new Set(sales!.map((p) => p.picture?.src));
+      const shared = new Set(enquiries!.filter((p) => p.picture && salesPics.has(p.picture.src)).map((p) => p.picture!.src));
+      expect(shared.size).toBeLessThanOrEqual(1);
+      for (const p of plans.flat()) if (p.post) expect(JSON.stringify(p.post)).not.toMatch(/₹|\d|guarantee|cheapest|best (deal|price)|\bfree\b/i);
+    }
+  });
+
   it("has a different draft for every voice and channel, with no prices or promises", () => {
     const all = TONES.flatMap((t) => FORMATS.map((f) => VOICE_SAMPLES[t.id][f.id]));
     expect(new Set(all).size).toBe(TONES.length * FORMATS.length);

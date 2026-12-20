@@ -2338,15 +2338,6 @@
 }
 
 /* Official channel logos inside the examples sit in a white rounded square, like an app icon. */
-.sgd-logo {
-  margin: 2px;
-  filter: drop-shadow(0 2px 3px rgb(20 20 40 / 0.18));
-}
-.sgd-cal .sgd-cal-on .sgd-logo {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
 .sg-detail-icon {
   transition: transform 250ms;
 }

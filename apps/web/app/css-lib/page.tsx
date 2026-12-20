@@ -119,6 +119,7 @@ const SECTIONS = [
   ["logo", "Logo"],
   ["business-mark", "Business mark"],
   ["channel-tiles", "Channel tiles"],
+  ["calendar", "Calendar entries"],
   ["frame", "Frame"],
   ["numbers", "Numbers"],
   ["flow", "How it works"],

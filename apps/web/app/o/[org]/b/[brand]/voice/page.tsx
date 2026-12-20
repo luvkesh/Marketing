@@ -73,18 +73,19 @@ export default async function Voice({
         description="What customers tell you in comments, WhatsApp messages and reviews, counted by themes you choose. Matched by your words, not by AI, so every number links to its messages."
       />
       <div className="flex max-w-4xl flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          {PERIODS.map((p) => (
-            <Link
-              key={p.days}
-              className={p.days === days ? "font-medium underline" : "text-fg-muted underline"}
-              href={`${base}?${new URLSearchParams({ days: String(p.days), ...(realm === "demo" ? { realm } : {}) })}`}
-            >
-              {p.label}
-            </Link>
-          ))}
-          <span className="text-fg-muted">·</span>
-          <Link className="underline" href={`${base}?days=${days}${realm === "demo" ? "" : "&realm=demo"}`}>
+        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+          <nav aria-label="Period" className="mos-segmented">
+            {PERIODS.map((p) => (
+              <Link
+                key={p.days}
+                aria-current={p.days === days ? "page" : undefined}
+                href={`${base}?${new URLSearchParams({ days: String(p.days), ...(realm === "demo" ? { realm } : {}) })}`}
+              >
+                {p.label}
+              </Link>
+            ))}
+          </nav>
+          <Link className="text-accent hover:underline" href={`${base}?days=${days}${realm === "demo" ? "" : "&realm=demo"}`}>
             {realm === "demo" ? "Show real data" : "Show demo data"}
           </Link>
           {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

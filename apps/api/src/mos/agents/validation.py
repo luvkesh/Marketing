@@ -102,6 +102,8 @@ from mos.agents.contracts import (
     SalesProduct,
     SeoProposals,
     SeoRequest,
+    StrategyDraft,
+    StrategyRequest,
     TaskGraphProposal,
     TriageRequest,
 )
@@ -314,6 +316,35 @@ def _monthly_plan(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     if len(output.items) > given.entries_wanted:
         detail = f"{len(output.items)} items, {given.entries_wanted} wanted"
         issues.append(Issue("too_many_items", "flag", "items", detail))
+    return issues
+
+
+def _strategy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """What the planning module would refuse when it keeps the draft: a pillar key used
+    twice, mix targets that do not add up to 100%, an objective that was not given (or given
+    twice). A draft that does not pursue the goal the person chose is flagged."""
+    assert isinstance(output, StrategyDraft)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, StrategyRequest)  # noqa: S101
+    issues: list[Issue] = []
+    keys: set[str] = set()
+    for i, pillar in enumerate(output.pillars):
+        if pillar.key in keys:
+            issues.append(Issue("duplicate_pillar", "block", f"pillars[{i}].key", pillar.key))
+        keys.add(pillar.key)
+    total = sum(p.mix_target_pct for p in output.pillars)
+    if total != 100:
+        issues.append(Issue("pillar_mix_total", "block", "pillars", f"adds up to {total}%"))
+    known = {o.id for o in given.objectives}
+    linked: set[object] = set()
+    for i, objective in enumerate(output.objective_ids):
+        path = f"objective_ids[{i}]"
+        if objective not in known:
+            issues.append(Issue("unknown_objective", "block", path, str(objective)))
+        elif objective in linked:
+            issues.append(Issue("duplicate_objective", "block", path, str(objective)))
+        linked.add(objective)
+    if given.goal_id is not None and given.goal_id not in linked:
+        issues.append(Issue("goal_not_pursued", "flag", "objective_ids", str(given.goal_id)))
     return issues
 
 
@@ -875,6 +906,7 @@ CHECKS: Final[dict[str, Check]] = {
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
     "cmo.monthly_plan@1": _monthly_plan,
+    "cmo.strategy_draft@1": _strategy,
     "research.findings@1": _research,
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,

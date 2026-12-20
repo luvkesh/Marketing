@@ -80,7 +80,7 @@ export const channelLabel = (key: string) => CHANNEL_LABEL[key] ?? words(key);
 export const formatLabel = (key: string) => FORMAT_LABEL[key] ?? words(key);
 export const placement = (e: { channel: string; format: string }) => `${channelLabel(e.channel)} ${formatLabel(e.format).toLowerCase()}`;
 
-/** Channels with a colour of their own on the calendar (app/calendar.css); the rest share one. */
+/** Channels with a colour of their own on the calendar (packages/ui/src/css/calendar.css); the rest share one. */
 const CHANNEL_COLOURS = new Set(Object.keys(CHANNEL_LABEL));
 export const channelColour = (key: string) => (CHANNEL_COLOURS.has(key) ? key : "other");
 

@@ -47,14 +47,14 @@ from mos.governance.catalog import ACTION_TYPES
 from mos.governance.models import ActionRequest
 from mos.measurement import stats
 from mos.measurement.models import MetricObservation
-from mos.optimization import scoring
+from mos.optimization import gates, scoring
 from mos.optimization.models import OptimizationDecision
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, set_level
 from tests.test_ad_budget_changes import learned
 from tests.test_ad_campaigns import today
 from tests.test_ad_launch import attempt, budget, drafted, launched, person, shown, system
-from tests.test_ad_outcomes import sync_until
+from tests.test_ad_outcomes import noon, sync_until
 from tests.test_calendar import Team, problem, team
 from tests.test_experiment_results import body as experiment_body
 from tests.test_experiment_results import post_numbers
@@ -103,10 +103,37 @@ async def test_p8_exit_a_small_sample_proposes_nothing_until_the_data_is_there(
     await weighted(t)
     account, c = await running(t, test_db, s3_store)
     first = date.fromisoformat(c["first_day"])
-    raised = {
-        "min_impressions": 30_000,
+    # The twins' daily numbers depend on the date, so the thresholds are set from what two days
+    # actually gave: first as high as the platform allows, to read the counts, then one above them.
+    soon = first + timedelta(days=2)
+    await sync_until(t, test_db, s3_store, account, first, soon, monkeypatch)
+    ceiling = {
+        "min_impressions": 10_000_000,
         "min_conversions": 30,
-        "min_clicks": 500,
+        "min_clicks": 1_000_000,
+        "cooling_off_hours": 72,
+    }
+    r = await t.client.put(
+        f"/api/v1/orgs/{t.org}/optimization/thresholds", json=ceiling, headers=auth(t.subs["owner"])
+    )
+    assert r.status_code == 200, r.text
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        read = await gates.check_campaign(
+            session,
+            UUID(t.brand),
+            UUID(c["id"]),
+            "budget_change",
+            now=noon(soon + timedelta(days=2)),
+        )
+    have = {m.code: m.have for m in read.requirements}
+    impressions, clicks = have["impressions"], have["clicks"]
+    assert impressions is not None, read
+    assert clicks is not None, read
+    need = {"impressions": max(impressions + 1, 1_000), "clicks": max(clicks + 1, 30)}
+    raised = {
+        "min_impressions": need["impressions"],
+        "min_conversions": 30,
+        "min_clicks": need["clicks"],
         "cooling_off_hours": 72,
     }
     r = await t.client.put(
@@ -114,9 +141,7 @@ async def test_p8_exit_a_small_sample_proposes_nothing_until_the_data_is_there(
     )
     assert r.status_code == 200, r.text
 
-    # Two days of numbers: fewer impressions and clicks than the organization asks for.
-    soon = first + timedelta(days=2)
-    await sync_until(t, test_db, s3_store, account, first, soon, monkeypatch)
+    # Two days of numbers: fewer impressions and clicks than the organization now asks for.
     # Judged two days later still: the launch (the campaign's last change) happened at the real
     # clock time, so judging at noon of ``soon`` would also be inside the 72-hour cooling-off
     # whenever the suite runs after noon in the brand's time zone.
@@ -130,12 +155,12 @@ async def test_p8_exit_a_small_sample_proposes_nothing_until_the_data_is_there(
     assert small.gate["status"] == "insufficient_data"
     missing = {m["code"]: m for m in small.gate["missing"]}
     assert set(missing) == {"impressions", "clicks"}
-    for code, need in (("impressions", 30_000), ("clicks", 500)):
+    for code in ("impressions", "clicks"):
         m = missing[code]
         assert m["status"] == "short"
-        assert m["need"] == need
-        assert 0 < m["have"] < need
-        assert m["more_needed"] == need - m["have"]
+        assert m["need"] == need[code]
+        assert 0 < m["have"] < need[code]
+        assert m["more_needed"] == need[code] - m["have"]
     assert small.rationale.startswith("Not enough data")
     assert scoring.replay(small) is None
     # Nothing to ask of the gateway, through the route.

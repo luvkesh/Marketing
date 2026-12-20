@@ -203,6 +203,10 @@ class Settings(BaseSettings):
     # CI runs and no provider in staging and production; the fake is refused there.
     media_provider: Literal["none", "fake", "bedrock"] | None = None
     media_bedrock_region: str = "us-west-2"
+    # Recording the explainer videos only (tools/video): the fake provider returns the
+    # picture in this folder whose name, as a slug, is in the prompt's slug, instead of
+    # coloured blocks. Unused by staging and production, which refuse the fake provider.
+    media_fake_samples: str | None = None
     # Where Luma Ray2 writes its videos (s3://bucket/prefix, a bucket in
     # media_bedrock_region); each video is copied into the asset store and deleted here.
     # Without it Bedrock makes images only.

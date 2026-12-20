@@ -79,8 +79,10 @@ function route(base, r) {
   return `${base}${r.startsWith("/") ? r : `/${r}`}`;
 }
 
+/** Runs apps/api/tests/e2e_<name>.py as a module (python -m tests.e2e_<name>), like the e2e specs. */
 function runPy(script, args, env = {}) {
-  const res = spawnSync("uv", ["run", "python", script, ...args], {
+  const mod = script.replace(/\.py$/, "").replaceAll("/", ".");
+  const res = spawnSync("uv", ["run", "python", "-m", mod, ...args], {
     cwd: path.join(ROOT, "apps/api"),
     env: { ...process.env, ...env },
     encoding: "utf8",
@@ -131,10 +133,12 @@ async function main() {
   };
 
   let base = "";
+  const ids = { org: "", brand: "" };
   if (script.fixture !== "none") {
     const mod = await import(pathToFileURL(path.join(HERE, "fixtures", `${script.fixture}.mjs`)).href);
     const made = await mod.fixture(ctx);
     base = `/o/${made.org}/b/${made.brand}`;
+    Object.assign(ids, made);
     ctx.base = base;
   }
 
@@ -177,7 +181,17 @@ async function main() {
         break;
       }
       case "select":
-        await t.selectOption({ label: step.option }).catch(() => t.selectOption(step.option));
+        {
+          // Exact label first, then the value, then the first option whose text holds it
+          // (options with dates in them change from build to build).
+          const want = expandDates(step.option);
+          const label = await t.evaluate(
+            (el, w) => [...el.options].map((o) => o.label).find((l) => l === w) ?? [...el.options].find((o) => o.value === w)?.label ?? [...el.options].map((o) => o.label).find((l) => l.includes(w)),
+            want,
+          );
+          if (label === undefined) throw new Error(`no option like "${want}"`);
+          await t.selectOption({ label });
+        }
         break;
       case "press":
         await page.keyboard.press(step.key);
@@ -200,9 +214,13 @@ async function main() {
         }
         break;
       }
-      case "py":
-        runPy(step.script, (step.args ?? []).map((a) => a.replaceAll("{base}", base)));
+      case "py": {
+        const id = new URL(page.url()).pathname.split("/").filter(Boolean).pop() ?? "";
+        const fill = (a) =>
+          a.replaceAll("{base}", base).replaceAll("{org}", ids.org).replaceAll("{brand}", ids.brand).replaceAll("{id}", id);
+        runPy(step.script, (step.args ?? []).map(fill));
         break;
+      }
       case "ring":
       case "zoom":
         break;

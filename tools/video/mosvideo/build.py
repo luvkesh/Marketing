@@ -1,0 +1,208 @@
+"""python -m mosvideo build: record, speak, plan, draw, mix and encode every script.
+
+For each script: record the app (record.mjs), fingerprint the pictures, and stop there if
+the fingerprint equals the one in the last manifest (nothing on screen or in the words
+changed). Otherwise, for each language: speak the lines, plan the timing, draw the text
+overlays (overlays.mjs), mix the sound, draw and encode the film, write the subtitles.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+from mosvideo import PIPELINE_VERSION
+from mosvideo.audio import mix, vtt
+from mosvideo.film import FPS, Film
+from mosvideo.plan import plan as make_plan
+from mosvideo.script import Script, check, load
+from mosvideo.voice import RATE, speak
+
+HERE = Path(__file__).resolve().parents[1]
+MB_PER_MINUTE = 4.0
+CRF = (26, 29, 32)
+
+
+def log(msg: str) -> None:
+    print(f"[{datetime.now(UTC).strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def _node(script: str, *args: str) -> None:
+    subprocess.run(["node", str(HERE / script), *args], check=True)
+
+
+def fingerprint(script: Script, rec_dir: Path | None) -> str:
+    h = hashlib.sha256()
+    h.update(f"pipeline {PIPELINE_VERSION}\n".encode())
+    h.update(script.model_dump_json(by_alias=True).encode())
+    for name in ("overlays.mjs", "assets/autogrowx-logo.svg"):
+        h.update((HERE / name).read_bytes())
+    for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py"):
+        h.update((HERE / "mosvideo" / mod).read_bytes())
+    for icon in script.icons():
+        h.update((HERE.parents[1] / "apps/web/public/art/icons" / f"{icon}.webp").read_bytes())
+    if rec_dir is not None:
+        rec = json.loads((rec_dir / "rec.json").read_text())
+        h.update(json.dumps(_shape(rec), sort_keys=True).encode())
+        for png in sorted(rec_dir.glob("s*.png")):
+            img = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE)
+            small = cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA) >> 4
+            h.update(small.tobytes())
+    return h.hexdigest()[:24]
+
+
+def _shape(rec: dict[str, Any]) -> Any:
+    """The recording without the business ids in its addresses (new every build)."""
+    out = json.loads(json.dumps(rec))
+    for s in out.get("scenes", []):
+        s.pop("url", None)
+        for ev in s.get("events", []):
+            if ev.get("box"):
+                ev["box"] = [round(v) for v in ev["box"]]
+    return out
+
+
+def _overlay_spec(script: Script, lang: str) -> dict[str, Any]:
+    items: list[dict[str, Any]] = [
+        {"key": "title", "kind": "title", "title": script.title[lang], "summary": script.summary[lang],
+         "icon": script.icon},
+        {"key": "end", "kind": "end", "title": script.title[lang]},
+    ]
+    for ci, chapter in enumerate(script.chapters):
+        items.append({"key": f"chapter-{ci}", "kind": "chapter", "number": str(ci + 1), "text": chapter.title[lang]})
+        for scene in chapter.scenes:
+            if scene.caption:
+                items.append({"key": f"cap-{scene.id}", "kind": "caption", "text": scene.caption[lang]})
+            if scene.card:
+                items.append({
+                    "key": f"card-{scene.id}", "kind": "card", "title": scene.card.title[lang],
+                    "points": [p[lang] for p in scene.card.points], "icon": scene.card.icon,
+                })
+    return {"lang": lang, "items": items}
+
+
+def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any] | None) -> dict[str, Any] | None:
+    work = HERE / "work" / script.id
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "script.json").write_text(script.model_dump_json(by_alias=True))
+    has_app = any(s.type == "app" for s in script.scenes())
+    rec_dir = work / "rec" if has_app else None
+    if rec_dir is not None and not args.skip_record:
+        if rec_dir.exists():
+            shutil.rmtree(rec_dir)
+        log(f"{script.id}: recording")
+        _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", args.web)
+    rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+    fp = fingerprint(script, rec_dir)
+    langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
+    out = args.out / script.id
+    if (previous and previous.get("fingerprint") == fp and not args.force
+            and all((out / f"{lang}.mp4").exists() for lang in langs)):
+        log(f"{script.id}: nothing changed ({fp}); kept")
+        return previous
+
+    entry: dict[str, Any] = {
+        "id": script.id, "kind": script.kind, "title": script.title, "summary": script.summary,
+        "icon": script.icon, "languages": [], "seconds": {}, "bytes": {},
+        "chapters": [{"id": c.id, "title": c.title, "start": {}} for c in script.chapters],
+        "fingerprint": fp, "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "commit": os.environ.get("GITHUB_SHA", ""),
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    for lang in langs:
+        t0 = time.time()
+        lw = work / lang
+        lw.mkdir(exist_ok=True)
+        log(f"{script.id}/{lang}: voice")
+        title_audio = speak(script.title[lang] + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+        lines = {s.id: [speak(line.spoken(lang), lang) for line in s.say] for s in script.scenes()}
+        durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
+        p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
+        log(f"{script.id}/{lang}: {p.total:.1f} s; overlays")
+        (lw / "overlays.json").write_text(json.dumps(_overlay_spec(script, lang), ensure_ascii=False))
+        _node("overlays.mjs", str(lw / "overlays.json"), str(lw / "ov"))
+        layout = json.loads((lw / "ov" / "layout.json").read_text())
+        seed = int(hashlib.sha256(script.id.encode()).hexdigest()[:8], 16)
+        wav = mix(p, lines, title_audio, script.music, seed, lw)
+        film = Film(p, rec_dir, lw / "ov", layout, float(rec["dsf"]) if rec else 2.0)
+        mp4 = out / f"{lang}.mp4"
+        for crf in CRF:
+            log(f"{script.id}/{lang}: drawing and encoding (crf {crf})")
+            film.render(mp4, wav, crf)
+            per_minute = mp4.stat().st_size / 1e6 / (p.total / 60)
+            if per_minute <= MB_PER_MINUTE:
+                break
+            log(f"{script.id}/{lang}: {per_minute:.2f} MB a minute is over {MB_PER_MINUTE}; again")
+        else:
+            raise RuntimeError(f"{script.id}/{lang}: over {MB_PER_MINUTE} MB a minute even at crf {CRF[-1]}")
+        subs, chapters = vtt(p, [c.title[lang] for c in script.chapters])
+        (out / f"{lang}.vtt").write_text(subs, encoding="utf-8")
+        (out / f"{lang}.chapters.vtt").write_text(chapters, encoding="utf-8")
+        if lang == "en" or not (out / "poster.jpg").exists():
+            _poster(film, p, out / "poster.jpg")
+        entry["languages"].append(lang)
+        entry["seconds"][lang] = round(p.total, 2)
+        entry["bytes"][lang] = mp4.stat().st_size
+        starts = [sp.start for sp in p.scenes if sp.first_in_chapter]
+        for c, s in zip(entry["chapters"], starts, strict=True):
+            c["start"][lang] = round(s, 2)
+        log(f"{script.id}/{lang}: done in {time.time() - t0:.0f} s, {mp4.stat().st_size / 1e6:.1f} MB")
+    return entry
+
+
+def _poster(film: Film, p: Any, path: Path) -> None:
+    apps = [sp for sp in p.scenes if sp.scene.type == "app"]
+    t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2
+    film.last = None
+    frame = film.still(t)
+    cv2.imwrite(str(path), cv2.resize(frame, (1280, 720), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 84])
+
+
+def build(args: argparse.Namespace) -> int:
+    scripts_dir = HERE / "scripts"
+    paths = [scripts_dir / f"{i}.yaml" if not i.endswith(".yaml") else Path(i) for i in args.ids] or sorted(
+        scripts_dir.glob("*.yaml"))
+    problems = [p for path in paths for p in check(path, HERE / "fixtures")]
+    if problems:
+        print("\n".join(problems))
+        return 1
+    args.out.mkdir(parents=True, exist_ok=True)
+    manifest_path = args.out / "manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"videos": []}
+    by_id = {v["id"]: v for v in manifest.get("videos", [])}
+    failed: list[str] = []
+    for path in paths:
+        script = load(path)
+        try:
+            entry = build_one(script, args, by_id.get(script.id))
+        except Exception as exc:  # noqa: BLE001 - one broken video must not stop the others
+            log(f"{script.id}: FAILED: {exc}")
+            failed.append(script.id)
+            continue
+        if entry:
+            by_id[script.id] = entry
+    known = {load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths}
+    manifest = {
+        "format": 1,
+        "pipeline": PIPELINE_VERSION,
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "videos": [by_id[k] for k in sorted(by_id) if k in known],
+    }
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    log(f"manifest: {len(manifest['videos'])} videos; failed: {', '.join(failed) or 'none'}")
+    return 1 if failed else 0
+
+
+def frames_check() -> None:  # pragma: no cover - a debugging aid
+    _ = np, FPS

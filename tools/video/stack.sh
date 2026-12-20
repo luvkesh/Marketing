@@ -18,12 +18,18 @@ export MOS_SESSION_SECRET="${MOS_SESSION_SECRET:-video-session-secret-0123456789
 export MOS_API_URL=http://localhost:8000 MOS_WEB_URL=http://localhost:3000
 export MOS_S3_ENDPOINT_URL=http://localhost:9000 MOS_UPLOAD_ORIGIN=http://localhost:9000
 export MOS_PLATFORM_ADMIN_SUBJECTS="${MOS_PLATFORM_ADMIN_SUBJECTS:-[\"dev:operator@platform.test\"]}"
+# Placeholder sign-in apps, so Connected accounts shows its real "Sign in with ..." buttons.
+# Recordings never press them: nothing reaches Google or Meta.
+export MOS_GOOGLE_OAUTH_CLIENT_ID="${MOS_GOOGLE_OAUTH_CLIENT_ID:-video-client.apps.googleusercontent.com}"
+export MOS_GOOGLE_OAUTH_CLIENT_SECRET="${MOS_GOOGLE_OAUTH_CLIENT_SECRET:-video-placeholder}"
+export MOS_META_APP_ID="${MOS_META_APP_ID:-000000000000000}"
+export MOS_META_APP_SECRET="${MOS_META_APP_SECRET:-video-placeholder}"
 # Recording only: the stand-in picture provider returns these files instead of colour blocks.
 export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
 
 wait_for() {  # url, name
   for _ in $(seq 1 120); do
-    if curl -fsS -o /dev/null "$1"; then return 0; fi
+    if curl -fsS -o /dev/null "$1" 2>/dev/null; then return 0; fi
     sleep 1
   done
   echo "$2 did not start; see $LOGS" >&2

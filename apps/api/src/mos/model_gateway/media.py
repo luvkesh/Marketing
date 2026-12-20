@@ -870,7 +870,7 @@ def build_media_gateway(
     from mos.model_gateway.providers.fake_media import FakeMediaProvider
 
     return MediaGateway(
-        {"fake": FakeMediaProvider()},
+        {"fake": FakeMediaProvider(settings.media_fake_samples)},
         [MediaRoute("fake", "fake-image-1")],
         standard_media_prices(),
         quotas=quotas,

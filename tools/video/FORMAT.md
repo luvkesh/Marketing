@@ -97,7 +97,7 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `ring` | `target` | draw a soft ring around something for a moment |
 | `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
 | `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
-| `py` | `script`, `args` | **setup only**: run a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}` in an arg becomes the brand's path |
+| `py` | `script`, `args` | **setup only**: run a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
 
 Typed text may hold dates, filled in at record time in India time as YYYY-MM-DD:
 `{date:+30}`, `{date:-7}` (days from today), `{month-start}`, `{month-end}`.
@@ -144,7 +144,7 @@ Per video: `<id>/<lang>.mp4` (1920x1080, H.264, AAC, -16 LUFS), `<id>/<lang>.vtt
 (subtitles, one cue per line), `<id>/<lang>.chapters.vtt`, `<id>/poster.jpg` and a
 `manifest.json` entry (title, summary, kind, languages, length, chapters, a fingerprint of
 what it was made from). Locally they go to `tools/video/out/`; the workflow uploads them to
-the guide videos bucket, and the app plays them from there. Size: under 2.5 MB a minute.
+the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute.
 
 ## Checking a script
 

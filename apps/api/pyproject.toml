@@ -122,6 +122,7 @@ layers = [
   "mos.measurement | mos.governance",
   "mos.budget | mos.alerts",
   "mos.connectors | mos.model_gateway",
+  "mos.academy",
   "mos.iam | mos.vault | mos.plans",
   "mos.audit | mos.outbox",
   "mos.core",

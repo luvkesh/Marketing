@@ -42,6 +42,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
+  academy:
+    "This is the Academy. A short video course in digital marketing, one channel at a time, and videos on using AutoGrow X. Pick a lesson, choose your language, and mark it finished when you are done.",
   "how-it-works":
     "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey.",
   listing:

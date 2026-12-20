@@ -27,6 +27,8 @@ describe("pages of the contacts list", () => {
       older: 2,
     });
     expect(pageLine(212, 3, 12)).toEqual({ line: "Contacts 201 to 212 of 212, newest first.", newer: 2, older: null });
-    expect(pageLine(212, 5, 0)).toEqual({ line: "", newer: 4, older: null });
+    // Past the end: the way back is the last page with contacts (page 4 would be empty too).
+    expect(pageLine(212, 5, 0)).toEqual({ line: "", newer: 3, older: null });
+    expect(pageLine(0, 3, 0)).toEqual({ line: "", newer: 1, older: null });
   });
 });

@@ -28,8 +28,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--force", action="store_true", help="draw again even if nothing changed")
     b.add_argument("--skip-record", action="store_true", help="reuse the last recording")
     b.add_argument("--shard", default="", help="k/n: build every n-th script, starting at k")
-    b.add_argument("--remote", action="store_true",
-                   help="the last build's files are in the bucket, not in --out: trust the manifest")
+    b.add_argument(
+        "--remote",
+        action="store_true",
+        help="the last build's files are in the bucket, not in --out: trust the manifest",
+    )
     m = sub.add_parser("merge", help="one manifest from the shards' manifests")
     m.add_argument("parts", nargs="+", type=Path)
     m.add_argument("--out", type=Path, required=True)

@@ -13,11 +13,33 @@ import { BUSINESS_MODELS, COUNTRIES, QUICK_GOALS, instagramHandleOf } from "./on
 type Found = Schemas["BrandScanFoundOut"];
 type Profile = Schemas["CompanyProfileContent"];
 type BusinessModel = (typeof BUSINESS_MODELS)[number];
+/** The AI team's setup answers (d2.business_profiler), when it wrote them. */
+export type AiAnswers = Schemas["BusinessAnswersOut"];
 
 export interface Filled<T> {
   value: T;
-  /** True when the value came from the website scan rather than the person. */
+  /** True when the value was filled in for the person (by the AI team or the website scan). */
   fromSite: boolean;
+  /** True when the AI team wrote it (else code read it from the site). */
+  byAi?: boolean;
+}
+
+type AiDraft = Schemas["BusinessDraftOut"];
+/** How long setup waits for the AI team's answers before it moves on with what code read. */
+export const AI_WAIT_MS = 3 * 60_000;
+
+/** Whether the AI team is still writing the answers from this read of the site. */
+export function aiDrafting(draft: AiDraft | null, readId: string | null, now: Date): boolean {
+  if (!draft || !readId || draft.site_read_id !== readId) return false;
+  if (draft.status !== "requested" && draft.status !== "drafting") return false;
+  return now.getTime() - new Date(draft.created_at).getTime() < AI_WAIT_MS;
+}
+
+/** Which badge a question card shows for its answers: none when the person gave them all. */
+export function filledBy(...fills: readonly Filled<unknown>[]): "ai" | "site" | null {
+  const filled = fills.filter((f) => f.fromSite);
+  if (filled.length === 0) return null;
+  return filled.some((f) => f.byAi) ? "ai" : "site";
 }
 
 /** schema.org business types (https://schema.org/LocalBusiness and its subtypes) in plain words. */
@@ -138,8 +160,15 @@ export interface BusinessPrefill {
   unique_selling_propositions: Filled<string[]>;
 }
 
-function pick<T>(saved: T | null | undefined, fromScan: T | null | undefined, empty: T, isEmpty: (v: T) => boolean): Filled<T> {
+function pick<T>(
+  saved: T | null | undefined,
+  fromScan: T | null | undefined,
+  empty: T,
+  isEmpty: (v: T) => boolean,
+  fromAi?: T | null,
+): Filled<T> {
   if (saved !== null && saved !== undefined && !isEmpty(saved)) return { value: saved, fromSite: false };
+  if (fromAi !== null && fromAi !== undefined && !isEmpty(fromAi)) return { value: fromAi, fromSite: true, byAi: true };
   if (fromScan !== null && fromScan !== undefined && !isEmpty(fromScan)) return { value: fromScan, fromSite: true };
   return { value: empty, fromSite: false };
 }
@@ -147,13 +176,14 @@ const blank = (v: string) => !v.trim();
 const none = (v: readonly unknown[]) => v.length === 0;
 
 /**
- * The business step's answers: what the person saved, else what the scan read. `markets` are
- * the countries already added (they stay ticked).
+ * The business step's answers: what the person saved, else what the AI team wrote, else what
+ * the scan read. `markets` are the countries already added (they stay ticked).
  */
 export function businessPrefill(
   profile: Partial<Profile> | null | undefined,
   found: Found | null,
   markets: readonly string[] = [],
+  ai: AiAnswers | null = null,
 ): BusinessPrefill {
   const kind = kindOf(found);
   const currencies = new Set((found?.products ?? []).map((p) => p.currency).filter(Boolean));
@@ -168,21 +198,31 @@ export function businessPrefill(
     : [];
   const priced = (found?.products ?? []).some((p) => p.price_minor !== null);
   const scanModels = uniq([...(kind?.models ?? []), ...(priced && !kind?.models?.length ? (["b2c"] as const) : [])]);
+  const aiCountries = (ai?.countries ?? []).filter((code) => COUNTRIES.some((c) => c.code === code));
+  const aiModels = (ai?.business_models ?? []).filter((m): m is BusinessModel => (BUSINESS_MODELS as readonly string[]).includes(m));
   const countries: Filled<string[]> = markets.length
     ? { value: [...markets], fromSite: false }
-    : scanCountries.length
-      ? { value: scanCountries, fromSite: true }
-      : { value: ["IN"], fromSite: false };
-  const languages = pick(profile?.languages, scanLanguages, ["English"], none);
+    : aiCountries.length
+      ? { value: aiCountries, fromSite: true, byAi: true }
+      : scanCountries.length
+        ? { value: scanCountries, fromSite: true }
+        : { value: ["IN"], fromSite: false };
+  const languages = pick(profile?.languages, scanLanguages, ["English"], none, ai?.languages);
   return {
-    business_category: pick(profile?.business_category, kind?.kind, "", blank),
-    industry: pick(profile?.industry, kind?.industry, "", blank),
-    products_and_services_summary: pick(profile?.products_and_services_summary, sellsOf(found), "", blank),
-    business_models: pick(profile?.business_models, scanModels, [], none),
+    business_category: pick(profile?.business_category, kind?.kind, "", blank, ai?.business_category),
+    industry: pick(profile?.industry, kind?.industry, "", blank, ai?.industry),
+    products_and_services_summary: pick(
+      profile?.products_and_services_summary,
+      sellsOf(found),
+      "",
+      blank,
+      ai?.products_and_services_summary,
+    ),
+    business_models: pick(profile?.business_models, scanModels, [], none, aiModels),
     countries,
     languages,
-    sales_channels: pick(profile?.sales_channels, scanChannels, [], none),
-    unique_selling_propositions: pick(profile?.unique_selling_propositions, [], [], none),
+    sales_channels: pick(profile?.sales_channels, scanChannels, [], none, ai?.sales_channels),
+    unique_selling_propositions: pick(profile?.unique_selling_propositions, [], [], none, ai?.unique_selling_propositions),
   };
 }
 
@@ -199,7 +239,9 @@ export function instagramPrefill(profile: Partial<Profile> | null | undefined, f
  * a WhatsApp link or a business that sells to businesses → more enquiries; always "get better
  * known". The person picks; nothing is created until they save.
  */
-export function suggestedGoals(found: Found | null, models: readonly string[]): string[] {
+export function suggestedGoals(found: Found | null, models: readonly string[], ai: AiAnswers | null = null): string[] {
+  const picked = (ai?.goals ?? []).filter((g) => QUICK_GOALS.some((q) => q.name === g));
+  if (picked.length) return picked;
   const out: string[] = [];
   if (found?.products.length || models.some((m) => m === "b2c" || m === "d2c")) out.push("More sales");
   if (found?.socials.some((s) => s.platform === "whatsapp") || models.includes("b2b") || models.includes("services")) {
@@ -207,6 +249,21 @@ export function suggestedGoals(found: Found | null, models: readonly string[]): 
   }
   out.push("Get better known");
   return out.filter((g) => QUICK_GOALS.some((q) => q.name === g));
+}
+
+/**
+ * The AI team's competitor ideas that are not on the list yet (matched by name or website), to
+ * offer as one-tap chips. They are ideas from what it knows of the market, not facts.
+ */
+export function competitorIdeas(
+  ai: AiAnswers | null,
+  existing: readonly { name: string; website?: string | null }[],
+): AiAnswers["competitors"] {
+  const host = (v: string | null | undefined) =>
+    (v ?? "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] ?? "";
+  const names = new Set(existing.map((c) => c.name.trim().toLowerCase()));
+  const hosts = new Set(existing.map((c) => host(c.website)).filter(Boolean));
+  return (ai?.competitors ?? []).filter((c) => !names.has(c.name.trim().toLowerCase()) && !(c.domain && hosts.has(host(c.domain))));
 }
 
 /** The 3D picture and glow of each way of selling, on the business step's tiles. */

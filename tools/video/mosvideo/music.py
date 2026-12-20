@@ -13,8 +13,16 @@ RATE = 24_000
 
 # MIDI note numbers per chord (A minor to C major family): Am9, Fmaj7, Cadd9, G6/B, Dm9, Am7, Fmaj9, Gsus
 PROGRESSIONS = {
-    "calm": [[45, 57, 60, 64, 71], [41, 57, 60, 64, 69], [48, 55, 60, 62, 64], [47, 55, 59, 62, 64],
-             [38, 57, 60, 62, 65], [45, 55, 60, 64, 67], [41, 57, 60, 64, 67], [43, 55, 60, 62, 67]],
+    "calm": [
+        [45, 57, 60, 64, 71],
+        [41, 57, 60, 64, 69],
+        [48, 55, 60, 62, 64],
+        [47, 55, 59, 62, 64],
+        [38, 57, 60, 62, 65],
+        [45, 55, 60, 64, 67],
+        [41, 57, 60, 64, 67],
+        [43, 55, 60, 62, 67],
+    ],
     "bright": [[48, 55, 60, 64, 67], [45, 57, 60, 64, 71], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67]],
 }
 BPM = {"calm": 84.0, "bright": 98.0}
@@ -79,7 +87,9 @@ def generate(seconds: float, mood: str = "calm", seed: int = 0) -> np.ndarray:
         for b in range(int(chord_len / beat)):
             if b % 2 == 0:
                 d = beat * 1.9
-                x = _tone(root, d, (1.0, 0.35, 0.08)) * np.exp(-np.arange(int(d * RATE)) / RATE * 1.6).astype(np.float32)
+                x = _tone(root, d, (1.0, 0.35, 0.08)) * np.exp(-np.arange(int(d * RATE)) / RATE * 1.6).astype(
+                    np.float32
+                )
                 add(x * _env(len(x), 0.012, 0.25), t + b * beat, 0.0, 0.16)
         # Mallet: chord tones in a gentle pattern (eighths for bright, quarters for calm).
         step = beat / 2 if mood == "bright" else beat
@@ -91,8 +101,15 @@ def generate(seconds: float, mood: str = "calm", seed: int = 0) -> np.ndarray:
             if note > 84:
                 note -= 12
             d = 1.4
-            x = _tone(hz(note), d, (1.0, 0.0, 0.12, 0.0, 0.03)) * np.exp(-np.arange(int(d * RATE)) / RATE * 4.5).astype(np.float32)
-            add(x * _env(len(x), 0.004, 0.2), t + k * step, float(rng.uniform(-0.5, 0.5)), 0.045 if mood == "calm" else 0.05)
+            x = _tone(hz(note), d, (1.0, 0.0, 0.12, 0.0, 0.03)) * np.exp(
+                -np.arange(int(d * RATE)) / RATE * 4.5
+            ).astype(np.float32)
+            add(
+                x * _env(len(x), 0.004, 0.2),
+                t + k * step,
+                float(rng.uniform(-0.5, 0.5)),
+                0.045 if mood == "calm" else 0.05,
+            )
         if mood == "bright":
             for b in range(int(chord_len / beat)):
                 d = 0.32

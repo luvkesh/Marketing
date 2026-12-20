@@ -16,7 +16,7 @@ input_contract: sales.answer_request@1
 output_contract: sales.answer@1
 memory_scopes: [brand_guidelines]
 tools_allowed: [guidelines.read]
-actions_prohibited: ["ads.*", "content.*", "community.*", "email.*", "experiment.*", "strategy.*", "calendar.*", "integration.*", "website.*", "whatsapp.broadcast", "whatsapp.template_submit"]
+actions_prohibited: ["ads.*", "content.*", "community.*", "email.*", "experiment.*", "strategy.*", "calendar.*", "integration.*", "website.*", "whatsapp.broadcast", "whatsapp.template_submit", "whatsapp.approval_digest"]
 actions_requested: [whatsapp.reply]
 cost_limits:
   per_execution_usd: "0.30"

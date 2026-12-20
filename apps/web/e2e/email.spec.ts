@@ -94,6 +94,8 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await writer.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Queued");
   await expect(writer.getByTestId("campaign-counts")).toHaveText("3: 3 waiting");
+  // The send card is gone with the draft; the page still says what happened.
+  await expect(writer.getByText("Queued for 3 recipients. It goes out in batches.")).toBeVisible();
 
   const sent = Object.values(sendQueued(writer));
   expect(sent).toHaveLength(1);

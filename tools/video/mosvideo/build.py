@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import time
+import traceback
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,7 @@ import numpy as np
 
 from mosvideo import PIPELINE_VERSION
 from mosvideo.audio import mix, vtt
-from mosvideo.film import FPS, Film
+from mosvideo.film import Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.script import Script, check, load
 from mosvideo.voice import RATE, speak
@@ -57,7 +58,9 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
         h.update(json.dumps(_shape(rec), sort_keys=True).encode())
         for png in sorted(rec_dir.glob("s*.png")):
             img = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE)
-            small = cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA) >> 4
+            if img is None:
+                raise FileNotFoundError(png)
+            small = np.asarray(cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA), np.uint8) >> 4
             h.update(small.tobytes())
     return h.hexdigest()[:24]
 
@@ -75,24 +78,38 @@ def _shape(rec: dict[str, Any]) -> Any:
 
 def _overlay_spec(script: Script, lang: str) -> dict[str, Any]:
     items: list[dict[str, Any]] = [
-        {"key": "title", "kind": "title", "title": script.title[lang], "summary": script.summary[lang],
-         "icon": script.icon},
+        {
+            "key": "title",
+            "kind": "title",
+            "title": script.title[lang],
+            "summary": script.summary[lang],
+            "icon": script.icon,
+        },
         {"key": "end", "kind": "end", "title": script.title[lang]},
     ]
     for ci, chapter in enumerate(script.chapters):
-        items.append({"key": f"chapter-{ci}", "kind": "chapter", "number": str(ci + 1), "text": chapter.title[lang]})
+        items.append(
+            {"key": f"chapter-{ci}", "kind": "chapter", "number": str(ci + 1), "text": chapter.title[lang]}
+        )
         for scene in chapter.scenes:
             if scene.caption:
                 items.append({"key": f"cap-{scene.id}", "kind": "caption", "text": scene.caption[lang]})
             if scene.card:
-                items.append({
-                    "key": f"card-{scene.id}", "kind": "card", "title": scene.card.title[lang],
-                    "points": [p[lang] for p in scene.card.points], "icon": scene.card.icon,
-                })
+                items.append(
+                    {
+                        "key": f"card-{scene.id}",
+                        "kind": "card",
+                        "title": scene.card.title[lang],
+                        "points": [p[lang] for p in scene.card.points],
+                        "icon": scene.card.icon,
+                    }
+                )
     return {"lang": lang, "items": items}
 
 
-def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any] | None) -> dict[str, Any] | None:
+def build_one(
+    script: Script, args: argparse.Namespace, previous: dict[str, Any] | None
+) -> dict[str, Any] | None:
     work = HERE / "work" / script.id
     work.mkdir(parents=True, exist_ok=True)
     (work / "script.json").write_text(script.model_dump_json(by_alias=True))
@@ -107,16 +124,28 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
     fp = fingerprint(script, rec_dir)
     langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
     out = args.out / script.id / fp
-    if (previous and previous.get("fingerprint") == fp and not args.force
-            and (args.remote or all((out / f"{lang}.mp4").exists() for lang in langs))):
+    if (
+        previous
+        and previous.get("fingerprint") == fp
+        and not args.force
+        and (args.remote or all((out / f"{lang}.mp4").exists() for lang in langs))
+    ):
         log(f"{script.id}: nothing changed ({fp}); kept")
         return previous
 
     entry: dict[str, Any] = {
-        "id": script.id, "kind": script.kind, "title": script.title, "summary": script.summary,
-        "icon": script.icon, "languages": [], "seconds": {}, "bytes": {},
+        "id": script.id,
+        "kind": script.kind,
+        "title": script.title,
+        "summary": script.summary,
+        "icon": script.icon,
+        "languages": [],
+        "seconds": {},
+        "bytes": {},
         "chapters": [{"id": c.id, "title": c.title, "start": {}} for c in script.chapters],
-        "path": f"{script.id}/{fp}", "fingerprint": fp, "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "path": f"{script.id}/{fp}",
+        "fingerprint": fp,
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": os.environ.get("GITHUB_SHA", ""),
     }
     out.mkdir(parents=True, exist_ok=True)
@@ -125,7 +154,9 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
         lw = work / lang
         lw.mkdir(exist_ok=True)
         log(f"{script.id}/{lang}: voice")
-        title_audio = speak(script.title[lang] + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+        title_audio = (
+            speak(script.title[lang] + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+        )
         lines = {s.id: [speak(line.spoken(lang), lang) for line in s.say] for s in script.scenes()}
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
         p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
@@ -162,7 +193,8 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
 
 
 def merge(parts: list[Path], out: Path) -> int:
-    """One manifest from the shards' parts: every video whose script still exists."""
+    """One manifest from the last one and the shards' parts (later files win): every video
+    whose script still exists. A shard that failed leaves its videos as they were."""
     known = {p.stem for p in (HERE / "scripts").glob("*.yaml")}
     by_id: dict[str, Any] = {}
     for part in parts:
@@ -170,7 +202,8 @@ def merge(parts: list[Path], out: Path) -> int:
             if v["id"] in known:
                 by_id[v["id"]] = v
     manifest = {
-        "format": 1, "pipeline": PIPELINE_VERSION,
+        "format": 1,
+        "pipeline": PIPELINE_VERSION,
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "videos": [by_id[k] for k in sorted(by_id)],
     }
@@ -200,13 +233,18 @@ def _poster(film: Film, p: Any, path: Path) -> None:
     t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2
     film.last = None
     frame = film.still(t)
-    cv2.imwrite(str(path), cv2.resize(frame, (1280, 720), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 84])
+    cv2.imwrite(
+        str(path),
+        cv2.resize(frame, (1280, 720), interpolation=cv2.INTER_AREA),
+        [cv2.IMWRITE_JPEG_QUALITY, 84],
+    )
 
 
 def build(args: argparse.Namespace) -> int:
     scripts_dir = HERE / "scripts"
     paths = [scripts_dir / f"{i}.yaml" if not i.endswith(".yaml") else Path(i) for i in args.ids] or sorted(
-        scripts_dir.glob("*.yaml"))
+        scripts_dir.glob("*.yaml")
+    )
     if args.shard:
         k, n = (int(x) for x in args.shard.split("/"))
         paths = [p for i, p in enumerate(paths) if i % n == k - 1]
@@ -225,22 +263,24 @@ def build(args: argparse.Namespace) -> int:
             entry = build_one(script, args, by_id.get(script.id))
         except Exception as exc:  # noqa: BLE001 - one broken video must not stop the others
             log(f"{script.id}: FAILED: {exc}")
+            traceback.print_exc()
             failed.append(script.id)
             continue
         if entry:
             by_id[script.id] = entry
-    known = {p.stem for p in paths} if args.shard else (
-        {load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths})
+    known = (
+        {p.stem for p in paths}
+        if args.shard
+        else ({load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths})
+    )
     manifest = {
         "format": 1,
         "pipeline": PIPELINE_VERSION,
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "videos": [by_id[k] for k in sorted(by_id) if k in known],
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
-    log(f"manifest: {len(manifest['videos'])} videos; failed: {', '.join(failed) or 'none'}")
+    # A shard writes only its own videos, to a part that `merge` puts together.
+    target = args.out / "manifest-part.json" if args.shard else manifest_path
+    target.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    log(f"{target.name}: {len(manifest['videos'])} videos; failed: {', '.join(failed) or 'none'}")
     return 1 if failed else 0
-
-
-def frames_check() -> None:  # pragma: no cover - a debugging aid
-    _ = np, FPS

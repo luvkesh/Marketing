@@ -1,6 +1,52 @@
 {
   "components": {
     "schemas": {
+      "AcademyOut": {
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "integer"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/GuideOut"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "videos_unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Videos Unavailable"
+          }
+        },
+        "required": [
+          "modules",
+          "guides",
+          "finished",
+          "total",
+          "videos_unavailable"
+        ],
+        "title": "AcademyOut",
+        "type": "object"
+      },
       "AccountOut": {
         "properties": {
           "account_ref": {
@@ -5543,6 +5589,30 @@
         "title": "BrandLanguagesOut",
         "type": "object"
       },
+      "BrandLogoOut": {
+        "properties": {
+          "source": {
+            "description": "library: a logo kept in the media library; website: the first logo the latest website scan found, until one is kept.",
+            "enum": [
+              "library",
+              "website"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "description": "A short-lived link (an hour) to the picture.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "source"
+        ],
+        "title": "BrandLogoOut",
+        "type": "object"
+      },
       "BrandMentionOut": {
         "properties": {
           "data_realm": {
@@ -6243,6 +6313,15 @@
           "pages_scanned": {
             "title": "Pages Scanned",
             "type": "integer"
+          },
+          "picture_links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "description": "Short-lived links (an hour) to our own copies of the logos and photos found, by their address on the site. A picture not listed is shown from the site.",
+            "title": "Picture Links",
+            "type": "object"
           },
           "previous_scan_id": {
             "anyOf": [
@@ -7948,6 +8027,294 @@
           "privileged"
         ],
         "title": "BuiltInRoleOut",
+        "type": "object"
+      },
+      "BusinessAnswersOut": {
+        "description": "The business profiler's setup answers, for setup to show filled in. Competitors are\nideas from what the agent knows of the market, not from the pages.",
+        "properties": {
+          "business_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Category"
+          },
+          "business_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Business Models",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessCitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "competitors": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessCompetitorOut"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "products_and_services_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Products And Services Summary"
+          },
+          "sales_channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sales Channels",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "unique_selling_propositions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unique Selling Propositions",
+            "type": "array"
+          },
+          "warnings": {
+            "description": "What a person should check before saving them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "business_category",
+          "industry",
+          "products_and_services_summary",
+          "business_models",
+          "countries",
+          "languages",
+          "sales_channels",
+          "unique_selling_propositions",
+          "goals",
+          "competitors",
+          "citations",
+          "gaps",
+          "confidence",
+          "warnings"
+        ],
+        "title": "BusinessAnswersOut",
+        "type": "object"
+      },
+      "BusinessCitationOut": {
+        "properties": {
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "source_id",
+          "quote",
+          "title",
+          "url"
+        ],
+        "title": "BusinessCitationOut",
+        "type": "object"
+      },
+      "BusinessCompetitorOut": {
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "domain",
+          "why"
+        ],
+        "title": "BusinessCompetitorOut",
+        "type": "object"
+      },
+      "BusinessDraftOut": {
+        "description": "A run of the business profiler after setup's read of the site. ``reason`` says why it\nfailed; setup then keeps the answers code read.",
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessAnswersOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "site_read_id": {
+            "format": "uuid",
+            "title": "Site Read Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "drafting",
+              "proposed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "site_read_id",
+          "status",
+          "reason",
+          "answers",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "BusinessDraftOut",
         "type": "object"
       },
       "Button": {
@@ -10641,6 +11008,30 @@
           "suppressed"
         ],
         "title": "ChannelStateOut",
+        "type": "object"
+      },
+      "ChapterOut": {
+        "properties": {
+          "start": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Start",
+            "type": "object"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "start"
+        ],
+        "title": "ChapterOut",
         "type": "object"
       },
       "CheckDay": {
@@ -20241,6 +20632,32 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "FinishedOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "finished_at"
+        ],
+        "title": "FinishedOut",
+        "type": "object"
+      },
       "FloorOut": {
         "properties": {
           "expected": {
@@ -20742,6 +21159,36 @@
           "expires_at"
         ],
         "title": "GrantOut",
+        "type": "object"
+      },
+      "GuideOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoSummary"
+          }
+        },
+        "required": [
+          "item",
+          "video",
+          "finished_at"
+        ],
+        "title": "GuideOut",
         "type": "object"
       },
       "GuidelineIn": {
@@ -23269,6 +23716,58 @@
         "title": "LedgerOut",
         "type": "object"
       },
+      "LessonOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "try_segment": {
+            "title": "Try Segment",
+            "type": "string"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "try_segment",
+          "video",
+          "finished_at"
+        ],
+        "title": "LessonOut",
+        "type": "object"
+      },
       "LimitOut": {
         "properties": {
           "allowed": {
@@ -25659,6 +26158,42 @@
         "title": "ModelCallOut",
         "type": "object"
       },
+      "ModuleOut": {
+        "properties": {
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "icon",
+          "lessons"
+        ],
+        "title": "ModuleOut",
+        "type": "object"
+      },
       "MonthKitDecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -26386,6 +26921,75 @@
           "finished_at"
         ],
         "title": "NoteRunOut",
+        "type": "object"
+      },
+      "NoticeChannelsOut": {
+        "properties": {
+          "email_available": {
+            "description": "Whether this deployment can send email notices.",
+            "title": "Email Available",
+            "type": "boolean"
+          },
+          "whatsapp_available": {
+            "description": "Whether this deployment has its own WhatsApp number for notices.",
+            "title": "Whatsapp Available",
+            "type": "boolean"
+          },
+          "whatsapp_consented_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Consented At"
+          },
+          "whatsapp_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's own number, masked; null when they gave none.",
+            "title": "Whatsapp Number"
+          }
+        },
+        "required": [
+          "email_available",
+          "whatsapp_available",
+          "whatsapp_number",
+          "whatsapp_consented_at"
+        ],
+        "title": "NoticeChannelsOut",
+        "type": "object"
+      },
+      "NoticePhoneIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "description": "The person's yes to WhatsApp messages on this number.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "phone": {
+            "description": "With its country code.",
+            "maxLength": 30,
+            "minLength": 8,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "consent"
+        ],
+        "title": "NoticePhoneIn",
         "type": "object"
       },
       "NumberAbove-Input": {
@@ -46535,6 +47139,44 @@
         "title": "TrackIn",
         "type": "object"
       },
+      "TrackOut": {
+        "properties": {
+          "captions_url": {
+            "title": "Captions Url",
+            "type": "string"
+          },
+          "chapters_url": {
+            "title": "Chapters Url",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "video_url": {
+            "title": "Video Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "name",
+          "video_url",
+          "captions_url",
+          "chapters_url",
+          "seconds"
+        ],
+        "title": "TrackOut",
+        "type": "object"
+      },
       "TrackedLinkOut": {
         "properties": {
           "archived_at": {
@@ -48636,6 +49278,34 @@
         "title": "VideoLimits",
         "type": "object"
       },
+      "VideoOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/VideoSummary"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/TrackOut"
+            },
+            "title": "Tracks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "tracks",
+          "chapters"
+        ],
+        "title": "VideoOut",
+        "type": "object"
+      },
       "VideoPlanOut": {
         "properties": {
           "adaptation_id": {
@@ -48705,6 +49375,80 @@
           "created_at"
         ],
         "title": "VideoPlanOut",
+        "type": "object"
+      },
+      "VideoSummary": {
+        "properties": {
+          "built_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "seconds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Seconds",
+            "type": "object"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Summary",
+            "type": "object"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "summary",
+          "languages",
+          "seconds",
+          "built_at",
+          "poster_url"
+        ],
+        "title": "VideoSummary",
         "type": "object"
       },
       "VitalsAccountOut": {
@@ -55527,6 +56271,259 @@
         "summary": "Get Brand",
         "tags": [
           "brands"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
+      "get": {
+        "description": "Every module and lesson in order, each with its video when it has been made, the\nexplainer videos, and what this person has finished.",
+        "operationId": "get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Academy",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/finished/{item}": {
+      "delete": {
+        "operationId": "unmark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "title": "Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unmark Finished",
+        "tags": [
+          "academy"
+        ]
+      },
+      "put": {
+        "description": "Marks a lesson (its id) or an explainer (``video:<id>``) as finished for this\nperson. Doing it again changes nothing.",
+        "operationId": "mark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "title": "Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinishedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Finished",
+        "tags": [
+          "academy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}": {
+      "get": {
+        "description": "One video with a short-lived link per language to the film, its subtitles and its\nchapter marks. 404 until the video has been made.",
+        "operationId": "get_video_api_v1_orgs__org_id__brands__brand_id__academy_videos__video_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "title": "Video Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Video",
+        "tags": [
+          "academy"
         ]
       }
     },
@@ -76838,6 +77835,73 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/logo": {
+      "get": {
+        "description": "The brand's logo for the app's top bar, or null when it has none yet.",
+        "operationId": "get_brand_logo_api_v1_orgs__org_id__brands__brand_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandLogoOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Brand Logo Api V1 Orgs  Org Id  Brands  Brand Id  Logo Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Brand Logo",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
       "get": {
         "operationId": "get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get",
@@ -79839,6 +80903,182 @@
         "summary": "Reject Plan",
         "tags": [
           "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels": {
+      "get": {
+        "operationId": "my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeChannelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Channels",
+        "tags": [
+          "notices"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp": {
+      "delete": {
+        "description": "Removes the caller's number; their WhatsApp digests stop (each run is skipped).",
+        "operationId": "remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove My Number",
+        "tags": [
+          "notices"
+        ]
+      },
+      "put": {
+        "operationId": "set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticePhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeChannelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Number",
+        "tags": [
+          "notices"
         ]
       }
     },
@@ -87793,6 +89033,73 @@
         "summary": "Get Reply",
         "tags": [
           "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest": {
+      "get": {
+        "description": "The newest setup answers the AI team wrote for this brand, or null.",
+        "operationId": "latest_business_draft_api_v1_orgs__org_id__brands__brand_id__research_business_drafts_latest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BusinessDraftOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Business Draft Api V1 Orgs  Org Id  Brands  Brand Id  Research Business Drafts Latest Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Business Draft",
+        "tags": [
+          "research"
         ]
       }
     },

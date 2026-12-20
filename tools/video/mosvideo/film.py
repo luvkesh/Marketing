@@ -61,13 +61,13 @@ def _pointer_sprite() -> np.ndarray:
     size = 44
     img = np.zeros((size * s, size * s, 4), np.uint8)
     pts = np.array([[4, 2], [4, 32], [12, 25], [18, 38], [24, 35], [18, 23], [29, 23]], np.int32) * s
-    shadow = img.copy()
+    shadow: np.ndarray = img.copy()
     cv2.fillPoly(shadow, [pts + 3 * s], (0, 0, 0, 90), cv2.LINE_AA)
     shadow = cv2.GaussianBlur(shadow, (0, 0), 3 * s)
     cv2.fillPoly(img, [pts], (255, 255, 255, 255), cv2.LINE_AA)
     cv2.polylines(img, [pts], True, (30, 30, 30, 255), int(1.6 * s), cv2.LINE_AA)
     a = img[:, :, 3:4].astype(np.float32) / 255
-    out = (shadow.astype(np.float32) * (1 - a) + img.astype(np.float32) * a).astype(np.uint8)
+    out: np.ndarray = (shadow.astype(np.float32) * (1 - a) + img.astype(np.float32) * a).astype(np.uint8)
     out[:, :, 3] = np.maximum(shadow[:, :, 3], img[:, :, 3])
     return cv2.resize(out, (size, size), interpolation=cv2.INTER_AREA)
 
@@ -85,8 +85,9 @@ def _view(path: str, rect: tuple[float, float, float, float], dsf: float) -> np.
     img = _read(path)
     if rect == FULL:
         return _full(path)
-    return cv2.warpAffine(img, _camera_matrix(rect, dsf), (W, H), flags=cv2.INTER_LINEAR,
-                          borderMode=cv2.BORDER_REPLICATE)
+    return cv2.warpAffine(
+        img, _camera_matrix(rect, dsf), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
+    )
 
 
 @lru_cache(maxsize=8)
@@ -120,6 +121,11 @@ class AppScene:
         self.ripples: list[tuple[float, tuple[float, float]]] = []
         self.rings: list[tuple[float, list[float]]] = []
         self.pointer_start = (VW * 0.62, VH * 0.78)
+        # When a step opens another page, the caption (about the page before) goes with it.
+        self.leave: float | None = None
+        # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
+        # into ghosts in letter-spaced fields such as code boxes.
+        self.cuts: set[str] = set()
         for cue in sp.events:
             ev, t = cue.ev, cue.t
             if ev.get("before"):
@@ -137,10 +143,19 @@ class AppScene:
                 dur = typing_time(ev.get("text", ""))
                 for i, shot in enumerate(shots):
                     self.pictures.append((t + 0.1 + dur * (i + 1) / (len(shots) + 1), shot["file"]))
+                    self.cuts.add(shot["file"])
                 if ev.get("after"):
                     self.pictures.append((t + dur, ev["after"]))
+                    self.cuts.add(ev["after"])
             elif ev.get("after"):
                 self.pictures.append((t + 0.12, ev["after"]))
+            if ev.get("after"):
+                # The scene's last change of picture opens another page: the caption leaves.
+                self.leave = self.pictures[-1][0] if ev.get("navigated") else None
+            elif ev.get("navigated"):
+                # The page changed during a step with no picture of its own (a wait after a
+                # click): the caption leaves with the last picture taken.
+                self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
             if ev["do"] == "zoom":
@@ -154,6 +169,8 @@ class AppScene:
         """1, or less while a step works near the bottom of the screen, where the caption sits."""
         rect = self.camera(t)
         room = 1.0
+        if self.leave is not None and t > self.leave - 0.3:
+            room = 1 - ease((t - self.leave + 0.3) / 0.3)
         for cue in self.sp.events:
             box = cue.ev.get("box")
             if not box:
@@ -181,7 +198,7 @@ class AppScene:
         path = str(self.dir / self.pictures[idx][1])
         img = _view(path, rect, self.dsf)
         tp = self.pictures[idx][0]
-        if idx > 0 and t - tp < SWAP:
+        if idx > 0 and t - tp < SWAP and self.pictures[idx][1] not in self.cuts:
             prev = _view(str(self.dir / self.pictures[idx - 1][1]), rect, self.dsf)
             k = ease((t - tp) / SWAP)
             img = cv2.addWeighted(prev, 1 - k, img, k, 0)
@@ -226,23 +243,36 @@ class AppScene:
         return frame
 
 
-def _rounded(img: np.ndarray, box: tuple[int, int, int, int], r: int, color: tuple[int, int, int], th: int) -> None:
+def _rounded(
+    img: np.ndarray, box: tuple[int, int, int, int], r: int, color: tuple[int, int, int], th: int
+) -> None:
     x1, y1, x2, y2 = box
     r = max(2, min(r, (x2 - x1) // 2, (y2 - y1) // 2))
     cv2.line(img, (x1 + r, y1), (x2 - r, y1), color, th, cv2.LINE_AA)
     cv2.line(img, (x1 + r, y2), (x2 - r, y2), color, th, cv2.LINE_AA)
     cv2.line(img, (x1, y1 + r), (x1, y2 - r), color, th, cv2.LINE_AA)
     cv2.line(img, (x2, y1 + r), (x2, y2 - r), color, th, cv2.LINE_AA)
-    for cx, cy, a0 in ((x1 + r, y1 + r, 180), (x2 - r, y1 + r, 270), (x2 - r, y2 - r, 0), (x1 + r, y2 - r, 90)):
+    for cx, cy, a0 in (
+        (x1 + r, y1 + r, 180),
+        (x2 - r, y1 + r, 270),
+        (x2 - r, y2 - r, 0),
+        (x1 + r, y2 - r, 90),
+    ):
         cv2.ellipse(img, (cx, cy), (r, r), a0, 0, 90, color, th, cv2.LINE_AA)
 
 
 class Film:
-    def __init__(self, plan: Plan, rec_dir: Path | None, ov_dir: Path, layout: dict[str, Any], dsf: float = 2):
+    def __init__(
+        self, plan: Plan, rec_dir: Path | None, ov_dir: Path, layout: dict[str, Any], dsf: float = 2
+    ):
         self.plan, self.ov, self.layout = plan, ov_dir, layout
-        self.apps = {sp.scene.id: AppScene(sp, rec_dir, dsf) for sp in plan.scenes
-                     if sp.scene.type == "app" and sp.rec is not None and rec_dir is not None}
+        self.apps = {
+            sp.scene.id: AppScene(sp, rec_dir, dsf)
+            for sp in plan.scenes
+            if sp.scene.type == "app" and sp.rec is not None and rec_dir is not None
+        }
         self.last: np.ndarray | None = None
+        self._from: np.ndarray | None = None
 
     def _card(self, key: str, t0: float, t: float, reveal: list[float]) -> np.ndarray:
         frame = _read(str(self.ov / f"{key}.png")).copy()
@@ -298,19 +328,54 @@ class Film:
             else:
                 self._pill(frame, f"chapter-{sp.chapter}", (W - lay["w"]) // 2, y, a)
         # Cross-fade from wherever the film was when this scene began.
-        if t - sp.start < CROSS and self.last is not None and getattr(self, "_from", None) is not None:
+        start_frame = self._from
+        if t - sp.start < CROSS and start_frame is not None:
             k = ease((t - sp.start) / CROSS)
-            frame = cv2.addWeighted(self._from, 1 - k, frame, k, 0)  # type: ignore[has-type]
+            frame = cv2.addWeighted(start_frame, 1 - k, frame, k, 0)
         return frame
 
     def render(self, out: Path, audio: Path, crf: int) -> None:
         total = self.plan.total
-        n = int(math.ceil(total * FPS))
+        n = math.ceil(total * FPS)
         cmd = [
-            "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
-            "-r", str(FPS), "-i", "-", "-i", str(audio), "-c:v", "libx264", "-preset", "slow",
-            "-crf", str(crf), "-g", str(FPS * 10), "-pix_fmt", "yuv420p", "-profile:v", "high",
-            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-shortest", str(out),
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "bgr24",
+            "-s",
+            f"{W}x{H}",
+            "-r",
+            str(FPS),
+            "-i",
+            "-",
+            "-i",
+            str(audio),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "slow",
+            "-crf",
+            str(crf),
+            "-g",
+            str(FPS * 10),
+            "-pix_fmt",
+            "yuv420p",
+            "-profile:v",
+            "high",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-ar",
+            "48000",
+            "-movflags",
+            "+faststart",
+            "-shortest",
+            str(out),
         ]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         assert proc.stdin is not None

@@ -271,7 +271,15 @@ export default async function Contacts({
 
         {contacts.length === 0 ? (
           <EmptyState title={page > 1 ? "No more contacts" : isNarrowed ? "No contacts match" : "No contacts yet"}>
-            {isNarrowed ? "Try part of the name, or fewer filters." : "Add someone, or import a file."}
+            {page > 1 && pages.newer !== null ? (
+              <Link className="text-accent hover:underline" href={listHref(base, filter, pages.newer)}>
+                Newer contacts
+              </Link>
+            ) : isNarrowed ? (
+              "Try part of the name, or fewer filters."
+            ) : (
+              "Add someone, or import a file."
+            )}
           </EmptyState>
         ) : (
           <ActionForm action={retagContacts.bind(null, org, brand)} submitLabel="Apply" variant="secondary" className="flex flex-col gap-3">

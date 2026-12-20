@@ -62,6 +62,9 @@ cases:
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'
       record: false
+    - key: academy
+      description: 'Academy: a short video course in digital marketing, channel by channel, and videos on using AutoGrow X.'
+      record: false
     - key: how-it-works
       description: 'How it works: the steps from connecting an account to results for each channel, and which work live.'
       record: false
@@ -613,6 +616,9 @@ cases:
       record: false
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'
+      record: false
+    - key: academy
+      description: 'Academy: a short video course in digital marketing, channel by channel, and videos on using AutoGrow X.'
       record: false
     - key: how-it-works
       description: 'How it works: the steps from connecting an account to results for each channel, and which work live.'

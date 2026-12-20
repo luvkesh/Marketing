@@ -4,6 +4,7 @@ import {
   Button,
   ChipChoice,
   ChipInput,
+  SitePicture,
   HintBubble,
   Orbit,
   PictureChoice,
@@ -29,7 +30,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Inbox } from "lucide-react";
+import { ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -106,6 +107,7 @@ const SECTIONS = [
   ["status", "Status"],
   ["cards", "Cards and tiles"],
   ["setup", "Setup kit"],
+  ["videos", "Videos"],
   ["numbers", "Numbers"],
 ] as const;
 
@@ -208,6 +210,11 @@ export default function CssLibrary() {
               <p className="font-semibold">mos-bar</p>
               <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
               <Code>{`<header className="mos-bar …">`}</Code>
+              <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+                <img src="/icon-192.png" alt="" className="mos-account-logo" />
+                mos-account-logo: the business&apos;s logo on the account button
+              </p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -334,7 +341,7 @@ export default function CssLibrary() {
               </div>
               <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
-                  mos-range (a liquid glass slider; the filled part follows --value)
+                  mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
                 <input
                   id="lib-range"
@@ -343,7 +350,7 @@ export default function CssLibrary() {
                   max={100}
                   defaultValue={40}
                   className="mos-range max-w-sm"
-                  style={{ ["--value" as string]: "40%" }}
+                  style={{ ["--at" as string]: 0.4 }}
                 />
               </div>
               <Tabs defaultValue="one">
@@ -358,7 +365,7 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
-              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--value": "40%" }} />`}</Code>
+              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>
         </Section>
@@ -508,7 +515,27 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+                <div className="flex flex-wrap gap-2">
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_off" />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, not ticked
+                  </label>
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_on" defaultChecked />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, ticked
+                  </label>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SitePicture src="/icon-192.png" alt="A picture from the business's website" className="h-8 max-w-24 object-contain" />
+                  <span className="mos-picture-missing" role="img" aria-label="A picture that could not be shown">
+                    <ImageOff aria-hidden="true" className="size-4" />
+                    <span>Can&apos;t show this one</span>
+                  </span>
+                  <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
                 <ChipChoice
                   name="lib_countries"
                   legend="ChipChoice"
@@ -625,6 +652,46 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-meter</p>
+              <div className="mos-meter" style={{ "--at": 0.4 } as CSSProperties} role="img" aria-label="4 of 10 finished" />
+              <p className="text-[13px] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-cover</p>
+              <span className="mos-cover">
+                <span className="mos-cover-art">
+                  <Art name="compass" size={64} />
+                </span>
+                <span className="mos-cover-done">Finished</span>
+                <span className="mos-cover-time">4:12</span>
+              </span>
+              <p className="text-[13px] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-chapters</p>
+              <ol className="mos-chapters">
+                <li>
+                  <button type="button" className="mos-chapter">
+                    <span>0:00</span>
+                    <span>Why goals come first</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" className="mos-chapter" aria-current="true">
+                    <span>1:05</span>
+                    <span>The steps to a sale</span>
+                  </button>
+                </li>
+              </ol>
+              <p className="text-[13px] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
         </Section>
 
         <Section

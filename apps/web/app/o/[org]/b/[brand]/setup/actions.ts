@@ -126,7 +126,7 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
-      body: { country: country.code, currency: country.currency, languages: [], region: "", status: "active" },
+      body: { country: country.code, currency: country.currency, languages: [], places: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
   }

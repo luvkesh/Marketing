@@ -711,6 +711,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
     translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
     assert translated.status_code == 201, translated.text
+    north = {
+        "country": "IN",
+        "region": MARKER,
+        "places": ["IN-UP"],
+        "languages": ["hi-IN"],
+        "currency": "INR",
+    }
+    market = await t.made("owner", "POST", "/markets", north)
+    for_market = hindi | {"market_id": market["id"]}
+    marketed = await t.call(
+        "marketer", "POST", f"/adaptations/{post['id']}/translations", for_market
+    )
+    assert marketed.status_code == 201, marketed.text
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")

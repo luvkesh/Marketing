@@ -44,6 +44,9 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         description="From brief, to main version, to a version for each channel. Every version is checked, and nobody approves their own work."
         actions={
           <div className="flex gap-2">
+            <Button asChild>
+              <Link href={`${base}/photo`}>Snap a photo</Link>
+            </Button>
             <Button asChild variant="secondary">
               <Link href={`/o/${org}/b/${brand}/trends`}>Trends</Link>
             </Button>

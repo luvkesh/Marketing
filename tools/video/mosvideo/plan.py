@@ -15,8 +15,8 @@ from mosvideo.script import Scene, Script
 INTRO_MIN = 3.6
 OUTRO = 4.0
 LEAD = 0.55  # silence at the start of a scene
-GAP = 0.42  # between two lines of a scene
-TAIL = 0.75  # after a scene's last line
+GAP = 0.6  # between two lines of a scene (owner, of the landing film: "a bit rushed")
+TAIL = 1.0  # after a scene's last line
 POINTER_MOVE = 0.75  # the pointer travels this long before a click lands
 MIN_APART = {
     "click": 1.2,

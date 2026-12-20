@@ -270,7 +270,10 @@ async function main() {
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
           if (step.do === "type") ev.text = expandDates(step.text);
+          const was = new URL(page.url()).pathname;
           await perform(page, step, ev, true);
+          // The step opened another page: the film takes the scene's caption away with it.
+          if (new URL(page.url()).pathname !== was) ev.navigated = true;
           learnBase(page);
           if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);
           events.push(ev);

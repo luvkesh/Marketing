@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import time
+import traceback
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -262,6 +263,7 @@ def build(args: argparse.Namespace) -> int:
             entry = build_one(script, args, by_id.get(script.id))
         except Exception as exc:  # noqa: BLE001 - one broken video must not stop the others
             log(f"{script.id}: FAILED: {exc}")
+            traceback.print_exc()
             failed.append(script.id)
             continue
         if entry:

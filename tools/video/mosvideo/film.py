@@ -121,6 +121,8 @@ class AppScene:
         self.ripples: list[tuple[float, tuple[float, float]]] = []
         self.rings: list[tuple[float, list[float]]] = []
         self.pointer_start = (VW * 0.62, VH * 0.78)
+        # When a step opens another page, the caption (about the page before) goes with it.
+        self.leave: float | None = None
         for cue in sp.events:
             ev, t = cue.ev, cue.t
             if ev.get("before"):
@@ -142,6 +144,9 @@ class AppScene:
                     self.pictures.append((t + dur, ev["after"]))
             elif ev.get("after"):
                 self.pictures.append((t + 0.12, ev["after"]))
+            if ev.get("after"):
+                # The scene's last change of picture opens another page: the caption leaves.
+                self.leave = self.pictures[-1][0] if ev.get("navigated") else None
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
             if ev["do"] == "zoom":
@@ -155,6 +160,8 @@ class AppScene:
         """1, or less while a step works near the bottom of the screen, where the caption sits."""
         rect = self.camera(t)
         room = 1.0
+        if self.leave is not None and t > self.leave - 0.3:
+            room = 1 - ease((t - self.leave + 0.3) / 0.3)
         for cue in self.sp.events:
             box = cue.ev.get("box")
             if not box:

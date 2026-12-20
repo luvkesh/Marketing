@@ -42,6 +42,7 @@ from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import SecurityHeadersMiddleware
+from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -55,12 +56,15 @@ from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
 from mos.api.model_routes import router as model_router
+from mos.api.month_kit_routes import router as month_kit_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.photo_post_routes import router as photo_post_router
+from mos.api.photoshoot_routes import router as photoshoot_router
 from mos.api.plan_routes import router as plan_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
@@ -73,6 +77,7 @@ from mos.api.research_routes import router as research_router
 from mos.api.review_routes import router as review_router
 from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
+from mos.api.sales_assistant_routes import router as sales_assistant_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
@@ -189,6 +194,8 @@ def create_app(
     app.include_router(knowledge_router)
     app.include_router(creative_router)
     app.include_router(generated_video_router)
+    app.include_router(photoshoot_router)
+    app.include_router(photo_post_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(production_router)
@@ -197,11 +204,13 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(review_router)
+    app.include_router(inbox_router)
     app.include_router(listing_router)
     app.include_router(competitor_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
+    app.include_router(sales_assistant_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)
     app.include_router(season_router)
@@ -245,6 +254,7 @@ def create_app(
     app.include_router(campaign_router)
     app.include_router(calendar_router)
     app.include_router(monthly_plan_router)
+    app.include_router(month_kit_router)
     app.include_router(measurement_router)
     app.include_router(search_query_router)
     app.include_router(trend_router)

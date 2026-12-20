@@ -1,4 +1,6 @@
 export { Button, buttonVariants, type ButtonProps } from "./button";
+export { Carousel } from "./carousel";
+export { type ChoiceOption, FieldGroup, OptionTiles, Segmented } from "./choice";
 export { cn } from "./cn";
 export { Disclosure } from "./disclosure";
 export {
@@ -10,12 +12,28 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+export { AdPreview } from "./ad-preview";
 export { Badge, Card, EmptyState, InlineAlert, PageHeader, type Tone } from "./display";
 export { Field, Input, Label, Select, Textarea } from "./form";
 export { Kbd } from "./kbd";
 export { FadeIn, MotionProvider } from "./motion";
 export { DURATION, EASE_SOFT } from "./motion-tokens";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
+export {
+  AiBadge,
+  ChipChoice,
+  type ChipOption,
+  HintBubble,
+  Orbit,
+  PictureChoice,
+  type PictureOption,
+  QuestionCard,
+  type RailStep,
+  ScanChecklist,
+  StepBar,
+  StepRail,
+} from "./setup";
+export { ChipInput, RangeChoice } from "./setup-client";
 export { Skeleton } from "./skeleton";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Term } from "./term";

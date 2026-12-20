@@ -2,8 +2,6 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, 
 import { ChartColumn, Megaphone, Target } from "lucide-react";
 import Link from "next/link";
 
-import "@/app/campaigns.css";
-
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { GlossaryTerm } from "@/components/glossary-term";
@@ -105,19 +103,16 @@ export default async function Campaigns({
               </div>
             ))}
           </div>
-          <nav aria-label="Campaign status">
-            <div className="camp-tabs">
-              {CAMPAIGN_VIEWS.map((v) => (
-                <Link
-                  key={v}
-                  href={v === "running" ? `${base}/campaigns` : `${base}/campaigns?view=${v}`}
-                  aria-current={v === current ? "page" : undefined}
-                  className="camp-tab"
-                >
-                  {CAMPAIGN_VIEW_LABEL[v]}
-                </Link>
-              ))}
-            </div>
+          <nav aria-label="Campaign status" className="mos-segmented">
+            {CAMPAIGN_VIEWS.map((v) => (
+              <Link
+                key={v}
+                href={v === "running" ? `${base}/campaigns` : `${base}/campaigns?view=${v}`}
+                aria-current={v === current ? "page" : undefined}
+              >
+                {CAMPAIGN_VIEW_LABEL[v]}
+              </Link>
+            ))}
           </nav>
           {shown.length === 0 ? (
             <Card>

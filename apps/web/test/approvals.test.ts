@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { actionLabel, contentEntries, decidedMessage, requesterLabel, statusFrom, timeLeft } from "@/lib/approvals";
+import {
+  actionLabel,
+  contentEntries,
+  decidedMessage,
+  requesterLabel,
+  statusFrom,
+  tickedApprovals,
+  timeLeft,
+} from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 
 describe("approvals helpers", () => {
+  it("reads the ticked requests once each and confirms how many were approved", () => {
+    const form = new FormData();
+    for (const id of ["a", "b", "a", ""]) form.append("approval", id);
+    expect(tickedApprovals(form)).toEqual(["a", "b"]);
+    expect(tickedApprovals(new FormData())).toEqual([]);
+    expect(decidedMessage("together-3")).toBe("3 requests approved. Each can now go ahead exactly as shown.");
+    expect(decidedMessage("together-1")).toBe("Approved. It can now go ahead exactly as shown.");
+    expect(decidedMessage("together-x")).toBeNull();
+  });
+
   it("shows what is waiting unless another known status is asked for", () => {
     expect(statusFrom(undefined)).toBe("pending");
     expect(statusFrom("void")).toBe("void");

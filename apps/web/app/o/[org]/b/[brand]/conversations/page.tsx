@@ -4,6 +4,7 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { engagementLine, matchLine, missingNote } from "@/lib/conversations";
 import { inZone } from "@/lib/publishing";
 
 import {
@@ -105,8 +106,8 @@ export default async function Conversations({ params }: { params: Promise<{ org:
   return (
     <>
       <PageHeader
-        title="Conversations"
-        description={`Threads in communities the brand watches beyond its own accounts: subreddits, Discord servers that installed the brand's app, Stack Exchange, Hacker News and the web. A reply always says it comes from the brand, follows each community's rules as you entered them, is checked before anyone can approve it, and is approved by someone other than its writer. Where a platform has no posting API, you post it yourself and paste the link. Times are in ${zone}.`}
+        title="Community threads"
+        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zone}.`}
       />
       <section aria-labelledby="sources" className="mb-6 flex flex-col gap-3">
         <h2 id="sources" className="text-[15px] font-semibold">
@@ -139,7 +140,7 @@ export default async function Conversations({ params }: { params: Promise<{ org:
                     ))}
                   </Select>
                 </Field>
-                <Field id="source-place" label="Place" hint="A subreddit, server id/channel id, or site/tag.">
+                <Field id="source-place" label="Place" hint="A subreddit, a Discord server and channel id, or a site and tag.">
                   <Input id="source-place" name="place" maxLength={200} />
                 </Field>
                 <Field id="source-terms" label="Search terms" hint="Separated by commas.">
@@ -170,10 +171,10 @@ export default async function Conversations({ params }: { params: Promise<{ org:
           </Card>
         ) : null}
         {missing.length ? (
-          <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not readable yet">
+          <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
-                {PLATFORM[p.platform] ?? p.platform}: not readable yet{p.missing ? ` (${p.missing})` : ""}.
+                {PLATFORM[p.platform] ?? p.platform}: not connected yet{p.missing ? `. It needs ${missingNote(p.missing)}` : ""}.
               </li>
             ))}
           </ul>
@@ -228,7 +229,7 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
             {s.place ? ` · ${s.place}` : ""}
             {s.terms.length ? ` · ${s.terms.join(", ")}` : ""}
           </span>
-          {s.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {s.status === "paused" ? <Badge tone="neutral">Paused</Badge> : null}
         </div>
         <div className="flex flex-wrap gap-2 text-[13px]">
@@ -274,9 +275,7 @@ function ThreadItem({
   canManage: boolean;
 }) {
   const open = replies.find((r) => r.status !== "failed");
-  const engagement = Object.entries(t.engagement)
-    .map(([k, v]) => `${v} ${k}`)
-    .join(" · ");
+  const engagement = engagementLine(t.engagement);
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="thread">
@@ -287,12 +286,12 @@ function ThreadItem({
             {source?.name ?? PLATFORM[t.platform]} · {t.author_handle} · {inZone(t.posted_at, zone)}
             {engagement ? ` · ${engagement}` : ""}
           </span>
-          {t.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {t.title ? <p className="font-medium">{t.title}</p> : null}
         <p className="whitespace-pre-wrap text-[13px]">{t.text}</p>
         <div className="flex flex-wrap gap-x-4 text-[13px] text-fg-muted">
-          <span>Why: {t.matched.join(", ") || "no topic"}</span>
+          <span>Why: {matchLine(t.matched)}</span>
           <a className="text-accent hover:underline" href={t.url} target="_blank" rel="noreferrer">
             Open the thread
           </a>
@@ -381,7 +380,7 @@ function ReplyItem({
             Open the reply
           </a>
         ) : null}
-        {r.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+        {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </span>
       <span className="whitespace-pre-wrap">{r.text}</span>
       {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}

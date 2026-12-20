@@ -103,7 +103,7 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   // The stored point is the same number, with its records one click away.
   const result = page.getByRole("region", { name: "Your result" });
   await expect(result.getByText(shown, { exact: true })).toBeVisible();
-  await expect(result.getByText(/^2026-11-02 to 2026-11-08 · Calculated · demo numbers$/)).toBeVisible();
+  await expect(result.getByText(/^2 Nov 2026 to 8 Nov 2026 · Calculated · demo numbers$/)).toBeVisible();
   await result.getByRole("button", { name: "How it was worked out" }).click();
   const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("Readings from your accounts (14)")).toBeVisible();
@@ -115,4 +115,50 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   await expect(trend.getByText(/0 of 6 points available/)).toBeVisible();
   await expect(trend.getByText("Unavailable, not zero")).toBeVisible();
   await expect(trend.getByRole("img")).toHaveCount(0);
+});
+
+const ist = (offset: number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(Date.now() + offset * 86_400_000));
+
+test("analytics: Results opens on key numbers against the days before, real and sample kept apart", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const stamp = Date.now();
+  const page = await onboard(browser, `overview-${stamp}@example.test`, "Overview Works", "Main");
+
+  // Nothing yet: the overview says so instead of showing zeros.
+  await openPage(page, "Results");
+  const overview = page.getByRole("region", { name: "Your key numbers" });
+  await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
+
+  await openPage(page, "Connected accounts");
+  await page.getByLabel("Display name").fill("Demo page");
+  await page.getByLabel("Account ID").fill(`overview-${stamp}`);
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
+  const account = page.getByRole("region", { name: "Demo page account" });
+  await account.getByText("Sync numbers").click();
+  await account.getByLabel("From").fill(ist(-60));
+  await account.getByLabel("To").fill(ist(-1));
+  await account.getByRole("button", { name: "Sync now" }).click();
+  await expect(account.getByText(/^Synced:/)).toBeVisible();
+
+  // Sample numbers: each tile has a value, what it was, and the change in words.
+  await openPage(page, "Results");
+  await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
+  await overview.getByRole("link", { name: "Sample", exact: true }).click();
+  await page.waitForURL(/sample=1/);
+  const tiles = page.getByTestId("overview");
+  await expect(overview.getByText("Demo data").first()).toBeVisible();
+  const impressions = page.getByTestId("overview-impressions");
+  await expect(impressions).toBeVisible();
+  await expect(impressions.getByText(/^from [\d,]+ the 30 days before$/)).toBeVisible();
+  await expect(impressions.getByTestId("change")).toContainText(/^[↑↓→] (Up [\d.]+%|Down [\d.]+%|No change)/);
+  expect(await tiles.getByRole("listitem").count()).toBeGreaterThan(1);
+
+  // Another period keeps the sample numbers; a tile opens its trend.
+  await overview.getByRole("link", { name: "7 days", exact: true }).click();
+  await page.waitForURL(/days=7/);
+  await expect(overview.getByText("Demo data").first()).toBeVisible();
+  await impressions.getByRole("link", { name: "See it over time" }).click();
+  await page.waitForURL(/trend=impressions/);
+  await expect(page.getByRole("region", { name: "Number over time" }).getByText(/points available/)).toBeVisible();
 });

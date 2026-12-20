@@ -1,10 +1,10 @@
-import { readdirSync, existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { FALLBACK_GUIDE, guideFor, pickVoice, VOICE_GUIDE } from "@/lib/voice-guide";
+import { FALLBACK_GUIDE, guideAudio, guideFor, guideKeyFor, VOICE_GUIDE } from "@/lib/voice-guide";
 
 const pages = fileURLToPath(new URL("../app/o/[org]/b/[brand]/", import.meta.url));
 const base = "/o/1/b/2";
@@ -34,15 +34,19 @@ describe("voice guide", () => {
     expect(guideFor("/o/1", base)).toBe(FALLBACK_GUIDE);
   });
 
-  it("prefers a voice on the device in the page's language", () => {
-    const remote = { name: "remote", lang: "en-IN", localService: false, default: false };
-    const localUs = { name: "local-us", lang: "en-US", localService: true, default: false };
-    const localIn = { name: "local-in", lang: "en_IN", localService: true, default: false };
-    const hindi = { name: "hindi", lang: "hi-IN", localService: true, default: true };
-    expect(pickVoice([remote, localUs, localIn, hindi], "en-IN")?.name).toBe("local-in");
-    expect(pickVoice([remote, localUs, hindi], "en-IN")?.name).toBe("local-us");
-    expect(pickVoice([remote, hindi], "en-IN")?.name).toBe("remote");
-    expect(pickVoice([hindi], "fr-FR")?.name).toBe("hindi");
-    expect(pickVoice([], "en-IN")).toBeUndefined();
+  it("has a recording of every guide, made from the words shown", () => {
+    const dir = fileURLToPath(new URL("../public", import.meta.url));
+    // The words each file was recorded from: change a guide's words and it must be recorded again.
+    const words = JSON.parse(readFileSync(`${dir}/voice-guide/words.json`, "utf8")) as Record<string, string>;
+    const all: Record<string, string> = { ...VOICE_GUIDE, fallback: FALLBACK_GUIDE };
+    expect(Object.keys(words).sort()).toEqual(Object.keys(all).sort());
+    for (const [key, text] of Object.entries(all)) {
+      const file = `${dir}${guideAudio(key)}`;
+      expect(existsSync(file), key).toBe(true);
+      expect(statSync(file).size, key).toBeLessThan(120_000);
+      expect(words[key], key).toBe(text);
+    }
+    expect(guideKeyFor(`${base}/studio/briefs/9`, base)).toBe("studio");
+    expect(guideKeyFor(`${base}/nowhere`, base)).toBe("fallback");
   });
 });

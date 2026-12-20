@@ -2,7 +2,8 @@
 production (see ``build_media_gateway``). The same request always gives the same bytes: a
 pattern of blocks whose colours and places come from a digest of the model, the prompts
 and the seed, at the size the common image models give for the aspect ratio. A prompt that
-contains ``[unavailable]`` or ``[rejected]`` makes it fail that way, for tests."""
+contains ``[unavailable]`` or ``[rejected]`` makes it fail that way, for tests. Edits of a
+picture (``edit``) are as deterministic."""
 
 import base64
 import hashlib
@@ -15,6 +16,7 @@ from typing import Any
 from PIL import Image, ImageDraw
 
 from mos.model_gateway.media import (
+    EditRequest,
     GeneratedImage,
     GeneratedVideo,
     ImageRequest,
@@ -69,6 +71,9 @@ class FakeMediaProvider:
             picture.save(out, "PNG", optimize=False)
             mime = "image/png"
         return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{digest.hex()[:12]}")
+
+    async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage:
+        return edit(route, request)
 
     # Video: each job ends at its first check. A prompt with ``[unavailable]`` or
     # ``[rejected]`` fails the start that way; ``[fails]`` makes the job fail.
@@ -155,3 +160,68 @@ def _job(route: MediaRoute, request: VideoRequest, token: str) -> str:
 def _facts(job: str) -> dict[str, Any]:
     facts: dict[str, Any] = json.loads(base64.urlsafe_b64decode(job.removeprefix("fake-video-")))
     return facts
+
+
+# --- edits ---------------------------------------------------------------------------------
+
+
+def edit(route: MediaRoute, request: EditRequest) -> GeneratedImage:
+    """``remove_background`` keeps an ellipse in the middle of the picture and makes the
+    rest transparent; ``inpaint`` paints blocks, from a digest of the request, where the
+    mask is white and keeps the picture elsewhere."""
+    prompt = request.prompt or ""
+    if "[unavailable]" in prompt:
+        raise ProviderUnavailableError("overloaded", "the fake provider is busy")
+    if "[rejected]" in prompt:
+        raise ProviderRejectedError("content_filtered", "the fake provider refused it")
+    try:
+        with Image.open(io.BytesIO(request.image.content)) as opened:
+            picture = opened.convert("RGBA")
+    except Exception:
+        raise ProviderRejectedError("invalid_request", "the picture could not be read") from None
+    width, height = picture.size
+    digest = hashlib.sha256(
+        b"\n".join(
+            (
+                route.model.encode(),
+                request.operation.encode(),
+                hashlib.sha256(request.image.content).digest(),
+                hashlib.sha256(request.mask or b"").digest(),
+                prompt.encode(),
+                (request.negative_prompt or "").encode(),
+                str(request.seed).encode(),
+            )
+        )
+    ).digest()
+    if request.operation == "remove_background":
+        keep = Image.new("L", (width, height), 0)
+        ImageDraw.Draw(keep).ellipse(
+            (width // 5, height // 5, width - width // 5, height - height // 5), fill=255
+        )
+        picture.putalpha(keep)
+        made = picture
+    else:
+        try:
+            with Image.open(io.BytesIO(request.mask or b"")) as opened:
+                mask = opened.convert("L")
+        except Exception:
+            raise ProviderRejectedError("invalid_request", "the mask could not be read") from None
+        if mask.size != (width, height):
+            raise ProviderRejectedError("invalid_request", "the mask is not the picture's size")
+        rng = random.Random(digest)  # noqa: S311 (a picture, not a secret)
+        painted = Image.new("RGBA", (width, height), (*digest[:3], 255))
+        draw = ImageDraw.Draw(painted)
+        for _ in range(BLOCKS):
+            x, y = rng.randrange(width), rng.randrange(height)
+            w, h = rng.randrange(width // 8, width // 2), rng.randrange(height // 8, height // 2)
+            colour = (rng.randrange(256), rng.randrange(256), rng.randrange(256), 255)
+            draw.rectangle((x, y, min(width - 1, x + w), min(height - 1, y + h)), fill=colour)
+        made = Image.composite(painted, picture, mask)
+    out = io.BytesIO()
+    if request.output_format == "jpeg":
+        made.convert("RGB").save(out, "JPEG", quality=90)
+        mime = "image/jpeg"
+    else:
+        made.save(out, "PNG", optimize=False)
+        mime = "image/png"
+    return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{digest.hex()[:12]}")

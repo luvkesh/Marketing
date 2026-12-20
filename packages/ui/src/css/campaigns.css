@@ -45,31 +45,6 @@
   }
 }
 
-.camp-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.125rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--mos-surface-muted);
-  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
-  font-size: 0.875rem;
-}
-.camp-tab {
-  padding: 0.375rem 0.875rem;
-  border-radius: 999px;
-  color: var(--mos-text-muted);
-}
-.camp-tab:hover:not([aria-current="page"]) {
-  color: var(--mos-text);
-}
-.camp-tab[aria-current="page"] {
-  background: var(--mos-surface-raised);
-  color: var(--mos-text);
-  font-weight: 550;
-  box-shadow: var(--mos-shadow-sm);
-}
-
 .camp-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

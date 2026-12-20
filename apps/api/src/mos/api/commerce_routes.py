@@ -15,10 +15,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.ads import money as campaign_money
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.audit import service as audit
 from mos.commerce import api as commerce
 from mos.commerce import attribution, commercial, demo, imports, keys
+from mos.commerce import comparison as money_comparison
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
@@ -263,7 +265,7 @@ async def first_party_revenue(
         "end": window[1],
         "data_realm": data_realm,
         "classification": "measured" if rows else "unavailable",
-        "reason": None if rows else "no first-party orders in this window",
+        "reason": None if rows else "No orders from your own shop in this period.",
         "by_currency": [r.__dict__ for r in rows],
     }
 
@@ -672,4 +674,135 @@ async def commercial_summary(
             {**r.__dict__, "by_channel": [c.__dict__ for c in r.by_channel]} for r in found.roas
         ],
         "limitations": list(found.limitations),
+    }
+
+
+class CompareRowOut(BaseModel):
+    key: str = Field(
+        description="spend:<cur>, sales:<cur>, orders:<cur>, ai:<cur>, mer, cac, "
+        "contribution or roas:<model>."
+    )
+    kind: Literal["spend", "sales", "orders", "ai", "mer", "cac", "contribution", "roas"]
+    currency: str | None
+    now: MetricValue
+    before: MetricValue
+    change: MetricValue = Field(description="Percent change, calculated; unavailable with why.")
+    movement: Literal["up", "down", "flat", "unknown"]
+    better: bool | None = Field(
+        description="True when the move is the figure's better direction; null for spend."
+    )
+
+
+class CommercialCompareOut(BaseModel):
+    days: int
+    first_day: date
+    last_day: date
+    before_first_day: date
+    before_last_day: date
+    time_zone: str
+    data_realm: Realm
+    rows: list[CompareRowOut]
+
+
+def _money_window(days: int, zone: str, last_day: date | None) -> commercial.Window:
+    if days not in commercial.WINDOWS:
+        raise ProblemError(422, "invalid_period", "days is 7, 30 or 90")
+    return commercial.window(days, zone, datetime.now(UTC), last_day)
+
+
+@router.get("/commercial/compare", response_model=CommercialCompareOut)
+async def commercial_compare(
+    scope: Read,
+    maker: Maker,
+    days: Annotated[int, Query(description="Full days in each window: 7, 30 or 90.")] = 30,
+    last_day: Annotated[
+        date | None, Query(description="Last day, included; yesterday in the brand's zone.")
+    ] = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """The money summary for the window and the same number of days just before it, figure
+    by figure, with the change in percent. Per currency, never converted; a figure missing
+    in one window is unavailable there, never zero."""
+    async with tenant_session(scope.ctx, maker) as session:
+        win = _money_window(days, await _time_zone(session, scope.brand_id), last_day)
+        found = await money_comparison.compare(session, scope.brand_id, win, realm=data_realm)
+    return {
+        "days": win.days,
+        "first_day": found.now.first,
+        "last_day": found.now.last,
+        "before_first_day": found.before.first,
+        "before_last_day": found.before.last,
+        "time_zone": win.time_zone,
+        "data_realm": data_realm,
+        "rows": [
+            {
+                "key": r.key,
+                "kind": r.kind,
+                "currency": r.currency,
+                "now": r.now,
+                "before": r.before,
+                "change": r.change.value,
+                "movement": r.change.movement,
+                "better": r.change.better,
+            }
+            for r in found.rows
+        ],
+    }
+
+
+class CampaignMoneyLineOut(BaseModel):
+    campaign_id: UUID | None = Field(description="Null: ads that belong to no campaign.")
+    name: str
+    currency: str
+    spend: MetricValue
+    sales: MetricValue = Field(description="Sales credited by the attribution model.")
+    roas: MetricValue
+    profit: MetricValue = Field(description="Credited margin less ad spend.")
+    orders: int = Field(description="Orders credited in part or whole.")
+    channels: list[str] = Field(description="Ad channels that spent for it.")
+
+
+class CampaignMoneyOut(BaseModel):
+    method: str
+    days: int
+    first_day: date
+    last_day: date
+    time_zone: str
+    data_realm: Realm
+    model: Literal["first_touch", "last_touch", "linear"]
+    lookback_days: int
+    lines: list[CampaignMoneyLineOut]
+    notes: list[str]
+
+
+@router.get("/commercial/campaigns", response_model=CampaignMoneyOut)
+async def commercial_campaigns(
+    scope: Read,
+    maker: Maker,
+    days: Annotated[int, Query(description="Full days in the window: 7, 30 or 90.")] = 30,
+    last_day: Annotated[
+        date | None, Query(description="Last day, included; yesterday in the brand's zone.")
+    ] = None,
+    model: attribution.Model = "last_touch",
+    data_realm: Realm = "live",
+) -> Any:
+    """Per campaign and currency: ad spend, sales credited under one attribution model,
+    return on ad spend and profit after ad spend (credited margin less spend), each a
+    MetricValue; unavailable with the reason when it cannot be said."""
+    async with tenant_session(scope.ctx, maker) as session:
+        win = _money_window(days, await _time_zone(session, scope.brand_id), last_day)
+        found = await campaign_money.by_campaign(
+            session, scope.brand_id, win, model=model, realm=data_realm
+        )
+    return {
+        "method": campaign_money.METHOD,
+        "days": win.days,
+        "first_day": win.first,
+        "last_day": win.last,
+        "time_zone": win.time_zone,
+        "data_realm": data_realm,
+        "model": found.model,
+        "lookback_days": found.lookback_days,
+        "lines": [line.__dict__ for line in found.lines],
+        "notes": found.notes,
     }

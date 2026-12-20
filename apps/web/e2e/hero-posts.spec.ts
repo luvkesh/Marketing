@@ -39,7 +39,7 @@ test("hero posts: posts doing better than usual, why in plain words, a new post 
   await expect(heroes).toHaveCount(seeded.candidates);
   const first = heroes.first();
   await expect(first.getByText("Hero candidate")).toBeVisible();
-  await expect(first.getByText("demo", { exact: true })).toBeVisible();
+  await expect(first.getByText("Demo data", { exact: true }).first()).toBeVisible();
   const why = first.getByTestId("hero-why").first();
   await expect(why).toHaveText("Doing much better than your usual LinkedIn posts");
   await expect(why).toHaveAttribute("title", /robust z-score/);

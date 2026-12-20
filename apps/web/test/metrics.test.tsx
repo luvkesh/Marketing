@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { MetricValue } from "@/components/metric-value";
-import { formatInput, formatMetric, minorToMajor, storedInputs, withDecimals } from "@/lib/metrics";
+import { formatInput, formatMetric, minorToMajor, storedInputs, withDecimals, withoutPadding } from "@/lib/metrics";
 
 describe("formatMetric", () => {
   it("formats each unit from exact decimal strings", () => {
@@ -82,5 +82,17 @@ describe("withDecimals", () => {
     expect(withDecimals("400", 0)).toBe("400");
     expect(withDecimals(null, 2)).toBeNull();
     expect(withDecimals("1.7", undefined)).toBe("1.7");
+  });
+});
+
+describe("withoutPadding", () => {
+  it("drops the zeros a stored target is padded with, and nothing else", () => {
+    expect(withoutPadding("2.500000")).toBe("2.5");
+    expect(withoutPadding("900.000000")).toBe("900");
+    expect(withoutPadding("0.000000")).toBe("0");
+    expect(withoutPadding("-1.250")).toBe("-1.25");
+    expect(withoutPadding("1200")).toBe("1200");
+    expect(withoutPadding("10.05")).toBe("10.05");
+    expect(withoutPadding("not known")).toBe("not known");
   });
 });

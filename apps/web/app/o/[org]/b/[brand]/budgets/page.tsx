@@ -13,6 +13,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import {
   BUDGET_OWNER_ROLES,
@@ -39,7 +40,7 @@ export default async function Budgets({
   const base = `/o/${org}/b/${brand}/budgets`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [me, budgets, retired, brands, campaigns, currency] = await Promise.all([
+  const [me, budgets, retired, brands, campaigns, currency, zone] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/budgets", {
@@ -63,6 +64,7 @@ export default async function Budgets({
       })
       .then((r) => data(r, base)),
     defaultCurrency(client, org),
+    brandTimeZone(org, brand),
   ]);
   const role =
     me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
@@ -86,7 +88,7 @@ export default async function Budgets({
           <h2 className="font-medium">Budgets that cover {here}</h2>
           {budgets.length === 0 ? (
             <EmptyState title="No budgets yet">
-              Nothing can be spent until a budget exists in that currency: no ads, no paid messages.
+              Nothing can be spent until a budget covers it, in the same currency: no ads, no paid messages.
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -233,7 +235,7 @@ export default async function Budgets({
                     <Input
                       id="time_zone"
                       name="time_zone"
-                      defaultValue="Asia/Kolkata"
+                      defaultValue={zone}
                       maxLength={64}
                       required
                     />
@@ -281,7 +283,7 @@ export default async function Budgets({
             <ul className="flex flex-col gap-1 text-sm">
               {retired.map((b) => (
                 <li key={b.id}>
-                  <Link className="underline" href={`${base}/${b.id}`}>
+                  <Link className="text-accent hover:underline" href={`${base}/${b.id}`}>
                     {b.name}
                   </Link>{" "}
                   <span className="text-fg-muted">

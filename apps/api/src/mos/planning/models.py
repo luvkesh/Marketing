@@ -440,6 +440,10 @@ class MonthlyPlan(IdMixin, TimestampMixin, Base):
             ["organization_id", "workflow_instance_id"],
             ["workflow_instance.organization_id", "workflow_instance.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "month_kit_id"],
+            ["month_kit.organization_id", "month_kit.brand_id", "month_kit.id"],
+        ),
         CheckConstraint(_in("status", PLAN_STATUSES), name="status_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint("extract(day from month) = 1", name="month_starts_on_day_one"),
@@ -480,4 +484,93 @@ class MonthlyPlan(IdMixin, TimestampMixin, Base):
     decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     note: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10), default="live")
+    # The one-click month plan this plan is part of (backlog 3.4.4): such a plan always waits
+    # for a person, and is approved or rejected with its kit.
+    month_kit_id: Mapped[UUID | None] = mapped_column(index=True)
+
+
+KIT_STATUSES = ("requested", "working", "ready", "applied", "rejected", "failed")
+# Being drafted, or drafted and waiting for the person: one such kit per brand and month.
+OPEN_KIT = ("requested", "working")
+LIVE_KIT = ("requested", "working", "ready")
+KIT_STEPS = ("ideas", "strategy", "calendar")
+
+
+class MonthKit(IdMixin, TimestampMixin, Base):
+    """A month planned in one go (backlog 3.4.4): from one goal, the opportunity analyst
+    suggests ideas, the CMO strategist drafts a strategy for the month, and the CMO monthly
+    planner drafts the calendar. Each part is kept in its own table under its own rules; the
+    kit names them, says how each step went, and is approved or rejected once by a person."""
+
+    __tablename__ = "month_kit"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "objective_id"],
+            ["business_objective.organization_id", "business_objective.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "suggestion_id"],
+            [
+                "opportunity_suggestion.organization_id",
+                "opportunity_suggestion.brand_id",
+                "opportunity_suggestion.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "strategy_id"],
+            [
+                "marketing_strategy.organization_id",
+                "marketing_strategy.brand_id",
+                "marketing_strategy.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", KIT_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("extract(day from month) = 1", name="month_starts_on_day_one"),
+        CheckConstraint("entries_wanted BETWEEN 1 AND 60", name="entries_wanted_range"),
+        CheckConstraint(
+            "(status IN ('applied', 'rejected')) = (decided_by IS NOT NULL)",
+            name="decided_when_closed",
+        ),
+        Index(
+            "uq_month_kit_live",
+            "brand_id",
+            "month",
+            unique=True,
+            postgresql_where="status IN ('requested', 'working', 'ready')",
+        ),
+        Index("ix_month_kit_brand_month", "brand_id", "month"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    month: Mapped[date] = mapped_column(Date)
+    # The goal the person chose to lead with.
+    objective_id: Mapped[UUID]
+    entries_wanted: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    # The idea request made with the kit (none when the brand had no research findings).
+    suggestion_id: Mapped[UUID | None]
+    # The strategy version the strategist drafted for the month (none when the step was
+    # skipped: an approved strategy already covers the month, or the strategist cannot run).
+    strategy_id: Mapped[UUID | None]
+    # {"ideas" | "strategy" | "calendar": {"status": waiting | running | done | skipped |
+    # failed, "note": why, for the person reading}}.
+    steps: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # Why a kit failed, for the person reading it.
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(1000))
+    # What the approval did: {"ideas_accepted", "strategy_approved", "entries_created"}.
+    outcome: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     data_realm: Mapped[str] = mapped_column(String(10), default="live")

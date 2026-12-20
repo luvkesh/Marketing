@@ -72,5 +72,23 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   const v = Array.isArray(value) ? value[0] : value;
   if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
   if (v === "rejected") return "Rejected. It will not go ahead.";
+  const together = /^together-(\d{1,2})$/.exec(v ?? "");
+  if (together) {
+    const n = Number(together[1]);
+    return n === 1
+      ? "Approved. It can now go ahead exactly as shown."
+      : `${n} requests approved. Each can now go ahead exactly as shown.`;
+  }
   return null;
+}
+
+/** The form that ticked requests join (each card's tick box names it). */
+export const TOGETHER_FORM = "approve-together";
+
+/** How many requests one click may approve (mos.governance.approvals.BULK_MAX). */
+export const TOGETHER_MAX = 20;
+
+/** The ticked request ids from the form, each once. */
+export function tickedApprovals(form: FormData): string[] {
+  return [...new Set(form.getAll("approval").filter((v): v is string => typeof v === "string" && v !== ""))];
 }

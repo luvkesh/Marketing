@@ -62,7 +62,7 @@ def offered() -> list[Offered]:
             twin = twins.get(platform)
             missing = None
             if reader is None:
-                missing = twin.needs if twin and twin.needs else "no reader built yet"
+                missing = twin.needs if twin and twin.needs else "a connection not set up yet"
             out.append(Offered(platform, realm, reader.profile if reader else None, missing))
     return out
 

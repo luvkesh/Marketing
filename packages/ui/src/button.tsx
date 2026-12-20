@@ -10,7 +10,7 @@ import { cn } from "./cn";
  */
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-soft",
     "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
@@ -19,18 +19,18 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg shadow-xs hover:bg-accent-strong",
+        primary: "bg-accent-fill text-white shadow-xs hover:bg-accent-fill-hover",
         secondary:
           "border border-border bg-surface-raised text-fg shadow-xs hover:border-fg-muted/40 hover:bg-surface-muted",
         ghost: "text-fg hover:bg-surface-muted",
         danger: "bg-danger text-danger-fg shadow-xs hover:opacity-90",
-        link: "text-accent underline-offset-4 hover:underline",
+        link: "rounded-sm text-accent underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 px-3 text-[13px]",
-        md: "h-9 px-4 text-sm",
-        lg: "h-10 px-5 text-sm",
-        icon: "size-9",
+        sm: "h-8 px-3.5 text-[13px]",
+        md: "h-10 px-5 text-[14px]",
+        lg: "h-12 px-6 text-[15px]",
+        icon: "size-10",
         "icon-sm": "size-8",
       },
     },

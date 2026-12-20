@@ -98,7 +98,7 @@ export default async function AssetLibrary({
             <option value="">Any</option>
             {KINDS.map((k) => (
               <option key={k} value={k}>
-                {k}
+                {k.charAt(0).toUpperCase() + k.slice(1)}
               </option>
             ))}
           </Select>
@@ -234,6 +234,15 @@ export default async function AssetLibrary({
                 refresh: refreshAssets.bind(null, org, brand),
               }}
             />
+          </Card>
+          <Card>
+            <h2 className="mb-1 font-medium">Studio pictures from your photo</h2>
+            <p className="mb-3 text-[13px] text-fg-muted">
+              Take a photo of your product and get clean studio pictures of it, ready to post.
+            </p>
+            <Button asChild variant="secondary">
+              <Link href={`/o/${org}/b/${brand}/studio/photo`}>Snap a photo</Link>
+            </Button>
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>

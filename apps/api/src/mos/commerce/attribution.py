@@ -288,7 +288,7 @@ async def report(
     )
     out = Report(model, start, end, realm, len(orders), touched, coverage, minimum)
     if not orders:
-        return _unavailable(out, "no first-party orders in this window")
+        return _unavailable(out, "No orders from your own shop in this period.")
     if touched == 0:
         return _unavailable(out, "no order in this window came with a touchpoint")
     if model == "linear" and touched * 100 < minimum * len(orders):
@@ -330,3 +330,98 @@ async def report(
     )
     out.unattributed = [Credit(None, cur, v[0], v[1]) for cur, v in sorted(loose.items())]
     return out
+
+
+@dataclass(frozen=True)
+class CampaignCredit:
+    """What one of our campaigns was credited under one model, in one currency: its share
+    of each order's net value (after refunds) and, over the orders that came with one, of
+    their margin."""
+
+    campaign_ref: UUID
+    currency: str
+    credited_minor: int
+    margin_minor: int
+    orders: int
+    orders_without_margin: int
+
+
+async def by_campaign(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: Model,
+    *,
+    realm: str = "live",
+) -> list[CampaignCredit]:
+    """Sales and margin credited to our campaigns (touchpoints tagged ``mos-<uuid>``) for
+    orders placed in ``[start, end)``, split by the same shares as ``report``. A campaign
+    with no credited order is not listed; the caller says why a value is missing."""
+    orders = {
+        oid: (currency, int(net), margin)
+        for oid, currency, net, margin in (
+            await session.execute(
+                select(
+                    CustomerOrder.id,
+                    CustomerOrder.currency,
+                    CustomerOrder.value_minor - CustomerOrder.refunded_minor,
+                    CustomerOrder.margin_minor,
+                ).where(
+                    CustomerOrder.brand_id == brand_id,
+                    CustomerOrder.data_realm == realm,
+                    CustomerOrder.ordered_at >= start,
+                    CustomerOrder.ordered_at < end,
+                )
+            )
+        ).all()
+    }
+    if not orders:
+        return []
+    credits = (
+        await session.execute(
+            select(
+                AttributionRecord.order_id,
+                AttributionRecord.share_num,
+                AttributionRecord.share_den,
+                OrderTouchpoint.campaign_ref,
+            )
+            .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
+            .join(CustomerOrder, CustomerOrder.id == AttributionRecord.order_id)
+            .where(
+                AttributionRecord.brand_id == brand_id,
+                AttributionRecord.model == model,
+                CustomerOrder.data_realm == realm,
+                CustomerOrder.ordered_at >= start,
+                CustomerOrder.ordered_at < end,
+            )
+            .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
+        )
+    ).all()
+    by_order: dict[UUID, list[tuple[int, int, UUID | None]]] = defaultdict(list)
+    for order_id, num, den, campaign_ref in credits:
+        by_order[order_id].append((num, den, campaign_ref))
+    # [credited, margin, orders, orders without margin] per (campaign, currency).
+    sums: dict[tuple[UUID, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+    for order_id, parts in by_order.items():
+        if order_id not in orders or not any(c is not None for _, _, c in parts):
+            continue
+        currency, net, margin = orders[order_id]
+        shares = [(n, d) for n, d, _ in parts]
+        amounts = split(net, shares)
+        margins = split(margin, shares) if margin is not None else [0] * len(parts)
+        seen: set[UUID] = set()
+        for amount, kept, (_, _, campaign_ref) in zip(amounts, margins, parts, strict=True):
+            if campaign_ref is None:
+                continue
+            line = sums[(campaign_ref, currency)]
+            line[0] += amount
+            line[1] += kept
+            if campaign_ref not in seen:
+                seen.add(campaign_ref)
+                line[2] += 1
+                line[3] += 1 if margin is None else 0
+    return [
+        CampaignCredit(ref, currency, v[0], v[1], v[2], v[3])
+        for (ref, currency), v in sorted(sums.items(), key=lambda kv: (str(kv[0][0]), kv[0][1]))
+    ]

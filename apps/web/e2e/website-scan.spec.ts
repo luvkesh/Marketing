@@ -29,7 +29,7 @@ test("website: setup shows what the scan found, keeps what is ticked, and Home s
   expect(readAndScan(owner, domain)).toMatch(/ scanned changed \[\]$/);
 
   await owner.goto(owner.url().replace(/\/home$/, "/setup?step=website"));
-  const step = owner.getByRole("region", { name: "Your website" });
+  const step = owner.getByRole("region", { name: "Your look" });
   await expect(step.getByText("“Fly for less”")).toBeVisible();
   await expect(step.getByText("Scan Travels", { exact: true })).toBeVisible();
   await expect(step.getByLabel(/#e4002b/)).toBeChecked();

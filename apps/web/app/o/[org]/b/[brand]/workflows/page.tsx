@@ -1,4 +1,4 @@
-import { Badge, Card, cn, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import { Workflow } from "lucide-react";
 import Link from "next/link";
 
@@ -14,8 +14,9 @@ import {
   stateTone,
   taskCounts,
 } from "@/lib/workflows";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function Workflows({
   params,
@@ -25,6 +26,8 @@ export default async function Workflows({
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const status = runStatusFrom((await searchParams).status);
   const base = `/o/${org}/b/${brand}/workflows`;
   const client = await api(base);
@@ -41,16 +44,12 @@ export default async function Workflows({
         description="Work done in several steps, such as the weekly review: who does what, in what order, and where it stands. Open one to see its steps or pause it."
       />
       <LiveRefresh url={eventsUrl(org, brand)} />
-      <nav aria-label="Run status" className="mb-6 flex gap-1 border-b border-border">
+      <nav aria-label="Run status" className="mos-segmented mb-6">
         {RUN_STATUSES.map((s) => (
           <Link
             key={s}
             href={`${base}?status=${s}`}
             aria-current={s === status ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
-              s === status ? "border-accent font-medium" : "border-transparent text-fg-muted hover:text-fg",
-            )}
           >
             {RUN_STATUS_LABEL[s]}
           </Link>

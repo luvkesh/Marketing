@@ -16,8 +16,9 @@ import {
   statusTone,
   tokensLabel,
 } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default async function AgentRun({
@@ -26,6 +27,8 @@ export default async function AgentRun({
   params: Promise<{ org: string; brand: string; agent: string; execution: string }>;
 }) {
   const { org, brand, agent, execution } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const id = decodeURIComponent(agent);
   const brandBase = `/o/${org}/b/${brand}`;
   const agentBase = `${brandBase}/workforce/${encodeURIComponent(id)}`;
@@ -45,11 +48,11 @@ export default async function AgentRun({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link className="underline" href={`${brandBase}/workforce`}>
+        <Link className="text-accent hover:underline" href={`${brandBase}/workforce`}>
           AI team
         </Link>{" "}
         /{" "}
-        <Link className="underline" href={agentBase}>
+        <Link className="text-accent hover:underline" href={agentBase}>
           {name}
         </Link>
       </p>
@@ -75,7 +78,7 @@ export default async function AgentRun({
               <dt className="text-fg-muted">For</dt>
               <dd>
                 {run.run_id ? (
-                  <Link className="underline" href={`${brandBase}/workflows/${run.run_id}`}>
+                  <Link className="text-accent hover:underline" href={`${brandBase}/workflows/${run.run_id}`}>
                     Task {run.task_key}
                   </Link>
                 ) : (

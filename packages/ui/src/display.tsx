@@ -8,7 +8,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     <div
       data-slot="card"
       className={cn(
-        "rounded-lg border border-border bg-surface-raised p-5 shadow-xs transition-shadow duration-200 ease-soft",
+        "mos-liquid rounded-[22px] p-5 transition-shadow duration-200 ease-soft",
         className,
       )}
       {...props}
@@ -26,14 +26,14 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div data-slot="page-header" className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-4">
-        {/* Empty unless the app gives the page a picture (--page-art); see apps/web globals.css. */}
+    <div data-slot="page-header" className="mos-glass mb-8 flex flex-wrap items-center justify-between gap-4 p-6 sm:px-8 sm:py-7">
+      <div className="flex min-w-0 items-center gap-5">
+        {/* Empty unless the app gives the page a picture (--page-art); see css/app.css. */}
         <span data-slot="page-art" aria-hidden="true" />
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
           {description ? (
-            <p className="mt-1.5 max-w-2xl text-sm text-pretty text-fg-muted">{description}</p>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-fg-muted">{description}</p>
           ) : null}
         </div>
       </div>
@@ -90,7 +90,7 @@ export function InlineAlert({
       data-slot="alert"
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex gap-3 rounded-md border p-3.5 animate-in fade-in-0 duration-200",
+        "flex gap-3 rounded-2xl border p-4 animate-in fade-in-0 duration-200",
         tones[tone],
       )}
     >
@@ -119,7 +119,7 @@ export function EmptyState({
   return (
     <div
       data-slot="empty-state"
-      className="flex flex-col items-center rounded-lg border border-dashed border-border bg-surface/60 px-6 py-10 text-center"
+      className="mos-liquid flex flex-col items-center rounded-[22px] px-6 py-10 text-center"
     >
       {art ? (
         <span className="mb-3">{art}</span>

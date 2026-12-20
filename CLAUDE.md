@@ -31,6 +31,9 @@ Frontend: Next.js (App Router), React, TypeScript strict, Tailwind, `packages/ui
 ## Layout
 `apps/web`, `apps/api/src/mos/<module>`, agent context reads in `apps/api/src/mos/agent_context` (one layer above the domain modules), Temporal workflows and activities in `apps/api/src/mos/orchestration` (ADR-019; workers run the API image with `python -m mos.cli worker --pool <pool>`), `packages/{ui,api-client,schemas}`, `apps/api/src/mos/connectors/<platform>` (ADR-017), agent definitions in `apps/api/src/mos/agents/definitions/<department>/<id>.v<version>.yaml` (ADR-020), `infra/`, `docs/`, `tests/`. Modules talk through public service interfaces (`mos/<module>/api.py`); import-linter enforces this.
 
+## Design library (owner rule, 2026-12-20)
+The app, the landing page and the website draw every style from one CSS library: `packages/ui/src/styles.css` (tokens, glass, buttons, fields, switchers, tiles) and `packages/ui/src/css/*.css`, with the parts in `@mos/ui`. It is shown live at `/css-lib` (marketing.aertrip.com/css-lib). Pages add no CSS of their own: no page-level `.css` files, no `<style>` blocks, no raw colours; inline `style` only for values computed at run time. For anything new, first check the library; if the part is missing, add it to the library (and to `/css-lib`) and then use it. `apps/web/test/css-library.test.ts` enforces this; its list of files not yet moved may only shrink.
+
 ## Coding standards
 - Python: mypy --strict, ruff, pytest. Domain logic is in services, not routers. No business logic in Temporal workflow code beyond orchestration; IO goes in activities.
 - TS: strict, no `any`, eslint, vitest. Use the generated API client only.

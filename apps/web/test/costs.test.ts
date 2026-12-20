@@ -30,9 +30,11 @@ describe("cost helpers", () => {
     expect(keyLabel("brand", null, names)).toBe("Organization-wide");
     expect(keyLabel("brand", "b-1", names)).toBe("Main");
     expect(keyLabel("brand", "b-2", names)).toBe("b-2");
-    expect(keyLabel("department", "paid_media", names)).toBe("Paid media");
+    expect(keyLabel("department", "paid_media", names)).toBe("Paid ads");
     expect(keyLabel("requester", "agent", names)).toBe("The AI team");
-    expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("d10.data_analyst@1");
+    expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("Data analyst (version 1)");
+    expect(keyLabel("department", "website_seo", names)).toBe("Website and search");
+    expect(keyLabel("task_type", "seo_audit", names)).toBe("SEO audit");
   });
 
   it("heads the table in plain words and keeps capitals where they belong", () => {

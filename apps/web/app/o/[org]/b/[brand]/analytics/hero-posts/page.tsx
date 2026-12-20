@@ -5,6 +5,8 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { MANAGER_ROLES } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateOnly } from "@/lib/when";
 
 import { makePostAgain, refreshHeroPosts } from "./actions";
 
@@ -16,7 +18,6 @@ const CHANNELS: Record<string, string> = {
   youtube: "YouTube",
 };
 const PLANNER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 
 async function heroPosts(org: string, brand: string) {
   const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
@@ -32,6 +33,7 @@ async function heroPosts(org: string, brand: string) {
  */
 export default async function HeroPosts({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/analytics/hero-posts`);
   const [me, posts] = await Promise.all([client.GET("/api/v1/me").then(data), heroPosts(org, brand)]);
@@ -49,7 +51,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>
-          Back to Analytics
+          Back to Results
         </Link>
         <ActionForm action={refreshHeroPosts.bind(null, org, brand)} submitLabel="Check posts now" pendingLabel="Checking…" variant="secondary" />
       </div>
@@ -70,7 +72,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
           ) : (
             <ul className="mb-6 flex flex-col gap-3" data-testid="hero-candidates">
               {candidates.map((p) => (
-                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={adsManager} planner={planner} />
+                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={adsManager} planner={planner} zone={zone} />
               ))}
             </ul>
           )}
@@ -78,7 +80,7 @@ export default async function HeroPosts({ params }: { params: Promise<{ org: str
             <summary className="cursor-pointer text-sm font-medium">Other posts ({others.length})</summary>
             <ul className="mt-3 flex flex-col gap-3" data-testid="other-posts">
               {others.map((p) => (
-                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={false} planner={planner} />
+                <HeroPost key={p.publication_id} post={p} org={org} brand={brand} adsManager={false} planner={planner} zone={zone} />
               ))}
             </ul>
           </details>
@@ -96,12 +98,14 @@ function HeroPost({
   brand,
   adsManager,
   planner,
+  zone,
 }: {
   post: HeroPostOut;
   org: string;
   brand: string;
   adsManager: boolean;
   planner: boolean;
+  zone: string;
 }) {
   const base = `/o/${org}/b/${brand}`;
   return (
@@ -111,9 +115,9 @@ function HeroPost({
           <span className="font-medium">
             {CHANNELS[post.channel] ?? post.channel} {post.format}
           </span>
-          {post.published_at ? <span className="text-[13px] text-fg-muted">published {day(post.published_at)}</span> : null}
+          {post.published_at ? <span className="text-[13px] text-fg-muted">published {dateOnly(post.published_at, zone)}</span> : null}
           {post.candidate ? <Badge tone="success">Hero candidate</Badge> : null}
-          {post.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {post.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {post.url ? (
             <a className="text-[13px] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
               Open post
@@ -165,7 +169,7 @@ function HeroPost({
         </details>
         {post.reuse ? (
           <p className="text-sm" data-testid="post-reuse">
-            A new post like this is planned for {day(post.reuse.planned_at)}.{" "}
+            A new post like this is planned for {dateOnly(post.reuse.planned_at, zone)}.{" "}
             <Link className="text-accent hover:underline" href={`${base}/studio/briefs/${post.reuse.brief_id}`}>
               Open its brief
             </Link>

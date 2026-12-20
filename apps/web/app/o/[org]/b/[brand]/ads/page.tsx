@@ -1,9 +1,8 @@
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { KpiName } from "@/components/kpi-name";
-import { MoreFields } from "@/components/more-fields";
 import {
   adAccounts,
   budgetLine,
@@ -15,18 +14,20 @@ import {
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
+import { todayIn } from "@/lib/when";
 
 import { acknowledgeSpendCheck, draftCampaign } from "./actions";
-import { DecisionFields } from "./decision-fields";
+import { DraftFields } from "./draft-fields";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const tomorrow = (): string => {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const d = new Date(`${today}T00:00:00Z`);
+/** The day after today on the brand's own calendar. */
+const tomorrow = (zone: string): string => {
+  const d = new Date(`${todayIn(zone)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 };
@@ -45,13 +46,16 @@ export default async function Ads({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
-  const [me, campaigns, accounts, alerts, currency] = await Promise.all([
+  const [me, campaigns, accounts, alerts, currency, brandRow, zone] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { path, query: { alerts: "all", limit: 50 } } }).then(data),
     defaultCurrency(client, org),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => r.data ?? null),
+    brandTimeZone(org, brand),
   ]);
+  const brandName = brandRow?.name ?? "Your brand";
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const manager = MANAGER_ROLES.includes(role);
   const [connectors, adaptations] = manager
@@ -76,7 +80,12 @@ export default async function Ads({
     return a ? `${platformLabel(a.platform)}: ${a.display_name}` : "An ad account";
   };
   const usable = adAccounts(accounts, connectors);
-  const first = tomorrow();
+  const rulesOf = new Map(connectors.flatMap((c) => (c.ads ? [[c.platform, c.ads] as const] : [])));
+  const draftAccounts = usable.flatMap((a) => {
+    const rules = rulesOf.get(a.platform);
+    return rules ? [{ id: a.id, label: `${platformLabel(a.platform)}: ${a.display_name}`, rules }] : [];
+  });
+  const first = tomorrow(zone);
   return (
     <>
       <PageHeader
@@ -169,7 +178,7 @@ export default async function Ads({
               Starting from a post doing better than usual: its creative is chosen below.
             </p>
           ) : null}
-          {adaptations.length === 0 || usable.length === 0 ? (
+          {adaptations.length === 0 || draftAccounts.length === 0 ? (
             <EmptyState title={adaptations.length === 0 ? "No approved ad content yet" : "No ad account connected"}>
               {adaptations.length === 0
                 ? "Adapt an approved post for a channel in the Studio and approve it."
@@ -177,103 +186,20 @@ export default async function Ads({
             </EmptyState>
           ) : (
             <ActionForm action={draftCampaign.bind(null, org, brand)} submitLabel="Draft campaign">
-              <Field id="name" label="Name">
-                <Input id="name" name="name" required maxLength={100} placeholder="Monsoon hill stations" />
-              </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field id="integration_account_id" label="Ad account">
-                  <Select id="integration_account_id" name="integration_account_id" defaultValue={usable[0]?.id}>
-                    {usable.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {platformLabel(a.platform)}: {a.display_name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="adaptation_id" label="Ad content" hint="An approved post, adapted for this channel in the Studio.">
-                  <Select id="adaptation_id" name="adaptation_id" defaultValue={heroAdaptation ?? adaptations[0]?.id}>
-                    {adaptations.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {creativeLabel(a)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-              <Field
-                id="destination_url"
-                label="Where the ad links to"
-                hint="An https:// address. Ads made from the creative need one (Meta traffic and awareness campaigns)."
-              >
-                <Input id="destination_url" name="destination_url" type="url" maxLength={2000} placeholder="https://" />
-              </Field>
-              <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">
-                <Textarea
-                  id="hypothesis"
-                  name="hypothesis"
-                  required
-                  maxLength={2000}
-                  rows={2}
-                  defaultValue={
-                    heroAdaptation
-                      ? "This post is doing much better than the brand's usual posts; paid reach for it should do better than for other creative."
-                      : undefined
-                  }
-                />
-              </Field>
-              <MoreFields label="Who sees the ads and what they aim for">
-                <div className="grid gap-3 sm:grid-cols-4">
-                  <Field id="locations" label="Countries" hint="Two-letter codes, comma separated, such as IN, AE.">
-                    <Input id="locations" name="locations" required maxLength={200} defaultValue="IN" />
-                  </Field>
-                  <Field id="languages" label="Languages (optional)" hint="Two-letter codes, such as en, hi.">
-                    <Input id="languages" name="languages" maxLength={100} defaultValue="en" />
-                  </Field>
-                  <Field id="age_min" label="Youngest age">
-                    <Input id="age_min" name="age_min" type="number" min={13} max={65} defaultValue="18" />
-                  </Field>
-                  <Field id="age_max" label="Oldest age" hint="65 means 65 and over.">
-                    <Input id="age_max" name="age_max" type="number" min={13} max={65} defaultValue="65" />
-                  </Field>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field
-                    id="objective"
-                    label="What the ads should achieve (optional)"
-                    hint="The campaign objective in the platform's own words, such as OUTCOME_TRAFFIC (Meta) or SEARCH (Google). Empty means the platform's first."
-                  >
-                    <Input id="objective" name="objective" maxLength={60} />
-                  </Field>
-                  <Field
-                    id="kpi_key"
-                    label="Number that judges it"
-                    hint="Its short name, such as cpc (cost per click) or ctr (click rate)."
-                  >
-                    <Input id="kpi_key" name="kpi_key" required maxLength={80} defaultValue="cpc" />
-                  </Field>
-                </div>
-              </MoreFields>
-              <div className="grid gap-3 sm:grid-cols-5">
-                <Field id="budget_kind" label="Budget">
-                  <Select id="budget_kind" name="budget_kind" defaultValue="daily">
-                    <option value="daily">Each day</option>
-                    <option value="lifetime">In total</option>
-                  </Select>
-                </Field>
-                <Field id="budget" label="Amount">
-                  <Input id="budget" name="budget" required inputMode="decimal" maxLength={20} placeholder="2000" />
-                </Field>
-                <Field id="currency" label="Currency" hint="The ad account's own.">
-                  <Input id="currency" name="currency" required pattern="[A-Za-z]{3}" maxLength={3} defaultValue={currency} />
-                </Field>
-                <Field id="first_day" label="First day">
-                  <Input id="first_day" name="first_day" type="date" required defaultValue={first} />
-                </Field>
-                <Field id="last_day" label="Last day">
-                  <Input id="last_day" name="last_day" type="date" required />
-                </Field>
-              </div>
-              <DecisionFields prefix="launch_" kpi="cpc" refs="kpi:cpc" />
+              <DraftFields
+                accounts={draftAccounts}
+                creatives={adaptations.map((a) => ({
+                  id: a.id,
+                  label: creativeLabel(a),
+                  text: typeof a.copy.text === "string" ? a.copy.text : "",
+                  images: a.asset_version_ids.map((id) => `${base}/assets/versions/${id}/file`),
+                }))}
+                creative={heroAdaptation}
+                brandName={brandName}
+                currency={currency}
+                firstDay={first}
+                fromHero={Boolean(heroAdaptation)}
+              />
             </ActionForm>
           )}
         </Card>

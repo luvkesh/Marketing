@@ -92,6 +92,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
+  {
+    segment: "tracked-links",
+    label: "Links & bio page",
+    group: "reach",
+    aliases: ["short link", "tracked link", "link in bio", "bio link", "instagram bio", "utm", "clicks"],
+  },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
     segment: "inbox",
@@ -138,6 +144,12 @@ export const NAV: readonly NavItem[] = [
     label: "Money",
     group: "results",
     aliases: ["roas", "mer", "cac", "return on ad spend", "ad spend", "profit", "commercial", "contribution"],
+  },
+  {
+    segment: "payment-links",
+    label: "Payment links",
+    group: "results",
+    aliases: ["upi", "qr code", "payment qr", "pay link", "collect payment", "upi link"],
   },
   {
     segment: "voice",

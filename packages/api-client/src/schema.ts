@@ -3592,7 +3592,8 @@ export interface paths {
         /**
          * Create Email Campaign
          * @description Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422
-         *     ``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``.
+         *     ``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``,
+         *     ``same_subject`` (the second subject line is the email's own).
          */
         post: operations["create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post"];
         delete?: never;
@@ -3717,10 +3718,61 @@ export interface paths {
          * @description Chooses the recipients (contacts who agreed to email, not suppressed) and asks the
          *     Action Gateway once, as this person, with the recipient count: ``queued`` (allowed),
          *     ``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign
-         *     workflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,
-         *     ``content_changed``; 422 ``no_recipients``. The same key returns it again (200).
+         *     workflow then sends it in batches, the first at ``send_at`` when set. 409
+         *     ``domain_not_ready``, ``already_sent``, ``content_changed``; 422 ``no_recipients``,
+         *     ``send_time_too_soon``, ``send_time_too_late``, ``send_time_invalid``. The same key
+         *     returns it again (200).
          */
         post: operations["send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Email Campaign Subjects
+         * @description For a campaign that tests two subject lines, what happened to each half; empty
+         *     otherwise.
+         */
+        get: operations["email_campaign_subjects_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__subjects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Email Tests
+         * @description Its newest 20 test sends, newest first.
+         */
+        get: operations["list_email_tests_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_get"];
+        put?: never;
+        /**
+         * Send Email Test
+         * @description Sends one copy to the person asking, at their own sign-in address, subject starting
+         *     "[Test]": one ``email.test_send`` request to the Action Gateway as this person, sent by
+         *     the EmailTestSend workflow. 409 ``not_testable`` (already sent), ``domain_not_ready``,
+         *     ``content_changed``; 422 ``no_second_subject``; 429 ``too_many_tests`` (5 a day per
+         *     person per campaign). The same key returns it again (200).
+         */
+        post: operations["send_email_test_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13823,6 +13875,11 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
+            /**
+             * Variant
+             * @description Which subject line it carries, when two.
+             */
+            variant: ("a" | "b") | null;
         };
         /** CampaignMoneyLineOut */
         CampaignMoneyLineOut: {
@@ -17076,6 +17133,11 @@ export interface components {
             name: string;
             /** Reply To */
             reply_to?: string | null;
+            /**
+             * Subject B
+             * @description A second subject line to test: half the recipients, at random, get it.
+             */
+            subject_b?: string | null;
         };
         /** EmailCampaignOut */
         EmailCampaignOut: {
@@ -17148,10 +17210,20 @@ export interface components {
             /** Requested By */
             requested_by: string | null;
             /**
+             * Send At
+             * @description The set time for the first batch, if any.
+             */
+            send_at: string | null;
+            /**
              * Status
              * @enum {string}
              */
             status: "draft" | "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "cancelled";
+            /**
+             * Subject B
+             * @description The second subject line it tests, if any.
+             */
+            subject_b: string | null;
         };
         /** EmailCountsOut */
         EmailCountsOut: {
@@ -17207,6 +17279,11 @@ export interface components {
         EmailSendIn: {
             /** Idempotency Key */
             idempotency_key: string;
+            /**
+             * Send At
+             * @description When the first batch goes, 10 minutes to 60 days ahead; now if empty.
+             */
+            send_at?: string | null;
         };
         /** EmailSenderOut */
         EmailSenderOut: {
@@ -17227,6 +17304,89 @@ export interface components {
             problem: string | null;
             /** Status */
             status: string;
+        };
+        /** EmailTestIn */
+        EmailTestIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Variant
+             * @description b: the second subject line.
+             * @default a
+             * @enum {string}
+             */
+            variant: "a" | "b";
+        };
+        /** EmailTestOut */
+        EmailTestOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Campaign Id
+             * Format: uuid
+             */
+            campaign_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "unknown";
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "a" | "b";
+        };
+        /**
+         * EmailVariantOut
+         * @description One subject line's half of a campaign that tests two: counts, not rates. Opens are
+         *     not measured, so there is no winner.
+         */
+        EmailVariantOut: {
+            /** Bounced */
+            bounced: number;
+            /**
+             * Complained
+             * @description Marked as spam.
+             */
+            complained: number;
+            /** Delivered */
+            delivered: number;
+            /** Recipients */
+            recipients: number;
+            /**
+             * Sent
+             * @description Taken by the provider, or sent without an answer.
+             */
+            sent: number;
+            /** Subject */
+            subject: string;
+            /** Unsubscribed */
+            unsubscribed: number;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "a" | "b";
         };
         /** EndIn */
         EndIn: {
@@ -38712,6 +38872,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    email_campaign_subjects_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__subjects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailVariantOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_tests_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailTestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_email_test_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailTestOut"];
                 };
             };
             /** @description Validation Error */

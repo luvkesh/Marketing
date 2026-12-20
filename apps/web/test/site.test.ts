@@ -10,6 +10,7 @@ import {
   FEATURES,
   PRIVATE_PATHS,
   SITE_DESCRIPTION,
+  SITE_NAME,
   SITE_TITLE,
   TOUR,
   VIDEO_TOUR,
@@ -18,6 +19,7 @@ import {
   structuredData,
   videoPartAt,
 } from "@/lib/site";
+import { TEAM } from "@/lib/site-showcase";
 
 describe("landing page search data", () => {
   it("uses the deploy URL and refuses anything that is not a bare origin", () => {
@@ -75,7 +77,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT36S",
+      duration: "PT117.5S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-20T00:00:00+05:30",
     });
@@ -86,11 +88,21 @@ describe("landing page search data", () => {
   it("keeps the tour video light, in order and honest", () => {
     // The page must stay fast: a video file is only fetched when the video is watched. The sharp
     // file goes to wide screens only; the phone copy, the spare format and the first picture stay small.
+    // The limits are bytes for each second of film, and they are the ones the 36-second tour was held
+    // to (6 MB sharp, 2 MB phone and spare). The owner then asked for a story of up to two minutes, so
+    // the files are longer and heavier, but a second of film may not cost more than it did. The whole
+    // film has a ceiling too, so a longer cut cannot grow without anyone deciding it.
     const read = (file: string) => readFileSync(path.join(process.cwd(), "public", file));
     const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
-    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(6_000_000);
-    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(2_000_000);
-    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(2_000_000);
+    const SHARP_BYTES_A_SECOND = 6_000_000 / 36;
+    const SMALL_BYTES_A_SECOND = 2_000_000 / 36;
+    expect(VIDEO_TOUR.seconds).toBeLessThan(120);
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SHARP_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(14_000_000);
+    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(6_000_000);
+    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(6_000_000);
     expect(size(VIDEO_TOUR.poster)).toBeLessThanOrEqual(120_000);
     // The owner found a 1600-wide film "a bit low-res": the sharp file is as large as the page says,
     // and the phone copy is the same shape. An MP4 keeps the picture's size 24 bytes into the "avc1"
@@ -110,7 +122,41 @@ describe("landing page search data", () => {
     expect(holds(VIDEO_TOUR.mp4, "mp4a")).toBe(true);
     expect(holds(VIDEO_TOUR.small, "mp4a")).toBe(true);
     expect(holds(VIDEO_TOUR.webm, "OpusHead")).toBe(true);
+    // The limits for each second lean on the length the page states, so the files must really be that
+    // long: an MP4 keeps its time scale and its length in the "mvhd" box.
+    const length = (file: string) => {
+      const bytes = read(file);
+      const at = bytes.indexOf(Buffer.from("mvhd", "latin1")) + 4;
+      return bytes.readUInt8(at) === 1
+        ? Number(bytes.readBigUInt64BE(at + 24)) / bytes.readUInt32BE(at + 20)
+        : bytes.readUInt32BE(at + 16) / bytes.readUInt32BE(at + 12);
+    };
+    expect(Math.abs(length(VIDEO_TOUR.mp4) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
+    expect(Math.abs(length(VIDEO_TOUR.small) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
 
+    // The owner (2026-12-20): "It does not say 'Super Grow OS' after there's a calmer way."
+    expect(VIDEO_TOUR.parts.find((p) => p.title === "There's a calmer way.")?.say).toContain(`Meet ${SITE_NAME}`);
+    // The owner, of the next cut: "show the profiles of all the newly created agents. Stating that you get
+    // the power of all agents - each one solving a problem". The film shows a profile card for every agent
+    // in TEAM (the same list as the page's AI team band), and the voice says so right after the name.
+    const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "The power of every agent.");
+    expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
+    expect(VIDEO_TOUR.parts[team]?.say).toMatch(/the power of every agent.*each one solving one problem/i);
+    // These are the profile cards as they are drawn in the film (role, and the one job it does). When the
+    // team or a line changes, this fails: draw the film's team scene again, then change this list.
+    expect(TEAM.map((agent) => `${agent.role}: ${agent.does}`)).toEqual([
+      "Strategist: Turns your goals into a plan for the month.",
+      "Market researcher: Studies your market, rivals and customers.",
+      "Search analyst: Finds what people search for before they buy.",
+      "Ideas scout: Spots what is worth talking about next.",
+      "Copywriter: Writes pages, emails and ads in your voice.",
+      "Social writer: Shapes each piece for every channel.",
+      "Brand guardian: Checks every word against your rules.",
+      "SEO strategist: Lines up the fixes your website needs.",
+      "Community manager: Sorts every comment and drafts your reply.",
+      "Data analyst: Explains your numbers in plain words.",
+      "Assistant: Answers anything. Takes jobs from you in chat.",
+    ]);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
@@ -126,12 +172,17 @@ describe("landing page search data", () => {
   });
 
   it("knows which part of the video is on screen", () => {
-    expect(videoPartAt(0)?.title).toBe("Meet Super Grow OS.");
-    expect(videoPartAt(3.99)?.title).toBe("Meet Super Grow OS.");
-    expect(videoPartAt(4)?.title).toBe("Tell it what you want.");
-    expect(videoPartAt(8)?.title).toBe("One calm home.");
-    expect(videoPartAt(30)?.title).toBe("You stay in charge.");
-    expect(videoPartAt(35.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(0)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(1.87)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(1.875)?.title).toBe("So much to do.");
+    expect(videoPartAt(15)?.title).toBe("There's a calmer way.");
+    expect(videoPartAt(21)?.title).toBe("The power of every agent.");
+    expect(videoPartAt(36)?.title).toBe("Give it your website.");
+    expect(videoPartAt(61)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(82)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(93)?.title).toBe("See what's growing, and what isn't.");
+    expect(videoPartAt(96)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(117.4)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

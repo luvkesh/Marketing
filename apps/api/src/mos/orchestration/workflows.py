@@ -41,6 +41,8 @@ with workflow.unsafe.imports_passed_through():
         DeletionActivities,
         EmailCampaignActivities,
         EmailCampaignCheckActivities,
+        EmailTestSendActivities,
+        EmailTestSendCheckActivities,
         ExportActivities,
         GraphActivities,
         ListingUpdateActivities,
@@ -130,6 +132,7 @@ with workflow.unsafe.imports_passed_through():
         DataExportRequest,
         DueOrganizations,
         EmailCampaignRequest,
+        EmailTestSendRequest,
         FreshnessOutcome,
         GraphReport,
         GraphRequest,
@@ -1904,6 +1907,40 @@ class EmailCampaignWorkflow:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":
                 await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="EmailTestSend")
+class EmailTestSendWorkflow:
+    """Sends one test of a campaign's email to the person who asked. The outbox relay
+    starts it under ``request.workflow_id``; it waits while the gateway wants an approval or
+    a pause holds it, and ends once the test went, failed or may have gone."""
+
+    @workflow.run
+    async def run(self, request: EmailTestSendRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            state: ChangeState = await workflow.execute_activity_method(
+                EmailTestSendCheckActivities.check,
+                args=[request.org_id, request.test_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                EmailTestSendActivities.send,
+                args=[request.org_id, request.test_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await workflow.sleep(max(state.retry_after_seconds * request.retry_scale, 1.0))
+            else:
+                await workflow.sleep(request.approval_poll_seconds)
         workflow.continue_as_new(request)
 
 

@@ -507,6 +507,13 @@
 .mos-step-bar.mos-bar {
   background: color-mix(in srgb, var(--mos-surface-raised) 82%, transparent);
 }
+/* A short step's bar (StepBar flat): it sits flat at the end of its card, neither floating over
+   the fields nor drawn as a box inside the card. */
+.mos-step-bar[data-flat] {
+  position: static;
+  padding: 0;
+  border-radius: 0;
+}
 /* On a phone the bar sits at the end of the step: floating, it covered the fields above it. */
 @media (max-width: 639px) {
   .mos-step-bar {

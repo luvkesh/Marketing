@@ -1,40 +1,230 @@
 import "server-only";
 
+import { createApiClient } from "@mos/api-client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import {
+  ACCOUNT_SLOTS,
+  type Account,
+  KEEP_SIGNED_OUT_SECONDS,
+  REMEMBERED_ORGS,
+  orgKey,
+  remembers,
+  accountCookie,
+  accountForOrg,
+  isSignedOut,
+  orgOfPath,
+  primaryAccount,
+  signInAgainPath,
+  slotFor,
+} from "./accounts";
 import { config } from "./config";
-import { SESSION_COOKIE, type Session, seal, unseal } from "./session";
+import { type Session, seal, unseal } from "./session";
 
-export async function readSession(): Promise<Session | null> {
+/** Every account signed in on this browser, signed-out ones included, in slot order. */
+export async function readAccounts(): Promise<Account[]> {
   const jar = await cookies();
-  const session = await unseal<Session>(
-    jar.get(SESSION_COOKIE)?.value,
-    config().sessionSecret,
-    SESSION_COOKIE,
+  const secret = config().sessionSecret;
+  const found = await Promise.all(
+    ACCOUNT_SLOTS.map(async (slot) => {
+      const name = accountCookie(slot);
+      const session = await unseal<Session>(jar.get(name)?.value, secret, name);
+      return session
+        ? { ...session, slot, signedOut: isSignedOut(session) }
+        : null;
+    }),
   );
-  if (!session || session.expiresAt <= Date.now() / 1000 + 30) return null;
-  return session;
+  return found.filter((a): a is Account => a !== null);
 }
 
-/** For pages: the session, or a redirect to sign in that returns here afterwards. */
-export async function requireSession(returnTo: string): Promise<Session> {
-  const session = await readSession();
-  if (!session) redirect(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
-  return session;
+/** The businesses an account belongs to now, from the API; null when it cannot say. */
+export async function memberships(account: Session): Promise<string[] | null> {
+  try {
+    const { data } = await createApiClient(
+      config().apiUrl,
+      account.accessToken,
+    ).GET("/api/v1/me");
+    return data ? data.memberships.map((m) => m.organization_id) : null;
+  } catch {
+    return null;
+  }
 }
 
-export async function writeSession(session: Session): Promise<void> {
-  const jar = await cookies();
-  jar.set(SESSION_COOKIE, await seal(session, config().sessionSecret, SESSION_COOKIE, session.expiresAt), {
-    httpOnly: true,
-    secure: config().webUrl.startsWith("https://"),
-    sameSite: "lax",
-    path: "/",
-    expires: new Date(session.expiresAt * 1000),
-  });
+/**
+ * The account to act as. With `org`, the signed-in account that is a member of that
+ * business (asking the API when no cookie remembers it); otherwise the first signed-in
+ * account. Null when none fits.
+ */
+export async function readSession(
+  org?: string | null,
+): Promise<Account | null> {
+  const picked = await pickAccount(org ?? null);
+  return "account" in picked ? picked.account : null;
 }
 
+type Picked = { account: Account } | { signIn: Account | null };
+
+async function pickAccount(org: string | null): Promise<Picked> {
+  const accounts = await readAccounts();
+  if (!org) {
+    const primary = primaryAccount(accounts);
+    return primary ? { account: primary } : { signIn: null };
+  }
+  const choice = accountForOrg(accounts, org);
+  if ("account" in choice) return { account: choice.account };
+  if ("signIn" in choice) return { signIn: choice.signIn };
+  if ("none" in choice) return { signIn: null };
+  // Several accounts and none remembers this business: ask each (at most five, at once).
+  const live = accounts.filter((a) => !a.signedOut);
+  const answers = await Promise.all(live.map((a) => memberships(a)));
+  const member = live.find((_, i) => answers[i]?.includes(org));
+  // Nobody is a member: the first account opens it and the API answers 404, as before.
+  const chosen = member ?? live[0];
+  return chosen ? { account: chosen } : { signIn: null };
+}
+
+/** For pages: the account for the page's business, or a redirect to sign in and come back. */
+export async function requireSession(returnTo: string): Promise<Account> {
+  const picked = await pickAccount(orgOfPath(returnTo));
+  if ("account" in picked) return picked.account;
+  redirect(signInAgainPath(returnTo, picked.signIn));
+}
+
+export class AccountsFull extends Error {
+  constructor() {
+    super("Every account slot holds a signed-in account");
+  }
+}
+
+async function writeSlot(slot: number, session: Session): Promise<void> {
+  const cfg = config();
+  const name = accountCookie(slot);
+  // The cookie outlives the token, so the account is listed as signed out rather than gone.
+  const keepUntil = Math.max(
+    session.expiresAt,
+    Math.floor(Date.now() / 1000) + KEEP_SIGNED_OUT_SECONDS,
+  );
+  // Only the first account keeps its ID token (for the provider's sign-out), so five accounts'
+  // cookies stay well inside the browser's and the server's header limits.
+  const { idToken, ...rest } = session;
+  const stored: Session = {
+    ...rest,
+    ...(slot === 0 && idToken ? { idToken } : {}),
+    ...(session.orgs ? { orgs: session.orgs.slice(0, REMEMBERED_ORGS) } : {}),
+  };
+  (await cookies()).set(
+    name,
+    await seal(stored, cfg.sessionSecret, name, keepUntil),
+    {
+      httpOnly: true,
+      secure: cfg.webUrl.startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(keepUntil * 1000),
+    },
+  );
+}
+
+/**
+ * Stores a fresh sign-in: over the same person's account, else in a free slot. Remembers
+ * the account's businesses. Throws AccountsFull when five other accounts are signed in.
+ */
+export async function writeSession(session: Session): Promise<Session> {
+  const accounts = await readAccounts();
+  const choice = slotFor(session, accounts);
+  if ("full" in choice) throw new AccountsFull();
+  const orgs =
+    session.orgs ?? (await memberships(session))?.map(orgKey) ?? undefined;
+  const stored: Session = { ...session, ...(orgs ? { orgs } : {}) };
+  await writeSlot(choice.slot, stored);
+  return stored;
+}
+
+/** The stored part of an account (without its slot and signed-out flag). */
+function toSession(account: Account, changes: Partial<Session> = {}): Session {
+  return {
+    accessToken: account.accessToken,
+    expiresAt: account.expiresAt,
+    email: account.email,
+    ...(account.idToken ? { idToken: account.idToken } : {}),
+    ...(account.subject ? { subject: account.subject } : {}),
+    ...(account.orgs ? { orgs: account.orgs } : {}),
+    ...changes,
+  };
+}
+
+/** Notes that the account acting for `returnTo` now belongs to `org` too (created or joined). */
+export async function rememberOrg(
+  session: Session,
+  org: string,
+): Promise<void> {
+  const account = (await readAccounts()).find(
+    (a) => a.accessToken === session.accessToken,
+  );
+  if (!account || remembers(account, org)) return;
+  await writeSlot(
+    account.slot,
+    toSession(account, { orgs: [orgKey(org), ...(account.orgs ?? [])] }),
+  );
+}
+
+/** Signs one account out of this browser; the others stay signed in. */
+export async function removeAccount(slot: number): Promise<void> {
+  (await cookies()).delete(accountCookie(slot));
+}
+
+/** Signs every account out of this browser. */
 export async function clearSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  for (const slot of ACCOUNT_SLOTS) jar.delete(accountCookie(slot));
+}
+
+export interface AccountBusiness {
+  id: string;
+  name: string;
+  role: string;
+  suspended: boolean;
+}
+
+export interface AccountEntry {
+  slot: number;
+  email: string;
+  signedOut: boolean;
+  /** Null when the account is signed out or the API could not list them just now. */
+  businesses: AccountBusiness[] | null;
+}
+
+/** Every account on this browser with its businesses, for the switcher and the list page. */
+export async function accountDirectory(): Promise<AccountEntry[]> {
+  const accounts = await readAccounts();
+  return Promise.all(
+    accounts.map(async (account): Promise<AccountEntry> => {
+      const base = {
+        slot: account.slot,
+        email: account.email,
+        signedOut: account.signedOut,
+      };
+      if (account.signedOut) return { ...base, businesses: null };
+      try {
+        const { data } = await createApiClient(
+          config().apiUrl,
+          account.accessToken,
+        ).GET("/api/v1/me");
+        if (!data) return { ...base, businesses: null };
+        return {
+          ...base,
+          email: data.email || account.email,
+          businesses: data.memberships.map((m) => ({
+            id: m.organization_id,
+            name: m.organization_name,
+            role: m.role,
+            suspended: m.organization_status === "suspended",
+          })),
+        };
+      } catch {
+        return { ...base, businesses: null };
+      }
+    }),
+  );
 }

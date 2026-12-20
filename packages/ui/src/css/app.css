@@ -141,6 +141,46 @@ main :is(p, li) > a.text-accent {
 }
 
 /*
+ * A business's mark in the account menu's switcher (owner, 2026-12-20: "logos for each … if
+ * available … give colours to the rest"). Its logo on a white tile when it has one; otherwise
+ * its first letter on one of eight colours, picked from the business's id so it never changes.
+ */
+@layer components {
+  .mos-business-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    overflow: hidden;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(140deg, var(--mos-mark-a), var(--mos-mark-b));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+  .mos-business-mark[data-hue="0"] { --mos-mark-a: #0a84ff; --mos-mark-b: #0060df; }
+  .mos-business-mark[data-hue="1"] { --mos-mark-a: #30b158; --mos-mark-b: #1d8a40; }
+  .mos-business-mark[data-hue="2"] { --mos-mark-a: #ff9f0a; --mos-mark-b: #d97706; }
+  .mos-business-mark[data-hue="3"] { --mos-mark-a: #ff375f; --mos-mark-b: #d70f45; }
+  .mos-business-mark[data-hue="4"] { --mos-mark-a: #bf5af2; --mos-mark-b: #8e3ac2; }
+  .mos-business-mark[data-hue="5"] { --mos-mark-a: #40c8e0; --mos-mark-b: #0e9bb5; }
+  .mos-business-mark[data-hue="6"] { --mos-mark-a: #5e5ce6; --mos-mark-b: #3f3cb8; }
+  .mos-business-mark[data-hue="7"] { --mos-mark-a: #ac8e68; --mos-mark-b: #7d6545; }
+  .mos-business-mark-logo {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+  .mos-business-mark-logo img {
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    object-fit: contain;
+  }
+}
+
+/*
  * Snap a photo: each look's tile hints at its backdrop with a plain gradient (not the finished
  * picture), and a pale shape stands for the product. These are pictures of backdrops, so they
  * keep their own colours in dark mode. The "colour" look takes the colour chosen, set inline.

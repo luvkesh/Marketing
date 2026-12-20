@@ -60,7 +60,7 @@ class MarketingStrategy(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("status", STRATEGY_STATUSES), name="status_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
-        CheckConstraint("period_end > period_start", name="period_order"),
+        CheckConstraint("period_end >= period_start", name="period_order"),
         CheckConstraint("version >= 1", name="version_positive"),
         CheckConstraint(
             "(status IN ('approved', 'superseded')) = (approved_at IS NOT NULL)",

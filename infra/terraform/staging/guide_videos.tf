@@ -73,6 +73,9 @@ resource "aws_iam_role_policy" "deploy_guide_videos" {
         Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.guide_videos.arn}/*"
       },
+      # The Hindi narration is Amazon Polly's generative voice (tools/video/mosvideo/voice.py).
+      # SynthesizeSpeech takes no resource ARN for plain speech, so "*".
+      { Sid = "Voice", Effect = "Allow", Action = "polly:SynthesizeSpeech", Resource = "*" },
     ]
   })
 }

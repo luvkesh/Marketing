@@ -10,6 +10,8 @@ dependencies = [
   "soundfile>=0.12",
   "pillow>=11",
   "opencv-python-headless>=4.10",
+  # Hindi voice: Amazon Polly (generative). Without AWS credentials Kokoro speaks instead.
+  "boto3>=1.35",
 ]
 
 [project.optional-dependencies]

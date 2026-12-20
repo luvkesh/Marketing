@@ -213,7 +213,7 @@ class SimulatedEmail:
             simulated=True,
             sync_resources=(EVENTS,),
             metrics=METRICS,
-            actions=("email.send",),
+            actions=("email.send", "email.test_send"),
             # As SES's default sending rate (14 a second once out of the sandbox) allows.
             rate_limit=BucketSpec(capacity=20, refill_per_second=2.0),
             # Events are read often: a bounce or complaint should stop later batches.
@@ -311,7 +311,8 @@ class SimulatedEmail:
 
     def _check(self, account: Account, action: ApprovedAction, message: EmailMessage) -> None:
         domain = self.domain_of(account.account_ref)
-        if message.content_hash != action.payload.get("content_hash"):
+        approved = {action.payload.get("content_hash"), action.payload.get("content_hash_b")}
+        if message.content_hash not in approved - {None}:
             raise PermanentError("a message's content is not what was approved")
         if message.from_address.rpartition("@")[2] != domain:
             raise PermanentError(f"messages are sent from {domain} only")
@@ -330,7 +331,11 @@ class SimulatedEmail:
             raise AuthExpiredError("simulated sign-in expired")
         if flag == "rate_limited":
             raise RateLimitedError(30.0)
-        if action.action_type != "email.send" or action.batch < 1:
+        if action.action_type == "email.test_send":
+            # One copy to the person who asked (not a batch of a campaign).
+            if action.batch != 0 or len(messages) != 1:
+                raise PermanentError("a test send is one message")
+        elif action.action_type != "email.send" or action.batch < 1:
             raise PermanentError("only batches of an allowed email.send are sent")
         if not 0 < len(messages) <= MAX_BATCH:
             raise PermanentError(f"a batch has 1 to {MAX_BATCH} messages")

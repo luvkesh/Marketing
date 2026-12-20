@@ -12,6 +12,7 @@
 @import "./css/flow.css";
 @import "./css/month-plan.css";
 @import "./css/campaigns.css";
+@import "./css/frame.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */
@@ -531,10 +532,22 @@ em.mos-premium {
   cursor: not-allowed;
 }
 
-/* An empty state inside a tile needs no second frame. */
-[data-slot="card"] [data-slot="empty-state"] {
-  border: 0;
+/*
+ * No box inside a box (owner, 2026-12-20: "why double boxes?"). Glass inside glass, such as an
+ * empty state, a card or a glass panel inside a card, is drawn flat: no fill, rim, shadow, shine
+ * or frost. Menus and dialogs keep their glass (they float above, and are usually portalled).
+ */
+:is(.mos-liquid, .mos-glass) :is(.mos-liquid, [data-slot="empty-state"]):not([role="menu"], [role="dialog"], dialog) {
+  border-color: transparent;
   background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(.mos-liquid, .mos-glass) :is(.mos-liquid, [data-slot="empty-state"]):not([role="menu"], [role="dialog"], dialog)::before {
+  content: none;
+}
+:is(.mos-liquid, .mos-glass) [data-slot="empty-state"] {
   padding-block: 1.5rem;
 }
 

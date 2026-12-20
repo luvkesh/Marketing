@@ -6,7 +6,7 @@ recipient's ``email_message.variant`` says which one it carries. ``email_test_se
 copy of a campaign's email sent to the person who asked (``email.test_send``).
 
 Revision ID: 0295
-Revises: 0220
+Revises: 0305
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0295"
-down_revision = "0220"
+down_revision = "0305"
 branch_labels = None
 depends_on = None
 

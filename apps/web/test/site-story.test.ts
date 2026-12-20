@@ -4,19 +4,27 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CHANNEL_BRANDS } from "@/lib/channel-brands";
-import { POWERS, STEPS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
-import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear } from "@/lib/site-story";
+import { OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
+import { DEMANDS, EVERYWHERE, HUB, JOURNEY, PROOF, monthYear } from "@/lib/site-story";
 
 const ROOT = join(__dirname, "..");
 const API = join(ROOT, "..", "api", "src", "mos");
 const icon = (name: string) => existsSync(join(ROOT, "public", "art", "icons", `${name}.webp`));
 
 describe("landing page story: problem, then fix", () => {
-  it("draws every channel with its official logo or a 3D picture", () => {
+  it("draws every channel with its official logo or a 3D picture, or its initial when it is only coming", () => {
     for (const c of [...EVERYWHERE, ...HUB]) {
       if (c.logo) expect(Object.keys(CHANNEL_BRANDS), c.name).toContain(c.logo);
-      else expect(c.icon && icon(c.icon), c.name).toBe(true);
+      else if (c.icon) expect(icon(c.icon), c.name).toBe(true);
+      else expect(HUB.find((h) => h.name === c.name)?.soon, c.name).toBe(true);
     }
+  });
+
+  it("lists every platform the owner named, once each", () => {
+    const names = HUB.map((h) => h.name);
+    expect(new Set(names).size).toBe(names.length);
+    const asked = "X Threads YouTube Facebook Instagram Discord Pinterest LinkedIn TikTok Snapchat Reddit Quora Douyin Kuaishou Josh Bluesky Mastodon Tumblr Weibo Twitch Tieba Xiaohongshu Picsart Telegram Messenger Signal Viber LINE QQ Qzone WeChat Likee";
+    for (const name of [...asked.split(" "), "Google Business"]) expect(names, name).toContain(name);
   });
 
   it("ticks in the fix only channels the API's code reaches, and marks the rest Soon", () => {
@@ -43,14 +51,13 @@ describe("landing page story: problem, then fix", () => {
   });
 
   it("keeps figures in the research cards only, and claims nothing it cannot back", () => {
-    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, STEPS]);
+    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES, JOURNEY]);
     expect(ours).not.toMatch(/\d+\s?%|guarantee|customers love|trusted by|testimonial|fortune 500/i);
   });
 
-  it("shows each setup step with a picture of the app's own screen", () => {
-    for (const st of STEPS) {
-      expect(existsSync(join(ROOT, "public", st.shot)), st.title).toBe(true);
-      expect(st.alt.length, st.title).toBeGreaterThan(20);
-    }
+  it("tells how it works in the film's four steps, each with its own section", () => {
+    expect(JOURNEY.map((s) => s.label)).toEqual(["Step one", "Step two", "Step three", "Every week"]);
+    expect(new Set(JOURNEY.map((s) => s.id)).size).toBe(JOURNEY.length);
   });
+
 });

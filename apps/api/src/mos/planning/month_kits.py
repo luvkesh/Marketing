@@ -565,6 +565,32 @@ async def _ready(session: AsyncSession, ctx: OrgContext, brand_id: UUID, kit_id:
     return kit
 
 
+def _plural(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
+def _decided_notes(kit: MonthKit, status: str, outcome: dict[str, Any]) -> None:
+    """Once decided, a drafted step says what the decision did with it, not what was left to
+    approve ("8 calendar entries to approve" would be wrong after the approval)."""
+    done = {step for step, value in kit.steps.items() if value["status"] == "done"}
+    if status == "applied":
+        notes = {
+            "ideas": f"{_plural(outcome['ideas_accepted'], 'idea', 'ideas')} accepted",
+            "strategy": "Approved" if outcome["strategy_approved"] else "Not changed",
+            "calendar": (
+                f"{_plural(outcome['entries_created'], 'post', 'posts')} added to the calendar"
+            ),
+        }
+    else:
+        notes = {
+            "ideas": "Rejected with the month plan",
+            "strategy": "Sent back to draft with the month plan",
+            "calendar": "Rejected: nothing was added to the calendar",
+        }
+    for step in done:
+        _with_step(kit, step, "done", notes[step])
+
+
 async def _decided(
     session: AsyncSession,
     ctx: OrgContext,
@@ -575,6 +601,7 @@ async def _decided(
     now: datetime,
 ) -> MonthKit:
     kit.status = status
+    _decided_notes(kit, status, outcome)
     kit.decided_by = _person(ctx)
     kit.decided_at = now
     kit.note = note.strip()[:1000] if note and note.strip() else None

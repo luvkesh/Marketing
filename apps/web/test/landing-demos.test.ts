@@ -117,6 +117,16 @@ describe("landing page interactive examples", () => {
     for (const p of PROOFS) expect(p.source.length * p.how.length).toBeGreaterThan(0);
   });
 
+  it("shows the working for a calculated number, and the working adds up", () => {
+    for (const p of PROOFS.filter((x) => x.kind === "Calculated")) {
+      const m = /₹([\d,]*\d) spent ÷ ([\d,]*\d) enquiries = ₹([\d,]*\d)/.exec(p.how);
+      expect(m, p.id).not.toBeNull();
+      const [spend, count, result] = [m?.[1], m?.[2], m?.[3]].map((n) => Number((n ?? "").replaceAll(",", "")));
+      expect(Math.round((spend ?? 0) / (count ?? 1))).toBe(result);
+      expect(p.value).toBe(`₹${m?.[3] ?? ""}`);
+    }
+  });
+
   it("keeps replies with a person in every mode", () => {
     const replies = CONTROL_ROWS.find((r) => r.id === "replies");
     expect(replies?.locked).toBeTruthy();

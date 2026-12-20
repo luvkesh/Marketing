@@ -202,6 +202,7 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
   if (kind === "budget_change") {
     const minor = toMinor(text(form, "budget"), currency);
     if (minor === null || minor <= 0) return { error: `Write the new budget as an amount in ${currency}, such as 2500.` };
+    if (minor > MAX_BUDGET_MINOR) return { error: `The most a budget can be is ${formatMinor(MAX_BUDGET_MINOR, currency)}.` };
     body.budget_minor = minor;
   }
   if (kind === "creative_swap") {
@@ -212,8 +213,57 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
   if (kind === "audience_change") {
     const audience = audienceOf(form, "aud_");
     if (audience.locations.length === 0) return { error: "Name at least one country, such as IN." };
+    const wrong = audienceProblem(audience);
+    if (wrong) return { error: wrong };
     body.audience = audience;
   }
+  return body;
+}
+
+/** The most a campaign's budget, or a budget, may hold (mos.ads.models.MAX_BUDGET_MINOR). */
+export const MAX_BUDGET_MINOR = 10 ** 15;
+const COUNTRY_CODE = /^[A-Za-z]{2}$/;
+
+/** What is wrong with an audience, in plain words, before the API answers in field codes. */
+export function audienceProblem(a: AudienceIn): string | null {
+  if (a.age_min > a.age_max) return "The youngest age must be at most the oldest.";
+  const bad = a.locations.find((l) => !COUNTRY_CODE.test(l));
+  if (bad !== undefined) return `"${bad}" is not a country code. Use two-letter codes such as IN or AE.`;
+  return null;
+}
+
+/** Days from the first to the last, both counted; null when either is not a day. */
+function daysBetween(first: string, last: string): number | null {
+  const a = Date.parse(`${first}T00:00:00Z`);
+  const b = Date.parse(`${last}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.round((b - a) / 86_400_000) + 1;
+}
+
+type ChangeBody = Schemas["CampaignChangeIn"];
+
+/** The change-a-draft form: only what was filled in is sent; the version guards the change. */
+export function changeBody(form: FormData, currency: string): ChangeBody | { error: string } {
+  const version = Number(text(form, "version"));
+  if (!Number.isInteger(version) || version < 1) return { error: "Refresh the page and try again." };
+  const body: ChangeBody = { version };
+  const destination = text(form, "destination_url").trim();
+  if (destination) {
+    if (!/^https:\/\/\S+$/.test(destination)) return { error: "The link must start with https:// and have no spaces." };
+    body.destination_url = destination;
+  }
+  const amount = text(form, "budget").trim();
+  if (amount) {
+    const minor = toMinor(amount, currency);
+    if (minor === null || minor <= 0) return { error: `Write the budget as an amount in ${currency}, such as 2000.` };
+    if (minor > MAX_BUDGET_MINOR) return { error: `The most a budget can be is ${formatMinor(MAX_BUDGET_MINOR, currency)}.` };
+    body.budget_minor = minor;
+  }
+  const first = text(form, "first_day");
+  const last = text(form, "last_day");
+  if (first) body.first_day = first;
+  if (last) body.last_day = last;
+  if (first && last && last < first) return { error: "The last day is before the first." };
   return body;
 }
 
@@ -222,10 +272,22 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   const currency = text(form, "currency").trim().toUpperCase();
   const minor = toMinor(text(form, "budget"), currency);
   if (minor === null || minor <= 0) return { error: `Write the budget as an amount in ${currency}, such as 2000.` };
+  const kind = text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily";
+  const days = daysBetween(text(form, "first_day"), text(form, "last_day"));
+  const most = kind === "daily" && days !== null && days > 0 ? minor * days : minor;
+  if (most > MAX_BUDGET_MINOR) {
+    return { error: `That is more than any budget can hold (${formatMinor(MAX_BUDGET_MINOR, currency)}). Write a smaller amount.` };
+  }
+  const audience = audienceOf(form);
+  const wrong = audienceProblem(audience);
+  if (wrong) return { error: wrong };
+  const destination = text(form, "destination_url").trim();
+  if (destination && !/^https:\/\/\S+$/.test(destination)) {
+    return { error: "The link must start with https:// and have no spaces." };
+  }
   const launch = decisionOf(form, "launch_");
   if ("error" in launch) return launch;
   const objective = text(form, "objective").trim();
-  const destination = text(form, "destination_url").trim();
   return {
     integration_account_id: text(form, "integration_account_id"),
     adaptation_id: text(form, "adaptation_id"),
@@ -233,9 +295,9 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
     ...(objective ? { objective } : {}),
     hypothesis: text(form, "hypothesis"),
     kpi_key: text(form, "kpi_key").trim(),
-    audience: audienceOf(form),
+    audience,
     ...(destination ? { destination_url: destination } : {}),
-    budget_kind: text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily",
+    budget_kind: kind,
     budget_minor: minor,
     currency,
     first_day: text(form, "first_day"),
@@ -344,7 +406,8 @@ const named = (kind: "region" | "language") => {
     }
   };
 };
-const placeName = named("region");
+/** A country's name from its two-letter code ("India" for "IN"); the code when unknown. */
+export const placeName = named("region");
 const languageName = named("language");
 
 /**

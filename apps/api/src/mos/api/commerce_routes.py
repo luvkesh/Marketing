@@ -256,9 +256,15 @@ async def first_party_revenue(
     data_realm: Realm = "live",
 ) -> Any:
     """First-party revenue in the window per currency, net of the refunds received (never
-    added across currencies). No orders: unavailable, not zero."""
-    window = _window(start, end)
+    added across currencies). No orders: unavailable, not zero. With neither start nor end,
+    the window is the 30 full days ending yesterday in the brand's time zone, the same days
+    the Money page's "30 days" counts."""
     async with tenant_session(scope.ctx, maker) as session:
+        if start is None and end is None:
+            win = _money_window(30, await _time_zone(session, scope.brand_id), None)
+            window = (win.start, win.end)
+        else:
+            window = _window(start, end)
         rows = await commerce.revenue(session, scope.brand_id, *window, realm=data_realm)
     return {
         "start": window[0],

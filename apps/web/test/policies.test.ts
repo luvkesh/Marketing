@@ -104,6 +104,10 @@ describe("policy rules", () => {
     expect(problem(hours)).toBe("The window must start before it ends, on the same day.");
     expect(problem({ ...hours, start: "08:00", days: [] })).toBe("Pick at least one working day.");
     expect(problem({ ...hours, start: "8am" })).toMatch(/^Enter the window as times/);
+    // A made-up currency or time zone is caught at review, not by the API after saving.
+    expect(problem({ currency: "zzz" })).toBe("ZZZ is not a currency. Use a code such as INR, USD or EUR.");
+    expect(problem({ ...hours, start: "08:00", timezone: "Not/AZone" })).toMatch(/^Not\/AZone is not a time zone we know/);
+    expect(problem({ ...hours, start: "08:00", timezone: "Europe/London" })).toBeNull();
     expect(problem({ kind: "number_above", path: "budget..x", value: "2" })).toMatch(/^Enter the number's name/);
     expect(problem({ kind: "number_above", path: "budget.change_percent", value: "2e3" })).toMatch(/^Enter the limit/);
   });

@@ -111,9 +111,32 @@ const words = (value: string) => {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };
 export const versionLabel = (status: string) => VERSION_LABEL[status] ?? words(status);
-/** "Virus scan: clean"; a file that was never scanned says so. */
-export const scanLabel = (status: string) =>
-  status === "not_scanned" ? "Virus scan not run" : `Virus scan: ${status.replaceAll("_", " ")}`;
+const SCAN_WORDS: Record<string, string> = { pending: "Virus scan: waiting" };
+/** Versions whose checks are over: a scan still "pending" on one never ran. */
+const ENDED = new Set(["rejected", "failed", "duplicate", "quarantined"]);
+/** "Virus scan: clean"; a file that was never scanned says so, and why. */
+export function scanLabel(scan: string, versionStatus?: string): string {
+  if (scan === "pending" && versionStatus && ENDED.has(versionStatus)) return "Not scanned: refused before the scan";
+  if (scan === "not_scanned") return "Virus scan not run";
+  return SCAN_WORDS[scan] ?? `Virus scan: ${scan.replaceAll("_", " ")}`;
+}
+
+const REASON: Record<string, string> = {
+  upload_missing: "The file never arrived. Upload it again.",
+  file_too_large: "The file is larger than the upload limit.",
+  size_mismatch: "The file changed while it was uploaded. Upload it again.",
+  empty_file: "The file is empty.",
+  unsupported_type: "Not a PNG, JPEG or WebP image.",
+  type_mismatch: "The file is not the kind its name says.",
+  unreadable_image: "The picture could not be read.",
+  inspect_timeout: "The picture took too long to read.",
+  unreadable_video: "The video could not be read.",
+  video_too_long: "The video is too long.",
+  scan_unavailable: "The virus check could not run. Try again later.",
+  malware_detected: "The virus check found something harmful.",
+};
+/** Why a version was not kept, in words. */
+export const versionReason = (reason: string) => REASON[reason] ?? words(reason);
 
 /** Versions still on their way through the upload checks. */
 export const IN_PROGRESS = new Set(["awaiting_upload", "verifying"]);

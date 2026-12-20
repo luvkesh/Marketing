@@ -52,7 +52,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   const pages = owner.getByTestId("site-page");
   const cart = pages.filter({ has: owner.getByText("/cart", { exact: true }) });
   await expect(cart.getByTestId("protected-why")).toContainText("Protected, never changed here:");
-  await expect(cart.getByTestId("protected-why")).toContainText("**/cart/** (always protected)");
+  await expect(cart.getByTestId("protected-why")).toContainText("every page under /cart (always protected)");
   await expect(cart.getByRole("link", { name: "Change this page" })).toHaveCount(0);
 
   // A zone the brand adds needs a second factor; then the page it covers is protected too.

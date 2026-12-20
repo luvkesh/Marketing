@@ -13,6 +13,22 @@ import { restoreVersion, saveProfile } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
+// The form's own labels for each field, so a comparison names them the same way.
+const FIELD_LABEL: Record<string, string> = {
+  legal_identity: "Registered company name",
+  industry: "Industry",
+  business_category: "Kind of business",
+  languages: "Languages",
+  business_models: "Who you sell to and how",
+  sales_channels: "Where you sell",
+  products_and_services_summary: "Products and services",
+  unique_selling_propositions: "Why customers choose you",
+  strengths: "Strengths",
+  weaknesses: "Weaknesses",
+  business_objectives_summary: "What the business wants to achieve",
+  marketing_history: "Marketing you have done before",
+  marketing_budget_summary: "Marketing budget, in words",
+};
 
 function show(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -61,8 +77,8 @@ export default async function CompanyProfile({
         title="Company profile"
         description="Who you are and how you sell. Your AI team reads this before it plans or writes a word. Every save is a version you can compare or restore."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <Card>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <Card className="min-w-0">
           {!canWrite ? (
             <p className="mb-4 text-[13px] text-fg-muted">Owners, admins and marketers change the profile.</p>
           ) : null}
@@ -126,7 +142,7 @@ export default async function CompanyProfile({
           </ActionForm>
           </fieldset>
         </Card>
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <h2 className="mb-3 font-medium">Versions</h2>
             {versions.length === 0 ? (
@@ -174,9 +190,9 @@ export default async function CompanyProfile({
                 <dl className="flex flex-col gap-3 text-sm">
                   {Object.entries(diff.changes).map(([field, change]) => (
                     <div key={field}>
-                      <dt className="font-medium">{human(field)}</dt>
-                      <dd className="text-fg-muted line-through">{show(change.before)}</dd>
-                      <dd>{show(change.after)}</dd>
+                      <dt className="font-medium">{FIELD_LABEL[field] ?? human(field)}</dt>
+                      <dd className="text-fg-muted line-through wrap-anywhere">{show(change.before)}</dd>
+                      <dd className="wrap-anywhere">{show(change.after)}</dd>
                     </div>
                   ))}
                 </dl>

@@ -1,13 +1,11 @@
 import type { components } from "@mos/api-client";
 import { Badge, Card } from "@mos/ui";
 
-import { checkLabel, currentReviews } from "@/lib/studio";
+import { checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
 type Review = components["schemas"]["QaReviewOut"];
 type Check = components["schemas"]["QaCheckOut"];
-
-
 
 function CheckRow({ check }: { check: Check }) {
   return (
@@ -22,7 +20,7 @@ function CheckRow({ check }: { check: Check }) {
         <ul className="flex flex-col gap-1 border-l-2 border-border pl-3 text-[13px]">
           {check.findings.map((f, i) => (
             <li key={i}>
-              <span className="font-medium">{f.field}</span>
+              <span className="font-medium">{checkFieldLabel(f.field)}</span>
               {f.severity ? <span className="text-fg-muted"> ({f.severity})</span> : null}: {f.rule}
               {f.excerpt ? <q className="block text-fg-muted">{f.excerpt}</q> : null}
               {f.suggestion ? <span className="block">Suggestion: {f.suggestion}</span> : null}

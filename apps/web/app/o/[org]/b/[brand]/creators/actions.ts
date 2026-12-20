@@ -32,6 +32,7 @@ export async function searchCreators(org: string, brand: string, _prev: FormStat
 }
 
 export async function addCreator(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  if (!text(form, "handle").replace(/^@/, "")) return { error: "Give the creator's handle, for example @goa_trips." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/creators", {
     params: { path: { org_id: org, brand_id: brand } },

@@ -41,10 +41,15 @@ def percent(growth: Decimal) -> str:
     return str((growth * 100).quantize(Decimal(1)))
 
 
+def _day(d: date) -> str:
+    """8 October 2026 → "8 Oct 2026", as the app writes days."""
+    return f"{d.day} {d:%b %Y}"
+
+
 def sentence(signal: TrendSignal) -> str:
     """What the signal rests on, in words, from its stored numbers."""
-    current = f"{signal.current_start} to {signal.current_end}"
-    previous = f"{signal.previous_start} to {signal.previous_end}"
+    current = f"{_day(signal.current_start)} to {_day(signal.current_end)}"
+    previous = f"{_day(signal.previous_start)} to {_day(signal.previous_end)}"
     clicks = signal.detail.get("current", {}).get("clicks")
     clicked = f" and {clicks} clicks" if clicks is not None else ""
     if signal.kind == "rising":

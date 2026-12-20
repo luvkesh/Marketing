@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
   // A long spec: setup, 90 days of sample orders, four page loads and a second-factor round
@@ -18,7 +18,12 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible({ timeout: 30_000 });
   // Real sales are still empty: sample orders are never added to them.
   await expect(page.getByText("No orders yet")).toBeVisible();
-  await page.getByRole("link", { name: "Show sample sales" }).click();
+  // The page refreshes itself after the sample orders are added; a click that lands during
+  // that refresh is dropped (CI showed the live page still open), so click until it opens.
+  await expect(async () => {
+    await page.getByRole("link", { name: "Show sample sales" }).click();
+    await expect(page).toHaveURL(/data=demo/, { timeout: 3_000 });
+  }).toPass();
   const totals = page.getByRole("region", { name: "Last 30 days" });
   await expect(totals.getByText("Demo data")).toBeVisible();
   await expect(totals.getByTestId("sales-totals")).toContainText(/₹[\d,]+\.\d\d from \d+ orders/);
@@ -35,7 +40,11 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/sales/);
-  await page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" }).click();
+  // Back on a freshly loaded page: a click before React owns the form is a plain form post,
+  // which shows no result (CI once lost "Key made." this way).
+  const makeKey = page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" });
+  await hydrated(makeKey);
+  await makeKey.click();
   const region = page.getByRole("region", { name: "Send orders from your systems" });
   // On a busy CI runner the button was still "Saving…" after the default 15 s (PR 447 notes);
   // six copies at once on four cores take about 2 s here. A key that is never made still fails.

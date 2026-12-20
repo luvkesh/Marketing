@@ -60,7 +60,7 @@ test("hero posts: posts doing better than usual, why in plain words, a new post 
   await reuse.getByRole("link", { name: "Open its brief" }).click();
   await owner.waitForURL(/\/studio\/briefs\//);
   await expect(owner.getByText("Monsoon getaways").first()).toBeVisible();
-  await expect(owner.getByText(/A new post like the linkedin post that went out on/).first()).toBeVisible();
+  await expect(owner.getByText(/A new post like the LinkedIn post that went out on/).first()).toBeVisible();
   await owner.goBack();
 
   // An ad started from the post: its creative is chosen in the draft form.

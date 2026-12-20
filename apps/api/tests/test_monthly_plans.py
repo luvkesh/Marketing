@@ -219,6 +219,8 @@ async def test_people_ask_for_a_month_and_approve_what_waits(
     assert problem(again) == (409, "plan_in_progress")
     gone = await d.t.call("marketer", "POST", "/monthly-plans", {"month": "2020-01-01"})
     assert problem(gone) == (422, "month_passed")
+    far = await d.t.call("marketer", "POST", "/monthly-plans", {"month": "9999-12-01"})
+    assert problem(far) == (422, "month_too_far")
     async with tenant_session(d.system, test_db.app_maker) as session:
         events = await session.scalars(
             select(OutboxEvent).where(OutboxEvent.entity_id == UUID(asked["id"]))

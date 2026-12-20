@@ -108,26 +108,28 @@ export default async function Workforce({
     <div className="flex flex-col gap-8">
       <header className="mos-glass flex flex-wrap items-center gap-7 p-6 sm:p-8">
         <Art name="ai-team" size={112} eager className="art-float shrink-0" />
-        <div className="min-w-0 flex-1">
+        {/* basis-64: on a phone the words go under the picture instead of squeezing beside it. */}
+        <div className="min-w-0 flex-1 basis-64">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI team</h1>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
             Your marketing department, switched on. They read, plan and draft. Nothing goes out until it passes your
             pauses, AI permissions and rules.
           </p>
-          <div role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-3">
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">AI helpers in use</p>
-              <p className="glass-stat-value">{active}</p>
+          {/* Plain figures, not boxes inside the header's glass (owner rule: no box in a box). */}
+          <dl role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <div className="min-w-0">
+              <dt className="glass-stat-label">AI helpers in use</dt>
+              <dd className="glass-stat-value">{active}</dd>
             </div>
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">Runs, last {view.days} days</p>
-              <p className="glass-stat-value">{runs}</p>
+            <div className="min-w-0">
+              <dt className="glass-stat-label">Runs, last {view.days} days</dt>
+              <dd className="glass-stat-value">{runs}</dd>
             </div>
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">AI cost, last {view.days} days</p>
-              <p className="glass-stat-value">{spendLabel(spend)}</p>
+            <div className="min-w-0">
+              <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
+              <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </header>
 

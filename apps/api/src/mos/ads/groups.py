@@ -84,8 +84,8 @@ async def ad_readiness(session: AsyncSession, c: AdCampaign, rules: Ads) -> Read
     if c.objective not in rules.ad_objectives:
         return Readiness(
             True,
-            f"{rules.name} {c.objective} campaigns launch without an ad made here "
-            "(not built for this objective)",
+            f"{rules.name} campaigns with this aim launch without an ad made here "
+            "(not built for this aim yet)",
         )
     if not c.destination_url:
         return Readiness(False, "the ad needs a destination: where it links to")

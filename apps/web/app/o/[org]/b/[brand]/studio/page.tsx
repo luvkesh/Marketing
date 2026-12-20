@@ -126,7 +126,11 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   ))}
                 </Select>
               </Field>
-              <Field id="key-messages" label="Key messages (optional)" hint="One per line.">
+              <Field
+                id="key-messages"
+                label="Key messages (optional)"
+                hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
+              >
                 <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
               </Field>
               <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">

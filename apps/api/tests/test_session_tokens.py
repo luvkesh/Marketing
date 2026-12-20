@@ -16,7 +16,7 @@ from mos.core.config import Settings
 from mos.core.errors import ProblemError
 from mos.iam import auth as iam_auth
 from mos.iam import sessions, two_step
-from mos.iam.auth import EitherVerifier, SessionTokenVerifier, TokenVerifier
+from mos.iam.auth import EitherVerifier, SessionTokenVerifier, TokenVerifier, signed_with_one_of
 from tests.conftest import DbHandles
 from tests.helpers import AUDIENCE, ISSUER, KEY, OTHER_KEY, make_client, token
 
@@ -37,7 +37,7 @@ def session_token(sub: str, sid: str | None = "session_1", **overrides: object) 
         claims["sid"] = sid
     key = overrides.pop("key", KEY)
     claims.update(overrides)
-    return jwt.encode(claims, key, algorithm="RS256")  # type: ignore[arg-type]
+    return jwt.encode(claims, key, algorithm="RS256", headers={"kid": "session_key"})  # type: ignore[arg-type]
 
 
 def verifiers() -> tuple[TokenVerifier, SessionTokenVerifier]:
@@ -88,9 +88,12 @@ def test_a_session_token_without_a_session_is_refused() -> None:
         session.verify(session_token("user_A", sid=None))
 
 
-def test_either_verifier_picks_by_issuer() -> None:
+IS_SESSION = signed_with_one_of(lambda: {"session_key"})
+
+
+def test_either_verifier_picks_by_signing_key() -> None:
     hosted, session = verifiers()
-    either = EitherVerifier(hosted, session)
+    either = EitherVerifier(hosted, session, IS_SESSION)
     assert either.verify(token("user_A")).session_id is None
     assert either.verify(session_token("user_A")).session_id == "session_1"
     with pytest.raises(ProblemError):
@@ -134,7 +137,10 @@ async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
         environment="ci", two_step_provider="local", step_up_provider_requires_mfa=True
     )
     async for c in make_client(
-        test_db, settings=settings, verifier=EitherVerifier(hosted, session), second_factors=FACTORS
+        test_db,
+        settings=settings,
+        verifier=EitherVerifier(hosted, session, IS_SESSION),
+        second_factors=FACTORS,
     ):
         yield c
 

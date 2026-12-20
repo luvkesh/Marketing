@@ -48,7 +48,7 @@ class Twin:
     codes: dict[str, str] = field(default_factory=dict)  # authorization code -> user id
     resets: dict[str, str] = field(default_factory=dict)  # reset token -> user id
     key: rsa.RSAPrivateKey = field(
-        default_factory=lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        default_factory=lambda: rsa.generate_private_key(public_exponent=65537, key_size=3072)
     )
 
     def by_email(self, email: str) -> TwinUser | None:

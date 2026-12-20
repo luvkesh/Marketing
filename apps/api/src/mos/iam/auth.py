@@ -187,21 +187,38 @@ class SessionTokenVerifier:
 
 
 class EitherVerifier:
-    """The hosted sign-in's tokens or the own screens' session tokens, told apart by their
-    (not yet verified) issuer; each is then verified in full by its own verifier."""
+    """The hosted sign-in's tokens or the own screens' session tokens. ``is_session`` tells
+    them apart by the token's signing key (its header's ``kid`` among WorkOS's session keys);
+    nothing in the token is trusted before the chosen verifier checks it in full."""
 
-    def __init__(self, hosted: TokenVerifier, session: SessionTokenVerifier) -> None:
+    def __init__(
+        self,
+        hosted: TokenVerifier,
+        session: SessionTokenVerifier,
+        is_session: Callable[[str], bool],
+    ) -> None:
         self.hosted = hosted
         self.session = session
+        self.is_session = is_session
 
     def verify(self, token: str) -> Claims:
-        try:
-            issuer = jwt.decode(token, options={"verify_signature": False}).get("iss")
-        except jwt.PyJWTError as exc:
-            raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
-        if issuer == self.session.issuer:
+        if self.is_session(token):
             return self.session.verify(token)
         return self.hosted.verify(token)
+
+
+def signed_with_one_of(keys: Callable[[], set[str]]) -> Callable[[str], bool]:
+    """Whether a token's header names one of these key ids. A token without a readable
+    header, or keys that cannot be fetched, count as no."""
+
+    def check(token: str) -> bool:
+        try:
+            kid = jwt.get_unverified_header(token).get("kid")
+            return isinstance(kid, str) and kid in keys()
+        except (jwt.PyJWTError, jwt.PyJWKClientError):
+            return False
+
+    return check
 
 
 def workos_user_email(api_key: str, base_url: str, ttl_seconds: float = 3600.0) -> EmailLookup:
@@ -255,13 +272,20 @@ def product_verifier(settings: Settings) -> Verifier | None:
     client = str(settings.auth_session_client_id)
     jwks: list[PyJWKClient] = []
 
-    def resolve(token: str) -> Any:
+    def resolve_client() -> PyJWKClient:
         if not jwks:
             url = f"{settings.workos_api_url.rstrip('/')}/sso/jwks/{client}"
             jwks.append(
                 PyJWKClient(url, cache_keys=True, lifespan=3600, headers={"User-Agent": _AGENT})
             )
-        return jwks[0].get_signing_key_from_jwt(token).key
+        return jwks[0]
+
+    def resolve(token: str) -> Any:
+        return resolve_client().get_signing_key_from_jwt(token).key
+
+    def session_keys() -> set[str]:
+        resolve_client()
+        return {k.key_id for k in jwks[0].get_jwk_set().keys if k.key_id}
 
     session = SessionTokenVerifier(
         issuer=issuer,
@@ -272,7 +296,7 @@ def product_verifier(settings: Settings) -> Verifier | None:
             settings.workos_api_key.get_secret_value(), settings.workos_api_url
         ),
     )
-    return EitherVerifier(hosted, session)
+    return EitherVerifier(hosted, session, signed_with_one_of(session_keys))
 
 
 def verifier_from_settings(settings: Settings, audience: str | None = None) -> TokenVerifier | None:

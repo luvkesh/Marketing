@@ -102,6 +102,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
     "season-events/": "season_event",
+    "draft-notes/": "draft_note",
     "scheduled-tasks/": "scheduled_task",
     "video-jobs/": "video_job",
     "photo-posts/": "photo_post",
@@ -689,6 +690,14 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
     assert drafted.status_code == 201, drafted.text
+    noted = {
+        "subject_type": "channel_adaptation",
+        "subject_id": drafted.json()["id"],
+        "field": "text",
+        "kind": "comment",
+        "body": MARKER,
+    }
+    await t.made("marketer", "POST", "/draft-notes", noted)
 
     social = await connect(t, "simulated_instagram", f"b-ig-{uuid4().hex[:8]}")
     post = await approved_adaptation(t, test_db)

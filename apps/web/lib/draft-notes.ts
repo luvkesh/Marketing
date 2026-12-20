@@ -1,0 +1,96 @@
+import type { components } from "@mos/api-client";
+
+import { fieldLabel } from "./adaptation";
+
+export type DraftNote = components["schemas"]["DraftNoteOut"];
+export type NoteSubject = "master_content" | "channel_adaptation";
+
+const MASTER_LABEL: Record<string, string> = {
+  concept: "The idea",
+  headline: "Headline",
+  core_message: "Main message",
+  body: "Text",
+  cta: "What readers should do",
+};
+
+/** A field of a version in plain words; a list item (`posts[1]`) is numbered from 1. */
+export function noteFieldLabel(subject: NoteSubject, field: string): string {
+  if (subject === "master_content") return MASTER_LABEL[field] ?? fieldLabel(field);
+  const item = /^([a-z_]+)\[(\d+)\]$/.exec(field);
+  return item ? `${fieldLabel(item[1]!)} ${Number(item[2]) + 1}` : fieldLabel(field);
+}
+
+/** The version's texts a note can be written on, in the order shown. */
+export function noteFields(
+  subject: NoteSubject,
+  texts: Record<string, string | string[] | null | undefined>,
+): { field: string; label: string; text: string }[] {
+  const out: { field: string; label: string; text: string }[] = [];
+  for (const [name, value] of Object.entries(texts)) {
+    if (Array.isArray(value)) {
+      value.forEach((text, i) => {
+        const field = `${name}[${i}]`;
+        out.push({ field, label: noteFieldLabel(subject, field), text });
+      });
+    } else if (value) {
+      out.push({ field: name, label: noteFieldLabel(subject, name), text: value });
+    }
+  }
+  return out;
+}
+
+export interface Segment {
+  text: string;
+  /** The open note whose passage this is. */
+  noteId?: string;
+}
+
+/**
+ * A text cut into plain and marked pieces: the passage of each open note on this field,
+ * where it is found. Passages that overlap one already marked are left unmarked.
+ */
+export function segments(text: string, notes: Pick<DraftNote, "id" | "quote">[]): Segment[] {
+  const spans: { start: number; end: number; id: string }[] = [];
+  for (const note of notes) {
+    if (!note.quote) continue;
+    const start = text.indexOf(note.quote);
+    if (start < 0) continue;
+    const end = start + note.quote.length;
+    if (spans.some((s) => start < s.end && s.start < end)) continue;
+    spans.push({ start, end, id: note.id });
+  }
+  spans.sort((a, b) => a.start - b.start);
+  const out: Segment[] = [];
+  let at = 0;
+  for (const span of spans) {
+    if (span.start > at) out.push({ text: text.slice(at, span.start) });
+    out.push({ text: text.slice(span.start, span.end), noteId: span.id });
+    at = span.end;
+  }
+  if (at < text.length || out.length === 0) out.push({ text: text.slice(at) });
+  return out;
+}
+
+type Tone = "neutral" | "success" | "warning" | "danger" | "info";
+
+/** Where a note stands, in plain words. */
+export function noteStatus(note: DraftNote, versionOf: Record<string, number>): { label: string; tone: Tone } {
+  if (note.status === "applied") {
+    const version = note.applied_in_id ? versionOf[note.applied_in_id] : undefined;
+    return { label: version ? `Changed in version ${version}` : "Changed", tone: "success" };
+  }
+  if (note.status === "answered") return { label: "Answered", tone: "info" };
+  if (note.status === "dismissed") return { label: "Set aside", tone: "neutral" };
+  if (note.kind === "suggestion" && note.fits === false) return { label: "Text has changed", tone: "warning" };
+  return { label: "Open", tone: "warning" };
+}
+
+/** The open suggestions that can go into the listed version, oldest first. */
+export const applicable = (notes: DraftNote[]): DraftNote[] =>
+  notes.filter((n) => n.kind === "suggestion" && n.status === "open" && n.fits === true);
+
+export const NOTE_EVENT = "mos:note-quote";
+export interface NoteQuote {
+  field: string;
+  quote: string;
+}

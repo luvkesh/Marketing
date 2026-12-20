@@ -751,3 +751,101 @@ class PhotoPost(IdMixin, TimestampMixin, Base):
     calendar_entry_id: Mapped[UUID]
     started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     data_realm: Mapped[str] = mapped_column(String(10))
+
+
+NOTE_SUBJECTS = ("master_content", "channel_adaptation")
+NOTE_KINDS = ("comment", "suggestion")
+NOTE_STATUSES = (
+    "open",  # waits for the writer
+    "applied",  # a newer version carries the change it asked for (applied_in_id)
+    "answered",  # the writer replied instead of changing the text
+    "dismissed",  # set aside by a person, or closed when the content was decided
+)
+NOTE_ACTORS = ("user", "agent", "system")
+MAX_OPEN_NOTES = 50
+MAX_NOTE_TEXT = 2000
+
+
+class DraftNote(IdMixin, TimestampMixin, Base):
+    """A reviewer's comment on a draft, or a suggested change to it: the exact passage of
+    one field (``quote``) and the text to put in its place (``replacement``). A note belongs
+    to the content it was written on, the brief's master content or one channel format of
+    it, not to one version, so it stays open across versions until a version carries it
+    (``applied``), the writer answers it or a person sets it aside. Versions keep their
+    content fixed: applying a suggestion writes a new version."""
+
+    __tablename__ = "draft_note"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        CheckConstraint(_in("subject_type", NOTE_SUBJECTS), name="subject_valid"),
+        CheckConstraint(
+            "(subject_type = 'channel_adaptation') = (channel IS NOT NULL)"
+            " AND (channel IS NULL) = (format IS NULL)",
+            name="adaptation_names_its_format",
+        ),
+        CheckConstraint(_in("kind", NOTE_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", NOTE_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(kind = 'suggestion') = (replacement IS NOT NULL)"
+            " AND (kind <> 'suggestion' OR quote IS NOT NULL)"
+            " AND (kind <> 'comment' OR body IS NOT NULL)",
+            name="says_what_it_asks",
+        ),
+        CheckConstraint(
+            "(status = 'applied') = (applied_in_id IS NOT NULL)",
+            name="applied_names_its_version",
+        ),
+        CheckConstraint("status <> 'answered' OR reply IS NOT NULL", name="answered_has_reply"),
+        CheckConstraint(
+            "(reply IS NULL) = (replied_at IS NULL)"
+            " AND (reply IS NULL) = (replied_by_type IS NULL)",
+            name="reply_names_its_writer",
+        ),
+        CheckConstraint(
+            "(status IN ('applied', 'dismissed')) = (resolved_at IS NOT NULL)"
+            " AND (resolved_at IS NULL) = (resolved_by_type IS NULL)",
+            name="resolved_has_time",
+        ),
+        CheckConstraint(
+            "replied_by_type IS NULL OR " + _in("replied_by_type", NOTE_ACTORS),
+            name="replier_valid",
+        ),
+        CheckConstraint(
+            "resolved_by_type IS NULL OR " + _in("resolved_by_type", NOTE_ACTORS),
+            name="resolver_valid",
+        ),
+        Index("ix_draft_note_line", "brief_id", "subject_type", "channel", "format", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    subject_type: Mapped[str] = mapped_column(String(20))
+    brief_id: Mapped[UUID]
+    channel: Mapped[str | None] = mapped_column(String(20))
+    format: Mapped[str | None] = mapped_column(String(30))
+    # The version it was written on (master content or adaptation; no FK across the two).
+    made_on_id: Mapped[UUID]
+    made_on_version: Mapped[int] = mapped_column(Integer)
+    # A field of the version: ``body``, ``caption``, or ``hashtags[2]`` for a list item.
+    field: Mapped[str] = mapped_column(String(60))
+    kind: Mapped[str] = mapped_column(String(12))
+    quote: Mapped[str | None] = mapped_column(Text)
+    replacement: Mapped[str | None] = mapped_column(Text)
+    body: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="open")
+    author_user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    reply: Mapped[str | None] = mapped_column(Text)
+    replied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    replied_by_type: Mapped[str | None] = mapped_column(String(10))
+    # A person, or the agent run that answered.
+    replied_by_id: Mapped[UUID | None]
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_by_type: Mapped[str | None] = mapped_column(String(10))
+    resolved_by_id: Mapped[UUID | None]
+    # The version that carries an applied suggestion.
+    applied_in_id: Mapped[UUID | None]

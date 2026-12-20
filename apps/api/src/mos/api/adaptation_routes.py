@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.creative import adaptations as svc
+from mos.creative import draft_notes
 from mos.creative.models import MAX_ADAPTATION_ASSETS, ChannelAdaptation
 from mos.website import trend_flow
 
@@ -164,6 +165,9 @@ async def move_adaptation(
             note=body.note,
             now=datetime.now(UTC),
         )
+        if row.status in ("approved", "rejected"):
+            # Deciding settles the notes still open on it.
+            await draft_notes.close(session, s.ctx, row)
         if row.status == "approved":
             # A trend page goes on by itself after each approval (backlog 6.9.3).
             await trend_flow.after_approval(session, store, s.brand_id, row.calendar_entry_id)

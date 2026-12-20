@@ -10,14 +10,14 @@ lead score read, without scanning the brand's rows.
 - ``ix_community_comment_author``: one author's messages (a WhatsApp contact's).
 
 Revision ID: 0290
-Revises: 0245
+Revises: 0305
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0290"
-down_revision = "0245"
+down_revision = "0305"
 branch_labels = None
 depends_on = None
 

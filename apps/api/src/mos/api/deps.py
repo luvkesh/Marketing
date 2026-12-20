@@ -66,6 +66,9 @@ async def get_principal(
         raise ProblemError(401, "unauthenticated", "bearer token required")
     claims = verifier.verify(creds.credentials)
     settings: Settings = request.app.state.settings
+    if claims.client_id is not None and claims.client_id in settings.admin_client_ids:
+        # The operator's admin sign-in is no use on the product API.
+        raise ProblemError(401, "unauthenticated", "admin sign-in tokens are for /admin only")
     await enforce_request_limit(
         request.app.state.rate_limiter,
         subject_key(claims.issuer, claims.subject),
@@ -98,6 +101,7 @@ def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
         max_age_seconds=settings.step_up_max_age_seconds,
         acr_values=settings.step_up_acr_values,
         amr_values=settings.step_up_amr_values,
+        provider_requires_mfa=settings.step_up_provider_requires_mfa,
     )
     return StepUp(principal.authentication, policy)
 
@@ -205,12 +209,23 @@ def get_platform_admin(
         raise ProblemError(401, "unauthenticated", "admin bearer token required")
     claims = verifier.verify(creds.credentials)
     settings: Settings = request.app.state.settings
+    if settings.admin_client_ids and claims.client_id not in settings.admin_client_ids:
+        # Same audience as the product (WorkOS): only the admin sign-in's own client counts.
+        raise ProblemError(401, "unauthenticated", "sign in through the admin sign-in")
     if claims.subject not in settings.platform_admin_subjects:
-        raise ProblemError(403, "not_platform_admin", "this account is not a platform admin")
+        # The subject is given back so the operator can add it to the allow list
+        # (MOS_PLATFORM_ADMIN_SUBJECTS); it names only the caller's own account.
+        raise ProblemError(
+            403,
+            "not_platform_admin",
+            "this account is not a platform admin",
+            {"subject": claims.subject},
+        )
     policy = step_up.StepUpPolicy(
         max_age_seconds=settings.admin_session_max_age_seconds,
         acr_values=settings.step_up_acr_values,
         amr_values=settings.step_up_amr_values,
+        provider_requires_mfa=settings.step_up_provider_requires_mfa,
     )
     step_up.require(claims.authentication, policy, datetime.now(UTC), "platform.admin")
     return PlatformAdmin(subject=claims.subject, email=claims.email)

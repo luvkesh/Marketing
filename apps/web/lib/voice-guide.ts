@@ -70,6 +70,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
   website:
     "This is Website. See how your pages are doing, and review every change before it goes live. Checkout, account and legal pages are never touched.",
+  inbox:
+    "This is Inbox. Comments, WhatsApp messages, reviews and community threads that wait for you, in one queue, most urgent first. Reply or set them aside right here.",
   community:
     "This is Comments and messages. Comments on your posts and messages to your WhatsApp number, in one place. Replies are written and sent by people.",
   conversations:

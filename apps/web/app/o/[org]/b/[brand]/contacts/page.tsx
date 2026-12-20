@@ -312,12 +312,12 @@ export default async function Contacts({
                 {pages.line ? <span className="text-fg-muted">{pages.line}</span> : null}
                 {pages.newer !== null ? (
                   <Link className="text-accent hover:underline" href={listHref(base, filter, pages.newer)}>
-                    Newer
+                    Newer contacts
                   </Link>
                 ) : null}
                 {pages.older !== null ? (
                   <Link className="text-accent hover:underline" href={listHref(base, filter, pages.older)}>
-                    Older
+                    Older contacts
                   </Link>
                 ) : null}
               </nav>

@@ -7,6 +7,7 @@ import { MoneyByCampaign, MoneyCompared } from "@/components/money-comparison";
 import { api, data } from "@/lib/api";
 import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
 import { formatMinor } from "@/lib/money";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
 
 /** A number with its model and window right under it, never one without the other. */
@@ -70,7 +71,7 @@ export default async function Money({
   const client = await api(base);
   const model = modelOf(query.model);
   const path = { org_id: org, brand_id: brand };
-  const [found, compared, campaigns] = await Promise.all([
+  const [found, compared, campaigns, currency] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial", { params: { path, query: { days, data_realm: realm } } })
       .then((r) => data(r, base)),
@@ -84,8 +85,9 @@ export default async function Money({
         params: { path, query: { days, data_realm: realm, model } },
       })
       .then((r) => data(r, base)),
+    defaultCurrency(client, org),
   ]);
-  const words = labels(found);
+  const words = labels(found, currency);
   const search = (over: { days?: number; demo?: boolean; model?: string }) => {
     const q = new URLSearchParams();
     if (over.demo ?? demo) q.set("data", "demo");
@@ -99,14 +101,14 @@ export default async function Money({
     <>
       <PageHeader
         title="Money"
-        description="What you spent, what you sold, and what each rupee of marketing brought back. Sales come from your own orders, after refunds, never from ad platforms' counts."
+        description="What you spent, what you sold, and what your marketing money brought back. Sales come from your own orders, after refunds, never from ad platforms' counts."
       />
       <Card role="region" aria-labelledby="money-window" className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="money-window" className="font-medium">
             Last {days} days
           </h2>
-          {demo ? <Badge tone="warning">demo</Badge> : null}
+          {demo ? <Badge tone="warning">Demo data</Badge> : null}
           <nav aria-label="Period" className="mos-segmented">
             {WINDOWS.map((d) =>
               d === days ? (

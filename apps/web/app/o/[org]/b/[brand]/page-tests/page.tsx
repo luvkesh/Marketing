@@ -94,7 +94,13 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
       {canWrite ? <NewTest org={org} brand={brand} pages={pages} /> : null}
       {tests.length === 0 ? (
         <Card>
-          <EmptyState title="No page tests yet">Make one above to try a new version of a page.</EmptyState>
+          <EmptyState title="No page tests yet">
+            {canWrite && pages.some((s) => s.pages.length > 0)
+              ? "Make one above to try a new version of a page."
+              : canWrite
+                ? "Connect your website first; then you can try a new version of one of its pages here."
+                : "A test appears here once an owner, admin or marketer makes one."}
+          </EmptyState>
         </Card>
       ) : (
         <ul className="flex flex-col gap-3" data-testid="page-tests">

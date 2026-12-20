@@ -56,8 +56,8 @@ describe("contact list filters", () => {
 
   it("says which part of the list is shown", () => {
     expect(pageLine(40, 1, 40)).toEqual({ line: "", newer: null, older: null });
-    expect(pageLine(1204, 2, 100)).toEqual({ line: "Showing 101 to 200 of 1,204", newer: 1, older: 3 });
-    expect(pageLine(1204, 13, 4)).toEqual({ line: "Showing 1,201 to 1,204 of 1,204", newer: 12, older: null });
+    expect(pageLine(1204, 2, 100)).toEqual({ line: "Contacts 101 to 200 of 1,204, newest first.", newer: 1, older: 3 });
+    expect(pageLine(1204, 13, 4)).toEqual({ line: "Contacts 1,201 to 1,204 of 1,204, newest first.", newer: 12, older: null });
     expect(pageLine(10, 3, 0)).toEqual({ line: "", newer: 2, older: null });
   });
 });

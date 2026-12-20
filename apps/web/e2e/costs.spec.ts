@@ -28,15 +28,15 @@ test("costs: an agent's model calls are attributed to its department, agent and 
   const byDepartment = page.getByRole("region", { name: "Costs by department" });
   // Cells: name, cost, share, calls, attempts, input tokens, output tokens. The fake model
   // provider used locally and in CI is free, so the cost is zero and has no share.
-  const analytics = byDepartment.getByRole("row", { name: /^Analytics/ });
-  await expect(analytics.getByRole("cell")).toHaveText(["Analytics", "$0.00", "–", "1", "1", /^[1-9][\d,]*$/, /^[1-9][\d,]*$/]);
+  const analytics = byDepartment.getByRole("row", { name: /^Reporting/ });
+  await expect(analytics.getByRole("cell")).toHaveText(["Reporting", "$0.00", "–", "1", "1", /^[1-9][\d,]*$/, /^[1-9][\d,]*$/]);
   const total = byDepartment.getByRole("row", { name: /^Total \(USD\)/ });
   await expect(total.getByRole("cell").nth(3)).toHaveText("1");
   await expect(total.getByRole("cell").nth(5)).toHaveText(await analytics.getByRole("cell").nth(5).innerText());
 
   await page.getByLabel("Group by").selectOption({ label: "AI team member" });
   await page.getByRole("button", { name: "Show" }).click();
-  await expect(page.getByRole("region", { name: "Costs by AI team member" }).getByRole("row", { name: /^d10\.data_analyst@1/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Costs by AI team member" }).getByRole("row", { name: /^Data analyst \(version 1\)/ })).toBeVisible();
 
   await page.getByLabel("Group by").selectOption({ label: "Brand" });
   await page.getByLabel("AI use for").selectOption({ label: "The whole organization" });

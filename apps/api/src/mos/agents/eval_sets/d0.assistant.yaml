@@ -124,6 +124,9 @@ cases:
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
+    - key: inbox
+      description: 'Inbox: comments, WhatsApp messages, reviews and community threads waiting for you, most urgent first.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
@@ -663,6 +666,9 @@ cases:
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
+    - key: inbox
+      description: 'Inbox: comments, WhatsApp messages, reviews and community threads waiting for you, most urgent first.'
       record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'

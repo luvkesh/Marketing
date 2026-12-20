@@ -150,7 +150,7 @@ export function listHref(base: string, f: ContactFilter, page = 1, path = "conta
   return `${base}/${path}${s ? `?${s}` : ""}`;
 }
 
-/** "Showing 101 to 200 of 1,204" and the pages either side, if any. */
+/** "Contacts 101 to 200 of 1,204, newest first." and the pages either side, if any. */
 export function pageLine(
   total: number,
   page: number,
@@ -160,7 +160,7 @@ export function pageLine(
   if (total === 0 || shown === 0) return { line: "", newer: page > 1 ? page - 1 : null, older: null };
   const from = (page - 1) * CONTACTS_PER_PAGE + 1;
   const to = from + shown - 1;
-  const line = total <= CONTACTS_PER_PAGE && page === 1 ? "" : `Showing ${n(from)} to ${n(to)} of ${n(total)}`;
+  const line = total <= CONTACTS_PER_PAGE && page === 1 ? "" : `Contacts ${n(from)} to ${n(to)} of ${n(total)}, newest first.`;
   return {
     line,
     newer: page > 1 ? page - 1 : null,

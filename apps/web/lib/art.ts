@@ -3,6 +3,8 @@
  * Which icon each menu group, page, setup step and quick goal shows. Icons are decoration only (alt=""), so nothing here carries
  * meaning a screen reader would miss.
  */
+import type { CSSProperties } from "react";
+
 import type { NavIcon } from "@/lib/nav";
 
 export const ART = [
@@ -107,6 +109,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   website: "globe",
   "page-tests": "flask-conical",
+  inbox: "inbox",
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
@@ -186,6 +189,15 @@ export const CADENCE_ART: Record<string, ArtName> = {
 
 export function artSrc(name: ArtName, small = false): string {
   return `/art/icons/${small ? "sm/" : ""}${name}.webp`;
+}
+
+/**
+ * For a page outside the app shell (the platform admin area): the `--page-art` custom property
+ * that shows `name` beside its PageHeader title and in its empty states (css/app.css). Put it on
+ * an element that also carries `data-page-art`.
+ */
+export function pageArtStyle(name: ArtName): CSSProperties {
+  return { "--page-art": `url("${artSrc(name)}")` } as CSSProperties;
 }
 
 /** The CSS value the app shell sets as --page-art for a page, or undefined for none. */

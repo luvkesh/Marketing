@@ -2,14 +2,14 @@ import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { PollRefresh } from "@/components/poll-refresh";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { platformLabel } from "@/lib/integrations";
 import { IN_FLIGHT, languageLabel, previewOf, sourceLine, templateStatus } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** One template: what a recipient would see, where it came from and Meta's review. */
 export default async function TemplatePage({
@@ -18,6 +18,8 @@ export default async function TemplatePage({
   params: Promise<{ org: string; brand: string; template: string }>;
 }) {
   const { org, brand, template: templateId } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp/${templateId}`);
   const path = { org_id: org, brand_id: brand };

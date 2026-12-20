@@ -1,0 +1,125 @@
+import type { Tone } from "@mos/ui";
+
+import { CHANNEL_LABEL as REVIEW_CHANNEL } from "@/lib/reviews";
+
+/**
+ * One inbox (Reach idea 6): comments, WhatsApp messages, reviews and community threads that
+ * wait for the brand, in one queue. The API sets each item's urgency in code; this file only
+ * names things in plain words.
+ */
+
+export type InboxKind = "comment" | "message" | "review" | "thread";
+export type InboxUrgency = "needs_person" | "complaint" | "question" | "other";
+
+/** Who may reply or set an item aside: the people who answer customers. */
+export const INBOX_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+
+export const KIND_LABEL: Readonly<Record<InboxKind, string>> = {
+  comment: "Comment",
+  message: "WhatsApp message",
+  review: "Review",
+  thread: "Community thread",
+};
+
+const URGENCY: Readonly<Record<InboxUrgency, { label: string; tone: Tone }>> = {
+  needs_person: { label: "Needs a person", tone: "danger" },
+  complaint: { label: "Complaint", tone: "warning" },
+  question: { label: "Question", tone: "info" },
+  other: { label: "New", tone: "neutral" },
+};
+
+export function urgencyLabel(urgency: string): { label: string; tone: Tone } {
+  return URGENCY[urgency as InboxUrgency] ?? { label: urgency, tone: "neutral" };
+}
+
+const PROGRESS: Readonly<Record<string, { label: string; tone: Tone } | null>> = {
+  none: null,
+  draft: { label: "A draft waits for approval", tone: "warning" },
+  replying: { label: "Reply on its way", tone: "info" },
+};
+
+export function progressLabel(progress: string): { label: string; tone: Tone } | null {
+  return PROGRESS[progress] ?? null;
+}
+
+const CHANNEL: Readonly<Record<string, string>> = {
+  ...REVIEW_CHANNEL,
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  threads: "Threads",
+  youtube: "YouTube",
+  whatsapp: "WhatsApp",
+  reddit: "Reddit",
+  discord: "Discord",
+  stackexchange: "Stack Exchange",
+  hackernews: "Hacker News",
+  web: "The web",
+};
+
+export function channelName(channel: string): string {
+  return CHANNEL[channel] ?? channel.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+}
+
+/** The key of the channel's official logo (lib/channel-brands.ts), where it has one. */
+export function logoKey(channel: string): string {
+  return channel === "google_business" ? "google" : channel;
+}
+
+/** The filter tabs: everything, then by kind; `urgency` narrows to what needs a person. */
+export const KIND_FILTERS: readonly { value: "" | InboxKind; label: string }[] = [
+  { value: "", label: "Everything" },
+  { value: "comment", label: "Comments" },
+  { value: "message", label: "WhatsApp" },
+  { value: "review", label: "Reviews" },
+  { value: "thread", label: "Community threads" },
+];
+
+export function kindFilter(value: string | undefined): "" | InboxKind {
+  return KIND_FILTERS.find((f) => f.value === value)?.value ?? "";
+}
+
+/** The link to a filtered inbox, keeping the other filter. */
+export function inboxHref(base: string, kind: string, needsPerson: boolean): string {
+  const query = new URLSearchParams();
+  if (kind) query.set("kind", kind);
+  if (needsPerson) query.set("urgency", "needs_person");
+  const q = query.toString();
+  return `${base}/inbox${q ? `?${q}` : ""}`;
+}
+
+/** Where the item's full page is, with every tool it has there. */
+export function ownPage(base: string, kind: InboxKind): { href: string; label: string } {
+  if (kind === "review") return { href: `${base}/reviews`, label: "Open in Reviews" };
+  if (kind === "thread") return { href: `${base}/conversations`, label: "Open in Community threads" };
+  return { href: `${base}/community`, label: "Open in Comments & messages" };
+}
+
+/** "3 waiting, 1 needs a person", for the page's summary line. */
+export function summary(counts: Readonly<Record<string, number>>): string {
+  const all = counts.all ?? 0;
+  if (all === 0) return "Nothing is waiting.";
+  const person = counts.needs_person ?? 0;
+  const head = `${all} waiting`;
+  return person ? `${head}, ${person} ${person === 1 ? "needs" : "need"} a person.` : `${head}.`;
+}
+
+/** The longest reply each kind takes here: WhatsApp 4,096 characters, Google Play 350. */
+export function replyLimit(kind: InboxKind, channel: string): number | undefined {
+  if (kind === "message") return 4096;
+  if (kind === "review" && channel === "google_play") return 350;
+  return undefined;
+}
+
+/** A WhatsApp message can be answered from here only inside the 24-hour window. */
+export function canReplyNow(item: { kind: string; contact_id?: string | null; window_closes_at?: string | null }, now: number): boolean {
+  if (item.kind !== "message") return item.kind !== "thread";
+  if (!item.contact_id || !item.window_closes_at) return false;
+  return Date.parse(item.window_closes_at) > now;
+}
+
+/** "escalation_terms@1: refund or compensation (refund)" without the rule's code name. */
+export function whyText(why: string): string {
+  return why.replace(/^[a-z_]+@\d+:\s*/, "");
+}

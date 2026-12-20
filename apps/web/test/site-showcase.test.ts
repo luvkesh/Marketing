@@ -34,7 +34,7 @@ const POWER_PAGE: Record<string, string> = {
   "Page tests": "page-tests",
   Money: "money",
   Leads: "leads",
-  "One inbox": "community",
+  "One inbox": "inbox",
   "What customers say": "voice",
   Creators: "creators",
   "Scheduled tasks": "schedules",
@@ -80,6 +80,14 @@ describe("landing page showcase", () => {
     const details = Object.values(CHAPTERS).flatMap((c) => c.details);
     for (const icon of [...TEAM, ...POWERS, ...STEPS, ...details].map((x) => x.icon)) {
       expect(existsSync(join(ROOT, "public", "art", "icons", `${icon}.webp`)), icon).toBe(true);
+    }
+  });
+
+  it("gives every specialist a 3D superhero of its own", () => {
+    const heroes = TEAM.map((t) => t.hero);
+    expect(new Set(heroes).size).toBe(TEAM.length);
+    for (const hero of heroes) {
+      expect(existsSync(join(ROOT, "public", "art", "heroes", `${hero}.webp`)), hero).toBe(true);
     }
   });
 

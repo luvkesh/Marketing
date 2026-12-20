@@ -754,3 +754,22 @@
     transition: none;
   }
 }
+
+/* Stands in for a picture from another site that the browser could not load (SitePicture). */
+.mos-picture-missing {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 4.5rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--color-fg-muted) 45%, transparent);
+  background: color-mix(in srgb, var(--color-fg-muted) 8%, transparent);
+  color: var(--color-fg-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}

@@ -4,6 +4,7 @@ import {
   Button,
   ChipChoice,
   ChipInput,
+  SitePicture,
   HintBubble,
   Orbit,
   PictureChoice,
@@ -29,7 +30,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Inbox } from "lucide-react";
+import { ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -492,7 +493,7 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
                 <div className="flex flex-wrap gap-2">
                   <label className="mos-chip">
                     <input type="checkbox" name="lib_yes_off" />
@@ -504,6 +505,14 @@ export default function CssLibrary() {
                     <span aria-hidden="true" className="mos-chip-box" />
                     A yes/no chip, ticked
                   </label>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SitePicture src="/icon-192.png" alt="A picture from the business's website" className="h-8 max-w-24 object-contain" />
+                  <span className="mos-picture-missing" role="img" aria-label="A picture that could not be shown">
+                    <ImageOff aria-hidden="true" className="size-4" />
+                    <span>Can&apos;t show this one</span>
+                  </span>
+                  <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
                 </div>
                 <ChipChoice
                   name="lib_countries"

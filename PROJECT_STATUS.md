@@ -1957,6 +1957,8 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
   - Demo orders: the first one always carries a part refund, so no brand's demo shows a refund-free shop (`commerce/demo.py`; this also ends a rare CI failure in `test_commerce_import.py`).
   - Verified: CI green on the merged head (API, web, browser specs). Not done: the gaps card has unit tests but no browser spec; previews do not show attached pictures.
 
+- 2026-12-20 setup "Your look" pictures: every app page's policy allows https pictures (moving from Home kept Home's policy, which blocked the website's logos and photos on setup); pictures are asked for without a referrer, and one that still cannot load shows a calm `mos-picture-missing` tile (SitePicture in the setup kit, on /css-lib) instead of a broken frame.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

@@ -271,6 +271,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "after costs.",
         ),
         _d(
+            "payment-links",
+            "Payment links: a UPI link and QR code for each offer, post or poster, and the "
+            "money each one brought in.",
+        ),
+        _d(
             "voice",
             "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
         ),

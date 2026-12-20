@@ -75045,6 +75045,44 @@
               "description": "Exclusive.",
               "title": "End"
             }
+          },
+          {
+            "description": "With last_day, instead of start and end: full days in the brand's zone.",
+            "in": "query",
+            "name": "first_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With last_day, instead of start and end: full days in the brand's zone.",
+              "title": "First Day"
+            }
+          },
+          {
+            "description": "Included.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Included.",
+              "title": "Last Day"
+            }
           }
         ],
         "responses": {

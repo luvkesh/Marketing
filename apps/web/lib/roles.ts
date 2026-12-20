@@ -15,7 +15,7 @@ const WRITE_CONTENT = [
   "planning.write",
   "creative.write",
 ];
-const OWNER_ONLY = ["org.delete", "org.export", "budget.manage", "brand.site_read", "ingestion_keys.manage"];
+const OWNER_ONLY = ["org.delete", "org.export", "budget.manage", "brand.site_read", "ingestion_keys.manage", "payments.manage"];
 const EVERYTHING = [
   ...READ,
   ...WRITE_CONTENT,

@@ -205,8 +205,8 @@ export default async function Money({
         </p>
       </Card>
 
-      <MoneyCompared compared={compared} />
-      <MoneyByCampaign found={campaigns} modelHref={(m) => here({ model: m })} />
+      <MoneyCompared compared={compared} currency={currency} />
+      <MoneyByCampaign found={campaigns} modelHref={(m) => here({ model: m })} currency={currency} />
 
       <Card role="region" aria-labelledby="money-roas" className="mb-4 flex flex-col gap-3">
         <h2 id="money-roas" className="font-medium">
@@ -295,7 +295,7 @@ export default async function Money({
                     </Link>
                     <span className="text-fg-muted">
                       {" "}
-                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? "INR")} from{" "}
+                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
                       {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>

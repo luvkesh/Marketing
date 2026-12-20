@@ -133,3 +133,40 @@ test("approvals: a person turns on the daily email of what waits for them", asyn
   await card.getByRole("link", { name: "Change the time or turn it off" }).click();
   await expect(page.getByText("Approval digest by email").first()).toBeVisible();
 });
+
+test("approvals: a person saves their WhatsApp number and turns on the daily message", async ({ browser }) => {
+  const page = await onboard(browser, `appr-wa-${Date.now()}@example.test`, "WhatsApp Digest Co", "Main");
+  await openPage(page, "Approvals");
+  const card = page.getByRole("region", { name: "This list on WhatsApp" });
+  await expect(card.getByText(/never what they are/)).toBeVisible();
+
+  // A number needs its country code, and the person's own yes.
+  await hydrated(card.getByLabel("Your WhatsApp number"));
+  await card.getByLabel("Your WhatsApp number").fill("98765 43210");
+  await card.getByRole("checkbox").check();
+  await card.getByRole("button", { name: "Save my number" }).click();
+  await expect(card.getByText("Write the phone number with its country code, such as +91 98765 43210.")).toBeVisible();
+  await card.getByLabel("Your WhatsApp number").fill("+91 98765 43210");
+  await card.getByRole("button", { name: "Save my number" }).click();
+  await expect(page.getByText("Your WhatsApp number is saved. Choose a time to turn the daily message on.")).toBeVisible();
+  // The page shows the number masked from then on.
+  await expect(card.getByText(/Your number \+91••••••••10 is saved/)).toBeVisible();
+
+  await hydrated(card.getByLabel("At what time"));
+  await card.getByLabel("At what time").fill("07:45");
+  await card.getByRole("button", { name: "Message me every day" }).click();
+  await expect(page.getByText("Done. You will get a WhatsApp message on each day that something waits for you.")).toBeVisible();
+  await expect(card.getByText(/You get a WhatsApp message at 07:45/)).toBeVisible();
+
+  // The button on the message: one value holds both ids; it opens this list for a signed-in person.
+  const [, org, brand] = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname)!;
+  await page.goto(`/a?to=${org}.${brand}`);
+  await expect(page).toHaveURL(new RegExp(`/o/${org}/b/${brand}/approvals$`));
+  expect((await page.request.get("/a?to=nonsense", { maxRedirects: 0 })).status()).toBe(404);
+
+  // Removing the number is the person's own off switch.
+  const again = page.getByRole("region", { name: "This list on WhatsApp" });
+  await again.getByRole("button", { name: "Remove my number" }).click();
+  await expect(page.getByText("Your WhatsApp number is removed. No more messages will go to it.")).toBeVisible();
+  await expect(again.getByLabel("Your WhatsApp number")).toBeVisible();
+});

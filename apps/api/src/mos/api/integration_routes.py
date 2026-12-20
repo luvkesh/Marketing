@@ -13,7 +13,7 @@ from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
-from mos.connectors.sdk import SyncWindow
+from mos.connectors.sdk import Ads, SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
@@ -26,6 +26,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.measurement.ads import campaign_kpis
 from mos.reputation import service as reputation
 from mos.research import query_pages, refreshes, trends
 from mos.whatsapp import costs as whatsapp_costs
@@ -64,6 +65,29 @@ def get_sign_in_deps(request: Request) -> SignInDeps:
 SignIns = Annotated[SignInDeps, Depends(get_sign_in_deps)]
 
 
+class ConnectorAdsOut(BaseModel):
+    """How the platform runs paid campaigns, so a form offers only what it takes."""
+
+    name: str
+    objectives: list[str] = Field(
+        description="The platform's objectives (campaign types); the first is the default."
+    )
+    ad_objectives: list[str] = Field(
+        description="Objectives whose campaigns carry an ad made here from approved creative."
+    )
+    ad_group_objectives: list[str] = Field(
+        description="Objectives whose campaigns carry an ad group (Meta: ad set) made here."
+    )
+    budget_kinds: list[str]
+    audience_fields: list[str]
+    age_steps: list[int] | None = Field(
+        description="Ages it targets in ranges starting on these (None: any whole year)."
+    )
+    kpis: list[str] = Field(
+        description="Registry KPIs a campaign's own numbers give, so it can be judged on them."
+    )
+
+
 class ConnectorOut(BaseModel):
     platform: str
     version: str
@@ -91,6 +115,22 @@ class ConnectorOut(BaseModel):
     page_numbers: bool = Field(
         False, description="It reads numbers for single pages: the account's tracked pages."
     )
+    ads: ConnectorAdsOut | None = Field(None, description="Set when it runs paid campaigns.")
+
+
+def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
+    if rules is None:
+        return None
+    return ConnectorAdsOut(
+        name=rules.name,
+        objectives=list(rules.objectives),
+        ad_objectives=sorted(rules.ad_objectives),
+        ad_group_objectives=sorted(rules.ad_group_objectives),
+        budget_kinds=list(rules.budget_kinds),
+        audience_fields=sorted(rules.audience_fields),
+        age_steps=list(rules.age_steps) if rules.age_steps is not None else None,
+        kpis=campaign_kpis(),
+    )
 
 
 @router.get("/connectors", response_model=list[ConnectorOut])
@@ -109,6 +149,7 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             connectable=p.simulated or p.deployment_access or p.oauth_provider in deps.apps,
             web_vitals=p.web_vitals is not None,
             page_numbers=p.page_numbers is not None,
+            ads=_ads_out(p.ads),
         )
         for p in (c.profile for c in connectors.connectors().values())
     ]

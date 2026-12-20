@@ -11,7 +11,17 @@ organization with none is on ``DEFAULT_PLAN``.
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin
@@ -55,3 +65,57 @@ class OrganizationPlan(IdMixin, Base):
     # The platform operator (their email), as on org.suspended.
     set_by: Mapped[str] = mapped_column(String(320))
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CreditEntry(IdMixin, Base):
+    """The credit ledger (backlog 9.2.4), append-only. A ``grant`` adds credits (a plan's
+    month, a pack, the trial, an operator's adjustment) that last until ``expires_at`` (none:
+    they do not expire). A ``spend`` takes credits from one grant (``grant_id``); a spend that
+    needs more than one grant has is written as several rows with the same ``key``."""
+
+    __tablename__ = "credit_entry"
+    __table_args__ = (
+        CheckConstraint("kind IN ('grant', 'spend')", name="kind_known"),
+        CheckConstraint("credits >= 1", name="credits_positive"),
+        CheckConstraint(
+            "(kind = 'grant') = (grant_id IS NULL) AND (kind = 'grant') = (source IS NOT NULL) "
+            "AND (kind = 'spend') = (action IS NOT NULL)",
+            name="kind_shape",
+        ),
+        CheckConstraint(
+            "source IS NULL OR source IN ('plan', 'pack', 'trial', 'adjustment')",
+            name="source_known",
+        ),
+        CheckConstraint("kind = 'grant' OR expires_at IS NULL", name="only_grants_expire"),
+        # One grant per key, and one spend row per key and grant: asking again changes nothing.
+        Index(
+            "uq_credit_entry_grant_key",
+            "organization_id",
+            "key",
+            unique=True,
+            postgresql_where=text("kind = 'grant'"),
+        ),
+        Index(
+            "uq_credit_entry_spend_key",
+            "organization_id",
+            "key",
+            "grant_id",
+            unique=True,
+            postgresql_where=text("kind = 'spend'"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    credits: Mapped[int] = mapped_column(Integer)
+    # The idempotency key: what the grant or the spend is for.
+    key: Mapped[str] = mapped_column(String(200))
+    source: Mapped[str | None] = mapped_column(String(12))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    action: Mapped[str | None] = mapped_column(String(40))
+    grant_id: Mapped[UUID | None] = mapped_column(ForeignKey("credit_entry.id"))
+    price_list_version: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(String(500))
+    # A member's id, or the platform operator's email.
+    created_by: Mapped[str] = mapped_column(String(320))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

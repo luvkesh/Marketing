@@ -73,6 +73,18 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType("content.publish", _OWNED, _PUBLISH, public_facing=True),
         ActionType("content.edit_published", _OWNED, _PUBLISH, public_facing=True),
         ActionType("content.delete", _OWNED, _PUBLISH, public_facing=True),
+        # Keeping the brand's Google Business Profile up to date (listing upkeep): an offer
+        # or an update post, the opening hours (the week's, or one special day's) and a
+        # photo from the library. Asked as the person who wants the change.
+        ActionType(
+            "content.listing_post", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+        ),
+        ActionType(
+            "content.listing_hours", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+        ),
+        ActionType(
+            "content.listing_photo", frozenset({"organic_social"}), _PUBLISH, public_facing=True
+        ),
         ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
         # A reply in a community beyond the brand's own accounts (backlog 6.8.4): an agent's
         # runs alone only when routine (the community rule its module checks), at L5 too; the

@@ -130,6 +130,9 @@ cases:
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
       record: false
+    - key: listing
+      description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
+      record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
@@ -666,6 +669,9 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: listing
+      description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'

@@ -90,6 +90,31 @@ export const VERSION_TONE: Record<string, Tone> = {
   failed: "danger",
 };
 
+/** Plain words for what the page used to show as stored values ("stored", "not_scanned"). */
+export const VERSION_LABEL: Record<string, string> = {
+  awaiting_upload: "Waiting for the file",
+  verifying: "Being checked",
+  stored: "Checked and saved",
+  duplicate: "Already in the library",
+  rejected: "Rejected",
+  quarantined: "Blocked as unsafe",
+  failed: "Failed",
+};
+export const ORIGIN_LABEL: Record<string, string> = {
+  uploaded: "Uploaded",
+  generated: "Made with AI",
+  rendered: "Made from a template",
+};
+export const KIND_LABEL: Record<string, string> = { image: "Image", logo: "Logo", video: "Video", template: "Template" };
+const words = (value: string) => {
+  const spaced = value.replaceAll("_", " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+export const versionLabel = (status: string) => VERSION_LABEL[status] ?? words(status);
+/** "Virus scan: clean"; a file that was never scanned says so. */
+export const scanLabel = (status: string) =>
+  status === "not_scanned" ? "Virus scan not run" : `Virus scan: ${status.replaceAll("_", " ")}`;
+
 /** Versions still on their way through the upload checks. */
 export const IN_PROGRESS = new Set(["awaiting_upload", "verifying"]);
 

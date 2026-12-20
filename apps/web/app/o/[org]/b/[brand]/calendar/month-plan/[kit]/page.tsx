@@ -1,9 +1,11 @@
 import { Badge, Disclosure, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 
+import "@/app/calendar.css";
 import "@/app/month-plan.css";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelIcon } from "@/components/channel-icon";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
@@ -230,7 +232,10 @@ export default async function MonthPlan({
                       <Badge tone="danger">Left out: breaks a rule</Badge>
                     ) : null}
                   </span>
-                  <span className="block text-[13px] text-fg-muted">
+                  <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                    <span data-channel={p.channel} className="mp-channel">
+                      <ChannelIcon channel={p.channel} className="h-4 w-4" />
+                    </span>
                     {p.time} · {placement(p)}
                     {p.pillar_key
                       ? ` · ${themes.get(p.pillar_key) ?? p.pillar_key}`

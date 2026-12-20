@@ -108,10 +108,14 @@ class VaultSecret(IdMixin, TimestampMixin, Base):
             unique=True,
             postgresql_where=text("status = 'active' AND brand_id IS NULL"),
         ),
-        CheckConstraint("purpose IN ('ingestion_key', 'customer_ref_key')", name="purpose_valid"),
+        CheckConstraint(
+            "purpose IN ('ingestion_key', 'customer_ref_key', 'payment_webhook_key')",
+            name="purpose_valid",
+        ),
         CheckConstraint("status IN ('active', 'retired')", name="status_valid"),
         CheckConstraint(
-            "(purpose = 'ingestion_key') = (brand_id IS NOT NULL)", name="brand_fits_purpose"
+            "(purpose IN ('ingestion_key', 'payment_webhook_key')) = (brand_id IS NOT NULL)",
+            name="brand_fits_purpose",
         ),
         CheckConstraint("key_provider IN ('aws_kms', 'local')", name="key_provider_valid"),
         CheckConstraint("octet_length(nonce) = 12", name="nonce_length"),

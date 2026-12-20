@@ -176,6 +176,7 @@ locals {
     { name = "MOS_OAUTH_REDIRECT_URL", value = "https://${var.domain_name}/integrations/callback" },
     # Every email links to the web app's unsubscribe page (RFC 8058 one-click as well).
     { name = "MOS_UNSUBSCRIBE_URL", value = "https://${var.domain_name}/unsubscribe" },
+    { name = "MOS_PAYMENT_PAGE_URL", value = "https://${var.domain_name}/pay" },
     # Temporal Cloud (OD-09): TLS with the namespace's API key.
     { name = "MOS_TEMPORAL_ADDRESS", value = var.temporal_address },
     { name = "MOS_TEMPORAL_NAMESPACE", value = var.temporal_namespace },

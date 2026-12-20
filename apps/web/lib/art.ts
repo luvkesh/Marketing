@@ -169,6 +169,21 @@ export const GOAL_ART: Record<string, ArtName> = {
   "Launch something new": "rocket",
 };
 
+/** The picture on each "what should the rule check" tile (AI controls, rules). */
+export const CONDITION_ART: Record<string, ArtName> = {
+  contains_terms: "message-quote",
+  cost_above: "coins",
+  outside_hours: "alarm-clock",
+  number_above: "chart-column",
+};
+
+/** The picture on each "how often" pill of a scheduled task. */
+export const CADENCE_ART: Record<string, ArtName> = {
+  daily: "alarm-clock",
+  weekly: "calendar",
+  monthly: "history",
+};
+
 export function artSrc(name: ArtName, small = false): string {
   return `/art/icons/${small ? "sm/" : ""}${name}.webp`;
 }

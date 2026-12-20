@@ -83,27 +83,28 @@ export default async function Research({
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
-          <nav aria-label="Finding status" className="flex gap-4 text-sm">
-            {(["active", "archived"] as const).map((s) => (
-              <Link
-                key={s}
-                href={s === "active" ? `${base}/research` : `${base}/research?status=archived`}
-                aria-current={s === status ? "page" : undefined}
-                className={s === status ? "font-medium text-fg" : "text-accent hover:underline"}
-              >
-                {s === "active" ? "Active findings" : "Archived"}
-              </Link>
-            ))}
-            <Link href={`${base}/research/website`} className="ml-auto text-accent hover:underline">
+          <div className="flex flex-wrap items-center gap-3">
+            <nav aria-label="Finding status" className="mos-segmented">
+              {(["active", "archived"] as const).map((s) => (
+                <Link
+                  key={s}
+                  href={s === "active" ? `${base}/research` : `${base}/research?status=archived`}
+                  aria-current={s === status ? "page" : undefined}
+                >
+                  {s === "active" ? "Active findings" : "Archived"}
+                </Link>
+              ))}
+            </nav>
+            <Link href={`${base}/research/website`} className="ml-auto text-sm text-accent hover:underline">
               Our website
             </Link>
-            <Link href={`${base}/research/search-queries`} className="text-accent hover:underline">
+            <Link href={`${base}/research/search-queries`} className="text-sm text-accent hover:underline">
               Search queries
             </Link>
-            <Link href={`${base}/research/questions`} className="text-accent hover:underline">
+            <Link href={`${base}/research/questions`} className="text-sm text-accent hover:underline">
               Ask the AI researcher
             </Link>
-          </nav>
+          </div>
           {findings.length === 0 ? (
             <Card>
               <EmptyState title={status === "active" ? "No findings yet" : "Nothing archived"}>

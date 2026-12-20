@@ -253,7 +253,8 @@ export default async function AssetLibrary({
               change are shown, and the credit is saved with each one.
             </p>
             <Button asChild variant="secondary">
-              <Link href={`${base}/stock`}>Search free libraries</Link>
+              {/* A full page load: the free libraries page needs its own content policy (proxy.ts). */}
+              <a href={`${base}/stock`}>Search free libraries</a>
             </Button>
           </Card>
           <Card>

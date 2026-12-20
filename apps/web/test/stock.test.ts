@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clipLength, licenceLine, sourceNote, sourcesFor, stockKind, stockPage } from "../lib/stock";
+import { clipLength, sourceNote, sourcesFor, stockKind, stockPage } from "../lib/stock";
 
 describe("free libraries page", () => {
   it("reads the kind and page from the address, with safe defaults", () => {
@@ -26,13 +26,9 @@ describe("free libraries page", () => {
     expect(sourceNote(state("refused"))).toBe("Pexels did not accept our key. An admin needs to check it.");
   });
 
-  it("shows lengths, licences and the libraries that have a kind", () => {
+  it("shows lengths and the libraries that have a kind", () => {
     expect(clipLength(62_400)).toBe("1:02");
     expect(clipLength(null)).toBeNull();
-    expect(licenceLine({ licence_name: "CC BY", credit_required: true })).toBe("CC BY. Credit needed.");
-    expect(licenceLine({ licence_name: "Pexels licence", credit_required: false })).toBe(
-      "Pexels licence. No credit needed.",
-    );
     const sources = [
       { name: "pexels", label: "Pexels", kinds: ["photo", "video"] as ("photo" | "video" | "sound")[], home_url: "" },
       { name: "freesound", label: "Freesound", kinds: ["sound"] as ("photo" | "video" | "sound")[], home_url: "" },

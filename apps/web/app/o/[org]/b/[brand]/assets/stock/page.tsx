@@ -11,7 +11,6 @@ import {
   STOCK_KINDS,
   type StockItem,
   clipLength,
-  licenceLine,
   sourceNote,
   sourcesFor,
   stockKind,
@@ -222,7 +221,7 @@ function StockTile({
             alt={item.title}
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
           <p className="grid h-full place-items-center text-[13px] text-fg-muted">No preview</p>
@@ -261,9 +260,9 @@ function StockTile({
         </div>
         <p className="text-[12px] text-fg-muted">
           <a className="hover:underline" href={item.licence_url} target="_blank" rel="noreferrer">
-            {licenceLine(item)}
+            {item.licence_name}
           </a>
-          {item.credit_required ? ` “${item.credit}”` : ""}
+          {item.credit_required ? ` · Credit: ${item.credit}` : ""}
         </p>
         <div className="mt-auto">
           <ActionForm action={keep} submitLabel="Save to my files" pendingLabel="Saving…" variant="secondary" className="flex flex-col gap-2">

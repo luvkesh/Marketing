@@ -50,11 +50,6 @@ export function clipLength(ms: number | null | undefined): string | null {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** One line for the licence: what it is and whether a credit must go with the post. */
-export function licenceLine(item: Pick<StockItem, "licence_name" | "credit_required">): string {
-  return item.credit_required ? `${item.licence_name}. Credit needed.` : `${item.licence_name}. No credit needed.`;
-}
-
 /** Libraries that have this kind, in their order. */
 export function sourcesFor(sources: readonly StockSource[], kind: StockKind): StockSource[] {
   return sources.filter((s) => s.kinds.includes(kind));

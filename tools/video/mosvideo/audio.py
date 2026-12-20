@@ -54,7 +54,8 @@ def mix(plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood:
         for cue in sp.events:
             do = cue.ev["do"]
             if do in ("click", "select", "upload"):
-                x = _tick(1318.5) + _tick(659.3, 0.14, 0.06)
+                x = _tick(659.3, 0.14, 0.06)
+                x[: int(0.09 * RATE)] += _tick(1318.5)
                 i = int(cue.t * RATE)
                 sfx[i : i + len(x)] += x[: n - i]
             if do == "type":

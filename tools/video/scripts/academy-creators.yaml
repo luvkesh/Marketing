@@ -1,0 +1,153 @@
+format: 1
+id: academy-creators
+kind: academy
+title:
+  en: Work with creators
+  hi: क्रिएटर्स के साथ काम करें
+summary:
+  en: Pick creators whose followers are your customers, and agree on everything in writing.
+  hi: ऐसे क्रिएटर्स चुनें जिनके फ़ॉलोअर्स आपके ग्राहक हैं, और हर बात लिखित में तय करें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: users
+
+chapters:
+  - id: why-creators
+    title: { en: "Why creators", hi: "क्रिएटर्स क्यों" }
+    scenes:
+      - id: borrowed-trust
+        type: card
+        card:
+          title: { en: "Borrowed trust", hi: "उधार का भरोसा" }
+          points:
+            - { en: "People trust voices they follow", hi: "लोग उन पर भरोसा करते हैं जिन्हें फ़ॉलो करते हैं" }
+            - { en: "A creator shows you in real life", hi: "क्रिएटर आपको असली ज़िंदगी में दिखाता है" }
+            - { en: "Small creators can fit best", hi: "छोटे क्रिएटर्स अक्सर सबसे सही" }
+          icon: handshake
+        say:
+          - en: A creator is someone people follow because they like how that person sees the world.
+            hi: क्रिएटर वह होता है जिसे लोग इसलिए फ़ॉलो करते हैं, क्योंकि उन्हें उसका नज़रिया पसंद है।
+          - en: When a creator shows your trip or your product, their followers see it through eyes they already trust.
+            hi: जब कोई क्रिएटर आपकी ट्रिप या आपका प्रोडक्ट दिखाता है, तो उसके फ़ॉलोअर्स उसे ऐसी नज़र से देखते हैं जिस पर वे पहले से भरोसा करते हैं।
+          - en: And bigger isn't always better. A small creator whose followers are just your kind of customer can be the best fit.
+            hi: और बड़ा हमेशा बेहतर नहीं होता। एक छोटा क्रिएटर, जिसके फ़ॉलोअर्स बिल्कुल आपके जैसे ग्राहक हैं, सबसे सही हो सकता है।
+
+  - id: choose
+    title: { en: "Choose the right people", hi: "सही लोग चुनें" }
+    scenes:
+      - id: fit
+        type: card
+        card:
+          title: { en: "What to look at", hi: "क्या देखें" }
+          points:
+            - { en: "Topics close to what you sell", hi: "विषय आपके काम से जुड़े" }
+            - { en: "Followers in the places you serve", hi: "फ़ॉलोअर्स उन जगहों में जहाँ आप हैं" }
+            - { en: "Real comments, real conversations", hi: "असली कमेंट्स, असली बातचीत" }
+            - { en: "Posts you'd be proud to share", hi: "ऐसी पोस्ट जिन पर आपको गर्व हो" }
+          icon: binoculars
+        say:
+          - en: Start with fit, not follower count. Does this person talk about the things you sell, to people in the places you serve?
+            hi: फ़ॉलोअर्स की गिनती से नहीं, सही मेल से शुरू कीजिए। क्या यह व्यक्ति उन चीज़ों की बात करता है जो आप बेचते हैं, उन लोगों से जो आपके इलाकों में हैं?
+          - en: Then read the comments. Real questions and real conversations tell you far more than a big number.
+            hi: फिर कमेंट्स पढ़िए। असली सवाल और असली बातचीत, किसी बड़ी गिनती से कहीं ज़्यादा बताते हैं।
+          - en: Look through many of their posts, not only the best one. You want someone who is steady, not lucky once.
+            hi: उनकी कई पोस्ट देखिए, सिर्फ़ सबसे अच्छी वाली नहीं। आपको ऐसा व्यक्ति चाहिए जो लगातार अच्छा हो, सिर्फ़ एक बार किस्मत से नहीं।
+      - id: warning-signs
+        type: card
+        card:
+          title: { en: "Warning signs", hi: "चेतावनी के संकेत" }
+          points:
+            - { en: "Many followers, almost no comments", hi: "बहुत फ़ॉलोअर्स, कमेंट्स लगभग नहीं" }
+            - { en: "Comments that all sound the same", hi: "सारे कमेंट्स एक जैसे" }
+            - { en: "Paid posts with no label", hi: "बिना लेबल वाली पेड पोस्ट" }
+          icon: shield-check
+        say:
+          - en: Be careful when a big account gets almost no comments, or when every comment sounds the same.
+            hi: सावधान रहिए जब किसी बड़े अकाउंट पर कमेंट्स लगभग न हों, या सारे कमेंट्स एक जैसे लगें।
+          - en: And notice whether they label their paid posts. Someone who hides it with others may hide it with you too.
+            hi: और देखिए कि क्या वे अपनी पेड पोस्ट पर लेबल लगाते हैं। जो दूसरों के लिए यह छिपाता है, वह आपके लिए भी छिपा सकता है।
+
+  - id: in-writing
+    title: { en: "Agree on everything in writing", hi: "हर बात लिखित में" }
+    scenes:
+      - id: agreement
+        type: card
+        card:
+          title: { en: "Write it all down", hi: "सब कुछ लिख लीजिए" }
+          points:
+            - { en: "What they'll post, and how many", hi: "क्या पोस्ट होगा, और कितनी बार" }
+            - { en: "Dates, and who checks it first", hi: "तारीखें, और पहले कौन देखेगा" }
+            - { en: "The fee, or what you give for free", hi: "फ़ीस, या आप मुफ़्त में क्या देंगे" }
+            - { en: "Whether you may reuse the video", hi: "क्या आप वीडियो दोबारा इस्तेमाल कर सकते हैं" }
+            - { en: "How the ad label will appear", hi: "विज्ञापन का लेबल कैसे दिखेगा" }
+          icon: scroll-text
+        say:
+          - en: Before anything is filmed, agree on everything in writing. Even a short email is better than a phone call you both remember differently.
+            hi: कुछ भी शूट होने से पहले, हर बात लिखित में तय कर लीजिए। एक छोटा ईमेल भी उस फ़ोन कॉल से बेहतर है जिसे दोनों अलग-अलग याद रखते हैं।
+          - en: Write down what they'll post and when, who sees it first, what you pay or give, and whether you may reuse the video on your own page.
+            hi: लिखिए कि वे क्या और कब पोस्ट करेंगे, पहले कौन देखेगा, आप क्या देंगे या कितना देंगे, और क्या आप वह वीडियो अपने पेज पर दोबारा लगा सकते हैं।
+          - en: Agree, too, what happens if a date slips or the post never goes up. It's much easier to settle that before, than after.
+            hi: यह भी तय कीजिए कि अगर तारीख़ आगे खिसके या पोस्ट लगे ही नहीं, तो क्या होगा। यह बात पहले तय करना, बाद में सुलझाने से कहीं आसान है।
+      - id: label
+        type: card
+        card:
+          title: { en: "Label it as an ad, up front", hi: "शुरुआत में ही विज्ञापन का लेबल" }
+          points:
+            - { en: "Free trips and gifts count too", hi: "मुफ़्त ट्रिप और गिफ़्ट भी गिने जाते हैं" }
+            - { en: "Words like Ad or Collaboration", hi: "Ad या Collaboration जैसे शब्द" }
+            - { en: "At the start, not lost in hashtags", hi: "शुरुआत में, हैशटैग में छिपा नहीं" }
+            - { en: "Plus the platform's own paid tag", hi: "साथ में प्लेटफ़ॉर्म का पेड टैग भी" }
+          icon: badge-check
+        say:
+          - en: In India, the ASCI guidelines ask creators to label paid posts clearly. That includes free trips and gifts, not only money!
+            hi: भारत में, ए एस सी आई के दिशानिर्देश कहते हैं कि क्रिएटर्स पेड पोस्ट पर साफ़ लेबल लगाएँ। इसमें सिर्फ़ पैसा नहीं, मुफ़्त ट्रिप और गिफ़्ट भी आते हैं!
+          - en: The label, such as Ad or Collaboration, goes at the start where people will see it, not hidden among hashtags. The platform's own paid partnership tag is used as well, not instead.
+            hi: लेबल, जैसे ऐड या कोलैबोरेशन, शुरुआत में लगता है जहाँ लोग उसे देख सकें, हैशटैग के बीच छिपा नहीं। प्लेटफ़ॉर्म का अपना पेड पार्टनरशिप टैग भी साथ में लगता है, उसकी जगह नहीं।
+
+      - id: after-the-post
+        type: card
+        card:
+          title: { en: "After the post goes live", hi: "पोस्ट लाइव होने के बाद" }
+          points:
+            - { en: "Give each creator their own link", hi: "हर क्रिएटर को अपना अलग लिंक" }
+            - { en: "Ask new customers how they heard", hi: "नए ग्राहकों से पूछें, कैसे पता चला" }
+            - { en: "Answer the comments on their post", hi: "उनकी पोस्ट के कमेंट्स का जवाब दें" }
+            - { en: "Thank them, and keep in touch", hi: "धन्यवाद कहें, और जुड़े रहें" }
+          icon: message-circle
+        say:
+          - en: Give each creator their own link, so you can see who sent people your way. And ask new customers how they heard of you.
+            hi: हर क्रिएटर को उसका अपना लिंक दीजिए, ताकि पता चले कि लोग किसके ज़रिए आए। और नए ग्राहकों से पूछिए कि उन्हें आपके बारे में कैसे पता चला।
+          - en: When the post goes live, answer questions in its comments too. Then thank the creator. The best partnerships often grow over many posts.
+            hi: पोस्ट लाइव होने पर, उसके कमेंट्स में आए सवालों का जवाब भी दीजिए। फिर क्रिएटर को धन्यवाद कहिए। सबसे अच्छी साझेदारी अक्सर कई पोस्ट में आगे बढ़ती है।
+  - id: routine
+    title: { en: "A weekly routine", hi: "हर हफ़्ते का तरीका" }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: "An hour a week", hi: "हफ़्ते में एक घंटा" }
+          points:
+            - { en: "Look at a few new creators", hi: "कुछ नए क्रिएटर्स देखें" }
+            - { en: "Shortlist the ones that fit", hi: "जो सही लगें, उन्हें शॉर्टलिस्ट करें" }
+            - { en: "Write to one or two, personally", hi: "एक-दो को खुद, निजी संदेश लिखें" }
+            - { en: "Check what earlier posts brought in", hi: "देखें पिछली पोस्ट से क्या मिला" }
+          icon: calendar
+        say:
+          - en: Give creators an hour a week. Look at a few new names, and shortlist the ones that really fit.
+            hi: क्रिएटर्स को हफ़्ते में एक घंटा दीजिए। कुछ नए नाम देखिए, और जो सच में सही लगें, उन्हें शॉर्टलिस्ट कीजिए।
+          - en: Write to one or two in your own words. Then check which earlier posts brought you messages or bookings.
+            hi: एक या दो को अपने शब्दों में लिखिए। फिर देखिए कि पिछली किन पोस्ट से आपको मैसेज या बुकिंग मिलीं।
+      - id: try-it
+        type: app
+        route: /creators
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Creators helps you find creators who fit your brand, and see how engaged their followers are.
+            hi: ऑटोग्रो एक्स में, क्रिएटर्स पेज आपको ऐसे क्रिएटर्स ढूँढने में मदद करता है जो आपके ब्रांड से मेल खाते हैं, और दिखाता है कि उनके फ़ॉलोअर्स कितने जुड़े हुए हैं।
+          - en: It can draft a first message for you, but you always send it yourself, from your own account.
+            hi: यह आपके लिए पहला संदेश तैयार कर सकता है, लेकिन उसे आप हमेशा खुद, अपने अकाउंट से भेजते हैं।
+        steps:
+          - { do: ring, target: { role: heading, name: Find creators }, line: 0 }
+          - { do: hover, target: { text: How creators are found and scored }, line: 1 }
+          - { do: ring, target: { text: No creators yet }, line: 1 }

@@ -1,0 +1,142 @@
+format: 1
+id: academy-local-and-reviews
+kind: academy
+title:
+  en: Show up on Google Maps
+  hi: Google Maps पर दिखिए
+summary:
+  en: A complete Google Business Profile and steady, honest reviews win local searches.
+  hi: पूरी भरी हुई Google Business Profile और लगातार मिलते सच्चे रिव्यू लोकल सर्च में आगे रखते हैं।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: star
+
+chapters:
+  - id: local-search
+    title: { en: How local search works, hi: लोकल सर्च कैसे काम करता है }
+    scenes:
+      - id: near-me
+        type: card
+        card:
+          title: { en: '"Travel agent near me"', hi: '"मेरे पास ट्रैवल एजेंट"' }
+          points:
+            - { en: People search with a place in mind, hi: लोग किसी जगह को सोचकर खोजते हैं }
+            - { en: Maps and local results come first, hi: पहले Maps और लोकल रिज़ल्ट दिखते हैं }
+            - { en: Your Business Profile is what they see, hi: वहाँ आपकी Business Profile दिखती है }
+          icon: globe
+        say:
+          - en: When someone searches for a travel agent near me, or tour packages in Pune, Google often shows a map with a few businesses first.
+            hi: जब कोई मेरे पास ट्रैवल एजेंट, या पुणे में टूर पैकेज खोजता है, तो गूगल अक्सर सबसे पहले कुछ दुकानों के साथ एक नक्शा दिखाता है।
+          - en: What appears there comes from each business's Google Business Profile. It's free, and for many local customers it's the first thing they see of you.
+            hi: वहाँ जो दिखता है वह हर बिज़नेस की गूगल बिज़नेस प्रोफ़ाइल से आता है। यह मुफ़्त है, और कई लोकल ग्राहकों को आपकी सबसे पहली झलक यहीं मिलती है।
+          - en: So it's worth an hour to get it right.
+            hi: इसलिए इसे ठीक करने में एक घंटा लगाना फ़ायदे का है।
+      - id: three-factors
+        type: card
+        card:
+          title: { en: What Google weighs, hi: Google क्या देखता है }
+          points:
+            - { en: "Relevance: does it match the search", hi: "मेल: क्या यह खोज से मेल खाता है" }
+            - { en: "Distance: how near you are", hi: "दूरी: आप कितने पास हैं" }
+            - { en: "Prominence: how well known you are", hi: "पहचान: आप कितने जाने-माने हैं" }
+          icon: compass
+        say:
+          - en: Google says it looks at three things. Relevance, meaning how well your profile matches the search. Distance, meaning how near you are. And prominence, meaning how well known you are.
+            hi: गूगल कहता है कि वह तीन चीज़ें देखता है। पहला, आपकी प्रोफ़ाइल खोज से कितना मेल खाती है। दूसरा, आप कितनी दूर हैं। और तीसरा, आप कितने जाने-माने हैं।
+          - en: Reviews and ratings are part of prominence. And Google is clear that you can't pay for a better local ranking.
+            hi: रिव्यू और रेटिंग इसी पहचान का हिस्सा हैं। और गूगल साफ़ कहता है कि बेहतर लोकल रैंकिंग के लिए पैसे नहीं दिए जा सकते।
+          - en: You can't change how far away someone is, but relevance and prominence are in your hands.
+            hi: कोई कितनी दूर है यह आप नहीं बदल सकते, लेकिन मेल और पहचान आपके हाथ में हैं।
+
+  - id: complete-profile
+    title: { en: A complete profile, hi: पूरी भरी हुई प्रोफ़ाइल }
+    scenes:
+      - id: profile-checklist
+        type: card
+        card:
+          title: { en: Fill in everything, hi: सब कुछ भरिए }
+          points:
+            - { en: Verify that the business is yours, hi: पुष्टि कीजिए कि बिज़नेस आपका है }
+            - { en: The right main category, hi: सही मुख्य कैटेगरी }
+            - { en: "Address, phone and website", hi: "पता, फ़ोन और वेबसाइट" }
+            - { en: "Hours, and special hours on holidays", hi: "समय, और छुट्टियों का ख़ास समय" }
+            - { en: Real photos and videos, hi: असली फ़ोटो और वीडियो }
+          icon: building
+        say:
+          - en: Start by verifying your business, so Google knows it's really yours. Then choose the category that best describes what you do.
+            hi: सबसे पहले अपना बिज़नेस वेरिफ़ाई कीजिए, ताकि गूगल जाने कि यह सच में आपका है। फिर वह कैटेगरी चुनिए जो आपके काम को सबसे सही बताती है।
+          - en: Add your full address, phone, website and opening hours, and update the hours for festivals and holidays.
+            hi: अपना पूरा पता, फ़ोन, वेबसाइट और खुलने का समय भरिए, और त्योहारों और छुट्टियों पर समय बदलना न भूलिए।
+          - en: Then add real photos and videos of your office, your team and your trips. An incomplete profile may not show up at all.
+            hi: फिर अपने ऑफ़िस, अपनी टीम और अपनी यात्राओं की असली फ़ोटो और वीडियो डालिए। अधूरी प्रोफ़ाइल शायद दिखे ही नहीं।
+
+      - id: describe
+        type: card
+        card:
+          title: { en: Say what you do, hi: बताइए आप क्या करते हैं }
+          points:
+            - { en: A short description in plain words, hi: सीधे शब्दों में छोटा विवरण }
+            - { en: The services you offer, hi: आपकी सेवाएँ }
+            - { en: "Attributes, such as parking", hi: "ख़ास बातें, जैसे पार्किंग" }
+          icon: notebook-pen
+        say:
+          - en: Write a short description in plain words, and list the services you offer, such as holiday packages, visas or flight bookings.
+            hi: सीधे शब्दों में एक छोटा विवरण लिखिए, और अपनी सेवाएँ बताइए, जैसे हॉलिडे पैकेज, वीज़ा या फ़्लाइट बुकिंग।
+          - en: Add attributes too, such as parking or Wi-Fi at your office, where they apply. The more complete the profile, the better it can match a search.
+            hi: जहाँ लागू हो, ख़ास बातें भी जोड़िए, जैसे आपके ऑफ़िस में पार्किंग या वाई-फ़ाई। प्रोफ़ाइल जितनी पूरी होगी, उतना अच्छा वह खोज से मेल खा सकेगी।
+
+  - id: honest-reviews
+    title: { en: "Steady, honest reviews", hi: "लगातार, सच्चे रिव्यू" }
+    scenes:
+      - id: asking
+        type: card
+        card:
+          title: { en: Ask every customer, hi: हर ग्राहक से पूछिए }
+          points:
+            - { en: Ask after the trip ends, hi: यात्रा ख़त्म होने के बाद पूछिए }
+            - { en: Send a direct link to review, hi: रिव्यू का सीधा लिंक भेजिए }
+            - { en: "Ask everyone, not only happy ones", hi: "सबसे पूछिए, सिर्फ़ ख़ुश ग्राहकों से नहीं" }
+            - { en: No gifts or discounts for reviews, hi: रिव्यू के बदले तोहफ़ा या छूट नहीं }
+          icon: message-quote
+        say:
+          - en: The best time to ask for a review is right after a good trip. Send a short message with a direct link, so it takes a minute.
+            hi: रिव्यू माँगने का सबसे अच्छा समय एक अच्छी यात्रा के ठीक बाद होता है। सीधे लिंक के साथ एक छोटा मैसेज भेजिए, ताकि बस एक मिनट लगे।
+          - en: Ask every customer, not only the ones you think are happy. Google's rules don't allow picking only the positive ones, or offering a discount or a gift for a review.
+            hi: हर ग्राहक से पूछिए, सिर्फ़ उनसे नहीं जिन्हें आप ख़ुश समझते हैं। गूगल के नियम सिर्फ़ अच्छे रिव्यू चुन-चुनकर माँगने, या रिव्यू के बदले छूट या तोहफ़ा देने की इजाज़त नहीं देते।
+          - en: And reviews from your own staff aren't allowed either.
+            hi: और आपके अपने स्टाफ़ के रिव्यू की भी इजाज़त नहीं है।
+      - id: replying
+        type: card
+        card:
+          title: { en: Reply to every review, hi: हर रिव्यू का जवाब दीजिए }
+          points:
+            - { en: Thank people by name, hi: नाम लेकर धन्यवाद कहिए }
+            - { en: Answer complaints calmly, hi: शिकायत का शांति से जवाब }
+            - { en: Offer to fix it privately, hi: निजी तौर पर हल करने की पेशकश }
+            - { en: Check for new reviews every week, hi: हर हफ़्ते नए रिव्यू देखिए }
+          icon: messages-square
+        say:
+          - en: Reply to every review, the good and the bad. Google says replies show customers that you value what they said.
+            hi: हर रिव्यू का जवाब दीजिए, अच्छे का भी और बुरे का भी। गूगल कहता है कि जवाब देने से ग्राहकों को लगता है कि आप उनकी बात की क़द्र करते हैं।
+          - en: With a complaint, stay calm, say sorry for what went wrong, and offer to sort it out by phone. Future customers are reading how you handle it.
+            hi: शिकायत हो तो शांत रहिए, जो ग़लत हुआ उसके लिए माफ़ी माँगिए, और फ़ोन पर हल करने की पेशकश कीजिए। आगे के ग्राहक पढ़ रहे हैं कि आप इसे कैसे संभालते हैं।
+          - en: Make it a weekly habit. Read the new reviews, reply to each one, and fix anything that has changed in your profile.
+            hi: इसे हर हफ़्ते की आदत बनाइए। नए रिव्यू पढ़िए, हर एक का जवाब दीजिए, और प्रोफ़ाइल में जो बदला है उसे ठीक कीजिए।
+
+  - id: try-it
+    title: { en: Try it, hi: आज़माइए }
+    scenes:
+      - id: reviews-page
+        type: app
+        route: /reviews
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Reviews page shows what customers say about you on Google, Google Play and the App Store, with your replies. Connect your listing under Connected accounts, and reviews arrive with each sync.
+            hi: ऑटोग्रो एक्स में रिव्यू पेज दिखाता है कि ग्राहक गूगल, गूगल प्ले और ऐप स्टोर पर आपके बारे में क्या कहते हैं, आपके जवाबों के साथ। अपनी लिस्टिंग कनेक्टेड अकाउंट्स में जोड़िए, और हर सिंक के साथ रिव्यू आ जाते हैं।
+          - en: Replies to complaints always wait for your approval before they go out.
+            hi: शिकायतों के जवाब भेजे जाने से पहले हमेशा आपकी मंज़ूरी का इंतज़ार करते हैं।
+        steps:
+          - { do: ring, target: { role: heading, name: Reviews, exact: true }, line: 0 }
+          - { do: ring, target: { text: No reviews yet }, line: 0 }
+          - { do: hover, target: { text: How reviews arrive and are sorted }, line: 1 }

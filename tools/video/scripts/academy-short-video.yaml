@@ -1,0 +1,167 @@
+format: 1
+id: academy-short-video
+kind: academy
+title:
+  en: Reels and Shorts that get watched
+  hi: ऐसे रील्स और शॉर्ट्स जो लोग देखें
+summary:
+  en: Hook, story, payoff in under a minute, with captions for people watching on mute.
+  hi: एक मिनट से कम में हुक, कहानी और नतीजा, और बिना आवाज़ के देखने वालों के लिए कैप्शन।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: clapperboard
+
+chapters:
+  - id: why-short
+    title: { en: "Why short video", hi: "छोटे वीडियो क्यों" }
+    scenes:
+      - id: what-it-is
+        type: card
+        card:
+          title: { en: "Short, vertical, made for phones", hi: "छोटे, खड़े, फ़ोन के लिए बने" }
+          points:
+            - { en: "Reels on Instagram and Facebook", hi: "इंस्टाग्राम और फ़ेसबुक पर रील्स" }
+            - { en: "Shorts on YouTube", hi: "यूट्यूब पर शॉर्ट्स" }
+            - { en: "Shown to people who don't follow you yet", hi: "उन्हें भी दिखते हैं जो अभी आपको फ़ॉलो नहीं करते" }
+            - { en: "Filmed upright, to fill the screen", hi: "खड़ा शूट करें, ताकि पूरी स्क्रीन भरे" }
+          icon: smartphone
+        say:
+          - en: Reels and Shorts are short, upright videos made for the phone in your hand.
+            hi: रील्स और शॉर्ट्स छोटे, खड़े वीडियो होते हैं, जो आपके हाथ के फ़ोन के लिए बने हैं।
+          - en: The apps show them to people who have never heard of you. That's why they're such a good way to be discovered.
+            hi: ऐप्स इन्हें उन लोगों को भी दिखाते हैं जिन्होंने आपका नाम कभी नहीं सुना। इसीलिए नए लोगों तक पहुँचने का यह बढ़िया तरीका है।
+      - id: watch-time
+        type: card
+        card:
+          title: { en: "What the apps look for", hi: "ऐप्स क्या देखते हैं" }
+          points:
+            - { en: "Do people keep watching?", hi: "क्या लोग देखते रहते हैं?" }
+            - { en: "Do they watch it again or share it?", hi: "क्या वे दोबारा देखते या शेयर करते हैं?" }
+            - { en: "Shorts can now run up to three minutes", hi: "शॉर्ट्स अब तीन मिनट तक के हो सकते हैं" }
+            - { en: "Shorter is often easier to finish", hi: "छोटा वीडियो पूरा देखना आसान होता है" }
+          icon: trending-up
+        say:
+          - en: Every app wants to know one thing. Do people keep watching, or do they swipe away?
+            hi: हर ऐप एक ही बात जानना चाहता है। क्या लोग देखते रहते हैं, या आगे स्वाइप कर देते हैं?
+          - en: YouTube now lets a Short run up to three minutes. Still, a video under a minute is easier to watch to the end.
+            hi: यूट्यूब अब शॉर्ट को तीन मिनट तक चलने देता है। फिर भी, एक मिनट से छोटा वीडियो आख़िर तक देखना आसान होता है।
+
+  - id: shape
+    title: { en: "Hook, story, payoff", hi: "हुक, कहानी, नतीजा" }
+    scenes:
+      - id: three-parts
+        type: card
+        card:
+          title: { en: "Three parts, every time", hi: "हर बार तीन हिस्से" }
+          points:
+            - { en: "Hook: the first two seconds", hi: "हुक: पहले दो सेकंड" }
+            - { en: "Story: show, don't tell", hi: "कहानी: बताइए नहीं, दिखाइए" }
+            - { en: "Payoff: the answer, then one next step", hi: "नतीजा: जवाब, फिर एक अगला कदम" }
+          icon: clapperboard
+        say:
+          - en: A good short video has three parts. A hook, a story, and a payoff.
+            hi: एक अच्छे छोटे वीडियो के तीन हिस्से होते हैं। हुक, कहानी, और नतीजा।
+          - en: The hook is the first moment on screen. Open with the best shot, or a question your customer really asks.
+            hi: हुक स्क्रीन पर पहला पल होता है। सबसे अच्छे शॉट से, या ऐसे सवाल से शुरू करें जो आपके ग्राहक सच में पूछते हैं।
+          - en: The story shows, rather than tells. And the payoff gives the answer the hook promised, so nobody feels tricked.
+            hi: कहानी बताती नहीं, दिखाती है। और नतीजा वही जवाब देता है जिसका वादा हुक ने किया था, ताकि किसी को धोखा न लगे।
+      - id: example
+        type: card
+        card:
+          title: { en: "Example: a Goa trip", hi: "उदाहरण: गोवा की ट्रिप" }
+          points:
+            - { en: "Hook: the sea from the hotel window", hi: "हुक: होटल की खिड़की से समंदर" }
+            - { en: "Story: three quick moments of the day", hi: "कहानी: दिन के तीन छोटे पल" }
+            - { en: "Payoff: what it costs, and how to book", hi: "नतीजा: कितना खर्च, और कैसे बुक करें" }
+          icon: sparkles
+        say:
+          - en: Say you sell trips to Goa. Open on the sea from the hotel window, and ask, is this your next holiday?
+            hi: मान लीजिए आप गोवा की ट्रिप बेचते हैं। होटल की खिड़की से दिखते समंदर से शुरू करें, और पूछें, क्या यह आपकी अगली छुट्टी है?
+          - en: Then show three quick moments of the day. End with the price and one clear next step, like send us a message.
+            hi: फिर दिन के तीन छोटे पल दिखाइए। आख़िर में कीमत बताइए, और एक साफ़ अगला कदम, जैसे हमें मैसेज भेजिए।
+          - en: Notice that the price comes near the end. By then, people already want to know it.
+            hi: ध्यान दीजिए, कीमत आख़िर के पास आती है। तब तक लोग उसे जानना चाहते हैं।
+
+  - id: on-mute
+    title: { en: "Made for mute", hi: "बिना आवाज़ के भी" }
+    scenes:
+      - id: captions
+        type: card
+        card:
+          title: { en: "Many people watch with the sound off", hi: "बहुत लोग आवाज़ बंद करके देखते हैं" }
+          points:
+            - { en: "Put the key words on screen", hi: "ज़रूरी शब्द स्क्रीन पर लिखें" }
+            - { en: "Add captions to every spoken line", hi: "हर बोली गई लाइन पर कैप्शन" }
+            - { en: "Keep text away from the edges", hi: "टेक्स्ट किनारों से दूर रखें" }
+            - { en: "Use music you have the right to use", hi: "वही म्यूज़िक जिसे इस्तेमाल करने का हक़ हो" }
+          icon: message-quote
+        say:
+          - en: Lots of people scroll with the sound off, on a bus or at work. So the video has to make sense on mute!
+            hi: बहुत लोग बस में या ऑफ़िस में, आवाज़ बंद करके स्क्रोल करते हैं। इसलिए वीडियो बिना आवाज़ के भी समझ आना चाहिए!
+          - en: Write the key words on screen, and add captions to everything you say. Keep the text away from the edges, where buttons cover it.
+            hi: ज़रूरी शब्द स्क्रीन पर लिखिए, और जो भी बोलें उस पर कैप्शन लगाइए। टेक्स्ट को किनारों से दूर रखिए, जहाँ बटन उसे ढक देते हैं।
+      - id: filming
+        type: card
+        card:
+          title: { en: "You don't need a studio", hi: "स्टूडियो की ज़रूरत नहीं" }
+          points:
+            - { en: "Your phone is enough", hi: "आपका फ़ोन काफ़ी है" }
+            - { en: "Face the daylight", hi: "रोशनी की तरफ़ मुँह करें" }
+            - { en: "Hold it steady, or lean it on something", hi: "फ़ोन स्थिर रखें, या कहीं टिका दें" }
+            - { en: "Speak close, away from traffic", hi: "पास से बोलें, शोर से दूर" }
+            - { en: "Real people and real places", hi: "असली लोग और असली जगहें" }
+          icon: smartphone
+        say:
+          - en: You don't need a studio to make these. The phone in your pocket is enough.
+            hi: इन्हें बनाने के लिए स्टूडियो की ज़रूरत नहीं है। आपकी जेब का फ़ोन काफ़ी है।
+          - en: Face the daylight, keep the phone steady, and speak close to it, away from traffic.
+            hi: रोशनी की तरफ़ मुँह कीजिए, फ़ोन स्थिर रखिए, और उसके पास से बोलिए, शोर से दूर।
+          - en: Real people and real places usually feel more honest than a polished advert. Viewers can tell the difference.
+            hi: असली लोग और असली जगहें, चमकदार विज्ञापन से ज़्यादा सच्चे लगते हैं। देखने वाले यह फ़र्क़ समझ जाते हैं।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "A logo or a slow intro first", hi: "शुरू में लोगो या धीमा इंट्रो" }
+            - { en: "Too many messages in one video", hi: "एक वीडियो में बहुत सारी बातें" }
+            - { en: "Sideways video with black bars", hi: "आड़ा वीडियो, काली पट्टियों के साथ" }
+            - { en: "No next step at the end", hi: "आख़िर में कोई अगला कदम नहीं" }
+          icon: lightbulb
+        say:
+          - en: The most common mistake is a slow start, like a logo or a long hello. Save your name for the end.
+            hi: सबसे आम गलती धीमी शुरुआत है, जैसे लोगो या लंबा नमस्ते। अपना नाम आख़िर के लिए रखिए।
+          - en: Keep to one message per video, and film it upright, so it fills the screen.
+            hi: एक वीडियो में एक ही बात रखिए, और उसे खड़ा शूट कीजिए, ताकि पूरी स्क्रीन भर जाए।
+
+  - id: routine
+    title: { en: "A weekly routine", hi: "हर हफ़्ते का तरीका" }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: "One simple week", hi: "एक आसान हफ़्ता" }
+          points:
+            - { en: "Monday: note three ideas", hi: "सोमवार: तीन आइडिया लिखें" }
+            - { en: "Tuesday: film them in one go", hi: "मंगलवार: तीनों एक साथ शूट करें" }
+            - { en: "Post them through the week", hi: "हफ़्ते भर में पोस्ट करें" }
+            - { en: "Friday: see which one people finished", hi: "शुक्रवार: देखें कौन सा पूरा देखा गया" }
+          icon: calendar
+        say:
+          - en: Here's a routine you can keep. Note three ideas on Monday, and film them all in one go.
+            hi: यह एक ऐसा तरीका है जिसे आप निभा सकते हैं। सोमवार को तीन आइडिया लिखिए, और तीनों एक साथ शूट कर लीजिए।
+          - en: Post them through the week. On Friday, look at which one people watched to the end, and make more like it.
+            hi: उन्हें हफ़्ते भर में पोस्ट कीजिए। शुक्रवार को देखिए कि कौन सा वीडियो लोगों ने आख़िर तक देखा, और वैसे और बनाइए।
+      - id: try-it
+        type: app
+        route: /assets
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Media library keeps your pictures, videos and logos in one place. Every file is checked, and needs a recorded right to use.
+            hi: ऑटोग्रो एक्स में, मीडिया लाइब्रेरी आपकी तस्वीरें, वीडियो और लोगो एक जगह रखती है। हर फ़ाइल जाँची जाती है, और उसके इस्तेमाल का हक़ दर्ज होना चाहिए।
+          - en: Upload your own clips and photos here, or make a short clip of five or nine seconds to start from.
+            hi: अपनी क्लिप और फ़ोटो यहाँ अपलोड कीजिए, या शुरुआत के लिए पाँच या नौ सेकंड की छोटी क्लिप बनाइए।
+        steps:
+          - { do: ring, target: { text: No files yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Make a short video }, scale: 1.5, line: 1 }

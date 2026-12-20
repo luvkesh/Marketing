@@ -1,0 +1,147 @@
+format: 1
+id: academy-pages-that-answer
+kind: academy
+title:
+  en: Pages that answer what people search
+  hi: ऐसे पेज जो लोगों की खोज का जवाब दें
+summary:
+  en: Find the questions your customers type, and give each one a clear page.
+  hi: जानिए आपके ग्राहक कौन-से सवाल टाइप करते हैं, और हर सवाल को एक साफ़ पेज दीजिए।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: message-quote
+
+chapters:
+  - id: their-questions
+    title: { en: Start with their questions, hi: उनके सवालों से शुरुआत }
+    scenes:
+      - id: find-questions
+        type: card
+        card:
+          title: { en: Find what people type, hi: जानिए लोग क्या टाइप करते हैं }
+          points:
+            - { en: Questions customers ask on calls, hi: कॉल पर ग्राहकों के सवाल }
+            - { en: Words they use in WhatsApp chats, hi: WhatsApp चैट में उनके शब्द }
+            - { en: Google's suggestions as you type, hi: टाइप करते समय Google के सुझाव }
+            - { en: Related questions in the results, hi: रिज़ल्ट में दिखते मिलते-जुलते सवाल }
+          icon: binoculars
+        say:
+          - en: The best pages start with a question a real customer asked. What do people ask you on the phone, or on WhatsApp, before they book?
+            hi: सबसे अच्छे पेज किसी असली ग्राहक के सवाल से शुरू होते हैं। बुकिंग से पहले लोग आपसे फ़ोन पर या व्हाट्सऐप पर क्या पूछते हैं?
+          - en: Write those questions down in their words, not yours. A traveller types best time to visit Ladakh, not optimal travel season.
+            hi: वे सवाल उन्हीं के शब्दों में लिखिए, अपने शब्दों में नहीं। यात्री लिखता है लद्दाख जाने का सबसे अच्छा समय, कोई भारी-भरकम शब्द नहीं।
+          - en: Google helps too. Start typing a question and look at the suggestions, and at the related questions shown in the results.
+            hi: गूगल भी मदद करता है। कोई सवाल टाइप करना शुरू कीजिए और उसके सुझाव देखिए, और रिज़ल्ट में दिखने वाले मिलते-जुलते सवाल भी।
+      - id: intent
+        type: card
+        card:
+          title: { en: "What does the person want?", hi: "व्यक्ति चाहता क्या है?" }
+          points:
+            - { en: "Learning: best time to visit Goa", hi: "जानकारी: गोवा जाने का सही समय" }
+            - { en: "Comparing: Goa or Kerala in December", hi: "तुलना: दिसंबर में गोवा या केरल" }
+            - { en: "Buying: Goa package from Mumbai", hi: "ख़रीदना: मुंबई से गोवा पैकेज" }
+            - { en: Each one needs a different page, hi: हर एक के लिए अलग पेज }
+          icon: compass
+        say:
+          - en: Not every question means the same thing. Some people are still learning, some are comparing, and some are ready to buy.
+            hi: हर सवाल का मतलब एक जैसा नहीं होता। कुछ लोग अभी जानकारी ले रहे हैं, कुछ तुलना कर रहे हैं, और कुछ ख़रीदने को तैयार हैं।
+          - en: A guide answers the first, a fair comparison helps the second, and a clear package page with a price serves the third.
+            hi: पहले के लिए एक गाइड, दूसरे के लिए एक ईमानदार तुलना, और तीसरे के लिए दाम के साथ एक साफ़ पैकेज पेज।
+          - en: So before you write, ask yourself, what does this person want right now?
+            hi: तो लिखने से पहले ख़ुद से पूछिए, यह व्यक्ति अभी असल में क्या चाहता है?
+
+  - id: one-question-one-page
+    title: { en: "One question, one page", hi: "एक सवाल, एक पेज" }
+    scenes:
+      - id: page-shape
+        type: card
+        card:
+          title: { en: A page that answers, hi: जवाब देने वाला पेज }
+          points:
+            - { en: The answer in the first lines, hi: पहली लाइनों में ही जवाब }
+            - { en: Then the details and reasons, hi: फिर ब्योरा और कारण }
+            - { en: "Prices, dates, what's included", hi: "दाम, तारीख़ें, क्या-क्या शामिल है" }
+            - { en: What only you know, hi: वह जो सिर्फ़ आप जानते हैं }
+            - { en: One clear next step, hi: आगे का एक साफ़ कदम }
+          icon: notebook-pen
+        say:
+          - en: Give each important question its own page, and answer it straight away, in the first few lines. Then add the details.
+            hi: हर ज़रूरी सवाल को अपना पेज दीजिए, और पहली कुछ लाइनों में ही सीधा जवाब दीजिए। ब्योरा उसके बाद।
+          - en: Use what only you know. Your own photos, the hotel you actually visited, the road that floods in July.
+            hi: वह लिखिए जो सिर्फ़ आप जानते हैं। अपनी फ़ोटो, वह होटल जहाँ आप सच में गए, वह सड़क जो जुलाई में पानी से भर जाती है।
+          - en: And end with one clear next step, such as a WhatsApp button or a number to call.
+            hi: और आख़िर में आगे का एक साफ़ कदम रखिए, जैसे व्हाट्सऐप का बटन या कॉल करने का नंबर।
+      - id: easy-to-read
+        type: card
+        card:
+          title: { en: Easy to read on a phone, hi: फ़ोन पर पढ़ने में आसान }
+          points:
+            - { en: Short paragraphs and plain headings, hi: छोटे पैराग्राफ़ और सीधी हेडिंग }
+            - { en: Lists for what's included, hi: शामिल चीज़ों की लिस्ट }
+            - { en: A few follow-up questions at the end, hi: आख़िर में कुछ आगे के सवाल }
+            - { en: Links to related pages, hi: मिलते-जुलते पेजों के लिंक }
+          icon: smartphone
+        say:
+          - en: Many of your visitors will be on a phone. Short paragraphs, plain headings and lists make a long answer easy to scan.
+            hi: आपके कई विज़िटर फ़ोन पर होंगे। छोटे पैराग्राफ़, सीधी हेडिंग और लिस्ट से लंबा जवाब भी जल्दी पढ़ा जाता है।
+          - en: A few common follow-up questions at the end, each with a short answer, round the page off nicely.
+            hi: आख़िर में कुछ आम सवाल, हर एक का छोटा जवाब, पेज को अच्छे से पूरा कर देते हैं।
+          - en: And link to related pages, such as the hotels or the visa guide, so people can keep going.
+            hi: और मिलते-जुलते पेजों के लिंक दीजिए, जैसे होटल या वीज़ा गाइड, ताकि लोग आगे पढ़ते रहें।
+
+  - id: mistakes-and-routine
+    title: { en: Mistakes and a routine, hi: ग़लतियाँ और एक रूटीन }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम ग़लतियाँ }
+          points:
+            - { en: One page that tries to answer everything, hi: एक पेज जो सब कुछ बताना चाहे }
+            - { en: The same page copied for every city, hi: हर शहर के लिए वही पेज कॉपी }
+            - { en: Old prices and dates left online, hi: पुराने दाम और तारीख़ें ऑनलाइन }
+            - { en: "Writing for Google, not for people", hi: "लोगों के बजाय Google के लिए लिखना" }
+          icon: flame
+        say:
+          - en: One common mistake is a huge page that tries to answer everything. Another is the same page made fifty times, with only the city name changed.
+            hi: एक आम ग़लती है एक बहुत बड़ा पेज जो सब कुछ बताना चाहे। दूसरी है वही पेज पचास बार बनाना, बस शहर का नाम बदलकर।
+          - en: Google's spam rules warn against pages made in bulk like that. Instead, write one page for each destination that's truly different, with what's special about that place.
+            hi: गूगल के स्पैम नियम इस तरह थोक में बनाए पेजों के ख़िलाफ़ चेतावनी देते हैं। इसके बजाय हर जगह के लिए एक ऐसा पेज लिखिए जो सच में अलग हो, और उस जगह की ख़ास बातें बताए।
+          - en: And keep things current. A page with last year's prices loses trust quickly.
+            hi: और जानकारी ताज़ा रखिए। पिछले साल के दाम वाला पेज जल्दी भरोसा खो देता है।
+      - id: routine
+        type: card
+        card:
+          title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
+          points:
+            - { en: Collect this week's customer questions, hi: इस हफ़्ते के ग्राहकों के सवाल जुटाइए }
+            - { en: Pick the one asked most, hi: सबसे ज़्यादा पूछा गया सवाल चुनिए }
+            - { en: Write or improve its page, hi: उसका पेज लिखिए या सुधारिए }
+            - { en: Link to it from related pages, hi: मिलते-जुलते पेजों से उसे लिंक कीजिए }
+          icon: list-checks
+        say:
+          - en: Here's a weekly habit. Collect the questions customers asked this week, pick the one that came up most, and write or improve its page.
+            hi: यह रही हर हफ़्ते की एक आदत। इस हफ़्ते ग्राहकों ने जो सवाल पूछे उन्हें जुटाइए, सबसे ज़्यादा पूछा गया सवाल चुनिए, और उसका पेज लिखिए या सुधारिए।
+          - en: Then link to it from related pages, so both people and search engines can find it.
+            hi: फिर मिलते-जुलते पेजों से उसका लिंक दीजिए, ताकि लोग और सर्च इंजन दोनों उसे ढूँढ सकें।
+          - en: Over a few months, that becomes a site full of real answers.
+            hi: कुछ महीनों में यही असली जवाबों से भरी एक साइट बन जाती है।
+
+  - id: try-it
+    title: { en: Try it, hi: आज़माइए }
+    scenes:
+      - id: website-page
+        type: app
+        route: /website
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Website page holds your sites. Once a site is added through its website editor, you can draft a new page, or a change to one, right here.
+            hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आपकी साइटें रहती हैं। जब साइट उसके वेबसाइट एडिटर के साथ जुड़ जाती है, तो आप यहीं नया पेज या किसी पेज में बदलाव ड्राफ़्ट कर सकते हैं।
+          - en: A draft changes nothing on your site. It's checked and approved by someone who didn't write it, and only then published.
+            hi: ड्राफ़्ट से आपकी साइट पर कुछ नहीं बदलता। उसे जाँचा जाता है, कोई ऐसा व्यक्ति मंज़ूरी देता है जिसने उसे नहीं लिखा, और तभी वह पब्लिश होता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Website }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Add a site }, scale: 1.5, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: ring, target: { text: Every change is drafted }, line: 1 }

@@ -1,0 +1,162 @@
+format: 1
+id: academy-email-list
+kind: academy
+title:
+  en: Build a list people want to be on
+  hi: ऐसी लिस्ट बनाएँ जिसमें लोग रहना चाहें
+summary:
+  en: Ask for consent, offer something worth signing up for, and keep the list clean.
+  hi: सहमति माँगें, साइन अप करने लायक कुछ दें, और लिस्ट को साफ़ रखें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: mail
+
+chapters:
+  - id: why-a-list
+    title: { en: "Why a list of your own", hi: "अपनी लिस्ट क्यों" }
+    scenes:
+      - id: yours
+        type: card
+        card:
+          title: { en: "The channel you own", hi: "वह चैनल जो आपका अपना है" }
+          points:
+            - { en: "Followers live on someone else's app", hi: "फ़ॉलोअर्स किसी और के ऐप पर रहते हैं" }
+            - { en: "Your email list stays with you", hi: "ईमेल लिस्ट आपके पास रहती है" }
+            - { en: "You decide when people hear from you", hi: "कब बात करनी है, यह आप तय करते हैं" }
+          icon: mail
+        say:
+          - en: Your followers on Instagram or Facebook live on someone else's app. If the app changes its rules, fewer of them may see you.
+            hi: इंस्टाग्राम या फ़ेसबुक पर आपके फ़ॉलोअर्स किसी और के ऐप पर रहते हैं। ऐप अपने नियम बदले, तो उनमें से कम लोग आपको देख पाएँगे।
+          - en: An email list is different. It's yours, and you decide when people hear from you.
+            hi: ईमेल लिस्ट अलग है। वह आपकी अपनी है, और आप तय करते हैं कि लोग आपसे कब सुनें।
+      - id: small-is-fine
+        type: card
+        card:
+          title: { en: "Small and willing beats big", hi: "छोटी पर इच्छुक लिस्ट बेहतर" }
+          points:
+            - { en: "People who asked to hear from you", hi: "वे लोग जिन्होंने ख़ुद माँगा" }
+            - { en: "Every name added with care", hi: "हर नाम सोच समझकर जोड़ा गया" }
+            - { en: "Grows a little every week", hi: "हर हफ़्ते थोड़ी बढ़ती है" }
+          icon: sprout
+        say:
+          - en: A list is only worth something if people want to be on it. A few hundred travellers who asked for your emails beat thousands who never did.
+            hi: लिस्ट की क़ीमत तभी है जब लोग उसमें रहना चाहें। कुछ सौ यात्री जिन्होंने ख़ुद आपके ईमेल माँगे, उन हज़ारों से बेहतर हैं जिन्होंने कभी नहीं माँगे।
+          - en: So this lesson is about three things. Asking properly, giving a reason to say yes, and keeping the list clean.
+            hi: तो इस पाठ में तीन बातें हैं। ठीक से पूछना, हाँ कहने की वजह देना, और लिस्ट को साफ़ रखना।
+
+  - id: consent
+    title: { en: "Ask, never assume", hi: "पूछें, मानकर न चलें" }
+    scenes:
+      - id: ask-properly
+        type: card
+        card:
+          title: { en: "Ask for a clear yes", hi: "साफ़ हाँ माँगें" }
+          points:
+            - { en: "Never buy or borrow a list", hi: "लिस्ट कभी ख़रीदें या उधार न लें" }
+            - { en: "No boxes ticked in advance", hi: "पहले से टिक किए बॉक्स नहीं" }
+            - { en: "Say what they'll get and how often", hi: "बताएँ क्या मिलेगा और कितनी बार" }
+            - { en: "Confirm the address with one email", hi: "एक ईमेल से पता पक्का करें" }
+          icon: handshake
+        say:
+          - en: Start with consent. Never buy a list or copy addresses from somewhere else, and never tick the sign-up box for people.
+            hi: शुरुआत सहमति से करें। कभी लिस्ट न ख़रीदें, कहीं और से पते कॉपी न करें, और लोगों के लिए साइन अप का बॉक्स पहले से टिक न करें।
+          - en: Gmail's own sender guidelines ask for exactly this. Send only to people who signed up, and confirm each address before you add it.
+            hi: जीमेल के अपने सेंडर नियम यही कहते हैं। सिर्फ़ उन्हें भेजें जिन्होंने साइन अप किया, और हर पता जोड़ने से पहले उसे पक्का करें।
+          - en: And tell people plainly what they'll get, and how often. Then a yes really means yes.
+            hi: और लोगों को साफ़ बताएँ कि उन्हें क्या मिलेगा, और कितनी बार। तब हाँ का मतलब सच में हाँ होता है।
+      - id: keep-a-record
+        type: card
+        card:
+          title: { en: "Write down how they agreed", hi: "लिखें कि सहमति कैसे मिली" }
+          points:
+            - { en: "Where they signed up", hi: "उन्होंने कहाँ साइन अप किया" }
+            - { en: "When they said yes", hi: "उन्होंने कब हाँ कहा" }
+            - { en: "Which notice they saw", hi: "उन्होंने कौन सी सूचना देखी" }
+          icon: notebook-pen
+        say:
+          - en: Keep a note of how each person agreed. Where they signed up, when, and what you told them at the time.
+            hi: हर व्यक्ति की सहमति का रिकॉर्ड रखें। उन्होंने कहाँ साइन अप किया, कब, और उस समय आपने उन्हें क्या बताया।
+          - en: If someone ever asks why they got your email, you'll have a clear answer.
+            hi: अगर कभी कोई पूछे कि उन्हें आपका ईमेल क्यों मिला, तो आपके पास साफ़ जवाब होगा।
+
+  - id: worth-it
+    title: { en: "Give a reason to sign up", hi: "साइन अप की वजह दें" }
+    scenes:
+      - id: the-offer
+        type: card
+        card:
+          title: { en: "Offer something useful", hi: "कुछ काम की चीज़ दें" }
+          points:
+            - { en: "A short guide, such as monsoon getaways", hi: "एक छोटी गाइड, जैसे मानसून की छुट्टियाँ" }
+            - { en: "Early word on new trips and offers", hi: "नए टूर और ऑफ़र की पहली ख़बर" }
+            - { en: "Tips they can use before they travel", hi: "यात्रा से पहले काम आने वाली टिप्स" }
+          icon: gift
+        say:
+          - en: Why would anyone give you their email? Because you offer something worth having.
+            hi: कोई आपको अपना ईमेल क्यों देगा? क्योंकि आप बदले में कुछ काम की चीज़ देते हैं।
+          - en: For a travel business like Sunrise Holidays, that could be a short guide to monsoon getaways, or early word on new trips.
+            hi: सनराइज़ हॉलिडेज़ जैसे ट्रैवल बिज़नेस के लिए, यह मानसून की छुट्टियों की एक छोटी गाइड हो सकती है, या नए टूर की पहली ख़बर।
+      - id: where-to-ask
+        type: card
+        card:
+          title: { en: "Ask where people already are", hi: "वहाँ पूछें जहाँ लोग पहले से हैं" }
+          points:
+            - { en: "A sign-up box on your website", hi: "वेबसाइट पर साइन अप का बॉक्स" }
+            - { en: "A link in your Instagram bio", hi: "इंस्टाग्राम बायो में एक लिंक" }
+            - { en: "At the end of a booking", hi: "बुकिंग के आख़िर में" }
+            - { en: "In person, with their permission", hi: "आमने सामने, उनकी इजाज़त से" }
+          icon: magnet
+        say:
+          - en: Then ask in the places people already meet you. A box on your website, a link in your Instagram bio, or a question at the end of a booking.
+            hi: फिर उन जगहों पर पूछें जहाँ लोग आपसे पहले से मिलते हैं। वेबसाइट पर एक बॉक्स, इंस्टाग्राम बायो में एक लिंक, या बुकिंग के आख़िर में एक सवाल।
+          - en: Someone who just booked a trip is often happy to hear about the next one!
+            hi: जिसने अभी अभी ट्रिप बुक की है, वह अक्सर अगली ट्रिप के बारे में सुनकर ख़ुश होता है!
+          - en: Whatever the place, keep the form short. An email address is enough to begin with, and a name is a nice extra.
+            hi: जगह कोई भी हो, फ़ॉर्म छोटा रखें। शुरुआत के लिए ईमेल पता काफ़ी है, और नाम मिल जाए तो और अच्छा।
+
+  - id: keep-it-clean
+    title: { en: "Keep the list clean", hi: "लिस्ट साफ़ रखें" }
+    scenes:
+      - id: clean
+        type: card
+        card:
+          title: { en: "A healthy list", hi: "एक सेहतमंद लिस्ट" }
+          points:
+            - { en: "An unsubscribe link in every email", hi: "हर ईमेल में अनसब्सक्राइब लिंक" }
+            - { en: "A stop is for good", hi: "एक बार मना किया, तो हमेशा के लिए" }
+            - { en: "Remove addresses that bounce", hi: "बाउंस होने वाले पते हटाएँ" }
+            - { en: "Ask quiet readers if they still want it", hi: "चुप पाठकों से पूछें, क्या वे अब भी चाहते हैं" }
+          icon: shield-check
+        say:
+          - en: Make leaving easy. Every email needs a clear unsubscribe link, and when someone says stop, that stop is for good.
+            hi: जाना आसान बनाइए। हर ईमेल में साफ़ अनसब्सक्राइब लिंक होना चाहिए, और जब कोई मना करे, तो वह हमेशा के लिए है।
+          - en: Remove addresses that bounce. And now and then, ask people who never open your emails whether they still want them.
+            hi: जो पते बाउंस होते हैं, उन्हें हटाएँ। और कभी कभी, जो लोग आपके ईमेल कभी नहीं खोलते, उनसे पूछें कि क्या वे अब भी ये ईमेल चाहते हैं।
+      - id: weekly
+        type: card
+        card:
+          title: { en: "Your weekly routine", hi: "आपका हफ़्ते का काम" }
+          points:
+            - { en: "Add new sign-ups, with how they agreed", hi: "नए साइन अप जोड़ें, सहमति के साथ" }
+            - { en: "Tag them by interest", hi: "रुचि के हिसाब से टैग लगाएँ" }
+            - { en: "Honour every stop the same day", hi: "हर मना करने को उसी दिन मानें" }
+          icon: list-checks
+        say:
+          - en: Once a week, add your new sign-ups with a note of how they agreed. Tag them by interest, such as hill trips or beach holidays.
+            hi: हफ़्ते में एक बार, नए साइन अप जोड़ें और लिखें कि सहमति कैसे मिली। उन्हें रुचि के हिसाब से टैग करें, जैसे पहाड़ी ट्रिप या बीच की छुट्टियाँ।
+          - en: And check that everyone who asked to stop is off the list.
+            hi: और देख लें कि जिसने भी मना किया, वह लिस्ट से बाहर है।
+      - id: try-contacts
+        type: app
+        route: /contacts
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, your list lives on the Contacts page. You can add a contact or import a file, and record how each person agreed.
+            hi: ऑटोग्रो एक्स में, आपकी लिस्ट कॉन्टैक्ट्स पेज पर रहती है। आप एक कॉन्टैक्ट जोड़ सकते हैं या फ़ाइल इम्पोर्ट कर सकते हैं, और लिख सकते हैं कि हर व्यक्ति ने सहमति कैसे दी।
+          - en: It shows how many people can be emailed. And the do-not-contact list keeps every stop for good.
+            hi: यह दिखाता है कि कितने लोगों को ईमेल भेजा जा सकता है। और डू नॉट कॉन्टैक्ट लिस्ट हर मना करने को हमेशा के लिए याद रखती है।
+        steps:
+          - { do: ring, target: { role: button, name: Add a contact }, line: 0 }
+          - { do: ring, target: { text: Can be emailed, exact: true }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Do-not-contact list }, scale: 1.5, line: 1 }

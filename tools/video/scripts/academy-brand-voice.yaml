@@ -1,0 +1,148 @@
+format: 1
+id: academy-brand-voice
+kind: academy
+title:
+  en: Sound like yourself everywhere
+  hi: हर जगह अपने अंदाज़ में बोलें
+summary:
+  en: Pick a few words for how you sound, and the words you never use.
+  hi: कुछ शब्द चुनें कि आप कैसे सुनाई देते हैं, और वे शब्द भी जो आप कभी इस्तेमाल नहीं करते।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: message-quote
+
+chapters:
+  - id: what-voice-is
+    title: { en: "What a brand voice is", hi: "ब्रांड वॉइस क्या है" }
+    scenes:
+      - id: how-you-sound
+        type: card
+        card:
+          title: { en: "How you sound, not what you say", hi: "आप क्या कहते हैं नहीं, कैसे कहते हैं" }
+          points:
+            - { en: "The same in every channel", hi: "हर चैनल पर एक जैसा" }
+            - { en: "Recognisable without your logo", hi: "लोगो के बिना भी पहचाना जाए" }
+            - { en: "Builds trust over time", hi: "समय के साथ भरोसा बनाता है" }
+          icon: message-quote
+        say:
+          - en: Your brand voice is how you sound, whatever you happen to be saying. It is the reason you can tell a friend's message apart before you see the name.
+            hi: आपकी ब्रांड वॉइस वह अंदाज़ है जिसमें आप बोलते हैं, बात चाहे जो भी हो। इसी वजह से आप किसी दोस्त का मैसेज नाम देखे बिना ही पहचान लेते हैं।
+          - en: When your posts, emails and replies all sound like the same person, people start to trust them.
+            hi: जब आपकी पोस्ट, ईमेल और जवाब सब एक ही इंसान जैसे लगते हैं, तो लोग उन पर भरोसा करने लगते हैं।
+          - en: And a voice of your own is something a competitor cannot simply copy.
+            hi: और आपकी अपनी आवाज़ ऐसी चीज़ है जिसकी नकल कोई प्रतियोगी आसानी से नहीं कर सकता।
+
+  - id: pick-your-words
+    title: { en: "Pick your words", hi: "अपने शब्द चुनें" }
+    scenes:
+      - id: three-words
+        type: card
+        card:
+          title: { en: "Three words, and what they are not", hi: "तीन शब्द, और वे क्या नहीं हैं" }
+          points:
+            - { en: "Warm, but never over the top", hi: "अपनापन, पर कभी ज़रूरत से ज़्यादा नहीं" }
+            - { en: "Clear, never full of jargon", hi: "साफ़, कभी भारी-भरकम शब्दों वाला नहीं" }
+            - { en: "Expert, but never showing off", hi: "जानकार, पर कभी दिखावा नहीं" }
+          icon: sparkles
+        say:
+          - en: Start by picking three words for how you want to sound. Then write down what each word does not mean, because that is where it gets useful.
+            hi: शुरुआत में तीन शब्द चुनें कि आप कैसे सुनाई देना चाहते हैं। फिर लिखें कि हर शब्द का मतलब क्या नहीं है, क्योंकि असली काम वहीं से शुरू होता है।
+          - en: Sunrise Holidays might choose warm, clear and expert. Warm, but never over the top. Expert, but never showing off.
+            hi: सनराइज़ हॉलिडेज़ शायद अपनापन, साफ़ बात और जानकारी चुने। अपनापन, पर ज़रूरत से ज़्यादा नहीं। जानकार, पर दिखावा नहीं।
+      - id: word-lists
+        type: card
+        card:
+          title: { en: "Two short lists", hi: "दो छोटी लिस्ट" }
+          points:
+            - { en: "Words you like to use", hi: "वे शब्द जो आपको पसंद हैं" }
+            - { en: "Words you never use", hi: "वे शब्द जो आप कभी नहीं बोलते" }
+            - { en: "Your names for your products", hi: "अपने प्रोडक्ट के अपने नाम" }
+            - { en: "How you ask people to act", hi: "आप लोगों से कदम उठाने को कैसे कहते हैं" }
+          icon: list-checks
+        say:
+          - en: Next, make two short lists. The words you like to use, such as your own names for your packages, and the words you never use.
+            hi: इसके बाद दो छोटी लिस्ट बनाएँ। एक उन शब्दों की जो आपको पसंद हैं, जैसे आपके पैकेजों के अपने नाम, और दूसरी उन शब्दों की जो आप कभी नहीं बोलते।
+          - en: Maybe you never say cheap, and you always say good value. Maybe you never push people with words like hurry or last chance.
+            hi: हो सकता है आप कभी सस्ता न कहें, बल्कि हमेशा किफ़ायती कहें। हो सकता है आप जल्दी करें या आख़िरी मौका जैसे शब्दों से कभी दबाव न डालें।
+          - en: Decide too how you ask people to act. Do you say book a call, or message us on WhatsApp?
+            hi: यह भी तय करें कि आप लोगों से कदम उठाने को कैसे कहते हैं। आप कहते हैं कॉल बुक करें, या हमें WhatsApp पर मैसेज करें?
+            speak: { hi: "यह भी तय करें कि आप लोगों से कदम उठाने को कैसे कहते हैं। आप कहते हैं कॉल बुक करें, या हमें व्हाट्सऐप पर मैसेज करें?" }
+
+  - id: keep-it-steady
+    title: { en: "Keep it steady", hi: "इसे एक जैसा रखें" }
+    scenes:
+      - id: before-after
+        type: card
+        card:
+          title: { en: "The same message, two voices", hi: "एक ही बात, दो अंदाज़" }
+          points:
+            - { en: "Before: Cheapest trips, hurry!", hi: "पहले: सबसे सस्ते ट्रिप, जल्दी करें!" }
+            - { en: "After: Good-value trips, planned with care", hi: "बाद में: किफ़ायती ट्रिप, ध्यान से प्लान किए हुए" }
+          icon: message-quote
+        say:
+          - en: Here is the same message in two voices. The first one shouts about price and rushes you. The second one is calm, and sounds like someone you could trust with your holiday.
+            hi: यहाँ एक ही बात दो अंदाज़ में है। पहली कीमत के बारे में चिल्लाती है और जल्दी मचाती है। दूसरी शांत है, और ऐसे इंसान जैसी लगती है जिस पर आप अपनी छुट्टियाँ भरोसे से छोड़ सकें।
+          - en: Both are about the same trips. Only the voice has changed, and with it, the kind of customer who replies.
+            hi: दोनों में बात उन्हीं ट्रिप की है। बदला है तो सिर्फ़ अंदाज़, और उसके साथ वे ग्राहक भी बदल जाते हैं जो जवाब देते हैं।
+      - id: channels
+        type: card
+        card:
+          title: { en: "One person, different rooms", hi: "एक इंसान, अलग-अलग जगहें" }
+          points:
+            - { en: "A chat reply: short and kind", hi: "चैट का जवाब: छोटा और विनम्र" }
+            - { en: "An email: a little longer", hi: "ईमेल: थोड़ा लंबा" }
+            - { en: "A post: lighter and more visual", hi: "पोस्ट: हल्की और तस्वीरों वाली" }
+          icon: messages-square
+        say:
+          - en: Keeping one voice does not mean writing the same way everywhere. You speak differently at a wedding and in a meeting, but you are still you.
+            hi: एक आवाज़ रखने का मतलब यह नहीं कि हर जगह एक ही तरह लिखें। आप शादी में और मीटिंग में अलग तरह बोलते हैं, पर रहते तो आप ही हैं।
+          - en: So a chat reply can be short, an email a little longer, and a post lighter. The same three words still hold.
+            hi: इसलिए चैट का जवाब छोटा हो सकता है, ईमेल थोड़ा लंबा, और पोस्ट थोड़ी हल्की। पर वही तीन शब्द हर जगह लागू रहते हैं।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "Copying a famous brand's voice", hi: "किसी मशहूर ब्रांड की आवाज़ की नकल" }
+            - { en: "A different voice on each channel", hi: "हर चैनल पर अलग आवाज़" }
+            - { en: "Rules nobody has written down", hi: "ऐसे नियम जो किसी ने लिखे ही नहीं" }
+          icon: flame
+        say:
+          - en: A common mistake is borrowing the voice of a famous brand. It rarely fits, and customers can tell.
+            hi: एक आम गलती है किसी मशहूर ब्रांड की आवाज़ उधार ले लेना। वह शायद ही कभी जमती है, और ग्राहक समझ जाते हैं।
+          - en: Another is keeping the rules in your head. If they are not written down, every new post drifts a little further away.
+            hi: दूसरी गलती है नियमों को सिर्फ़ अपने दिमाग में रखना। अगर वे लिखे नहीं हैं, तो हर नई पोस्ट थोड़ा और भटक जाती है।
+      - id: weekly-check
+        type: card
+        card:
+          title: { en: "A weekly voice check", hi: "हफ़्ते की वॉइस जाँच" }
+          points:
+            - { en: "Read three of this week's posts aloud", hi: "इस हफ़्ते की तीन पोस्ट ज़ोर से पढ़ें" }
+            - { en: "Do they sound like one person?", hi: "क्या वे एक ही इंसान जैसी लगती हैं?" }
+            - { en: "Fix one thing in your lists", hi: "अपनी लिस्ट में एक चीज़ सुधारें" }
+          icon: calendar
+        say:
+          - en: Once a week, read three of your posts aloud. Do they sound like the same person wrote them?
+            hi: हफ़्ते में एक बार अपनी तीन पोस्ट ज़ोर से पढ़ें। क्या ऐसा लगता है कि उन्हें एक ही इंसान ने लिखा है?
+          - en: If something feels off, update your lists. Over time, your voice becomes something people recognise anywhere!
+            hi: अगर कुछ ठीक न लगे, तो अपनी लिस्ट अपडेट करें। धीरे-धीरे आपकी आवाज़ ऐसी बन जाती है जिसे लोग कहीं भी पहचान लें!
+
+  - id: try-it
+    title: { en: "Try it", hi: "आज़माकर देखें" }
+    scenes:
+      - id: guidelines-page
+        type: app
+        route: /guidelines
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Brand guidelines keeps your voice section by section, such as the words you use and how you ask people to act.
+            hi: AutoGrow X में Brand guidelines आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपके पसंदीदा शब्द और लोगों से कदम उठाने को कहने का आपका तरीका।
+            speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइंस आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपके पसंदीदा शब्द और लोगों से कदम उठाने को कहने का आपका तरीका।" }
+          - en: Your AI team follows only the sections a person has confirmed, and its suggestions wait for you.
+            hi: आपकी AI टीम सिर्फ़ उन्हीं हिस्सों को मानती है जिन्हें किसी इंसान ने कन्फ़र्म किया हो, और उसके सुझाव आपका इंतज़ार करते हैं।
+            speak: { hi: "आपकी एआई टीम सिर्फ़ उन्हीं हिस्सों को मानती है जिन्हें किसी इंसान ने कन्फ़र्म किया हो, और उसके सुझाव आपका इंतज़ार करते हैं।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Brand guidelines, exact: true }, line: 0 }
+          - { do: ring, target: { text: Approved terminology, exact: true }, line: 0 }
+          - { do: ring, target: { text: Calls to action, exact: true }, line: 0 }

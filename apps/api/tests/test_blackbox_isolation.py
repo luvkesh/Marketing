@@ -59,7 +59,7 @@ from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
 from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
-from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_channel_adaptations import adapt, approved_master, stored_image
 from tests.test_commerce_ingest import Shop
 from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
@@ -104,6 +104,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "season-events/": "season_event",
     "scheduled-tasks/": "scheduled_task",
     "video-jobs/": "video_job",
+    "photo-posts/": "photo_post",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
@@ -928,6 +929,21 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     # Last week's marketing review.
     reviewed = await t.call("viewer", "POST", "/weekly-reviews", {})
     assert reviewed.status_code == 201, reviewed.text
+    # A post planned for one of B's pictures.
+    picture = await stored_image(t, test_db, 1080, 1080)
+    photo_post = await t.call(
+        "marketer",
+        "POST",
+        "/photo-posts",
+        {
+            "asset_version_id": picture,
+            "about": MARKER,
+            "channel": "instagram",
+            "format": "post",
+            "objective_id": t.objective,
+        },
+    )
+    assert photo_post.status_code == 201, photo_post.text
     # A requested video, queued until a worker makes it.
     video = await t.call("owner", "POST", "/assets/videos", {"title": "b-video", "prompt": MARKER})
     assert video.status_code == 202, video.text

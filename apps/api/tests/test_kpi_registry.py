@@ -32,7 +32,9 @@ def row(channel: str | None = None, currency: str | None = None, **values: int |
 
 def test_registry_loads_every_v1_kpi() -> None:
     keys = {d.key for d in REG.latest()}
-    assert len(keys) == 73
+    assert len(keys) == 74
+    # Money comparisons: sales credited per campaign.
+    assert "first_party_attributed_revenue" in keys
     # P7 7.7.1: the commercial page.
     assert {"ad_spend", "first_party_roas", "contribution_after_ad_spend"} <= keys
     # P6 6.8.5: a reply in another community.

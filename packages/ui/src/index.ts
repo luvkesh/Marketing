@@ -1,4 +1,5 @@
 export { Button, buttonVariants, type ButtonProps } from "./button";
+export { type ChoiceOption, FieldGroup, OptionTiles, Segmented } from "./choice";
 export { cn } from "./cn";
 export { Disclosure } from "./disclosure";
 export {
@@ -10,6 +11,7 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+export { AdPreview } from "./ad-preview";
 export { Badge, Card, EmptyState, InlineAlert, PageHeader, type Tone } from "./display";
 export { Field, Input, Label, Select, Textarea } from "./form";
 export { Kbd } from "./kbd";

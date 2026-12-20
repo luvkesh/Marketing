@@ -50,9 +50,9 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
       {canWrite && starters.length ? (
         <Card className="mb-4 flex flex-col gap-2">
           <h2 className="font-medium">Start with a list</h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex min-w-0 flex-wrap gap-3">
             {starters.map((s) => (
-              <ActionForm key={s.key} action={addStarter.bind(null, org, brand, s.key)} submitLabel={`Add ${s.label} (${s.events})`} variant="secondary" />
+              <ActionForm key={s.key} action={addStarter.bind(null, org, brand, s.key)} submitLabel={`Add ${s.label} (${s.events})`} variant="secondary" wrapLabel />
             ))}
           </div>
         </Card>

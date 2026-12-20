@@ -44,7 +44,7 @@ export function StepRail({
           <span style={{ width: `${Math.round((done / Math.max(steps.length, 1)) * 100)}%` }} />
         </div>
       </div>
-      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:justify-between">
+      <ol className="flex flex-col gap-1.5 max-lg:flex-row max-lg:flex-wrap max-lg:justify-between">
         {steps.map((s, i) => (
           <li key={s.key} data-state={s.state} data-current={s.current ? "" : undefined}>
             <a href={s.href} className="mos-rail-step" aria-current={s.current ? "step" : undefined}>

@@ -5,13 +5,13 @@ the next 120 days, when to plan, brief and publish (``season-plan@1``). Reading 
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
+from mos.core.timezones import known_zone
 from mos.seasons import service
 from mos.seasons.models import MAX_LEAD_DAYS, MAX_NAME, MAX_REGIONS, SeasonEvent
 from mos.tenancy.models import Brand
@@ -92,7 +92,7 @@ def event_out(row: SeasonEvent) -> SeasonEventOut:
 
 async def _today(session: Any, brand_id: UUID) -> date:
     brand = await session.get(Brand, brand_id)
-    return datetime.now(ZoneInfo(brand.timezone) if brand else UTC).date()
+    return datetime.now(known_zone(brand.timezone) if brand else UTC).date()
 
 
 @router.get("/season-events", response_model=list[SeasonEventOut])

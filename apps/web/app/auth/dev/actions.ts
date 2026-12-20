@@ -50,7 +50,11 @@ export async function devAdminSignIn(formData: FormData): Promise<void> {
   const cfg = config();
   if (!cfg.devAuthSecret) throw new Error("dev sign-in is disabled");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const retry = (error: string) => redirect(`/auth/dev?${new URLSearchParams({ admin: "1", error }).toString()}`);
+  // A wrong code keeps the email that was typed (it is shown again in the field).
+  const retry = (error: string) =>
+    redirect(
+      `/auth/dev?${new URLSearchParams({ admin: "1", error, ...(error === "code" ? { email } : {}) }).toString()}`,
+    );
   if (!EMAIL.test(email)) retry("email");
   if (!DEV_CODE.test(String(formData.get("code") ?? "").trim())) retry("code");
   const now = Math.floor(Date.now() / 1000);

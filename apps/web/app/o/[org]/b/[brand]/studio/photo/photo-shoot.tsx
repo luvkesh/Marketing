@@ -306,7 +306,7 @@ export function PhotoShoot({
               <Field id="photo-title" label="What is it?" hint="For example: Mango pickle, 500 g jar.">
                 <Input id="photo-title" name="title" maxLength={200} />
               </Field>
-              <label className="flex items-start gap-2.5 rounded-2xl bg-surface-muted/60 p-3 text-[13px]">
+              <label className="flex items-start gap-2.5 text-[13px]">
                 <input type="checkbox" name="own" className="mt-0.5 size-4 accent-[var(--color-accent)]" />
                 <span>This is my own photo, and I may use it in my marketing.</span>
               </label>
@@ -383,7 +383,7 @@ export function PhotoShoot({
               </label>
             ))}
           </div>
-          <p className="rounded-2xl bg-surface-muted/60 px-3.5 py-3 text-[13px] text-fg-muted" data-testid="photo-cost">
+          <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
             {chosen.size
               ? `At most ${formatNanos(most, currency)}: ${formatNanos(cutoutNanos, currency)} once to cut your product out of a new photo, then each look's price. It counts toward your AI spending limit.`
               : "Choose at least one look."}

@@ -17,13 +17,13 @@ export const dynamic = "force-dynamic";
 export default async function DevSignIn({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; error?: string; step_up?: string; admin?: string }>;
+  searchParams: Promise<{ returnTo?: string; error?: string; step_up?: string; admin?: string; email?: string }>;
 }) {
   if (!config().devAuthSecret) notFound();
-  const { returnTo, error, step_up, admin: adminParam } = await searchParams;
+  const { returnTo, error, step_up, admin: adminParam, email: typed } = await searchParams;
   const admin = adminParam === "1";
   const stepUp = admin || step_up === "1";
-  const email = stepUp && !admin ? (await readSession())?.email : undefined;
+  const email = admin ? typed?.slice(0, 320) : stepUp ? (await readSession())?.email : undefined;
   return (
     <WelcomeFrame>
       <div className="mos-liquid welcome-card w-full max-w-sm p-7 sm:p-8">

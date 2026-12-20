@@ -2948,6 +2948,80 @@
         "title": "AnomalyOut",
         "type": "object"
       },
+      "AppliedOut": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/DraftNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "subject_id": {
+            "description": "The new version, a draft, that carries the changes.",
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id",
+          "version",
+          "notes"
+        ],
+        "title": "AppliedOut",
+        "type": "object"
+      },
+      "ApplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note_ids": {
+            "description": "Open suggestions, applied in order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "subject_id": {
+            "description": "The draft version to apply the suggestions to.",
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id",
+          "note_ids"
+        ],
+        "title": "ApplyIn",
+        "type": "object"
+      },
       "ApprovalOut": {
         "properties": {
           "action_request": {
@@ -16973,6 +17047,404 @@
           "url"
         ],
         "title": "DownloadOut",
+        "type": "object"
+      },
+      "DraftNoteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The comment, or why the change is suggested (optional for a suggestion).",
+            "title": "Body"
+          },
+          "field": {
+            "description": "A text of the version: concept, headline, core_message, body or cta for master content; a copy field for an adaptation, list items as ``field[i]``.",
+            "maxLength": 60,
+            "title": "Field",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "comment",
+              "suggestion"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The exact passage the note is about. A suggestion needs it, and it must be in the field exactly once.",
+            "title": "Quote"
+          },
+          "replacement": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suggestions only: the text to put in place of the passage; empty removes the passage.",
+            "title": "Replacement"
+          },
+          "subject_id": {
+            "description": "The version the note is written on.",
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id",
+          "field",
+          "kind"
+        ],
+        "title": "DraftNoteIn",
+        "type": "object"
+      },
+      "DraftNoteOut": {
+        "properties": {
+          "applied_in_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version that carries the change.",
+            "title": "Applied In Id"
+          },
+          "author_user_id": {
+            "format": "uuid",
+            "title": "Author User Id",
+            "type": "string"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "brief_id": {
+            "format": "uuid",
+            "title": "Brief Id",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "fits": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Listing only: whether this open suggestion's passage is in the listed version's field exactly once, so it can be applied to it.",
+            "title": "Fits"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "comment",
+              "suggestion"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "made_on_id": {
+            "description": "The version it was written on.",
+            "format": "uuid",
+            "title": "Made On Id",
+            "type": "string"
+          },
+          "made_on_version": {
+            "title": "Made On Version",
+            "type": "integer"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "replacement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement"
+          },
+          "replied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied At"
+          },
+          "replied_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A person, or the agent run that answered.",
+            "title": "Replied By Id"
+          },
+          "replied_by_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "agent",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied By Type"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolved_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By Id"
+          },
+          "resolved_by_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "agent",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By Type"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "applied",
+              "answered",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject_type",
+          "brief_id",
+          "channel",
+          "format",
+          "made_on_id",
+          "made_on_version",
+          "field",
+          "kind",
+          "quote",
+          "replacement",
+          "body",
+          "status",
+          "author_user_id",
+          "reply",
+          "replied_at",
+          "replied_by_type",
+          "replied_by_id",
+          "resolved_at",
+          "resolved_by_type",
+          "resolved_by_id",
+          "applied_in_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DraftNoteOut",
+        "type": "object"
+      },
+      "DraftNotesOut": {
+        "properties": {
+          "notes": {
+            "description": "Oldest first, across versions.",
+            "items": {
+              "$ref": "#/components/schemas/DraftNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "open": {
+            "description": "Open notes on this content (at most 50).",
+            "title": "Open",
+            "type": "integer"
+          },
+          "status": {
+            "description": "The listed version's status; suggestions apply to a draft.",
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id",
+          "version",
+          "status",
+          "open",
+          "notes"
+        ],
+        "title": "DraftNotesOut",
         "type": "object"
       },
       "DraftOut": {
@@ -33287,30 +33759,6 @@
         "title": "RenderOut",
         "type": "object"
       },
-      "ReplyIn": {
-        "additionalProperties": false,
-        "properties": {
-          "idempotency_key": {
-            "maxLength": 200,
-            "minLength": 8,
-            "pattern": "^[A-Za-z0-9._:-]+$",
-            "title": "Idempotency Key",
-            "type": "string"
-          },
-          "text": {
-            "maxLength": 10000,
-            "minLength": 1,
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text",
-          "idempotency_key"
-        ],
-        "title": "ReplyIn",
-        "type": "object"
-      },
       "ReplyOut": {
         "properties": {
           "action_request_id": {
@@ -40673,6 +41121,24 @@
           "days_with_data"
         ],
         "title": "SeriesPointOut",
+        "type": "object"
+      },
+      "SettleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "dismissed",
+              "open"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "SettleIn",
         "type": "object"
       },
       "ShareOut": {
@@ -49354,6 +49820,30 @@
         "title": "CampaignIn",
         "type": "object"
       },
+      "mos__api__community_routes__ReplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "idempotency_key"
+        ],
+        "title": "ReplyIn",
+        "type": "object"
+      },
       "mos__api__competitor_routes__ChangeOut": {
         "properties": {
           "after_snapshot_id": {
@@ -49746,6 +50236,22 @@
           "status"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__api__draft_note_routes__ReplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reply": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reply"
+        ],
+        "title": "ReplyIn",
         "type": "object"
       },
       "mos__api__experiment_routes__ReasonOut": {
@@ -62990,7 +63496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReplyIn"
+                "$ref": "#/components/schemas/mos__api__community_routes__ReplyIn"
               }
             }
           },
@@ -68031,6 +68537,382 @@
         "summary": "List Members",
         "tags": [
           "customer groups"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes": {
+      "get": {
+        "description": "The notes on the content the version belongs to (the brief's master content, or one\nchannel format of it), oldest first.",
+        "operationId": "list_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "master_content",
+                "channel_adaptation"
+              ],
+              "title": "Subject Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subject Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftNotesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Draft Notes",
+        "tags": [
+          "draft notes"
+        ]
+      },
+      "post": {
+        "description": "A comment or a suggested change on a version being written or checked; 409\n``version_closed`` or ``too_many_notes``, 422 ``unknown_field``, ``quote_not_found``,\n``quote_ambiguous`` (a suggestion's passage is in the text more than once),\n``suggestion_incomplete``, ``nothing_changes`` or ``comment_required``.",
+        "operationId": "add_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftNoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Draft Note",
+        "tags": [
+          "draft notes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/apply": {
+      "post": {
+        "description": "Writes a new draft version with the suggestions applied (``creative.write``); the\nperson applying is its author. 409 ``version_not_draft``, ``not_an_open_suggestion`` or\n``quote_gone`` (the text changed; ``detail`` names the notes), and whatever the new\nversion itself breaks (422 ``over_format_limit``; nothing is cut).",
+        "operationId": "apply_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppliedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Draft Notes",
+        "tags": [
+          "draft notes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/reply": {
+      "post": {
+        "description": "The writer's answer in place of a change (``creative.write``); 409 ``note_settled``.",
+        "operationId": "answer_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__reply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__draft_note_routes__ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftNoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Draft Note",
+        "tags": [
+          "draft notes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/status": {
+      "post": {
+        "description": "Sets a note aside or opens it again: the person who wrote it, or\n``content.approve``; 409 ``invalid_transition``.",
+        "operationId": "settle_draft_note_api_v1_orgs__org_id__brands__brand_id__draft_notes__note_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftNoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Settle Draft Note",
+        "tags": [
+          "draft notes"
         ]
       }
     },

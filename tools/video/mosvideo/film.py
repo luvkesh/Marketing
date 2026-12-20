@@ -123,6 +123,9 @@ class AppScene:
         self.pointer_start = (VW * 0.62, VH * 0.78)
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
+        # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
+        # into ghosts in letter-spaced fields such as code boxes.
+        self.cuts: set[str] = set()
         for cue in sp.events:
             ev, t = cue.ev, cue.t
             if ev.get("before"):
@@ -140,13 +143,19 @@ class AppScene:
                 dur = typing_time(ev.get("text", ""))
                 for i, shot in enumerate(shots):
                     self.pictures.append((t + 0.1 + dur * (i + 1) / (len(shots) + 1), shot["file"]))
+                    self.cuts.add(shot["file"])
                 if ev.get("after"):
                     self.pictures.append((t + dur, ev["after"]))
+                    self.cuts.add(ev["after"])
             elif ev.get("after"):
                 self.pictures.append((t + 0.12, ev["after"]))
             if ev.get("after"):
                 # The scene's last change of picture opens another page: the caption leaves.
                 self.leave = self.pictures[-1][0] if ev.get("navigated") else None
+            elif ev.get("navigated"):
+                # The page changed during a step with no picture of its own (a wait after a
+                # click): the caption leaves with the last picture taken.
+                self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
             if ev["do"] == "zoom":
@@ -189,7 +198,7 @@ class AppScene:
         path = str(self.dir / self.pictures[idx][1])
         img = _view(path, rect, self.dsf)
         tp = self.pictures[idx][0]
-        if idx > 0 and t - tp < SWAP:
+        if idx > 0 and t - tp < SWAP and self.pictures[idx][1] not in self.cuts:
             prev = _view(str(self.dir / self.pictures[idx - 1][1]), rect, self.dsf)
             k = ease((t - tp) / SWAP)
             img = cv2.addWeighted(prev, 1 - k, img, k, 0)

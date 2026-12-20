@@ -75,16 +75,39 @@ const ALERT_ICON: Record<Exclude<Tone, "neutral" | "accent">, LucideIcon> = {
   danger: CircleAlert,
 };
 
+const textTones = {
+  info: "text-info",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+} as const;
+
 export function InlineAlert({
   tone = "info",
   title,
   children,
+  compact = false,
 }: {
   tone?: Exclude<Tone, "neutral" | "accent">;
   title: string;
   children?: ReactNode;
+  /** One short line beside a button, with no box (a box there pushes the button to a new line). */
+  compact?: boolean;
 }) {
   const Icon = ALERT_ICON[tone];
+  if (compact && !children) {
+    return (
+      <p
+        data-slot="alert"
+        data-compact=""
+        role={tone === "danger" ? "alert" : "status"}
+        className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium animate-in fade-in-0 duration-200", textTones[tone])}
+      >
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        {title}
+      </p>
+    );
+  }
   return (
     <div
       data-slot="alert"

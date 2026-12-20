@@ -961,6 +961,22 @@ class EmailCampaignRequest(BaseModel):
         return f"email-campaign:{self.campaign_id}"
 
 
+class EmailTestSendRequest(BaseModel):
+    """Send one test of a campaign's email to the person who asked (``EmailTestSend``).
+    Started by the outbox relay when the gateway allowed it or wants an approval."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    test_id: UUID
+    approval_poll_seconds: int = Field(default=120, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"email-test:{self.test_id}"
+
+
 WHATSAPP_TEMPLATE_CHANGED = "whatsapp_template_changed"
 
 

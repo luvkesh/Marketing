@@ -247,7 +247,7 @@ class AmazonSES:
             sync_resources=(EVENTS,),
             # Numbers per campaign come from the recorded events (follow-up), not from here.
             metrics=(),
-            actions=("email.send",),
+            actions=("email.send", "email.test_send"),
             docs=DOCS,
             docs_reviewed_on=date(2026, 12, 17),
             # Calls per account; within a batch sending is paced by the account's own rate.
@@ -445,7 +445,8 @@ class AmazonSES:
         return Verification(result.status == "succeeded", "Amazon SES took the batch")
 
     def _check(self, ref: Ref, action: ApprovedAction, message: EmailMessage) -> None:
-        if message.content_hash != action.payload.get("content_hash"):
+        approved = {action.payload.get("content_hash"), action.payload.get("content_hash_b")}
+        if message.content_hash not in approved - {None}:
             raise PermanentError("a message's content is not what was approved")
         if message.from_address.rpartition("@")[2].lower() != ref.domain:
             raise PermanentError(f"messages are sent from {ref.domain} only")
@@ -499,7 +500,11 @@ class AmazonSES:
         self, account: Account, action: ApprovedAction, messages: tuple[EmailMessage, ...]
     ) -> tuple[MessageResult, ...]:
         ref = self._live(account)
-        if action.action_type != "email.send" or action.batch < 1:
+        if action.action_type == "email.test_send":
+            # One copy to the person who asked (not a batch of a campaign).
+            if action.batch != 0 or len(messages) != 1:
+                raise PermanentError("a test send is one message")
+        elif action.action_type != "email.send" or action.batch < 1:
             raise PermanentError("only batches of an allowed email.send are sent")
         if not 0 < len(messages) <= MAX_BATCH:
             raise PermanentError(f"a batch has 1 to {MAX_BATCH} messages")

@@ -379,6 +379,11 @@ export default function CssLibrary() {
               <InlineAlert tone="warning" title="Needs a look" />
               <InlineAlert tone="danger" title="Something went wrong" />
             </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
+              <Button variant="secondary">Check now</Button>
+              <InlineAlert compact tone="success" title="2 changes found." />
+              <span className="text-[13px] text-fg-muted">InlineAlert compact: one line beside a button, no box.</span>
+            </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
           <Card className="mt-4 flex flex-col gap-3">
@@ -597,6 +602,18 @@ export default function CssLibrary() {
           <p className="mt-3 text-[13px] text-fg-muted">
             Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
           </p>
+        </Section>
+
+        <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">
+          <div className="max-w-xl">
+            <div className="mos-frame">
+              <Image src="/landing/tour-poster.webp" alt="" width={1920} height={1200} unoptimized className="h-auto w-full" />
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
+          </p>
+          <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
         </Section>
 
         <Section

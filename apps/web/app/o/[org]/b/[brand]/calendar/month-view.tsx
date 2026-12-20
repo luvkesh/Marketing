@@ -205,7 +205,7 @@ export function MonthView({
                     <td
                       key={day}
                       aria-label={`${dayLabel(day)}${list.length ? `, ${count(list.length)}` : ""}`}
-                      aria-selected={day === selected}
+                      aria-current={isToday ? "date" : undefined}
                       data-drop={over === day && dragged !== null}
                       onDragOver={(event) => {
                         if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;

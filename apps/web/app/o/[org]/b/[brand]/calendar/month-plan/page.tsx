@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
@@ -15,7 +16,7 @@ import {
   KIT_STATUS,
   PACES,
 } from "@/lib/month-kits";
-import { monthLabel, nextMonth } from "@/lib/monthly-plans";
+import { monthLabel, monthRange, nextMonth } from "@/lib/monthly-plans";
 import { human } from "@/lib/objectives";
 
 import { planMyMonth } from "./actions";
@@ -33,7 +34,7 @@ export default async function PlanMyMonth({
   const returnTo = `${base}/calendar/month-plan`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(returnTo);
-  const [brandRow, objectives, kits] = await Promise.all([
+  const [brandRow, objectives, kits, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } })
       .then((r) => data(r, returnTo)),
@@ -47,10 +48,15 @@ export default async function PlanMyMonth({
         params: { path },
       })
       .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
+  // Asking for a month needs planning.write: approvers and viewers see the months only.
+  const canWrite = can(roleIn(me, org), "planning.write");
   const goals = objectives.filter((o) => o.status === "active");
   const chosen = goals.find((o) => o.id === goal)?.id ?? goals[0]?.id;
-  const month = nextMonth(todayIn(brandRow.timezone)).slice(0, 7);
+  const today = todayIn(brandRow.timezone);
+  const month = nextMonth(today).slice(0, 7);
+  const range = monthRange(today);
   const busy = kits.some((k) => KIT_IN_PROGRESS.includes(k.status));
 
   return (
@@ -72,7 +78,9 @@ export default async function PlanMyMonth({
       </header>
       {busy ? <PollRefresh seconds={5} /> : null}
 
-      {goals.length === 0 ? (
+      {!canWrite ? (
+        <p className="text-sm text-fg-muted">Owners, admins and marketers plan a month. You can open the months below.</p>
+      ) : goals.length === 0 ? (
         <InlineAlert title="Add a goal first">
           A month is planned around one goal.{" "}
           <Link
@@ -121,6 +129,8 @@ export default async function PlanMyMonth({
                 name="month"
                 type="month"
                 defaultValue={month}
+                min={range.min}
+                max={range.max}
                 required
                 className="mp-month"
               />

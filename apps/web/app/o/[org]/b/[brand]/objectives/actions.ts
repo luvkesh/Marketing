@@ -100,6 +100,11 @@ export async function saveTarget(
   form: FormData,
 ): Promise<FormState> {
   const baselineUnavailable = optional(form, "baseline_unavailable_reason");
+  const baseline = optional(form, "baseline_value");
+  // Both given: say so, rather than quietly dropping the number that was typed.
+  if (baseline && baselineUnavailable) {
+    return { error: "Give a starting point or say why there is none, not both." };
+  }
   const client = await api(`${base(org, brand)}/${objective}`);
   const result = await client.PUT(
     "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets",
@@ -108,7 +113,7 @@ export async function saveTarget(
       body: {
         kpi_key: text(form, "kpi_key"),
         is_primary: form.get("is_primary") === "on",
-        baseline_value: baselineUnavailable ? null : optional(form, "baseline_value"),
+        baseline_value: baseline,
         baseline_unavailable_reason: baselineUnavailable,
         target_value: text(form, "target_value"),
         floor_value: optional(form, "floor_value"),

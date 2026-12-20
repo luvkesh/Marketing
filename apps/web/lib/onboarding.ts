@@ -224,3 +224,12 @@ export const adPlatformLabel = (key: string): string =>
 export function adAccountShown(platform: string, ref: string): string {
   return platform === "google_ads" && /^\d{10}$/.test(ref) ? `${ref.slice(0, 3)}-${ref.slice(3, 6)}-${ref.slice(6)}` : ref;
 }
+
+/**
+ * The monthly spend answer from the business step. A posted "" is "Not sure yet" and clears
+ * the saved answer; only a form without the field at all keeps what was saved before.
+ */
+export function spendAnswer(form: FormData, saved: string | null | undefined): string | null {
+  if (!form.has("marketing_budget_summary")) return saved ?? null;
+  return String(form.get("marketing_budget_summary") ?? "").trim() || null;
+}

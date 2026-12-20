@@ -48,6 +48,19 @@
   }
 }
 
+/*
+ * Inside a card (the entry forms), the best time is not a second box: no rim, fill or
+ * shadow, only a thin line above it to set it apart from the fields.
+ */
+:is(.mos-liquid, .mos-glass) .bt-card {
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--bt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .bt-head {
   display: flex;
   align-items: center;

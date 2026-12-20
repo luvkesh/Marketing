@@ -90,7 +90,11 @@ class ScheduledTaskOut(BaseModel):
     created_at: datetime
     removed_at: datetime | None
     permission: str
-    can_manage: bool
+    can_manage: bool = Field(
+        description="Whether the caller may pause, resume, run or remove it: the kind's "
+        "permission, and for a results report or weekly review someone else set up, "
+        "`reports.write` too."
+    )
 
 
 class ScheduledTaskRunOut(BaseModel):
@@ -142,7 +146,7 @@ def task_out(task: scheduled.ScheduledTask, s: BrandScope) -> ScheduledTaskOut:
             "kind_name": kind.name,
             "schedule": scheduled.schedule_text(task),
             "permission": kind.permission,
-            "can_manage": scheduled.can_manage(s.ctx, s.brand_id, kind),
+            "can_manage": scheduled.can_manage_task(s.ctx, task, kind),
         }
     )
 

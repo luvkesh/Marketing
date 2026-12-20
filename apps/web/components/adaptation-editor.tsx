@@ -25,11 +25,12 @@ export interface AssetChoice {
   licence: { tone: Tone; label: string };
 }
 
-function Counter({ label, over }: { label: string; over: boolean }) {
+function Counter({ label, over, under }: { label: string; over: boolean; under?: string }) {
+  const wrong = over || Boolean(under);
   return (
-    <span className={over ? "font-medium text-danger" : "text-fg-muted"} data-over={over || undefined}>
+    <span className={wrong ? "font-medium text-danger" : "text-fg-muted"} data-over={over || undefined}>
       {label}
-      {over ? " (over the limit)" : ""}
+      {over ? " (over the limit)" : under ? ` (${under})` : ""}
     </span>
   );
 }
@@ -63,7 +64,10 @@ export function AdaptationEditor({
   const toggle = (id: string) =>
     setChosen((now) => (now.includes(id) ? now.filter((v) => v !== id) : [...now, id]));
   const count = chosen.length;
-  const mediaOver = (max != null && count > max) || count < (limits.min_media ?? 0);
+  const min = limits.min_media ?? 0;
+  const mediaOver = max != null && count > max;
+  // Too few is not "over the limit": say how many more are needed.
+  const mediaUnder = count < min ? `pick at least ${min}` : undefined;
   return (
     <ActionForm action={action} submitLabel="Save channel version">
       <Field
@@ -114,7 +118,7 @@ export function AdaptationEditor({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
         <p className="text-[12px]" data-testid="count-media">
-          <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} />
+          <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} under={mediaUnder} />
         </p>
         {chosen.map((id) => (
           <input key={id} type="hidden" name="asset_version_ids" value={id} />

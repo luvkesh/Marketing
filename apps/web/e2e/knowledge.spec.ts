@@ -51,7 +51,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
     buffer: Buffer.from("MZ this is not a pdf", "utf8"),
   });
   await page.getByRole("button", { name: "Upload" }).click();
-  await expect(page.getByText("Finished with status: rejected.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("The file was refused. The list says why.")).toBeVisible({ timeout: 30_000 });
 });
 
 test("knowledge: confirm and retract a verified fact", async ({ browser }) => {

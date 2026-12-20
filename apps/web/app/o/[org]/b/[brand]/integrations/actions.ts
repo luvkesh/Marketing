@@ -65,6 +65,9 @@ export async function connectFromSignIn(
 }
 
 export async function connectAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  // The browser's "required" lets a name of only spaces through.
+  if (!text(form, "display_name")) return { error: "Give it a display name, for example Main Instagram." };
+  if (!text(form, "account_ref")) return { error: "Enter the platform's ID for the account." };
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -98,14 +101,17 @@ export async function syncAccount(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
+  const [start, end] = [text(form, "window_start"), text(form, "window_end")];
+  // ISO dates compare as text: a sync cannot end before it starts.
+  if (start && end && end < start) return { error: "The end date is before the start date." };
   const client = await api(base(org, brand));
   const resource = text(form, "resource");
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/sync", {
     params: { path: { org_id: org, brand_id: brand, account_id: account } },
     body: {
       resource,
-      window_start: text(form, "window_start"),
-      window_end: text(form, "window_end"),
+      window_start: start,
+      window_end: end,
     },
   });
   // An expired sign-in changes the account's status even though the sync failed.

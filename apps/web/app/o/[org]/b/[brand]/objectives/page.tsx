@@ -8,7 +8,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, human } from "@/lib/objectives";
+import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, goalDateBounds, human } from "@/lib/objectives";
 import { dateRange } from "@/lib/periods";
 import { todayIn } from "@/lib/when";
 
@@ -40,6 +40,7 @@ export default async function Objectives({
   const active = objectives.filter((o) => o.status === "active");
   const savedRaw = new Map(weights.items.map((i) => [i.objective_id, i.raw_weight]));
   const timeframe = defaultTimeframe(todayIn(timeZone));
+  const bounds = goalDateBounds(todayIn(timeZone));
 
   return (
     <>
@@ -123,10 +124,10 @@ export default async function Objectives({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="timeframe_start" label="From">
-                <Input id="timeframe_start" name="timeframe_start" type="date" required defaultValue={timeframe.start} />
+                <Input id="timeframe_start" name="timeframe_start" type="date" required min={bounds.min} max={bounds.max} defaultValue={timeframe.start} />
               </Field>
               <Field id="timeframe_end" label="To">
-                <Input id="timeframe_end" name="timeframe_end" type="date" required defaultValue={timeframe.end} />
+                <Input id="timeframe_end" name="timeframe_end" type="date" required min={bounds.min} max={bounds.max} defaultValue={timeframe.end} />
               </Field>
             </div>
             <Disclosure keepMounted label="More options" openLabel="Fewer options">

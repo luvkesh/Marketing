@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import ColumnElement, and_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit.models import AuditEvent
@@ -84,6 +84,23 @@ async def record(
     session.add(event)
     await session.flush()
     return event
+
+
+def visible_to(ctx: OrgContext) -> list[ColumnElement[bool]]:
+    """What narrows a read of the log to this reader. Someone with every brand reads it all.
+    Someone limited to some brands reads only entries that name one of them: the entry is
+    about the brand itself, or its data carries ``brand_id``. Entries that name no brand
+    (members, roles, organization settings, and brand work recorded without its brand) are
+    not shown to them: leaving out is the safe side, another brand's work is never shown."""
+    if ctx.brand_ids is None:
+        return []
+    brands = sorted(ctx.brand_ids)
+    return [
+        or_(
+            and_(AuditEvent.entity_type == "brand", AuditEvent.entity_id.in_(brands)),
+            AuditEvent.data["brand_id"].astext.in_([str(b) for b in brands]),
+        )
+    ]
 
 
 @dataclass(frozen=True)

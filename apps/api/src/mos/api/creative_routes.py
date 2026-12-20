@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
@@ -28,9 +28,13 @@ assert set(IMAGE_TYPES) == {"image/png", "image/jpeg", "image/webp"}  # noqa: S1
 Tag = Annotated[str, Field(min_length=1, max_length=50)]
 
 
+# A title of only spaces would leave the file with no name.
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
 class AssetUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    title: str = Field(min_length=1, max_length=200)
+    title: Title
     kind: Literal["image", "logo"] = "image"
     tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
     filename: str = Field(min_length=1, max_length=255)

@@ -65,12 +65,12 @@ export default async function Alerts({
               You&apos;re all caught up. When something needs you, it shows here.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-border">
               {view.alerts.map((a) => (
                 <li
                   key={a.id}
                   aria-label={a.title}
-                  className="flex flex-col gap-1 rounded-md border border-border p-3"
+                  className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={a.read_at ? "neutral" : "info"}>

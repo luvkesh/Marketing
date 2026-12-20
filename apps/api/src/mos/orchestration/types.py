@@ -422,6 +422,19 @@ class ProfileDraftRunRequest(BaseModel):
         return f"profile-draft:{self.draft_id}"
 
 
+class BusinessDraftRunRequest(BaseModel):
+    """Write setup answers from a read of a new business's site (``BusinessDraft``); its
+    steps and report have the profile draft's shapes."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    draft_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"business-draft:{self.draft_id}"
+
+
 class ProfileDraftStep(BaseModel):
     """What runs next: the brand profiler's task, or nothing."""
 

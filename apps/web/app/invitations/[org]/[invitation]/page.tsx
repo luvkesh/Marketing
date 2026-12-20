@@ -5,10 +5,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
-import { api } from "@/lib/api";
-import { requireSession } from "@/lib/auth";
+import { canAddAccount } from "@/lib/accounts";
+import { readAccounts } from "@/lib/auth";
 import { invitationProblem, roleLabel } from "@/lib/team";
 
+import { invitationAccount } from "./account";
 import { acceptInvitation } from "./actions";
 import { invitationPath } from "./path";
 
@@ -49,8 +50,7 @@ export default async function InvitationPage({
     );
   }
   const here = invitationPath(org, invitation, token);
-  const session = await requireSession(here);
-  const client = await api(here);
+  const { session, client } = await invitationAccount(org, invitation, token);
   const result = await client.POST("/api/v1/invitations/preview", {
     body: { organization_id: org, invitation_id: invitation, token },
   });
@@ -90,13 +90,24 @@ export default async function InvitationPage({
       ) : (
         <>
           <InlineAlert tone="warning" title={`This invitation is for ${found.email}.`}>
-            You are signed in as {session.email}. Sign out, open the link again and sign in with {found.email}.
+            You are signed in as {session.email}. Add {found.email} as another account to accept it; you stay
+            signed in as {session.email} too.
           </InlineAlert>
-          <form action="/auth/logout" method="post">
-            <Button type="submit" variant="secondary">
-              Sign out
+          {canAddAccount(await readAccounts()) ? (
+            <Button asChild variant="secondary">
+              <Link href={`/auth/login?${new URLSearchParams({ add: "1", hint: found.email, returnTo: here }).toString()}`}>
+                Add {found.email}
+              </Link>
             </Button>
-          </form>
+          ) : (
+            <p className="text-sm text-fg-muted">
+              Five accounts are signed in here already. Sign out of one on{" "}
+              <Link className="underline" href="/o">
+                your businesses
+              </Link>{" "}
+              first.
+            </p>
+          )}
         </>
       )}
     </Frame>

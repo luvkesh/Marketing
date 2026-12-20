@@ -183,6 +183,13 @@ class Settings(BaseSettings):
     notice_email_region: str | None = None
     notice_email_name: str = "AutoGrow X"
     notice_email_configuration_set: str | None = None
+    # The product's own WhatsApp number for the same notices (backlog I.1.4): the Cloud API
+    # phone number id, a system user's token, and the approved utility template's name and
+    # language. Unset: no WhatsApp notice is offered or sent in staging and production.
+    notice_whatsapp_phone_number_id: str | None = None
+    notice_whatsapp_token: SecretStr | None = None
+    notice_whatsapp_template: str = "approval_digest"
+    notice_whatsapp_language: str = "en"
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -273,6 +280,24 @@ class Settings(BaseSettings):
             address,
             self.notice_email_name,
             self.notice_email_configuration_set,
+        )
+
+    @property
+    def notice_whatsapp(self) -> tuple[str, str, str, str] | None:
+        """Phone number id, token, template and language of the WhatsApp notice sender."""
+        number, token = self.notice_whatsapp_phone_number_id, self.notice_whatsapp_token
+        if number is None and token is None:
+            return None
+        if not number or not number.isdigit() or token is None or not token.get_secret_value():
+            raise ValueError(
+                "MOS_NOTICE_WHATSAPP_PHONE_NUMBER_ID (digits) and MOS_NOTICE_WHATSAPP_TOKEN "
+                "are set together"
+            )
+        return (
+            number,
+            token.get_secret_value(),
+            self.notice_whatsapp_template,
+            self.notice_whatsapp_language,
         )
 
     @property

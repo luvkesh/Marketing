@@ -19,6 +19,7 @@ from mos.iam import service as iam
 from mos.iam.models import AppUser
 from mos.integrations import worker
 from mos.integrations.service import TokenConfig
+from mos.notices import phone as phones
 from mos.notices.digest import waiting_for
 from mos.notices.models import ApprovalDigest
 
@@ -62,6 +63,7 @@ async def send(
     sender: NoticeSender | None,
     digest_id: UUID,
     *,
+    whatsapp: NoticeSender | None = None,
     now: datetime | None = None,
 ) -> Sent:
     """Sends a queued digest once (the connector worker's step).
@@ -99,6 +101,15 @@ async def send(
         return await _end(
             session, system, row, "skipped", "Nothing in it waits for the person any more.", moment
         )
+    recipient = user.email
+    if row.channel == "whatsapp":
+        sender = whatsapp
+        number = await phones.of(session, row.organization_id, row.user_id)
+        if number is None:
+            return await _end(
+                session, system, row, "skipped", "The person removed their number.", moment
+            )
+        recipient = number.phone
     if sender is None:
         return await _end(
             session, system, row, "failed", "No notice sender is set up in this deployment.", moment
@@ -109,7 +120,7 @@ async def send(
     try:
         token = execution.issue(tokens.key, person, asked, tokens.ttl_seconds)
         done = await worker.send_notice(
-            session, person, store, tokens, token, sender, recipient=user.email
+            session, person, store, tokens, token, sender, recipient=recipient
         )
     except ProblemError as problem:
         # A pause or a suspension since the decision, or a token already used.

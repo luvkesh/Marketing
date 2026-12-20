@@ -54,9 +54,9 @@ export function arrow(c: ChangeLike): string {
   return c.movement === "up" ? "↑" : c.movement === "down" ? "↓" : "→";
 }
 
-/** A money figure's plain name, in its own currency's sign. */
-export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, currencies: string[]): string {
-  const sign = symbolOf(currencies.length === 1 ? currencies[0]! : "INR");
+/** A money figure's plain name, in its own currency's sign (the org's currency when none is in the rows). */
+export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, currencies: string[], fallback = "INR"): string {
+  const sign = symbolOf(currencies.length === 1 ? currencies[0]! : fallback);
   const cur = row.currency ? ` (${row.currency})` : "";
   switch (row.kind) {
     case "sales":
@@ -136,7 +136,7 @@ export function whyMissing(now: CsvValue, before: CsvValue): string {
  * campaign. Numbers are the API's decimal strings, unformatted; an unavailable one is an
  * empty cell with its reason beside it, never 0.
  */
-export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
+export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback = "INR"): string {
   const currencies = currenciesOf(compared.rows);
   const out = [
     csvLine([
@@ -155,7 +155,7 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
     out.push(
       csvLine([
         "compared",
-        rowLabel(r, currencies),
+        rowLabel(r, currencies, fallback),
         // A count of orders has no currency of its own.
         r.kind === "orders" ? "" : (r.currency ?? r.now.currency ?? ""),
         plainValue(r.now),

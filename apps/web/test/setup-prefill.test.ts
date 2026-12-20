@@ -1,7 +1,19 @@
 import type { Schemas } from "@mos/api-client";
 import { describe, expect, it } from "vitest";
 
-import { businessPrefill, flagOf, instagramPrefill, kindWords, spendStops, suggestedGoals } from "../lib/setup-prefill";
+import {
+  AI_WAIT_MS,
+  type AiAnswers,
+  aiDrafting,
+  businessPrefill,
+  competitorIdeas,
+  filledBy,
+  flagOf,
+  instagramPrefill,
+  kindWords,
+  spendStops,
+  suggestedGoals,
+} from "../lib/setup-prefill";
 
 type Found = Schemas["BrandScanFoundOut"];
 
@@ -105,7 +117,12 @@ describe("setup pre-fill from the website scan", () => {
       "More enquiries",
       "Get better known",
     ]);
-    expect(suggestedGoals(null, [])).toEqual(["Get better known"]);
+  });
+
+  it("suggests no goals when no website was read", () => {
+    expect(suggestedGoals(null, [])).toEqual([]);
+    // Answers the person typed are not a website read: still nothing ticked for them.
+    expect(suggestedGoals(null, ["b2c", "b2b"])).toEqual([]);
   });
 
   it("draws flags and spend stops", () => {
@@ -115,5 +132,73 @@ describe("setup pre-fill from the website scan", () => {
     expect(inr[0]).toEqual({ value: "", label: "Not sure yet" });
     expect(inr).toHaveLength(6);
     expect(inr[5]!.value).toMatch(/^More than .+ a month$/);
+  });
+});
+
+const answers = (over: Partial<AiAnswers> = {}): AiAnswers => ({
+  summary: "A travel agency for India.",
+  business_category: "Online travel agency",
+  industry: "Travel",
+  products_and_services_summary: "Flights and holidays.",
+  business_models: ["b2c", "nonsense"],
+  countries: ["IN", "JP"],
+  languages: ["English", "Hindi"],
+  sales_channels: ["Website", "WhatsApp"],
+  unique_selling_propositions: ["No hidden fees"],
+  goals: ["More sales", "Go viral"],
+  competitors: [
+    { name: "MakeMyTrip", domain: "makemytrip.com", why: "Same customers" },
+    { name: "Yatra", domain: "yatra.com", why: "Same routes" },
+  ],
+  citations: [],
+  gaps: [],
+  confidence: "medium",
+  warnings: [],
+  ...over,
+});
+
+describe("setup pre-fill from the AI team", () => {
+  it("prefers the AI team's answers to the scan's, and the person's to both", () => {
+    const filled = businessPrefill({ industry: "Holidays" }, found(), [], answers());
+    expect(filled.business_category).toEqual({ value: "Online travel agency", fromSite: true, byAi: true });
+    expect(filled.industry).toEqual({ value: "Holidays", fromSite: false });
+    // Only the ways of selling and countries setup offers.
+    expect(filled.business_models.value).toEqual(["b2c"]);
+    expect(filled.countries).toEqual({ value: ["IN"], fromSite: true, byAi: true });
+    expect(filled.unique_selling_propositions.value).toEqual(["No hidden fees"]);
+    expect(filledBy(filled.industry, filled.business_category)).toBe("ai");
+    expect(filledBy(filled.industry)).toBeNull();
+    const scanOnly = businessPrefill(null, found(), [], null);
+    expect(filledBy(scanOnly.products_and_services_summary)).toBe("site");
+  });
+
+  it("suggests the AI team's goals from setup's list", () => {
+    expect(suggestedGoals(found(), ["b2c"], answers())).toEqual(["More sales"]);
+    expect(suggestedGoals(found(), ["b2c"], answers({ goals: [] }))).toContain("Get better known");
+  });
+
+  it("offers competitor ideas not on the list yet", () => {
+    const left = competitorIdeas(answers(), [{ name: "makemytrip", website: null }, { name: "Other", website: "https://www.yatra.com/" }]);
+    expect(left).toEqual([]);
+    expect(competitorIdeas(answers(), []).map((c) => c.name)).toEqual(["MakeMyTrip", "Yatra"]);
+    expect(competitorIdeas(null, [])).toEqual([]);
+  });
+
+  it("waits a few minutes at most for the answers of this read", () => {
+    const created = new Date("2026-12-20T06:00:00Z");
+    const draft = {
+      id: "d",
+      site_read_id: "r",
+      status: "drafting" as const,
+      reason: null,
+      answers: null,
+      created_at: created.toISOString(),
+      finished_at: null,
+    };
+    expect(aiDrafting(draft, "r", new Date(created.getTime() + 1_000))).toBe(true);
+    expect(aiDrafting(draft, "other", new Date(created.getTime() + 1_000))).toBe(false);
+    expect(aiDrafting(draft, "r", new Date(created.getTime() + AI_WAIT_MS))).toBe(false);
+    expect(aiDrafting({ ...draft, status: "proposed" }, "r", created)).toBe(false);
+    expect(aiDrafting(null, "r", created)).toBe(false);
   });
 });

@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import {
   actionLabel,
+  askedBy,
   contentEntries,
   decidedMessage,
+  reasonText,
+  referenceEntries,
   requesterLabel,
   statusFrom,
   tickedApprovals,
   timeLeft,
+  whoMayDecide,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 
@@ -21,6 +25,9 @@ describe("approvals helpers", () => {
     expect(decidedMessage("together-1")).toBe("Approved. It can now go ahead exactly as shown.");
     expect(decidedMessage("together-x")).toBeNull();
     expect(decidedMessage("digest-on")).toMatch(/email on each day/);
+    expect(decidedMessage("whatsapp-on")).toMatch(/WhatsApp message on each day/);
+    expect(decidedMessage("number-saved")).toMatch(/number is saved/);
+    expect(decidedMessage("number-removed")).toMatch(/number is removed/);
   });
 
   it("shows what is waiting unless another known status is asked for", () => {
@@ -47,11 +54,42 @@ describe("approvals helpers", () => {
     expect(timeLeft("2026-12-13T10:00:00Z", now)).toBe("Expired");
   });
 
-  it("shows text as written and anything else as JSON", () => {
-    expect(contentEntries({ text: "Monsoon fares\nto Goa", media_ids: ["m1"] })).toEqual([
-      ["text", "Monsoon fares\nto Goa"],
-      ["media ids", '[\n  "m1"\n]'],
+  it("shows text as written under plain names, lists joined, and references apart", () => {
+    expect(contentEntries({ text: "Monsoon fares\nto Goa", media_ids: ["m1"], audience_tags: ["goa", "monsoon"] })).toEqual([
+      ["Text", "Monsoon fares\nto Goa"],
+      ["Audience tags", "goa, monsoon"],
     ]);
+    expect(contentEntries({ platform: "instagram", spend: { amount_minor: 5000 } })).toEqual([
+      ["Platform", "Instagram"],
+      ["Spend", '{\n  "amount_minor": 5000\n}'],
+    ]);
+    expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
+      ["Publication reference", "p1"],
+      ["Content check code", "ab"],
+      ["Integration account reference", "a1"],
+    ]);
+  });
+
+  it("says why a request waits in plain words", () => {
+    expect(reasonText({ code: "approval_required", message: "L3: needs a named-role approval" })).toBe(
+      "Your autonomy setting asks a person to approve this before it goes ahead.",
+    );
+    expect(reasonText({ code: "over_soft_budget", message: "passes soft budget 0193f0c2 and needs an approval" })).toBe(
+      "It goes past one of your soft budget limits, so a person approves it.",
+    );
+    expect(reasonText({ code: "rule:0193", message: "Offers over 30% off" })).toBe("One of your rules asks for a yes: Offers over 30% off");
+    expect(reasonText({ code: "new_code", message: "something new" })).toBe("Something new");
+    expect(whoMayDecide("approvals.decide")).toBe("Owners, admins and approvers");
+  });
+
+  it("names the person who asked from the team", () => {
+    const members = [{ user_id: "u-2", name: "Asha Rao", email: "asha@example.test" }, { user_id: "u-3", name: " ", email: "dev@example.test" }];
+    const by = (ref: string, type = "user") => askedBy({ requester_type: type, requester_ref: ref }, "u-1", members);
+    expect(by("u-1")).toBe("You");
+    expect(by("u-2")).toBe("Asha Rao");
+    expect(by("u-3")).toBe("dev@example.test");
+    expect(by("u-9")).toBe("A person");
+    expect(by("d6.channel_specialist@1", "agent")).toBe("Channel specialist (AI, version 1)");
   });
 
   it("confirms only known decisions", () => {

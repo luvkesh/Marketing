@@ -462,6 +462,69 @@ class BrandProfileProposals(_Contract):
     confidence: Confidence
 
 
+# --- d2.business_profiler (setup pre-fill, owner's ask 2026-12-20) ----------------------
+
+BusinessModel = Literal["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"]
+SetupGoal = Literal[
+    "More sales",
+    "More enquiries",
+    "More website visitors",
+    "Get better known",
+    "Show up in Google search",
+    "Keep customers coming back",
+    "Launch something new",
+]
+
+
+class BusinessProfileRequest(_Contract):
+    """What setup knows about a new business: its name, the pages read from its own site,
+    what code already read from them, and the Instagram username it gave. The agent reads
+    the pages' text with ``research.source.read``."""
+
+    brand_name: str = Field(max_length=200)
+    domain: str = Field(max_length=253)
+    instagram: str | None = Field(default=None, max_length=30)
+    pages: list[SitePage] = Field(min_length=1, max_length=50)
+    # What the website scan read in code, as hints: the site's name, tagline and description,
+    # product names, schema.org types, language codes and two-letter country codes.
+    site_name: str | None = Field(default=None, max_length=500)
+    tagline: str | None = Field(default=None, max_length=500)
+    description: str | None = Field(default=None, max_length=500)
+    product_names: list[str] = Field(default_factory=list, max_length=30)
+    kinds: list[str] = Field(default_factory=list, max_length=10)
+    languages: list[str] = Field(default_factory=list, max_length=10)
+    countries: list[str] = Field(default_factory=list, max_length=10)
+    # The two-letter countries setup offers; a proposal names only these.
+    offered_countries: list[str] = Field(min_length=1, max_length=40)
+
+
+class CompetitorIdea(_Contract):
+    """A business the customers may also look at. From what the agent knows of the market,
+    not from the pages, so a person checks each one before it is added."""
+
+    name: str = Field(min_length=1, max_length=200)
+    domain: str | None = Field(default=None, max_length=253)
+    why: str = Field(min_length=3, max_length=300)
+
+
+class BusinessProfileProposal(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    business_category: str | None = Field(default=None, max_length=200)
+    industry: str | None = Field(default=None, max_length=200)
+    products_and_services_summary: str | None = Field(default=None, max_length=1_000)
+    business_models: list[BusinessModel] = Field(default_factory=list, max_length=7)
+    countries: list[str] = Field(default_factory=list, max_length=12)
+    languages: list[str] = Field(default_factory=list, max_length=8)
+    sales_channels: list[str] = Field(default_factory=list, max_length=8)
+    unique_selling_propositions: list[str] = Field(default_factory=list, max_length=6)
+    goals: list[SetupGoal] = Field(default_factory=list, max_length=4)
+    competitors: list[CompetitorIdea] = Field(default_factory=list, max_length=5)
+    # The passages the answers about the business rest on (not the competitor ideas).
+    citations: list[PageQuote] = Field(default_factory=list, max_length=12)
+    gaps: list[str] = Field(default_factory=list, max_length=10)
+    confidence: Confidence
+
+
 # --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
 
 
@@ -1023,6 +1086,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "keyword.clusters@1": KeywordClusters,
     "brand_profile.request@1": BrandProfileRequest,
     "brand_profile.proposals@1": BrandProfileProposals,
+    "business_profile.request@1": BusinessProfileRequest,
+    "business_profile.proposal@1": BusinessProfileProposal,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,

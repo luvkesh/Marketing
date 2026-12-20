@@ -12,6 +12,7 @@ import {
   reportCounts,
   resultHref,
   runSentence,
+  scheduleInWords,
   taskPayload,
   taskSettings,
   when,
@@ -28,16 +29,16 @@ const form = (fields: Record<string, string | string[]>): FormData => {
 const weekly = { kind: "results_report", cadence: "weekly", weekday: "1", time_of_day: "09:00", timezone: "Asia/Kolkata" };
 
 describe("cadenceSentence", () => {
-  it("says when it runs in the API's words", () => {
+  it("says when it runs in the API's words, with the zone in words", () => {
     expect(cadenceSentence({ cadence: "weekly", time_of_day: "09:00", timezone: "Asia/Kolkata", weekday: 1 })).toBe(
-      "every Monday at 09:00 (Asia/Kolkata)",
+      "every Monday at 09:00 (Kolkata time)",
     );
     expect(cadenceSentence({ cadence: "weekly", time_of_day: "18:30:00", timezone: "Europe/London", weekday: 7 })).toBe(
-      "every Sunday at 18:30 (Europe/London)",
+      "every Sunday at 18:30 (London time)",
     );
     expect(cadenceSentence({ cadence: "daily", time_of_day: "07:05", timezone: "UTC" })).toBe("every day at 07:05 (UTC)");
     expect(cadenceSentence({ cadence: "monthly", time_of_day: "09:00", timezone: "Asia/Kolkata", day_of_month: 28 })).toBe(
-      "on day 28 of every month at 09:00 (Asia/Kolkata)",
+      "on day 28 of every month at 09:00 (Kolkata time)",
     );
   });
 });
@@ -119,10 +120,14 @@ describe("time and periods", () => {
   });
 
   it("shows an instant in the task's time zone", () => {
-    expect(when("2026-12-21T03:30:00Z", "Asia/Kolkata")).toBe("Mon 21 Dec 2026, 09:00");
-    expect(when("2026-12-21T03:30:00Z", "UTC")).toBe("Mon 21 Dec 2026, 03:30");
+    expect(when("2026-12-21T03:30:00Z", "Asia/Kolkata")).toBe("Mon 21 Dec 2026, 09:00 (Kolkata time)");
+    expect(when("2026-12-21T03:30:00Z", "UTC")).toBe("Mon 21 Dec 2026, 03:30 (UTC)");
     // An unknown zone falls back to UTC rather than failing the page.
-    expect(when("2026-12-21T03:30:00Z", "Nowhere/Else")).toBe("Mon 21 Dec 2026, 03:30");
+    expect(when("2026-12-21T03:30:00Z", "Nowhere/Else")).toBe("Mon 21 Dec 2026, 03:30 (UTC)");
+    expect(when("2026-12-21T03:30:00Z", "America/New_York")).toBe("Sun 20 Dec 2026, 22:30 (New York time)");
+    expect(scheduleInWords("every Monday at 09:00 (America/New_York)", "America/New_York")).toBe(
+      "every Monday at 09:00 (New York time)",
+    );
   });
 
   it("names a report's period", () => {
@@ -154,6 +159,11 @@ describe("reports and runs", () => {
     );
     expect(runSentence({ status: "failed", result: null, reason: null })).toBe("Failed: No reason was given.");
     expect(runSentence({ status: "pending", result: null, reason: null })).toBe("Running now.");
+    // Older runs saved "KPIs"; the page says "numbers".
+    expect(runSentence({ status: "succeeded", result: "Saved the report (3 KPIs, 1 unavailable).", reason: null })).toBe(
+      "Saved the report (3 numbers, 1 unavailable).",
+    );
+    expect(runSentence({ status: "succeeded", result: "Saved it (1 KPI).", reason: null })).toBe("Saved it (1 number).");
   });
 
   it("links to what a run made", () => {
@@ -207,6 +217,22 @@ describe("the daily approval digest", () => {
     });
     expect(digestPayload(form())).toMatchObject({ body: { time_of_day: "09:00" } });
     expect(digestPayload(form("25:00"))).toEqual({ error: "Choose a time of day, such as 09:00." });
+  });
+
+  it("asks for the WhatsApp digest by its channel and tells the two apart", () => {
+    const form = new FormData();
+    form.set("time_of_day", "07:15");
+    expect(digestPayload(form, "whatsapp")).toEqual({
+      body: { kind: "approval_digest", cadence: "daily", time_of_day: "07:15", timezone: null, params: { channel: "whatsapp" } },
+    });
+    const tasks = [
+      { kind: "approval_digest", created_by: "me", params: {} },
+      { kind: "approval_digest", created_by: "me", params: { channel: "whatsapp" } },
+      { kind: "approval_digest", created_by: "other", params: { channel: "whatsapp" } },
+    ];
+    expect(myDigest(tasks, "me")).toBe(tasks[0]);
+    expect(myDigest(tasks, "me", "whatsapp")).toBe(tasks[1]);
+    expect(myDigest(tasks.slice(0, 1), "me", "whatsapp")).toBeNull();
   });
 
   it("finds only the person's own digest", () => {

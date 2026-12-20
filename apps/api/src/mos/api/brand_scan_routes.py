@@ -11,10 +11,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
+from mos.core.storage import ObjectStore
 from mos.research import brand_scan as scans
+from mos.research import scan_pictures
 from mos.research.models import BrandScan
 from mos.tenancy.models import Organization
 
@@ -145,6 +148,11 @@ class BrandScanOut(BaseModel):
     applied_at: datetime | None
     data_realm: Literal["live", "demo", "test"]
     created_at: datetime
+    picture_links: dict[str, str] = Field(
+        default={},
+        description="Short-lived links (an hour) to our own copies of the logos and photos "
+        "found, by their address on the site. A picture not listed is shown from the site.",
+    )
 
 
 def _changes(raw: dict[str, Any] | None) -> BrandScanChangesOut | None:
@@ -163,7 +171,7 @@ def _changes(raw: dict[str, Any] | None) -> BrandScanChangesOut | None:
     return BrandScanChangesOut.model_validate(flat)
 
 
-def out(row: BrandScan) -> BrandScanOut:
+def out(row: BrandScan, picture_links: dict[str, str] | None = None) -> BrandScanOut:
     return BrandScanOut(
         id=row.id,
         site_read_id=row.site_read_id,
@@ -178,15 +186,21 @@ def out(row: BrandScan) -> BrandScanOut:
         applied_at=row.applied_at,
         data_realm=row.data_realm,
         created_at=row.created_at,
+        picture_links=picture_links or {},
     )
 
 
+async def shown(session: AsyncSession, store: ObjectStore, row: BrandScan) -> BrandScanOut:
+    """The scan with links to our copies of its pictures."""
+    return out(row, await scan_pictures.links(session, store, row.id))
+
+
 @router.get("/latest", response_model=BrandScanOut | None)
-async def latest_brand_scan(s: Read, maker: Maker) -> BrandScanOut | None:
+async def latest_brand_scan(s: Read, maker: Maker, store: Store) -> BrandScanOut | None:
     """The brand's newest scan, or null before its site was first read."""
     async with tenant_session(s.ctx, maker) as session:
         row = await scans.latest(session, s.brand_id)
-        return out(row) if row is not None else None
+        return await shown(session, store, row) if row is not None else None
 
 
 @router.get("", response_model=list[BrandScanOut])
@@ -198,9 +212,9 @@ async def list_brand_scans(
 
 
 @router.get("/{scan_id}", response_model=BrandScanOut)
-async def get_brand_scan(scan_id: UUID, s: Read, maker: Maker) -> BrandScanOut:
+async def get_brand_scan(scan_id: UUID, s: Read, maker: Maker, store: Store) -> BrandScanOut:
     async with tenant_session(s.ctx, maker) as session:
-        return out(await scans.get(session, s.brand_id, scan_id))
+        return await shown(session, store, await scans.get(session, s.brand_id, scan_id))
 
 
 class BrandScanKeepIn(BaseModel):

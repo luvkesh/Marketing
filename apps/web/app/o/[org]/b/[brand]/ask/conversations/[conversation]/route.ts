@@ -14,7 +14,7 @@ export async function GET(
 ) {
   const { org, brand, conversation } = await params;
   const noStore = { "Cache-Control": "no-store" };
-  const session = await readSession();
+  const session = await readSession(org);
   if (!session) return NextResponse.json({ error: "signed_out" }, { status: 401, headers: noStore });
   const client = createApiClient(config().apiUrl, session.accessToken);
   const { data, response } = await client.GET(

@@ -306,7 +306,7 @@ export default function CssLibrary() {
                 legend="Segmented"
                 defaultValue="auto"
                 options={[
-                  { value: "auto", label: "Auto" },
+                  { value: "auto", label: "System" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
                 ]}
@@ -647,6 +647,26 @@ export default function CssLibrary() {
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
+        <Section
+          id="business-mark"
+          title="Business mark"
+          intro="Each business in the account menu's switcher: its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from the business's id."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {["0", "1", "2", "3", "4", "5", "6", "7"].map((hue) => (
+              <span key={hue} className="mos-business-mark" data-hue={hue} aria-hidden="true">
+                {"ABCDEFGH"[Number(hue)]}
+              </span>
+            ))}
+            <span className="mos-business-mark mos-business-mark-logo" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
+              <img src="/icon.svg" alt="" />
+            </span>
+          </div>
+          <p className="mt-3 font-mono text-[12px] text-fg-muted">
+            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside)
+          </p>
+        </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
           <div className="flex flex-wrap items-center gap-4">
             {["instagram", "facebook", "whatsapp", "youtube", "linkedin", "google", "x", "snapchat", "telegram"].map((c) => (

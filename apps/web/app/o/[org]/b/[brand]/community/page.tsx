@@ -20,6 +20,7 @@ import {
   assistantSummary,
   categoryText,
   commentStatus,
+  escalationReason,
   replyWindow,
   repliesByComment,
   replyStatus,
@@ -258,7 +259,7 @@ function CommentItem({
         <p className="whitespace-pre-wrap">{c.text}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
-          {c.escalated_because ? <span data-testid="escalated-because">Why a person: {c.escalated_because}</span> : null}
+          {c.escalated_because ? <span data-testid="escalated-because">Why a person: {escalationReason(c.escalated_because)}</span> : null}
           {window !== null ? (
             c.contact_id ? (
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>

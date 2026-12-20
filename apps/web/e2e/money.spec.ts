@@ -43,7 +43,7 @@ test("money: on sample data every number names its model and window, and real nu
   await expect(totals.getByTestId("money-spend")).toContainText("No ad spend was recorded for these days.");
   await page.getByRole("link", { name: "Show sample numbers" }).click();
   const shown = page.getByRole("region", { name: "Last 30 days" });
-  await expect(shown.getByText("demo", { exact: true })).toBeVisible();
+  await expect(shown.getByText("Demo data", { exact: true }).first()).toBeVisible();
   await expect(shown.getByTestId("money-spend")).toContainText(/₹[\d,]+\.\d\d/);
   await expect(shown.getByTestId("money-sales")).toContainText(/₹[\d,]+\.\d\d/);
   await expect(shown.getByTestId("money-mer")).toContainText(/[\d.]+×/);
@@ -95,5 +95,5 @@ test("money: on sample data every number names its model and window, and real nu
 
   // Another window keeps the demo realm.
   await page.getByRole("link", { name: "7 days" }).click();
-  await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("demo", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("Demo data", { exact: true }).first()).toBeVisible();
 });

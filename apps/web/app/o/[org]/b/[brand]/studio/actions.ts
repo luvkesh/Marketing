@@ -11,6 +11,7 @@ import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
+import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
@@ -183,7 +184,7 @@ export async function writeAdaptation(
       asset_version_ids: form.getAll("asset_version_ids").map(String),
     } as NewAdaptation,
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainFieldNames(result.error));
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/adaptations/${result.data.id}`);
 }

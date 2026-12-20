@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+
+import { problemState } from "@/lib/form";
+import { plainZone } from "@/lib/sites";
+import { plainFieldNames, qaStanding, versionBadge } from "@/lib/studio";
+
+describe("a version's standing with its checks (bug sweep)", () => {
+  const at = (minute: number) => `2026-12-20T10:${String(minute).padStart(2, "0")}:00Z`;
+  it("fails when the newest checks or the newest AI review did not pass", () => {
+    expect(qaStanding([])).toBe("pending");
+    expect(qaStanding([{ stage: "pre", outcome: "failed", created_at: at(1) }])).toBe("failed");
+    // Newest first: a newer pass replaces an older failure.
+    expect(
+      qaStanding([
+        { stage: "pre", outcome: "passed", created_at: at(2) },
+        { stage: "pre", outcome: "failed", created_at: at(1) },
+      ]),
+    ).toBe("passed");
+    expect(
+      qaStanding([
+        { stage: "final", outcome: "failed", created_at: at(3) },
+        { stage: "pre", outcome: "passed", created_at: at(2) },
+      ]),
+    ).toBe("failed");
+  });
+
+  it("never says 'Being checked' for a version that failed", () => {
+    expect(versionBadge("in_qa", "failed")).toEqual({ label: "Did not pass the checks", tone: "danger" });
+    expect(versionBadge("in_qa", "passed").label).toBe("Checks passed, waiting for approval");
+    expect(versionBadge("in_qa", "pending").label).toBe("Being checked");
+    expect(versionBadge("approved", "passed").label).toBe("Approved");
+  });
+});
+
+describe("refusals in plain words (bug sweep)", () => {
+  it("names a format limit's fields as the editor does", () => {
+    const error = {
+      type: "about:blank",
+      title: "over the format's limits",
+      status: 422,
+      code: "over_format_limit",
+      detail: [
+        { field: "media", rule: "Needs at least 1 media (0)" },
+        { field: "media[0]", rule: "Type image/bmp not accepted" },
+        { field: "text", rule: "Over 3,000 characters (3,001)" },
+      ],
+    };
+    expect(problemState(plainFieldNames(error)).details).toEqual([
+      "Pictures: Needs at least 1 media (0)",
+      "Picture 1: Type image/bmp not accepted",
+      "Text: Over 3,000 characters (3,001)",
+    ]);
+    const other = { type: "about:blank", title: "x", status: 409, code: "page_changed" };
+    expect(plainFieldNames(other)).toBe(other);
+  });
+
+  it("names a protecting zone in words, not as a pattern", () => {
+    const error = {
+      type: "about:blank",
+      title: "Checkout pages are never changed by the product.",
+      status: 409,
+      code: "protected_zone",
+      detail: { zone: { kind: "path", pattern: "**/checkout/**", source: "default" } },
+    };
+    expect(problemState(plainZone(error)).details).toEqual(["Protected zone: every page under /checkout (always protected)"]);
+    expect(plainZone(null)).toBeNull();
+  });
+});

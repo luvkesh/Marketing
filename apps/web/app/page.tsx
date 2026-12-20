@@ -92,7 +92,9 @@ export default async function Landing({
       <header className="sg-line sg-header sticky top-0 z-20 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
-          <nav aria-label="Main" className="hidden items-center gap-8 text-sm md:flex">
+          {/* The five links fit beside the full logo and the buttons from xl (1280 px) up. Below that
+              the logo, the theme switch, Sign in and Get started share one row, none of them wrapping. */}
+          <nav aria-label="Main" className="hidden items-center gap-8 whitespace-nowrap text-sm xl:flex">
             <a href="#team" className="sg-link">
               AI team
             </a>
@@ -109,12 +111,12 @@ export default async function Landing({
               FAQ
             </a>
           </nav>
-          <div className="flex items-center gap-1 text-sm">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
             <LandingTheme initial={theme} />
             <a href={SIGN_IN} className="sg-link hidden px-3 py-2 sm:inline">
               Sign in
             </a>
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 px-4 text-sm">
+            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 shrink-0 whitespace-nowrap px-4 text-sm">
               Get started
             </a>
           </div>

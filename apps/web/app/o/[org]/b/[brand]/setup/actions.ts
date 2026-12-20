@@ -85,8 +85,17 @@ export async function startSetup(org: string, brand: string, _prev: FormState, f
       ...params,
       body: { domain, confirm: true, max_pages: MAX_PAGES },
     });
-    // A read already running is fine: the person may be coming back to this step.
-    if (read.error && !(isProblem(read.error) && read.error.code === "site_read_in_progress")) {
+    // A read already running is fine when the person is coming back to this step. A new address
+    // waits for it: one read runs at a time, and it is not stopped half-way.
+    const running = read.error && isProblem(read.error) && read.error.code === "site_read_in_progress";
+    const before = current.data?.content.website ? domainOf(current.data.content.website) : null;
+    if (running && before && before !== domain) {
+      revalidatePath(base(org, brand));
+      return {
+        ok: `Saved ${domain}. We're still reading ${before}, so read the new address on Your look once that read is done (a minute or two).`,
+      };
+    }
+    if (read.error && !running) {
       if (isProblem(read.error) && read.error.code === "forbidden") {
         return { error: "Saved. Only the account's owner can ask us to read the website." };
       }

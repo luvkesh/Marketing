@@ -2069,6 +2069,258 @@
         "title": "AdjustmentIn",
         "type": "object"
       },
+      "AdminAuditEventOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a user actor, who it is.",
+            "title": "Actor Email"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_type": {
+            "title": "Actor Type",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "occurred_at",
+          "actor_type",
+          "actor_id",
+          "actor_email",
+          "action",
+          "entity_type",
+          "entity_id",
+          "data"
+        ],
+        "title": "AdminAuditEventOut",
+        "type": "object"
+      },
+      "AdminAuditPageOut": {
+        "properties": {
+          "events": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AdminAuditEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "next_before_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as before_seq for the next, older page (None: no older events).",
+            "title": "Next Before Seq"
+          }
+        },
+        "required": [
+          "events",
+          "next_before_seq"
+        ],
+        "title": "AdminAuditPageOut",
+        "type": "object"
+      },
+      "AdminBrandOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "created_at"
+        ],
+        "title": "AdminBrandOut",
+        "type": "object"
+      },
+      "AdminInvitationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "AdminInvitationOut",
+        "type": "object"
+      },
+      "AdminPersonOut": {
+        "properties": {
+          "all_brands": {
+            "description": "False: limited to brand_count brands.",
+            "title": "All Brands",
+            "type": "boolean"
+          },
+          "brand_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Count"
+          },
+          "custom_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organization's own role, if custom.",
+            "title": "Custom Role"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "invited",
+              "active",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "role",
+          "custom_role",
+          "status",
+          "all_brands",
+          "brand_count",
+          "since"
+        ],
+        "title": "AdminPersonOut",
+        "type": "object"
+      },
       "AdvertisementOut": {
         "properties": {
           "ad_group_id": {
@@ -5465,6 +5717,15 @@
             "title": "Colors",
             "type": "array"
           },
+          "countries": {
+            "default": [],
+            "description": "Two-letter country codes from the site's address or area served.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
           "description": {
             "anyOf": [
               {
@@ -5489,6 +5750,24 @@
               "$ref": "#/components/schemas/BrandScanImageOut"
             },
             "title": "Images",
+            "type": "array"
+          },
+          "kinds": {
+            "default": [],
+            "description": "schema.org types of the business, such as TravelAgency.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Language codes the pages declare, such as en or hi.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
             "type": "array"
           },
           "logos": {
@@ -12626,6 +12905,19 @@
             ],
             "title": "Industry"
           },
+          "instagram": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "pattern": "^[A-Za-z0-9._]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instagram"
+          },
           "languages": {
             "default": [],
             "items": {
@@ -12722,6 +13014,18 @@
             },
             "title": "Weaknesses",
             "type": "array"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
           }
         },
         "title": "CompanyProfileContent",
@@ -20143,6 +20447,212 @@
           "csv"
         ],
         "title": "ImportIn",
+        "type": "object"
+      },
+      "InboxItemOut": {
+        "properties": {
+          "at": {
+            "description": "When the person wrote it.",
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: the brand's contact who wrote it.",
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "description": "The comment's, review's or thread's own id.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "comment (on a post), message (to the WhatsApp number), review, or thread (in a community the brand watches).",
+            "enum": [
+              "comment",
+              "message",
+              "review",
+              "thread"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "progress": {
+            "description": "draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.",
+            "enum": [
+              "none",
+              "draft",
+              "replying"
+            ],
+            "title": "Progress",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reviews: 1 to 5 stars.",
+            "title": "Rating"
+          },
+          "status": {
+            "description": "Its status in the module that owns it.",
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments: a reply the community manager (AI) suggests for a person to edit.",
+            "title": "Suggested Reply"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "urgency": {
+            "description": "Set in code: needs_person (a rule or a person sent it to a person), complaint, question, other.",
+            "enum": [
+              "needs_person",
+              "complaint",
+              "question",
+              "other"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Threads: the thread on its platform.",
+            "title": "Url"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rule and the words that sent it to a person (comments, urgent reviews).",
+            "title": "Why"
+          },
+          "window_closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: when a free-form reply stops being possible.",
+            "title": "Window Closes At"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "channel",
+          "author",
+          "title",
+          "text",
+          "at",
+          "urgency",
+          "status",
+          "progress",
+          "data_realm",
+          "why",
+          "rating",
+          "url",
+          "suggested_reply",
+          "contact_id",
+          "window_closes_at"
+        ],
+        "title": "InboxItemOut",
+        "type": "object"
+      },
+      "InboxOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Waiting items by kind and by urgency, and in all, before any filter.",
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more": {
+            "description": "More items wait than this list holds.",
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "more"
+        ],
+        "title": "InboxOut",
         "type": "object"
       },
       "IngestionKeyOut": {
@@ -42573,8 +43083,88 @@
         "title": "TemplateOut",
         "type": "object"
       },
+      "TenantDetailOut": {
+        "properties": {
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBrandOut"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "default_currency": {
+            "title": "Default Currency",
+            "type": "string"
+          },
+          "invitations": {
+            "description": "Open (pending, not expired) ones.",
+            "items": {
+              "$ref": "#/components/schemas/AdminInvitationOut"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
+          "legal_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Name"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/mos__api__plan_routes__PlanOut"
+          },
+          "plan_history": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AssignedOut"
+            },
+            "title": "Plan History",
+            "type": "array"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantOut"
+          }
+        },
+        "required": [
+          "tenant",
+          "legal_name",
+          "default_currency",
+          "region",
+          "brands",
+          "people",
+          "invitations",
+          "plan",
+          "plan_history"
+        ],
+        "title": "TenantDetailOut",
+        "type": "object"
+      },
       "TenantOut": {
         "properties": {
+          "ai_cost_month": {
+            "description": "usage.ai_and_media_cost this UTC month, per currency it was spent in (USD 0 when nothing was), from model_usage.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Ai Cost Month",
+            "type": "array"
+          },
           "brands": {
             "title": "Brands",
             "type": "integer"
@@ -42593,6 +43183,19 @@
             "title": "Id",
             "type": "string"
           },
+          "last_activity_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest event in its audit log (None: none yet).",
+            "title": "Last Activity At"
+          },
           "members": {
             "title": "Members",
             "type": "integer"
@@ -42600,6 +43203,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "plan_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its plan (the default plan when none was assigned).",
+            "title": "Plan Key"
           },
           "purge_after": {
             "anyOf": [
@@ -50213,6 +50828,7 @@
     },
     "/admin/v1/tenants": {
       "get": {
+        "description": "Every organization, newest first, with its plan, this month's AI spend and last\nactivity.",
         "operationId": "list_tenants_admin_v1_tenants_get",
         "responses": {
           "200": {
@@ -50236,6 +50852,153 @@
           }
         ],
         "summary": "List Tenants",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}": {
+      "get": {
+        "description": "One organization for the back office: details, brands, people and open invitations,\nits plan with what it uses of each limit, and its plan history.",
+        "operationId": "get_tenant_admin_v1_tenants__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/audit": {
+      "get": {
+        "description": "The organization's audit trail, newest first, a page at a time.",
+        "operationId": "get_tenant_audit_admin_v1_tenants__org_id__audit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_seq",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Seq"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Action prefix, e.g. org.",
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9_.]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Action prefix, e.g. org.",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAuditPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant Audit",
         "tags": [
           "platform admin"
         ]
@@ -50471,6 +51234,74 @@
           }
         ],
         "summary": "Suspend",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/usage": {
+      "get": {
+        "description": "The organization's usage and costs for a month (usage_meter@1), as its owners see it.",
+        "operationId": "get_tenant_usage_admin_v1_tenants__org_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM; this month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; this month.",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tenant Usage",
         "tags": [
           "platform admin"
         ]
@@ -69070,6 +69901,121 @@
         "summary": "Refresh Hero Posts",
         "tags": [
           "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
+      "get": {
+        "description": "Everything that waits for the brand, most urgent first, then newest.",
+        "operationId": "get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "comment",
+                    "message",
+                    "review",
+                    "thread"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "urgency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_person",
+                    "complaint",
+                    "question",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Urgency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox",
+        "tags": [
+          "inbox"
         ]
       }
     },

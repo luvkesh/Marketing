@@ -32,8 +32,53 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Tenants */
+        /**
+         * List Tenants
+         * @description Every organization, newest first, with its plan, this month's AI spend and last
+         *     activity.
+         */
         get: operations["list_tenants_admin_v1_tenants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant
+         * @description One organization for the back office: details, brands, people and open invitations,
+         *     its plan with what it uses of each limit, and its plan history.
+         */
+        get: operations["get_tenant_admin_v1_tenants__org_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Audit
+         * @description The organization's audit trail, newest first, a page at a time.
+         */
+        get: operations["get_tenant_audit_admin_v1_tenants__org_id__audit_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -116,6 +161,26 @@ export interface paths {
          *     until it is resumed.
          */
         post: operations["suspend_admin_v1_tenants__org_id__suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Usage
+         * @description The organization's usage and costs for a month (usage_meter@1), as its owners see it.
+         */
+        get: operations["get_tenant_usage_admin_v1_tenants__org_id__usage_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4025,6 +4090,26 @@ export interface paths {
          * @description Scores every verified post of the last 90 days again, as of today (UTC).
          */
         post: operations["refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox
+         * @description Everything that waits for the brand, most urgent first, then newest.
+         */
+        get: operations["get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10677,6 +10762,118 @@ export interface components {
              */
             points: number;
         };
+        /** AdminAuditEventOut */
+        AdminAuditEventOut: {
+            /** Action */
+            action: string;
+            /**
+             * Actor Email
+             * @description For a user actor, who it is.
+             */
+            actor_email: string | null;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Type */
+            actor_type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Seq */
+            seq: number;
+        };
+        /** AdminAuditPageOut */
+        AdminAuditPageOut: {
+            /**
+             * Events
+             * @description Newest first.
+             */
+            events: components["schemas"]["AdminAuditEventOut"][];
+            /**
+             * Next Before Seq
+             * @description Pass as before_seq for the next, older page (None: no older events).
+             */
+            next_before_seq: number | null;
+        };
+        /** AdminBrandOut */
+        AdminBrandOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
+        /** AdminInvitationOut */
+        AdminInvitationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Role */
+            role: string;
+        };
+        /** AdminPersonOut */
+        AdminPersonOut: {
+            /**
+             * All Brands
+             * @description False: limited to brand_count brands.
+             */
+            all_brands: boolean;
+            /** Brand Count */
+            brand_count: number | null;
+            /**
+             * Custom Role
+             * @description The organization's own role, if custom.
+             */
+            custom_role: string | null;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string | null;
+            /** Role */
+            role: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "invited" | "active" | "revoked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
         /** AdvertisementOut */
         AdvertisementOut: {
             /**
@@ -12062,6 +12259,12 @@ export interface components {
              * @default []
              */
             colors: components["schemas"]["BrandScanColorOut"][];
+            /**
+             * Countries
+             * @description Two-letter country codes from the site's address or area served.
+             * @default []
+             */
+            countries: string[];
             description?: components["schemas"]["BrandScanTextOut"] | null;
             /**
              * Fonts
@@ -12073,6 +12276,18 @@ export interface components {
              * @default []
              */
             images: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Kinds
+             * @description schema.org types of the business, such as TravelAgency.
+             * @default []
+             */
+            kinds: string[];
+            /**
+             * Languages
+             * @description Language codes the pages declare, such as en or hi.
+             * @default []
+             */
+            languages: string[];
             /**
              * Logos
              * @default []
@@ -14745,6 +14960,8 @@ export interface components {
             existing_marketing_assets: string[];
             /** Industry */
             industry?: string | null;
+            /** Instagram */
+            instagram?: string | null;
             /**
              * Languages
              * @default []
@@ -14786,6 +15003,8 @@ export interface components {
              * @default []
              */
             weaknesses: string[];
+            /** Website */
+            website?: string | null;
         };
         /** CompareRowOut */
         CompareRowOut: {
@@ -17749,6 +17968,101 @@ export interface components {
              * @description Added to every contact in the file.
              */
             tags?: string[];
+        };
+        /** InboxItemOut */
+        InboxItemOut: {
+            /**
+             * At
+             * Format: date-time
+             * @description When the person wrote it.
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Contact Id
+             * @description WhatsApp: the brand's contact who wrote it.
+             */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The comment's, review's or thread's own id.
+             */
+            id: string;
+            /**
+             * Kind
+             * @description comment (on a post), message (to the WhatsApp number), review, or thread (in a community the brand watches).
+             * @enum {string}
+             */
+            kind: "comment" | "message" | "review" | "thread";
+            /**
+             * Progress
+             * @description draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.
+             * @enum {string}
+             */
+            progress: "none" | "draft" | "replying";
+            /**
+             * Rating
+             * @description Reviews: 1 to 5 stars.
+             */
+            rating: number | null;
+            /**
+             * Status
+             * @description Its status in the module that owns it.
+             */
+            status: string;
+            /**
+             * Suggested Reply
+             * @description Comments: a reply the community manager (AI) suggests for a person to edit.
+             */
+            suggested_reply: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string | null;
+            /**
+             * Urgency
+             * @description Set in code: needs_person (a rule or a person sent it to a person), complaint, question, other.
+             * @enum {string}
+             */
+            urgency: "needs_person" | "complaint" | "question" | "other";
+            /**
+             * Url
+             * @description Threads: the thread on its platform.
+             */
+            url: string | null;
+            /**
+             * Why
+             * @description The rule and the words that sent it to a person (comments, urgent reviews).
+             */
+            why: string | null;
+            /**
+             * Window Closes At
+             * @description WhatsApp: when a free-form reply stops being possible.
+             */
+            window_closes_at: string | null;
+        };
+        /** InboxOut */
+        InboxOut: {
+            /**
+             * Counts
+             * @description Waiting items by kind and by urgency, and in all, before any filter.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["InboxItemOut"][];
+            /**
+             * More
+             * @description More items wait than this list holds.
+             */
+            more: boolean;
         };
         /** IngestionKeyOut */
         IngestionKeyOut: {
@@ -26592,8 +26906,38 @@ export interface components {
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** TenantDetailOut */
+        TenantDetailOut: {
+            /** Brands */
+            brands: components["schemas"]["AdminBrandOut"][];
+            /** Default Currency */
+            default_currency: string;
+            /**
+             * Invitations
+             * @description Open (pending, not expired) ones.
+             */
+            invitations: components["schemas"]["AdminInvitationOut"][];
+            /** Legal Name */
+            legal_name: string | null;
+            /** People */
+            people: components["schemas"]["AdminPersonOut"][];
+            plan: components["schemas"]["mos__api__plan_routes__PlanOut"];
+            /**
+             * Plan History
+             * @description Newest first.
+             */
+            plan_history: components["schemas"]["AssignedOut"][];
+            /** Region */
+            region: string;
+            tenant: components["schemas"]["TenantOut"];
+        };
         /** TenantOut */
         TenantOut: {
+            /**
+             * Ai Cost Month
+             * @description usage.ai_and_media_cost this UTC month, per currency it was spent in (USD 0 when nothing was), from model_usage.
+             */
+            ai_cost_month?: components["schemas"]["MetricValue"][];
             /** Brands */
             brands: number;
             /**
@@ -26608,10 +26952,20 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Last Activity At
+             * @description The newest event in its audit log (None: none yet).
+             */
+            last_activity_at?: string | null;
             /** Members */
             members: number;
             /** Name */
             name: string;
+            /**
+             * Plan Key
+             * @description Its plan (the default plan when none was assigned).
+             */
+            plan_key?: string | null;
             /** Purge After */
             purge_after: string | null;
             /**
@@ -29723,6 +30077,73 @@ export interface operations {
             };
         };
     };
+    get_tenant_admin_v1_tenants__org_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_audit_admin_v1_tenants__org_id__audit_get: {
+        parameters: {
+            query?: {
+                before_seq?: number | null;
+                limit?: number;
+                /** @description Action prefix, e.g. org. */
+                action?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     grant_credits_admin_v1_tenants__org_id__credits_post: {
         parameters: {
             query?: never;
@@ -29850,6 +30271,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_usage_admin_v1_tenants__org_id__usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; this month. */
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
                 };
             };
             /** @description Validation Error */
@@ -38276,6 +38731,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get: {
+        parameters: {
+            query?: {
+                kind?: ("comment" | "message" | "review" | "thread") | null;
+                urgency?: ("needs_person" | "complaint" | "question" | "other") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxOut"];
                 };
             };
             /** @description Validation Error */

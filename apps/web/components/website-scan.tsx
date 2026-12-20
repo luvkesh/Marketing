@@ -1,4 +1,5 @@
 import { Badge, Field, InlineAlert, Input } from "@mos/ui";
+import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -23,9 +24,9 @@ import { draftVoice, keepFromScan, readWebsite } from "../app/o/[org]/b/[brand]/
 
 function Pick({ name, value, kept, children }: { name: string; value: string; kept: boolean; children: React.ReactNode }) {
   return (
-    <label className="flex items-center gap-2 rounded-md border border-border p-2 text-sm">
+    <label className="mos-chip">
       <input type="checkbox" name={name} value={value} defaultChecked={!kept} />
-      <span className="flex flex-1 flex-wrap items-center gap-2">{children}</span>
+      <span className="flex flex-wrap items-center gap-2">{children}</span>
       {kept ? <Badge tone="success">Kept</Badge> : null}
     </label>
   );
@@ -38,7 +39,7 @@ function ReadForm({ org, brand, back, domain }: { org: string; brand: string; ba
       <Field id="scan_website" label="Your website" hint="We read its public pages only, and follow its robots.txt file.">
         <Input id="scan_website" name="website" placeholder="example.com" defaultValue={domain ?? ""} maxLength={300} required />
       </Field>
-      <label className="-mt-2 flex items-center gap-1.5 text-sm">
+      <label className="mos-chip -mt-1 self-start">
         <input type="checkbox" name="confirm_website" />
         This is our own website, and the AI may read it
       </label>
@@ -144,7 +145,7 @@ export function WebsiteScanReview({
       </div>
 
       {scan.changes ? (
-        <section aria-label="What changed since last time" className="rounded-md border border-border p-3">
+        <section aria-label="What changed since last time" className="rounded-[20px] border border-border/70 bg-surface-raised p-4 shadow-xs">
           <h3 className="mb-1 text-sm font-semibold">What changed since last time</h3>
           {changes.length ? (
             <ul className="list-disc pl-5 text-sm">
@@ -173,10 +174,10 @@ export function WebsiteScanReview({
           {found.colors.length ? (
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Colours</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="mos-chips">
                 {found.colors.map((c) => (
                   <Pick key={c.hex} name="colors" value={c.hex} kept={wasKept(scan, "colors", c.hex)}>
-                    <span aria-hidden="true" className="size-5 rounded border border-border" style={{ backgroundColor: c.hex }} />
+                    <span aria-hidden="true" className="size-6 rounded-full border border-border shadow-xs" style={{ backgroundColor: c.hex }} />
                     <span className="font-mono">{c.hex}</span>
                     {c.role === "theme" ? <Badge>Main colour</Badge> : null}
                     {c.role === "neutral" ? <span className="text-fg-muted">neutral</span> : null}
@@ -188,7 +189,7 @@ export function WebsiteScanReview({
           {found.fonts.length ? (
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Fonts</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="mos-chips">
                 {found.fonts.map((f) => (
                   <Pick key={f.family} name="fonts" value={f.family} kept={wasKept(scan, "fonts", f.family)}>
                     {f.family}
@@ -200,7 +201,7 @@ export function WebsiteScanReview({
           {found.logos.length ? (
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Logos</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="mos-chips">
                 {found.logos.map((l, i) => (
                   <Pick key={l.url} name="logos" value={l.url} kept={wasKept(scan, "logos", l.url)}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
@@ -215,7 +216,7 @@ export function WebsiteScanReview({
           {found.products.length ? (
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Products</legend>
-              <div className="flex flex-col gap-2">
+              <div className="mos-chips">
                 {found.products.map((p) => (
                   <Pick key={p.key} name="products" value={p.key} kept={wasKept(scan, "products", p.key)}>
                     <span className="font-medium">{p.name}</span>
@@ -229,21 +230,24 @@ export function WebsiteScanReview({
           {found.images.length ? (
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Photos</legend>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <ul className="mos-picture-grid">
                 {found.images.map((img, i) => {
                   const asked = pictureState(scan, img.url) !== null;
                   return (
                     <li key={img.url}>
-                      <label className="flex flex-col gap-1 rounded-md border border-border p-1.5 text-[13px]">
+                      <label className="mos-picture h-full p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
                         <img
                           src={img.url}
                           alt={img.alt ?? `Photo ${i + 1} from your website`}
-                          className="aspect-square w-full rounded object-cover"
+                          className="aspect-square w-full rounded-[18px] object-cover"
                           loading="lazy"
                         />
-                        <span className="flex items-center gap-1.5">
-                          <input type="checkbox" name="images" value={img.url} disabled={asked} />
+                        <span className="mos-picture-tick" aria-hidden="true">
+                          <Check className="size-3" strokeWidth={3.5} />
+                        </span>
+                        <input type="checkbox" name="images" value={img.url} disabled={asked} />
+                        <span className="flex items-center gap-1.5 text-[13px]">
                           {asked ? pictureBadge(img.url) : `Photo ${i + 1}`}
                         </span>
                       </label>
@@ -254,7 +258,7 @@ export function WebsiteScanReview({
             </fieldset>
           ) : null}
           {found.images.length || found.logos.length ? (
-            <label className="flex items-center gap-1.5 text-sm">
+            <label className="mos-chip self-start">
               <input type="checkbox" name="pictures_owned" />
               These pictures are our own, and we may use them in our marketing
             </label>
@@ -292,7 +296,7 @@ export function WebsiteScanReview({
         </section>
       ) : null}
 
-      <section aria-label="Your brand voice" className="rounded-md border border-border p-3">
+      <section aria-label="Your brand voice" className="rounded-[20px] border border-border/70 bg-surface-raised p-4 shadow-xs">
         <h3 className="mb-1 text-sm font-semibold">Your brand voice</h3>
         <p className="mb-2 text-sm text-fg-muted">
           The AI can read the same pages and draft how you describe yourself: your positioning, values and tone of voice. You

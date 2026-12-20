@@ -1,5 +1,7 @@
 import type { Tone } from "@mos/ui";
 
+import { CHANGE_STATUS } from "@/lib/sites";
+
 const STATUS: Readonly<Record<string, { label: string; tone: Tone }>> = {
   draft: { label: "Getting ready", tone: "neutral" },
   running: { label: "Running", tone: "accent" },
@@ -30,6 +32,23 @@ export function slugFrom(name: string, base: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return slug.slice(0, 100);
+}
+
+/** The first free version name from B on ("B", "C", "D"…), skipping names a version already has,
+ * so the default never clashes ("Another variant has this name."). */
+export function nextVariantName(used: readonly string[]): string {
+  const taken = new Set(used.map((n) => n.trim().toUpperCase()));
+  for (let code = 66; code <= 90; code += 1) {
+    const name = String.fromCharCode(code);
+    if (!taken.has(name)) return name;
+  }
+  return String.fromCharCode(66 + used.length);
+}
+
+/** A version's page change in the Website page's words ("In review", "Waiting for approval"). */
+export function variantChangeLabel(status: string): string {
+  if (status === "published") return "Live";
+  return (CHANGE_STATUS as Readonly<Record<string, { label: string }>>)[status]?.label ?? "Checking";
 }
 
 /** Percentage points with a sign, for a difference against the original. */

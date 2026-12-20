@@ -128,6 +128,18 @@ main :is(p, li) > a.text-accent {
   }
 }
 
+/* The business's logo on the top bar's account button: a small round tile, white behind it
+   so dark and transparent logos show in both themes. */
+.mos-account-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  object-fit: contain;
+  padding: 0.15rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--mos-border);
+}
+
 /*
  * Snap a photo: each look's tile hints at its backdrop with a plain gradient (not the finished
  * picture), and a pale shape stands for the product. These are pictures of backdrops, so they

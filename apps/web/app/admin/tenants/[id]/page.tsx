@@ -203,9 +203,8 @@ async function Overview({
       >
         {change ? (
           <ActionForm
-            // A new form once the status changes: the resume reason never carries over to a
-            // suspend, one click away.
-            key={change}
+            // The reason is cleared once it is saved: it never carries over to the next
+            // suspend or resume, one click away.
             resetOnSuccess
             action={changeTenant.bind(null, t.id, change)}
             submitLabel={change === "suspend" ? "Suspend" : "Resume"}

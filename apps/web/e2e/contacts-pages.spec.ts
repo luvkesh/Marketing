@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 // The list showed the newest 100 contacts and nothing said the rest existed.
 test("contacts: a list longer than one page says so and reaches the older ones", async ({ browser }) => {
   const page = await onboard(browser, `pages-${Date.now()}@example.test`, "Lists Co", "Main");
   await openPage(page, "Contacts");
+  await page.waitForURL(/\/contacts$/);
   const rows = Array.from({ length: 105 }, (_, i) => `person${String(i).padStart(3, "0")}@example.test`);
-  const file = page.getByRole("region", { name: "Import a CSV file" });
+  await hydrated(page.getByRole("button", { name: "Import a file" }));
+  await page.getByRole("button", { name: "Import a file" }).click();
+  const file = page.getByRole("dialog", { name: "Import a CSV file" });
   await file.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: "contacts.csv",
     mimeType: "text/csv",
@@ -19,7 +22,7 @@ test("contacts: a list longer than one page says so and reaches the older ones",
   await page.reload();
 
   const pages = page.getByTestId("contacts-pages");
-  const list = page.getByTestId("contacts").locator("tbody tr");
+  const list = page.getByTestId("contacts").locator(":scope > li");
   await expect(pages).toContainText("Contacts 1 to 100 of 105, newest first.");
   await expect(list).toHaveCount(100);
   await expect(pages.getByRole("link", { name: "Newer contacts" })).toHaveCount(0);

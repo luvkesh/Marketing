@@ -186,6 +186,8 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
         ),
         CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
         CheckConstraint(f"variant IS NULL OR {_in('variant', VARIANTS)}", name="variant_valid"),
+        # A contact's emails, for their timeline (mos.leads.timeline).
+        Index("ix_email_message_contact", "contact_id", "created_at"),
         Index(
             "ix_email_message_open",
             "campaign_id",

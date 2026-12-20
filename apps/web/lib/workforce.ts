@@ -5,6 +5,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import type { ArtName } from "./art";
 import { actionName, departmentName, departmentTerm, DEPARTMENTS, words } from "./names";
 
 export type Workforce = components["schemas"]["WorkforceOut"];
@@ -31,6 +32,61 @@ export function agentName(id: string): string {
   const name = words(rest);
   return prefix === "cmo" ? `CMO ${name.toLowerCase()}` : name;
 }
+
+/**
+ * What each AI helper does, in the app's own words (Goals, Ideas, main version, approved
+ * statements). The definition's `role` is written for the model and the engineers; a helper
+ * not listed here shows that.
+ */
+const AGENT_DOES: Record<string, string> = {
+  "cmo.planner": "Turns your goals, and how much each one matters, into the next few weeks of work for the team.",
+  "cmo.monthly_planner":
+    "Drafts a month of calendar entries from your goals, strategy, campaigns, ideas and research. You approve the plan.",
+  "d0.assistant":
+    "Answers your questions in the chat from your own data, takes you to the right page, and offers jobs you confirm.",
+  "d2.brand_profiler":
+    "Reads your website and suggests brand guidelines: how you sound, what you stand for, the words you use. You confirm each one.",
+  "d2.keyword_analyst":
+    "Groups what people type into Google to find you, so you see what they want and where the demand is.",
+  "d2.market_researcher":
+    "Answers a question about your market, competitors or customers from your saved sources, and cites what it read.",
+  "d3.opportunity_analyst": "Turns research findings into ideas worth posting about, each with its evidence, for you to accept.",
+  "d4.copywriter":
+    "Writes the main version of each piece in your brand's voice, using only your approved statements and confirmed facts.",
+  "d4.social_writer": "Reshapes the main version for each channel, within that channel's limits, without adding new promises.",
+  "d5.brand_guardian": "Checks every draft against your brand guidelines and approved statements before anyone approves it.",
+  "d5.community_writer":
+    "Drafts a helpful reply to a community thread, saying plainly that it comes from your brand. A person approves and posts it.",
+  "d7.seo_strategist":
+    "Reads your site's check-up and search numbers, then suggests better page titles and descriptions for you to accept.",
+  "d8.media_buyer":
+    "Watches how your ads spend and perform, and proposes to pause, restart or re-budget them, with the numbers behind each call.",
+  "d9.community_manager": "Reads comments on your posts, sorts them, and drafts replies in your voice for a person to edit and send.",
+  "d10.data_analyst": "Explains your results in plain words, and shows where every number came from.",
+};
+
+/** The 3D picture on each helper's tile (lib/art.ts); one not listed shows the robot. */
+const AGENT_ART: Record<string, ArtName> = {
+  "cmo.planner": "compass",
+  "cmo.monthly_planner": "calendar",
+  "d0.assistant": "sparkles",
+  "d2.brand_profiler": "palette",
+  "d2.keyword_analyst": "search",
+  "d2.market_researcher": "binoculars",
+  "d3.opportunity_analyst": "lightbulb",
+  "d4.copywriter": "notebook-pen",
+  "d4.social_writer": "megaphone",
+  "d5.brand_guardian": "shield-check",
+  "d5.community_writer": "messages-square",
+  "d7.seo_strategist": "globe",
+  "d8.media_buyer": "coins",
+  "d9.community_manager": "message-circle",
+  "d10.data_analyst": "chart-column",
+};
+
+export const agentArt = (id: string): ArtName => AGENT_ART[id] ?? "bot";
+
+export const agentDoes = (id: string, role: string): string => AGENT_DOES[id] ?? role;
 
 export const VERSION_STATUS: Record<
   AgentVersion["status"],

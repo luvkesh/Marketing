@@ -82,20 +82,23 @@ POST_ENTITY = "post"
 # last kinds name what a person must answer (docs/AUTONOMY_POLICY.md section 4).
 COMMENTS: dict[str, tuple[str, ...]] = {
     "question": (
-        "How much is a return flight to Shimla in July?",
-        "Do you have flights from Pune to Srinagar?",
-        "Is breakfast included in the hill station packages?",
+        "How much is a return flight to Shimla in the second week of July, for two?",
+        "Do you have direct flights from Pune to Srinagar, or only via Delhi?",
+        "Is breakfast included in the hill station packages? Travelling with two kids.",
     ),
     "praise": (
-        "Loved our Munnar trip, thank you!",
-        "Booked through you last year, great service.",
-        "These photos are beautiful.",
+        "Loved our Munnar trip, thank you! The tea estate stay was the best part.",
+        "Booked our Goa trip through you last year. Everything was on time. Doing it again.",
+        "These photos are beautiful. Is this the Valley of Flowers?",
     ),
     "complaint": (
-        "My booking confirmation never arrived.",
-        "The app keeps failing at payment.",
+        "I paid yesterday and my booking confirmation never arrived. Please check.",
+        "The app keeps failing at payment. Tried three cards since morning.",
     ),
-    "spam": ("Earn 50000 a week from home, DM me", "Follow back for follow back"),
+    "spam": (
+        "Earn 50000 a week from home, DM me",
+        "Follow back for follow back",
+    ),
     "escalate": (
         "I want a refund for my cancelled flight or I will go to the consumer court.",
         "I am a journalist writing about delayed refunds, please contact me.",

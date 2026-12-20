@@ -343,7 +343,7 @@ async def summary(
     if why is not None:
         mer = _none("mer", why, win, realm, cost)
     elif line is None:
-        mer = _none("mer", "No first-party orders in these days.", win, realm, cost)
+        mer = _none("mer", "No orders from your own shop in these days.", win, realm, cost)
     else:
         mer = ratio(
             "mer", {"total_revenue": line.net_minor, "total_marketing_spend": spend_minor}, cost
@@ -382,7 +382,7 @@ async def summary(
     if len(currencies) > 1:
         who = why
     elif not sales:
-        who = "No first-party orders in these days."
+        who = "No orders from your own shop in these days."
     elif customers.new == 0:
         who = (
             "No order in these days names its customer, so new customers cannot be counted."
@@ -423,7 +423,11 @@ async def summary(
         contribution = _none("contribution_after_ad_spend", why, win, realm, cost)
     elif line is None:
         contribution = _none(
-            "contribution_after_ad_spend", "No first-party orders in these days.", win, realm, cost
+            "contribution_after_ad_spend",
+            "No orders from your own shop in these days.",
+            win,
+            realm,
+            cost,
         )
     elif line.margin_minor is None:
         contribution = _none(

@@ -1,0 +1,266 @@
+"use client";
+
+import { Button, Field, Input } from "@mos/ui";
+import { ArrowLeft, Mail } from "lucide-react";
+import { useActionState, useEffect } from "react";
+
+import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
+
+/**
+ * The app's own sign-in screens on the WorkOS API (owner, 2026-12-20: "use the WorkOS API with
+ * custom UI"): email, then a password or a code emailed to you, a new account, the email
+ * check, and two-step sign-in with an authenticator app (scan the QR code once, then type its
+ * code). WorkOS keeps the passwords and checks every code; the server action (own-actions.ts)
+ * talks to it. `onStep` tells the panel when a step after the email is showing, so it can hide
+ * the other ways to sign in.
+ */
+export function OwnSignIn({
+  id,
+  returnTo,
+  initial,
+  onStep,
+}: {
+  id: string;
+  returnTo: string;
+  initial?: OwnSignInState;
+  onStep?: (step: OwnSignInState["step"]) => void;
+}) {
+  const [state, action, pending] = useActionState<OwnSignInState, FormData>(ownSignIn, initial ?? { step: "email" });
+  const going = Boolean(state.go);
+  useEffect(() => {
+    if (state.go) window.location.assign(state.go);
+  }, [state.go]);
+  useEffect(() => {
+    onStep?.(state.step);
+  }, [state.step, onStep]);
+  const busy = pending || going;
+  const errorId = `${id}-own-error`;
+  const email = state.email ?? "";
+
+  const who = (
+    <div className="mos-signin-who">
+      <span>{email}</span>
+      <Button type="submit" name="intent" value="back" variant="ghost" size="sm" formNoValidate disabled={busy}>
+        Change
+      </Button>
+    </div>
+  );
+  const notice = state.notice ? (
+    <p role="status" className="text-sm text-fg-muted">
+      {state.notice}
+    </p>
+  ) : null;
+  const code = (label: string, hint: string) => (
+    <Field id={`${id}-code`} label={label} hint={state.error ? undefined : hint} error={state.error}>
+      <Input
+        id={`${id}-code`}
+        name="code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        required
+        autoFocus
+        className="mos-signin-code"
+        aria-invalid={state.error ? "true" : undefined}
+        aria-describedby={state.error ? `${id}-code-error` : `${id}-code-hint`}
+      />
+    </Field>
+  );
+
+  let body;
+  switch (state.step) {
+    case "password":
+      body = (
+        <>
+          {who}
+          {notice}
+          <Field id={`${id}-password`} label="Password" error={state.error}>
+            <Input
+              id={`${id}-password`}
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              aria-invalid={state.error ? "true" : undefined}
+              aria-describedby={state.error ? `${id}-password-error` : undefined}
+            />
+          </Field>
+          <Button type="submit" name="intent" value="password" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Sign in"}
+          </Button>
+          <Button type="submit" name="intent" value="send_code" variant="secondary" size="lg" className="w-full gap-2" formNoValidate disabled={busy}>
+            <Mail aria-hidden="true" className="size-4" />
+            Email me a code instead
+          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <Button type="submit" name="intent" value="forgot" variant="link" formNoValidate disabled={busy}>
+              Forgot password?
+            </Button>
+            <Button type="submit" name="intent" value="sign_up_start" variant="link" formNoValidate disabled={busy}>
+              New here? Create an account
+            </Button>
+          </div>
+        </>
+      );
+      break;
+    case "code":
+      body = (
+        <>
+          {who}
+          {notice}
+          {code("Code from the email", "It has 6 digits and works for 10 minutes.")}
+          <Button type="submit" name="intent" value="code" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Sign in"}
+          </Button>
+          <Button type="submit" name="intent" value="send_code" variant="link" formNoValidate disabled={busy} className="self-center text-sm">
+            Send a new code
+          </Button>
+        </>
+      );
+      break;
+    case "sign_up":
+      body = (
+        <>
+          <Field id={`${id}-new-email`} label="Email">
+            <Input id={`${id}-new-email`} name="email" type="email" autoComplete="email" required defaultValue={email} />
+          </Field>
+          <Field
+            id={`${id}-new-password`}
+            label="Choose a password"
+            hint={state.error ? undefined : "At least 10 characters."}
+            error={state.error}
+          >
+            <Input
+              id={`${id}-new-password`}
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={10}
+              required
+              autoFocus
+              aria-invalid={state.error ? "true" : undefined}
+              aria-describedby={state.error ? `${id}-new-password-error` : `${id}-new-password-hint`}
+            />
+          </Field>
+          <Button type="submit" name="intent" value="sign_up" size="lg" className="w-full" disabled={busy}>
+            {pending ? "Creating your account…" : "Create account"}
+          </Button>
+          <BackButton busy={busy} />
+        </>
+      );
+      break;
+    case "verify":
+      body = (
+        <>
+          <p className="text-sm text-fg-muted">
+            We emailed a code to <strong className="text-fg">{email}</strong> to check it&apos;s yours.
+          </p>
+          {code("Code from the email", "It has 6 digits.")}
+          <Button type="submit" name="intent" value="verify" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Confirm my email"}
+          </Button>
+          <BackButton busy={busy} />
+        </>
+      );
+      break;
+    case "enrol":
+      body = state.qr ? (
+        <>
+          <p className="text-sm text-fg-muted">
+            Every account uses two-step sign-in. Scan this with an authenticator app (Google Authenticator, Microsoft
+            Authenticator, 1Password or similar), then type the code it shows.
+          </p>
+          {/* A data: image straight from WorkOS; next/image adds nothing for it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={state.qr} alt="QR code to add AutoGrow X to your authenticator app" className="mos-signin-qr" />
+          {state.secret ? (
+            <p className="mos-signin-secret">
+              <span className="sr-only">Or type this setup key: </span>
+              {state.secret}
+            </p>
+          ) : null}
+          {code("Code from your authenticator app", "It has 6 digits and changes every 30 seconds.")}
+          <Button type="submit" name="intent" value="app_code" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Turn on two-step and sign in"}
+          </Button>
+          <BackButton busy={busy} />
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-fg-muted">
+            Every account uses two-step sign-in. Set up an authenticator app on your phone; it takes a minute.
+          </p>
+          {state.error ? <p className="text-sm text-danger" id={errorId}>{state.error}</p> : null}
+          <Button type="submit" name="intent" value="enrol_start" size="lg" className="w-full" disabled={busy}>
+            {pending ? "Getting it ready…" : "Set up my authenticator app"}
+          </Button>
+          <BackButton busy={busy} />
+        </>
+      );
+      break;
+    case "app_code":
+      body = (
+        <>
+          <p className="text-sm text-fg-muted">Open your authenticator app and type the code for AutoGrow X.</p>
+          {code("Code from your authenticator app", "It has 6 digits and changes every 30 seconds.")}
+          <Button type="submit" name="intent" value="app_code" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Sign in"}
+          </Button>
+          <BackButton busy={busy} />
+        </>
+      );
+      break;
+    case "reset_sent":
+      body = (
+        <>
+          <p role="status" className="text-sm text-fg-muted">
+            If <strong className="text-fg">{email}</strong> has an account, we&apos;ve emailed it a link to choose a new
+            password. The link works for a short while.
+          </p>
+          <BackButton busy={busy} label="Back to sign in" />
+        </>
+      );
+      break;
+    default:
+      body = (
+        <>
+          <Field id={`${id}-email`} label="Email" error={state.error}>
+            <Input
+              id={`${id}-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@company.com"
+              required
+              defaultValue={email}
+              key={email}
+              aria-invalid={state.error ? "true" : undefined}
+              aria-describedby={state.error ? `${id}-email-error` : undefined}
+            />
+          </Field>
+          <Button type="submit" name="intent" value="email" size="lg" className="w-full gap-2" disabled={busy}>
+            <Mail aria-hidden="true" className="size-4" />
+            Continue with email
+          </Button>
+        </>
+      );
+  }
+
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="returnTo" value={returnTo} />
+      {state.step !== "email" && state.step !== "sign_up" ? <input type="hidden" name="email" value={email} /> : null}
+      {body}
+    </form>
+  );
+}
+
+function BackButton({ busy, label = "Back" }: { busy: boolean; label?: string }) {
+  return (
+    <Button type="submit" name="intent" value="back" variant="ghost" size="md" className="gap-1.5 self-center" formNoValidate disabled={busy}>
+      <ArrowLeft aria-hidden="true" className="size-4" />
+      {label}
+    </Button>
+  );
+}

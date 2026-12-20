@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { PATH_HEADER } from "@/lib/page-title";
+import { SESSION_COOKIE } from "@/lib/session";
+import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
  * Security headers, set per request so deploy-time settings (the object-storage origin
  * that browsers upload to) apply without rebuilding the image.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
@@ -31,9 +33,24 @@ export function proxy(request: NextRequest) {
   ].join("; ");
   // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
   // Set here, so whatever a client sends under this name is replaced.
+  // A sign-in on the own screens: new tokens just before the old ones end, for this request's
+  // pages and for the browser (lib/session-refresh.ts).
+  const refreshed = await refreshSessionCookie(request.cookies.get(SESSION_COOKIE)?.value);
+  if (refreshed.kind === "refreshed") request.cookies.set(SESSION_COOKIE, refreshed.value);
+  if (refreshed.kind === "ended") request.cookies.delete(SESSION_COOKIE);
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, request.nextUrl.pathname);
   const response = NextResponse.next({ request: { headers } });
+  if (refreshed.kind === "refreshed") {
+    response.cookies.set(SESSION_COOKIE, refreshed.value, {
+      httpOnly: true,
+      secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      expires: new Date(refreshed.until * 1000),
+    });
+  }
+  if (refreshed.kind === "ended") response.cookies.delete(SESSION_COOKIE);
   response.headers.set("Content-Security-Policy", csp);
   // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
   if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {

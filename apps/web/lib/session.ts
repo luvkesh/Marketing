@@ -10,6 +10,10 @@ export interface Session {
   expiresAt: number;
   email: string;
   idToken?: string;
+  /** The own sign-in screens' sessions (WorkOS API): refreshed before the token ends. */
+  refreshToken?: string;
+  /** The WorkOS session, to sign out of it. */
+  workosSessionId?: string;
 }
 
 export interface LoginTransaction {
@@ -19,6 +23,8 @@ export interface LoginTransaction {
   returnTo: string;
   /** An operator signing in to the platform admin area (its own audience and cookie). */
   admin?: boolean;
+  /** A sign-in with Google, Apple, Microsoft or a company through the WorkOS API (own screens). */
+  own?: boolean;
 }
 
 /** A platform sign-in under way: which brand and sign-in the provider's answer is for. */
@@ -33,6 +39,8 @@ export const SESSION_COOKIE = "mos_session";
 export const ADMIN_SESSION_COOKIE = "mos_admin_session";
 export const ADMIN_PATH = "/admin";
 export const LOGIN_COOKIE = "mos_login";
+/** An own-screens sign-in half done (a code or the authenticator app still to come). */
+export const PENDING_SIGN_IN_COOKIE = "mos_signin_pending";
 /** Sent only to the callback the provider returns the person to. */
 export const PLATFORM_SIGN_IN_COOKIE = "mos_platform_sign_in";
 export const PLATFORM_CALLBACK_PATH = "/integrations/callback";

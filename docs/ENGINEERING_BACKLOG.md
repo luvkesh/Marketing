@@ -593,7 +593,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.1 Enterprise sign-in and roles
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test)  Part 1 built 2026-12-20: company sign-in from the sign-in pop-up by work email (WorkOS organization domains and SSO connections); left: owner-run SSO setup in Settings, SCIM |
+| 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test)  Part 1 built 2026-12-20: company sign-in from the sign-in pop-up by work email (WorkOS organization domains and SSO connections); own sign-in screens on the WorkOS API built the same day (switch `MOS_SIGN_IN_MODE`); left: owner-run SSO setup in Settings, SCIM |
 | 9.1.2 | **Built (PR #263, migration 0192): `custom_role` and `custom_role_version`, rules in `mos/iam/roles.py`; the role matrix tests run each built-in role's custom copy.** Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
 
 ### E9.2 Billing and usage

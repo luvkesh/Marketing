@@ -1,0 +1,147 @@
+"use server";
+
+import { writeSession } from "@/lib/auth";
+import { clearPending, readPending, visitor, writePending } from "@/lib/own-sign-in";
+import { safeReturnTo } from "@/lib/session";
+import {
+  challengeApp,
+  createAccount,
+  enrolApp,
+  finishTwoStep,
+  type Outcome,
+  sendCode,
+  sendPasswordReset,
+  signInWithCode,
+  signInWithPassword,
+  verifyEmail,
+  WorkOSUnavailable,
+} from "@/lib/workos";
+
+/** Where the own sign-in screens are (components/own-sign-in.tsx). */
+export type OwnStep = "email" | "password" | "code" | "sign_up" | "verify" | "enrol" | "app_code" | "reset_sent";
+
+export interface OwnSignInState {
+  step: OwnStep;
+  email?: string;
+  error?: string;
+  notice?: string;
+  /** The authenticator app's QR code (a data: image from WorkOS) and its secret, to type in. */
+  qr?: string;
+  secret?: string;
+  /** Signed in: where the browser goes now. */
+  go?: string;
+}
+
+const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
+const CODE = /^\d{6}$/;
+const UNREACHABLE = "We couldn't reach the sign-in service. Try again in a minute.";
+
+function field(form: FormData, name: string, max = 254): string {
+  return String(form.get(name) ?? "").trim().slice(0, max);
+}
+
+/** Turns WorkOS's answer into the next screen: signed in, or the step still to do. */
+async function next(outcome: Outcome, email: string, returnTo: string): Promise<OwnSignInState> {
+  if (outcome.ok) {
+    await writeSession({ ...outcome.session, email: outcome.session.email || email });
+    await clearPending();
+    return { step: "email", go: returnTo };
+  }
+  if ("error" in outcome) return { step: "password", email, error: outcome.error };
+  const { pending } = outcome;
+  if (pending.kind === "verify_email") {
+    await writePending({ pending, returnTo });
+    return { step: "verify", email: pending.email || email };
+  }
+  if (pending.kind === "enrol") {
+    const app = await enrolApp(pending.userId);
+    if (!app) return { step: "email", email, error: UNREACHABLE };
+    await writePending({ pending, returnTo, challengeId: app.challengeId });
+    return { step: "enrol", email: pending.email || email, qr: app.qr, secret: app.secret };
+  }
+  const challengeId = await challengeApp(pending.factorId);
+  if (!challengeId) return { step: "email", email, error: UNREACHABLE };
+  await writePending({ pending, returnTo, challengeId });
+  return { step: "app_code", email: pending.email || email };
+}
+
+/** Every step of the own sign-in screens, told apart by the button's `intent`. */
+export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<OwnSignInState> {
+  const intent = field(form, "intent", 20);
+  const returnTo = safeReturnTo(field(form, "returnTo", 500));
+  const email = field(form, "email") || prev.email || "";
+  try {
+    switch (intent) {
+      case "back":
+        await clearPending();
+        return { step: "email", email };
+      case "email":
+        if (!EMAIL.test(email)) return { step: "email", email, error: "Enter your email, like name@company.com." };
+        return { step: "password", email };
+      case "password": {
+        const password = String(form.get("password") ?? "");
+        if (!password) return { step: "password", email, error: "Enter your password." };
+        return next(await signInWithPassword(email, password.slice(0, 1000), await visitor()), email, returnTo);
+      }
+      case "send_code":
+        if (!EMAIL.test(email)) return { step: "email", email, error: "Enter your email, like name@company.com." };
+        if (!(await sendCode(email))) return { step: "password", email, error: UNREACHABLE };
+        return { step: "code", email, notice: `We emailed a 6-digit code to ${email}.` };
+      case "code": {
+        const code = field(form, "code", 6);
+        if (!CODE.test(code)) return { step: "code", email, error: "Enter the 6 digits from the email." };
+        const outcome = await signInWithCode(email, code, await visitor());
+        if (!outcome.ok && "error" in outcome) return { step: "code", email, error: outcome.error };
+        return next(outcome, email, returnTo);
+      }
+      case "sign_up_start":
+        return { step: "sign_up", email };
+      case "sign_up": {
+        const password = String(form.get("password") ?? "");
+        if (!EMAIL.test(email)) return { step: "sign_up", email, error: "Enter your email, like name@company.com." };
+        if (password.length < 10) return { step: "sign_up", email, error: "Use at least 10 characters for your password." };
+        const made = await createAccount(email, password.slice(0, 1000));
+        if (made === "weak") return { step: "sign_up", email, error: "Choose a stronger password: longer, and not a common one." };
+        if (made === "exists") return { step: "password", email, notice: "You already have an account. Sign in with your password." };
+        return next(await signInWithPassword(email, password, await visitor()), email, returnTo);
+      }
+      case "verify": {
+        const code = field(form, "code", 6);
+        const pending = await readPending();
+        if (pending?.pending.kind !== "verify_email") return { step: "email", email, error: "That took too long. Please start again." };
+        if (!CODE.test(code)) return { step: "verify", email, error: "Enter the 6 digits from the email." };
+        const outcome = await verifyEmail(pending.pending.token, code, await visitor());
+        if (!outcome.ok && "error" in outcome) return { step: "verify", email, error: outcome.error };
+        return next(outcome, email, pending.returnTo);
+      }
+      case "enrol_start": {
+        const pending = await readPending();
+        if (pending?.pending.kind !== "enrol") return { step: "email", email, error: "That took too long. Please start again." };
+        return next({ ok: false, pending: pending.pending }, pending.pending.email || email, pending.returnTo);
+      }
+      case "app_code": {
+        const code = field(form, "code", 6);
+        const pending = await readPending();
+        if (!pending?.challengeId || pending.pending.kind === "verify_email") {
+          return { step: "email", email, error: "That took too long. Please start again." };
+        }
+        const here = pending.pending.kind === "enrol" ? "enrol" : "app_code";
+        if (!CODE.test(code)) return { step: here, email, qr: prev.qr, secret: prev.secret, error: "Enter the 6 digits from your authenticator app." };
+        const outcome = await finishTwoStep(pending.pending.token, pending.challengeId, code, await visitor());
+        if (!outcome.ok && "error" in outcome) {
+          return { step: here, email, qr: prev.qr, secret: prev.secret, error: outcome.error };
+        }
+        return next(outcome, email, pending.returnTo);
+      }
+      case "forgot":
+        if (!EMAIL.test(email)) return { step: "password", email, error: "Enter your email first." };
+        await sendPasswordReset(email);
+        return { step: "reset_sent", email };
+      default:
+        return { step: "email", email };
+    }
+  } catch (error) {
+    if (error instanceof WorkOSUnavailable) return { ...prev, error: UNREACHABLE };
+    throw error;
+  }
+}

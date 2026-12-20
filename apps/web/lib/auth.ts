@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { config } from "./config";
 import { SESSION_COOKIE, type Session, seal, unseal } from "./session";
+import { sessionUntil } from "./session-refresh";
 
 export async function readSession(): Promise<Session | null> {
   const jar = await cookies();
@@ -26,12 +27,13 @@ export async function requireSession(returnTo: string): Promise<Session> {
 
 export async function writeSession(session: Session): Promise<void> {
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, await seal(session, config().sessionSecret, SESSION_COOKIE, session.expiresAt), {
+  const until = sessionUntil(session);
+  jar.set(SESSION_COOKIE, await seal(session, config().sessionSecret, SESSION_COOKIE, until), {
     httpOnly: true,
     secure: config().webUrl.startsWith("https://"),
     sameSite: "lax",
     path: "/",
-    expires: new Date(session.expiresAt * 1000),
+    expires: new Date(until * 1000),
   });
 }
 

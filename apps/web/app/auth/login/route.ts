@@ -4,6 +4,7 @@ import * as client from "openid-client";
 import { isOrganizationId } from "@/lib/company-sign-in";
 import { config } from "@/lib/config";
 import { isSignInProvider, SIGN_IN_PROVIDERS } from "@/lib/sign-in-providers";
+import { providerUrl } from "@/lib/workos";
 import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
 import { parseMaxAge } from "@/lib/step-up";
@@ -34,6 +35,26 @@ export async function GET(request: NextRequest) {
     !admin && !organization && isSignInProvider(rawProvider) && cfg.signInProviders.includes(rawProvider)
       ? SIGN_IN_PROVIDERS[rawProvider].workos
       : undefined;
+  if (cfg.ownSignIn && !admin && !stepUp && (provider || organization)) {
+    // The own screens: Google, Apple, Microsoft or a company through the WorkOS API.
+    const transaction: LoginTransaction = {
+      state: client.randomState(),
+      nonce: client.randomNonce(),
+      codeVerifier: client.randomPKCECodeVerifier(),
+      returnTo,
+      own: true,
+    };
+    const challenge = await client.calculatePKCECodeChallenge(transaction.codeVerifier);
+    const target = provider ? { provider } : { organizationId: organization as string };
+    return withLoginCookie(NextResponse.redirect(providerUrl(target, transaction.state, challenge)), transaction);
+  }
+  if (cfg.ownSignIn && !admin) {
+    // Every other product sign-in, a fresh one for a sensitive change included, is on the
+    // own screens; the hosted page stays for the platform admin sign-in only.
+    const params = new URLSearchParams({ returnTo });
+    if (stepUp) params.set("again", "1");
+    return NextResponse.redirect(new URL(`/sign-in?${params.toString()}`, cfg.webUrl));
+  }
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
       const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
@@ -70,7 +91,11 @@ export async function GET(request: NextRequest) {
     params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));
     if (cfg.oidc.stepUpAcrValues) params.acr_values = cfg.oidc.stepUpAcrValues;
   }
-  const response = NextResponse.redirect(client.buildAuthorizationUrl(oidc, params));
+  return withLoginCookie(NextResponse.redirect(client.buildAuthorizationUrl(oidc, params)), transaction);
+}
+
+async function withLoginCookie(response: NextResponse, transaction: LoginTransaction): Promise<NextResponse> {
+  const cfg = config();
   const expires = Math.floor(Date.now() / 1000) + 600;
   response.cookies.set(LOGIN_COOKIE, await seal(transaction, cfg.sessionSecret, LOGIN_COOKIE, expires), {
     httpOnly: true,

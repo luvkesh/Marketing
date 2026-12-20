@@ -28,6 +28,11 @@ export interface WebConfig {
     adminClientId: string | undefined;
   } | null;
   devAuthSecret: string | undefined;
+  /**
+   * The app's own sign-in screens on the WorkOS API (owner, 2026-12-20), instead of the hosted
+   * sign-in page. Null: the hosted page (MOS_SIGN_IN_MODE=hosted, the default).
+   */
+  ownSignIn: { apiUrl: string; apiKey: string; clientId: string } | null;
   /** Sign in with Google, Apple or Microsoft: the buttons shown (switched on at the provider). */
   signInProviders: SignInProvider[];
   /** How long an operator's sign-in lasts; the admin API refuses older second factors. */
@@ -74,9 +79,24 @@ export function readConfig(env: Record<string, string | undefined> = process.env
           }
         : null,
     devAuthSecret,
+    ownSignIn: ownSignIn(env, hosted),
     signInProviders: parseSignInProviders(env.MOS_SIGN_IN_PROVIDERS),
     adminSessionSeconds: adminSessionSeconds(env.MOS_ADMIN_SESSION_MAX_AGE_SECONDS),
   };
+}
+
+function ownSignIn(env: Record<string, string | undefined>, hosted: boolean): WebConfig["ownSignIn"] {
+  const mode = env.MOS_SIGN_IN_MODE ?? "hosted";
+  if (mode !== "hosted" && mode !== "own") throw new Error("MOS_SIGN_IN_MODE must be hosted or own");
+  if (mode === "hosted") return null;
+  const apiKey = env.MOS_WORKOS_API_KEY ?? "";
+  const clientId = env.MOS_WORKOS_CLIENT_ID ?? "";
+  const apiUrl = (env.MOS_WORKOS_API_URL ?? "https://api.workos.com").replace(/\/$/, "");
+  if (!apiKey || !clientId.startsWith("client_")) {
+    throw new Error("MOS_SIGN_IN_MODE=own needs MOS_WORKOS_API_KEY and MOS_WORKOS_CLIENT_ID (client_...)");
+  }
+  if (hosted && !apiUrl.startsWith("https://")) throw new Error("MOS_WORKOS_API_URL must use https");
+  return { apiUrl, apiKey, clientId };
 }
 
 /** Same bounds and default as the API's `MOS_ADMIN_SESSION_MAX_AGE_SECONDS`. */

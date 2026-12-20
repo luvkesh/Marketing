@@ -27,7 +27,16 @@ const env = {
   MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
   // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
   MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
+  // The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin, every code is
+  // 123456). The API accepts its session tokens; the second web server on :3001 shows the
+  // own screens (e2e/own-sign-in.spec.ts).
+  MOS_AUTH_SESSION_CLIENT_ID: "client_E2E",
+  MOS_WORKOS_CLIENT_ID: "client_E2E",
+  MOS_WORKOS_API_KEY: "sk_test_e2e",
+  MOS_WORKOS_API_URL: "http://localhost:8020",
 };
+/** The same web app with the own sign-in screens switched on. */
+const ownEnv = { ...env, MOS_SIGN_IN_MODE: "own", MOS_WEB_URL: "http://localhost:3001" };
 
 export default defineConfig({
   testDir: "e2e",
@@ -56,6 +65,21 @@ export default defineConfig({
       cwd: "../api",
       url: "http://localhost:8000/healthz",
       env: { ...process.env, ...env } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.iam.workos_twin:app --port 8020",
+      cwd: "../api",
+      url: "http://localhost:8020/sso/jwks/client_E2E",
+      env: { ...process.env, ...env } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "pnpm start -p 3001",
+      url: "http://localhost:3001",
+      env: { ...process.env, ...ownEnv } as Record<string, string>,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

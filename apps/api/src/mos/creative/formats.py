@@ -265,6 +265,11 @@ _DISCORD_WEBHOOK = FormatSource(
     "https://discord.com/developers/docs/resources/webhook",
     date(2026, 12, 20),
 )
+_BLUESKY_POST = FormatSource(
+    "Bluesky: app.bsky.feed.post lexicon (text maxGraphemes 300, maxLength 3000)",
+    "https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -658,6 +663,18 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "Posts made here carry text and links only for now; files are added by a person.",
             ),
             sources=(_DISCORD_WEBHOOK,),
+        ),
+        FormatLimits(
+            "bluesky",
+            "post",
+            texts=(TextLimit("text", 300),),
+            max_media=0,
+            notes=(
+                "Bluesky counts 300 graphemes (and at most 3,000 bytes); 300 characters is the "
+                "safe limit.",
+                "Links are made clickable; posts made here carry text only for now.",
+            ),
+            sources=(_BLUESKY_POST,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

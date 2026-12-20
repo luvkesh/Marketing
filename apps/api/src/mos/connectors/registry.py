@@ -3,6 +3,7 @@
 from functools import cache
 
 from mos.connectors.amazon_ses import AmazonSES
+from mos.connectors.bluesky import BlueskyConnector
 from mos.connectors.discord import DiscordWebhookConnector
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
@@ -34,6 +35,7 @@ def connectors() -> dict[str, Connector]:
         AmazonSES(),
         MastodonConnector(),
         DiscordWebhookConnector(),
+        BlueskyConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

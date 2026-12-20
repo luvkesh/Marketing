@@ -49,6 +49,7 @@ CHANNEL_FORMATS: dict[str, tuple[str, ...]] = {
     # Connected with a pasted token (mos.integrations.token_sign_in); text posts for now.
     "mastodon": ("post",),
     "discord": ("post",),
+    "bluesky": ("post",),
 }
 TRANSITIONS: dict[str, frozenset[str]] = {
     "idea": frozenset({"planned", "cancelled"}),

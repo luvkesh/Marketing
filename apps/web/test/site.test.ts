@@ -19,6 +19,7 @@ import {
   structuredData,
   videoPartAt,
 } from "@/lib/site";
+import { TEAM } from "@/lib/site-showcase";
 
 describe("landing page search data", () => {
   it("uses the deploy URL and refuses anything that is not a bare origin", () => {
@@ -76,7 +77,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT115S",
+      duration: "PT117.5S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-20T00:00:00+05:30",
     });
@@ -135,6 +136,27 @@ describe("landing page search data", () => {
 
     // The owner (2026-12-20): "It does not say 'Super Grow OS' after there's a calmer way."
     expect(VIDEO_TOUR.parts.find((p) => p.title === "There's a calmer way.")?.say).toContain(`Meet ${SITE_NAME}`);
+    // The owner, of the next cut: "show the profiles of all the newly created agents. Stating that you get
+    // the power of all agents - each one solving a problem". The film shows a profile card for every agent
+    // in TEAM (the same list as the page's AI team band), and the voice says so right after the name.
+    const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "The power of every agent.");
+    expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
+    expect(VIDEO_TOUR.parts[team]?.say).toMatch(/the power of every agent.*each one solving one problem/i);
+    // These are the profile cards as they are drawn in the film (role, and the one job it does). When the
+    // team or a line changes, this fails: draw the film's team scene again, then change this list.
+    expect(TEAM.map((agent) => `${agent.role}: ${agent.does}`)).toEqual([
+      "Strategist: Turns your goals into a plan for the month.",
+      "Market researcher: Studies your market, rivals and customers.",
+      "Search analyst: Finds what people search for before they buy.",
+      "Ideas scout: Spots what is worth talking about next.",
+      "Copywriter: Writes pages, emails and ads in your voice.",
+      "Social writer: Shapes each piece for every channel.",
+      "Brand guardian: Checks every word against your rules.",
+      "SEO strategist: Lines up the fixes your website needs.",
+      "Community manager: Sorts every comment and drafts your reply.",
+      "Data analyst: Explains your numbers in plain words.",
+      "Assistant: Answers anything. Takes jobs from you in chat.",
+    ]);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
@@ -154,12 +176,13 @@ describe("landing page search data", () => {
     expect(videoPartAt(1.87)?.title).toBe("Marketing never stops.");
     expect(videoPartAt(1.875)?.title).toBe("So much to do.");
     expect(videoPartAt(15)?.title).toBe("There's a calmer way.");
-    expect(videoPartAt(23)?.title).toBe("Tell it about your business.");
-    expect(videoPartAt(48)?.title).toBe("Or let routine work run by itself.");
-    expect(videoPartAt(72)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(86)?.title).toBe("See what's growing.");
-    expect(videoPartAt(89)?.title).toBe("Straight from your own accounts.");
-    expect(videoPartAt(114.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(21)?.title).toBe("The power of every agent.");
+    expect(videoPartAt(36)?.title).toBe("Give it your website.");
+    expect(videoPartAt(61)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(82)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(93)?.title).toBe("See what's growing, and what isn't.");
+    expect(videoPartAt(96)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(117.4)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

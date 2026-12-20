@@ -20,8 +20,8 @@ function wantsCalm(): boolean {
 
 /**
  * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): under two
- * minutes, telling the problem, the steps and the result, with real actions recorded in the
- * app itself. A warm voice talks over quiet music, and each part's short words are written
+ * minutes, telling the problem, introducing the AI team, then the steps and the result, with
+ * real actions recorded in the app itself. A warm voice talks over quiet music, and each part's short words are written
  * on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
@@ -194,8 +194,9 @@ export function LandingVideo() {
         </p>
         <div className="sr-only">
           <p>
-            {VIDEO_TOUR.title}: a video of under two minutes, with a voice and music. It tells the problem, the steps and
-            the result, and its app scenes are real actions on a demo business. What the voice says:
+            {VIDEO_TOUR.title}: a video of under two minutes, with a voice and music. It tells the problem, introduces
+            the AI team, then shows the steps and the result. Its app scenes are real actions on a demo business. What
+            the voice says:
           </p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (

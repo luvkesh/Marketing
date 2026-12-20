@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { count } from "./numbers";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
@@ -79,7 +80,7 @@ export function tagsOf(value: string): string[] {
 
 /** "1,204 contacts, 980 can be emailed". */
 export function summaryLine(total: number, reachable: Record<string, number>): string {
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = count;
   const parts = [`${n(total)} ${total === 1 ? "contact" : "contacts"}`];
   if (reachable.email !== undefined) parts.push(`${n(reachable.email)} can be emailed`);
   if (reachable.whatsapp !== undefined) parts.push(`${n(reachable.whatsapp)} on WhatsApp`);
@@ -156,7 +157,7 @@ export function pageLine(
   page: number,
   shown: number,
 ): { line: string; newer: number | null; older: number | null } {
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = count;
   if (total === 0 || shown === 0) return { line: "", newer: page > 1 ? page - 1 : null, older: null };
   const from = (page - 1) * CONTACTS_PER_PAGE + 1;
   const to = from + shown - 1;
@@ -172,7 +173,7 @@ export type Retagged = Schemas["RetagOut"];
 
 /** What a bulk tag change did, in one sentence. */
 export function retagLine(r: Retagged): string {
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = count;
   const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
   if (r.matched === 0) return "No contacts matched, so nothing changed.";
   const parts = [`Tags changed on ${people(r.changed)}`];

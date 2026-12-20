@@ -22,6 +22,7 @@ import {
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
+import { count } from "@/lib/numbers";
 
 export const dynamic = "force-dynamic";
 
@@ -111,8 +112,8 @@ export default async function BroadcastPage({
               <dd>{when(row.requested_at)}</dd>
               <dt className="text-fg-muted">People</dt>
               <dd data-testid="broadcast-counts">
-                {row.recipient_count.toLocaleString("en-IN")}:{" "}
-                {parts.map((p) => `${p.n.toLocaleString("en-IN")} ${p.label}`).join(", ")}
+                {count(row.recipient_count)}:{" "}
+                {parts.map((p) => `${count(p.n)} ${p.label}`).join(", ")}
               </dd>
               <dt className="text-fg-muted" title="Meta's messaging limit: customers this number may message in 24 hours">
                 Daily limit
@@ -120,7 +121,7 @@ export default async function BroadcastPage({
               <dd>
                 {row.messaging_limit === null
                   ? "No limit"
-                  : `${row.messaging_limit.toLocaleString("en-IN")} people a day`}
+                  : `${count(row.messaging_limit)} people a day`}
                 {row.send_until ? `; sent by ${dayLabel(row.send_until)}` : ""}
               </dd>
             </>
@@ -171,7 +172,7 @@ export default async function BroadcastPage({
           {preflight ? (
             <ul className="flex flex-col gap-1 text-sm">
               <li data-testid="broadcast-audience">
-                Goes to {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "person" : "people"} who
+                Goes to {count(preflight.audience)} {preflight.audience === 1 ? "person" : "people"} who
                 agreed to WhatsApp messages now.
               </li>
               {preflight.unpriced ? (
@@ -188,7 +189,7 @@ export default async function BroadcastPage({
               <li className="text-[13px] text-fg-muted">
                 Sent by {preflight.send_until}
                 {preflight.messaging_limit !== null
-                  ? ` (${preflight.messaging_limit.toLocaleString("en-IN")} people a day at most)`
+                  ? ` (${count(preflight.messaging_limit)} people a day at most)`
                   : ""}
                 ; Meta may deliver and charge messages until {preflight.reserved_until}.
               </li>

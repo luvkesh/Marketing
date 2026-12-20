@@ -15,7 +15,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 ### 2.1 Organizations & governance
 | Table | Key columns |
 |---|---|
-| organization | name, legal_name, plan, region, status, default_currency, data_realm |
+| organization | name, legal_name, plan, region, status, default_currency, country (ISO 3166-1 alpha-2, default IN: number grouping and a bare phone number's calling code), data_realm |
 | brand | org, name, timezone, default_language, status |
 | app_user | oidc_issuer, oidc_subject, email, name, status (global, no RLS; reachable by tenants only via membership) |
 | membership | org, user, role (a built-in role or `custom`), custom_role_id (set exactly when role is `custom`; composite FK to the organization's `custom_role`, migration 0192), brand_ids[] (NULL = all brands), status |

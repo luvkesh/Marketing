@@ -1,3 +1,4 @@
+import { count } from "@/lib/numbers";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
@@ -117,7 +118,7 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
                 </p>
                 <p className="text-sm">
                   <span className="font-medium tabular-nums" data-testid="tracked-link-clicks">
-                    {l.clicks.toLocaleString("en-IN")}
+                    {count(l.clicks)}
                   </span>{" "}
                   {l.clicks === 1 ? "click" : "clicks"}
                 </p>

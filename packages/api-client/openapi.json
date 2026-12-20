@@ -28596,6 +28596,12 @@
             "title": "Brand Name",
             "type": "string"
           },
+          "country": {
+            "default": "IN",
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
           "default_currency": {
             "default": "INR",
             "pattern": "^[A-Z]{3}$",
@@ -28625,6 +28631,10 @@
       },
       "OrganizationOut": {
         "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
           "data_realm": {
             "title": "Data Realm",
             "type": "string"
@@ -28667,6 +28677,7 @@
           "name",
           "legal_name",
           "default_currency",
+          "country",
           "region",
           "status",
           "data_realm"
@@ -28676,6 +28687,18 @@
       },
       "OrganizationUpdate": {
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "default_currency": {
             "anyOf": [
               {

@@ -7,6 +7,7 @@ import type { Tone } from "@mos/ui";
 
 import type { ArtName } from "./art";
 import { actionName, departmentName, departmentTerm, DEPARTMENTS, words } from "./names";
+import { count } from "@/lib/numbers";
 
 export type Workforce = components["schemas"]["WorkforceOut"];
 export type AgentSummary = components["schemas"]["AgentSummaryOut"];
@@ -270,7 +271,7 @@ export function redactionLabel(redactions: Record<string, number>): string {
 
 /** "1,000 in, 100 out" with cache reads and writes when there were any. */
 export function tokensLabel(call: Pick<ModelCall, "input_tokens" | "output_tokens" | "cache_read_tokens" | "cache_write_tokens">): string {
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = (v: number) => count(v);
   const cache = [
     call.cache_read_tokens ? `${n(call.cache_read_tokens)} from cache` : "",
     call.cache_write_tokens ? `${n(call.cache_write_tokens)} cached` : "",

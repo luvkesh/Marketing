@@ -9,6 +9,7 @@ import { affordable, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows }
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 
 import { UsedMeter } from "../budgets/used-meter";
+import { count } from "@/lib/numbers";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -59,7 +60,7 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
           <>
             <div className="grid gap-4 md:grid-cols-2">
               <Tile label="Credits left" art="coins">
-                <p className="text-4xl font-semibold tabular-nums">{credits.balance.toLocaleString("en-IN")}</p>
+                <p className="text-4xl font-semibold tabular-nums">{count(credits.balance)}</p>
                 <p className="text-[13px] text-fg-muted">
                   {credits.balance > 0
                     ? `Enough for about ${affordable(credits.balance, credits.prices.post ?? 0)} posts or ${affordable(credits.balance, credits.prices.image ?? 0)} pictures.`
@@ -81,7 +82,7 @@ export default async function PlanPage({ params }: { params: Promise<{ org: stri
                         <span className="flex items-baseline justify-between gap-2">
                           <span className="font-medium">{GRANT_LABEL[g.source]}</span>
                           <span className="whitespace-nowrap tabular-nums">
-                            {g.left.toLocaleString("en-IN")} of {g.credits.toLocaleString("en-IN")}
+                            {count(g.left)} of {count(g.credits)}
                           </span>
                         </span>
                         <span className="text-[13px] text-fg-muted">

@@ -2,10 +2,12 @@ import "server-only";
 
 import { createApiClient, isProblem, type ApiClient, type Problem } from "@mos/api-client";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 
 import { addressNotValid } from "./api-problems";
 import { requireSession } from "./auth";
 import { config } from "./config";
+import { setCountryForNumbers } from "./numbers";
 
 export class ApiError extends Error {
   constructor(public readonly problem: Problem) {
@@ -13,8 +15,28 @@ export class ApiError extends Error {
   }
 }
 
+const ORG_PATH = /^\/o\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i;
+
+/** The organization's country, read once for each request (and never failing the page). */
+const countryOf = cache(async (org: string, apiUrl: string, token: string): Promise<string | null> => {
+  try {
+    const result = await createApiClient(apiUrl, token).GET("/api/v1/orgs/{org_id}", {
+      params: { path: { org_id: org } },
+    });
+    return result.data?.country ?? null;
+  } catch {
+    return null;
+  }
+});
+
 export async function api(returnTo: string): Promise<ApiClient> {
   const session = await requireSession(returnTo);
+  const org = ORG_PATH.exec(returnTo)?.[1];
+  if (org) {
+    // Counts on this page are grouped the way the organization's country writes them.
+    const country = await countryOf(org, config().apiUrl, session.accessToken);
+    if (country) setCountryForNumbers(country);
+  }
   return createApiClient(config().apiUrl, session.accessToken);
 }
 

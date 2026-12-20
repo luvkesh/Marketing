@@ -489,3 +489,26 @@ async def test_campaigns_stay_in_their_organization_and_brand(
     )
     assert theirs.status_code == 201, theirs.text
     assert problem(await draft(t, body(theirs.json(), adaptation))) == (404, "not_found")
+
+
+@pytest.mark.integration
+async def test_connectors_list_what_a_draft_may_pick(t: Team) -> None:
+    """The draft form's lists come from here: each platform's aims, which of them make an ad
+    from the post, its budget kinds and the numbers a campaign can be judged on."""
+    listed = await t.client.get(f"/api/v1/orgs/{t.org}/connectors", headers=auth(t.subs["viewer"]))
+    assert listed.status_code == 200, listed.text
+    by = {c["platform"]: c["ads"] for c in listed.json()}
+    meta, google = by["simulated_meta_ads"], by["simulated_google_ads"]
+    assert by["simulated_social"] is None
+    assert "OUTCOME_TRAFFIC" in meta["objectives"]
+    assert meta["ad_objectives"] == ["OUTCOME_AWARENESS", "OUTCOME_TRAFFIC"]
+    assert set(meta["ad_objectives"]) <= set(meta["objectives"])
+    assert google["objectives"][0] == "SEARCH"
+    assert google["ad_objectives"] == []
+    assert google["ad_group_objectives"] == ["SEARCH"]
+    assert google["age_steps"]
+    assert meta["age_steps"] is None
+    assert meta["budget_kinds"] == ["daily", "lifetime"]
+    assert {"cpc", "ctr", "cpm"} <= set(meta["kpis"])
+    assert "cpa" not in meta["kpis"]
+    assert meta["kpis"] == google["kpis"]

@@ -116,6 +116,7 @@ const SECTIONS = [
   ["setup", "Setup kit"],
   ["carousel", "Carousel"],
   ["logo", "Logo"],
+  ["business-mark", "Business mark"],
   ["channel-tiles", "Channel tiles"],
   ["frame", "Frame"],
   ["numbers", "Numbers"],

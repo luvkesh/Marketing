@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+
+import { ART } from "@/lib/art";
+import { NAV } from "@/lib/nav";
+import {
+  connectionOf,
+  FLOW_CHANNELS,
+  flowRows,
+  homeRows,
+  STEP_INFO,
+  STEPS,
+  stepsFor,
+  stepWords,
+} from "@/lib/how-it-works";
+
+const channel = (key: string) => FLOW_CHANNELS.find((c) => c.key === key)!;
+const account = (c: string, data_realm = "live", status = "connected") => ({ channel: c, data_realm, status });
+
+describe("how it works", () => {
+  it("is a menu page, and every step and channel has a real picture and page", () => {
+    expect(NAV.find((i) => i.segment === "how-it-works")?.label).toBe("How it works");
+    for (const step of STEPS) expect(ART).toContain(STEP_INFO[step].art);
+    const segments = NAV.map((i) => i.segment);
+    for (const c of FLOW_CHANNELS) {
+      expect(segments, c.key).toContain(c.page);
+      if ("art" in c.logo) expect(ART).toContain(c.logo.art);
+      expect(c.practice.connect, c.key).toBe("practice");
+    }
+  });
+
+  it("claims live only where a real connector exists", () => {
+    // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email.
+    const live = FLOW_CHANNELS.filter((c) => c.real).map((c) => c.key);
+    expect(live).toEqual(["instagram", "facebook", "email", "website"]);
+    // No real account posts to social or answers comments: a person posts, replies are practice.
+    for (const key of ["instagram", "facebook"]) {
+      expect(channel(key).real!.publish).toBe("you");
+      expect(channel(key).real!.replies).toBe("practice");
+    }
+    expect(channel("website").real!.publish).toBe("practice");
+    expect(channel("email").real!.publish).toBe("live");
+  });
+
+  it("reads the business's own connection: real wins, revoked doesn't count, failed needs fixing", () => {
+    const ig = channel("instagram");
+    expect(connectionOf(ig, [])).toBe("none");
+    expect(connectionOf(ig, [account("instagram", "demo")])).toBe("practice");
+    expect(connectionOf(ig, [account("instagram", "demo"), account("instagram")])).toBe("real");
+    expect(connectionOf(ig, [account("instagram", "live", "revoked")])).toBe("none");
+    expect(connectionOf(ig, [account("instagram", "live", "expired")])).toBe("broken");
+    expect(connectionOf(channel("website"), [account("organic_search")])).toBe("real");
+    expect(connectionOf(channel("ads"), [account("google_ads", "demo")])).toBe("practice");
+    // A channel with no real connector never reads as real.
+    expect(connectionOf(channel("linkedin"), [account("linkedin")])).toBe("practice");
+  });
+
+  it("gives each step a state: planning always works, the rest waits for an account", () => {
+    const ig = channel("instagram");
+    expect(stepsFor(ig, "none")).toEqual(["todo", "live", "live", "live", "live", "todo", "todo", "todo"]);
+    expect(stepsFor(ig, "real")).toEqual(["live", "live", "live", "live", "live", "you", "practice", "live"]);
+    expect(stepsFor(channel("email"), "none")[6]).toBe("none");
+    expect(stepWords(ig, "publish", "you")).toBe("You post, paste link");
+    expect(stepWords(ig, "publish", "todo")).toBe("Connect first");
+    expect(stepWords(ig, "approve", "live")).toBe("Live");
+  });
+
+  it("puts connected channels first on Home", () => {
+    const rows = flowRows([account("email"), account("whatsapp", "demo")]);
+    expect(rows).toHaveLength(FLOW_CHANNELS.length);
+    expect(homeRows(rows, 3).map((r) => r.channel.key)).toEqual(["email", "whatsapp", "instagram"]);
+  });
+});

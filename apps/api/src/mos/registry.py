@@ -37,6 +37,7 @@ from mos.listing import models as listing_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
+from mos.notices import models as notices_models
 from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
 from mos.optimization import models as optimization_models
@@ -97,6 +98,7 @@ __all__ = [
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",
+    "notices_models",
     "objectives_models",
     "opportunities_models",
     "optimization_models",

@@ -124,6 +124,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d("catalog", "Products: the products and services you sell."),
         _d("audiences", "Audiences: the groups of customers you want to reach."),
         _d(
+            "how-it-works",
+            "How it works: the steps from connecting an account to results for each "
+            "channel, and which work live.",
+        ),
+        _d(
             "objectives",
             "Objectives: the goals marketing works towards and how each is measured.",
             record_path="objectives/{id}",

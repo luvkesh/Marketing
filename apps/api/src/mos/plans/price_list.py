@@ -39,12 +39,18 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+# What a plan may hold back (backlog 9.2.5); everything else is in every plan. ``autopilot``
+# is the plan's own switch.
+Feature = Literal["campaigns", "ads", "insights", "team_tools"]
+
+
 class PlanPrice(_Strict):
     key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,30}$")
     name: str = Field(min_length=2, max_length=80)
     price_month_minor: StrictInt = Field(ge=0)
     credits_month: StrictInt = Field(ge=0)
     autopilot: bool
+    features: tuple[Feature, ...] = ()
     seats: StrictInt = Field(ge=1)
     brands: StrictInt = Field(ge=1)
     posts_month: StrictInt = Field(ge=0)

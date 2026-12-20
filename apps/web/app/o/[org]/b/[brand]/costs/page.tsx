@@ -1,5 +1,4 @@
 import type { Schemas } from "@mos/api-client";
-import { dayLabel } from "@/lib/periods";
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
@@ -7,6 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { dateRange, dayLabel } from "@/lib/periods";
 
 import { setLimit } from "./actions";
 
@@ -71,7 +71,7 @@ export default async function Costs({
           {report.lines.length === 0 ? (
             <Card>
               <EmptyState title="No AI use in this period">
-                Nothing was spent on AI for {scopeName} from {dayLabel(query.start)} to {dayLabel(query.end)}.
+                Nothing was spent on AI for {scopeName} from {dateRange(query.start, query.end)}.
               </EmptyState>
             </Card>
           ) : (

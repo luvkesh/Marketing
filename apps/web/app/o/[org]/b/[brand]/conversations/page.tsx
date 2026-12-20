@@ -107,7 +107,7 @@ export default async function Conversations({ params }: { params: Promise<{ org:
     <>
       <PageHeader
         title="Community threads"
-        description={`Threads in communities the brand watches beyond its own accounts: subreddits, Discord servers that installed the brand's app, Stack Exchange, Hacker News and the web. A reply always says it comes from the brand, follows each community's rules as you entered them, is checked before anyone can approve it, and is approved by someone other than its writer. Where a platform has no posting API, you post it yourself and paste the link. Times are in ${zone}.`}
+        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zone}.`}
       />
       <section aria-labelledby="sources" className="mb-6 flex flex-col gap-3">
         <h2 id="sources" className="text-[15px] font-semibold">
@@ -140,7 +140,7 @@ export default async function Conversations({ params }: { params: Promise<{ org:
                     ))}
                   </Select>
                 </Field>
-                <Field id="source-place" label="Place" hint="A subreddit, server id/channel id, or site/tag.">
+                <Field id="source-place" label="Place" hint="A subreddit, a Discord server and channel id, or a site and tag.">
                   <Input id="source-place" name="place" maxLength={200} />
                 </Field>
                 <Field id="source-terms" label="Search terms" hint="Separated by commas.">
@@ -171,10 +171,10 @@ export default async function Conversations({ params }: { params: Promise<{ org:
           </Card>
         ) : null}
         {missing.length ? (
-          <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not readable yet">
+          <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
-                {PLATFORM[p.platform] ?? p.platform}: not readable yet{p.missing ? ` (${missingNote(p.missing)})` : ""}.
+                {PLATFORM[p.platform] ?? p.platform}: not connected yet{p.missing ? `. It needs ${missingNote(p.missing)}` : ""}.
               </li>
             ))}
           </ul>

@@ -98,7 +98,7 @@ async def test_no_allowed_reader_no_source(t: Team) -> None:
     by = {(p["platform"], p["realm"]): p for p in platforms}
     live_reddit = by[("reddit", "live")]
     assert live_reddit["available"] is False
-    assert "Reddit's approval" in live_reddit["missing"]
+    assert "Reddit to approve" in live_reddit["missing"]
     assert by[("reddit", "demo")]["posting"] == "api"
     assert by[("stackexchange", "demo")]["ai_replies"] is False
 

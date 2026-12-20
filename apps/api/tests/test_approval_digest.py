@@ -26,7 +26,7 @@ from mos.governance.gateway import Requester
 from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam.permissions import permissions_for
 from mos.integrations.service import TokenConfig
-from mos.notices import digest
+from mos.notices import digest, sending
 from mos.notices.models import ApprovalDigest
 from mos.orchestration import client as temporal
 from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
@@ -371,14 +371,14 @@ async def test_a_digest_goes_out_once_through_the_gateway(
         assert again.value.code == "already_made"
 
     async with tenant_session(system(org), test_db.app_maker) as session:
-        done = await digest.send(session, system(org), s3_store, TOKENS, box, digest_id)
+        done = await sending.send(session, system(org), s3_store, TOKENS, box, digest_id)
     assert done.status == "sent"
     [sent] = box.sent
     assert sent.to.endswith("@example.test")
     assert sent.subject.startswith("2 requests wait for your approval at ")
     # Running the step again sends nothing more.
     async with tenant_session(system(org), test_db.app_maker) as session:
-        repeat = await digest.send(session, system(org), s3_store, TOKENS, box, digest_id)
+        repeat = await sending.send(session, system(org), s3_store, TOKENS, box, digest_id)
         assert repeat.status == "sent"
         executions = (
             await session.scalars(
@@ -408,7 +408,7 @@ async def test_nothing_is_sent_when_nothing_is_left_or_allowed(
         first = (await digest.queue(session, ctx, org.brand_id, day=DAY, web_url=WEB_URL)).id
         await approvals.approve_many(session, ctx, ids, brand_id=org.brand_id)
     async with tenant_session(system(org), test_db.app_maker) as session:
-        done = await digest.send(session, system(org), s3_store, TOKENS, box, first)
+        done = await sending.send(session, system(org), s3_store, TOKENS, box, first)
     assert (done.status, done.reason) == ("skipped", "Nothing in it waits for the person any more.")
     assert box.sent == []
 
@@ -440,7 +440,7 @@ async def test_nothing_is_sent_when_nothing_is_left_or_allowed(
         # Without a sender (staging or production not set up) it fails with the reason.
         second = (await digest.queue(session, ctx, org.brand_id, day=tomorrow, web_url=WEB_URL)).id
     async with tenant_session(system(org), test_db.app_maker) as session:
-        unsent = await digest.send(session, system(org), s3_store, TOKENS, None, second)
+        unsent = await sending.send(session, system(org), s3_store, TOKENS, None, second)
     assert (unsent.status, unsent.reason) == (
         "failed",
         "No notice sender is set up in this deployment.",

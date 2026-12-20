@@ -1,7 +1,7 @@
 """The ``ApprovalDigest`` workflow (backlog I.1.3): sends one queued approval digest.
 
 Started by the outbox relay from ``notices.digest.queued``, once per digest. One activity
-on the connectors pool does it all in one transaction (``mos.notices.digest.send``): it
+on the connectors pool does it all in one transaction (``mos.notices.sending.send``): it
 checks the digest again, redeems the gateway's execution token and gives the notice to the
 platform's sender once. Every outcome is final, so the activity is tried once: a crash
 after the token was redeemed leaves the digest queued and unsendable (the token is used),
@@ -25,7 +25,7 @@ with workflow.unsafe.imports_passed_through():
     from mos.core.db import OrgContext, tenant_session
     from mos.core.storage import ObjectStore
     from mos.integrations.service import TokenConfig
-    from mos.notices import digest
+    from mos.notices import sending
     from mos.orchestration.queues import sibling
 
 SEND_TIMEOUT: Final = timedelta(minutes=2)
@@ -65,7 +65,7 @@ class ApprovalDigestActivities:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
         async with tenant_session(ctx, self.maker) as session:
-            done = await digest.send(
+            done = await sending.send(
                 session, ctx, self.store, self.tokens, self.sender, request.digest_id
             )
         return ApprovalDigestReport(status=done.status, reason=done.reason)

@@ -4,7 +4,7 @@
 the post they came from, what could not come along, who asked and when. Append-only.
 
 Revision ID: 0270
-Revises: 0230
+Revises: 0305
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0270"
-down_revision = "0230"
+down_revision = "0305"
 branch_labels = None
 depends_on = None
 

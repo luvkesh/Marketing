@@ -229,6 +229,16 @@
       animation-range: entry 24% entry 79%;
     }
 
+    /* Getting started: the line down the steps fills as you read on. */
+    .sgm-flow {
+      view-timeline: --sgm-flow block;
+    }
+    .sgm-flow::after {
+      animation: sgm-grow-down linear both;
+      animation-timeline: --sgm-flow;
+      animation-range: entry 40% exit 20%;
+    }
+
     /* The old way slides in from the left, the new way from the right. */
     .sgm-from-left {
       animation: sgm-from-left linear both;
@@ -381,6 +391,12 @@
       animation: sgm-node linear both;
       animation-timeline: --sgm-hub;
       animation-range: entry calc(40% + var(--i) * 10%) cover calc(36% + var(--i) * 4%);
+    }
+    @media (max-width: 639px) {
+      .sgm-hub-node {
+        animation-name: sgm-node-grid;
+        animation-range: entry calc(20% + var(--i) * 4%) cover calc(30% + var(--i) * 2%);
+      }
     }
     .sgm-hub .sgs-hub-check {
       animation: sgm-tick linear both;
@@ -626,6 +642,25 @@
   to {
     opacity: 1;
     transform: translate(-50%, -50%);
+  }
+}
+/* On a phone the channels sit in a grid (landing-story.css), so they only grow in place. */
+@keyframes sgm-node-grid {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sgm-grow-down {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 @keyframes sgm-tick {

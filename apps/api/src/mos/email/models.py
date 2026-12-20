@@ -108,9 +108,12 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
         ),
         CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
         CheckConstraint("from_address LIKE '%_@_%'", name="from_is_address"),
+        # A draft was never asked to send; a cancelled row may be either (a cancelled draft).
         CheckConstraint(
-            "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
-            " AND idempotency_key IS NULL)",
+            "CASE status WHEN 'draft' THEN (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) WHEN 'cancelled' THEN true"
+            " ELSE NOT (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) END",
             name="sent_has_requester",
         ),
         CheckConstraint(

@@ -16664,6 +16664,59 @@
         "title": "DeletionIn",
         "type": "object"
       },
+      "DeliveryOut": {
+        "properties": {
+          "lag_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long the oldest undelivered event has waited; null when none waits.",
+            "title": "Lag Seconds"
+          },
+          "oldest_pending_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Pending At"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "set_aside": {
+            "description": "Newest first, at most 200.",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideOut"
+            },
+            "title": "Set Aside",
+            "type": "array"
+          },
+          "set_aside_total": {
+            "title": "Set Aside Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "oldest_pending_at",
+          "lag_seconds",
+          "set_aside_total",
+          "set_aside"
+        ],
+        "title": "DeliveryOut",
+        "type": "object"
+      },
       "DemotionChangeOut": {
         "properties": {
           "action_type": {
@@ -24888,6 +24941,7 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "maxItems": 200,
                 "type": "array"
               },
               {
@@ -42324,6 +42378,72 @@
         "title": "SeriesPointOut",
         "type": "object"
       },
+      "SetAsideOut": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "entity_id": {
+            "format": "uuid",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "relay_error": {
+            "title": "Relay Error",
+            "type": "string"
+          },
+          "set_aside_at": {
+            "format": "date-time",
+            "title": "Set Aside At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "brand_id",
+          "event_type",
+          "entity_type",
+          "entity_id",
+          "occurred_at",
+          "set_aside_at",
+          "relay_error"
+        ],
+        "title": "SetAsideOut",
+        "type": "object"
+      },
       "SettleIn": {
         "additionalProperties": false,
         "properties": {
@@ -53567,6 +53687,92 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/v1/events": {
+      "get": {
+        "description": "How far behind event delivery is (approvals, publishing, sends and syncs all start\nfrom events), and the events the relay set aside because they could never be delivered.\nDelivery state only: never an event's data.",
+        "operationId": "event_delivery_admin_v1_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Event Delivery",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/events/{event_id}/redeliver": {
+      "post": {
+        "description": "Send a set-aside event again once its cause is fixed. If it still cannot be\ndelivered, the relay sets it aside again.",
+        "operationId": "redeliver_event_admin_v1_events__event_id__redeliver_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Redeliver Event",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/plans": {
       "get": {
         "operationId": "list_plans_admin_v1_plans_get",

@@ -5,13 +5,13 @@ and a version may be copied from a free library (``origin`` ``stock``), its lice
 credit recorded as the asset's licence. Only the two check constraints change.
 
 Revision ID: 0340
-Revises: 0275
+Revises: 0256
 """
 
 from alembic import op
 
 revision = "0340"
-down_revision = "0275"
+down_revision = "0256"
 branch_labels = None
 depends_on = None
 

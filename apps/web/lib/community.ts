@@ -142,3 +142,89 @@ export function escalationReason(raw: string): string {
   const words = /^(.*?)\s*\(([^()]+)\)$/.exec(rule[1]!);
   return words ? `it is about ${words[1]} (it says “${words[2]}”)` : rule[1]!;
 }
+
+/** The WhatsApp sales assistant (backlog S.1.3): what it does at the brand's level, and what
+ * it did with one message. */
+export interface AssistantLike {
+  enabled: boolean;
+  ready: boolean;
+  products: number;
+  level: number;
+  waiting: number;
+}
+
+export function assistantSummary(a: AssistantLike): { text: string; tone: "info" | "success" | "warning" } {
+  if (!a.enabled) {
+    return { text: "Off. Messages to your WhatsApp number wait here for you to answer.", tone: "info" };
+  }
+  const reading = a.waiting ? ` It is reading ${plural(a.waiting, "message", "messages")} now.` : "";
+  if (a.level <= 1) {
+    return {
+      text: `On, drafting only. It writes an answer for each new message and you send it.${reading}`,
+      tone: "warning",
+    };
+  }
+  if (a.level <= 3) {
+    return {
+      text: `On, with your approval. It writes each answer and asks you to approve it before it is sent.${reading}`,
+      tone: "warning",
+    };
+  }
+  return {
+    text: `On. It answers product questions on its own, day and night, and hands the chat to you when it is not sure.${reading}`,
+    tone: "success",
+  };
+}
+
+export interface AssistantAnswerLike {
+  comment_id: string;
+  status: string;
+  answer?: string | null;
+  handoff_code?: string | null;
+  reason?: string | null;
+}
+
+/** The newest answer per message. */
+export function answersByComment<T extends AssistantAnswerLike>(answers: readonly T[]): Map<string, T> {
+  const found = new Map<string, T>();
+  for (const a of answers) if (!found.has(a.comment_id)) found.set(a.comment_id, a);
+  return found;
+}
+
+/** One line on what the assistant did with a message, or null when there is nothing to say. */
+export function assistantLine(a: AssistantAnswerLike): { text: string; tone: Tone } | null {
+  switch (a.status) {
+    case "requested":
+    case "answering":
+      return { text: "The sales assistant is reading this message.", tone: "info" };
+    case "replied":
+      return { text: "The sales assistant answered from your products.", tone: "success" };
+    case "drafted":
+      return { text: "The sales assistant drafted an answer for you to send.", tone: "accent" };
+    case "handed_off":
+      return { text: `The sales assistant handed this to you: ${a.reason ?? "it was not sure"}`, tone: "warning" };
+    case "failed":
+      return { text: `The sales assistant could not answer: ${a.reason ?? "no reason given"}`, tone: "danger" };
+    default:
+      return null;
+  }
+}
+
+/** The assistant's words to start a person's reply from: its draft, or what it wrote before
+ * handing over because it was not sure. Never an answer that failed the checks. */
+export function assistantDraft(a: AssistantAnswerLike | undefined): { text: string; hint: string } | null {
+  if (!a?.answer) return null;
+  if (a.status === "drafted") {
+    return {
+      text: a.answer,
+      hint: "Drafted by the sales assistant (AI) from your products. Check it, then send: it goes out as you.",
+    };
+  }
+  if (a.status === "handed_off" && a.handoff_code === "not_confident") {
+    return {
+      text: a.answer,
+      hint: "The sales assistant (AI) was not sure about this draft. Check every detail before you send.",
+    };
+  }
+  return null;
+}

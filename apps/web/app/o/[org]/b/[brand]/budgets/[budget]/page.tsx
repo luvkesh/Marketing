@@ -93,7 +93,7 @@ export default async function BudgetDetail({
       <PageHeader title={b.name} description={`${scopeLabel(b, brandName, campaignName)}. ${periodLabel(b)}.`} />
       <div className="flex max-w-4xl flex-col gap-4">
         <p className="text-[13px]">
-          <Link className="underline" href={list}>
+          <Link className="text-accent hover:underline" href={list}>
             All budgets
           </Link>
         </p>

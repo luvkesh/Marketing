@@ -90,16 +90,15 @@ export default async function Reviews({
           </ul>
         )}
       </Card>
-      <nav aria-label="Filter reviews" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+      <nav aria-label="Filter reviews" className="mos-segmented mb-4">
         {FILTERS.map((f) =>
           f.value === filter ? (
-            <span key={f.value} aria-current="page" className="rounded border border-accent px-2 py-1 font-medium">
+            <span key={f.value} aria-current="page">
               {f.label}
             </span>
           ) : (
             <Link
               key={f.value}
-              className="rounded border border-border px-2 py-1 hover:bg-surface-muted"
               href={f.value ? `${base}/reviews?flag=${f.value}` : `${base}/reviews`}
             >
               {f.label}

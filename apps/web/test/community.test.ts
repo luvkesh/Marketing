@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryText, commentStatus, escalationReason, repliesByComment, replyStatus, replyWindow, triageText } from "@/lib/community";
+import {
+  answersByComment,
+  assistantDraft,
+  assistantLine,
+  assistantSummary,
+  categoryText,
+  commentStatus,
+  escalationReason,
+  repliesByComment,
+  replyStatus,
+  replyWindow,
+  triageText,
+} from "@/lib/community";
 
 describe("community", () => {
   it("says who categorized a comment", () => {
@@ -56,6 +68,41 @@ describe("community", () => {
     const closed = { ...open, window_closes_at: "2026-12-15T09:59:59Z" };
     expect(replyWindow(closed, now)).toEqual({ kind: "closed", closes: "2026-12-15T09:59:59Z" });
     expect(replyWindow({ ...open, window_closes_at: null }, now)).toEqual({ kind: "closed", closes: null });
+  });
+
+  it("says what the sales assistant does at each level", () => {
+    const base = { enabled: true, ready: true, products: 3, level: 1, waiting: 0 };
+    expect(assistantSummary({ ...base, enabled: false }).text).toMatch(/^Off\./);
+    expect(assistantSummary(base)).toEqual({
+      text: "On, drafting only. It writes an answer for each new message and you send it.",
+      tone: "warning",
+    });
+    expect(assistantSummary({ ...base, level: 3 }).text).toMatch(/asks you to approve it/);
+    const alone = assistantSummary({ ...base, level: 4, waiting: 2 });
+    expect(alone.tone).toBe("success");
+    expect(alone.text).toMatch(/on its own, day and night.*It is reading 2 messages now\.$/);
+  });
+
+  it("says what the sales assistant did with a message and which words a person may start from", () => {
+    const answer = { comment_id: "c1", answer: "Shimla is INR 8,999." };
+    expect(assistantLine({ ...answer, status: "answering" })?.text).toBe("The sales assistant is reading this message.");
+    expect(assistantLine({ ...answer, status: "replied" })?.tone).toBe("success");
+    expect(assistantLine({ comment_id: "c1", status: "handed_off", reason: "The customer wants to book." })?.text).toBe(
+      "The sales assistant handed this to you: The customer wants to book.",
+    );
+    expect(assistantLine({ comment_id: "c1", status: "skipped", reason: "A person dealt with it." })).toBeNull();
+    expect(assistantDraft({ ...answer, status: "drafted" })?.text).toBe("Shimla is INR 8,999.");
+    expect(assistantDraft({ ...answer, status: "handed_off", handoff_code: "not_confident" })?.hint).toMatch(/not sure/);
+    // A sent answer, a hand-off for another reason and an answer that failed the checks are no draft.
+    expect(assistantDraft({ ...answer, status: "replied" })).toBeNull();
+    expect(assistantDraft({ ...answer, status: "handed_off", handoff_code: "intent" })).toBeNull();
+    expect(assistantDraft({ comment_id: "c1", status: "handed_off", handoff_code: "invalid_answer" })).toBeNull();
+    expect(assistantDraft(undefined)).toBeNull();
+    const newest = answersByComment([
+      { comment_id: "c1", status: "replied", id: "new" },
+      { comment_id: "c1", status: "failed", id: "old" },
+    ]);
+    expect(newest.get("c1")?.id).toBe("new");
   });
 });
 

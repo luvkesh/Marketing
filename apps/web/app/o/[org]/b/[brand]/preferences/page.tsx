@@ -3,15 +3,16 @@ import { Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 import { ActionForm } from "@/components/action-form";
 import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
+import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { LOCALES, translator } from "@/lib/i18n";
 import { CURRENCY_ROLES, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
-import { setCurrency, setLanguage } from "./actions";
+import { setCountry, setCurrency, setLanguage } from "./actions";
 
 /**
  * Preferences (localized, backlog 9.4.1): the person's theme and language, kept in this
- * browser, and the organization's default currency, kept by the API.
+ * browser, and the organization's default currency and country, kept by the API.
  */
 export default async function Preferences({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -25,6 +26,8 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const currency = organization.default_currency;
+  const country = organization.country;
+  const code = callingCode(country);
 
   return (
     <>
@@ -92,6 +95,39 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
           ) : (
             <p className="text-sm">
               {t("prefs.currency.readonly", { org: organization.name, currency: currencyName(currency, locale) })}
+            </p>
+          )}
+        </Card>
+        <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.country.title")}>
+          <h2 className="text-base font-semibold">{t("prefs.country.title")}</h2>
+          <p className="text-sm text-fg-muted">{t("prefs.country.body", { org: organization.name })}</p>
+          {CURRENCY_ROLES.includes(role) ? (
+            <ActionForm
+              action={setCountry.bind(null, org, brand)}
+              submitLabel={t("prefs.save")}
+              pendingLabel={t("prefs.saving")}
+              variant="secondary"
+            >
+              <Field
+                id="country"
+                label={t("prefs.country.field")}
+                hint={code ? t("prefs.country.hint", { code }) : t("prefs.country.hint.unknown")}
+              >
+                <Select id="country" name="country" defaultValue={country} className="max-w-xs">
+                  {countryChoices(country)
+                    .map((c) => ({ code: c, name: countryName(c, locale) }))
+                    .sort((a, b) => a.name.localeCompare(b.name, locale))
+                    .map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            </ActionForm>
+          ) : (
+            <p className="text-sm">
+              {t("prefs.country.readonly", { org: organization.name, country: countryName(country, locale) })}
             </p>
           )}
         </Card>

@@ -6,14 +6,13 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { tagsOf } from "@/lib/contacts";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { defaultCallingCode } from "@/lib/preferences-server";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/contacts`;
 const realm = (form: FormData): "live" | "demo" => (form.get("demo") === "on" ? "demo" : "live");
 const METHODS = ["manual", "form", "double_opt_in"] as const;
 const method = (form: FormData): (typeof METHODS)[number] =>
   METHODS.find((m) => m === text(form, "method")) ?? "manual";
-// A phone number without its country code is taken as Indian.
-const CALLING_CODE = "91";
 
 /** Adds one person, with their opt-in to email when they gave one and we can say how. */
 export async function addContact(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
@@ -32,7 +31,7 @@ export async function addContact(org: string, brand: string, _prev: FormState, f
       name: optional(form, "name"),
       tags: tagsOf(text(form, "tags")),
       data_realm: realm(form),
-      default_calling_code: CALLING_CODE,
+      default_calling_code: await defaultCallingCode(client, org),
       consent: agreed
         ? [{ channel: "email", status: "opted_in", method: method(form), evidence, notice_version: notice }]
         : [],
@@ -56,7 +55,7 @@ export async function importContacts(org: string, brand: string, _prev: FormStat
       tags: tagsOf(text(form, "tags")),
       notice_version: optional(form, "notice_version"),
       data_realm: realm(form),
-      default_calling_code: CALLING_CODE,
+      default_calling_code: await defaultCallingCode(client, org),
     },
   });
   if (result.error) return problemState(result.error);
@@ -78,7 +77,7 @@ export async function suppressAddress(org: string, brand: string, _prev: FormSta
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: { channel, address: text(form, "address"), note: text(form, "note"), default_calling_code: CALLING_CODE },
+    body: { channel, address: text(form, "address"), note: text(form, "note"), default_calling_code: await defaultCallingCode(client, org) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));

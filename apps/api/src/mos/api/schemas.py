@@ -18,6 +18,7 @@ class OrganizationOut(OrmModel):
     name: str
     legal_name: str | None
     default_currency: str
+    country: str
     region: str
     status: str
     data_realm: str
@@ -27,6 +28,7 @@ class OrganizationCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     brand_name: str = Field(min_length=1, max_length=200)
     default_currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
+    country: str = Field(default="IN", pattern=r"^[A-Z]{2}$")
     timezone: str = "Asia/Kolkata"
 
 
@@ -34,6 +36,7 @@ class OrganizationUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     legal_name: str | None = Field(default=None, max_length=300)
     default_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
 
 
 class BrandOut(OrmModel):

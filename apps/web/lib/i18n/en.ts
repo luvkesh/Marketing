@@ -45,6 +45,15 @@ export const en = {
   "prefs.currency.saved": "The default currency is now {currency}.",
   "prefs.currency.invalid": "Choose a currency.",
   "prefs.currency.readonly": "{org} works in {currency}. Owners and admins can change it.",
+  "prefs.country.title": "Country",
+  "prefs.country.body":
+    "The country {org} works from. Numbers are grouped the way that country writes them, and a phone number written without a country code is taken as one of its numbers. Phone numbers already saved do not change.",
+  "prefs.country.field": "Country",
+  "prefs.country.hint": "A phone number without a country code gets +{code}.",
+  "prefs.country.hint.unknown": "We do not know this country's calling code, so write phone numbers with their country code.",
+  "prefs.country.saved": "The country is now {country}.",
+  "prefs.country.invalid": "Choose a country.",
+  "prefs.country.readonly": "{org} works from {country}. Owners and admins can change it.",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (Hindi), preview",
 } as const;

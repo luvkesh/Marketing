@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
 import { CONTACT_ROLES, CONTACTS_PER_PAGE, pageOf, pageOfList, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
 
@@ -34,6 +35,7 @@ export default async function Contacts({
   // People's details: the page is not listed for other roles, and the API refuses them.
   if (!CONTACT_ROLES.includes(role)) notFound();
   const path = { org_id: org, brand_id: brand };
+  const calling = await defaultCallingCode(client, org);
   const [summary, rows, suppressions] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
     client
@@ -86,7 +88,7 @@ export default async function Contacts({
       <Card className="mb-4 flex flex-col gap-3">
         <form className="flex flex-wrap items-end gap-3" method="get">
           <Field id="q" label="Find an address">
-            <Input id="q" name="q" defaultValue={q} placeholder="name@example.com or +91…" maxLength={320} />
+            <Input id="q" name="q" defaultValue={q} placeholder={`name@example.com or +${calling}…`} maxLength={320} />
           </Field>
           <Field id="tag" label="Tag">
             <Input id="tag" name="tag" defaultValue={tag} maxLength={40} />
@@ -169,7 +171,7 @@ export default async function Contacts({
             <Field id="email" label="Email">
               <Input id="email" name="email" type="email" maxLength={320} />
             </Field>
-            <Field id="phone" label="Phone (optional)" hint="Without a country code it is taken as Indian (+91).">
+            <Field id="phone" label="Phone (optional)" hint={`Without a country code it gets +${calling}, your business's country. Change the country in Preferences.`}>
               <Input id="phone" name="phone" maxLength={40} />
             </Field>
             <Field id="name" label="Name (optional)">

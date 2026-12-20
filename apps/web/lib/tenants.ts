@@ -1,11 +1,16 @@
 /**
- * The platform admin area's list of organizations (backlog 1.7.1). The admin API decides
+ * The platform admin area (backlog 1.7.1) and its back office (1.7.3). The admin API decides
  * who may see it and checks every change again; these helpers only decide what to show.
  */
-import type { components } from "@mos/api-client";
+import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
-export type Tenant = components["schemas"]["TenantOut"];
+import { formatMinor } from "@/lib/money";
+
+/** The parts of a MetricValue the admin pages show (responses type `period` loosely). */
+export type Metric = Pick<Schemas["MetricValue"], "kpi" | "status" | "value" | "unit" | "currency" | "reason" | "rows" | "data_realm">;
+export type Tenant = Omit<Schemas["TenantOut"], "ai_cost_month"> & { ai_cost_month?: Metric[] };
+export type AuditEvent = Schemas["AdminAuditEventOut"];
 export type TenantStatus = Tenant["status"];
 export type TenantFilter = "all" | TenantStatus;
 
@@ -57,4 +62,122 @@ export const ADMIN_MESSAGES: Record<string, string> = {
   already_active: "This organization is already active. Refresh the page.",
   not_found: "That organization no longer exists. Refresh the page.",
   validation_failed: "Give a reason of at least 3 characters.",
+  month_in_future: "That month has not started yet.",
 };
+
+/** The back office's views of one business, in the order of its switcher. */
+export const TENANT_VIEWS = [
+  { key: "overview", label: "Overview" },
+  { key: "people", label: "People" },
+  { key: "usage", label: "Usage and costs" },
+  { key: "audit", label: "Audit trail" },
+] as const;
+export type TenantView = (typeof TENANT_VIEWS)[number]["key"];
+
+export function parseView(value: string | undefined): TenantView {
+  return TENANT_VIEWS.some((v) => v.key === value) ? (value as TenantView) : "overview";
+}
+
+/**
+ * A spend figure in its currency ("US$0.02"), or why it is unavailable. Several currencies
+ * are listed side by side, never added up.
+ */
+export function spendText(figures: readonly Metric[]): string {
+  if (figures.length === 0) return "Not known";
+  return figures
+    .map((f) =>
+      f.status === "ok" && f.value !== null && f.currency
+        ? formatMinor(Number(f.value), f.currency)
+        : `Not known${f.reason ? ` (${f.reason})` : ""}`,
+    )
+    .join(" + ");
+}
+
+/** "3 min ago", "5 h ago", "2 days ago", or the date for older ones. */
+export function agoText(iso: string | null | undefined, now: Date = new Date()): string {
+  if (!iso) return "Never";
+  const seconds = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return "Just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  if (seconds < 86_400) return `${Math.floor(seconds / 3600)} h ago`;
+  const days = Math.floor(seconds / 86_400);
+  if (days < 30) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** What each usage figure counts, in plain words. */
+export const USAGE_LABEL: Record<string, string> = {
+  "usage.ai_cost": "AI writing and planning",
+  "usage.media_cost": "Pictures and video",
+  "usage.posts_published": "Posts published",
+  "usage.emails_sent": "Emails sent",
+  "usage.whatsapp_messages_sent": "WhatsApp messages sent",
+  "usage.observations_synced": "Numbers read from platforms",
+  "usage.active_seats": "People active in the month",
+  "usage.gateway_decisions": "Actions checked by the rules",
+};
+
+/** One usage figure for display: "US$1.20" for money, "1,204" for counts, or why not known. */
+export function usageValue(f: Metric): string {
+  if (f.status !== "ok" || f.value === null) return `Not known${f.reason ? ` (${f.reason})` : ""}`;
+  if (f.unit === "minor" && f.currency) return formatMinor(Number(f.value), f.currency);
+  return Number(f.value).toLocaleString("en-IN");
+}
+
+/** The usage rows worth showing: money in every currency used, counts for the live realm. */
+export function usageRows(figures: readonly Metric[]): Metric[] {
+  return figures.filter((f) =>
+    f.unit === "minor" ? f.rows > 0 || f.currency === "USD" : f.data_realm == null || f.data_realm === "live",
+  );
+}
+
+/** The last `count` months as YYYY-MM, newest first (UTC). */
+export function recentMonths(now: Date = new Date(), count = 6): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    out.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+  }
+  return out;
+}
+
+export function monthLabel(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(year ?? 2000, (m ?? 1) - 1, 1)).toLocaleDateString("en-IN", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Who did it: the person's email, the platform operator, an AI agent or the system. */
+export function actorText(e: Pick<AuditEvent, "actor_type" | "actor_email" | "data">): string {
+  if (e.actor_type === "user") return e.actor_email ?? "A person (account removed)";
+  if (e.actor_type === "platform") {
+    const admin = e.data["admin"];
+    return typeof admin === "string" ? `Platform admin (${admin})` : "Platform admin";
+  }
+  if (e.actor_type === "agent") return "AI team";
+  if (e.actor_type === "connector") return "Connected account";
+  return "System";
+}
+
+/** A short line of the event's details, keys sorted, long values cut. */
+export function detailText(data: Record<string, unknown>, max = 140): string {
+  const parts = Object.keys(data)
+    .sort()
+    .filter((k) => k !== "admin")
+    .map((k) => {
+      const v = data[k];
+      const text = typeof v === "string" ? v : JSON.stringify(v);
+      return `${k}: ${text}`;
+    });
+  const line = parts.join(" · ");
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+}
+
+/** "Owner", "Marketer", or the organization's own role name for a custom role. */
+export function roleText(role: string, custom: string | null): string {
+  if (role === "custom") return custom ?? "Custom role";
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}

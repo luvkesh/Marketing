@@ -79,6 +79,7 @@ Sizes: S ≤ 2 days · M 3–5 days · L 1–2 weeks · XL 2–4 weeks (single e
 |---|---|---|---|---|
 | 1.7.1 | Platform admin minimal (tenants list, suspend) separate audience | M | 1.2.1 | org users cannot reach admin |
 | 1.7.2 | Org data export & delete workflows (skeleton) | M | 1.2.6 | export bundle produced |
+| 1.7.3 | Platform back office: each business's details, people, plan and usage, costs and audit trail; admin sign-in with WorkOS (own client, provider MFA) | M | 1.7.1, 9.2.1, 9.2.2 | operator reads one org at a time under RLS; org users cannot reach it (built 2026-12-20) |
 
 ---
 ## Phase 2 — Orchestration & measurement foundations

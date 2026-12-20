@@ -188,14 +188,14 @@ async def set_plan(
 # --- the back office: one organization ---------------------------------------------------
 
 
-class BrandOut(BaseModel):
+class AdminBrandOut(BaseModel):
     id: UUID
     name: str
     status: str
     created_at: datetime
 
 
-class PersonOut(BaseModel):
+class AdminPersonOut(BaseModel):
     user_id: UUID
     email: str
     name: str | None
@@ -207,7 +207,7 @@ class PersonOut(BaseModel):
     since: datetime
 
 
-class InvitationOut(BaseModel):
+class AdminInvitationOut(BaseModel):
     email: str
     role: str
     expires_at: datetime
@@ -219,9 +219,9 @@ class TenantDetailOut(BaseModel):
     legal_name: str | None
     default_currency: str
     region: str
-    brands: list[BrandOut]
-    people: list[PersonOut]
-    invitations: list[InvitationOut] = Field(description="Open (pending, not expired) ones.")
+    brands: list[AdminBrandOut]
+    people: list[AdminPersonOut]
+    invitations: list[AdminInvitationOut] = Field(description="Open (pending, not expired) ones.")
     plan: PlanStatusOut
     plan_history: list[AssignedOut] = Field(description="Newest first.")
 
@@ -277,9 +277,9 @@ async def get_tenant(
         legal_name=org.legal_name,
         default_currency=org.default_currency,
         region=org.region,
-        brands=[BrandOut.model_validate(b, from_attributes=True) for b in brands],
+        brands=[AdminBrandOut.model_validate(b, from_attributes=True) for b in brands],
         people=[
-            PersonOut(
+            AdminPersonOut(
                 user_id=p.membership.user_id,
                 email=p.email,
                 name=p.name,
@@ -292,7 +292,9 @@ async def get_tenant(
             )
             for p in people
         ],
-        invitations=[InvitationOut.model_validate(i, from_attributes=True) for i in invitations],
+        invitations=[
+            AdminInvitationOut.model_validate(i, from_attributes=True) for i in invitations
+        ],
         plan=_plan_status(status),
         plan_history=[AssignedOut.model_validate(h, from_attributes=True) for h in history],
     )
@@ -314,7 +316,7 @@ async def get_tenant_usage(
     return usage_out(chosen, found)
 
 
-class AuditEventOut(BaseModel):
+class AdminAuditEventOut(BaseModel):
     seq: int
     occurred_at: datetime
     actor_type: str
@@ -326,14 +328,14 @@ class AuditEventOut(BaseModel):
     data: dict[str, Any]
 
 
-class AuditPageOut(BaseModel):
-    events: list[AuditEventOut] = Field(description="Newest first.")
+class AdminAuditPageOut(BaseModel):
+    events: list[AdminAuditEventOut] = Field(description="Newest first.")
     next_before_seq: int | None = Field(
         description="Pass as before_seq for the next, older page (None: no older events)."
     )
 
 
-@router.get("/tenants/{org_id}/audit", response_model=AuditPageOut)
+@router.get("/tenants/{org_id}/audit", response_model=AdminAuditPageOut)
 async def get_tenant_audit(
     org_id: UUID,
     admin: CurrentAdmin,
@@ -344,16 +346,16 @@ async def get_tenant_audit(
         str | None,
         Query(max_length=100, pattern=r"^[a-z0-9_.]+$", description="Action prefix, e.g. org."),
     ] = None,
-) -> AuditPageOut:
+) -> AdminAuditPageOut:
     """The organization's audit trail, newest first, a page at a time."""
     async with maker() as session, session.begin():
         await platform.open_organization(session, org_id)
         page = await platform.audit_trail(
             session, org_id, before_seq=before_seq, limit=limit, action_prefix=action
         )
-    return AuditPageOut(
+    return AdminAuditPageOut(
         events=[
-            AuditEventOut(
+            AdminAuditEventOut(
                 seq=e.seq,
                 occurred_at=e.occurred_at,
                 actor_type=e.actor_type,

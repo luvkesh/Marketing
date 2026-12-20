@@ -751,7 +751,7 @@ Other threads own P6 trends, SES and community (E6.8–E6.10), P7, P8, P9 and th
 ### EG.5 Lead scoring and CRM sync
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| G.5.1 | Lead score in code (`lead-score@1`): points from the contact's consented activity (email opens and clicks, WhatsApp replies, site sign-ups, orders) with decay by age; each score lists the facts it used; a contact with no activity has no score | M | 6.5.x | a score names the events behind it |
+| G.5.1 | Lead score in code (`lead-score@1`; `lead-score@2` adds orders matched by the contact's email or phone, 25 points, newest two): points from the contact's consented activity (email opens and clicks, WhatsApp replies, site sign-ups, orders) with decay by age; each score lists the facts it used; a contact with no activity has no score | M | 6.5.x | a score names the events behind it |
 | G.5.2 | CRM connectors (twins first): HubSpot contacts batch upsert (by email) and Zoho CRM Leads upsert (100 a call), within their limits; field mapping per brand; only contacts whose consent allows it | M | G.5.1, 2.5.x | a contact without consent is never sent |
 | G.5.3 | Syncing: action `crm.sync` through the gateway with an idempotency key per batch; outcome per contact; at L3 and up routine, below that a person approves each run | M | G.5.2 | the same batch twice is sent once |
 | G.5.4 | Page "Leads" (Reach customers): ranked leads, why, and sync runs | M | G.5.1 | browser test |

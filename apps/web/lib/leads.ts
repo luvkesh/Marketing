@@ -6,7 +6,7 @@ const BANDS: Readonly<Record<string, { label: string; tone: Tone }>> = {
   cool: { label: "Cool", tone: "neutral" },
 };
 
-/** A lead's band in plain words (rule lead-score@1: hot at 60 points, warm at 30). */
+/** A lead's band in plain words (rule lead-score@2: hot at 60 points, warm at 30). */
 export function leadBand(band: string | null): { label: string; tone: Tone } {
   if (band === null) return { label: "No recent activity", tone: "neutral" };
   return BANDS[band] ?? { label: band, tone: "neutral" };

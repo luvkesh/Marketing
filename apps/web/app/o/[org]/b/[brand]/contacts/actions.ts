@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { tagsOf } from "@/lib/contacts";
+import { apiFilter, filterOf, retagLine, tagsOf } from "@/lib/contacts";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/contacts`;
@@ -109,4 +109,28 @@ export async function recordConsent(
   if (result.error) return problemState(result.error);
   revalidatePath(`${root(org, brand)}/${contact}`);
   return { ok: status === "opted_out" ? "Recorded that they asked to stop. The address is on the do-not-contact list." : "Recorded that they agreed." };
+}
+
+/**
+ * Adds and removes tags on many contacts at once: the ones ticked on the page, or everyone
+ * the list's search and filters cover (the page sends those along as hidden fields).
+ */
+export async function retagContacts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const add = tagsOf(text(form, "add"));
+  const remove = tagsOf(text(form, "remove"));
+  if (!add.length && !remove.length) return { error: "Type a tag to add or a tag to remove." };
+  const everyone = text(form, "scope") === "all";
+  const ids = form.getAll("ids").filter((v): v is string => typeof v === "string" && v.length > 0);
+  if (!everyone && !ids.length) return { error: "Tick the contacts to change, or choose everyone who matches." };
+  const filter = apiFilter(
+    filterOf({ q: text(form, "q"), tag: text(form, "tag"), reach: text(form, "reach") }),
+  );
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/tags", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: everyone ? { matching: filter, add, remove } : { contact_ids: ids, add, remove },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: retagLine(result.data) };
 }

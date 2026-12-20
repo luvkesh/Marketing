@@ -4,12 +4,24 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { CONTACT_ROLES, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
+import { brandTimeZone } from "@/lib/brand-time";
+import {
+  apiFilter,
+  CONTACT_ROLES,
+  CONTACTS_PER_PAGE,
+  EXPORT_ROLES,
+  filterOf,
+  listHref,
+  narrowed,
+  pageLine,
+  REACH_CHOICES,
+  reach,
+  summaryLine,
+  suppressionLabel,
+} from "@/lib/contacts";
+import { dateOnly } from "@/lib/when";
 
-import { addContact, importContacts, suppressAddress } from "./actions";
-
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
 export default async function Contacts({
@@ -17,29 +29,41 @@ export default async function Contacts({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ tag?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{
+    tag?: string | string[];
+    q?: string | string[];
+    reach?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const { org, brand } = await params;
-  const query = await searchParams;
-  const tag = first(query.tag).trim().toLowerCase();
-  const q = first(query.q).trim();
+  const filter = filterOf(await searchParams);
+  const { q, tag, page } = filter;
   const base = `/o/${org}/b/${brand}`;
-  const client = await api(`${base}/contacts`);
+  const client = await api(listHref(base, filter, page));
   const me = await client.GET("/api/v1/me").then(data);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // People's details: the page is not listed for other roles, and the API refuses them.
   if (!CONTACT_ROLES.includes(role)) notFound();
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };
-  const [summary, contacts, suppressions] = await Promise.all([
+  const query = apiFilter(filter);
+  const [summary, contacts, matched, suppressions] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
-        params: { path, query: { limit: 100, ...(tag ? { tag } : {}), ...(q ? { q } : {}) } },
+        params: { path, query: { ...query, limit: CONTACTS_PER_PAGE, offset: (page - 1) * CONTACTS_PER_PAGE } },
       })
       .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count", { params: { path, query } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", { params: { path, query: { limit: 50 } } }).then(data),
   ]);
   const tags = Object.entries(summary.tags);
+  const total = matched.count;
+  const pages = pageLine(total, page, contacts.length);
+  const people = (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "contact" : "contacts"}`;
+  const canExport = EXPORT_ROLES.includes(role);
   return (
     <>
       <PageHeader
@@ -53,7 +77,7 @@ export default async function Contacts({
         {tags.length ? (
           <span className="flex flex-wrap gap-2 text-[13px]">
             {tags.slice(0, 12).map(([t, n]) => (
-              <Link key={t} className="text-accent hover:underline" href={`${base}/contacts?tag=${encodeURIComponent(t)}`}>
+              <Link key={t} className="text-accent hover:underline" href={listHref(base, { q: "", tag: t, reach: "", page: 1 })}>
                 {t} ({n})
               </Link>
             ))}
@@ -62,64 +86,150 @@ export default async function Contacts({
       </Card>
 
       <Card className="mb-4 flex flex-col gap-3">
-        <form className="flex flex-wrap items-end gap-3" method="get">
-          <Field id="q" label="Find an address">
-            <Input id="q" name="q" defaultValue={q} placeholder="name@example.com or +91…" maxLength={320} />
+        <form className="flex flex-wrap items-end gap-3" method="get" role="search">
+          <Field id="q" label="Search" hint="Part of a name or email, or four or more digits of a phone number.">
+            <Input id="q" name="q" type="search" defaultValue={q} placeholder="asha, @gmail.com, 98765" maxLength={320} />
           </Field>
           <Field id="tag" label="Tag">
             <Input id="tag" name="tag" defaultValue={tag} maxLength={40} />
           </Field>
+          <Field id="reach" label="Who">
+            <Select id="reach" name="reach" defaultValue={filter.reach}>
+              {REACH_CHOICES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Button type="submit" variant="secondary">
             Show
           </Button>
-          {tag || q ? (
+          {narrowed(filter) ? (
             <Link className="text-sm underline" href={`${base}/contacts`}>
               Show everyone
             </Link>
           ) : null}
         </form>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-fg-muted" data-testid="contacts-matched">
+            {narrowed(filter) ? `${people(total)} match` : people(total)}
+          </span>
+          {canExport && total > 0 ? (
+            <a
+              className="text-accent hover:underline"
+              href={listHref(base, filter, 1, "contacts/export")}
+              download
+              data-testid="contacts-export"
+            >
+              Download {narrowed(filter) ? "these" : "all"} as a spreadsheet (CSV)
+            </a>
+          ) : null}
+        </div>
         {contacts.length === 0 ? (
-          <EmptyState title={tag || q ? "No contacts match" : "No contacts yet"}>
-            Add people below, or import a CSV file with how each agreed to hear from you.
+          <EmptyState title={page > 1 ? "No more contacts" : narrowed(filter) ? "No contacts match" : "No contacts yet"}>
+            {narrowed(filter)
+              ? "Try part of the name, or fewer filters."
+              : "Add people below, or import a CSV file with how each agreed to hear from you."}
           </EmptyState>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="contacts">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Contact</th>
-                  <th className="px-3 py-2 font-medium">Email</th>
-                  <th className="px-3 py-2 font-medium">Tags</th>
-                  <th className="px-3 py-2 font-medium">Added</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {contacts.map((c) => {
-                  const email = reach(c.channels.email);
-                  return (
-                    <tr key={c.id}>
-                      <td className="px-3 py-2">
-                        <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${c.id}`}>
-                          {c.name || c.email || c.phone}
-                        </Link>
-                        {c.name && c.email ? <div className="text-[13px] text-fg-muted">{c.email}</div> : null}
-                        {c.data_realm === "demo" ? (
-                          <span className="ml-2">
-                            <Badge tone="warning">Demo data</Badge>
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Badge tone={email.tone}>{email.label}</Badge>
-                      </td>
-                      <td className="px-3 py-2 text-[13px]">{c.tags.join(", ")}</td>
-                      <td className="px-3 py-2 text-[13px] text-fg-muted">{when(c.created_at)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ActionForm
+            action={retagContacts.bind(null, org, brand)}
+            submitLabel="Change tags"
+            variant="secondary"
+            className="flex flex-col gap-3"
+          >
+            <input type="hidden" name="q" value={q} />
+            <input type="hidden" name="tag" value={tag} />
+            <input type="hidden" name="reach" value={filter.reach} />
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm" data-testid="contacts">
+                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="w-8 px-3 py-2 font-medium">
+                      <span className="sr-only">Choose</span>
+                    </th>
+                    <th className="px-3 py-2 font-medium">Contact</th>
+                    <th className="px-3 py-2 font-medium">Email</th>
+                    <th className="px-3 py-2 font-medium">WhatsApp</th>
+                    <th className="px-3 py-2 font-medium">Tags</th>
+                    <th className="px-3 py-2 font-medium">Added</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {contacts.map((c) => {
+                    const email = reach(c.channels.email);
+                    const whatsapp = reach(c.channels.whatsapp);
+                    const label = c.name || c.email || c.phone || "Contact";
+                    return (
+                      <tr key={c.id}>
+                        <td className="px-3 py-2">
+                          <input type="checkbox" name="ids" value={c.id} aria-label={`Choose ${label}`} />
+                        </td>
+                        <td className="px-3 py-2">
+                          <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${c.id}`}>
+                            {label}
+                          </Link>
+                          {c.name && c.email ? <div className="text-[13px] text-fg-muted">{c.email}</div> : null}
+                          {c.name && !c.email && c.phone ? <div className="text-[13px] text-fg-muted">{c.phone}</div> : null}
+                          {c.data_realm === "demo" ? (
+                            <span className="ml-2">
+                              <Badge tone="warning">Demo data</Badge>
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Badge tone={email.tone}>{email.label}</Badge>
+                        </td>
+                        <td className="px-3 py-2">
+                          <Badge tone={whatsapp.tone}>{whatsapp.label}</Badge>
+                        </td>
+                        <td className="px-3 py-2 text-[13px]">{c.tags.join(", ")}</td>
+                        <td className="px-3 py-2 text-[13px] text-fg-muted">{when(c.created_at)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {pages.line || pages.newer !== null || pages.older !== null ? (
+              <nav aria-label="More contacts" className="flex flex-wrap items-center gap-4 text-sm" data-testid="contacts-pages">
+                {pages.line ? <span className="text-fg-muted">{pages.line}</span> : null}
+                {pages.newer !== null ? (
+                  <Link className="text-accent hover:underline" href={listHref(base, filter, pages.newer)}>
+                    Newer contacts
+                  </Link>
+                ) : null}
+                {pages.older !== null ? (
+                  <Link className="text-accent hover:underline" href={listHref(base, filter, pages.older)}>
+                    Older contacts
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+            <fieldset className="flex flex-col gap-3 border-t border-border pt-3" aria-labelledby="bulk-tags">
+              <legend id="bulk-tags" className="font-medium">
+                Tag several at once
+              </legend>
+              <div className="flex flex-wrap gap-4 text-sm">
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="scope" value="ticked" defaultChecked /> The ones I ticked
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="scope" value="all" /> All {people(total)}{" "}
+                  {narrowed(filter) ? "that match" : "of this brand"}
+                </label>
+              </div>
+              <div className="flex flex-wrap items-end gap-3">
+                <Field id="add-tags" label="Add tags" hint="Comma separated, for example monsoon, vip.">
+                  <Input id="add-tags" name="add" maxLength={400} />
+                </Field>
+                <Field id="remove-tags" label="Remove tags">
+                  <Input id="remove-tags" name="remove" maxLength={400} />
+                </Field>
+              </div>
+            </fieldset>
+          </ActionForm>
         )}
       </Card>
 

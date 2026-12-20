@@ -30,7 +30,7 @@ const syncsOf = (client: Client, path: Path) =>
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 
 /** Lead scoring (growth backlog EG.5): the brand's contacts ranked by what they did, each
- * score with the facts behind it, worked out in code by rule lead-score@1. */
+ * score with the facts behind it, worked out in code by rule lead-score@2. */
 export default async function Leads({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;

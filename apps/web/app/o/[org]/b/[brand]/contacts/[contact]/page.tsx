@@ -4,14 +4,28 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { CHANNEL_LABEL, CONTACT_ROLES, methodLabel, reach, sourceLabel, type Channel } from "@/lib/contacts";
+import { brandTimeZone } from "@/lib/brand-time";
+import {
+  CHANNEL_LABEL,
+  CONTACT_ROLES,
+  methodLabel,
+  ORDER_STATUS,
+  reach,
+  sourceLabel,
+  TIMELINE_KIND,
+  timelineHref,
+  timelineTone,
+  type Channel,
+} from "@/lib/contacts";
+import { formatMinor } from "@/lib/money";
+import { dateOnly, dateTime } from "@/lib/when";
 
 import { recordConsent } from "../actions";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-
-/** One contact: whether each channel can reach them, and every consent event, newest first. */
+/**
+ * One contact: whether each channel can reach them, their timeline (what the brand sent
+ * them and what they did, orders included), and every consent event, newest first.
+ */
 export default async function ContactPage({ params }: { params: Promise<{ org: string; brand: string; contact: string }> }) {
   const { org, brand, contact } = await params;
   const base = `/o/${org}/b/${brand}`;
@@ -20,11 +34,15 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
   const me = await client.GET("/api/v1/me").then(data);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   if (!CONTACT_ROLES.includes(role)) notFound();
-  const found = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", {
-      params: { path: { org_id: org, brand_id: brand, contact_id: contact } },
-    })
-    .then((r) => data(r, here));
+  const path = { org_id: org, brand_id: brand, contact_id: contact };
+  const [found, timeline, zone] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", { params: { path } }).then((r) => data(r, here)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/timeline", { params: { path, query: { limit: 100 } } })
+      .then((r) => data(r, here)),
+    brandTimeZone(org, brand),
+  ]);
+  const when = (iso: string) => dateTime(iso, zone);
   const channels: Channel[] = ["email", "whatsapp"];
   return (
     <>
@@ -59,6 +77,59 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
             ];
           })}
         </dl>
+      </Card>
+
+      <Card role="region" aria-labelledby="timeline" className="mb-4 flex flex-col gap-3">
+        <h2 id="timeline" className="font-medium">
+          Timeline
+        </h2>
+        {timeline.orders.length ? (
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm" data-testid="contact-orders">
+            {timeline.orders.map((o) => (
+              <li key={o.currency}>
+                <span className="font-medium">
+                  {o.orders} {o.orders === 1 ? "order" : "orders"}, {formatMinor(o.net_minor, o.currency)}
+                </span>
+                <span className="text-fg-muted">
+                  {o.refunded_minor ? ` after ${formatMinor(o.refunded_minor, o.currency)} refunded` : ""} · first{" "}
+                  {dateOnly(o.first_at, zone)}, last {dateOnly(o.last_at, zone)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[13px] text-fg-muted" data-testid="contact-orders">
+            No orders found for this contact. {timeline.orders_note}
+          </p>
+        )}
+        <ol className="divide-y divide-border text-sm" data-testid="contact-timeline">
+          {timeline.items.map((item, i) => {
+            const href = timelineHref(base, item);
+            return (
+              <li key={`${item.kind}-${item.ref_id ?? ""}-${item.at}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
+                <span className="w-40 shrink-0 text-[13px] text-fg-muted">{when(item.at)}</span>
+                <Badge tone={timelineTone(item)}>{TIMELINE_KIND[item.kind]}</Badge>
+                <span className="min-w-0 flex-1">
+                  {href ? (
+                    <Link className="text-accent hover:underline" href={href}>
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
+                  )}
+                  {item.value_minor !== null && item.currency ? (
+                    <span className="font-medium"> · {formatMinor(item.value_minor, item.currency)}</span>
+                  ) : null}
+                  {item.kind === "order" && item.status && item.status !== "paid" ? (
+                    <span className="text-fg-muted"> · {ORDER_STATUS[item.status] ?? item.status}</span>
+                  ) : null}
+                  {item.detail ? <span className="block break-words text-[13px] text-fg-muted">{item.detail}</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {timeline.orders.length ? <p className="text-[13px] text-fg-muted">{timeline.orders_note}</p> : null}
       </Card>
 
       <Card role="region" aria-labelledby="consent-history" className="mb-4 flex flex-col gap-3">

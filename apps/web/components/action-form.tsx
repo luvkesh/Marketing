@@ -38,7 +38,7 @@ export function ActionForm({
   /** Called once with each successful result, e.g. to move a panel on to its next step. */
   onSuccess?: (state: FormState) => void;
   /** Puts the submit button in a glass step bar, with Back (`start`) and Skip or a hint (`end`) beside it. */
-  bar?: { start?: ReactNode; end?: ReactNode };
+  bar?: { start?: ReactNode; end?: ReactNode; flat?: boolean };
   /** Lets fields elsewhere on the page join this form (their `form` attribute). */
   id?: string;
   /**
@@ -129,7 +129,7 @@ export function ActionForm({
               </Button>
             );
             return bar ? (
-              <StepBar start={bar.start}>
+              <StepBar start={bar.start} flat={bar.flat}>
                 {bar.end}
                 {button}
               </StepBar>

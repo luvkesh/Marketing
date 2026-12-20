@@ -4,6 +4,7 @@ import { Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { announceSound, onOtherSound } from "@/lib/landing-sound";
 import { TOUR } from "@/lib/site";
 
 /**
@@ -64,6 +65,8 @@ export function LandingTour() {
       loaded.current = i;
       setFinished(false);
       el.src = step.audio;
+      // The product video's commentary goes quiet while the tour talks.
+      announceSound("tour");
       el.play().then(
         () => setFailed(false),
         (e: unknown) => {
@@ -114,6 +117,16 @@ export function LandingTour() {
     if (open && !paused && loaded.current !== index) start(index);
   }, [open, paused, index, start]);
 
+  // And the tour waits, paused, when the visitor turns the video's sound on.
+  useEffect(
+    () =>
+      onOtherSound("tour", () => {
+        audio.current?.pause();
+        setPaused(true);
+      }),
+    [],
+  );
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -147,8 +160,10 @@ export function LandingTour() {
     if (paused) {
       setPaused(false);
       // Scrolled to another part while paused: that part starts; otherwise carry on.
-      if (loaded.current === index && !finished) audio.current?.play().catch(() => setFailed(true));
-      else start(index);
+      if (loaded.current === index && !finished) {
+        announceSound("tour");
+        audio.current?.play().catch(() => setFailed(true));
+      } else start(index);
     } else {
       setPaused(true);
       audio.current?.pause();
@@ -214,7 +229,7 @@ export function LandingTour() {
             <button
               type="button"
               className="sg-tour-btn"
-              aria-label={muted ? "Turn sound on" : "Mute"}
+              aria-label={muted ? "Unmute the tour" : "Mute the tour"}
               aria-pressed={muted}
               onClick={toggleMute}
             >

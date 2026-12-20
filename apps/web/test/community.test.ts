@@ -7,6 +7,7 @@ import {
   assistantSummary,
   categoryText,
   commentStatus,
+  escalationReason,
   repliesByComment,
   replyStatus,
   replyWindow,
@@ -102,5 +103,15 @@ describe("community", () => {
       { comment_id: "c1", status: "failed", id: "old" },
     ]);
     expect(newest.get("c1")?.id).toBe("new");
+  });
+});
+
+describe("why a comment went to a person", () => {
+  it("is said without the rule's own name", () => {
+    expect(escalationReason("escalation_terms@1: refund or compensation (refund)")).toBe(
+      "it is about refund or compensation (it says “refund”)",
+    );
+    expect(escalationReason("escalation_terms@1: press or regulator")).toBe("press or regulator");
+    expect(escalationReason("A teammate asked for a second look")).toBe("A teammate asked for a second look");
   });
 });

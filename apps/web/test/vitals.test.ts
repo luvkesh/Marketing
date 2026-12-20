@@ -62,7 +62,7 @@ describe("Core Web Vitals", () => {
     expect(addressLabel(origin, { url: `${origin}/`, kind: "page", field: [], lab: [] })).toBe("/");
     const when = (iso: string) => `at ${iso}`;
     expect(readingWhen(reading([], { first_date: "2026-11-16", as_of: "2026-12-13" }), "field", when)).toBe(
-      "2026-11-16 to 2026-12-13",
+      "16 Nov 2026 to 13 Dec 2026",
     );
     expect(readingWhen(reading([]), "field", when)).toBe("Not read yet");
     expect(readingWhen(reading([], { analysed_at: "2026-12-14T09:30:00Z" }), "lab", when)).toBe(

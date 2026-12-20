@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, CirclePause, Play, RotateCcw } from "luci
 import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 
-import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { ChannelLogo, PlainTile, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
 import {
   BUDGET_DAYS,
@@ -75,14 +75,7 @@ const OPTION_ICON: Record<string, string> = {
   alone: "rocket",
 };
 
-const CHANNEL_ICON: Record<string, string> = {
-  Instagram: "images",
-  Facebook: "users",
-  Website: "globe",
-  Email: "mail",
-  WhatsApp: "message-circle",
-  Ads: "megaphone",
-};
+const PLAIN_TILE: Record<string, "web" | "mail" | "ads"> = { Website: "web", Email: "mail", Ads: "ads" };
 
 const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins", sales: "shopping-bag" };
 
@@ -93,10 +86,11 @@ function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
   return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
+/** A channel as an app-style tile (library part mos-brand-tile), the same everywhere on the page. */
 function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
-  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 4} className="sgd-logo" />;
-  const art = CHANNEL_ICON[name];
-  return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
+  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 2} tile className="sgd-logo" />;
+  const plain = PLAIN_TILE[name];
+  return plain ? <PlainTile kind={plain} size={size - 2} className="sgd-logo" /> : null;
 }
 
 function Choice<T extends string>({

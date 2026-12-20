@@ -1,8 +1,8 @@
-import { Check, CirclePlus, Globe } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { BrandGlyph } from "@/components/brand-mark";
 
-import { ChannelLogo } from "@/components/channel-logo";
+import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { SITE_NAME } from "@/lib/site";
 import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
 
@@ -18,9 +18,8 @@ import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@
  * brand has one; a flat globe for your website and a plus for "and more".
  */
 function Mark({ c, size }: { c: StoryChannel; size: number }) {
-  if (c.logo) return <ChannelLogo channel={c.logo} size={size} className="sgs-mark" />;
-  if (c.icon === "globe") return <Globe size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-web" aria-hidden="true" />;
-  return <CirclePlus size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-more" aria-hidden="true" />;
+  if (c.logo) return <ChannelLogo channel={c.logo} size={size} tile className="sgs-mark" />;
+  return <PlainTile kind={c.icon === "globe" ? "web" : "more"} size={size} className="sgs-mark" />;
 }
 
 /** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
@@ -146,7 +145,7 @@ export function HubSection() {
               >
                 <span className="sgs-hub-upright">
                   <span className="sgs-hub-mark">
-                    <Mark c={h} size={48} />
+                    <Mark c={h} size={56} />
                     <span className="sgs-hub-check" aria-hidden="true">
                       <Check className="size-3" strokeWidth={3.5} />
                     </span>
@@ -174,7 +173,7 @@ export function HubSection() {
               >
                 <span className="sgs-hub-upright">
                   <span className="sgs-hub-mark">
-                    <Mark c={h} size={30} />
+                    <Mark c={h} size={36} />
                   </span>
                   <span className="sgs-hub-name">{h.name}</span>
                 </span>

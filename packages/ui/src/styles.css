@@ -146,3 +146,28 @@
     }
   }
 }
+
+/*
+ * Glass (owner, 2026-12-19: "style should be like icloud.com"): a large rounded panel on a soft
+ * wash of the icons' emerald and gold with a touch of blue. Page headers use it; `mos-glass-stat`
+ * is a frosted number tile to place on it. Built from the theme tokens, so dark mode follows.
+ */
+.mos-glass {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background:
+    radial-gradient(60% 90% at 0% 0%, color-mix(in srgb, #34d399 26%, transparent), transparent 70%),
+    radial-gradient(50% 80% at 100% 0%, color-mix(in srgb, #fbbf24 24%, transparent), transparent 70%),
+    radial-gradient(60% 90% at 70% 120%, color-mix(in srgb, #60a5fa 24%, transparent), transparent 70%),
+    var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-md);
+}
+.mos-glass-stat {
+  min-width: 9.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
+  background: color-mix(in srgb, var(--mos-surface-raised) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+}

@@ -35,14 +35,14 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(panel.getByLabel("Question")).toHaveCount(0);
   await expect(panel.getByRole("radio", { name: "Every week" })).toBeChecked();
   await expect(panel.getByLabel("Time zone")).toHaveValue("Asia/Kolkata");
-  await expect(panel.getByText("It will run every Monday at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run every Monday at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every month", { exact: true }).click();
   await panel.getByLabel("On day", { exact: true }).selectOption("15");
-  await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every week", { exact: true }).click();
   await panel.getByLabel("On", { exact: true }).selectOption({ label: "Tuesday" });
   await panel.getByLabel("At", { exact: true }).fill("08:30");
-  await expect(panel.getByText("It will run every Tuesday at 08:30 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
 
   // The numbers wait under "More options"; what was ticked is kept when it folds away again.
   await expect(panel.getByLabel("Times shown", { exact: true })).toHaveCount(0);
@@ -54,15 +54,15 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await panel.getByRole("button", { name: "Schedule it" }).click();
   // The form gives way to what was scheduled.
   await expect(panel.getByRole("button", { name: "Set up another" })).toBeVisible();
-  await expect(panel.getByText("Scheduled: “Weekly results report” runs every Tuesday at 08:30 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("Scheduled: “Weekly results report” runs every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).first().click();
   await expect(panel).toBeHidden();
 
   // Listed with its schedule in words, active, not run yet.
   const card = page.getByRole("article", { name: "Weekly results report" });
-  await expect(card.getByText("Runs every Tuesday at 08:30 (Asia/Kolkata)")).toBeVisible();
+  await expect(card.getByText("Runs every Tuesday at 08:30 (Kolkata time)")).toBeVisible();
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30$/)).toBeVisible();
+  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
   await expect(card.getByText("Not run yet.")).toBeVisible();
   await expect(page.getByText("1 of 20 active")).toBeVisible();
 
@@ -106,7 +106,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(page.getByText("0 of 20 active")).toBeVisible();
   await card.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30$/)).toBeVisible();
+  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
 
   // Past runs wait behind one click.
   await card.getByRole("button", { name: "Show details and past runs" }).click();
@@ -142,7 +142,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await expect(panel.getByText("No Google search account is connected yet")).toBeVisible();
   await panel.getByRole("button", { name: "Schedule it" }).click();
   await expect(panel.getByRole("button", { name: "Set up another" })).toBeVisible();
-  await expect(panel.getByText("Scheduled: “Trend check” runs every Monday at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("Scheduled: “Trend check” runs every Monday at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).first().click();
   const theirs = owner.getByRole("article", { name: "Trend check" });
   await expect(theirs.getByRole("button", { name: "Run now" })).toBeVisible();
@@ -168,7 +168,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await openPage(viewer, "Scheduled tasks");
   await viewer.waitForURL(/\/schedules$/);
   const seen = viewer.getByRole("article", { name: "Trend check" });
-  await expect(seen.getByText("Runs every Monday at 09:00 (Asia/Kolkata)")).toBeVisible();
+  await expect(seen.getByText("Runs every Monday at 09:00 (Kolkata time)")).toBeVisible();
   await expect(seen.getByText("Your role can’t change this task: it needs permission to change research and knowledge.")).toBeVisible();
   for (const name of ["Run now", "Pause", "Remove"]) {
     await expect(seen.getByRole("button", { name, exact: true })).toHaveCount(0);

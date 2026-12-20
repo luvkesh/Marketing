@@ -79,6 +79,9 @@ const HINT: Record<Exclude<StepKey, "done">, string> = {
   accounts: "You sign in on each platform's own page.",
 };
 
+/** The business step's line when no website was read, so nothing was filled in. */
+const HINT_BLANK = "A few quick answers. Change them any time.";
+
 /** The pictures circling the scan, in the gold and emerald 3D set. */
 const ORBIT_ART: readonly ArtName[] = ["palette", "images", "package", "users", "target", "megaphone", "star", "search"];
 
@@ -134,7 +137,7 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string; reading?: string }>;
+  searchParams: Promise<{ step?: string; reading?: string; edit?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -164,6 +167,8 @@ export default async function Setup({
   const ai = aiDraft?.status === "proposed" ? (aiDraft.answers ?? null) : null;
   // The first step waits on the scan it started and the AI team's answers, then moves on to them.
   const waiting = step === "start" && query.reading === "1";
+  // "Use a different address" on the reading screen opens the form again.
+  const editing = step === "start" && query.edit === "1";
   if (waiting && state === "ready" && !aiWriting) redirect(`${base}?step=business`);
   const found = scan && scan.status === "scanned" ? scan.found : null;
 
@@ -203,7 +208,7 @@ export default async function Setup({
   );
 
   let body: ReactNode;
-  if (step === "start" && (waiting || (state === "reading" && !progress.business))) {
+  if (step === "start" && !editing && (waiting || (state === "reading" && !progress.business))) {
     // Reading the website: the orbit spins while each part of the scan ticks off.
     const reading = state === "reading" && read?.status !== "read";
     const scanning = state === "reading" && read?.status === "read";
@@ -213,7 +218,14 @@ export default async function Setup({
           <InlineAlert tone="warning" title={state === "failed" ? readFailure(read?.reason ?? null) : "Its pages need JavaScript to show their content, which we don't run."}>
             You can fill in the next steps yourself in a couple of minutes.
           </InlineAlert>
-          <StepBar start={<Link href={`${base}?step=start`} className="text-sm font-medium text-fg-muted hover:text-fg">Try another address</Link>}>
+          <StepBar
+            flat
+            start={
+              <Link href={`${base}?step=start&edit=1`} className="text-sm font-medium text-fg-muted hover:text-fg">
+                Try another address
+              </Link>
+            }
+          >
             <Button asChild>
               <Link href={`${base}?step=business`}>
                 Fill it in myself
@@ -242,7 +254,17 @@ export default async function Setup({
             />
             <OrbitArt busy centre="globe" />
           </div>
-          <StepBar start={<span className="text-[13px] text-fg-muted">This page moves on by itself.</span>}>
+          <StepBar
+            flat
+            start={
+              <>
+                <Link href={`${base}?step=start&edit=1`} className="text-sm font-medium text-fg-muted hover:text-fg">
+                  Use a different address
+                </Link>
+                <span className="text-[13px] text-fg-muted">This page moves on by itself.</span>
+              </>
+            }
+          >
             <Link href={`${base}?step=business`} className="text-sm font-medium text-accent hover:underline">
               Don&apos;t wait, carry on
             </Link>
@@ -257,44 +279,46 @@ export default async function Setup({
         art={<Art name="sparkles" size={72} eager />}
         stacked
       >
-        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
-          <ActionForm
-            action={startSetup.bind(null, org, brand)}
-            submitLabel="Read and fill in for me"
-            pendingLabel="Starting…"
-            bar={{ start: <SkipLink base={base} step="start" /> }}
-          >
-            <label className="mos-hero-input flex items-center gap-3">
-              <Globe aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
-              <span className="sr-only">Your website</span>
-              <input
-                name="website"
-                placeholder="yourwebsite.com"
-                defaultValue={profile?.content.website ?? ""}
-                maxLength={300}
-                autoComplete="url"
-                inputMode="url"
-              />
-            </label>
-            <label className="mos-hero-input flex items-center gap-3">
-              <AtSign aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
-              <span className="sr-only">Your Instagram page</span>
-              <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
-            </label>
-            <label className="mos-chip self-start">
-              <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
-              <span aria-hidden="true" className="mos-chip-box" />
-              This is our own website, and the AI may read it
-            </label>
-            <p className="text-[13px] text-fg-muted">
-              We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
-              knows where you post; your posts are read only after you connect Instagram in the last step.
-            </p>
-          </ActionForm>
-          <div className="hidden md:block">
-            <OrbitArt />
+        <ActionForm
+          action={startSetup.bind(null, org, brand)}
+          submitLabel="Read and fill in for me"
+          pendingLabel="Starting…"
+          bar={{ start: <SkipLink base={base} step="start" />, flat: true }}
+        >
+          <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <label className="mos-hero-input flex items-center gap-3">
+                <Globe aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+                <span className="sr-only">Your website</span>
+                <input
+                  name="website"
+                  placeholder="yourwebsite.com"
+                  defaultValue={profile?.content.website ?? ""}
+                  maxLength={300}
+                  autoComplete="url"
+                  inputMode="url"
+                />
+              </label>
+              <label className="mos-hero-input flex items-center gap-3">
+                <AtSign aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+                <span className="sr-only">Your Instagram page</span>
+                <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
+              </label>
+              <label className="mos-chip self-start">
+                <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
+                <span aria-hidden="true" className="mos-chip-box" />
+                This is our own website, and the AI may read it
+              </label>
+              <p className="text-[13px] text-fg-muted">
+                We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
+                knows where you post; your posts are read only after you connect Instagram in the last step.
+              </p>
+            </div>
+            <div className="hidden md:block">
+              <OrbitArt />
+            </div>
           </div>
-        </div>
+        </ActionForm>
       </QuestionCard>
     );
   } else if (step === "business") {
@@ -308,7 +332,7 @@ export default async function Setup({
           start: <BackLink base={base} step="business" />,
           end: (
             <>
-              <HintBubble className="hidden md:inline-flex">{HINT.business}</HintBubble>
+              <HintBubble className="hidden md:inline-flex">{found || ai ? HINT.business : HINT_BLANK}</HintBubble>
               <SkipLink base={base} step="business" />
             </>
           ),
@@ -446,12 +470,16 @@ export default async function Setup({
     );
   } else if (step === "website") {
     body = (
-      <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
-        <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} />
+      <div className="flex flex-col gap-6">
+        <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
+          <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} />
+        </QuestionCard>
         <ContinueBar base={base} step="website" hint={HINT.website} />
-      </QuestionCard>
+      </div>
     );
   } else if (step === "goals") {
+    // Suggestions come only from a website read (or the AI team's answers from one), so with
+    // nothing read nothing is ticked and the hint never claims the site was read.
     const suggested = objectives.length ? [] : suggestedGoals(found, prefill.business_models.value, ai);
     body = (
       <ActionForm
@@ -478,7 +506,7 @@ export default async function Setup({
               : info?.intro
           }
           art={<Art name="target" size={72} eager />}
-          badge={suggested.length && (found || ai) ? <AiBadge>{ai?.goals.length ? "Picked by your AI team" : "Suggested for you"}</AiBadge> : null}
+          badge={suggested.length ? <AiBadge>{ai?.goals.length ? "Picked by your AI team" : "Suggested for you"}</AiBadge> : null}
           stacked
         >
           <PictureChoice
@@ -535,9 +563,9 @@ export default async function Setup({
                 <AiBadge>Ideas from your AI team</AiBadge>
                 From what it knows of your market. Add the ones that are right.
               </p>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="flex flex-col divide-y divide-border">
                 {ideas.map((idea) => (
-                  <li key={idea.name} className="flex items-center gap-3 rounded-[20px] border border-dashed border-accent/40 bg-surface-raised p-3 shadow-xs">
+                  <li key={idea.name} className="flex items-center gap-3 py-3">
                     <Art name="sparkles" size={40} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{idea.name}</p>
@@ -560,9 +588,9 @@ export default async function Setup({
             </section>
           ) : null}
           {competitors.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Your competitors">
+            <ul className="flex flex-col divide-y divide-border" aria-label="Your competitors">
               {competitors.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 rounded-[20px] border border-border/70 bg-surface-raised p-3 shadow-xs">
+                <li key={c.id} className="flex items-center gap-3 py-3">
                   <Art name="binoculars" size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{c.name}</p>
@@ -609,9 +637,9 @@ export default async function Setup({
       <div className="flex flex-col gap-6">
         <QuestionCard title="Do you run ads?" hint={info?.intro} art={<Art name="megaphone" size={72} eager />} stacked>
           {adAccounts.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Your ad accounts">
+            <ul className="flex flex-col divide-y divide-border" aria-label="Your ad accounts">
               {adAccounts.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 rounded-[20px] border border-border/70 bg-surface-raised p-3 shadow-xs">
+                <li key={a.id} className="flex items-center gap-3 py-3">
                   <Art name={a.platform === "google_ads" ? "search" : "megaphone"} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">
@@ -696,20 +724,20 @@ export default async function Setup({
               ))}
             </ul>
           ) : null}
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="flex flex-col divide-y divide-border" aria-label="Platforms to connect">
             {connectors
               .filter((c) => c.sign_in)
               .map((c) => (
-                <li key={c.platform} className="flex flex-col gap-3 rounded-[22px] border border-border/70 bg-surface-raised p-4 shadow-xs">
-                  <div className="flex items-center gap-3">
-                    <Art name="plug" size={40} />
+                <li key={c.platform} className="flex flex-wrap items-center gap-3 py-3">
+                  <Art name="plug" size={40} />
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">{platformLabel(c.platform)}</p>
+                    <p className="text-[13px] text-fg-muted">
+                      {c.connectable
+                        ? `Sign in with ${providerLabel(c.sign_in!)}, then pick the accounts to connect.`
+                        : `Not available yet: whoever runs this app has to set up ${providerLabel(c.sign_in!)} sign-in first.`}
+                    </p>
                   </div>
-                  <p className="text-[13px] text-fg-muted">
-                    {c.connectable
-                      ? `Sign in with ${providerLabel(c.sign_in!)}, then pick the accounts to connect.`
-                      : `Not available yet: whoever runs this app has to set up ${providerLabel(c.sign_in!)} sign-in first.`}
-                  </p>
                   {c.connectable ? (
                     <ActionForm
                       action={startSignIn.bind(null, org, brand, c.platform)}
@@ -749,9 +777,9 @@ export default async function Setup({
         stacked
       >
         <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-border">
             {STEPS.map((s) => (
-              <li key={s.key} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-raised/70 px-3 py-2 text-sm">
+              <li key={s.key} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="flex items-center gap-2.5">
                   <Art name={STEP_ART[s.key] ?? "sparkles"} size={28} small />
                   {s.label}
@@ -785,7 +813,7 @@ export default async function Setup({
             : upload brochures, price lists or FAQs it may quote.
           </li>
         </ul>
-        <StepBar start={<BackLink base={base} step="done" />}>
+        <StepBar flat start={<BackLink base={base} step="done" />}>
           <HintBubble className="hidden md:inline-flex">{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
           <Button asChild>
             <Link href={`${brandBase}/home`}>Go to Home</Link>

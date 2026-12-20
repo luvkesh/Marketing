@@ -237,9 +237,12 @@ export function instagramPrefill(profile: Partial<Profile> | null | undefined, f
 /**
  * Goals worth suggesting from what the site shows: a site with products to buy → more sales;
  * a WhatsApp link or a business that sells to businesses → more enquiries; always "get better
- * known". The person picks; nothing is created until they save.
+ * known". With no website read (and so no AI answers) it suggests nothing: the step then says
+ * nothing about the site, and nothing is ticked without the person choosing it. The person picks;
+ * nothing is created until they save.
  */
 export function suggestedGoals(found: Found | null, models: readonly string[], ai: AiAnswers | null = null): string[] {
+  if (!found && !ai) return [];
   const picked = (ai?.goals ?? []).filter((g) => QUICK_GOALS.some((q) => q.name === g));
   if (picked.length) return picked;
   const out: string[] = [];

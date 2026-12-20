@@ -132,3 +132,41 @@ export function checkFieldLabel(field: string): string {
   }
   return VERSION_FIELD[field] ?? fieldLabel(field);
 }
+
+/**
+ * Where a version in QA stands with its newest reviews: `failed` when the newest checks or the
+ * newest AI review did not pass (the API then refuses approval, mos.creative.qa.passed),
+ * `passed` when they did, `pending` before any check ran.
+ */
+export function qaStanding(reviews: readonly (Review & { outcome: string })[]): "pending" | "passed" | "failed" {
+  const { checks, ai } = currentReviews(reviews);
+  if (checks?.outcome === "failed" || ai?.outcome === "failed") return "failed";
+  return checks?.outcome === "passed" ? "passed" : "pending";
+}
+
+/** The status badge of a version, saying when one in QA did not pass or is ready for a yes. */
+export function versionBadge(status: string, standing: "pending" | "passed" | "failed"): { label: string; tone: Tone } {
+  if (status === "in_qa" && standing === "failed") return { label: "Did not pass the checks", tone: "danger" };
+  if (status === "in_qa" && standing === "passed") return { label: "Checks passed, waiting for approval", tone: "info" };
+  return { label: STATUS_LABEL[status] ?? status, tone: CONTENT_TONE[status] ?? "neutral" };
+}
+
+/** What the Decision card says on a version that did not pass its checks. */
+export const FAILED_CHECKS_NOTE =
+  "It did not pass the checks, so it cannot be approved. See what the checks found, then make a new version with the changes.";
+
+/**
+ * A refusal with the format's limits (`over_format_limit`), its fields named in plain words
+ * ("media" → "Pictures", "media[0]" → "Picture 1") before the form shows it.
+ */
+export function plainFieldNames<E>(error: E): E {
+  if (!error || typeof error !== "object") return error;
+  const problem = error as { code?: unknown; detail?: unknown };
+  if (problem.code !== "over_format_limit" || !Array.isArray(problem.detail)) return error;
+  const detail = (problem.detail as unknown[]).map((d) =>
+    d && typeof d === "object" && typeof (d as { field?: unknown }).field === "string"
+      ? { ...d, field: checkFieldLabel((d as { field: string }).field) }
+      : d,
+  );
+  return { ...problem, detail } as E;
+}

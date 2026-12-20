@@ -4,7 +4,7 @@ import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ACCEPTED, IN_PROGRESS, declaredType } from "@/lib/knowledge";
+import { ACCEPTED, IN_PROGRESS, declaredType, uploadResult } from "@/lib/knowledge";
 
 type Step = "idle" | "uploading" | "checking" | "done";
 
@@ -30,13 +30,14 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
   async function submit(form: HTMLFormElement) {
     const data = new FormData(form);
     const file = data.get("file");
+    // A new try replaces the last one's result, whatever happens next.
+    setResult(null);
     if (!(file instanceof File) || file.size === 0) return setError("Choose a file.");
     if (file.size > maxBytes) return setError("The file is larger than the upload limit.");
     setError(null);
-    setResult(null);
     setStep("uploading");
     const ticket = await actions.startUpload({
-      title: String(data.get("title") || file.name).slice(0, 200),
+      title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
       filename: file.name.slice(0, 255),
       contentType: declaredType(file),
       size: file.size,
@@ -88,7 +89,7 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
               ? "Uploaded, checked and searchable."
               : IN_PROGRESS.has(result)
                 ? "Still processing. The list updates when it is done."
-                : `Finished with status: ${result.replaceAll("_", " ")}.`
+                : uploadResult(result)
           }
         />
       ) : null}

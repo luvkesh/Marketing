@@ -3,7 +3,7 @@ import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import { DocumentUpload } from "@/components/document-upload";
 import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
-import { formatBytes, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
+import { formatBytes, passages, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
 import { can, roleIn } from "@/lib/roles";
 
 import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
@@ -58,7 +58,7 @@ export default async function KnowledgeDocuments({
                       <p className="font-medium">{d.title}</p>
                       <p className="text-[12px] text-fg-muted">
                         {d.filename}
-                        {d.chunk_count ? ` · ${d.chunk_count} passages` : ""}
+                        {d.chunk_count ? ` · ${passages(d.chunk_count)}` : ""}
                         {d.text_truncated ? " · text truncated" : ""}
                       </p>
                     </td>

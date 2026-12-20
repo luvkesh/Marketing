@@ -50,13 +50,24 @@ from typing import Any, Final
 import httpx
 from PIL import Image
 
-from mos.model_gateway.media import GeneratedImage, ImageRequest, MediaRoute
+from mos.model_gateway.media import EditRequest, GeneratedImage, ImageRequest, MediaRoute
 from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableError
 
 BASE_URL: Final = "https://generativelanguage.googleapis.com/v1beta"
 NANO_BANANA_PRO: Final = "gemini-3-pro-image"
 NANO_BANANA_2: Final = "gemini-3.1-flash-image"
 IMAGE_MODELS: Final = (NANO_BANANA_PRO, NANO_BANANA_2)
+# Repainting around a kept part of a picture ("inpaint"): Nano Banana Pro, in front of
+# Stability's Inpaint. Gemini takes no mask, so the model is shown the picture and asked to
+# change only the background, and the part the mask keeps (black) is then put back from the
+# picture sent, pixel for pixel: what the mask keeps is never the model's.
+EDIT_MODELS: Final = {"inpaint": NANO_BANANA_PRO}
+_RESTAGE: Final = (
+    "Edit this photo. Keep the product in the middle exactly as it is: same shape, colours, "
+    "label, size and place. Replace only the plain grey background around it with this "
+    "scene: {scene}. Match the light on the product and give it a soft natural shadow where "
+    "it stands."
+)
 # What imageConfig.aspectRatio takes. The gateway's 9:21 is not among them: such a picture
 # is left to the next route.
 ASPECT_RATIOS: Final = frozenset(
@@ -129,6 +140,39 @@ class GeminiMediaProvider:
                 "generationConfig": config}  # fmt: skip
         answer = await self._post(route.model, body)
         return await _image(answer, request.output_format)
+
+    async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage:
+        if request.operation != "inpaint" or EDIT_MODELS.get("inpaint") != route.model:
+            raise ProviderRejectedError("unsupported_model", route.model)
+        if request.prompt is None or request.mask is None:
+            raise ProviderRejectedError("invalid_request", "inpainting needs a prompt and a mask")
+        source = request.image
+        ratio = _nearest_ratio(source.width, source.height)
+        if ratio is None:
+            raise ProviderUnavailableError("unsupported_aspect", f"{source.width}x{source.height}")
+        text = _RESTAGE.format(scene=request.prompt)
+        if request.negative_prompt:
+            text = f"{text}\n\nDo not include: {request.negative_prompt}"
+        config: dict[str, Any] = {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": {"aspectRatio": ratio, "imageSize": IMAGE_SIZE},
+        }
+        if request.seed:
+            config["seed"] = request.seed
+        picture = {"mimeType": source.mime, "data": base64.b64encode(source.content).decode()}
+        body = {
+            "contents": [{"role": "user", "parts": [{"inlineData": picture}, {"text": text}]}],
+            "generationConfig": config,
+        }
+        answer = await self._post(route.model, body)
+        made = await _image(answer, "png")
+        content, width, height = await asyncio.to_thread(
+            _keep_masked, made.content, source.content, request.mask, source.width,
+            source.height, request.output_format,
+        )  # fmt: skip
+        return GeneratedImage(
+            content, MIMES[request.output_format], width, height, made.provider_request_id
+        )
 
     async def _post(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
         url = f"{BASE_URL}/models/{model}:generateContent"
@@ -212,3 +256,45 @@ def _as_format(content: bytes, mime: str, wanted: str) -> tuple[bytes, int, int]
     else:
         picture.save(out, "PNG")
     return out.getvalue(), width, height
+
+
+def _nearest_ratio(width: int, height: int) -> str | None:
+    """The supported ratio closest to the picture's, if one is within 3 percent."""
+    best: tuple[float, str] | None = None
+    for ratio in ASPECT_RATIOS:
+        w, h = (int(v) for v in ratio.split(":"))
+        off = abs((width / height) / (w / h) - 1)
+        if best is None or off < best[0]:
+            best = (off, ratio)
+    return best[1] if best is not None and best[0] <= 0.03 else None
+
+
+def _keep_masked(
+    painted: bytes, source: bytes, mask: bytes, width: int, height: int, output_format: str
+) -> tuple[bytes, int, int]:
+    """The painted picture at the source's size with the source's pixels put back where the
+    mask is black. The source and mask are ours; the painted picture's size was checked."""
+    try:
+        with (
+            Image.open(io.BytesIO(painted), formats=["PNG"]) as drawn,
+            Image.open(io.BytesIO(source), formats=["PNG", "JPEG", "WEBP"]) as kept,
+            Image.open(io.BytesIO(mask), formats=["PNG"]) as marks,
+        ):
+            out = drawn.convert("RGB")
+            if out.size != (width, height):
+                out = out.resize((width, height), Image.Resampling.LANCZOS)
+            keep = marks.convert("L")
+            if keep.size != (width, height):
+                raise ProviderRejectedError("invalid_request", "the mask is not the picture's size")
+            # Black (kept) becomes 255 in the paste mask.
+            out.paste(kept.convert("RGB"), (0, 0), keep.point(lambda v: 255 if v < 128 else 0))
+    except ProviderRejectedError:
+        raise
+    except Exception:
+        raise ProviderUnavailableError("bad_answer", "the image could not be read") from None
+    buffer = io.BytesIO()
+    if output_format == "jpeg":
+        out.save(buffer, "JPEG", quality=92)
+    else:
+        out.save(buffer, "PNG")
+    return buffer.getvalue(), width, height

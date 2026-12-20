@@ -860,6 +860,9 @@ def build_media_gateway(
         )
         provider = bedrock_media.BedrockMediaProvider(client, s3=s3, video_output_uri=video)
         providers: dict[str, MediaProvider] = {"bedrock": provider}
+        edit_routes: dict[EditOperation, list[MediaRoute]] = {
+            op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
+        }
         image_routes = [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS]
         if settings.media_gemini_api_key is not None:
             from mos.model_gateway.providers import gemini_media
@@ -870,6 +873,10 @@ def build_media_gateway(
             image_routes = [
                 *(MediaRoute("gemini", m) for m in gemini_media.IMAGE_MODELS),
                 *image_routes,
+            ]
+            edit_routes["inpaint"] = [
+                MediaRoute("gemini", gemini_media.EDIT_MODELS["inpaint"]),
+                *edit_routes["inpaint"],
             ]
         video_routes = (
             [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
@@ -891,9 +898,7 @@ def build_media_gateway(
             quotas=quotas,
             ledger=ledger,
             video_routes=video_routes,
-            edit_routes={
-                op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
-            },
+            edit_routes=edit_routes,
         )
     if live:
         raise ValueError("the fake media provider is for local and CI only")

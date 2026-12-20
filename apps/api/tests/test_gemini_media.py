@@ -14,7 +14,14 @@ from PIL import Image
 from pydantic import SecretStr
 
 from mos.core.config import Settings
-from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute, build_media_gateway
+from mos.model_gateway.media import (
+    EditRequest,
+    ImageRequest,
+    MediaGateway,
+    MediaRoute,
+    SourceImage,
+    build_media_gateway,
+)
 from mos.model_gateway.providers.gemini_media import (
     NANO_BANANA_2,
     NANO_BANANA_PRO,
@@ -209,8 +216,93 @@ def test_nano_banana_goes_in_front_of_stability_when_a_key_is_set() -> None:
         67_000_000,
     )
     assert "SynthID" in gateway.terms(gateway.routes[0])
-    # Edits and video stay on Bedrock.
-    assert gateway.edit_routes("remove_background")[0].provider == "bedrock"
+    # Scenes around a product are painted by Nano Banana Pro first; cut-outs stay on Bedrock.
+    assert gateway.edit_routes("inpaint") == (
+        MediaRoute("gemini", "gemini-3-pro-image"),
+        MediaRoute("bedrock", "us.stability.stable-image-inpaint-v1:0"),
+    )
+    assert gateway.edit_routes("remove_background") == (
+        MediaRoute("bedrock", "us.stability.stable-image-remove-background-v1:0"),
+    )
     # Without Bedrock chosen the key alone turns nothing on.
     off = hosted.model_copy(update={"media_provider": None, "media_gemini_api_key": SecretStr(KEY)})
     assert build_media_gateway(off) is None
+
+
+def _staged(size: tuple[int, int] = (896, 1120)) -> tuple[bytes, bytes]:
+    """A product (a red square) on the neutral canvas, and the mask that keeps it."""
+    base = Image.new("RGB", size, (128, 128, 128))
+    mask = Image.new("L", size, 255)
+    box = (300, 400, 600, 700)
+    base.paste((220, 20, 20), box)
+    mask.paste(0, box)
+    out_base, out_mask = io.BytesIO(), io.BytesIO()
+    base.save(out_base, "PNG")
+    mask.save(out_mask, "PNG")
+    return out_base.getvalue(), out_mask.getvalue()
+
+
+async def test_a_scene_is_painted_around_the_product_and_the_product_is_put_back() -> None:
+    base, mask = _staged()
+    # The model answers with a blue picture at another size, product and all repainted.
+    painted = io.BytesIO()
+    Image.new("RGB", (928, 1152), (10, 40, 200)).save(painted, "PNG")
+    recorder = Recorder(200, answer([inline(painted.getvalue())]))
+    request = EditRequest(
+        "inpaint",
+        SourceImage(base, "image/png", 896, 1120),
+        prompt="a white marble counter by a window",
+        mask=mask,
+        negative_prompt="text",
+        seed=3,
+        output_format="png",
+    )
+    made = await recorder.provider().edit(MediaRoute("gemini", NANO_BANANA_PRO), request)
+    assert (made.mime, made.width, made.height, made.provider_request_id) == (
+        "image/png",
+        896,
+        1120,
+        "resp-42",
+    )
+    with Image.open(io.BytesIO(made.content)) as out:
+        rgb = out.convert("RGB")
+        # The product's pixels are the photo's, the rest is the model's.
+        assert rgb.getpixel((450, 550)) == (220, 20, 20)
+        assert rgb.getpixel((50, 50)) == (10, 40, 200)
+    sent = json.loads(recorder.requests[0].content)
+    parts = sent["contents"][0]["parts"]
+    assert parts[0]["inlineData"] == {
+        "mimeType": "image/png",
+        "data": base64.b64encode(base).decode(),
+    }
+    assert "a white marble counter by a window" in parts[1]["text"]
+    assert parts[1]["text"].endswith("Do not include: text")
+    assert sent["generationConfig"] == {
+        "responseModalities": ["IMAGE"],
+        "imageConfig": {"aspectRatio": "4:5", "imageSize": "1K"},
+        "seed": 3,
+    }
+
+
+async def test_only_inpaint_on_nano_banana_pro_is_an_edit_here() -> None:
+    base, mask = _staged((1024, 1024))
+    recorder = Recorder(200, {})
+    source = SourceImage(base, "image/png", 1024, 1024)
+    with pytest.raises(ProviderRejectedError, match="unsupported_model"):
+        await recorder.provider().edit(
+            MediaRoute("gemini", NANO_BANANA_PRO), EditRequest("remove_background", source)
+        )
+    with pytest.raises(ProviderRejectedError, match="unsupported_model"):
+        await recorder.provider().edit(
+            MediaRoute("gemini", NANO_BANANA_2),
+            EditRequest("inpaint", source, prompt="x", mask=mask),
+        )
+    wide, wide_mask = _staged((1000, 400))
+    with pytest.raises(ProviderUnavailableError, match="unsupported_aspect"):
+        await recorder.provider().edit(
+            MediaRoute("gemini", NANO_BANANA_PRO),
+            EditRequest(
+                "inpaint", SourceImage(wide, "image/png", 1000, 400), prompt="x", mask=wide_mask
+            ),
+        )
+    assert recorder.requests == []

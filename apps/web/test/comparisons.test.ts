@@ -30,6 +30,10 @@ describe("changes in words", () => {
     expect(rowLabel({ kind: "roas", key: "roas:last_touch", currency: null }, ["INR"])).toBe(
       "Sales for every ₹1 spent on ads (Last visit)",
     );
+    // No money row yet (no sales, no spend): the org's currency, not a fixed ₹.
+    expect(rowLabel({ kind: "roas", key: "roas:last_touch", currency: null }, [], "USD")).toBe(
+      "Sales for every $1 spent on ads (Last visit)",
+    );
     expect(campaignName({ campaign_id: null, name: "" })).toBe("Ads not in a campaign");
     expect(plainReason("missing input: conversions (1 of 7 rows)")).toBe(
       "Not every account sent what this number needs for these days.",

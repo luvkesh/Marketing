@@ -52,6 +52,7 @@ export function deliveryParts(counts: Counts | null | undefined, delivery: Deliv
     { key: "failed", label: "not delivered", n: counts.failed + (delivery?.failed ?? 0) },
     { key: "opted_out", label: "opted out", n: delivery?.opted_out ?? 0 },
     { key: "waiting", label: "not sent yet", n: counts.pending + counts.sending },
+    { key: "skipped", label: "skipped", n: counts.skipped },
   ];
   return parts.filter((p) => p.n > 0 || p.key === "sent");
 }

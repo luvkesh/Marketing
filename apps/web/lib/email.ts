@@ -54,6 +54,25 @@ export const campaignStatus = (status: string): { label: string; tone: Tone } =>
 /** Statuses the workflow is still working on. */
 export const IN_FLIGHT: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
 
+/** Statuses a person can still cancel: a draft (discarded) and one on its way. */
+export const cancellable = (status: string): boolean => status === "draft" || IN_FLIGHT.has(status);
+
+const recipients = (n: number): string => `${count(n)} ${n === 1 ? "recipient" : "recipients"}`;
+
+/**
+ * The confirmation after Send or Cancel, from the page's `?done=`: the card that held the form
+ * is gone once the campaign's status changes, so the page says what happened instead.
+ */
+export function campaignDone(value: string | string[] | undefined, recipientCount: number): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "queued") return `Queued for ${recipients(recipientCount)}. It goes out in batches.`;
+  if (v === "scheduled") return `Scheduled for ${recipients(recipientCount)}.`;
+  if (v === "approval") return "Waiting for approval: it is sent once someone approves it.";
+  if (v === "cancelled") return "Cancelled. Recipients not reached yet are skipped.";
+  if (v === "discarded") return "Draft cancelled. It will not be sent.";
+  return null;
+}
+
 export const MESSAGE_STATUS: Record<keyof Counts, { label: string; tone: Tone }> = {
   pending: { label: "Waiting", tone: "neutral" },
   sending: { label: "Sending", tone: "info" },

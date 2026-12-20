@@ -113,6 +113,7 @@ async def update_org(
     ctx: Annotated[OrgContext, Depends(require("org.update"))],
     maker: Maker,
 ) -> Organization:
+    tenancy.whole_organization(ctx)
     changes = body.model_dump(exclude_unset=True)
     async with tenant_session(ctx, maker) as session:
         org = await session.get(Organization, ctx.org_id, with_for_update=True)
@@ -361,8 +362,9 @@ async def list_audit(
 ) -> AuditPage:
     """Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
-    the history wants on its first page."""
-    where = [AuditEvent.organization_id == ctx.org_id]
+    the history wants on its first page. A person limited to some brands gets only the
+    entries that name one of those brands (``seq`` then has gaps; the cursors still work)."""
+    where = [AuditEvent.organization_id == ctx.org_id, *audit.visible_to(ctx)]
     if newest_first:
         if before_seq is not None:
             where.append(AuditEvent.seq < before_seq)

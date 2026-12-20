@@ -8921,6 +8921,146 @@
         "title": "CampaignMessageOut",
         "type": "object"
       },
+      "CampaignMoneyLineOut": {
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: ads that belong to no campaign.",
+            "title": "Campaign Id"
+          },
+          "channels": {
+            "description": "Ad channels that spent for it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "orders": {
+            "description": "Orders credited in part or whole.",
+            "title": "Orders",
+            "type": "integer"
+          },
+          "profit": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Credited margin less ad spend."
+          },
+          "roas": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sales credited by the attribution model."
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "name",
+          "currency",
+          "spend",
+          "sales",
+          "roas",
+          "profit",
+          "orders",
+          "channels"
+        ],
+        "title": "CampaignMoneyLineOut",
+        "type": "object"
+      },
+      "CampaignMoneyOut": {
+        "properties": {
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignMoneyLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "days",
+          "first_day",
+          "last_day",
+          "time_zone",
+          "data_realm",
+          "model",
+          "lookback_days",
+          "lines",
+          "notes"
+        ],
+        "title": "CampaignMoneyOut",
+        "type": "object"
+      },
       "CampaignMoveIn": {
         "additionalProperties": false,
         "properties": {
@@ -11064,6 +11204,65 @@
         "title": "CommentsWaitingOut",
         "type": "object"
       },
+      "CommercialCompareOut": {
+        "properties": {
+          "before_first_day": {
+            "format": "date",
+            "title": "Before First Day",
+            "type": "string"
+          },
+          "before_last_day": {
+            "format": "date",
+            "title": "Before Last Day",
+            "type": "string"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "first_day",
+          "last_day",
+          "before_first_day",
+          "before_last_day",
+          "time_zone",
+          "data_realm",
+          "rows"
+        ],
+        "title": "CommercialCompareOut",
+        "type": "object"
+      },
       "CommercialOut": {
         "properties": {
           "ai_cost": {
@@ -12562,6 +12761,84 @@
           }
         },
         "title": "CompanyProfileContent",
+        "type": "object"
+      },
+      "CompareRowOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the move is the figure's better direction; null for spend.",
+            "title": "Better"
+          },
+          "change": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent change, calculated; unavailable with why."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "key": {
+            "description": "spend:<cur>, sales:<cur>, orders:<cur>, ai:<cur>, mer, cac, contribution or roas:<model>.",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "spend",
+              "sales",
+              "orders",
+              "ai",
+              "mer",
+              "cac",
+              "contribution",
+              "roas"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "movement": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "unknown"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "currency",
+          "now",
+          "before",
+          "change",
+          "movement",
+          "better"
+        ],
+        "title": "CompareRowOut",
         "type": "object"
       },
       "CompetitorIn": {
@@ -14151,6 +14428,170 @@
         "title": "CreatorOut",
         "type": "object"
       },
+      "CreditEntryOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "grant",
+              "spend"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "kind",
+          "credits",
+          "source",
+          "action",
+          "created_at"
+        ],
+        "title": "CreditEntryOut",
+        "type": "object"
+      },
+      "CreditGrantIn": {
+        "properties": {
+          "credits": {
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: they do not end.",
+            "title": "Expires At"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]+$",
+            "title": "Key",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "pack",
+              "trial",
+              "adjustment"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credits",
+          "source",
+          "key",
+          "note"
+        ],
+        "title": "CreditGrantIn",
+        "type": "object"
+      },
+      "CreditGrantOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "credits",
+          "source",
+          "key",
+          "expires_at",
+          "created_by",
+          "created_at"
+        ],
+        "title": "CreditGrantOut",
+        "type": "object"
+      },
       "CreditOut": {
         "properties": {
           "credited_minor": {
@@ -14186,6 +14627,70 @@
           "orders"
         ],
         "title": "CreditOut",
+        "type": "object"
+      },
+      "CreditsOut": {
+        "properties": {
+          "balance": {
+            "description": "Credits left over all grants that have not ended.",
+            "title": "Balance",
+            "type": "integer"
+          },
+          "grants": {
+            "description": "Soonest to end first; spent in this order.",
+            "items": {
+              "$ref": "#/components/schemas/GrantOut"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "metered": {
+            "description": "False: the organization's plan is not from the price list, so it has no credits and nothing is counted.",
+            "title": "Metered",
+            "type": "boolean"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The price list's plan (starter, growth, ...).",
+            "title": "Plan"
+          },
+          "price_list_version": {
+            "title": "Price List Version",
+            "type": "integer"
+          },
+          "prices": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Credits one action costs, by action.",
+            "title": "Prices",
+            "type": "object"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/CreditEntryOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metered",
+          "plan",
+          "balance",
+          "grants",
+          "prices",
+          "price_list_version",
+          "recent"
+        ],
+        "title": "CreditsOut",
         "type": "object"
       },
       "CriterionOut": {
@@ -18868,6 +19373,49 @@
           "message"
         ],
         "title": "GatewayReasonOut",
+        "type": "object"
+      },
+      "GrantOut": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: these credits do not end.",
+            "title": "Expires At"
+          },
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "plan",
+              "pack",
+              "trial",
+              "adjustment"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "credits",
+          "left",
+          "expires_at"
+        ],
+        "title": "GrantOut",
         "type": "object"
       },
       "GuidelineIn": {
@@ -26112,6 +26660,183 @@
           "end"
         ],
         "title": "OutsideHours",
+        "type": "object"
+      },
+      "OverviewItemOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The ``days`` full days before them."
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the move is the KPI's better direction, False when worse.",
+            "title": "Better"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "change": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent change, calculated; unavailable with why."
+          },
+          "days_with_data": {
+            "description": "Days of the last period the readings cover.",
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "direction": {
+            "enum": [
+              "higher_is_better",
+              "lower_is_better"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "movement": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "unknown"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The last ``days`` full days."
+          },
+          "targeted": {
+            "description": "An active objective of the brand targets this KPI.",
+            "title": "Targeted",
+            "type": "boolean"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kpi",
+          "version",
+          "name",
+          "category",
+          "unit",
+          "direction",
+          "targeted",
+          "now",
+          "before",
+          "change",
+          "movement",
+          "better",
+          "days_with_data"
+        ],
+        "title": "OverviewItemOut",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "description": "A brand's key numbers against the period before (method ``overview@1``).",
+        "properties": {
+          "before_first_day": {
+            "format": "date",
+            "title": "Before First Day",
+            "type": "string"
+          },
+          "before_last_day": {
+            "format": "date",
+            "title": "Before Last Day",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "last_day": {
+            "description": "Included: yesterday in the brand's time zone.",
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "on_money_page": {
+            "description": "Objective KPIs worked out from orders and spend, shown on the Money page.",
+            "items": {
+              "type": "string"
+            },
+            "title": "On Money Page",
+            "type": "array"
+          },
+          "realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "days",
+          "first_day",
+          "last_day",
+          "before_first_day",
+          "before_last_day",
+          "time_zone",
+          "realm",
+          "items",
+          "on_money_page",
+          "notes"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "PageAccountOut": {
@@ -50126,6 +50851,65 @@
         ]
       }
     },
+    "/admin/v1/tenants/{org_id}/credits": {
+      "post": {
+        "description": "Add credits to an organization (a pack, the trial or an adjustment), recorded in its\naudit log as the platform. The same key again returns the first grant unchanged.",
+        "operationId": "grant_credits_admin_v1_tenants__org_id__credits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditGrantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditGrantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grant Credits",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/tenants/{org_id}/plan": {
       "put": {
         "description": "Put an organization on a plan (recorded in its audit log as the platform). A lower\nplan removes nothing; new seats, brands, posts and AI work wait until it is back under.",
@@ -61310,6 +62094,229 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns": {
+      "get": {
+        "description": "Per campaign and currency: ad spend, sales credited under one attribution model,\nreturn on ad spend and profit after ad spend (credited margin less spend), each a\nMetricValue; unavailable with the reason when it cannot be said.",
+        "operationId": "commercial_campaigns_api_v1_orgs__org_id__brands__brand_id__commercial_campaigns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in the window: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in the window: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "default": "last_touch",
+              "enum": [
+                "first_touch",
+                "last_touch",
+                "linear"
+              ],
+              "title": "Model",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignMoneyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commercial Campaigns",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare": {
+      "get": {
+        "description": "The money summary for the window and the same number of days just before it, figure\nby figure, with the change in percent. Per currency, never converted; a figure missing\nin one window is unavailable there, never zero.",
+        "operationId": "commercial_compare_api_v1_orgs__org_id__brands__brand_id__commercial_compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in each window: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in each window: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommercialCompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commercial Compare",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
       "get": {
         "operationId": "list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get",
@@ -72305,6 +73312,111 @@
           }
         ],
         "summary": "Explain",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview": {
+      "get": {
+        "description": "The KPIs the brand's active objectives target, then common ones that have data, up\nto eight, each for the last ``days`` full days and the ``days`` before, with the change\nin percent. Read-only: nothing is stored. A value the data cannot support is\nunavailable with the reason, never zero.",
+        "operationId": "overview_api_v1_orgs__org_id__brands__brand_id__measurement_overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in each period: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in each period: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo",
+                "test"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
         "tags": [
           "measurement"
         ]
@@ -93938,6 +95050,55 @@
         "summary": "Cost Report",
         "tags": [
           "models"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/credits": {
+      "get": {
+        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries. For a metered organization the month's plan\ncredits are granted on the first read or spend of the month.",
+        "operationId": "get_credits_api_v1_orgs__org_id__credits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Credits",
+        "tags": [
+          "plan"
         ]
       }
     },

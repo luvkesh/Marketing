@@ -1,0 +1,254 @@
+/*
+ * Numbers that matter, the Apple Card way (owner, 2026-12-20: "Should be like Apple Card"):
+ * one big number, a quiet label above it, the change in a small tinted pill, lots of air,
+ * and the iridescent Apple Card gradient only where the page's headline number sits.
+ * Used by Results ("Your key numbers") and Money (compared, profit by campaign).
+ * Part of the library (styles.css imports it); shown on /css-lib under "Numbers".
+ */
+
+:root {
+  /* The card's iridescence: gold, coral, rose, violet, blue, emerald. */
+  --mos-iris: linear-gradient(115deg, #f7c948 0%, #f78f5a 22%, #ef5d8f 42%, #a66bf2 62%, #4e8cff 80%, #2fc6a3 100%);
+  --mos-hero-fill:
+    radial-gradient(90% 120% at 0% 0%, rgb(247 201 72 / 0.18), transparent 60%),
+    radial-gradient(80% 120% at 100% 0%, rgb(166 107 242 / 0.14), transparent 60%),
+    radial-gradient(90% 120% at 60% 120%, rgb(78 140 255 / 0.14), transparent 65%),
+    linear-gradient(180deg, #ffffff, #f7f7fa);
+  --mos-up: #137333;
+  --mos-up-soft: rgb(19 115 51 / 0.1);
+  --mos-down: #c5221f;
+  --mos-down-soft: rgb(197 34 31 / 0.09);
+  --mos-flat-soft: rgb(0 0 0 / 0.05);
+  --mos-pair-before: rgb(0 0 0 / 0.12);
+}
+:root[data-theme="dark"] {
+  --mos-hero-fill:
+    radial-gradient(90% 120% at 0% 0%, rgb(247 201 72 / 0.14), transparent 60%),
+    radial-gradient(80% 120% at 100% 0%, rgb(166 107 242 / 0.16), transparent 60%),
+    radial-gradient(90% 120% at 60% 120%, rgb(78 140 255 / 0.16), transparent 65%),
+    linear-gradient(180deg, #232326, #19191b);
+  --mos-up: #30d158;
+  --mos-up-soft: rgb(48 209 88 / 0.14);
+  --mos-down: #ff8a80;
+  --mos-down-soft: rgb(255 138 128 / 0.14);
+  --mos-flat-soft: rgb(255 255 255 / 0.08);
+  --mos-pair-before: rgb(255 255 255 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mos-hero-fill:
+      radial-gradient(90% 120% at 0% 0%, rgb(247 201 72 / 0.14), transparent 60%),
+      radial-gradient(80% 120% at 100% 0%, rgb(166 107 242 / 0.16), transparent 60%),
+      radial-gradient(90% 120% at 60% 120%, rgb(78 140 255 / 0.16), transparent 65%),
+      linear-gradient(180deg, #232326, #19191b);
+    --mos-up: #30d158;
+    --mos-up-soft: rgb(48 209 88 / 0.14);
+    --mos-down: #ff8a80;
+    --mos-down-soft: rgb(255 138 128 / 0.14);
+    --mos-flat-soft: rgb(255 255 255 / 0.08);
+    --mos-pair-before: rgb(255 255 255 / 0.16);
+  }
+}
+
+@layer components {
+  /* A headline card: the card's own gradient fill, an iridescent rim and a deep soft lift. */
+  .mos-card-hero {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    border-radius: 28px;
+    padding: 1.75rem;
+    background: var(--mos-hero-fill);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.6) inset,
+      0 20px 50px -20px rgb(0 0 0 / 0.25),
+      0 2px 6px rgb(0 0 0 / 0.04);
+  }
+  .mos-card-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: var(--mos-iris);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .mos-card-hero {
+      padding: 2.25rem 2.5rem;
+    }
+  }
+
+  /* One number: a quiet label, the big value, then what it was and the change. */
+  .mos-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1.5rem;
+    border-radius: 24px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-shadow-sm);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .mos-figure:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mos-shadow-md);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mos-figure,
+    .mos-figure:hover {
+      transform: none;
+      transition: none;
+    }
+  }
+  .mos-figure-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mos-text-muted);
+  }
+  .mos-figure-value {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    color: var(--mos-text);
+  }
+  /* Sized to the card, so a long amount (₹12,99,956.09) always fits on one line. */
+  .mos-card-hero .mos-figure-value {
+    font-size: clamp(2rem, 11cqi, 4rem);
+    white-space: nowrap;
+  }
+  .mos-figure-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--mos-text-muted);
+  }
+
+  /* The change: tinted, never colour alone (an arrow and words go inside). */
+  .mos-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--mos-text-muted);
+    background: var(--mos-flat-soft);
+  }
+  .mos-delta[data-tone="success"] {
+    color: var(--mos-up);
+    background: var(--mos-up-soft);
+  }
+  .mos-delta[data-tone="danger"] {
+    color: var(--mos-down);
+    background: var(--mos-down-soft);
+  }
+
+  /* Now against before as two bars, like Apple Card's weekly spending. Set each bar's share
+     with an inline style={{ "--share": "64%" }} (a run-time value). */
+  .mos-pair {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .mos-pair-now,
+  .mos-pair-before {
+    --share: 0%;
+    height: 8px;
+    width: max(var(--share), 4px);
+    border-radius: 999px;
+  }
+  .mos-pair-now {
+    background: var(--mos-iris);
+  }
+  .mos-pair-before {
+    background: var(--mos-pair-before);
+  }
+
+  /* A list like Apple Card's activity: a round coloured mark, a name over a quiet line, and the
+     amount on the right. Rows are separated by hairlines that start after the mark. */
+  .mos-ledger {
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-shadow-sm);
+    overflow: hidden;
+  }
+  .mos-ledger-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.9rem 1.25rem;
+    position: relative;
+  }
+  .mos-ledger-row + .mos-ledger-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 4.25rem;
+    right: 0;
+    border-top: 1px solid var(--mos-border);
+  }
+  .mos-ledger-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #4e8cff, #a66bf2);
+  }
+  .mos-ledger-mark[data-hue="1"] {
+    background: linear-gradient(135deg, #f7c948, #f78f5a);
+    color: #3b2500;
+  }
+  .mos-ledger-mark[data-hue="2"] {
+    background: linear-gradient(135deg, #ef5d8f, #c2408c);
+  }
+  .mos-ledger-mark[data-hue="3"] {
+    background: linear-gradient(135deg, #2fc6a3, #0a7d56);
+  }
+  .mos-ledger-mark[data-hue="4"] {
+    background: linear-gradient(135deg, #a66bf2, #6e3fd0);
+  }
+  .mos-ledger-mark[data-hue="5"] {
+    background: linear-gradient(135deg, #8e8e93, #636366);
+  }
+  .mos-ledger-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mos-text);
+  }
+  .mos-ledger-note {
+    font-size: 13px;
+    color: var(--mos-text-muted);
+  }
+  .mos-ledger-amount {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--mos-text);
+  }
+}

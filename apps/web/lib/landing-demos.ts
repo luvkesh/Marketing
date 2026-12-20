@@ -170,7 +170,7 @@ const TEMPLATES: Record<GoalId, Template[]> = {
     { day: 27, channel: "Email", title: () => "Last call before the month ends", why: "A reminder for people who looked and left.", pic: "season", post: (b) => ({ headline: "Last call", line: `${cap(b.offer)}, before the month ends`, cta: b.buy, look: "poster", word: "Last call" }) },
     // Weekends too (owner, 2026-12-20: "don't leave out Saturday, Sunday ... we are showing a 24x7x365 team").
     { day: 6, channel: "Instagram", title: (b) => `Weekend story: ${b.offer}`, why: "People plan and buy on weekends, so the post is there when they look.", pic: "offer", post: (b) => ({ headline: "This weekend?", line: `${cap(b.offer)}, ready when you are`, cta: b.buy, look: "hand" }) },
-    { day: 7, channel: "WhatsApp", title: () => "Replies to weekend messages", why: "Your AI team answers within minutes on a Sunday, and hands tricky ones to you." },
+    { day: 7, channel: "WhatsApp", title: () => "Replies to weekend messages", why: "Your WhatsApp sales assistant answers within minutes, even on a Sunday, and hands tricky ones to you." },
     { day: 14, channel: "Facebook", title: (b) => `Sunday post: ${b.offer}`, why: "Sunday evening is when many people plan the week ahead.", pic: "ad", post: (b) => ({ headline: "Sunday plans, sorted", line: cap(b.offer), cta: b.buy, look: "serif" }) },
     { day: 20, channel: "Ads", title: () => "Weekend ad check", why: "Spend is checked every day, weekends too, and never passes your limit." },
     { day: 21, channel: "Instagram", title: (b) => `Another happy weekend: ${b.proof}`, why: "Fresh proof on the day people have time to read it.", pic: "proof", post: (b) => ({ headline: "Another happy weekend", line: cap(b.proof), cta: b.buy, look: "outline", word: "Sunday" }) },
@@ -194,13 +194,13 @@ const TEMPLATES: Record<GoalId, Template[]> = {
       post: (b) => ({ headline: `Three things to know about ${b.offer}`, line: "Ask us the fourth", cta: "Ask a question", look: "poster" }),
     },
     // Weekends too: questions come in on Saturdays and Sundays as well.
-    { day: 6, channel: "WhatsApp", title: () => "Weekend questions, answered in minutes", why: "People ask on weekends; your AI team replies and hands tricky ones to you." },
+    { day: 6, channel: "WhatsApp", title: () => "Weekend questions, answered in minutes", why: "People ask on weekends; your WhatsApp sales assistant replies and hands tricky ones to you." },
     { day: 7, channel: "Instagram", title: () => "Ask us on a Sunday", why: "Tells people a reply comes even on a day off.", pic: "proof", post: () => ({ headline: "Ask us on a Sunday", line: "We reply on weekends too", cta: "Send a message", look: "poster", word: "Sunday" }) },
-    { day: 13, channel: "Facebook", title: () => "Replies to weekend comments", why: "Weekend browsers become Monday enquiries when someone answers them." },
-    { day: 14, channel: "Email", title: () => "Weekend enquiries, sorted for Monday", why: "Every weekend enquiry is tagged and waiting, so none goes cold." },
+    { day: 13, channel: "Facebook", title: () => "Drafts replies to weekend comments", why: "Each reply is drafted for you, and goes out when you send it." },
+    { day: 14, channel: "Email", title: () => "Weekend enquiries, ready for Monday", why: "Every weekend enquiry waits in one inbox, so none goes cold." },
     { day: 20, channel: "Ads", title: () => "Weekend enquiry ad check", why: "Paid reach on the days people have time to ask, capped at your limit." },
-    { day: 27, channel: "WhatsApp", title: () => "A follow-up for last week's questions", why: "A friendly nudge, only to people who agreed to hear from you." },
-    { day: 28, channel: "Website", title: () => "Site chat answers, all weekend", why: "Questions on your site get an answer at any hour." },
+    { day: 27, channel: "WhatsApp", title: () => "A follow-up for last week's questions", why: "A friendly nudge after your yes, only to people who agreed to hear from you." },
+    { day: 28, channel: "Email", title: () => "Follow-up emails, drafted", why: "Drafted on Sunday, sent only after your yes." },
   ],
   visits: [
     { day: 2, channel: "Website", title: (b) => `Guide: "${b.question}"`, why: "A page written for a search people already make.", pic: "guide", post: (b) => ({ headline: b.question, line: "Our full guide", cta: "Read the guide", look: "serif" }) },

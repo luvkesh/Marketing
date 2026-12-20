@@ -79,6 +79,8 @@ locals {
         Resource = "${aws_s3_bucket.uploads.arn}/*"
       },
       { Sid = "UploadsList", Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.uploads.arn },
+      # Explainer and Academy videos: read only (guide_videos.tf).
+      { Sid = "GuideVideos", Effect = "Allow", Action = "s3:GetObject", Resource = "${aws_s3_bucket.guide_videos.arn}/*" },
       {
         Sid      = "UploadsKey"
         Effect   = "Allow"
@@ -163,6 +165,7 @@ locals {
     { name = "MOS_PLATFORM_ADMIN_SUBJECTS", value = jsonencode(var.platform_admin_subjects) },
     { name = "MOS_STEP_UP_PROVIDER_REQUIRES_MFA", value = tostring(var.step_up_provider_requires_mfa) },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
+    { name = "MOS_GUIDE_VIDEOS_BUCKET", value = aws_s3_bucket.guide_videos.bucket },
     { name = "MOS_S3_REGION", value = var.region },
     { name = "MOS_AV_SCANNER", value = "clamd" },
     { name = "MOS_CLAMD_HOST", value = "clamav" },

@@ -150,6 +150,19 @@ class AppScene:
         self.pictures.sort(key=lambda p: p[0])
         self.has_pointer = bool(self.moves)
 
+    def caption_room(self, t: float) -> float:
+        """1, or less while a step works near the bottom of the screen, where the caption sits."""
+        rect = self.camera(t)
+        room = 1.0
+        for cue in self.sp.events:
+            box = cue.ev.get("box")
+            if not box:
+                continue
+            _, bottom = _to_screen((box[0], box[1] + box[3]), rect)
+            if bottom > H - 170 and cue.t - 1.4 < t < cue.t + 1.8:
+                room = min(room, 1 - ease(min(t - (cue.t - 1.4), (cue.t + 1.8) - t) / 0.35))
+        return room
+
     def camera(self, t: float) -> tuple[float, float, float, float]:
         cur = self.cameras[0][1]
         for i, (tc, rect) in enumerate(self.cameras[1:], start=1):
@@ -268,6 +281,7 @@ class Film:
         elif sp.scene.id in self.apps:
             frame = self.apps[sp.scene.id].draw(t)
             a = ease((t - sp.start - 0.5) / 0.4) * (1 - ease((t - sp.end + 0.6) / 0.4))
+            a *= self.apps[sp.scene.id].caption_room(t)
             lay = self.layout.get(f"cap-{sp.scene.id}")
             if lay:
                 self._pill(frame, f"cap-{sp.scene.id}", (W - lay["w"]) // 2, H - 48 - lay["h"], a)

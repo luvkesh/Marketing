@@ -27,6 +27,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--api", default="http://localhost:8000")
     b.add_argument("--force", action="store_true", help="draw again even if nothing changed")
     b.add_argument("--skip-record", action="store_true", help="reuse the last recording")
+    b.add_argument("--shard", default="", help="k/n: build every n-th script, starting at k")
+    b.add_argument("--remote", action="store_true",
+                   help="the last build's files are in the bucket, not in --out: trust the manifest")
+    m = sub.add_parser("merge", help="one manifest from the shards' manifests")
+    m.add_argument("parts", nargs="+", type=Path)
+    m.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -36,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
             print(p, file=sys.stderr)
         print(f"{len(paths)} scripts, {len(problems)} problems")
         return 1 if problems else 0
+
+    if args.command == "merge":
+        from mosvideo.build import merge
+
+        return merge(args.parts, args.out)
 
     if args.command == "record":
         from mosvideo.build import record_only

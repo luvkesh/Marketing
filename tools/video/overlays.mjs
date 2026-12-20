@@ -84,7 +84,7 @@ function html(item) {
         <div class="title">${esc(item.title)}</div>
         <div class="points">${item.points.map((p, i) => `<div class="point" id="p${i}"><span class="dot"></span>${esc(p)}</div>`).join("")}</div></div>`;
     case "caption":
-      return `<div class="pill" id="pill"><span class="bar"></span>${esc(item.text)}</div>`;
+      return `<div class="pill" id="pill">${esc(item.text)}</div>`;
     case "chapter":
       return `<div class="pill chapter" id="pill"><span class="num">${esc(item.number)}</span>${esc(item.text)}</div>`;
     default:

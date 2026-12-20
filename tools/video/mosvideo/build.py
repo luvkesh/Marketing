@@ -106,9 +106,9 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
     rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
     fp = fingerprint(script, rec_dir)
     langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
-    out = args.out / script.id
+    out = args.out / script.id / fp
     if (previous and previous.get("fingerprint") == fp and not args.force
-            and all((out / f"{lang}.mp4").exists() for lang in langs)):
+            and (args.remote or all((out / f"{lang}.mp4").exists() for lang in langs))):
         log(f"{script.id}: nothing changed ({fp}); kept")
         return previous
 
@@ -116,7 +116,7 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
         "id": script.id, "kind": script.kind, "title": script.title, "summary": script.summary,
         "icon": script.icon, "languages": [], "seconds": {}, "bytes": {},
         "chapters": [{"id": c.id, "title": c.title, "start": {}} for c in script.chapters],
-        "fingerprint": fp, "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "path": f"{script.id}/{fp}", "fingerprint": fp, "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": os.environ.get("GITHUB_SHA", ""),
     }
     out.mkdir(parents=True, exist_ok=True)
@@ -161,6 +161,25 @@ def build_one(script: Script, args: argparse.Namespace, previous: dict[str, Any]
     return entry
 
 
+def merge(parts: list[Path], out: Path) -> int:
+    """One manifest from the shards' parts: every video whose script still exists."""
+    known = {p.stem for p in (HERE / "scripts").glob("*.yaml")}
+    by_id: dict[str, Any] = {}
+    for part in parts:
+        for v in json.loads(part.read_text()).get("videos", []):
+            if v["id"] in known:
+                by_id[v["id"]] = v
+    manifest = {
+        "format": 1, "pipeline": PIPELINE_VERSION,
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "videos": [by_id[k] for k in sorted(by_id)],
+    }
+    out.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    missing = sorted(known - set(by_id))
+    log(f"manifest: {len(by_id)} videos; not built yet: {', '.join(missing) or 'none'}")
+    return 0
+
+
 def record_only(script_id: str, web: str) -> int:
     path = HERE / "scripts" / f"{script_id}.yaml"
     problems = check(path, HERE / "fixtures")
@@ -188,6 +207,9 @@ def build(args: argparse.Namespace) -> int:
     scripts_dir = HERE / "scripts"
     paths = [scripts_dir / f"{i}.yaml" if not i.endswith(".yaml") else Path(i) for i in args.ids] or sorted(
         scripts_dir.glob("*.yaml"))
+    if args.shard:
+        k, n = (int(x) for x in args.shard.split("/"))
+        paths = [p for i, p in enumerate(paths) if i % n == k - 1]
     problems = [p for path in paths for p in check(path, HERE / "fixtures")]
     if problems:
         print("\n".join(problems))
@@ -207,7 +229,8 @@ def build(args: argparse.Namespace) -> int:
             continue
         if entry:
             by_id[script.id] = entry
-    known = {load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths}
+    known = {p.stem for p in paths} if args.shard else (
+        {load(p).id for p in sorted(scripts_dir.glob("*.yaml"))} | {load(p).id for p in paths})
     manifest = {
         "format": 1,
         "pipeline": PIPELINE_VERSION,

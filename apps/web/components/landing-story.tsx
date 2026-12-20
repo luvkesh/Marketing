@@ -20,14 +20,6 @@ import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@
 function Mark({ c, size }: { c: StoryChannel; size: number }) {
   if (c.logo) return <ChannelLogo channel={c.logo} size={size} className="sgs-mark" />;
   if (c.icon === "globe") return <Globe size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-web" aria-hidden="true" />;
-  if (!c.icon) {
-    // No logo of its own here: the name's first letter on a plain disc, never a made-up logo.
-    return (
-      <span className="sgs-mark sgs-mark-initial" style={{ width: size, height: size }} aria-hidden="true">
-        {c.name.charAt(0)}
-      </span>
-    );
-  }
   return <CirclePlus size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-more" aria-hidden="true" />;
 }
 
@@ -136,17 +128,14 @@ export function HubSection() {
         </p>
       </div>
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-5xl">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
-          {LIVE.map((h, i) => {
-            const [x, y] = hubLineEnd(i, LIVE.length);
-            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
-          })}
-        </svg>
-        <div className="sgs-hub-core">
-          <BrandGlyph id="sgs-hub-glyph" size={64} />
-          <span>{SITE_NAME}</span>
-        </div>
-        <ul aria-label="Works today" className="sgs-hub-live">
+        <div className="sgs-hub-ring sgm-ring">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
+            {LIVE.map((h, i) => {
+              const [x, y] = hubLineEnd(i, LIVE.length);
+              return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
+            })}
+          </svg>
+          <ul aria-label="Works today" className="sgs-hub-live">
           {LIVE.map((h, i) => {
             const [x, y] = hubPoint(i, LIVE.length, INNER);
             return (
@@ -155,19 +144,26 @@ export function HubSection() {
                 className="sgs-hub-node sgm-hub-node"
                 style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
               >
-                <span className="sgs-hub-mark">
-                  <Mark c={h} size={48} />
-                  <span className="sgs-hub-check" aria-hidden="true">
-                    <Check className="size-3" strokeWidth={3.5} />
+                <span className="sgs-hub-upright">
+                  <span className="sgs-hub-mark">
+                    <Mark c={h} size={48} />
+                    <span className="sgs-hub-check" aria-hidden="true">
+                      <Check className="size-3" strokeWidth={3.5} />
+                    </span>
                   </span>
+                  <span className="sgs-hub-name">{h.name}</span>
                 </span>
-                <span className="sgs-hub-name">{h.name}</span>
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </div>
+        <div className="sgs-hub-core">
+          <BrandGlyph id="sgs-hub-glyph" size={64} />
+          <span>{SITE_NAME}</span>
+        </div>
         <p className="sgs-hub-soon-title">Coming soon</p>
-        <ul aria-label="Coming soon" className="sgs-hub-soon">
+        <ul aria-label="Coming soon" className="sgs-hub-soon sgm-ring-back">
           {SOON.map((h, i) => {
             const [x, y] = hubPoint(i, SOON.length, OUTER);
             return (
@@ -176,10 +172,12 @@ export function HubSection() {
                 className="sgs-hub-node sgs-hub-node-soon sgm-hub-soon"
                 style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
               >
-                <span className="sgs-hub-mark">
-                  <Mark c={h} size={30} />
+                <span className="sgs-hub-upright">
+                  <span className="sgs-hub-mark">
+                    <Mark c={h} size={30} />
+                  </span>
+                  <span className="sgs-hub-name">{h.name}</span>
                 </span>
-                <span className="sgs-hub-name">{h.name}</span>
               </li>
             );
           })}
@@ -204,8 +202,9 @@ const LIVE = HUB.filter((h) => !h.soon);
 const SOON = HUB.filter((h) => h.soon);
 
 /** The two rings, as radii in percent of the stage: channels that work today, then the rest. */
-const INNER: [number, number] = [27, 27];
-const OUTER: [number, number] = [46, 45];
+/** Both are circles on the 16 by 12 stage (so they can turn): the side radius is 12/16 of the top one. */
+const INNER: [number, number] = [21, 28];
+const OUTER: [number, number] = [34.5, 46];
 
 /**
  * Where a line to channel `i` stops: short of the logo, so the line meets its edge and does not

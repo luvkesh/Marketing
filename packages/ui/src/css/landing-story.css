@@ -254,6 +254,18 @@
 .sgs-hub-soon-title {
   display: none;
 }
+/* The inner ring (its lines and channels) as one layer, so it can turn round the centre. */
+.sgs-hub-ring {
+  position: absolute;
+  inset: 0;
+}
+/* A channel's logo and name, kept upright while its ring turns (landing-motion.css). */
+.sgs-hub-upright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
 .sgs-mark-initial {
   display: grid;
   place-items: center;
@@ -278,6 +290,12 @@
   box-shadow: none;
 }
 @media (max-width: 639px) {
+  .sgs-hub-ring {
+    display: contents;
+  }
+  .sgs-hub .sgs-hub-core {
+    order: -1;
+  }
   .sgs-hub-soon-title {
     display: block;
     margin-top: 8px;

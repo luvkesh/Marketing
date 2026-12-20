@@ -103,6 +103,22 @@
   .sg-sky-page::before {
     animation: sgm-drift 28s ease-in-out infinite alternate;
   }
+  /* The hub's two rings turn slowly, in opposite directions (owner, 2026-12-20), with every
+     logo kept upright. On a phone the channels are a grid, so nothing turns there. */
+  @media (min-width: 640px) {
+    .sgm-ring {
+      animation: sgm-turn 140s linear infinite;
+    }
+    .sgm-ring .sgs-hub-upright {
+      animation: sgm-turn-back 140s linear infinite;
+    }
+    .sgm-ring-back {
+      animation: sgm-turn-back 200s linear infinite;
+    }
+    .sgm-ring-back .sgs-hub-upright {
+      animation: sgm-turn 200s linear infinite;
+    }
+  }
   /* The hub's lines flow out from the post to each channel, and the post pulses. */
   .sgs-hub-line {
     animation: sgm-flow 1.1s linear infinite;
@@ -641,6 +657,16 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes sgm-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sgm-turn-back {
+  to {
+    rotate: -360deg;
   }
 }
 @keyframes sgm-node {

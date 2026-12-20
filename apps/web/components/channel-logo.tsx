@@ -45,13 +45,22 @@ export function ChannelLogo({
         </defs>
       ) : null}
       {brand.disc ? <circle cx="12" cy="12" r="10.4" fill={brand.disc} /> : null}
-      <path
-        d={brand.path}
-        fill={gradient ? `url(#${id})` : black ? "currentColor" : brand.color}
-        stroke={brand.outline}
-        strokeWidth={brand.outline ? 1.1 : undefined}
-        strokeLinejoin="round"
-      />
+      {brand.under ? <path d={brand.under} fill={brand.color} /> : null}
+      {brand.layers ? (
+        <g transform="scale(0.5)">
+          {brand.layers.map((l) => (
+            <path key={l.fill} d={l.d} fill={l.fill} />
+          ))}
+        </g>
+      ) : (
+        <path
+          d={brand.path}
+          fill={brand.fill ?? (gradient ? `url(#${id})` : black ? "currentColor" : brand.color)}
+          stroke={brand.outline}
+          strokeWidth={brand.outline ? 1.1 : undefined}
+          strokeLinejoin="round"
+        />
+      )}
       {brand.over ? <path d={brand.over} fill="#ffffff" /> : null}
     </svg>
   );

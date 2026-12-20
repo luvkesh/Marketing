@@ -40,7 +40,8 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   const share = page.getByRole("region", { name: "Share it or print it" });
   const poster = share.getByRole("img", { name: "UPI QR code for Diwali poster" });
   await expect(poster).toBeVisible();
-  expect(await poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // The image is fetched after the page shows, so wait for it to finish loading.
+  await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   const link = await share.getByLabel("Link to share").inputValue();
   expect(link).toMatch(/\/pay\/[A-Za-z0-9_-]{64}$/);
 

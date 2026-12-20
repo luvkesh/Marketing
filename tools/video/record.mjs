@@ -169,8 +169,18 @@ async function main() {
         break;
       case "type": {
         await t.click();
-        await t.fill("");
         const text = expandDates(step.text);
+        // Date and time fields take keys in the browser locale's order (DD/MM/YYYY in
+        // en-IN), so typing ISO dates garbles them: fill those whole.
+        const picker = await t.evaluate(
+          (el) => el instanceof HTMLInputElement && ["date", "time", "datetime-local", "month", "week"].includes(el.type),
+        );
+        if (picker) {
+          await t.fill(text);
+          ev.typing = [];
+          break;
+        }
+        await t.fill("");
         const n = record ? Math.min(MAX_TYPING_SHOTS, Math.max(1, Math.ceil(text.length / 4))) : 1;
         ev.typing = [];
         for (let i = 1; i <= n; i++) {

@@ -20,24 +20,29 @@ export const CHANNELS = [
   "Your website",
 ] as const;
 
-export type Specialist = { role: string; does: string; icon: string };
+/**
+ * `icon` names a picture in the 3D set; `hero` names the specialist's own 3D character in
+ * public/art/heroes (drawn in Figma, 2026-12-20: each agent a green and gold AI superhero doing
+ * its one job).
+ */
+export type Specialist = { role: string; does: string; icon: string; hero: string };
 
 /**
  * The AI team. Each entry is an active agent definition in the API
  * (apps/api/src/mos/agents/definitions); a draft agent is not listed.
  */
 export const TEAM: Specialist[] = [
-  { role: "Strategist", does: "Turns your goals into a plan for the month.", icon: "target" },
-  { role: "Market researcher", does: "Studies your market, rivals and customers.", icon: "binoculars" },
-  { role: "Search analyst", does: "Finds what people search for before they buy.", icon: "search" },
-  { role: "Ideas scout", does: "Spots what is worth talking about next.", icon: "lightbulb" },
-  { role: "Copywriter", does: "Writes pages, emails and ads in your voice.", icon: "notebook-pen" },
-  { role: "Social writer", does: "Shapes each piece for every channel.", icon: "smartphone" },
-  { role: "Brand guardian", does: "Checks every word against your rules.", icon: "shield-check" },
-  { role: "SEO strategist", does: "Lines up the fixes your website needs.", icon: "globe" },
-  { role: "Community manager", does: "Sorts every comment and drafts your reply.", icon: "messages-square" },
-  { role: "Data analyst", does: "Explains your numbers in plain words.", icon: "chart-column" },
-  { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot" },
+  { role: "Strategist", does: "Turns your goals into a plan for the month.", icon: "target", hero: "strategist" },
+  { role: "Market researcher", does: "Studies your market, rivals and customers.", icon: "binoculars", hero: "researcher" },
+  { role: "Search analyst", does: "Finds what people search for before they buy.", icon: "search", hero: "search" },
+  { role: "Ideas scout", does: "Spots what is worth talking about next.", icon: "lightbulb", hero: "ideas" },
+  { role: "Copywriter", does: "Writes pages, emails and ads in your voice.", icon: "notebook-pen", hero: "copywriter" },
+  { role: "Social writer", does: "Shapes each piece for every channel.", icon: "smartphone", hero: "social" },
+  { role: "Brand guardian", does: "Checks every word against your rules.", icon: "shield-check", hero: "brand" },
+  { role: "SEO strategist", does: "Lines up the fixes your website needs.", icon: "globe", hero: "seo" },
+  { role: "Community manager", does: "Sorts every comment and drafts your reply.", icon: "messages-square", hero: "community" },
+  { role: "Data analyst", does: "Explains your numbers in plain words.", icon: "chart-column", hero: "data" },
+  { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot", hero: "assistant" },
 ];
 
 /** `icon` names a picture in the app's 3D set (public/art/icons). */

@@ -6,6 +6,7 @@
 @import "tw-animate-css";
 @import "./css/app.css";
 @import "./css/calendar.css";
+@import "./css/setup.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */

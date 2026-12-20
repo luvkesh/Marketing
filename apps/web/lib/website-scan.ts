@@ -61,6 +61,9 @@ export const SOCIAL_LABEL: Record<string, string> = {
   tiktok: "TikTok",
   pinterest: "Pinterest",
   threads: "Threads",
+  whatsapp: "WhatsApp",
+  app_store: "App Store",
+  google_play: "Google Play",
 };
 
 export function priceShown(p: { price_minor: number | null; currency: string | null }): string {

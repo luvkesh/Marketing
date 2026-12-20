@@ -5275,6 +5275,15 @@
             "title": "Colors",
             "type": "array"
           },
+          "countries": {
+            "default": [],
+            "description": "Two-letter country codes from the site's address or area served.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
           "description": {
             "anyOf": [
               {
@@ -5299,6 +5308,24 @@
               "$ref": "#/components/schemas/BrandScanImageOut"
             },
             "title": "Images",
+            "type": "array"
+          },
+          "kinds": {
+            "default": [],
+            "description": "schema.org types of the business, such as TravelAgency.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Language codes the pages declare, such as en or hi.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
             "type": "array"
           },
           "logos": {
@@ -12237,6 +12264,19 @@
             ],
             "title": "Industry"
           },
+          "instagram": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "pattern": "^[A-Za-z0-9._]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instagram"
+          },
           "languages": {
             "default": [],
             "items": {
@@ -12333,6 +12373,18 @@
             },
             "title": "Weaknesses",
             "type": "array"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
           }
         },
         "title": "CompanyProfileContent",

@@ -104,7 +104,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   research: "search",
   knowledge: "library",
 
-  website: "globe",
+  website: "palette",
   "page-tests": "flask-conical",
   community: "messages-square",
   conversations: "message-circle",
@@ -148,8 +148,9 @@ export const PAGE_ART: Record<string, ArtName> = {
 
 /** Setup steps; a step added later falls back to sparkles. */
 export const STEP_ART: Record<string, ArtName> = {
+  start: "sparkles",
   business: "building",
-  website: "globe",
+  website: "palette",
   goals: "target",
   competitors: "binoculars",
   ads: "megaphone",

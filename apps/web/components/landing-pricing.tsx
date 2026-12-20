@@ -57,7 +57,7 @@ export function PricingSection() {
             className={`${p.popular ? "sg-frame" : "sg-card overflow-visible"} relative flex flex-col rounded-[28px] p-8`}
           >
             {p.popular ? (
-              <span className="sg-tag absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-4 py-1.5 text-sm">
+              <span className="sg-tag absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-6! py-2! text-base! tracking-wide">
                 Popular
               </span>
             ) : null}

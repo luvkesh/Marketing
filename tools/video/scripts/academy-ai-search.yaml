@@ -1,0 +1,139 @@
+format: 1
+id: academy-ai-search
+kind: academy
+title:
+  en: Be the answer in AI search
+  hi: AI सर्च में जवाब बनिए
+summary:
+  en: ChatGPT, Gemini and Perplexity quote clear, factual pages. How to be one of them.
+  hi: ChatGPT, Gemini और Perplexity साफ़ और तथ्य वाले पेजों का हवाला देते हैं। उनमें से एक कैसे बनें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: sparkles
+
+chapters:
+  - id: what-changed
+    title: { en: A new kind of search, hi: सर्च का नया तरीका }
+    scenes:
+      - id: ai-answers
+        type: card
+        card:
+          title: { en: Answers instead of links, hi: लिंक की जगह जवाब }
+          points:
+            - { en: People ask AI tools full questions, hi: लोग AI से पूरे सवाल पूछते हैं }
+            - { en: The tool writes one answer, hi: AI एक जवाब लिखकर देता है }
+            - { en: It links to the pages it used, hi: "जिन पेजों से लिया, उनके लिंक देता है" }
+          icon: sparkles
+        say:
+          - en: More and more people ask an AI tool, such as ChatGPT, Gemini, Perplexity, or Google's own AI answers, instead of scrolling through links.
+            hi: अब बहुत से लोग लिंक देखते रहने के बजाय किसी एआई टूल से पूछते हैं, जैसे चैटजीपीटी, जेमिनी, परप्लेक्सिटी, या गूगल के अपने एआई जवाब।
+          - en: They type a whole question, like which hill station suits a family with small children in May. The tool writes one answer, and links to the pages it drew from.
+            hi: वे पूरा सवाल लिखते हैं, जैसे मई में छोटे बच्चों वाले परिवार के लिए कौन-सा हिल स्टेशन ठीक रहेगा। टूल एक जवाब लिखता है, और उन पेजों के लिंक देता है जिनसे उसने जानकारी ली।
+          - en: So how do you become one of those pages?
+            hi: तो आप उन पेजों में से एक कैसे बनें?
+      - id: still-seo
+        type: card
+        card:
+          title: { en: It's still good SEO, hi: यह अब भी अच्छा SEO ही है }
+          points:
+            - { en: Google's AI answers use its usual search, hi: Google के AI जवाब उसी के सर्च पर टिके हैं }
+            - { en: No special file or code needed, hi: कोई ख़ास फ़ाइल या कोड ज़रूरी नहीं }
+            - { en: Pages must be open to search crawlers, hi: पेज सर्च क्रॉलर के लिए खुले हों }
+          icon: search
+        say:
+          - en: Here's the good news. Google says its AI answers are built on its normal search systems, so the same good practice applies. You don't need a special file or new code for them.
+            hi: अच्छी ख़बर यह है। गूगल कहता है कि उसके एआई जवाब उसके सामान्य सर्च सिस्टम पर बने हैं, इसलिए वही अच्छे तरीके काम आते हैं। इनके लिए किसी ख़ास फ़ाइल या नए कोड की ज़रूरत नहीं है।
+          - en: Your pages do need to be open to search crawlers. ChatGPT, for example, can't show your site in its search answers if your site blocks OpenAI's search crawler.
+            hi: लेकिन आपके पेज सर्च क्रॉलर के लिए खुले होने चाहिए। जैसे, अगर आपकी साइट ओपनएआई के सर्च क्रॉलर को रोकती है, तो चैटजीपीटी अपने सर्च जवाबों में आपकी साइट नहीं दिखा सकता।
+
+  - id: pages-worth-quoting
+    title: { en: Pages worth quoting, hi: हवाला देने लायक पेज }
+    scenes:
+      - id: clear-facts
+        type: card
+        card:
+          title: { en: Clear and factual, hi: साफ़ और तथ्य वाले }
+          points:
+            - { en: Say the answer plainly and early, hi: जवाब सीधा और पहले कहिए }
+            - { en: "Exact details: prices, dates, places", hi: "सटीक ब्योरा: दाम, तारीख़, जगह" }
+            - { en: Clear headings for each question, hi: हर सवाल की साफ़ हेडिंग }
+            - { en: Facts kept up to date, hi: ताज़ा रखी गई जानकारी }
+          icon: lightbulb
+        say:
+          - en: AI tools look for a clear statement they can rely on. So say the answer plainly, near the top, in a full sentence.
+            hi: एआई टूल ऐसी साफ़ बात ढूँढते हैं जिस पर भरोसा कर सकें। इसलिए जवाब सीधे, ऊपर ही, पूरे वाक्य में लिखिए।
+          - en: Be exact. What's included, how many nights, which months, and the price from. Then keep those facts current.
+            hi: सटीक रहिए। क्या-क्या शामिल है, कितनी रातें, कौन-से महीने, और दाम कहाँ से शुरू होता है। फिर इन बातों को ताज़ा रखिए।
+          - en: A short list of common questions with direct answers helps both people and AI tools find what they need.
+            hi: आम सवालों की एक छोटी लिस्ट, सीधे जवाबों के साथ, लोगों और एआई टूल दोनों को ज़रूरी बात ढूँढने में मदद करती है।
+      - id: first-hand
+        type: card
+        card:
+          title: { en: Say what only you can, hi: वह कहिए जो सिर्फ़ आप कह सकते हैं }
+          points:
+            - { en: Your own experience and photos, hi: अपना अनुभव और अपनी फ़ोटो }
+            - { en: "Who you are, where, how to reach you", hi: "आप कौन हैं, कहाँ हैं, कैसे मिलें" }
+            - { en: A complete Google Business Profile, hi: पूरी भरी Google Business Profile }
+            - { en: Honest mentions you have earned, hi: सच में कमाया गया ज़िक्र }
+          icon: badge-check
+        say:
+          - en: Google's guidance asks for original, first-hand content, things that go beyond what everyone already knows. Tell people what you've seen on the ground.
+            hi: गूगल की सलाह है कि कंटेंट अपना और ख़ुद के अनुभव से हो, यानी ऐसी बातें जो हर कोई पहले से नहीं जानता। लोगों को बताइए कि आपने वहाँ जाकर क्या देखा।
+          - en: Make it plain who you are and how to reach you, and keep your Google Business Profile complete, since it can feed local answers too.
+            hi: साफ़ बताइए कि आप कौन हैं और आपसे कैसे संपर्क करें, और अपनी गूगल बिज़नेस प्रोफ़ाइल पूरी रखिए, क्योंकि लोकल जवाबों में वह भी काम आ सकती है।
+
+  - id: mistakes-and-routine
+    title: { en: Mistakes and a routine, hi: ग़लतियाँ और एक रूटीन }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: What to skip, hi: क्या न करें }
+          points:
+            - { en: Hundreds of pages for every phrasing, hi: हर तरह के सवाल के लिए सैकड़ों पेज }
+            - { en: Rewriting everything "for AI", hi: सब कुछ "AI के लिए" दोबारा लिखना }
+            - { en: Fake or paid mentions, hi: नक़ली या पैसे देकर करवाया ज़िक्र }
+            - { en: Expecting a promise of placement, hi: जगह मिलने की गारंटी मानना }
+          icon: flame
+        say:
+          - en: Don't make hundreds of pages for every way a question can be asked. Google treats that as spam, and it says rewriting everything for AI isn't needed.
+            hi: किसी सवाल को पूछने के हर तरीके के लिए सैकड़ों पेज मत बनाइए। गूगल इसे स्पैम मानता है, और वह कहता है कि सब कुछ एआई के लिए दोबारा लिखने की ज़रूरत नहीं है।
+          - en: Skip paid or fake mentions too. And remember that no one can promise you'll be quoted. You can only be the clearest, most useful page on the topic.
+            hi: पैसे देकर या नक़ली ज़िक्र से भी बचिए। और याद रखिए, कोई गारंटी नहीं दे सकता कि आपका हवाला दिया ही जाएगा। आप बस उस विषय का सबसे साफ़ और काम का पेज बन सकते हैं।
+          - en: Your time is better spent on one really good page.
+            hi: आपका समय एक सच में अच्छे पेज पर लगाना बेहतर है।
+      - id: routine
+        type: card
+        card:
+          title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
+          points:
+            - { en: Ask an AI tool a customer's question, hi: AI से ग्राहक वाला सवाल पूछिए }
+            - { en: See which pages it quotes, hi: देखिए वह किन पेजों का हवाला देता है }
+            - { en: Improve your page on that question, hi: उस सवाल पर अपना पेज सुधारिए }
+          icon: list-checks
+        say:
+          - en: Here's a routine. Each week, ask an AI tool one question your customers really ask, and look at which pages it quotes.
+            hi: यह रहा एक रूटीन। हर हफ़्ते किसी एआई टूल से एक ऐसा सवाल पूछिए जो आपके ग्राहक सच में पूछते हैं, और देखिए वह किन पेजों का हवाला देता है।
+          - en: What do those pages say that yours doesn't? Add it to your page, in your own words, with your own facts.
+            hi: वे पेज ऐसा क्या कहते हैं जो आपका पेज नहीं कहता? वह अपने पेज पर जोड़िए, अपने शब्दों में, अपनी जानकारी के साथ।
+          - en: Then check that your own pages are still correct, because an old price quoted by an AI tool is still your old price.
+            hi: फिर देखिए कि आपके अपने पेज अब भी सही हैं, क्योंकि एआई टूल ने अगर पुराना दाम बताया, तो वह आपका ही पुराना दाम है।
+
+  - id: try-it
+    title: { en: Try it, hi: आज़माइए }
+    scenes:
+      - id: website-page
+        type: app
+        route: /website
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Website page is where you add your site, through the tool it's edited in, such as WordPress.
+            hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं, उस टूल के ज़रिए जिसमें साइट बदली जाती है, जैसे वर्डप्रेस।
+          - en: Then every page you improve is drafted, checked and approved by someone who didn't write it, before it goes live.
+            hi: फिर आप जो भी पेज सुधारते हैं, वह ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
+        steps:
+          - { do: ring, target: { role: heading, name: Website }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Add a site }, scale: 1.5, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: ring, target: { text: Every change is drafted }, line: 1 }

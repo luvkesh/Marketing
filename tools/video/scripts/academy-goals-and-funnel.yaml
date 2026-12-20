@@ -1,0 +1,156 @@
+format: 1
+id: academy-goals-and-funnel
+kind: academy
+title:
+  en: Set goals that lead to sales
+  hi: ऐसे लक्ष्य तय करें जो बिक्री तक ले जाएँ
+summary:
+  en: How people go from never having heard of you to buying, and the one goal to set for each step.
+  hi: लोग आपके बारे में कभी न सुनने से लेकर खरीदने तक कैसे पहुँचते हैं, और हर कदम के लिए कौन-सा एक लक्ष्य रखें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: target
+
+chapters:
+  - id: the-path
+    title: { en: "The path to a sale", hi: "बिक्री तक का रास्ता" }
+    scenes:
+      - id: stranger-to-customer
+        type: card
+        card:
+          title: { en: "From stranger to customer", hi: "अजनबी से ग्राहक तक" }
+          points:
+            - { en: "They find out about you", hi: "उन्हें आपके बारे में पता चलता है" }
+            - { en: "They compare their options", hi: "वे अलग-अलग विकल्पों की तुलना करते हैं" }
+            - { en: "They buy", hi: "वे खरीदते हैं" }
+            - { en: "They come back", hi: "वे दोबारा आते हैं" }
+            - { en: "They recommend you", hi: "वे दूसरों को आपके बारे में बताते हैं" }
+          icon: compass
+        say:
+          - en: Nobody buys from a business they have never heard of. People move through a few steps first, and marketers call that path a funnel.
+            hi: जिस बिज़नेस के बारे में कभी सुना ही नहीं, उससे कोई नहीं खरीदता। लोग पहले कुछ कदमों से गुज़रते हैं, और मार्केटिंग में इस रास्ते को फ़नल कहते हैं।
+          - en: First they find out that you exist. Then they compare you with others, and some of them buy.
+            hi: पहले उन्हें पता चलता है कि आप हैं। फिर वे आपकी तुलना दूसरों से करते हैं, और उनमें से कुछ खरीद लेते हैं।
+          - en: The best customers come back, and tell their friends about you.
+            hi: सबसे अच्छे ग्राहक दोबारा आते हैं, और अपने दोस्तों को भी आपके बारे में बताते हैं।
+      - id: fewer-at-each-step
+        type: card
+        card:
+          title: { en: "Fewer people at each step", hi: "हर कदम पर कम लोग" }
+          points:
+            - { en: "Many hear of you, fewer compare", hi: "सुनते बहुत लोग हैं, तुलना कम करते हैं" }
+            - { en: "Fewer still buy", hi: "खरीदते उससे भी कम हैं" }
+            - { en: "Each step needs its own message", hi: "हर कदम के लिए अलग संदेश चाहिए" }
+          icon: magnet
+        say:
+          - en: At every step, fewer people carry on. That is normal, and it is why a funnel is wide at the top and narrow at the bottom.
+            hi: हर कदम पर कुछ लोग पीछे छूट जाते हैं। यह आम बात है, इसीलिए फ़नल ऊपर से चौड़ा और नीचे से पतला होता है।
+          - en: So where do people drop off for you? A travel company like Sunrise Holidays might get plenty of enquiries, but too few bookings.
+            hi: तो आपके यहाँ लोग कहाँ छूट रहे हैं? सनराइज़ हॉलिडेज़ जैसी ट्रैवल कंपनी के पास पूछताछ तो खूब आ सकती है, पर बुकिंग कम।
+
+  - id: one-goal-per-step
+    title: { en: "One goal for each step", hi: "हर कदम का एक लक्ष्य" }
+    scenes:
+      - id: goal-per-step
+        type: card
+        card:
+          title: { en: "What to count at each step", hi: "हर कदम पर क्या गिनें" }
+          points:
+            - { en: "Finding out: new people who see you", hi: "पता चलना: कितने नए लोग आपको देखते हैं" }
+            - { en: "Comparing: visits and enquiries", hi: "तुलना: वेबसाइट विज़िट और पूछताछ" }
+            - { en: "Buying: bookings or sales", hi: "खरीदना: बुकिंग या बिक्री" }
+            - { en: "Coming back: customers who buy again", hi: "दोबारा आना: जो ग्राहक फिर से खरीदें" }
+            - { en: "Recommending: reviews and referrals", hi: "सिफ़ारिश: रिव्यू और रेफ़रल" }
+          icon: list-checks
+        say:
+          - en: Each step has its own goal, and its own number that shows whether it is working.
+            hi: हर कदम का अपना लक्ष्य होता है, और अपना एक नंबर, जो बताता है कि बात बन रही है या नहीं।
+          - en: For finding out, count how many new people see you. For comparing, count website visits and enquiries.
+            hi: पता चलने के कदम पर गिनें कि कितने नए लोग आपको देखते हैं। तुलना के कदम पर वेबसाइट विज़िट और पूछताछ गिनें।
+          - en: For buying, count bookings or sales. And for coming back, count the customers who buy from you again.
+            hi: खरीदने के कदम पर बुकिंग या बिक्री गिनें। और दोबारा आने के कदम पर वे ग्राहक गिनें जो आपसे फिर खरीदते हैं।
+      - id: good-goal
+        type: card
+        card:
+          title: { en: "What makes a good goal", hi: "अच्छा लक्ष्य कैसा होता है" }
+          points:
+            - { en: "One main number that proves it", hi: "एक मुख्य नंबर जो इसे साबित करे" }
+            - { en: "Where that number is today", hi: "आज वह नंबर कहाँ है" }
+            - { en: "A target and a date", hi: "एक टारगेट और एक तारीख" }
+            - { en: "A limit, such as a monthly budget", hi: "एक सीमा, जैसे महीने का बजट" }
+          icon: target
+        say:
+          - en: A good goal is more than a wish. It has one main number, and you know where that number stands today.
+            hi: अच्छा लक्ष्य सिर्फ़ एक इच्छा नहीं होता। उसका एक मुख्य नंबर होता है, और आपको पता होता है कि आज वह नंबर कहाँ है।
+          - en: Then add a target and a date, such as more bookings by the end of the season. And add a limit you will not cross, like a monthly budget.
+            hi: फिर एक टारगेट और तारीख जोड़ें, जैसे सीज़न खत्म होने तक ज़्यादा बुकिंग। और एक सीमा भी तय करें जिसे आप पार नहीं करेंगे, जैसे महीने का बजट।
+          - en: Without a starting point, how would you ever know that things got better?
+            hi: अगर शुरुआत का नंबर ही नहीं पता, तो आपको कैसे पता चलेगा कि हालात बेहतर हुए?
+      - id: example-goals
+        type: card
+        card:
+          title: { en: "Goals for Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़ के लक्ष्य" }
+          points:
+            - { en: "Be seen by more families", hi: "ज़्यादा परिवारों तक पहुँचना" }
+            - { en: "More enquiries from the website", hi: "वेबसाइट से ज़्यादा पूछताछ" }
+            - { en: "More bookings this season", hi: "इस सीज़न में ज़्यादा बुकिंग" }
+          icon: compass
+        say:
+          - en: Here is how that could look for Sunrise Holidays. Their real goal is more bookings this season, so that is the one that matters most.
+            hi: सनराइज़ हॉलिडेज़ के लिए यह कुछ ऐसा दिख सकता है। उनका असली लक्ष्य है इस सीज़न में ज़्यादा बुकिंग, इसलिए वही सबसे ज़रूरी है।
+          - en: But bookings only come from enquiries, and enquiries only come from people who have seen them. So they keep an eye on those two steps as well.
+            hi: पर बुकिंग पूछताछ से आती है, और पूछताछ उन्हीं लोगों से आती है जिन्होंने उन्हें देखा है। इसलिए वे इन दोनों कदमों पर भी नज़र रखते हैं।
+
+  - id: mistakes-and-routine
+    title: { en: "Mistakes and a weekly check", hi: "आम गलतियाँ और हफ़्ते की जाँच" }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "Counting likes instead of sales", hi: "बिक्री की जगह लाइक गिनना" }
+            - { en: "Too many goals at once", hi: "एक साथ बहुत सारे लक्ष्य" }
+            - { en: "No starting number", hi: "शुरुआत का कोई नंबर नहीं" }
+            - { en: "Changing goals every week", hi: "हर हफ़्ते लक्ष्य बदलना" }
+          icon: flame
+        say:
+          - en: The most common mistake is chasing numbers that feel good, like likes, while bookings stay flat. Likes are fine, but only as a step on the way to a sale.
+            hi: सबसे आम गलती है ऐसे नंबरों के पीछे भागना जो देखने में अच्छे लगते हैं, जैसे लाइक, जबकि बुकिंग वहीं की वहीं रहती है। लाइक ठीक हैं, पर सिर्फ़ बिक्री के रास्ते के एक कदम की तरह।
+          - en: Another is setting ten goals at once. Start with one or two, and decide which one matters most.
+            hi: दूसरी गलती है एक साथ दस लक्ष्य रख लेना। एक या दो से शुरू करें, और तय करें कि सबसे ज़रूरी कौन-सा है।
+      - id: weekly-check
+        type: card
+        card:
+          title: { en: "A simple weekly check", hi: "हफ़्ते की आसान जाँच" }
+          points:
+            - { en: "Look at each goal's number", hi: "हर लक्ष्य का नंबर देखें" }
+            - { en: "Find the step where people drop off", hi: "वह कदम ढूँढें जहाँ लोग छूट रहे हैं" }
+            - { en: "Change one thing there", hi: "वहाँ एक चीज़ बदलें" }
+            - { en: "Look again next week", hi: "अगले हफ़्ते फिर देखें" }
+          icon: calendar
+        say:
+          - en: Once a week, look at the number for each goal. Find the step where most people drop off, and change one thing there.
+            hi: हफ़्ते में एक बार हर लक्ष्य का नंबर देखें। वह कदम ढूँढें जहाँ सबसे ज़्यादा लोग छूट रहे हैं, और वहाँ एक चीज़ बदलें।
+          - en: Then give it a week and look again. Small, steady changes teach you more than big, sudden ones!
+            hi: फिर एक हफ़्ता रुककर दोबारा देखें। छोटे, लगातार बदलाव बड़े और अचानक बदलावों से ज़्यादा सिखाते हैं!
+
+  - id: try-it
+    title: { en: "Try it", hi: "आज़माकर देखें" }
+    scenes:
+      - id: goals-page
+        type: app
+        route: /objectives
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Goals page is where you write down what marketing should achieve, and which goal matters most.
+            hi: AutoGrow X में Goals पेज पर आप लिखते हैं कि मार्केटिंग से क्या हासिल करना है, और कौन-सा लक्ष्य सबसे ज़रूरी है।
+            speak: { hi: "ऑटोग्रो एक्स में गोल्स पेज पर आप लिखते हैं कि मार्केटिंग से क्या हासिल करना है, और कौन-सा लक्ष्य सबसे ज़रूरी है।" }
+          - en: Add a goal with its kind, its dates and a limit to respect, and your AI team plans its work around it.
+            hi: एक लक्ष्य जोड़ें, उसका प्रकार, तारीखें और एक सीमा बताएँ, और आपकी AI टीम अपना काम उसी के आसपास प्लान करती है।
+            speak: { hi: "एक लक्ष्य जोड़ें, उसका प्रकार, तारीखें और एक सीमा बताएँ, और आपकी एआई टीम अपना काम उसी के आसपास प्लान करती है।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Goals, exact: true }, line: 0 }
+          - { do: ring, target: { text: No goals yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Add a goal }, scale: 1.4, line: 1 }

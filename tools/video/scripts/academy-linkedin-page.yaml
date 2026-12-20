@@ -1,0 +1,144 @@
+format: 1
+id: academy-linkedin-page
+kind: academy
+title:
+  en: A LinkedIn page people follow
+  hi: ऐसा लिंक्डइन पेज जिसे लोग फ़ॉलो करें
+summary:
+  en: What to post as a company, and why posts from people often reach further.
+  hi: कंपनी के तौर पर क्या पोस्ट करें, और लोगों की पोस्ट अक्सर ज़्यादा दूर तक क्यों पहुँचती हैं।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: building
+
+chapters:
+  - id: why-linkedin
+    title: { en: What LinkedIn is for, hi: लिंक्डइन किस लिए है }
+    scenes:
+      - id: what-it-is
+        type: card
+        card:
+          title: { en: Where work and trust meet, hi: जहाँ काम और भरोसा मिलते हैं }
+          points:
+            - { en: People here are thinking about work, hi: यहाँ लोग काम के बारे में सोच रहे होते हैं }
+            - { en: Buyers check you before they call, hi: ग्राहक फ़ोन करने से पहले आपको परखते हैं }
+            - { en: Future staff check you too, hi: भविष्य के कर्मचारी भी आपको देखते हैं }
+            - { en: Your Page is your company's profile, hi: आपका पेज आपकी कंपनी की प्रोफ़ाइल है }
+          icon: handshake
+        say:
+          - en: LinkedIn is where people go when they are thinking about work. They look for partners, suppliers and jobs, and they check who is behind a business.
+            hi: लिंक्डइन वह जगह है जहाँ लोग काम के बारे में सोचते हुए आते हैं। वे पार्टनर, सप्लायर और नौकरियाँ ढूँढते हैं, और देखते हैं कि किसी बिज़नेस के पीछे कौन है।
+          - en: For a travel company like Sunrise Holidays, that might be a company planning a team offsite, or a hotel looking for a partner.
+            hi: सनराइज़ हॉलिडेज़ जैसी ट्रैवल कंपनी के लिए, यह कोई कंपनी हो सकती है जो टीम आउटिंग की योजना बना रही है, या कोई होटल जो पार्टनर ढूँढ रहा है।
+          - en: Your LinkedIn Page is your company's profile there. So what makes people follow one?
+            hi: लिंक्डइन पेज वहाँ आपकी कंपनी की प्रोफ़ाइल है। तो लोग किसी पेज को फ़ॉलो क्यों करते हैं?
+
+  - id: complete-page
+    title: { en: A complete Page, hi: एक पूरा पेज }
+    scenes:
+      - id: page-basics
+        type: card
+        card:
+          title: { en: Fill in every part, hi: हर हिस्सा भरें }
+          points:
+            - { en: A clear logo and a cover image, hi: साफ़ लोगो और एक कवर इमेज }
+            - { en: An overview in the words people search, hi: ओवरव्यू उन शब्दों में जो लोग खोजते हैं }
+            - { en: "Website, location, industry, size", hi: "वेबसाइट, लोकेशन, इंडस्ट्री, साइज़" }
+            - { en: One button that says what to do next, hi: एक बटन जो बताए कि आगे क्या करना है }
+          icon: badge-check
+        say:
+          - en: Start by filling in every part of the Page. Add a clear logo, a cover image, your website, your location and your industry.
+            hi: शुरुआत पेज का हर हिस्सा भरकर करें। साफ़ लोगो, कवर इमेज, अपनी वेबसाइट, लोकेशन और इंडस्ट्री जोड़ें।
+          - en: Write the overview in the words your customers would search for, such as corporate travel or group tours, not in slogans.
+            hi: ओवरव्यू उन शब्दों में लिखें जो आपके ग्राहक खोजेंगे, जैसे कॉर्पोरेट ट्रैवल या ग्रुप टूर, नारों में नहीं।
+          - en: LinkedIn also lets you add a button, such as Visit website or Contact us. Choose the one next step you want.
+            hi: लिंक्डइन आपको एक बटन जोड़ने भी देता है, जैसे विज़िट वेबसाइट या कॉन्टैक्ट अस। वह एक अगला कदम चुनें जो आप चाहते हैं।
+
+  - id: what-to-post
+    title: { en: What to post, hi: क्या पोस्ट करें }
+    scenes:
+      - id: company-posts
+        type: card
+        card:
+          title: { en: Posts worth following, hi: फ़ॉलो करने लायक पोस्ट }
+          points:
+            - { en: Useful know-how from your work, hi: अपने काम से काम की जानकारी }
+            - { en: Behind the scenes of the team, hi: टीम के पर्दे के पीछे की झलक }
+            - { en: Shout-outs to colleagues, hi: साथियों की तारीफ़ }
+            - { en: "Customer stories, with permission", hi: "ग्राहकों की कहानियाँ, उनकी इजाज़त से" }
+            - { en: "A picture or a short PDF, not a wall of text", hi: "फ़ोटो या छोटी पीडीएफ़, लंबा टेक्स्ट नहीं" }
+          icon: lightbulb
+        say:
+          - en: Post what a professional would want to read. Share something useful from your work, like how to plan a visa for a group trip.
+            hi: वह पोस्ट करें जो किसी प्रोफ़ेशनल को पढ़ने में अच्छा लगे। अपने काम से कुछ काम की बात बताएँ, जैसे किसी ग्रुप ट्रिप के लिए वीज़ा की तैयारी कैसे करें।
+          - en: Show the people behind the business, thank a colleague by name, and tell a customer's story when they have said yes.
+            hi: बिज़नेस के पीछे के लोगों को दिखाएँ, किसी साथी का नाम लेकर शुक्रिया करें, और ग्राहक की कहानी तभी बताएँ जब उन्होंने हाँ कहा हो।
+          - en: Add a picture to most posts. A few slides as a PDF work well for step by step advice.
+            hi: ज़्यादातर पोस्ट में एक फ़ोटो जोड़ें। कदम-दर-कदम सलाह के लिए पीडीएफ़ में कुछ स्लाइड अच्छी रहती हैं।
+      - id: people-reach
+        type: card
+        card:
+          title: { en: Why people reach further, hi: लोग ज़्यादा दूर तक क्यों पहुँचते हैं }
+          points:
+            - { en: Many follow people before companies, hi: कई लोग कंपनियों से पहले लोगों को फ़ॉलो करते हैं }
+            - { en: Each person has their own network, hi: हर व्यक्ति का अपना नेटवर्क है }
+            - { en: A face and a name feel trustworthy, hi: चेहरा और नाम भरोसेमंद लगते हैं }
+            - { en: Let your team share the Page's best posts, hi: पेज की सबसे अच्छी पोस्ट टीम को शेयर करने दें }
+          icon: users
+        say:
+          - en: Here is the surprising part. A post from a person often reaches further than the same post from a company Page.
+            hi: अब एक दिलचस्प बात। किसी व्यक्ति की पोस्ट अक्सर उसी पोस्ट से ज़्यादा दूर तक पहुँचती है जो कंपनी के पेज से आती है।
+          - en: Many people follow people before they follow companies, and each of your team has a network the Page does not.
+            hi: कई लोग कंपनियों से पहले लोगों को फ़ॉलो करते हैं, और आपकी टीम के हर व्यक्ति का अपना नेटवर्क है जो पेज के पास नहीं है।
+          - en: So treat the Page as home base, and invite your team to share its best posts in their own words.
+            hi: इसलिए पेज को अपना घर मानें, और अपनी टीम से कहें कि वे इसकी सबसे अच्छी पोस्ट अपने शब्दों में शेयर करें।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: Only offers and adverts, hi: सिर्फ़ ऑफ़र और विज्ञापन }
+            - { en: A long row of hashtags, hi: हैशटैग की लंबी लाइन }
+            - { en: Posting and never replying, hi: पोस्ट करना पर कभी जवाब न देना }
+            - { en: "Busy months, then silence", hi: "कुछ महीने खूब, फिर चुप्पी" }
+          icon: circle-pause
+        say:
+          - en: A few mistakes are easy to avoid. A Page that only posts offers feels like a notice board, and nobody follows a notice board.
+            hi: कुछ गलतियों से बचना आसान है। जो पेज सिर्फ़ ऑफ़र डालता है वह नोटिस बोर्ड जैसा लगता है, और नोटिस बोर्ड को कोई फ़ॉलो नहीं करता।
+          - en: Use a few hashtags that fit, not a long row. Reply when people comment, and keep a steady pace rather than bursts.
+            hi: कुछ सही हैशटैग लगाएँ, लंबी लाइन नहीं। लोग कमेंट करें तो जवाब दें, और एक जैसी रफ़्तार रखें, कभी बहुत ज़्यादा और कभी कुछ नहीं, ऐसा नहीं।
+
+  - id: routine
+    title: { en: Your weekly routine, hi: आपका हफ़्ते का रूटीन }
+    scenes:
+      - id: weekly
+        type: card
+        card:
+          title: { en: Once a week, hi: हफ़्ते में एक बार }
+          points:
+            - { en: Post at least one useful update, hi: कम से कम एक काम की पोस्ट डालें }
+            - { en: Reply to every comment, hi: हर कमेंट का जवाब दें }
+            - { en: Share one post with your team, hi: एक पोस्ट अपनी टीम से शेयर करें }
+            - { en: See which posts got real replies, hi: देखें किन पोस्ट पर सच में जवाब आए }
+          icon: calendar
+        say:
+          - en: Here is a simple routine. Once a week, post one useful update, and reply to everyone who commented.
+            hi: एक आसान रूटीन यह है। हफ़्ते में एक बार, एक काम की पोस्ट डालें, और कमेंट करने वाले हर व्यक्ति को जवाब दें।
+          - en: It helps to plan the next few weeks of topics in one sitting, so a busy week never means an empty Page.
+            hi: अगले कुछ हफ़्तों के विषय एक साथ बैठकर तय कर लेना अच्छा रहता है, ताकि व्यस्त हफ़्ते में भी पेज खाली न रहे।
+          - en: Ask your team to share the post that matters most. Then look at which posts started real conversations, and do more of those!
+            hi: अपनी टीम से सबसे ज़रूरी पोस्ट शेयर करने को कहें। फिर देखें किन पोस्ट से सच में बातचीत शुरू हुई, और वैसी ही और पोस्ट करें!
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        say:
+          - en: In AutoGrow X, posts are made in Studio. Your AI team goes from a brief, to a main version, to a version for each channel.
+            hi: ऑटोग्रो एक्स में पोस्ट स्टूडियो में बनती हैं। आपकी एआई टीम ब्रीफ़ से एक मुख्य वर्ज़न बनाती है, और फिर हर चैनल के लिए एक वर्ज़न।
+          - en: Every version goes through checks, and nobody approves their own work. Your first brief will appear right here.
+            hi: हर वर्ज़न की जाँच होती है, और कोई भी अपना काम खुद मंज़ूर नहीं करता। आपका पहला ब्रीफ़ यहीं दिखेगा।
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: zoom, target: { text: No briefs yet }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

@@ -1,0 +1,150 @@
+format: 1
+id: academy-posting-rhythm
+kind: academy
+title:
+  en: Post on a steady rhythm
+  hi: एक तय लय में पोस्ट करें
+summary:
+  en: A rhythm you can keep beats bursts of effort. How to plan a month.
+  hi: "जो लय आप निभा सकें, वह कभी-कभार की भागदौड़ से बेहतर है। एक महीने की योजना कैसे बनाएँ।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: calendar
+
+chapters:
+  - id: why-rhythm
+    title: { en: "Why rhythm beats bursts", hi: "लय भागदौड़ से बेहतर क्यों है" }
+    scenes:
+      - id: bursts
+        type: card
+        card:
+          title: { en: "The burst and the silence", hi: "भागदौड़ और फिर चुप्पी" }
+          points:
+            - { en: "Ten posts one week, none the next", hi: "एक हफ़्ते दस पोस्ट, अगले हफ़्ते एक भी नहीं" }
+            - { en: "Followers forget you in the gaps", hi: "बीच की चुप्पी में लोग आपको भूल जाते हैं" }
+            - { en: "You burn out before it pays off", hi: "नतीजा आने से पहले ही आप थक जाते हैं" }
+          icon: flame
+        say:
+          - en: Many businesses post in bursts. Ten posts in a busy week of energy, and then nothing for a month.
+            hi: कई व्यवसाय एक साथ बहुत सारी पोस्ट करते हैं। जोश वाले एक हफ़्ते में दस पोस्ट, और फिर महीने भर कुछ नहीं।
+          - en: In the quiet weeks, people forget you. And all that effort rarely has time to build into anything.
+            hi: चुप्पी वाले हफ़्तों में लोग आपको भूल जाते हैं। और उस सारी मेहनत को कुछ बनने का वक़्त ही नहीं मिलता।
+          - en: Does that sound familiar? It happens to most people who do their own marketing at first.
+            hi: जाना-पहचाना लगता है? ख़ुद मार्केटिंग करने वाले ज़्यादातर लोगों के साथ ऐसा होता है।
+      - id: steady
+        type: card
+        card:
+          title: { en: "A rhythm you can keep", hi: "ऐसी लय जो आप निभा सकें" }
+          points:
+            - { en: "Fewer posts, every single week", hi: "कम पोस्ट, पर हर हफ़्ते" }
+            - { en: "People learn when to expect you", hi: "लोग जान जाते हैं कि आप कब आएँगे" }
+            - { en: "You learn faster from steady posting", hi: "लगातार पोस्ट करने से आप जल्दी सीखते हैं" }
+          icon: sprout
+        say:
+          - en: A steady rhythm works better. It's fine to post less, as long as you keep going week after week.
+            hi: एक तय लय बेहतर काम करती है। कम पोस्ट करना ठीक है, बस हर हफ़्ते करते रहिए।
+          - en: People start to expect you, and you learn faster, because each week you can compare like with like.
+            hi: लोग आपका इंतज़ार करने लगते हैं, और आप जल्दी सीखते हैं, क्योंकि हर हफ़्ते आप एक जैसी चीज़ों की तुलना कर पाते हैं।
+          - en: Think of a shop that opens at the same hours every day. People trust what they can rely on.
+            hi: उस दुकान के बारे में सोचिए जो रोज़ एक ही समय पर खुलती है। लोग उसी पर भरोसा करते हैं जिस पर वे निर्भर रह सकें।
+
+  - id: choose-your-rhythm
+    title: { en: "Choose your rhythm", hi: "अपनी लय चुनें" }
+    scenes:
+      - id: how-often
+        type: card
+        card:
+          title: { en: "How often is right?", hi: "कितनी बार सही है?" }
+          points:
+            - { en: "Start with what you can make well", hi: "उतना ही, जितना आप अच्छे से बना सकें" }
+            - { en: "Pick one or two main channels", hi: "एक या दो मुख्य चैनल चुनें" }
+            - { en: "Same days each week", hi: "हर हफ़्ते वही दिन" }
+            - { en: "Add more only once it feels easy", hi: "आसान लगने पर ही और जोड़ें" }
+          icon: alarm-clock
+        say:
+          - en: So how often should you post? There's no magic number. Start with what you can make well, on one or two main channels.
+            hi: तो कितनी बार पोस्ट करें? कोई जादुई गिनती नहीं है। उतने से शुरू कीजिए जितना आप अच्छे से बना सकें, एक या दो मुख्य चैनलों पर।
+          - en: Pick the same days each week, and only add more once that feels easy.
+            hi: हर हफ़्ते वही दिन चुनिए, और जब यह आसान लगने लगे, तभी और जोड़िए।
+          - en: For a small team, a few good posts a week, every week, is a fine place to start.
+            hi: छोटी टीम के लिए हर हफ़्ते कुछ अच्छी पोस्ट, बिना रुके, एक बढ़िया शुरुआत है।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "Promising more than you can make", hi: "जितना बना सकें, उससे ज़्यादा का वादा" }
+            - { en: "Posting just to fill a day", hi: "बस दिन भरने के लिए पोस्ट" }
+            - { en: "Forgetting festivals and seasons", hi: "त्योहार और मौसम भूल जाना" }
+            - { en: "Planning only one day ahead", hi: "सिर्फ़ एक दिन आगे की योजना" }
+          icon: list-checks
+        say:
+          - en: Watch out for a few traps. Promising more posts than you can make, or posting something weak just to fill a day.
+            hi: कुछ जाल से बचिए। जितनी पोस्ट बना सकें उससे ज़्यादा का वादा, या बस दिन भरने के लिए कोई कमज़ोर पोस्ट।
+          - en: And planning only a day ahead, which is how festivals and the holiday season sneak up on you.
+            hi: और सिर्फ़ एक दिन आगे की योजना बनाना, इसी तरह त्योहार और छुट्टियों का मौसम अचानक सामने आ जाता है।
+          - en: A plan made a few weeks ahead takes the panic out of busy seasons.
+            hi: कुछ हफ़्ते पहले बनी योजना व्यस्त मौसम की घबराहट दूर कर देती है।
+
+  - id: plan-a-month
+    title: { en: "Plan a month", hi: "एक महीने की योजना" }
+    scenes:
+      - id: month-plan
+        type: card
+        card:
+          title: { en: "Plan a month in one sitting", hi: "एक बार बैठकर महीने की योजना" }
+          points:
+            - { en: "Mark festivals, offers and events", hi: "\"त्योहार, ऑफ़र और इवेंट लिख लें\"" }
+            - { en: "Spread your themes across the weeks", hi: "अपने विषय हफ़्तों में बाँटें" }
+            - { en: "Give every post a goal", hi: "हर पोस्ट को एक लक्ष्य दें" }
+            - { en: "Leave room for what's new", hi: "नई बातों के लिए जगह छोड़ें" }
+          icon: calendar
+        say:
+          - en: Once a month, sit down with a calendar. First mark the dates that matter, like festivals, offers and events.
+            hi: महीने में एक बार कैलेंडर लेकर बैठिए। पहले ज़रूरी तारीख़ें लिखिए, जैसे त्योहार, ऑफ़र और इवेंट।
+          - en: Then spread your main themes across the weeks, and give every post a goal. Leave a little room for news and surprises.
+            hi: फिर अपने मुख्य विषयों को हफ़्तों में बाँटिए, और हर पोस्ट को एक लक्ष्य दीजिए। ख़बरों और अचानक आने वाली बातों के लिए थोड़ी जगह छोड़िए।
+      - id: batch-your-work
+        type: card
+        card:
+          title: { en: "Make posts in batches", hi: "पोस्ट एक साथ बनाइए" }
+          points:
+            - { en: "Make a week's posts in one go", hi: "एक बार में पूरे हफ़्ते की पोस्ट" }
+            - { en: "Write, shoot and edit in blocks", hi: "लिखना, शूट करना और एडिट, एक साथ" }
+            - { en: "Schedule them ahead", hi: "उन्हें पहले से शेड्यूल करें" }
+          icon: clipboard-list
+        say:
+          - en: It also helps to make posts in batches. Set aside one block of time to write, shoot and edit a whole week's posts.
+            hi: पोस्ट एक साथ बनाना भी मदद करता है। पूरे हफ़्ते की पोस्ट लिखने, शूट करने और एडिट करने के लिए एक समय तय कीजिए।
+          - en: Then schedule them ahead, so a busy day never breaks your rhythm.
+            hi: फिर उन्हें पहले से शेड्यूल कर दीजिए, ताकि कोई व्यस्त दिन आपकी लय न तोड़े।
+      - id: weekly-routine
+        type: card
+        card:
+          title: { en: "A simple weekly routine", hi: "हर हफ़्ते का आसान तरीका" }
+          points:
+            - { en: "Check next week's posts are ready", hi: "देखें कि अगले हफ़्ते की पोस्ट तैयार हैं" }
+            - { en: "Fill any empty days", hi: "खाली दिन भरें" }
+            - { en: "Look at last week, and adjust", hi: "\"पिछला हफ़्ता देखें, और बदलाव करें\"" }
+          icon: notebook-pen
+        say:
+          - en: Then each week takes a few minutes. Are next week's posts ready? Are there empty days to fill?
+            hi: फिर हर हफ़्ते बस कुछ मिनट लगते हैं। क्या अगले हफ़्ते की पोस्ट तैयार हैं? क्या कोई खाली दिन भरना है?
+          - en: And look back at last week, so the rest of the month gets a little better.
+            hi: और पिछले हफ़्ते पर नज़र डालिए, ताकि महीने का बाकी हिस्सा थोड़ा और बेहतर हो।
+          - en: Small, regular checks like these keep the whole month's plan alive and working.
+            hi: ऐसी छोटी, नियमित जाँच पूरी योजना को ज़िंदा रखती है।
+      - id: try-calendar
+        type: app
+        route: /calendar
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Calendar shows what goes out, where and when, and every entry serves a goal.
+            hi: ऑटोग्रो एक्स में कैलेंडर दिखाता है कि क्या, कहाँ और कब जाएगा, और हर एंट्री किसी लक्ष्य के लिए होती है।
+          - en: Plan an entry yourself with the form, or let your AI team draft a whole month of entries for you to approve. Your rhythm, made easy!
+            hi: फ़ॉर्म से ख़ुद एक एंट्री जोड़िए, या अपनी एआई टीम से पूरे महीने की एंट्री तैयार करवाइए, जिन्हें आप मंज़ूर करें। आपकी लय, आसान तरीके से!
+        steps:
+          - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
+          - { do: ring, target: { text: Nothing is planned for this month }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Monthly plans }, scale: 1.5 }

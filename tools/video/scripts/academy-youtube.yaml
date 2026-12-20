@@ -1,0 +1,163 @@
+format: 1
+id: academy-youtube
+kind: academy
+title:
+  en: "YouTube: be found and keep viewers"
+  hi: "यूट्यूब: लोग आपको ढूँढें और देखते रहें"
+summary:
+  en: Titles, thumbnails and the first thirty seconds that keep people watching.
+  hi: टाइटल, थंबनेल और वे पहले तीस सेकंड जो लोगों को देखते रहने पर मजबूर करें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: clapperboard
+
+chapters:
+  - id: how-found
+    title: { en: "How people find videos", hi: "लोग वीडियो कैसे ढूँढते हैं" }
+    scenes:
+      - id: two-ways
+        type: card
+        card:
+          title: { en: "Two ways in", hi: "पहुँचने के दो रास्ते" }
+          points:
+            - { en: "Search: people type a question", hi: "सर्च: लोग सवाल टाइप करते हैं" }
+            - { en: "Suggested: YouTube recommends it", hi: "सुझाव: यूट्यूब खुद दिखाता है" }
+            - { en: "Both reward videos people watch", hi: "दोनों में देखे जाने वाले वीडियो आगे" }
+          icon: search
+        say:
+          - en: People find a YouTube video in two main ways. They search for it, or YouTube suggests it to them.
+            hi: लोग यूट्यूब वीडियो दो मुख्य तरीकों से ढूँढते हैं। या तो वे सर्च करते हैं, या यूट्यूब उन्हें सुझाता है।
+          - en: Either way, YouTube is asking the same thing. Did people click, and did they stay?
+            hi: दोनों में यूट्यूब एक ही बात देखता है। क्या लोगों ने क्लिक किया, और क्या वे रुके?
+      - id: answer-questions
+        type: card
+        card:
+          title: { en: "Answer real questions", hi: "असली सवालों के जवाब दें" }
+          points:
+            - { en: "Start from what customers ask you", hi: "ग्राहक जो पूछते हैं, वहीं से शुरू" }
+            - { en: "One question per video", hi: "हर वीडियो में एक सवाल" }
+            - { en: "Use the words they use", hi: "उन्हीं के शब्द इस्तेमाल करें" }
+          icon: lightbulb
+        say:
+          - en: The easiest videos to find are the ones that answer a real question. Think of what customers ask you on the phone every week.
+            hi: सबसे आसानी से मिलने वाले वीडियो वे हैं जो किसी असली सवाल का जवाब देते हैं। सोचिए, ग्राहक हर हफ़्ते फ़ोन पर आपसे क्या पूछते हैं।
+          - en: For a travel company, that might be, what to pack for Ladakh, or is Bali good with kids?
+            hi: एक ट्रैवल कंपनी के लिए यह हो सकता है, लद्दाख के लिए क्या पैक करें, या क्या बाली बच्चों के साथ अच्छा है?
+          - en: Each of those questions can be its own video, with its own clear title.
+            hi: इनमें से हर सवाल अपना एक वीडियो बन सकता है, अपने साफ़ टाइटल के साथ।
+
+      - id: shorts-and-long
+        type: card
+        card:
+          title: { en: "Long videos and Shorts together", hi: "लंबे वीडियो और शॉर्ट्स साथ-साथ" }
+          points:
+            - { en: "Long videos answer a question fully", hi: "लंबे वीडियो पूरा जवाब देते हैं" }
+            - { en: "Shorts bring in new viewers", hi: "शॉर्ट्स नए दर्शक लाते हैं" }
+            - { en: "A Short can point to the full video", hi: "शॉर्ट पूरे वीडियो की ओर ले जा सकता है" }
+          icon: clapperboard
+        say:
+          - en: Your channel can hold long videos and Shorts side by side. A long video answers one question properly, from start to finish.
+            hi: आपके चैनल पर लंबे वीडियो और शॉर्ट्स साथ-साथ रह सकते हैं। लंबा वीडियो एक सवाल का पूरा जवाब देता है, शुरू से आख़िर तक।
+          - en: A Short can take the best moment from it, and bring new people to the channel. Then the long video is waiting for them.
+            hi: शॉर्ट उसमें से सबसे अच्छा पल ले सकता है, और नए लोगों को चैनल तक ला सकता है। फिर लंबा वीडियो उनका इंतज़ार कर रहा होता है।
+  - id: title-thumbnail
+    title: { en: "Title and thumbnail", hi: "टाइटल और थंबनेल" }
+    scenes:
+      - id: titles
+        type: card
+        card:
+          title: { en: "A title that makes a promise", hi: "ऐसा टाइटल जो एक वादा करे" }
+          points:
+            - { en: "Say what the viewer will get", hi: "बताएँ कि देखने वाले को क्या मिलेगा" }
+            - { en: "Main words near the start", hi: "मुख्य शब्द शुरुआत में" }
+            - { en: "Clear beats clever", hi: "चालाकी से बेहतर है साफ़ बात" }
+            - { en: "Only promise what the video gives", hi: "वही वादा जो वीडियो पूरा करे" }
+          icon: notebook-pen
+        say:
+          - en: Your title is a promise. Say plainly what the viewer will get, and put the main words near the start.
+            hi: आपका टाइटल एक वादा है। साफ़ बताइए कि देखने वाले को क्या मिलेगा, और मुख्य शब्द शुरुआत में रखिए।
+          - en: Clear beats clever. And only promise what the video really gives, or people leave in the first few seconds.
+            hi: चालाकी से बेहतर है साफ़ बात। और वही वादा कीजिए जो वीडियो सच में देता है, वरना लोग पहले कुछ सेकंड में ही चले जाते हैं।
+      - id: thumbnails
+        type: card
+        card:
+          title: { en: "A thumbnail you can read small", hi: "छोटे में भी पढ़ा जाने वाला थंबनेल" }
+          points:
+            - { en: "One big, clear picture", hi: "एक बड़ी, साफ़ तस्वीर" }
+            - { en: "A face or the place itself", hi: "एक चेहरा या वही जगह" }
+            - { en: "Three or four words at most", hi: "ज़्यादा से ज़्यादा तीन-चार शब्द" }
+            - { en: "Adds to the title, doesn't repeat it", hi: "टाइटल को दोहराए नहीं, आगे बढ़ाए" }
+          icon: images
+        say:
+          - en: The thumbnail is the picture people see before they click. Most will see it small, on a phone.
+            hi: थंबनेल वह तस्वीर है जो लोग क्लिक करने से पहले देखते हैं। ज़्यादातर लोग इसे फ़ोन पर, छोटे आकार में देखेंगे।
+          - en: So use one big, clear picture, like a smiling face or the place itself, and a few words at most. Let it add to the title, not repeat it.
+            hi: इसलिए एक बड़ी, साफ़ तस्वीर लीजिए, जैसे मुस्कुराता चेहरा या वही जगह, और बस कुछ शब्द। यह टाइटल को दोहराए नहीं, उसमें कुछ जोड़े।
+
+  - id: first-thirty
+    title: { en: "The first thirty seconds", hi: "पहले तीस सेकंड" }
+    scenes:
+      - id: opening
+        type: card
+        card:
+          title: { en: "Keep the promise, fast", hi: "वादा जल्दी निभाइए" }
+          points:
+            - { en: "Show the answer is coming", hi: "दिखाइए कि जवाब आ रहा है" }
+            - { en: "Skip the long welcome", hi: "लंबा स्वागत छोड़िए" }
+            - { en: "Cut pauses and repeats", hi: "रुकावटें और दोहराव काटिए" }
+            - { en: "Change the picture often", hi: "तस्वीर बार-बार बदलिए" }
+          icon: hourglass
+        say:
+          - en: The first thirty seconds decide whether people stay. Show them right away that the answer is coming!
+            hi: पहले तीस सेकंड तय करते हैं कि लोग रुकेंगे या नहीं। उन्हें तुरंत दिखाइए कि जवाब आ रहा है!
+          - en: Skip the long welcome and the channel intro. Cut the pauses, and change the picture often, so there's always something new to see.
+            hi: लंबा स्वागत और चैनल का इंट्रो छोड़िए। रुकावटें काटिए, और तस्वीर बार-बार बदलिए, ताकि देखने को हमेशा कुछ नया हो।
+          - en: Ask people to subscribe once, after you've helped them, not before. By then, they know why they'd want to.
+            hi: लोगों से एक बार सब्सक्राइब करने को कहिए, उनकी मदद करने के बाद, पहले नहीं। तब तक उन्हें पता होता है कि वे क्यों करें।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "A title that hides the topic", hi: "ऐसा टाइटल जो विषय छिपाए" }
+            - { en: "A thumbnail full of text", hi: "टेक्स्ट से भरा थंबनेल" }
+            - { en: "Posting once, then stopping", hi: "एक बार पोस्ट करके रुक जाना" }
+            - { en: "Ignoring the comments", hi: "कमेंट्स को अनदेखा करना" }
+          icon: lightbulb
+        say:
+          - en: Watch out for titles that hide the topic, and thumbnails crowded with text.
+            hi: ऐसे टाइटल से बचिए जो विषय छिपाते हैं, और ऐसे थंबनेल से जिनमें बहुत ज़्यादा टेक्स्ट हो।
+          - en: And don't post once and stop. A channel grows from steady videos, and from replying to the people who comment.
+            hi: और एक बार पोस्ट करके रुकिए मत। चैनल लगातार वीडियो से बढ़ता है, और कमेंट करने वालों को जवाब देने से।
+
+  - id: routine
+    title: { en: "A weekly routine", hi: "हर हफ़्ते का तरीका" }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: "One video a week", hi: "हफ़्ते में एक वीडियो" }
+          points:
+            - { en: "Pick one customer question", hi: "ग्राहक का एक सवाल चुनें" }
+            - { en: "Write the title and thumbnail first", hi: "पहले टाइटल और थंबनेल तय करें" }
+            - { en: "Film, cut, upload", hi: "शूट, एडिट, अपलोड" }
+            - { en: "Reply to comments, note new questions", hi: "कमेंट्स का जवाब, नए सवाल लिखें" }
+          icon: calendar
+        say:
+          - en: Here's a week you can keep. Pick one customer question, and write the title and thumbnail before you film.
+            hi: यह एक ऐसा हफ़्ता है जिसे आप निभा सकते हैं। ग्राहक का एक सवाल चुनिए, और शूट करने से पहले टाइटल और थंबनेल तय कर लीजिए।
+          - en: Then film, cut and upload. Reply to the comments, and note any new questions. That's next week's video.
+            hi: फिर शूट, एडिट और अपलोड कीजिए। कमेंट्स का जवाब दीजिए, और नए सवाल लिख लीजिए। वही अगले हफ़्ते का वीडियो है।
+      - id: try-it
+        type: app
+        route: /studio
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Studio is where content takes shape. It goes from a brief, to a main version, to a version for each channel.
+            hi: ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ कंटेंट तैयार होता है। पहले ब्रीफ़, फिर मुख्य वर्ज़न, फिर हर चैनल के लिए एक वर्ज़न।
+          - en: Every version goes through checks, and nobody approves their own work. You start a brief from an entry on your Calendar.
+            hi: हर वर्ज़न की जाँच होती है, और कोई भी अपना काम खुद मंज़ूर नहीं करता। ब्रीफ़ आप अपने कैलेंडर की किसी एंट्री से शुरू करते हैं।
+        steps:
+          - { do: ring, target: { text: No briefs yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Start a brief }, scale: 1.5, line: 1 }

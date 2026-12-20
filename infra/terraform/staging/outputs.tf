@@ -33,3 +33,8 @@ output "migrate_network" {
     security_groups = [aws_security_group.api.id]
   }
 }
+
+output "guide_videos_bucket" {
+  description = "Where the Videos workflow puts the explainer and Academy videos."
+  value       = aws_s3_bucket.guide_videos.bucket
+}

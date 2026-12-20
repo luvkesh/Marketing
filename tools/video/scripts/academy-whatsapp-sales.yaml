@@ -1,0 +1,145 @@
+format: 1
+id: academy-whatsapp-sales
+kind: academy
+title:
+  en: Turn chats into sales
+  hi: चैट को बिक्री में बदलिए
+summary:
+  en: Fast, personal replies, clear prices and an easy way to pay.
+  hi: तेज़ और अपनापन भरे जवाब, साफ़ दाम और भुगतान का आसान तरीका।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: shopping-bag
+
+chapters:
+  - id: why-chat
+    title: { en: Why a chat sells, hi: चैट से बिक्री क्यों होती है }
+    scenes:
+      - id: chat-is-a-shop
+        type: card
+        card:
+          title: { en: A chat is your shop counter, hi: चैट आपकी दुकान का काउंटर है }
+          points:
+            - { en: The customer came to you, hi: ग्राहक ख़ुद आपके पास आया }
+            - { en: They want an answer now, hi: उन्हें अभी जवाब चाहिए }
+            - { en: "A person, not a brochure", hi: "एक इंसान, ब्रोशर नहीं" }
+          icon: messages-square
+        say:
+          - en: When someone writes to your business on WhatsApp, they have already walked up to your counter. They are interested, and they want an answer.
+            hi: जब कोई व्हाट्सऐप पर आपके बिज़नेस को लिखता है, तो वह पहले ही आपके काउंटर तक आ चुका है। उसे दिलचस्पी है, और उसे जवाब चाहिए।
+          - en: What turns that chat into a sale is simple. Reply quickly, sound like a person, make the price clear and make paying easy.
+            hi: उस चैट को बिक्री में बदलना आसान है। जल्दी जवाब दीजिए, इंसान की तरह बात कीजिए, दाम साफ़ बताइए और भुगतान आसान बनाइए।
+
+  - id: good-replies
+    title: { en: Replies that move things forward, hi: ऐसे जवाब जो बात आगे बढ़ाएँ }
+    scenes:
+      - id: fast
+        type: card
+        card:
+          title: { en: Fast and personal, hi: तेज़ और अपनापन भरा }
+          points:
+            - { en: Reply while they are still there, hi: जवाब तब दीजिए जब वे अभी वहीं हों }
+            - { en: Use their name and their question, hi: उनका नाम और उनका सवाल लीजिए }
+            - { en: Ask one question to understand, hi: समझने के लिए एक सवाल पूछिए }
+            - { en: End with one clear next step, hi: आख़िर में एक साफ़ अगला कदम }
+          icon: message-quote
+        say:
+          - en: Speed matters, because people ask more than one business at once. And remember the 24-hour window. After it closes, you can only send a template.
+            hi: तेज़ी ज़रूरी है, क्योंकि लोग एक साथ कई बिज़नेस से पूछते हैं। और चौबीस घंटे की विंडो याद रखिए। उसके बंद होने के बाद आप सिर्फ़ टेम्पलेट भेज सकते हैं।
+          - en: Answer the question they asked, by name. If you need more, ask one thing at a time, like their dates or how many people are travelling.
+            hi: उनका नाम लेकर वही जवाब दीजिए जो उन्होंने पूछा। और जानकारी चाहिए तो एक बार में एक ही बात पूछिए, जैसे उनकी तारीख़ें या कितने लोग सफ़र कर रहे हैं।
+          - en: Then end every reply with one next step, such as, shall I hold these dates for you?
+            hi: फिर हर जवाब एक अगले कदम पर ख़त्म कीजिए, जैसे, क्या मैं आपके लिए ये तारीख़ें रोक लूँ?
+      - id: tools
+        type: card
+        card:
+          title: { en: Help from the WhatsApp Business app, hi: व्हाट्सऐप बिज़नेस ऐप की मदद }
+          points:
+            - { en: Quick replies for common answers, hi: आम जवाबों के लिए क्विक रिप्लाई }
+            - { en: An away message for after hours, hi: छुट्टी के समय के लिए अवे मैसेज }
+            - { en: A catalog with your main packages, hi: मुख्य पैकेजों वाला कैटलॉग }
+          icon: smartphone
+        say:
+          - en: The WhatsApp Business app helps here. Save quick replies for questions you hear every day, and set an away message that says when you will be back.
+            hi: व्हाट्सऐप बिज़नेस ऐप यहाँ मदद करता है। रोज़ आने वाले सवालों के लिए क्विक रिप्लाई सेव कीजिए, और एक अवे मैसेज लगाइए जो बताए कि आप कब लौटेंगे।
+          - en: A catalog lets people browse your main packages without leaving the chat. Just edit each quick reply a little, so it still sounds like you.
+            hi: कैटलॉग से लोग चैट छोड़े बिना आपके मुख्य पैकेज देख सकते हैं। बस हर क्विक रिप्लाई को थोड़ा बदल लीजिए, ताकि वह आपकी ही आवाज़ लगे।
+
+  - id: price-and-pay
+    title: { en: "Clear prices, easy payment", hi: "साफ़ दाम, आसान भुगतान" }
+    scenes:
+      - id: price
+        type: card
+        card:
+          title: { en: Say the price plainly, hi: दाम सीधे बताइए }
+          points:
+            - { en: "Give the price and what it includes", hi: "दाम और उसमें क्या शामिल है, बताइए" }
+            - { en: "Say what is extra, up front", hi: "क्या अलग से लगेगा, पहले बताइए" }
+            - { en: "Offer two or three options, at most", hi: "ज़्यादा से ज़्यादा दो या तीन विकल्प" }
+          icon: receipt
+        say:
+          - en: Many sales go quiet at, I will send you the price later. So give a real price, and say what it includes and what costs extra.
+            hi: कई बिक्री, मैं दाम बाद में भेजता हूँ, पर ही रुक जाती हैं। इसलिए असली दाम बताइए, और यह भी कि उसमें क्या शामिल है और क्या अलग से लगेगा।
+          - en: Two or three options are easier to choose from than ten. Surprises at payment time lose trust you worked hard for.
+            hi: दस के बजाय दो या तीन विकल्पों में से चुनना आसान होता है। भुगतान के समय के सरप्राइज़ उस भरोसे को तोड़ देते हैं जिसे आपने मेहनत से कमाया।
+      - id: pay
+        type: card
+        card:
+          title: { en: Make paying easy and safe, hi: भुगतान आसान और सुरक्षित }
+          points:
+            - { en: Send a secure payment link, hi: एक सुरक्षित पेमेंट लिंक भेजिए }
+            - { en: Never ask for card details in chat, hi: चैट में कार्ड की जानकारी कभी न माँगें }
+            - { en: Confirm the booking in writing, hi: बुकिंग की पुष्टि लिखकर कीजिए }
+          icon: wallet
+        say:
+          - en: When they say yes, make paying one tap away. Send a secure payment link, never ask for card numbers in the chat, and confirm the booking in writing once it is paid.
+            hi: जब वे हाँ कहें, तो भुगतान को बस एक टैप दूर रखिए। एक सुरक्षित पेमेंट लिंक भेजिए, चैट में कार्ड नंबर कभी मत माँगिए, और भुगतान होते ही बुकिंग की पुष्टि लिखकर भेजिए।
+          - en: That written confirmation is the moment the chat really becomes a sale!
+            hi: वही लिखित पुष्टि वह पल है जब चैट सच में बिक्री बन जाती है!
+
+  - id: routine
+    title: { en: Mistakes and a weekly routine, hi: गलतियाँ और साप्ताहिक रूटीन }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: Leaving a question for tomorrow, hi: सवाल को कल पर छोड़ना }
+            - { en: "Long copied paragraphs", hi: "लंबे, कॉपी किए हुए पैराग्राफ़" }
+            - { en: Following up again and again, hi: बार-बार फ़ॉलो-अप करना }
+          icon: lightbulb
+        say:
+          - en: What loses sales on WhatsApp? Leaving a question until tomorrow, pasting long paragraphs, and chasing people who have gone quiet with message after message.
+            hi: व्हाट्सऐप पर बिक्री कहाँ हाथ से जाती है? सवाल को कल पर छोड़ना, लंबे पैराग्राफ़ चिपकाना, और चुप हो गए लोगों के पीछे मैसेज पर मैसेज भेजना।
+          - en: One kind follow-up, while the window is still open, is enough.
+            hi: विंडो खुली रहते एक विनम्र फ़ॉलो-अप काफ़ी है।
+          - en: And when a chat is about a refund or a complaint, answer it yourself, carefully, rather than with a saved reply.
+            hi: और जब चैट रिफ़ंड या शिकायत के बारे में हो, तो सेव किए जवाब के बजाय ख़ुद, ध्यान से जवाब दीजिए।
+      - id: week
+        type: card
+        card:
+          title: { en: Your sales week, hi: आपका बिक्री का हफ़्ता }
+          points:
+            - { en: Clear open chats every day, hi: खुली चैट हर दिन निपटाइए }
+            - { en: Update quick replies and prices, hi: क्विक रिप्लाई और दाम अपडेट कीजिए }
+            - { en: Read lost chats and learn why, hi: छूटी चैट पढ़िए और वजह समझिए }
+          icon: calendar
+        say:
+          - en: Each day, answer every open chat. Once a week, update your quick replies and prices, and read a few chats that did not turn into bookings. Why did they stop?
+            hi: हर दिन, हर खुली चैट का जवाब दीजिए। हफ़्ते में एक बार, अपने क्विक रिप्लाई और दाम अपडेट कीजिए, और कुछ ऐसी चैट पढ़िए जो बुकिंग में नहीं बदलीं। वे क्यों रुक गए?
+      - id: try-it
+        type: app
+        route: /inbox
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Inbox puts WhatsApp messages, comments, reviews and community threads in one place, most urgent first.
+            hi: ऑटोग्रो एक्स में इनबॉक्स व्हाट्सऐप मैसेज, कमेंट, रिव्यू और कम्युनिटी थ्रेड को एक जगह रखता है, सबसे ज़रूरी सबसे ऊपर।
+          - en: A new business starts all caught up. Once your accounts are connected, new messages arrive here each time they sync.
+            hi: नया बिज़नेस बिल्कुल ख़ाली इनबॉक्स से शुरू होता है। अकाउंट जुड़ जाने पर, हर सिंक के साथ नए मैसेज यहाँ आते हैं।
+        steps:
+          - { do: ring, target: { text: most urgent first }, line: 0 }
+          - { do: zoom, target: { text: All caught up }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: hover, target: { text: How the inbox is sorted } }

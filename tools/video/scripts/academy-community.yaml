@@ -1,0 +1,155 @@
+format: 1
+id: academy-community
+kind: academy
+title:
+  en: Reply, engage and build a community
+  hi: जवाब दें, जुड़ें और कम्युनिटी बनाएँ
+summary:
+  en: Answer fast, answer kindly, and turn comments into conversations.
+  hi: "जल्दी जवाब दें, प्यार से जवाब दें, और कमेंट को बातचीत में बदलें।"
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: messages-square
+
+chapters:
+  - id: why-replies
+    title: { en: Why replies matter, hi: जवाब क्यों ज़रूरी हैं }
+    scenes:
+      - id: conversations
+        type: card
+        card:
+          title: { en: Comments are conversations, hi: कमेंट बातचीत हैं }
+          points:
+            - { en: "Every comment is a person", hi: "हर कमेंट के पीछे एक इंसान है" }
+            - { en: "Others read your replies too", hi: "आपके जवाब दूसरे भी पढ़ते हैं" }
+            - { en: "A quick answer feels like care", hi: "जल्दी जवाब परवाह जैसा लगता है" }
+            - { en: "One public answer helps many", hi: "एक सार्वजनिक जवाब कई लोगों के काम आता है" }
+          icon: message-circle
+        say:
+          - en: Every comment and message is a person who chose to talk to you. Answer them, and a quick scroll becomes a relationship.
+            hi: हर कमेंट और मैसेज एक इंसान है, जिसने आपसे बात करना चुना। जवाब दीजिए, और एक छोटी सी झलक एक रिश्ता बन जाती है।
+          - en: Remember that others read your replies too. One kind, clear answer speaks to everyone who sees it.
+            hi: याद रखिए कि आपके जवाब दूसरे लोग भी पढ़ते हैं। एक प्यारा, साफ़ जवाब हर देखने वाले से बात करता है।
+          - en: Silence says something too. A question left hanging tells every reader that nobody is listening.
+            hi: चुप्पी भी कुछ कहती है। बिना जवाब का सवाल हर पढ़ने वाले को बताता है कि कोई सुन नहीं रहा।
+
+  - id: reply-well
+    title: { en: How to reply well, hi: अच्छा जवाब कैसे दें }
+    scenes:
+      - id: good-reply
+        type: card
+        card:
+          title: { en: A good reply, hi: एक अच्छा जवाब }
+          points:
+            - { en: "Fast: the same day, sooner if you can", hi: "जल्दी: उसी दिन, हो सके तो पहले" }
+            - { en: "Use their name", hi: "उनका नाम लीजिए" }
+            - { en: "Answer the question they asked", hi: "उसी सवाल का जवाब दें जो पूछा गया" }
+            - { en: "Add one next step", hi: "एक अगला कदम बताइए" }
+            - { en: "Sound like a person, not a robot", hi: "इंसान जैसे लगिए, रोबोट जैसे नहीं" }
+          icon: message-quote
+        say:
+          - en: A good reply is fast, personal and useful. Use their name, answer the question they actually asked, and add one next step.
+            hi: अच्छा जवाब जल्दी, अपनापन भरा और काम का होता है। उनका नाम लीजिए, उसी सवाल का जवाब दीजिए जो उन्होंने सच में पूछा, और एक अगला कदम बताइए।
+          - en: If someone asks the price of a Goa trip, give a starting price, or tell them exactly how to get a quote. Just saying, message us, feels cold.
+            hi: अगर कोई गोवा ट्रिप का दाम पूछे, तो शुरुआती दाम बताइए, या साफ़ बताइए कि कोटेशन कैसे मिलेगा। सिर्फ़ इतना कहना कि मैसेज कीजिए, रूखा लगता है।
+      - id: public-or-private
+        type: card
+        card:
+          title: { en: "In public or in private?", hi: "सबके सामने या प्राइवेट में?" }
+          points:
+            - { en: "Public: general questions and thanks", hi: "सबके सामने: आम सवाल और शुक्रिया" }
+            - { en: "Private: bookings, numbers, money", hi: "प्राइवेट: बुकिंग, नंबर, पैसे" }
+            - { en: "Never ask for payment details in public", hi: "सबके सामने कभी पेमेंट की जानकारी न माँगें" }
+          icon: key
+        say:
+          - en: Some answers belong in public, and some do not. General questions and thank yous can stay in the comments, where others learn from them.
+            hi: कुछ जवाब सबके सामने ठीक हैं, कुछ नहीं। आम सवाल और शुक्रिया कमेंट में रह सकते हैं, जहाँ दूसरे भी उनसे सीखते हैं।
+          - en: Anything about a booking, a phone number or money should move to a private message. Never ask anyone for payment details in a comment.
+            hi: बुकिंग, फ़ोन नंबर या पैसे से जुड़ी हर बात प्राइवेट मैसेज में ले जाइए। कमेंट में कभी किसी से पेमेंट की जानकारी मत माँगिए।
+      - id: complaints
+        type: card
+        card:
+          title: { en: When it goes wrong, hi: जब कुछ गड़बड़ हो }
+          points:
+            - { en: "Thank them, then say sorry plainly", hi: "शुक्रिया कहें, फिर साफ़ माफ़ी माँगें" }
+            - { en: "Move the details to a private chat", hi: "बाकी बात प्राइवेट चैट में" }
+            - { en: "Never argue in public", hi: "सबके सामने कभी बहस नहीं" }
+            - { en: "Refunds, legal, safety: a person answers", hi: "रिफ़ंड, कानूनी, सुरक्षा: इंसान जवाब दे" }
+          icon: shield-check
+        say:
+          - en: A complaint is a chance, not a threat. Thank them, say sorry plainly, and move the details to a private chat.
+            hi: शिकायत एक मौका है, ख़तरा नहीं। उनका शुक्रिया कीजिए, साफ़ शब्दों में माफ़ी माँगिए, और बाकी बात प्राइवेट चैट में ले जाइए।
+          - en: Never argue in public. And anything about refunds, legal matters or safety should be answered by a person, carefully.
+            hi: सबके सामने कभी बहस मत कीजिए। और रिफ़ंड, कानूनी मामले या सुरक्षा से जुड़ी किसी भी बात का जवाब एक इंसान को, ध्यान से देना चाहिए।
+
+  - id: community
+    title: { en: From replies to a community, hi: जवाबों से कम्युनिटी तक }
+    scenes:
+      - id: build
+        type: card
+        card:
+          title: { en: Build a community, hi: कम्युनिटी बनाइए }
+          points:
+            - { en: "Ask questions in your posts", hi: "अपनी पोस्ट में सवाल पूछिए" }
+            - { en: "Reply to replies, keep it going", hi: "जवाबों का जवाब दें, बात चलती रहे" }
+            - { en: "Share customer photos, with credit", hi: "ग्राहकों की फ़ोटो, नाम के साथ शेयर करें" }
+            - { en: "Thank your regulars by name", hi: "अपने पुराने ग्राहकों को नाम से धन्यवाद" }
+          icon: users
+        say:
+          - en: A community grows when people talk to you, and to each other. Ask questions in your posts, and when someone answers, answer back.
+            hi: कम्युनिटी तब बढ़ती है जब लोग आपसे, और आपस में बात करते हैं। अपनी पोस्ट में सवाल पूछिए, और जब कोई जवाब दे, तो आप भी जवाब दीजिए।
+          - en: Share customer photos with their permission and credit, and thank your regulars by name. People love to be seen.
+            hi: ग्राहकों की फ़ोटो उनकी इजाज़त और नाम के साथ शेयर कीजिए, और अपने पुराने ग्राहकों को नाम लेकर धन्यवाद कहिए। लोगों को पहचाना जाना अच्छा लगता है।
+          - en: Over time, your regulars start answering each other. That is when you know a community has formed.
+            hi: धीरे धीरे, आपके पुराने ग्राहक एक दूसरे को जवाब देने लगते हैं। तभी समझिए कि कम्युनिटी बन गई है।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: "The same copied reply for everyone", hi: "सबके लिए एक ही कॉपी किया जवाब" }
+            - { en: "Deleting fair criticism", hi: "जायज़ आलोचना मिटा देना" }
+            - { en: "Letting messages wait for days", hi: "मैसेज को कई दिन तक रुकने देना" }
+            - { en: "Thanking praise, skipping questions", hi: "तारीफ़ का जवाब, सवालों को छोड़ना" }
+          icon: flame
+        say:
+          - en: And the mistakes? The same copied reply for everyone, deleting fair criticism, and letting messages wait for days.
+            hi: और गलतियाँ क्या हैं? सबके लिए एक ही कॉपी किया जवाब, जायज़ आलोचना मिटा देना, और मैसेज को कई दिन तक रुकने देना।
+          - en: Another one is easy to miss. Thanking people for praise, while their questions go unanswered.
+            hi: एक गलती आसानी से छूट जाती है। तारीफ़ के लिए शुक्रिया कहना, जबकि लोगों के सवाल बिना जवाब के रह जाएँ।
+
+  - id: routine
+    title: { en: A simple daily routine, hi: एक आसान रोज़ का रूटीन }
+    scenes:
+      - id: daily
+        type: card
+        card:
+          title: { en: Your daily routine, hi: आपका रोज़ का रूटीन }
+          points:
+            - { en: "Morning and evening: clear the inbox", hi: "सुबह और शाम: इनबॉक्स ख़ाली करें" }
+            - { en: "Urgent and unhappy people first", hi: "पहले ज़रूरी और नाराज़ लोग" }
+            - { en: "Turn good questions into posts", hi: "अच्छे सवालों को पोस्ट बनाइए" }
+            - { en: "Friday: what did people ask most?", hi: "शुक्रवार: लोगों ने सबसे ज़्यादा क्या पूछा?" }
+          icon: alarm-clock
+        say:
+          - en: Here is a routine that works. Clear your inbox in the morning and again in the evening, with the urgent and the unhappy first.
+            hi: यह रूटीन काम करता है। सुबह और फिर शाम को अपना इनबॉक्स ख़ाली कीजिए, सबसे पहले ज़रूरी और नाराज़ लोग।
+          - en: Keep the answers you give again and again. They become quick replies that you adjust for each person.
+            hi: जो जवाब आप बार बार देते हैं, उन्हें संभालकर रखिए। वे ऐसे तैयार जवाब बन जाते हैं जिन्हें आप हर इंसान के हिसाब से बदल सकें।
+          - en: On Friday, look at what people asked most. Those questions are your next posts!
+            hi: शुक्रवार को देखिए कि लोगों ने सबसे ज़्यादा क्या पूछा। वही सवाल आपकी अगली पोस्ट हैं!
+      - id: try-inbox
+        type: app
+        route: /inbox
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+        say:
+          - en: In AutoGrow X, the Inbox brings comments, WhatsApp messages, reviews and community threads into one place, most urgent first.
+            hi: ऑटोग्रो एक्स में, इनबॉक्स कमेंट, व्हाट्सऐप मैसेज, रिव्यू और कम्युनिटी थ्रेड को एक जगह ले आता है, सबसे ज़रूरी सबसे पहले।
+          - en: Your AI team can draft a reply, and you edit it before it goes out as you. Nothing is waiting yet, so you are all caught up.
+            hi: आपकी AI टीम जवाब का ड्राफ़्ट बना सकती है, और आप उसे भेजने से पहले बदल सकते हैं, वह आपके नाम से जाता है। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।
+            speak: { hi: "आपकी ए आई टीम जवाब का ड्राफ़्ट बना सकती है, और आप उसे भेजने से पहले बदल सकते हैं, वह आपके नाम से जाता है। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Inbox, exact: true }, line: 0 }
+          - { do: hover, target: { text: How the inbox is sorted }, line: 0 }
+          - { do: ring, target: { text: All caught up }, line: 1 }

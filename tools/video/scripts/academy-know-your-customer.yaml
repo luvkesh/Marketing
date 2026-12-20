@@ -1,0 +1,141 @@
+format: 1
+id: academy-know-your-customer
+kind: academy
+title:
+  en: Know who you are talking to
+  hi: जानिए आप किससे बात कर रहे हैं
+summary:
+  en: Write down who buys, why they buy and what stops them, so every post speaks to someone.
+  hi: लिखिए कि कौन खरीदता है, क्यों खरीदता है और उसे क्या रोकता है, ताकि हर पोस्ट किसी खास इंसान से बात करे।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: users
+
+chapters:
+  - id: someone-not-everyone
+    title: { en: "Someone, not everyone", hi: "हर कोई नहीं, कोई एक" }
+    scenes:
+      - id: talk-to-someone
+        type: card
+        card:
+          title: { en: "Talk to someone, not everyone", hi: "सबसे नहीं, किसी एक से बात करें" }
+          points:
+            - { en: "Everyone is not a customer", hi: "हर कोई आपका ग्राहक नहीं है" }
+            - { en: "One clear picture per group", hi: "हर समूह की एक साफ़ तस्वीर" }
+            - { en: "Their words, not yours", hi: "उनके शब्द, आपके नहीं" }
+          icon: users
+        say:
+          - en: When a post tries to speak to everyone, it usually speaks to no one. The posts that work feel as if they were written for one person.
+            hi: जब कोई पोस्ट सबसे बात करने की कोशिश करती है, तो अक्सर किसी से बात नहीं कर पाती। जो पोस्ट असर करती हैं, वे ऐसी लगती हैं जैसे किसी एक इंसान के लिए लिखी गई हों।
+          - en: So before you post anything, ask yourself one simple question. Who exactly is this for?
+            hi: इसलिए कुछ भी पोस्ट करने से पहले खुद से एक आसान सवाल पूछें। यह असल में किसके लिए है?
+          - en: Most businesses have a few different kinds of customer. Each kind is a customer group, and each group gets its own picture.
+            hi: ज़्यादातर बिज़नेस के कुछ अलग-अलग तरह के ग्राहक होते हैं। हर तरह के ग्राहक एक समूह हैं, और हर समूह की अपनी एक तस्वीर होती है।
+
+  - id: write-it-down
+    title: { en: "Write it down", hi: "इसे लिख लें" }
+    scenes:
+      - id: three-things
+        type: card
+        card:
+          title: { en: "Write down three things", hi: "तीन बातें लिखें" }
+          points:
+            - { en: "Who buys from you", hi: "आपसे कौन खरीदता है" }
+            - { en: "Why they buy", hi: "वे क्यों खरीदते हैं" }
+            - { en: "What stops them from buying", hi: "उन्हें खरीदने से क्या रोकता है" }
+          icon: notebook-pen
+        say:
+          - en: For each kind of customer, write down three things. Who they are, why they buy, and what stops them.
+            hi: हर तरह के ग्राहक के लिए तीन बातें लिखें। वे कौन हैं, क्यों खरीदते हैं, और उन्हें क्या रोकता है।
+          - en: For Sunrise Holidays, one group might be young couples in Pune planning a honeymoon. They want something special, and they worry about hidden costs.
+            hi: सनराइज़ हॉलिडेज़ के लिए एक समूह हो सकता है पुणे के नए जोड़े, जो हनीमून प्लान कर रहे हैं। उन्हें कुछ खास चाहिए, और उन्हें छिपे हुए खर्चों की चिंता रहती है।
+          - en: Another group might be families in Mumbai looking for a short trip during the school holidays. Same company, but a very different conversation.
+            hi: दूसरा समूह हो सकता है मुंबई के परिवार, जो स्कूल की छुट्टियों में एक छोटी ट्रिप ढूँढ रहे हैं। कंपनी वही, पर बातचीत बिल्कुल अलग।
+      - id: the-details
+        type: card
+        card:
+          title: { en: "Add the details that matter", hi: "ज़रूरी बातें जोड़ें" }
+          points:
+            - { en: "Where they live, which language", hi: "वे कहाँ रहते हैं, कौन-सी भाषा बोलते हैं" }
+            - { en: "What they need to get done", hi: "उन्हें क्या काम पूरा करना है" }
+            - { en: "The problems in their way", hi: "उनके रास्ते की मुश्किलें" }
+            - { en: "Where they spend their time", hi: "वे अपना समय कहाँ बिताते हैं" }
+            - { en: "How much price matters", hi: "कीमत उनके लिए कितनी मायने रखती है" }
+          icon: contact
+        say:
+          - en: Then add the details that change how you talk to them. Where they live, which language they prefer, and where they spend their time online.
+            hi: फिर वे बातें जोड़ें जिनसे आपकी बात करने का तरीका बदलता है। वे कहाँ रहते हैं, कौन-सी भाषा पसंद करते हैं, और ऑनलाइन अपना समय कहाँ बिताते हैं।
+          - en: And note how much price matters to them. Someone hunting for a deal needs a different message from someone who wants comfort.
+            hi: और यह भी लिखें कि कीमत उनके लिए कितनी मायने रखती है। जो सस्ता सौदा ढूँढ रहा है, उसे अलग संदेश चाहिए, और जो आराम चाहता है, उसे अलग।
+      - id: what-stops-them
+        type: card
+        card:
+          title: { en: "What stops people buying", hi: "लोगों को खरीदने से क्या रोकता है" }
+          points:
+            - { en: "Not sure it is worth the price", hi: "पक्का नहीं कि कीमत सही है" }
+            - { en: "Worried about hidden costs", hi: "छिपे हुए खर्चों की चिंता" }
+            - { en: "Do not know you well enough yet", hi: "अभी आपको अच्छी तरह नहीं जानते" }
+            - { en: "The timing is not right", hi: "अभी सही समय नहीं है" }
+          icon: hourglass
+        say:
+          - en: The part people skip most often is what stops a customer. Yet that is where your best posts come from.
+            hi: लोग जिस हिस्से को सबसे ज़्यादा छोड़ देते हैं, वह है कि ग्राहक को क्या रोकता है। जबकि आपकी सबसे अच्छी पोस्ट वहीं से निकलती हैं।
+          - en: If couples worry about hidden costs, show them exactly what a package includes. If they don't know you yet, share what past travellers have said.
+            hi: अगर जोड़ों को छिपे हुए खर्चों की चिंता है, तो उन्हें साफ़ दिखाएँ कि पैकेज में क्या-क्या शामिल है। अगर वे आपको अभी नहीं जानते, तो पहले के यात्रियों की बातें शेयर करें।
+          - en: Every worry you write down is a post waiting to be made.
+            hi: आप जो भी चिंता लिखते हैं, वह एक पोस्ट है जो बनने का इंतज़ार कर रही है।
+
+  - id: find-out
+    title: { en: "Find out, don't guess", hi: "अंदाज़ा नहीं, पता करें" }
+    scenes:
+      - id: where-to-look
+        type: card
+        card:
+          title: { en: "Where to find the answers", hi: "जवाब कहाँ मिलेंगे" }
+          points:
+            - { en: "Ask a few recent customers", hi: "हाल के कुछ ग्राहकों से पूछें" }
+            - { en: "Read your reviews and comments", hi: "अपने रिव्यू और कमेंट पढ़ें" }
+            - { en: "Note the questions in chats", hi: "चैट में आए सवाल नोट करें" }
+            - { en: "Ask what nearly stopped them", hi: "पूछें कि किस बात पर वे लगभग रुक गए थे" }
+          icon: search
+        say:
+          - en: You don't need a research agency for this. Ask a few recent customers why they chose you, and what nearly made them go somewhere else.
+            hi: इसके लिए किसी रिसर्च एजेंसी की ज़रूरत नहीं है। हाल के कुछ ग्राहकों से पूछें कि उन्होंने आपको क्यों चुना, और किस बात पर वे लगभग कहीं और चले गए थे।
+          - en: Read your reviews and comments, and keep a list of the questions people ask in chats and calls. Their exact words make the best posts!
+            hi: अपने रिव्यू और कमेंट पढ़ें, और चैट और कॉल में लोग जो सवाल पूछते हैं, उनकी एक लिस्ट बनाएँ। उन्हीं के शब्दों से सबसे अच्छी पोस्ट बनती हैं!
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Mistakes to avoid", hi: "इन गलतियों से बचें" }
+          points:
+            - { en: "Guessing instead of asking", hi: "पूछने की जगह अंदाज़ा लगाना" }
+            - { en: "One group for everybody", hi: "सबके लिए एक ही समूह" }
+            - { en: "Using sensitive personal details", hi: "निजी और संवेदनशील बातों का इस्तेमाल" }
+            - { en: "Never updating the picture", hi: "तस्वीर को कभी अपडेट न करना" }
+          icon: shield-check
+        say:
+          - en: Avoid one giant group that includes everybody. Two or three clear groups are plenty to start with.
+            hi: ऐसा एक बड़ा समूह न बनाएँ जिसमें सब शामिल हों। शुरुआत के लिए दो या तीन साफ़ समूह काफ़ी हैं।
+          - en: Never pick people out by sensitive details such as religion, caste or health. Speak to their needs and their situation instead.
+            hi: लोगों को धर्म, जाति या सेहत जैसी संवेदनशील बातों के आधार पर कभी न चुनें। इसकी जगह उनकी ज़रूरतों और उनके हालात की बात करें।
+          - en: A small habit keeps the picture fresh. Each week, add one new thing a customer told you to the right group.
+            hi: एक छोटी-सी आदत इस तस्वीर को ताज़ा रखती है। हर हफ़्ते, किसी ग्राहक से सीखी एक नई बात सही समूह में जोड़ दें।
+
+  - id: try-it
+    title: { en: "Try it", hi: "आज़माकर देखें" }
+    scenes:
+      - id: customer-groups-page
+        type: app
+        route: /audiences
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, Customer groups is where you describe the people you serve, so your content is written for them.
+            hi: AutoGrow X में Customer groups वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।
+            speak: { hi: "ऑटोग्रो एक्स में कस्टमर ग्रुप्स वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।" }
+          - en: Give each group a name, their places, needs and problems. Sensitive details such as religion, caste or health are refused.
+            hi: हर समूह को एक नाम दें, और उनकी जगहें, ज़रूरतें और मुश्किलें लिखें। धर्म, जाति या सेहत जैसी संवेदनशील बातें यहाँ स्वीकार नहीं की जातीं।
+        steps:
+          - { do: ring, target: { role: heading, name: Customer groups, exact: true }, line: 0 }
+          - { do: ring, target: { text: No customer groups yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: New customer group }, scale: 1.4, line: 1 }

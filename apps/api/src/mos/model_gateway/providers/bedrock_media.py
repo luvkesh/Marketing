@@ -27,7 +27,23 @@ Docs read 2026-12-18:
   AccessDeniedException 403, ResourceNotFoundException 404, ValidationException 400,
   ServiceQuotaExceededException 400).
 - Prices: AWS Price List API, offer AmazonBedrockFoundationModels, us-west-2
-  (``media_prices.v2.yaml``).
+  (``media_prices.v3.yaml``).
+
+Edits of a picture (Stability AI Image Services), docs read 2026-12-19:
+- https://docs.aws.amazon.com/bedrock/latest/userguide/stable-image-services.html (thirteen
+  services, each called with InvokeModel; subscribing to one enrols the account in all.
+  Remove Background ``us.stability.stable-image-remove-background-v1:0``: ``image`` base64,
+  ``output_format`` jpeg, png or webp, default png. Inpaint
+  ``us.stability.stable-image-inpaint-v1:0``: ``prompt`` up to 10,000 characters, ``image``,
+  ``mask`` (black keeps, white repaints; the image's alpha when left out), ``grow_mask`` 0
+  to 20, default 5, ``negative_prompt``, ``seed`` 0 to 4294967294, ``output_format``. The
+  picture: every side at least 64 pixels, at most 9,437,184 pixels, aspect ratio between
+  1:2.5 and 2.5:1, JPEG, PNG or WebP. The answer is as for a generated image: ``images``,
+  ``seeds``, ``finish_reasons``).
+- …/model-card-stability-ai-stable-image-remove-background.html and
+  …/model-card-stability-ai-stable-image-inpaint.html (lifecycle Active; Invoke only; no
+  in-Region id: the US geographic profile ``us.…`` routes among us-east-1, us-east-2 and
+  us-west-2).
 
 Video from Luma Ray2 (``luma.ray-v2:0``), docs read 2026-12-18:
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-luma-ai-ray2.html
@@ -62,6 +78,8 @@ import botocore.exceptions
 from PIL import Image
 
 from mos.model_gateway.media import (
+    EditOperation,
+    EditRequest,
     GeneratedImage,
     GeneratedVideo,
     ImageRequest,
@@ -78,6 +96,15 @@ if TYPE_CHECKING:
 SD35_LARGE: Final = "stability.sd3-5-large-v1:0"
 IMAGE_CORE: Final = "stability.stable-image-core-v1:1"
 IMAGE_MODELS: Final = (SD35_LARGE, IMAGE_CORE)
+# Stability AI Image Services are offered through the US geographic inference profile only
+# (no in-Region model id): a call from us-west-2 may be served in us-east-1, us-east-2 or
+# us-west-2.
+REMOVE_BACKGROUND: Final = "us.stability.stable-image-remove-background-v1:0"
+INPAINT: Final = "us.stability.stable-image-inpaint-v1:0"
+EDIT_MODELS: Final[dict[EditOperation, str]] = {
+    "remove_background": REMOVE_BACKGROUND,
+    "inpaint": INPAINT,
+}
 RAY2: Final = "luma.ray-v2:0"
 VIDEO_MODELS: Final = (RAY2,)
 # Most objects looked at under one job's prefix.
@@ -229,22 +256,23 @@ class BedrockMediaProvider:
         if request.negative_prompt:
             body["negative_prompt"] = request.negative_prompt
         answer, request_id = await self._invoke(route.model, body)
-        reasons = answer.get("finish_reasons") or [None]
-        reason = reasons[0]
-        if reason is not None:
-            text = str(reason)[:120]
-            if text.startswith("Filter reason"):
-                raise ProviderRejectedError("content_filtered", f"{text} request_id={request_id}")
-            raise ProviderUnavailableError("model_error", f"{text} request_id={request_id}")
-        images = answer.get("images") or []
-        if not images or not isinstance(images[0], str):
-            raise ProviderUnavailableError("empty_answer", f"no image request_id={request_id}")
-        try:
-            content = base64.b64decode(images[0], validate=True)
-        except (binascii.Error, ValueError):
-            raise ProviderUnavailableError("bad_answer", f"request_id={request_id}") from None
-        width, height = _size(content)
-        return GeneratedImage(content, MIMES[request.output_format], width, height, request_id)
+        return _image(answer, request_id, request.output_format)
+
+    async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage:
+        if EDIT_MODELS.get(request.operation) != route.model:
+            raise ProviderRejectedError("unsupported_model", route.model)
+        body: dict[str, Any] = {
+            "image": base64.b64encode(request.image.content).decode(),
+            "output_format": request.output_format,
+        }
+        if request.operation == "inpaint":
+            body["prompt"] = request.prompt
+            body["mask"] = base64.b64encode(request.mask or b"").decode()
+            body["seed"] = request.seed
+            if request.negative_prompt:
+                body["negative_prompt"] = request.negative_prompt
+        answer, request_id = await self._invoke(route.model, body)
+        return _image(answer, request_id, request.output_format)
 
     async def _invoke(self, model: str, body: dict[str, Any]) -> tuple[dict[str, Any], str]:
         def call() -> tuple[dict[str, Any], str]:
@@ -261,6 +289,26 @@ class BedrockMediaProvider:
             return await _aws(call)
         except json.JSONDecodeError:
             raise ProviderUnavailableError("bad_answer", "the answer is not JSON") from None
+
+
+def _image(answer: dict[str, Any], request_id: str, output_format: str) -> GeneratedImage:
+    """The image in a Stability answer, or why there is none."""
+    reasons = answer.get("finish_reasons") or [None]
+    reason = reasons[0]
+    if reason is not None:
+        text = str(reason)[:120]
+        if text.startswith("Filter reason"):
+            raise ProviderRejectedError("content_filtered", f"{text} request_id={request_id}")
+        raise ProviderUnavailableError("model_error", f"{text} request_id={request_id}")
+    images = answer.get("images") or []
+    if not images or not isinstance(images[0], str):
+        raise ProviderUnavailableError("empty_answer", f"no image request_id={request_id}")
+    try:
+        content = base64.b64decode(images[0], validate=True)
+    except (binascii.Error, ValueError):
+        raise ProviderUnavailableError("bad_answer", f"request_id={request_id}") from None
+    width, height = _size(content)
+    return GeneratedImage(content, MIMES[output_format], width, height, request_id)
 
 
 def client_error(

@@ -16,8 +16,9 @@ import {
   statusTone,
   tokensLabel,
 } from "@/lib/workforce";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default async function AgentRun({
@@ -26,6 +27,8 @@ export default async function AgentRun({
   params: Promise<{ org: string; brand: string; agent: string; execution: string }>;
 }) {
   const { org, brand, agent, execution } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const id = decodeURIComponent(agent);
   const brandBase = `/o/${org}/b/${brand}`;
   const agentBase = `${brandBase}/workforce/${encodeURIComponent(id)}`;

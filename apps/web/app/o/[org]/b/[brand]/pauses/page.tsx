@@ -8,8 +8,9 @@ import { departmentName } from "@/lib/names";
 import { CHANNEL_PATTERN, forBrand, pauseMessage, PAUSING_ROLES, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function PauseSwitches({
   params,
@@ -19,6 +20,8 @@ export default async function PauseSwitches({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = pauseMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/pauses`;
   const client = await api(base);

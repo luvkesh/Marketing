@@ -2,6 +2,8 @@ import { Badge, Button, Card, EmptyState, InlineAlert, PageHeader } from "@mos/u
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
 const ACTOR_LABEL: Record<string, string> = { user: "Person", agent: "AI", system: "The app", platform: "Platform team" };
 
@@ -13,6 +15,7 @@ export default async function AuditLog({
   searchParams: Promise<{ after?: string; verify?: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const { after, verify } = await searchParams;
   const afterSeq = Math.max(0, Number.parseInt(after ?? "0", 10) || 0);
   const base = `/o/${org}/b/${brand}/audit`;
@@ -68,7 +71,7 @@ export default async function AuditLog({
                 <tr key={e.seq}>
                   <td className="px-4 py-2 font-mono text-[12px]">{e.seq}</td>
                   <td className="px-4 py-2 whitespace-nowrap">
-                    {new Date(e.occurred_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                    {dateTime(e.occurred_at, zone)}
                   </td>
                   <td className="px-4 py-2 font-mono text-[12px]">{e.action}</td>
                   <td className="px-4 py-2">

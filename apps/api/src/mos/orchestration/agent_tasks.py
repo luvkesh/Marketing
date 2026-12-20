@@ -39,7 +39,7 @@ from mos.agents.registry import Registry, registry
 from mos.agents.runtime import AgentNotRunnableError, Execution, InputContractError
 from mos.agents.tools import AgentTool
 from mos.core.db import OrgContext
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.knowledge.embeddings import Embedder
 from mos.model_gateway.service import Gateway
@@ -47,6 +47,7 @@ from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
 
 QUOTA_USED: Final = "The organization's model spend quota is used up."
+NO_CREDITS: Final = "There are not enough credits left for this work."
 REJECTED: Final = "The model provider rejected the request; check the input or the definition."
 UNAVAILABLE: Final = "The model stayed unavailable on every attempt; resume to try again."
 
@@ -167,6 +168,10 @@ async def run(
         )
     except (AgentNotRunnableError, InputContractError) as exc:
         return await _block(session, ctx, task, f"The agent cannot run: {exc}"[:500])
+    except ProblemError as exc:
+        if exc.code != "credits_exhausted":
+            raise
+        return await _block(session, ctx, task, NO_CREDITS)
 
     if execution.status == "succeeded":
         await workflow.transition(session, ctx, task, "qa_review")

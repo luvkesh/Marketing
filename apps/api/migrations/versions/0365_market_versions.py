@@ -7,7 +7,7 @@ are now unique per adaptation, language and market (no market counting as one), 
 NOT DISTINCT (PostgreSQL 15+). Odia, Assamese and Urdu join the brand languages.
 
 Revision ID: 0365
-Revises: 0315
+Revises: 0340
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0365"
-down_revision = "0315"
+down_revision = "0340"
 branch_labels = None
 depends_on = None
 

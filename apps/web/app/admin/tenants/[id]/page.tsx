@@ -203,6 +203,10 @@ async function Overview({
       >
         {change ? (
           <ActionForm
+            // A new form once the status changes: the resume reason never carries over to a
+            // suspend, one click away.
+            key={change}
+            resetOnSuccess
             action={changeTenant.bind(null, t.id, change)}
             submitLabel={change === "suspend" ? "Suspend" : "Resume"}
             pendingLabel={change === "suspend" ? "Suspending…" : "Resuming…"}
@@ -250,6 +254,7 @@ async function Overview({
         </ul>
         {change ? (
           <ActionForm
+            resetOnSuccess
             action={setPlan.bind(null, t.id)}
             submitLabel="Change plan"
             pendingLabel="Changing…"

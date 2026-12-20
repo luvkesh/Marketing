@@ -196,6 +196,12 @@ async def test_a_newer_draft_supersedes_the_open_one(t: Team, site: dict[str, An
     same = await draft(t, site, page_ref=about["ref"], fields={"title": "About us"})
     assert problem(same) == (422, "nothing_changed")
     first = await drafted(t, site, page_ref=about["ref"], fields={"title": "About our team"})
+    # A blank field keeps the page's value: a draft of only blanks changes nothing, and
+    # leaves the person's open draft as it was (it used to replace it).
+    blank = await draft(t, site, page_ref=about["ref"], fields={"title": "  "})
+    assert problem(blank) == (422, "nothing_changed")
+    kept = await t.made("viewer", "GET", f"/sites/{site['id']}/changes/{first['id']}", None)
+    assert kept["status"] == "draft"
     second = await drafted(t, site, page_ref=about["ref"], fields={"title": "Our team"})
     older = await t.made("viewer", "GET", f"/sites/{site['id']}/changes/{first['id']}", None)
     assert older["status"] == "superseded"

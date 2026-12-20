@@ -14,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
 from mos.creative import briefs as svc
+from mos.creative import photo_posts
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
 from mos.website import trend_flow
 
@@ -183,5 +184,7 @@ async def move_brief(
         if brief.status == "approved":
             # A trend page goes on by itself after each approval (backlog 6.9.3).
             await trend_flow.after_approval(session, store, s.brand_id, brief.calendar_entry_id)
+            # So does a post from a picture (backlog S.4).
+            await photo_posts.after_approval(session, s.brand_id, brief.calendar_entry_id)
         await session.refresh(brief)
         return _out(brief, await svc.claims_of(session, [brief]))

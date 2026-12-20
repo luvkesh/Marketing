@@ -896,9 +896,9 @@ The owner chose this on 2026-12-19 (feature 2 of "Super Grow OS: new features an
 |---|---|---|---|---|
 | S.1 | Picture edits in the model gateway: `MediaGateway.edit` (`remove_background`, `inpaint` with a mask) on Stability AI Image Services, the fake, price table v3, task type `media.image_edit` | S | 4.2.4 | an edit is in the ledger at its price; an outage falls back, a filtered picture does not. **Built** 2026-12-19 |
 | S.2 | Studio pictures from one stored photo: the product is cut out once and placed on plain or painted backgrounds ("looks"); the product's own pixels are never redrawn; each picture is an asset version through the upload checks | M | S.1, 4.3.1 | the same photo and look cost nothing twice; a photo that is not the brand's is refused. **Built** 2026-12-19 (`mos.creative.photoshoots`, `photo_stage`, `POST /assets/photo-shoots`, `GET /photo-shoots/looks`; nine looks, three shapes) |
-| S.3 | "Snap a photo" in the Studio: take or choose a photo on the phone, pick looks, see the pictures | M | S.2 | browser test |
-| S.4 | A post from a picture: a calendar entry and brief with the picture, so the copywriter and social writer write the caption and people approve it | M | S.2, 4.1.4, 4.2.2 | nothing is published without the usual approvals |
-| S.5 | A short vertical video from the pictures (Luma Ray2, 9:16), offered on the same screen | S | S.3, OD-16 video | the video's price is shown before it is asked for |
+| S.3 | "Snap a photo" in the Studio: take or choose a photo on the phone, pick looks, see the pictures | M | S.2 | browser test. **Built**: Studio › Snap a photo (`studio/photo`), `e2e/photo-shoot.spec.ts` |
+| S.4 | A post from a picture: a calendar entry and brief with the picture, so the copywriter and social writer write the caption and people approve it | M | S.2, 4.1.4, 4.2.2 | nothing is published without the usual approvals. **Built**: `photo_post` (migration 0225), `mos.creative.photo_posts`, `/photo-posts`, "Write a post for it" under each picture |
+| S.5 | A short vertical video from the pictures (Luma Ray2, 9:16), offered on the same screen | S | S.3, OD-16 video | the video's price is shown before it is asked for. **Built**: "Make a short video" under each picture (5 s, 9:16, 720p, starting from the picture; the request is capped at the price shown). Not built: text in brand colours over the video, and more than one picture per video |
 
 ## Approve from your phone (task level, 2026-12-19)
 

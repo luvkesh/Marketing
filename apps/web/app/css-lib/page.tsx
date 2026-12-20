@@ -107,6 +107,7 @@ const SECTIONS = [
   ["cards", "Cards and tiles"],
   ["setup", "Setup kit"],
   ["numbers", "Numbers"],
+  ["drops", "Drops and fixes"],
 ] as const;
 
 /**
@@ -686,6 +687,63 @@ export default function CssLibrary() {
               </span>
             </article>
           </div>
+        </Section>
+        <Section
+          id="drops"
+          title="Drops and fixes"
+          intro="When a key number falls: a soft red band on Results lists each drop, every row goes straight to its fix screen, and the fix screen shows what to do as cards with a 3D icon. The first card, the likeliest place to start, has an accent ring."
+        >
+          <div className="mos-drops">
+            <span className="mos-figure-label">mos-drops · mos-drops-list · mos-drop · mos-drop-mark · mos-drop-name · mos-drop-note · mos-drop-go</span>
+            <ul className="mos-drops-list">
+              {(
+                [
+                  ["↓", "People who saw you", "↓ Down 40%", "A big drop on the 30 days before"],
+                  ["!", "Website visits on Website", null, "Unusually low on 30 Nov: 5, usually 82 to 118"],
+                ] as const
+              ).map(([mark, name, delta, note]) => (
+                <li key={name} className="min-w-0">
+                  <a className="mos-drop" href="#drops">
+                    <span className="mos-drop-mark" aria-hidden="true">
+                      {mark}
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="mos-drop-name">{name}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        {delta ? (
+                          <span className="mos-delta" data-tone="danger">
+                            {delta}
+                          </span>
+                        ) : null}
+                        <span className="mos-drop-note">{note}</span>
+                      </span>
+                    </span>
+                    <span className="mos-drop-go">Fix it ›</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="mos-fix-grid mt-4">
+            {(
+              [
+                ["star", "Repeat what worked", "See which posts did better than usual and make one like them again.", true],
+                ["calendar", "Plan more posts this month", "Fewer posts usually means fewer people see you.", false],
+              ] as const
+            ).map(([art, title, why, first]) => (
+              <li key={title} className="min-w-0">
+                <a className="mos-fix h-full" href="#drops" data-first={first ? "" : undefined}>
+                  <Art name={art} size={56} className="mos-fix-icon" />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="mos-fix-title">{title}</span>
+                    <span className="mos-fix-why">{why}</span>
+                    <span className="mos-fix-go">{first ? "Start here" : "Open"} ›</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
         </Section>
         <Section
           id="flow"

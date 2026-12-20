@@ -58,9 +58,14 @@ describe("email campaigns", () => {
 
   it("offers only connected senders with a domain, and says what the domain lacks", () => {
     const domain = { domain: "news.example", spf: true, dkim: false, dmarc: true, ready: false, detail: "DKIM not found for the domain" };
-    expect(domainLine(domain)).toEqual({ label: "news.example: DKIM not found for the domain", tone: "danger" });
+    expect(domainLine(domain)).toEqual({
+      label: "news.example: DKIM not found for the domain",
+      short: "Not ready",
+      tone: "danger",
+    });
     expect(domainLine({ ...domain, dkim: true, ready: true })).toEqual({
       label: "news.example: sender checks in place (SPF, DKIM and DMARC)",
+      short: "Ready to send",
       tone: "success",
     });
     expect(domainLine(null).tone).toBe("danger");

@@ -81,13 +81,12 @@ export default async function Campaigns({
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-4">
-          <nav aria-label="Campaign status" className="flex flex-wrap gap-4 text-sm">
+          <nav aria-label="Campaign status" className="mos-segmented">
             {CAMPAIGN_VIEWS.map((v) => (
               <Link
                 key={v}
                 href={v === "running" ? `${base}/campaigns` : `${base}/campaigns?view=${v}`}
                 aria-current={v === current ? "page" : undefined}
-                className={v === current ? "font-medium text-fg" : "text-accent hover:underline"}
               >
                 {CAMPAIGN_VIEW_LABEL[v]}
               </Link>

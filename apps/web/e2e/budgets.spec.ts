@@ -55,7 +55,7 @@ test("budgets: an owner makes one with a second factor, spends are held against 
   await expect(held).toHaveCount(1);
   await expect(held.first()).toContainText("₹1,200.00");
   await expect(held.first()).toContainText("Held");
-  await expect(held.first()).toContainText("Ads budget change");
+  await expect(held.first()).toContainText("Change an ad budget");
 
   // Lowering applies at once and is a new version.
   const change = page.getByRole("region", { name: "Change the budget" });

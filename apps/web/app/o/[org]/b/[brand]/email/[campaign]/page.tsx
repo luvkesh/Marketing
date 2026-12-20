@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { dayLabel } from "@/lib/periods";
 import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
@@ -7,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import {
   campaignBadge,
@@ -34,14 +36,14 @@ import { cancelCampaign, sendCampaign, sendTest } from "../actions";
 export const dynamic = "force-dynamic";
 
 /** The rates, each with its classification, the counts it used and where they came from. */
-function Numbers({ found }: { found: CampaignNumbers }) {
+function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) => string }) {
   const run = found.runs[found.runs.length - 1];
   const freshness = found.source ? freshnessOf(found.source.freshness) : null;
   return (
     <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="campaign-numbers" className="font-medium">
-          {found.as_of ? `Numbers as of ${found.as_of}` : "Numbers"}
+          {found.as_of ? `Numbers as of ${dayLabel(found.as_of)}` : "Numbers"}
         </h2>
         {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
         {found.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
@@ -156,23 +158,23 @@ function Tests({ tests, timeZone }: { tests: TestSend[]; timeZone: string }) {
   );
 }
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
 
 /** One campaign: what it sends, from where, to whom, and what happened to each message. */
 export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
   const { org, brand, campaign } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/email/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, row, numbers, tests, halves, timeZone] = await Promise.all([
+  const timeZone = zone;
+  const [me, row, numbers, tests, halves] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/metrics", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects", { params: { path } }).then(data),
-    brandTimeZone(org, brand),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const people = CONTACT_ROLES.includes(role);
@@ -251,7 +253,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         </dl>
       </Card>
 
-      {row.batches > 0 ? <Numbers found={numbers} /> : null}
+      {row.batches > 0 ? <Numbers found={numbers} when={when} /> : null}
 
       {row.batches > 0 && halves.length ? <Subjects halves={halves} /> : null}
 
@@ -289,8 +291,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             Send
           </h2>
           <ul className="flex flex-col gap-1 text-sm">
-            <li>
-              <Badge tone={domain.tone}>{domain.label}</Badge>
+            <li className="flex flex-wrap items-center gap-2">
+              <Badge tone={domain.tone}>{domain.short}</Badge>
+              <span className="min-w-0 break-words">{domain.label}</span>
             </li>
             <li data-testid="campaign-audience">
               {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to

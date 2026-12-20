@@ -172,6 +172,38 @@ def test_a_product_page_without_structured_data() -> None:
     assert made["image"] == f"https://{HOST}/l.jpg"
 
 
+def test_languages_business_kind_and_countries() -> None:
+    page = b"""<html lang="en-IN"><head>
+<link rel="alternate" hreflang="hi-IN" href="/hi">
+<link rel="alternate" hreflang="x-default" href="/">
+<script type="application/ld+json">{"@graph": [{"@type": "WebSite", "name": "x"},
+ {"@type": ["TravelAgency", "Organization"], "name": "Trips",
+  "address": {"@type": "PostalAddress", "addressCountry": "in"},
+  "areaServed": [{"@type": "Country", "name": "AE"}, "Ladakh", "QAT"]}]}</script>
+</head><body><a href="https://wa.me/919999999999">Chat</a>
+<a href="https://apps.apple.com/in/app/trips/id1">iPhone app</a>
+<a href="https://play.google.com/store/apps/details?id=trips">Android app</a></body></html>"""
+    facts = brand_facts.parse(page, f"https://{HOST}/", "html")
+    assert facts["languages"] == ["en", "hi"]
+    # Organization is a business type; WebSite only describes the page.
+    assert facts["kinds"] == ["TravelAgency", "Organization"]
+    assert facts["countries"] == ["IN", "AE"]
+    assert set(facts["socials"]) == {"whatsapp", "app_store", "google_play"}
+    read = brand_facts._from_json(facts)
+    assert (read.languages, read.kinds, read.countries) == (
+        ["en", "hi"],
+        facts["kinds"],
+        ["IN", "AE"],
+    )
+
+
+def test_untrusted_languages_kinds_and_countries_are_dropped() -> None:
+    read = brand_facts._from_json(
+        {"languages": ["en", "e1", "<b>"], "kinds": ["Bakery", "a b"], "countries": ["in", "1"]}
+    )
+    assert (read.languages, read.kinds, read.countries) == (["en"], ["Bakery"], ["IN"])
+
+
 def test_broken_structured_data_is_skipped() -> None:
     page = b'<html><head><script type="application/ld+json">{"@type": "Product", </script>'
     assert brand_facts.parse(page, f"https://{HOST}/", "html")["products"] == []

@@ -70,9 +70,10 @@ test("landing page audio tour: silent until asked, then plays each part as the v
   await expect(player).toContainText(TOUR[1]?.say ?? "");
 
   // Mute keeps the tour going without sound.
-  await page.getByRole("button", { name: "Mute" }).click();
+  // Its button says whose sound it is: the video above has its own "Turn sound on".
+  await page.getByRole("button", { name: "Mute the tour", exact: true }).click();
   expect(await isMuted(page)).toBe(true);
-  await page.getByRole("button", { name: "Turn sound on" }).click();
+  await page.getByRole("button", { name: "Unmute the tour", exact: true }).click();
   expect(await isMuted(page)).toBe(false);
 
   // While paused, scrolling plays nothing; resuming plays the part now in view.

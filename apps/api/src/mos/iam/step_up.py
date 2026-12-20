@@ -43,9 +43,15 @@ class StepUpPolicy:
     # these methods. Empty lists match nothing.
     acr_values: tuple[str, ...] = ()
     amr_values: tuple[str, ...] = ("mfa",)
+    # The provider refuses every sign-in without a second factor (WorkOS AuthKit with
+    # environment-wide Required MFA), and its tokens say nothing about the factor: a
+    # recent sign-in then counts as multi-factor.
+    provider_requires_mfa: bool = False
 
 
 def multi_factor(auth: Authentication, policy: StepUpPolicy) -> bool:
+    if policy.provider_requires_mfa:
+        return True
     by_acr = auth.acr is not None and auth.acr in policy.acr_values
     return by_acr or any(method in policy.amr_values for method in auth.amr)
 

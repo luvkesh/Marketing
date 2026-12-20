@@ -76,11 +76,16 @@ export function countsLine(counts: Counts | null | undefined): string {
   return parts.length ? parts.join(", ") : "No recipients yet";
 }
 
-/** What the domain check says, for the sender list and the campaign page. */
-export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; tone: Tone } {
-  if (!domain) return { label: "The sending domain could not be read", tone: "danger" };
-  if (domain.ready) return { label: `${domain.domain}: sender checks in place (SPF, DKIM and DMARC)`, tone: "success" };
-  return { label: `${domain.domain}: ${domain.detail}`, tone: "danger" };
+/**
+ * What the domain check says, for the sender list and the campaign page. ``short`` goes in
+ * the badge; the whole sentence (``label``) is too long for one on a phone and reads beside it.
+ */
+export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; short: string; tone: Tone } {
+  if (!domain) return { label: "The sending domain could not be read", short: "Not read", tone: "danger" };
+  if (domain.ready) {
+    return { label: `${domain.domain}: sender checks in place (SPF, DKIM and DMARC)`, short: "Ready to send", tone: "success" };
+  }
+  return { label: `${domain.domain}: ${domain.detail}`, short: "Not ready", tone: "danger" };
 }
 
 /** A sender account a new campaign can use: connected, with its domain read. */

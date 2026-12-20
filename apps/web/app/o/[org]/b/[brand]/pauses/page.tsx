@@ -83,7 +83,7 @@ export default async function PauseSwitches({
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <p className="text-[13px] text-fg-muted">
           In an emergency anyone in the team can stop everything from the{" "}
-          <Link className="underline" href={`/o/${org}/stop`}>
+          <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
             emergency stop
           </Link>{" "}
           page, after confirming it&apos;s them. Bookmark it.

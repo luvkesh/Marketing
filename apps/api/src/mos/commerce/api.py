@@ -284,3 +284,20 @@ async def commercial_summary(
     after ad spend, for one brand, realm and window (backlog 7.7.1). Every number is a
     ``MetricValue`` naming its model and window."""
     return await commercial.summary(session, brand_id, window, realm=realm)
+
+
+CampaignCredit = attribution.CampaignCredit
+
+
+async def campaign_credit(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: attribution.Model,
+    *,
+    realm: Realm = "live",
+) -> list[attribution.CampaignCredit]:
+    """Sales and margin credited to each of our campaigns under one attribution model, for
+    orders placed in ``[start, end)``, per currency."""
+    return await attribution.by_campaign(session, brand_id, start, end, model, realm=realm)

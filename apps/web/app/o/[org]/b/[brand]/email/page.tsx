@@ -3,18 +3,20 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { platformLabel } from "@/lib/integrations";
 import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
 
 import { createCampaign } from "./actions";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** The brand's email campaigns (6.5.3): each an approved email to the contacts who agreed. */
 export default async function Email({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/email`);
   const path = { org_id: org, brand_id: brand };
@@ -84,7 +86,8 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                     <span>
                       {platformLabel(s.platform)}: {s.display_name}
                     </span>
-                    <Badge tone={s.problem ? "danger" : d.tone}>{s.problem ?? d.label}</Badge>
+                    <Badge tone={s.problem ? "danger" : d.tone}>{s.problem ? "Cannot send" : d.short}</Badge>
+                    <span className="min-w-0 break-words">{s.problem ?? d.label}</span>
                   </li>
                 );
               })}

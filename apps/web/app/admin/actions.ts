@@ -32,12 +32,31 @@ export async function changeTenant(
   if (response.status === 401) redirect(ADMIN_SIGN_IN);
   if (error !== undefined) return refused(error);
   revalidatePath("/admin");
+  revalidatePath(`/admin/tenants/${orgId}`);
   return {
     ok:
       change === "suspend"
         ? "Suspended. Its members are shut out and nothing it does reaches a platform until you resume it."
         : "Resumed. Its members have access again; pauses they set stay as they were.",
   };
+}
+
+/** Puts an organization on a plan, with the reason kept in its audit log. */
+export async function setPlan(orgId: string, _state: FormState, form: FormData): Promise<FormState> {
+  const planKey = text(form, "plan_key");
+  const reason = text(form, "reason");
+  if (!planKey) return { error: "Choose a plan." };
+  if (reason.length < 3) return { error: ADMIN_MESSAGES.validation_failed };
+  const client = await adminApi();
+  const { error, response } = await client.PUT("/admin/v1/tenants/{org_id}/plan", {
+    params: { path: { org_id: orgId } },
+    body: { plan_key: planKey, reason },
+  });
+  if (response.status === 401) redirect(ADMIN_SIGN_IN);
+  if (error !== undefined) return refused(error);
+  revalidatePath("/admin");
+  revalidatePath(`/admin/tenants/${orgId}`);
+  return { ok: "Plan changed. New limits apply from now; nothing already in use is removed." };
 }
 
 export async function signOutAdmin(): Promise<void> {

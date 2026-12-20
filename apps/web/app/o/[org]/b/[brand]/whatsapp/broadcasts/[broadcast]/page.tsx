@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 
+import { dayLabel } from "@/lib/periods";
 import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { CONTACT_ROLES } from "@/lib/contacts";
 import { formatMinor } from "@/lib/money";
 import {
@@ -22,8 +25,6 @@ import { cancelBroadcast, sendBroadcast } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
 
 const DELIVERY: Record<string, string> = { delivered: "Delivered", read: "Read", failed: "Not delivered" };
 const SENT: Record<string, string> = {
@@ -42,6 +43,8 @@ export default async function BroadcastPage({
   params: Promise<{ org: string; brand: string; broadcast: string }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/whatsapp/broadcasts/${broadcast}`;
   const client = await api(here);
@@ -86,7 +89,7 @@ export default async function BroadcastPage({
           <span data-testid="broadcast-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">demo: simulated WhatsApp, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated WhatsApp, sample contacts</Badge> : null}
         </div>
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
@@ -118,7 +121,7 @@ export default async function BroadcastPage({
                 {row.messaging_limit === null
                   ? "No limit"
                   : `${row.messaging_limit.toLocaleString("en-IN")} people a day`}
-                {row.send_until ? `; sent by ${row.send_until}` : ""}
+                {row.send_until ? `; sent by ${dayLabel(row.send_until)}` : ""}
               </dd>
             </>
           ) : null}

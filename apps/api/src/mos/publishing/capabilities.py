@@ -34,6 +34,7 @@ NAMES = {
     "bluesky": "Bluesky",
     "telegram": "Telegram",
     "viber": "Viber",
+    "line": "LINE",
 }
 
 

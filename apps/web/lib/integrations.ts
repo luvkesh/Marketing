@@ -12,6 +12,7 @@ const NAMES: Record<string, string> = {
   bluesky: "Bluesky",
   telegram: "Telegram",
   viber: "Viber",
+  line: "LINE",
   simulated_instagram: "Simulated Instagram",
   simulated_facebook: "Simulated Facebook",
   simulated_linkedin: "Simulated LinkedIn",

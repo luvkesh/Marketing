@@ -8,6 +8,7 @@ from mos.connectors.discord import DiscordWebhookConnector
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.instagram import Instagram
+from mos.connectors.line import LineConnector
 from mos.connectors.mastodon import MastodonConnector
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
@@ -40,6 +41,7 @@ def connectors() -> dict[str, Connector]:
         BlueskyConnector(),
         TelegramConnector(),
         ViberConnector(),
+        LineConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

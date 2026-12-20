@@ -280,6 +280,11 @@ _VIBER_CHANNELS = FormatSource(
     "https://developers.viber.com/docs/tools/channels-post-api/",
     date(2026, 12, 20),
 )
+_LINE_TEXT = FormatSource(
+    "LINE Messaging API: text message (max 5000 characters, counted in UTF-16)",
+    "https://developers.line.biz/en/docs/messaging-api/text-character-count/",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -710,6 +715,19 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "person.",
             ),
             sources=(_VIBER_CHANNELS,),
+        ),
+        FormatLimits(
+            "line",
+            "post",
+            texts=(TextLimit("text", 5_000),),
+            max_media=0,
+            notes=(
+                "A text message is up to 5,000 characters, counted in UTF-16: an emoji is "
+                "often two.",
+                "It goes to every friend of the account and counts against the month's "
+                "messages; it can't be edited or deleted.",
+            ),
+            sources=(_LINE_TEXT,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

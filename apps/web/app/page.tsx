@@ -25,6 +25,7 @@ import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
 import { SignInLink } from "@/components/sign-in";
 import { readSession } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
@@ -76,6 +77,7 @@ export default async function Landing({
   if (await readSession()) redirect("/o");
   const { error } = await searchParams;
   const { theme } = await preferences();
+  const { signInProviders } = config();
   return (
     <div className="sg">
       {/* Structured data for search engines. React writes script text as it is, and jsonLd
@@ -104,8 +106,8 @@ export default async function Landing({
           </nav>
           <div className="flex items-center gap-1 text-sm">
             <LandingTheme initial={theme} />
-            <SignInLink className="sg-link hidden px-3 py-2 sm:inline">Sign in</SignInLink>
-            <SignInLink className="sg-btn sg-btn-primary h-9 px-4 text-sm">Get started</SignInLink>
+            <SignInLink providers={signInProviders} className="sg-link hidden px-3 py-2 sm:inline">Sign in</SignInLink>
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-primary h-9 px-4 text-sm">Get started</SignInLink>
           </div>
         </div>
         <div className="sgm-progress" aria-hidden="true" />
@@ -153,7 +155,7 @@ export default async function Landing({
             className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
             style={{ "--d": "400ms" } as React.CSSProperties}
           >
-            <SignInLink className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
               Switch on your AI marketing team <ArrowRight className="size-4" aria-hidden="true" />
             </SignInLink>
             <LandingTour />
@@ -291,7 +293,7 @@ export default async function Landing({
               <br />
               We&apos;ll take care of the marketing.
             </h2>
-            <SignInLink className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
               Get started <ArrowRight className="size-4" aria-hidden="true" />
             </SignInLink>
           </div>

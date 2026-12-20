@@ -25,6 +25,8 @@ const env = {
   // identity provider; the dev sign-in stands in for it (e2e/sign-in.spec.ts).
   MOS_COMPANY_SIGN_IN_PROVIDER: "local",
   MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
+  // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
+  MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
 };
 
 export default defineConfig({

@@ -16,22 +16,28 @@ import { type MouseEvent, type ReactNode, useActionState, useEffect, useState } 
 
 import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/actions";
 
+import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
+
 import { BrandGlyph } from "./brand-mark";
+import { ProviderLogo } from "./provider-logos";
 
 /**
- * The sign-in panel (owner, 2026-12-20): continue with email at the login provider (password,
- * email code and two-step sign-in happen on its secure page), or sign in with your company
- * (single sign-on) by work email. Used in the pop-up and on /sign-in.
+ * The sign-in panel (owner, 2026-12-20): continue with Google, Apple or Microsoft (those
+ * switched on), or with email at the login provider (password, email code and two-step
+ * sign-in happen on its secure page), or sign in with your company (single sign-on) by work
+ * email. Used in the pop-up and on /sign-in.
  */
 export function SignInPanel({
   returnTo,
   id,
+  providers,
   heading,
   intro,
   titleAs: Title = "h1",
 }: {
   returnTo: string;
   id: string;
+  providers: readonly SignInProvider[];
   heading?: ReactNode;
   intro?: ReactNode;
   titleAs?: "h1" | "h2" | "h3" | typeof DialogTitle;
@@ -53,10 +59,22 @@ export function SignInPanel({
         <p className="text-sm text-fg-muted">{intro ?? "Sign in, or create your account in a minute."}</p>
       </div>
 
-      <a href={emailHref} className={cn(buttonVariants({ size: "lg" }), "w-full gap-2")}>
-        <Mail aria-hidden="true" className="size-4" />
-        Continue with email
-      </a>
+      <div className="flex flex-col gap-2.5">
+        {providers.map((provider) => (
+          <a
+            key={provider}
+            href={`/auth/login?${new URLSearchParams({ provider, returnTo }).toString()}`}
+            className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full gap-2.5")}
+          >
+            <ProviderLogo provider={provider} />
+            Continue with {SIGN_IN_PROVIDERS[provider].label}
+          </a>
+        ))}
+        <a href={emailHref} className={cn(buttonVariants({ size: "lg" }), "w-full gap-2")}>
+          <Mail aria-hidden="true" className="size-4" />
+          Continue with email
+        </a>
+      </div>
 
       <p className="mos-signin-or">or</p>
 
@@ -102,10 +120,12 @@ export function SignInPanel({
 export function SignInLink({
   className,
   children,
+  providers,
   returnTo = "/o",
 }: {
   className?: string;
   children: ReactNode;
+  providers: readonly SignInProvider[];
   returnTo?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -122,7 +142,7 @@ export function SignInLink({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>
-          {open ? <SignInPanel id="signin-pop" returnTo={returnTo} titleAs={DialogTitle} /> : null}
+          {open ? <SignInPanel id="signin-pop" returnTo={returnTo} providers={providers} titleAs={DialogTitle} /> : null}
         </DialogContent>
       </Dialog>
     </>

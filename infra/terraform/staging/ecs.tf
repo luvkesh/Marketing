@@ -339,6 +339,8 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_OIDC_AUDIENCE", value = var.oidc_request_audience },
       # The platform admin sign-in's own client (empty: /admin sign-in is not configured).
       { name = "MOS_OIDC_ADMIN_CLIENT_ID", value = var.admin_oidc_client_id },
+      # Sign in with Google, Apple or Microsoft buttons: those switched on in WorkOS.
+      { name = "MOS_SIGN_IN_PROVIDERS", value = var.sign_in_providers },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
     ]

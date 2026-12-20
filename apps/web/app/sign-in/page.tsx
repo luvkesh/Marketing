@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { SignInPanel } from "@/components/sign-in";
 import { readSession } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { safeReturnTo } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   return (
     <WelcomeFrame>
       <div className="mos-liquid welcome-card w-full max-w-[25rem]">
-        <SignInPanel id="signin-page" returnTo={returnTo} />
+        <SignInPanel id="signin-page" returnTo={returnTo} providers={config().signInProviders} />
       </div>
     </WelcomeFrame>
   );

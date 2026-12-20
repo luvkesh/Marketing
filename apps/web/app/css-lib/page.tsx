@@ -600,13 +600,13 @@ export default function CssLibrary() {
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
-        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the X icon on a soft halo, a welcome, Continue with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
+        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the X icon on a soft halo, a welcome, Continue with Google, Apple or Microsoft (those switched on) and with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
           <div className="flex flex-wrap items-start gap-6">
             <div className="mos-liquid welcome-card w-full max-w-[25rem]">
-              <SignInPanel id="css-lib-signin" returnTo="/css-lib" titleAs="h3" />
+              <SignInPanel id="css-lib-signin" returnTo="/css-lib" providers={["google", "apple", "microsoft"]} titleAs="h3" />
             </div>
             <div className="flex flex-col gap-3">
-              <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib">
+              <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib" providers={["google", "apple", "microsoft"]}>
                 Open the pop-up
               </SignInLink>
             </div>

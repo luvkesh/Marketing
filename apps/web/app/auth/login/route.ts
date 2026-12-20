@@ -3,6 +3,7 @@ import * as client from "openid-client";
 
 import { isOrganizationId } from "@/lib/company-sign-in";
 import { config } from "@/lib/config";
+import { isSignInProvider, SIGN_IN_PROVIDERS } from "@/lib/sign-in-providers";
 import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
 import { parseMaxAge } from "@/lib/step-up";
@@ -17,6 +18,8 @@ import { parseMaxAge } from "@/lib/step-up";
  * `organization=<WorkOS organization id>` signs in through that company's own sign-in (single
  * sign-on), as found from a work email by the sign-in pop-up: AuthKit sends the person
  * straight to their company's identity provider. Never for the admin sign-in.
+ * `provider=google|apple|microsoft` (one switched on in MOS_SIGN_IN_PROVIDERS) asks AuthKit
+ * to go straight to that provider; where it shows its own page instead, the button is there.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -26,6 +29,11 @@ export async function GET(request: NextRequest) {
   const stepUp = admin || search.get("step_up") === "1";
   const rawOrganization = search.get("organization");
   const organization = !admin && isOrganizationId(rawOrganization) ? rawOrganization : undefined;
+  const rawProvider = search.get("provider");
+  const provider =
+    !admin && !organization && isSignInProvider(rawProvider) && cfg.signInProviders.includes(rawProvider)
+      ? SIGN_IN_PROVIDERS[rawProvider].workos
+      : undefined;
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
       const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
@@ -56,6 +64,7 @@ export async function GET(request: NextRequest) {
   const audience = admin ? cfg.oidc.adminAudience : cfg.oidc.audience;
   if (audience) params.audience = audience;
   if (organization) params.organization_id = organization;
+  if (provider) params.provider = provider;
   if (stepUp) {
     params.prompt = "login";
     params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));

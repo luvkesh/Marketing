@@ -9,6 +9,12 @@ test("the sign-in pop-up offers email and company sign-in (SSO)", async ({ page 
     "href",
     "/auth/login?returnTo=%2Fo",
   );
+  for (const [name, provider] of [["Google", "google"], ["Apple", "apple"], ["Microsoft", "microsoft"]]) {
+    await expect(dialog.getByRole("link", { name: `Continue with ${name}` })).toHaveAttribute(
+      "href",
+      `/auth/login?provider=${provider}&returnTo=%2Fo`,
+    );
+  }
 
   // A company without single sign-on is told so, and the pop-up stays open.
   const work = dialog.getByLabel("Sign in with your company (SSO)");

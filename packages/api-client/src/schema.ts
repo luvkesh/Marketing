@@ -443,7 +443,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Audit */
+        /**
+         * List Audit
+         * @description Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
+         *     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
+         *     the history wants on its first page.
+         */
         get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
         put?: never;
         post?: never;
@@ -3572,6 +3577,31 @@ export interface paths {
          *     version itself breaks (422 ``over_format_limit``; nothing is cut).
          */
         post: operations["apply_draft_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Ai To Handle Notes
+         * @description A person who writes (``creative.write``) asks the AI note editor to handle the open
+         *     notes on a draft: it accepts suggestions, changes passages for comments or answers; its
+         *     changes become a new version in its run's name, sent for checks (it never approves).
+         *     409 ``editor_unavailable`` (no active version of the editor), ``version_not_draft``,
+         *     ``no_open_notes`` or ``notes_in_progress``. The workflow
+         *     starts from the outbox event; read the result with ``GET /draft-notes``.
+         */
+        post: operations["ask_ai_to_handle_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_runs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12615,6 +12645,8 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Next After Seq */
             next_after_seq: number | null;
+            /** Next Before Seq */
+            next_before_seq?: number | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -17632,6 +17664,11 @@ export interface components {
         /** DraftNotesOut */
         DraftNotesOut: {
             /**
+             * Ai Can Handle
+             * @description Whether the AI note editor has an active version, so it can be asked.
+             */
+            ai_can_handle: boolean;
+            /**
              * Notes
              * @description Oldest first, across versions.
              */
@@ -17641,6 +17678,11 @@ export interface components {
              * @description Open notes on this content (at most 50).
              */
             open: number;
+            /**
+             * Runs
+             * @description The newest asks for the AI to handle notes.
+             */
+            runs: components["schemas"]["NoteRunOut"][];
             /**
              * Status
              * @description The listed version's status; suggestions apply to a draft.
@@ -21019,6 +21061,77 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
+        };
+        /** NoteRunIn */
+        NoteRunIn: {
+            /**
+             * Subject Id
+             * Format: uuid
+             * @description The draft whose open notes the AI handles.
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+        };
+        /** NoteRunOut */
+        NoteRunOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note Ids */
+            note_ids: string[];
+            /**
+             * Outcome
+             * @description Per note id: applied, answered, or left with the reason.
+             */
+            outcome: {
+                [key: string]: string;
+            };
+            /**
+             * Reason
+             * @description Why it failed; nothing changed then.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Result Version Id
+             * @description The version written from its changes, sent for checks.
+             */
+            result_version_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "working" | "done" | "failed";
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+            /**
+             * Version Id
+             * Format: uuid
+             * @description The draft it was asked on.
+             */
+            version_id: string;
         };
         /**
          * NumberAbove
@@ -32772,6 +32885,8 @@ export interface operations {
             query?: {
                 after_seq?: number;
                 limit?: number;
+                newest_first?: boolean;
+                before_seq?: number | null;
             };
             header?: never;
             path: {
@@ -39647,6 +39762,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppliedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_ai_to_handle_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteRunOut"];
                 };
             };
             /** @description Validation Error */

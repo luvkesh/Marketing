@@ -199,7 +199,10 @@ async def draft(session: AsyncSession, ctx: OrgContext, site: Site, body: Change
         page = await read_page(session, ctx, account, body.page_ref)
         path = zones.refuse_if_protected(every, page.kind, page.path)
         _writable(website, page.kind)
-        fields = {k: v for k, v in {**page.fields, **proposed}.items() if v}
+        # A blank field keeps the page's value. It used to drop the field, so a draft that
+        # only "cleared" a title read as a change, and replaced the person's open draft.
+        given = {k: v for k, v in proposed.items() if v}
+        fields = {k: v for k, v in {**page.fields, **given}.items() if v}
         if fields == {k: v for k, v in page.fields.items() if v}:
             raise ProblemError(422, "nothing_changed", "the draft reads as the page does now")
         kind, page_kind, slug, page_ref = "update", page.kind, None, page.ref

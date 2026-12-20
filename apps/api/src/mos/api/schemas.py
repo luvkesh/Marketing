@@ -1,12 +1,38 @@
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 RoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer"]
 # A member's role: a built-in one, or "custom" with the organization's own role (9.1.2).
 MemberRoleName = Literal["owner", "admin", "marketer", "approver", "analyst", "viewer", "custom"]
+
+
+def _known_zone(value: str) -> str:
+    """A brand's time zone is used on every dated page: one Python cannot load would turn
+    each of them into a server error later, so it is refused when it is set."""
+    try:
+        ZoneInfo(value)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValueError(f"unknown time zone {value!r}") from None
+    return value
+
+
+# A name of only spaces passes min_length and shows as a blank in every list.
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+TimeZone = Annotated[str, Field(min_length=1, max_length=64), AfterValidator(_known_zone)]
+Language = Annotated[
+    str, Field(min_length=2, max_length=16, pattern=r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+]
 
 
 class OrmModel(BaseModel):
@@ -24,16 +50,25 @@ class OrganizationOut(OrmModel):
 
 
 class OrganizationCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    brand_name: str = Field(min_length=1, max_length=200)
+    name: Name
+    brand_name: Name
     default_currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
-    timezone: str = "Asia/Kolkata"
+    timezone: TimeZone = "Asia/Kolkata"
 
 
 class OrganizationUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
+    name: Name | None = None
     legal_name: str | None = Field(default=None, max_length=300)
     default_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+
+    @model_validator(mode="after")
+    def _required_stay_set(self) -> "OrganizationUpdate":
+        # Leaving a field out keeps it; sending null for one the organization must have
+        # would break the row (NOT NULL), so it is refused here instead.
+        for field in ("name", "default_currency"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be empty")
+        return self
 
 
 class BrandOut(OrmModel):
@@ -46,9 +81,9 @@ class BrandOut(OrmModel):
 
 
 class BrandCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    timezone: str = "Asia/Kolkata"
-    default_language: str = "en-IN"
+    name: Name
+    timezone: TimeZone = "Asia/Kolkata"
+    default_language: Language = "en-IN"
 
 
 class MembershipSummary(BaseModel):
@@ -146,6 +181,8 @@ class AuditEventOut(OrmModel):
 class AuditPage(BaseModel):
     items: list[AuditEventOut]
     next_after_seq: int | None
+    # Set on a newest-first page when older entries remain: pass it as ``before_seq``.
+    next_before_seq: int | None = None
 
 
 class ChainReportOut(BaseModel):

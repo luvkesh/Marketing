@@ -37,6 +37,9 @@ from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
 
+# Audit sequence numbers are BIGINT.
+MAX_SEQ = 2**63 - 1
+
 router = APIRouter(prefix="/api/v1")
 
 
@@ -351,20 +354,33 @@ async def accept_invitation(
 async def list_audit(
     ctx: Annotated[OrgContext, Depends(require("audit.read"))],
     maker: Maker,
-    after_seq: Annotated[int, Query(ge=0)] = 0,
+    after_seq: Annotated[int, Query(ge=0, le=MAX_SEQ)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    newest_first: bool = False,
+    before_seq: Annotated[int | None, Query(ge=1, le=MAX_SEQ)] = None,
 ) -> AuditPage:
+    """Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
+    with ``newest_first``, the latest entries before ``before_seq``: what a person reading
+    the history wants on its first page."""
+    where = [AuditEvent.organization_id == ctx.org_id]
+    if newest_first:
+        if before_seq is not None:
+            where.append(AuditEvent.seq < before_seq)
+        order = AuditEvent.seq.desc()
+    else:
+        where.append(AuditEvent.seq > after_seq)
+        order = AuditEvent.seq.asc()
     async with tenant_session(ctx, maker) as session:
         rows = (
-            await session.scalars(
-                select(AuditEvent)
-                .where(AuditEvent.organization_id == ctx.org_id, AuditEvent.seq > after_seq)
-                .order_by(AuditEvent.seq)
-                .limit(limit + 1)
-            )
+            await session.scalars(select(AuditEvent).where(*where).order_by(order).limit(limit + 1))
         ).all()
     items = [AuditEventOut.model_validate(r) for r in rows[:limit]]
-    return AuditPage(items=items, next_after_seq=items[-1].seq if len(rows) > limit else None)
+    more = len(rows) > limit
+    if newest_first:
+        return AuditPage(
+            items=items, next_after_seq=None, next_before_seq=items[-1].seq if more else None
+        )
+    return AuditPage(items=items, next_after_seq=items[-1].seq if more else None)
 
 
 @router.get("/orgs/{org_id}/audit/verify", response_model=ChainReportOut, tags=["audit"])

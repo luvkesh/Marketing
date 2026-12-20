@@ -612,6 +612,72 @@ class Adaptations(_Contract):
     confidence: Confidence
 
 
+# --- d4.note_editor (backlog R.1.3) ---------------------------------------------------------
+
+NoteAction = Literal["accept", "change", "reply"]
+
+
+class NoteField(_Contract):
+    """One text of the draft: ``body``, ``text``, or ``posts[1]`` for a list item."""
+
+    name: str = Field(max_length=60)
+    text: str = Field(max_length=20_000)
+    # The most the field may hold, counted as the platform counts it, when it has a limit.
+    max_length: int | None = Field(default=None, ge=1)
+    counting: TextCounting = "characters"
+
+
+class ReviewerNote(_Contract):
+    """A reviewer's note on one field: a comment, or a suggestion (the exact passage and
+    the text to put in its place)."""
+
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
+    field: str = Field(max_length=60)
+    kind: Literal["comment", "suggestion"]
+    quote: str | None = Field(default=None, max_length=2_000)
+    replacement: str | None = Field(default=None, max_length=20_000)
+    comment: str | None = Field(default=None, max_length=2_000)
+
+
+class NotesRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47, e.g. en-IN.
+    language: str = Field(max_length=20)
+    # What the draft is: "master content", or the channel format, e.g. "x thread".
+    content: str = Field(max_length=80)
+    fields: list[NoteField] = Field(min_length=1, max_length=60)
+    # The only source of figures, prices and promises.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+    notes: list[ReviewerNote] = Field(min_length=1, max_length=50)
+
+
+class PassageChange(_Contract):
+    """Put ``replacement`` in place of ``quote``, which is in the field exactly once."""
+
+    field: str = Field(max_length=60)
+    quote: str = Field(min_length=1, max_length=2_000)
+    replacement: str = Field(max_length=20_000)
+
+
+class NoteAnswer(_Contract):
+    """What to do about one note: ``accept`` a suggestion as the reviewer wrote it,
+    ``change`` passages of the draft to do what the note asks, or ``reply`` without
+    changing anything."""
+
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
+    action: NoteAction
+    changes: list[PassageChange] = Field(default_factory=list, max_length=5)
+    # Needed for a reply; for a change, what was changed, in a sentence.
+    reply: str | None = Field(default=None, max_length=1_000)
+
+
+class NoteAnswers(_Contract):
+    """One answer per note; nothing is published or decided by the agent."""
+
+    answers: list[NoteAnswer] = Field(min_length=1, max_length=50)
+    confidence: Confidence
+
+
 # --- d9.community_manager (backlog 5.6.1 part 2, 5.6.2 part 2) ----------------------------
 
 CommentCategory = Literal["question", "praise", "complaint", "spam", "escalate"]
@@ -961,6 +1027,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,
     "creative.adaptations@1": Adaptations,
+    "creative.notes_request@1": NotesRequest,
+    "creative.note_answers@1": NoteAnswers,
     "community.triage_request@1": TriageRequest,
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,

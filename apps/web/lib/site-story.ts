@@ -90,7 +90,7 @@ export type HubChannel = {
   soon?: true;
 };
 
-/** The fix: Super Grow OS in the middle, every channel branching out (owner, 2026-12-20). */
+/** The fix: AutoGrow X in the middle, every channel branching out (owner, 2026-12-20). */
 export const HUB: HubChannel[] = [
   { name: "YouTube", logo: "youtube", where: { file: "publishing/capabilities.py", has: '"youtube"' } },
   { name: "Instagram", logo: "instagram", where: { file: "connectors/instagram/__init__.py", has: "" } },

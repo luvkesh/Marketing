@@ -81,3 +81,17 @@ def test_a_one_day_budget() -> None:
         today=date(2027, 1, 5),
     )
     assert (p.status, p.days_total, p.projected_used_minor) == ("on_track", 1, 400)
+
+
+def test_a_slow_start_on_a_large_budget_lasts_past_the_end_without_overflowing() -> None:
+    # 22 of 50,000,000 in 19 days would last about 43 million days: past Python's last
+    # date. It used to raise OverflowError, which failed every action holding the budget.
+    p = pace(
+        start=date(2026, 12, 1),
+        end=date(2027, 1, 1),
+        limit_minor=50_000_000,
+        used_minor=22,
+        today=date(2026, 12, 20),
+    )
+    assert p.status == "on_track"
+    assert p.runs_out_on is None

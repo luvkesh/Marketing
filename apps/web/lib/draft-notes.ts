@@ -3,6 +3,7 @@ import type { components } from "@mos/api-client";
 import { fieldLabel } from "./adaptation";
 
 export type DraftNote = components["schemas"]["DraftNoteOut"];
+export type NoteRun = components["schemas"]["NoteRunOut"];
 export type NoteSubject = "master_content" | "channel_adaptation";
 
 const MASTER_LABEL: Record<string, string> = {
@@ -93,4 +94,32 @@ export const NOTE_EVENT = "mos:note-quote";
 export interface NoteQuote {
   field: string;
   quote: string;
+}
+
+/**
+ * What to say about the newest time the AI was asked to handle the notes, or null when
+ * there is nothing worth saying (never asked, or its result is an older version).
+ */
+export function runMessage(
+  run: NoteRun | undefined,
+  versionOf: Record<string, number>,
+): { text: string; tone: Tone; working: boolean } | null {
+  if (!run) return null;
+  if (run.status === "requested" || run.status === "working")
+    return { text: "The AI writer is working through the notes. Refresh the page in a moment.", tone: "info", working: true };
+  if (run.status === "failed")
+    return { text: "The AI writer could not handle the notes this time. Nothing was changed.", tone: "warning", working: false };
+  const results = Object.values(run.outcome);
+  const changed = results.filter((r) => r === "applied").length;
+  const answered = results.filter((r) => r === "answered").length;
+  const left = results.length - changed - answered;
+  const parts = [
+    changed ? `made ${changed} ${changed === 1 ? "change" : "changes"}` : "",
+    answered ? `answered ${answered} ${answered === 1 ? "note" : "notes"}` : "",
+    left ? `left ${left} for you` : "",
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  const version = run.result_version_id ? versionOf[run.result_version_id] : undefined;
+  const where = version ? ` Its changes are in version ${version}, which went for checks.` : "";
+  return { text: `The AI writer ${parts.join(", ")}.${where}`, tone: "success", working: false };
 }

@@ -49,7 +49,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.governance import demotion, execution
+from mos.governance import budget_alerts, demotion, execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
@@ -659,6 +659,7 @@ async def sync(
             settlement_days=connector.profile.settlement_days,
             read=result.ad_spend,
         )
+        await budget_alerts.after_use(session, ctx)
     if ingest.created and ingest.written:
         # Unusual days in what it wrote (backlog 8.3.1); in a savepoint, so the sync stays.
         await anomalies.after_sync(session, ctx, source.id, ingest.run.id)

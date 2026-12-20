@@ -1,8 +1,9 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
-import { Megaphone } from "lucide-react";
+import { ChartColumn, Megaphone, Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import {
@@ -12,16 +13,25 @@ import {
   CAMPAIGN_TYPES,
   CAMPAIGN_VIEW_LABEL,
   CAMPAIGN_VIEWS,
+  campaignTime,
   campaignView,
   indent,
   isOpen,
   parentLabel,
+  TYPE_ART,
   TYPE_LABEL,
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
 
-import { createCampaign, editCampaign, moveCampaign } from "./actions";
+import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
+import { type ActionPanel, CampaignActions } from "./campaign-actions";
+
+const STATS: { label: string; art: "flame" | "calendar" | "badge-check"; statuses: Campaign["status"][] }[] = [
+  { label: "Running", art: "flame", statuses: ["active"] },
+  { label: "Planned", art: "calendar", statuses: ["planned", "on_hold"] },
+  { label: "Finished", art: "badge-check", statuses: ["completed", "cancelled"] },
+];
 
 interface Option {
   id: string;
@@ -58,6 +68,7 @@ export default async function Campaigns({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
   ]);
+  const today = new Date().toISOString().slice(0, 10);
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
     objective: new Map(objectives.map((o) => [o.id, o.name])),
@@ -81,6 +92,17 @@ export default async function Campaigns({
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-4">
+          <div className="camp-stats" aria-label="Campaigns at a glance">
+            {STATS.map((st) => (
+              <div key={st.label} className="camp-stat">
+                <Art name={st.art} size={40} />
+                <div>
+                  <div className="camp-stat-number">{all.filter((c) => st.statuses.includes(c.status)).length}</div>
+                  <div className="camp-stat-label">{st.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
           <nav aria-label="Campaign status" className="mos-segmented">
             {CAMPAIGN_VIEWS.map((v) => (
               <Link
@@ -110,19 +132,25 @@ export default async function Campaigns({
             </Card>
           ) : null}
           {shown.map((c) => (
-            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} />
+            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} />
           ))}
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card role="region" aria-labelledby="new-campaign">
-            <h2 id="new-campaign" className="mb-4 font-medium">
-              New campaign
-            </h2>
+          <section className="camp-new" aria-labelledby="new-campaign">
+            <div className="camp-new-head">
+              <Art name="sparkles" size={44} />
+              <div>
+                <h2 id="new-campaign" className="text-[17px] font-semibold">
+                  New campaign
+                </h2>
+                <p className="text-[13px] text-fg-muted">A name and dates are enough to start.</p>
+              </div>
+            </div>
             <ActionForm action={createCampaign.bind(null, org, brand)} submitLabel="Add campaign" resetOnSuccess>
               <CampaignFields idPrefix="new" choices={choices} />
             </ActionForm>
-          </Card>
+          </section>
         </div>
       </div>
     </>
@@ -263,23 +291,89 @@ function CampaignCard({
   brand,
   names,
   choices,
+  today,
 }: {
   c: Campaign;
   org: string;
   brand: string;
   names: { campaign: Map<string, string>; objective: Map<string, string>; kpi: Map<string, string>; strategy: Map<string, string> };
   choices: Choices;
+  today: string;
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
+  const repeated = c.repeated_from_id ? names.campaign.get(c.repeated_from_id) : undefined;
+  const time = campaignTime(c, today);
+  const moves = CAMPAIGN_MOVES[c.status];
+  const panels: ActionPanel[] = [
+    {
+      key: "repeat",
+      label: "Repeat",
+      icon: "repeat",
+      content: (
+        <ActionForm action={repeatCampaign.bind(null, org, brand, c.id)} submitLabel="Repeat it" pendingLabel="Planning…">
+          <div>
+            <p className="camp-panel-title">Run this campaign again</p>
+            <p className="max-w-prose text-[13px] text-fg-muted">
+              A new campaign like this one on new dates, with its posts back on the Calendar. Nothing is published: each post is written, checked and
+              approved as usual.
+            </p>
+          </div>
+          <Field id={`repeat-start-${c.id}`} label="New start day" hint="Leave empty to use the same dates in a later year.">
+            <Input id={`repeat-start-${c.id}`} name="start_date" type="date" className="max-w-56" />
+          </Field>
+          <label htmlFor={`repeat-posts-${c.id}`} className="flex items-start gap-2 text-sm">
+            <input id={`repeat-posts-${c.id}`} type="checkbox" name="with_posts" defaultChecked className="mt-1" />
+            <span>Plan its posts again too, the same number of days after the start</span>
+          </label>
+        </ActionForm>
+      ),
+    },
+    ...(isOpen(c)
+      ? [
+          {
+            key: "edit",
+            label: "Edit",
+            icon: "edit",
+            content: (
+              <ActionForm action={editCampaign.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
+                <CampaignFields idPrefix={c.id} choices={choices} c={c} />
+              </ActionForm>
+            ),
+          } satisfies ActionPanel,
+        ]
+      : []),
+    ...moves
+      .filter((m) => m.reason)
+      .map(
+        (m): ActionPanel => ({
+          key: m.to,
+          label: `${m.label}…`,
+          icon: m.to === "on_hold" ? "hold" : "cancel",
+          content: (
+            <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
+              <Field id={`${m.to}-reason-${c.id}`} label={m.reason ?? ""}>
+                <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
+              </Field>
+            </ActionForm>
+          ),
+        }),
+      ),
+  ];
+  const goals = c.objective_ids.map((id) => names.objective.get(id) ?? "Unknown");
+  const numbers = c.kpi_keys.map((k) => names.kpi.get(k) ?? k);
   return (
-    <Card role="article" aria-label={c.name} className={`flex flex-col gap-3 ${indent(c.depth)}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-medium">{c.name}</h2>
-          <p className="text-[13px] text-fg-muted">
+    <article aria-label={c.name} className={`camp-tile ${indent(c.depth)}`} data-finished={!isOpen(c)}>
+      <div className="camp-art">
+        <Art name={TYPE_ART[c.campaign_type]} size={56} />
+      </div>
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="camp-name">{c.name}</h2>
+          <p className="camp-meta">
             {TYPE_LABEL[c.campaign_type]} · {dateRange(c.start_date, c.end_date)}
             {parent ? ` · part of ${parent}` : ""}
+            {repeated ? ` · a repeat of ${repeated}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -287,46 +381,58 @@ function CampaignCard({
           <RealmBadge realm={c.data_realm} />
         </div>
       </div>
-      {c.description ? <p className="max-w-prose whitespace-pre-line text-sm">{c.description}</p> : null}
-      {c.status_reason ? <p className="text-[13px] text-fg-muted">Why: {c.status_reason}</p> : null}
-      <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
-        <dt className="text-fg-muted">Goals</dt>
-        <dd>{c.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
-        <dt className="text-fg-muted">
-          <GlossaryTerm id="kpi">Numbers to track</GlossaryTerm>
-        </dt>
-        <dd>{c.kpi_keys.map((k) => names.kpi.get(k) ?? k).join(", ") || "None"}</dd>
-        <dt className="text-fg-muted">Strategy</dt>
-        <dd>{c.strategy_id ? (names.strategy.get(c.strategy_id) ?? "A strategy version") : "None"}</dd>
-      </dl>
-      <div className="flex flex-wrap items-start gap-3">
-        {CAMPAIGN_MOVES[c.status].map((m) =>
-          m.reason ? (
-            <Disclosure key={m.to} label={`${m.label}…`} openLabel={`${m.label}…`} className="w-full">
-              <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
-                <Field id={`${m.to}-reason-${c.id}`} label={m.reason}>
-                  <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
-                </Field>
-              </ActionForm>
-            </Disclosure>
-          ) : (
-            <ActionForm
-              key={m.to}
-              action={moveCampaign.bind(null, org, brand, c.id, m.to)}
-              submitLabel={m.label}
-              variant="secondary"
-              className="flex flex-col gap-2"
-            />
-          ),
-        )}
+      <div className="camp-body">
+        {isOpen(c) ? (
+          <div className="camp-time">
+            {time.percent !== null ? (
+              <span className="camp-bar" aria-hidden="true">
+                <span style={{ width: `${time.percent}%` }} />
+              </span>
+            ) : null}
+            <span>{time.label}</span>
+          </div>
+        ) : null}
+        {c.description ? <p className="max-w-prose whitespace-pre-line text-sm">{c.description}</p> : null}
+        {c.status_reason ? <p className="text-[13px] text-fg-muted">Why: {c.status_reason}</p> : null}
+        {goals.length || numbers.length || c.strategy_id ? (
+          <dl className="camp-chips">
+            <dt className="sr-only">Goals</dt>
+            {goals.map((g) => (
+              <dd key={`g-${g}`} className="camp-chip">
+                <Target aria-hidden />
+                {g}
+              </dd>
+            ))}
+            <dt className="sr-only">
+              <GlossaryTerm id="kpi">Numbers to track</GlossaryTerm>
+            </dt>
+            {numbers.map((n) => (
+              <dd key={`n-${n}`} className="camp-chip">
+                <ChartColumn aria-hidden />
+                {n}
+              </dd>
+            ))}
+            {c.strategy_id ? (
+              <>
+                <dt className="sr-only">Strategy</dt>
+                <dd className="camp-chip">{names.strategy.get(c.strategy_id) ?? "A strategy version"}</dd>
+              </>
+            ) : null}
+          </dl>
+        ) : null}
+        <CampaignActions panels={panels}>
+          {moves
+            .filter((m) => !m.reason)
+            .map((m) => (
+              <ActionForm
+                key={m.to}
+                action={moveCampaign.bind(null, org, brand, c.id, m.to)}
+                submitLabel={m.label}
+                className="flex flex-col gap-2"
+              />
+            ))}
+        </CampaignActions>
       </div>
-      {isOpen(c) ? (
-        <Disclosure label="Edit" openLabel="Close the editor">
-          <ActionForm action={editCampaign.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
-            <CampaignFields idPrefix={c.id} choices={choices} c={c} />
-          </ActionForm>
-        </Disclosure>
-      ) : null}
-    </Card>
+    </article>
   );
 }

@@ -18,7 +18,7 @@ function seedHeroPosts(page: Page, adaptationUrl: string): { posts: number; cand
   return JSON.parse(out.trim().split("\n").at(-1)!) as { posts: number; candidates: number };
 }
 
-test("hero posts: posts doing better than usual, why in plain words, and an ad started from one", async ({ browser }) => {
+test("hero posts: posts doing better than usual, why in plain words, a new post like one, and an ad started from one", async ({ browser }) => {
   test.setTimeout(240_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `hero-owner-${stamp}@example.test`, "Hero Co", "Main");
@@ -52,8 +52,19 @@ test("hero posts: posts doing better than usual, why in plain words, and an ad s
   await owner.getByRole("button", { name: "Check posts now" }).click();
   await expect(owner.getByText(/^Checked\. /)).toBeVisible();
 
+  // Reuse what worked: one step plans a new post like it and drafts its brief from the old one.
+  await first.getByRole("button", { name: "Make a new post like this" }).click();
+  const reuse = heroes.first().getByTestId("post-reuse");
+  await expect(reuse).toContainText("A new post like this is planned for");
+  await expect(heroes.first().getByRole("button", { name: "Make a new post like this" })).toHaveCount(0);
+  await reuse.getByRole("link", { name: "Open its brief" }).click();
+  await owner.waitForURL(/\/studio\/briefs\//);
+  await expect(owner.getByText("Monsoon getaways").first()).toBeVisible();
+  await expect(owner.getByText(/A new post like the linkedin post that went out on/).first()).toBeVisible();
+  await owner.goBack();
+
   // An ad started from the post: its creative is chosen in the draft form.
-  await first.getByRole("link", { name: "Start an ad from this post" }).click();
+  await heroes.first().getByRole("link", { name: "Start an ad from this post" }).click();
   await owner.waitForURL(/\/ads\?from_post=/);
   await expect(owner.getByTestId("from-hero-post")).toBeVisible();
 });

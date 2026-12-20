@@ -52,11 +52,13 @@ export function Carousel({
 
   const move = (direction: 1 | -1) => {
     const el = track.current;
-    const slide = el?.querySelector<HTMLElement>(".mos-carousel-slide");
-    if (!el || !slide) return;
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const slides = el?.querySelectorAll<HTMLElement>(".mos-carousel-slide");
+    if (!el || !slides?.[0]) return;
+    // One step is the distance from one card to the next (its width plus the gap).
+    const [first, second] = [slides[0], slides[1]];
+    const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: direction * (slide.offsetWidth + gap), behavior: smooth ? "smooth" : "auto" });
+    el.scrollBy({ left: direction * step, behavior: smooth ? "smooth" : "auto" });
   };
 
   return (

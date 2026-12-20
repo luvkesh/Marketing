@@ -1,8 +1,9 @@
-import { Badge, Card, cn, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
-import { Inbox, MailCheck } from "lucide-react";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -74,16 +75,12 @@ export default async function Approvals({
         title="Approvals"
         description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
-      <nav aria-label="Approval status" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+      <nav aria-label="Approval status" className="mos-segmented mb-6">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
             href={`${base}?status=${s}`}
             aria-current={s === status ? "page" : undefined}
-            className={cn(
-              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
-              s === status ? "border-accent font-medium" : "border-transparent text-fg-muted hover:text-fg",
-            )}
           >
             {STATUS_LABEL[s]}
           </Link>
@@ -121,9 +118,7 @@ export default async function Approvals({
         {offerDigest ? (
           <Card role="region" aria-label="This list by email" className="flex flex-col gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <MailCheck aria-hidden className="h-5 w-5" />
-              </span>
+              <Art name="mail" size={48} className="size-12 shrink-0" />
               <div>
                 <h2 className="font-medium">Get this list by email</h2>
                 <p className="text-[13px] text-fg-muted">

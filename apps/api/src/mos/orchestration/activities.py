@@ -58,6 +58,7 @@ from mos.orchestration import (
     opportunity_suggestion,
     profile_draft,
     research_question,
+    sales_assistant,
     seo_suggestion,
     task_graph,
     weekly_review,
@@ -109,6 +110,8 @@ from mos.orchestration.types import (
     RetentionReport,
     ReviewPlan,
     ReviewRequest,
+    SalesAssistantRequest,
+    SalesAssistantStep,
     ScheduledRunReport,
     SeoSuggestionRequest,
     SeoSuggestionStep,
@@ -633,6 +636,41 @@ class CommunityTriageActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await community_triage.fail(session, ctx, request, reason)
+
+
+@dataclass
+class SalesAssistantActivities:
+    """The WhatsApp sales assistant's database steps (sales_assistant.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="sales_assistant_prepare")
+    async def prepare(self, request: SalesAssistantRequest) -> SalesAssistantStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await sales_assistant.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="sales_assistant_record")
+    async def record(self, request: SalesAssistantRequest, task_id: UUID) -> SalesAssistantStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await sales_assistant.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="sales_assistant_fail")
+    async def fail(self, request: SalesAssistantRequest, reason: str) -> SalesAssistantStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await sales_assistant.fail(session, ctx, request, reason)
 
 
 @dataclass

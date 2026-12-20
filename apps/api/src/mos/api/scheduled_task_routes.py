@@ -21,7 +21,9 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["sche
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 
-KindKey = Literal["results_report", "trend_check", "research_question", "weekly_review"]
+KindKey = Literal[
+    "results_report", "trend_check", "research_question", "weekly_review", "ai_search_check"
+]
 Cadence = Literal["daily", "weekly", "monthly"]
 TaskStatus = Literal["active", "paused"]
 Realm = Literal["live", "demo", "test"]

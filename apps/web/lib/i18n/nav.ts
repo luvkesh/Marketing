@@ -29,6 +29,7 @@ export const HI_PAGES: Record<string, string> = {
   calendar: "कैलेंडर",
   competitors: "प्रतिस्पर्धी",
   festivals: "त्योहार और मौसम",
+  "ai-search": "AI सर्च",
   "page-tests": "पेज टेस्ट",
   reviews: "समीक्षाएं",
   creators: "क्रिएटर",

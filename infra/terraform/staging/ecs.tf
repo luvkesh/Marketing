@@ -185,6 +185,15 @@ locals {
     { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
     { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
   ]
+  # The API says which assistants are connected; the connectors worker asks them. Claude is
+  # asked with the Claude API key the agents worker already has.
+  ai_search_secrets = concat(
+    [for k in local.ai_search_key_names : {
+      name      = "MOS_${upper(replace(k, "-", "_"))}"
+      valueFrom = local.secret[k]
+    }],
+    [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }],
+  )
   temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and
@@ -207,7 +216,7 @@ locals {
       cpu     = 512
       memory  = 1024
       env     = []
-      secrets = []
+      secrets = local.ai_search_secrets
     }
     agents = {
       command = ["python", "-m", "mos.cli", "worker", "--pool", "agents"]
@@ -249,7 +258,7 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-    ])
+    ], local.ai_search_secrets)
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30

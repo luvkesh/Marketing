@@ -41,6 +41,8 @@ In the repository settings, create two environments:
 
 The Claude API key is a **repository** secret, `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, Repository secrets), because the "Live agent evals" workflow uses it too.
 
+Optional secrets for the AI search check (repository or `staging-infra` secrets): `OPENAI_API_KEY`, `GEMINI_API_KEY` (paid tier), `PERPLEXITY_API_KEY`, `DEEPSEEK_API_KEY`. Claude is asked with `ANTHROPIC_API_KEY` (web search must be on for the organization in the Claude Console). Each one that is set is stored in Secrets Manager and given to the API and the connectors worker; one that is missing leaves that assistant "not connected yet". After adding or changing one, run **Apply staging infrastructure** (`step=apply`) so the services pick it up.
+
 ## 3. Infrastructure
 Run the **Apply staging infrastructure** workflow (Actions tab) three times:
 1. `step=certificate`: requests the certificate and lists the DNS record to add. Add it.

@@ -8,9 +8,10 @@ from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.ai_search import advice as advising
 from mos.ai_search import detect, service
 from mos.ai_search.models import (
     ANSWER_STATUSES,
@@ -243,6 +244,36 @@ def _profile(o: service.Own) -> AiSearchProfileOut:
     )
 
 
+class AiSearchTopSourceOut(BaseModel):
+    domain: str
+    answers: int = Field(description="Sampled answers that cited this site.")
+
+
+class AiSearchSuggestionOut(BaseModel):
+    kind: Literal[advising.KINDS]  # type: ignore[valid-type]
+    question_id: UUID
+    question: str
+    text: str
+    missing: list[ProviderKey] = Field(
+        description="Assistants whose sampled answer did not name the business."
+    )
+    answer_ids: list[UUID] = Field(description="The answers this suggestion rests on.")
+    page_url: str | None
+    sources: list[AiSearchTopSourceOut]
+    competitors: list[str]
+    issues: list[str]
+
+
+class AiSearchAdviceOut(BaseModel):
+    method: str = advising.METHOD
+    sampled: bool = True
+    check_id: UUID | None = Field(description="The check it was found in; null before one.")
+    checked_on: date | None
+    data_realm: Realm
+    pages_known: int = Field(description="Pages of the business's own site looked at.")
+    suggestions: list[AiSearchSuggestionOut]
+
+
 @router.get("/ai-search/profile", response_model=AiSearchProfileOut)
 async def get_profile(s: Read, maker: Maker) -> Any:
     """The names and domains counted as the business in an answer."""
@@ -266,13 +297,14 @@ async def put_profile(body: AiSearchProfileIn, s: Write, maker: Maker) -> Any:
 
 
 @router.get("/ai-search/assistants", response_model=list[AiSearchProviderOut])
-async def list_assistants(s: Read, realm: Realm = "live") -> Any:
+async def list_assistants(s: Read, request: Request, realm: Realm = "live") -> Any:
     """Which assistants a check can ask, and what a missing one needs."""
+    keys = service.keys_from(request.app.state.settings)
     return [
         AiSearchProviderOut(
             key=p.key, name=p.name, available=p.available, simulated=p.simulated, needs=p.needs
         )
-        for p in service.providers(realm)
+        for p in service.providers(realm, keys)
     ]
 
 
@@ -321,10 +353,12 @@ async def list_checks(
 
 
 @router.post("/ai-search-checks", response_model=AiSearchCheckDetailOut, status_code=201)
-async def start_check(body: AiSearchCheckIn, s: Write, maker: Maker) -> Any:
-    """Asks every active question to every assistant that can be reached. One a day."""
+async def start_check(body: AiSearchCheckIn, s: Write, maker: Maker, request: Request) -> Any:
+    """Asks every active question to every assistant that can be reached. One a day. A
+    live check is ``running`` until the worker has asked each assistant."""
+    keys = service.keys_from(request.app.state.settings)
     async with tenant_session(s.ctx, maker) as session:
-        check = await service.start_check(session, s.ctx, s.brand_id, realm=body.realm)
+        check = await service.start_check(session, s.ctx, s.brand_id, realm=body.realm, keys=keys)
         await session.refresh(check)
         rows = await service.answers(session, [check.id])
         return {**check_out(check, rows), "answers": rows}
@@ -336,3 +370,21 @@ async def get_check(check_id: UUID, s: Read, maker: Maker) -> Any:
         check = await service.get_check(session, s.brand_id, check_id)
         rows = await service.answers(session, [check.id])
         return {**check_out(check, rows), "answers": rows}
+
+
+@router.get("/ai-search/advice", response_model=AiSearchAdviceOut)
+async def get_advice(s: Read, maker: Maker, realm: Realm = "live") -> Any:
+    """What to fix, found in code from the newest finished check's sampled answers, the
+    business's own pages read into research and its site audit's open issues."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await service.advice(session, s.brand_id, realm)
+        return AiSearchAdviceOut(
+            check_id=found.check.id if found.check else None,
+            checked_on=found.check.checked_on if found.check else None,
+            data_realm=realm,
+            pages_known=found.pages_known,
+            suggestions=[
+                AiSearchSuggestionOut.model_validate(s_, from_attributes=True)
+                for s_ in found.suggestions
+            ],
+        )

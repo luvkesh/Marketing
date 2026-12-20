@@ -50,6 +50,11 @@ jobs:
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
       TF_VAR_temporal_api_key: ${{ secrets.TEMPORAL_API_KEY }}
       TF_VAR_anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Optional, for the AI search check: an assistant without a key is "not connected yet".
+      TF_VAR_openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+      TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+      TF_VAR_perplexity_api_key: ${{ secrets.PERPLEXITY_API_KEY }}
+      TF_VAR_deepseek_api_key: ${{ secrets.DEEPSEEK_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the environment's settings

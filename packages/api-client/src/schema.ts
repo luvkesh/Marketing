@@ -992,7 +992,8 @@ export interface paths {
         put?: never;
         /**
          * Start Check
-         * @description Asks every active question to every assistant that can be reached. One a day.
+         * @description Asks every active question to every assistant that can be reached. One a day. A
+         *     live check is ``running`` until the worker has asked each assistant.
          */
         post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post"];
         delete?: never;
@@ -1052,6 +1053,27 @@ export interface paths {
         head?: never;
         /** Change Question */
         patch: operations["change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Advice
+         * @description What to fix, found in code from the newest finished check's sampled answers, the
+         *     business's own pages read into research and its site audit's open issues.
+         */
+        get: operations["get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
@@ -10503,6 +10525,38 @@ export interface components {
             currency: string;
             value: components["schemas"]["MetricValue"];
         };
+        /** AiSearchAdviceOut */
+        AiSearchAdviceOut: {
+            /**
+             * Check Id
+             * @description The check it was found in; null before one.
+             */
+            check_id: string | null;
+            /** Checked On */
+            checked_on: string | null;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
+             * Method
+             * @default ai_search_advice@1
+             */
+            method: string;
+            /**
+             * Pages Known
+             * @description Pages of the business's own site looked at.
+             */
+            pages_known: number;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["AiSearchSuggestionOut"][];
+        };
         /** AiSearchAnswerOut */
         AiSearchAnswerOut: {
             /** Answer */
@@ -10538,7 +10592,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "chatgpt" | "gemini" | "perplexity";
+            provider: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
             /** Question */
             question: string;
             /**
@@ -10736,7 +10790,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "chatgpt" | "gemini" | "perplexity";
+            key: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
             /** Name */
             name: string;
             /**
@@ -10819,6 +10873,41 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** AiSearchSuggestionOut */
+        AiSearchSuggestionOut: {
+            /**
+             * Answer Ids
+             * @description The answers this suggestion rests on.
+             */
+            answer_ids: string[];
+            /** Competitors */
+            competitors: string[];
+            /** Issues */
+            issues: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "make_page" | "improve_page" | "get_listed" | "fix_cited_page";
+            /**
+             * Missing
+             * @description Assistants whose sampled answer did not name the business.
+             */
+            missing: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek")[];
+            /** Page Url */
+            page_url: string | null;
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Sources */
+            sources: components["schemas"]["AiSearchTopSourceOut"][];
+            /** Text */
+            text: string;
+        };
         /** AiSearchTallyOut */
         AiSearchTallyOut: {
             answered: components["schemas"]["MetricValue"];
@@ -10834,7 +10923,17 @@ export interface components {
              * Provider
              * @description Null: every assistant together.
              */
-            provider: ("chatgpt" | "gemini" | "perplexity") | null;
+            provider: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek") | null;
+        };
+        /** AiSearchTopSourceOut */
+        AiSearchTopSourceOut: {
+            /**
+             * Answers
+             * @description Sampled answers that cited this site.
+             */
+            answers: number;
+            /** Domain */
+            domain: string;
         };
         /** AlertsOut */
         AlertsOut: {
@@ -23235,7 +23334,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -23306,7 +23405,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -23356,7 +23455,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Name */
             name: string;
             /** Params Schema */
@@ -23402,7 +23501,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -30634,6 +30733,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchAdviceOut"];
                 };
             };
             /** @description Validation Error */

@@ -620,12 +620,13 @@ async def test_the_kind_s_permission_decides_who_manages_a_task(
 
     kinds = (await client.get(f"{base(b)}/scheduled-task-kinds", headers=auth(viewer))).json()
     assert {k["key"]: k["can_manage"] for k in kinds} == {
+        "ai_search_check": False,
         "research_question": False,
         "results_report": True,
         "trend_check": False,
         "weekly_review": True,
     }
-    assert kinds[1]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
+    assert kinds[2]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
     # A viewer reads tasks and may set up a results report or a weekly review
     # (analytics.read), nothing else.
     listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()

@@ -904,9 +904,9 @@ Official docs read 2026-12-19:
 | ID | Task | Size | Depends | Acceptance |
 |---|---|---|---|---|
 | AS.1 | `ai_search_profile`, `ai_search_question`, `ai_search_check`, `ai_search_answer`; twins of the three assistants; a check asks every active question to every reachable assistant and reads each answer in code; tallies as sampled `MetricValue`s. **Built 2026-12-19** (migration 0235) | M | 1.4.4 | a failed answer is unavailable, not "not named"; another organization sees nothing |
-| AS.2 | Live readers for the three APIs (platform keys in settings), asked from the connectors worker, each answer stored as it arrives | M | AS.1 | parsers tested against the documented response shapes; a missing key leaves that assistant unavailable with what it needs |
-| AS.3 | What to fix, found in code from the answers: questions where competitors are named and the business is not, the sources the assistants cite, whether the brand's site has a page for the question | M | AS.1 | each suggestion names the answers it rests on |
-| AS.4 | Weekly: scheduled task kind `ai_search_check` | S | AS.1, X.5.1 | the weekly run makes one check |
+| AS.2 | Live readers for the three APIs (platform keys in settings), asked from the connectors worker, each answer stored as it arrives. **Built 2026-12-19**: `OpenAiAssistant`, `GeminiAssistant`, `PerplexityAssistant` in `mos.connectors.ai_search`; `AiSearchCheck` workflow started from `ai_search.check_requested`; not yet run against the real APIs (no keys) | M | AS.1 | parsers tested against the documented response shapes; a missing key leaves that assistant unavailable with what it needs |
+| AS.3 | What to fix, found in code from the answers: questions where competitors are named and the business is not, the sources the assistants cite, whether the brand's site has a page for the question. **Built 2026-12-19**: `mos.ai_search.advice` (`ai_search_advice@1`), `GET /ai-search/advice`; computed on read, nothing stored | M | AS.1 | each suggestion names the answers it rests on |
+| AS.4 | Weekly: scheduled task kind `ai_search_check`. **Built 2026-12-19** (migration 0236 widens the kind rule; chat action `schedule.ai_search_check`) | S | AS.1, X.5.1 | the weekly run makes one check |
 | AS.5 | Page "AI search" (Results): questions, the latest check per assistant, the trend, each answer with its sources as links, demo badge, "sampled" on every number | M | AS.1 | browser test |
 
 ## Phases 3–9 (epic level)

@@ -9,7 +9,10 @@ person the task runs as, and none has an external side effect:
 - ``research_question``: the same question for the market researcher every period
   (``research.questions.ask``, as ``POST .../questions``);
 - ``weekly_review``: last week's marketing review, facts and the top three actions
-  (``marketing_review.make``, as ``POST .../weekly-reviews``); once per brand and week.
+  (``marketing_review.make``, as ``POST .../weekly-reviews``); once per brand and week;
+- ``ai_search_check``: asks the AI assistants the brand's questions and reads whether they
+  name the business (``ai_search.start_check``, as ``POST .../ai-search-checks``); a live
+  check is finished by the connector worker. Best weekly.
 
 Each kind names the permission that its manual route needs; creating, changing or running a
 task of that kind needs it, and the person it runs as must still have it when it runs. It
@@ -28,7 +31,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.ai_search import service as ai_search
 from mos.audit import service as audit
+from mos.core.config import get_settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.marketing_review import service as marketing_review
@@ -42,7 +47,9 @@ from mos.research import questions, trends
 from mos.scheduled_tasks import cadence
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
 
-KindKey = Literal["results_report", "trend_check", "research_question", "weekly_review"]
+KindKey = Literal[
+    "results_report", "trend_check", "research_question", "weekly_review", "ai_search_check"
+]
 # The weekly review's rule (mos.orchestration.weekly_review): the KPIs the brand's
 # objectives target, else these.
 DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
@@ -109,6 +116,10 @@ class TrendCheckParams(BaseModel):
 
 
 class WeeklyReviewParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class AiSearchCheckParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
@@ -309,6 +320,37 @@ async def _weekly_review(rc: RunContext) -> Outcome:
     )
 
 
+async def _ai_search_check(rc: RunContext) -> Outcome:
+    check = await ai_search.start_check(
+        rc.session,
+        rc.ctx,
+        rc.task.brand_id,
+        realm=rc.task.data_realm,
+        keys=ai_search.keys_from(get_settings()),
+    )
+    rows = await ai_search.answers(rc.session, [check.id])
+    waiting = sum(1 for r in rows if r.status == "waiting")
+    every = ai_search.tallies(rows)[0]
+    if waiting:
+        result = (
+            f"Asked the AI assistants {waiting} questions; the answers arrive on AI search "
+            "over the next minutes."
+        )
+    elif every.answered:
+        result = (
+            f"Asked the AI assistants: {every.named} of {every.answered} sampled answers "
+            "named the business."
+        )
+    else:
+        result = "Asked the AI assistants, but none answered this time."
+    return Outcome(
+        result,
+        "ai_search_check",
+        check.id,
+        {"asked": every.asked, "waiting": waiting, "answered": every.answered},
+    )
+
+
 def _question_title(params: BaseModel, _cadence: str) -> str:
     assert isinstance(params, ResearchQuestionParams)  # noqa: S101 (the kind's own model)
     return f"Research: {params.question}"[:200]
@@ -361,6 +403,18 @@ CATALOGUE: Final[dict[str, Kind]] = {
             params=WeeklyReviewParams,
             title=lambda _p, _c: "Weekly marketing review",
             run=_weekly_review,
+        ),
+        Kind(
+            key="ai_search_check",
+            name="AI search check",
+            description="Asks ChatGPT, Gemini and Perplexity the questions your customers "
+            "ask, and reads whether they name the business. Sampled answers. Best weekly.",
+            permission="knowledge.write",
+            department="research",
+            params=AiSearchCheckParams,
+            title=lambda _p, _c: "AI search check",
+            run=_ai_search_check,
+            nothing_to_do=frozenset({"no_questions", "checked_today", "no_assistant_reachable"}),
         ),
     )
 }

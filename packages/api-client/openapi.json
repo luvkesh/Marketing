@@ -2485,6 +2485,74 @@
         "title": "AiCostLineOut",
         "type": "object"
       },
+      "AiSearchAdviceOut": {
+        "properties": {
+          "check_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The check it was found in; null before one.",
+            "title": "Check Id"
+          },
+          "checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "method": {
+            "default": "ai_search_advice@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "pages_known": {
+            "description": "Pages of the business's own site looked at.",
+            "title": "Pages Known",
+            "type": "integer"
+          },
+          "sampled": {
+            "default": true,
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "check_id",
+          "checked_on",
+          "data_realm",
+          "pages_known",
+          "suggestions"
+        ],
+        "title": "AiSearchAdviceOut",
+        "type": "object"
+      },
       "AiSearchAnswerOut": {
         "properties": {
           "answer": {
@@ -2580,7 +2648,9 @@
             "enum": [
               "chatgpt",
               "gemini",
-              "perplexity"
+              "perplexity",
+              "claude",
+              "deepseek"
             ],
             "title": "Provider",
             "type": "string"
@@ -3014,7 +3084,9 @@
             "enum": [
               "chatgpt",
               "gemini",
-              "perplexity"
+              "perplexity",
+              "claude",
+              "deepseek"
             ],
             "title": "Key",
             "type": "string"
@@ -3192,6 +3264,103 @@
         "title": "AiSearchSourceOut",
         "type": "object"
       },
+      "AiSearchSuggestionOut": {
+        "properties": {
+          "answer_ids": {
+            "description": "The answers this suggestion rests on.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Answer Ids",
+            "type": "array"
+          },
+          "competitors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Competitors",
+            "type": "array"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "make_page",
+              "improve_page",
+              "get_listed",
+              "fix_cited_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "missing": {
+            "description": "Assistants whose sampled answer did not name the business.",
+            "items": {
+              "enum": [
+                "chatgpt",
+                "gemini",
+                "perplexity",
+                "claude",
+                "deepseek"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiSearchTopSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "question_id",
+          "question",
+          "text",
+          "missing",
+          "answer_ids",
+          "page_url",
+          "sources",
+          "competitors",
+          "issues"
+        ],
+        "title": "AiSearchSuggestionOut",
+        "type": "object"
+      },
       "AiSearchTallyOut": {
         "properties": {
           "answered": {
@@ -3219,7 +3388,9 @@
                 "enum": [
                   "chatgpt",
                   "gemini",
-                  "perplexity"
+                  "perplexity",
+                  "claude",
+                  "deepseek"
                 ],
                 "type": "string"
               },
@@ -3240,6 +3411,25 @@
           "named_share"
         ],
         "title": "AiSearchTallyOut",
+        "type": "object"
+      },
+      "AiSearchTopSourceOut": {
+        "properties": {
+          "answers": {
+            "description": "Sampled answers that cited this site.",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "answers"
+        ],
+        "title": "AiSearchTopSourceOut",
         "type": "object"
       },
       "AlertsOut": {
@@ -35132,7 +35322,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"
@@ -35322,7 +35513,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"
@@ -35426,7 +35618,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Key",
             "type": "string"
@@ -35509,7 +35702,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "ai_search_check"
             ],
             "title": "Kind",
             "type": "string"
@@ -52141,7 +52335,7 @@
         ]
       },
       "post": {
-        "description": "Asks every active question to every assistant that can be reached. One a day.",
+        "description": "Asks every active question to every assistant that can be reached. One a day. A\nlive check is ``running`` until the worker has asked each assistant.",
         "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post",
         "parameters": [
           {
@@ -52563,6 +52757,79 @@
           }
         ],
         "summary": "Change Question",
+        "tags": [
+          "ai search"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+      "get": {
+        "description": "What to fix, found in code from the newest finished check's sampled answers, the\nbusiness's own pages read into research and its site audit's open issues.",
+        "operationId": "get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSearchAdviceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Advice",
         "tags": [
           "ai search"
         ]

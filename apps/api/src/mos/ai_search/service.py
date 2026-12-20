@@ -2,8 +2,9 @@
 
 A person keeps a short list of questions customers ask in the brand's category. A check asks
 every active question to every assistant that can be reached (``mos.connectors.ai_search``:
-twins for demo; a live assistant needs the platform's key for it) and reads each answer in
-code (``mos.ai_search.detect``): was the business named, was its site cited, which
+twins for demo, answered at once; a live assistant needs the platform's key for it and is
+asked by the connector worker, one answer at a time, ``AiSearchCheck``) and reads each
+answer in code (``mos.ai_search.detect``): was the business named, was its site cited, which
 competitors were. The assistants are sent the question and a country only, never the
 brand's name.
 
@@ -17,6 +18,7 @@ audited.
 """
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -24,8 +26,9 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.ai_search import advice as advising
 from mos.ai_search import detect
 from mos.ai_search.models import (
     MAX_ACTIVE_QUESTIONS,
@@ -41,13 +44,35 @@ from mos.ai_search.models import (
 from mos.audit import service as audit
 from mos.catalog.models import Competitor
 from mos.connectors import ai_search as assistants
-from mos.core.db import OrgContext
+from mos.core.config import Settings
+from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.outbox import service as outbox
+from mos.research.models import ResearchSource
 from mos.tenancy.models import Brand
-from mos.website.models import Site
+from mos.website.models import Site, SiteAuditIssue
 
 DEFAULT_COUNTRY = "IN"
+CHECK_REQUESTED = "ai_search.check_requested"
+NO_KEYS = assistants.Keys()
+
+
+def keys_from(settings: Settings) -> assistants.Keys:
+    return assistants.Keys(
+        openai=settings.openai_api_key,
+        gemini=settings.gemini_api_key,
+        perplexity=settings.perplexity_api_key,
+        claude=settings.anthropic_api_key,
+        deepseek=settings.deepseek_api_key,
+        claude_model=settings.ai_search_claude_model,
+        deepseek_model=settings.ai_search_deepseek_model,
+        openai_model=settings.ai_search_openai_model,
+        gemini_model=settings.ai_search_gemini_model,
+        perplexity_effort=settings.ai_search_perplexity_effort,
+    )
+
+
 DOMAIN = r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"
 
 
@@ -254,18 +279,19 @@ class Provider:
     needs: str | None
 
 
-def providers(realm: str) -> list[Provider]:
+def providers(realm: str, keys: assistants.Keys = NO_KEYS) -> list[Provider]:
     """Which assistants a check in this realm can ask, and what a missing one needs."""
     out = []
     for key in assistants.PROVIDERS:
-        r = assistants.reader(key, realm, assistants.World("probe"))
+        simulated = realm == "demo"
+        available = simulated or (realm == "live" and keys.has(key))
         out.append(
             Provider(
                 key=key,
                 name=assistants.NAMES[key],
-                available=r is not None,
-                simulated=bool(r and r.simulated),
-                needs=None if r is not None else assistants.NEEDS[key],
+                available=available,
+                simulated=simulated,
+                needs=None if available else assistants.NEEDS[key],
             )
         )
     return out
@@ -301,15 +327,21 @@ def _answered(
 
 
 async def start_check(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, realm: str
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    realm: str,
+    keys: assistants.Keys = NO_KEYS,
 ) -> AiSearchCheck:
     """Asks every active question to every assistant this realm can reach. Demo twins
-    answer at once. One check a day per brand and realm."""
+    answer at once; live answers wait for the connector worker (``CHECK_REQUESTED``). One
+    check a day per brand and realm."""
     user = _person(ctx)
     asked = await questions(session, brand_id, "active")
     if not asked:
         raise ProblemError(409, "no_questions", "add a question customers ask first")
-    reach = providers(realm)
+    reach = providers(realm, keys)
     if not any(p.available for p in reach):
         raise ProblemError(
             409,
@@ -366,13 +398,13 @@ async def start_check(
                 status="waiting",
                 data_realm=realm,
             )
-            reader = assistants.reader(p.key, realm, world, before or 0)
-            if reader is None:
+            twin = assistants.reader(p.key, realm, world, before or 0)
+            if not p.available:
                 row.status = "unavailable"
                 row.reason = f"needs_key: {p.needs}"[:300]
-            elif reader.simulated:
+            elif twin is not None:
                 try:
-                    _answered(row, await reader.ask(q.text, mine.country), check, rivals)
+                    _answered(row, await twin.ask(q.text, mine.country), check, rivals)
                 except assistants.ReadFailedError as err:
                     row.status, row.reason = "failed", f"{err.code}: {err.detail}"[:300]
             else:
@@ -381,6 +413,16 @@ async def start_check(
     if waiting == 0:
         check.status, check.finished_at = "done", datetime.now(UTC)
     await session.flush()
+    if waiting:
+        await outbox.emit(
+            session,
+            ctx,
+            CHECK_REQUESTED,
+            "ai_search_check",
+            check.id,
+            {"realm": realm, "waiting": waiting},
+            brand_id=brand_id,
+        )
     await audit.record(
         session,
         ctx,
@@ -396,6 +438,93 @@ async def start_check(
         },
     )
     return check
+
+
+# --- the connector worker's part (live answers) ------------------------------------------
+
+
+async def waiting_ids(
+    maker: async_sessionmaker[AsyncSession], org_id: UUID, check_id: UUID
+) -> list[UUID]:
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as session:
+        return list(
+            await session.scalars(
+                select(AiSearchAnswer.id)
+                .where(AiSearchAnswer.check_id == check_id, AiSearchAnswer.status == "waiting")
+                .order_by(AiSearchAnswer.provider, AiSearchAnswer.id)
+            )
+        )
+
+
+async def ask(
+    maker: async_sessionmaker[AsyncSession],
+    org_id: UUID,
+    answer_id: UUID,
+    reader_for: Callable[[str], assistants.Reader | None],
+    *,
+    last_try: bool = True,
+) -> str:
+    """Asks one waiting answer's assistant and stores what it said. No transaction is open
+    while the assistant is asked. Returns the answer's status; ``waiting`` when the
+    assistant was busy and this was not the last try (the caller asks again)."""
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as session:
+        row = await session.get(AiSearchAnswer, answer_id)
+        if row is None or row.status != "waiting":
+            return row.status if row else "gone"
+        check = await session.get(AiSearchCheck, row.check_id)
+        if check is None:
+            return "gone"
+        question, provider, country = row.question, row.provider, check.country
+    reader = reader_for(provider)
+    reading: assistants.Reading | None = None
+    reason: str | None = None
+    status = "failed"
+    if reader is None:
+        status, reason = "unavailable", f"needs_key: {assistants.NEEDS[provider]}"
+    else:
+        try:
+            reading = await reader.ask(question, country)
+        except assistants.ReadFailedError as err:
+            if err.retry and not last_try:
+                return "waiting"
+            reason = f"{err.code}: {err.detail}"
+    async with tenant_session(ctx, maker) as session:
+        row = await session.get(AiSearchAnswer, answer_id, with_for_update=True)
+        if row is None or row.status != "waiting":
+            return row.status if row else "gone"
+        check = await session.get(AiSearchCheck, row.check_id)
+        if reading is not None and check is not None:
+            _answered(row, reading, check, await _rivals(session, row.brand_id))
+        else:
+            row.status, row.reason = status, (reason or "not_asked")[:300]
+        await session.flush()
+        return row.status
+
+
+async def finish(maker: async_sessionmaker[AsyncSession], org_id: UUID, check_id: UUID) -> None:
+    """Closes a check: an answer still waiting was not asked (never "not named")."""
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as session:
+        check = await session.get(AiSearchCheck, check_id, with_for_update=True)
+        if check is None or check.status == "done":
+            return
+        rows = await answers(session, [check_id])
+        for row in rows:
+            if row.status == "waiting":
+                row.status, row.reason = "failed", "not_asked: the check ended before it was asked"
+        check.status, check.finished_at = "done", datetime.now(UTC)
+        await session.flush()
+        count = {s: sum(1 for r in rows if r.status == s) for s in ("answered", "failed")}
+        await audit.record(
+            session,
+            ctx,
+            "ai_search.check.finished",
+            "ai_search_check",
+            check.id,
+            {"realm": check.data_realm, **count},
+        )
 
 
 async def get_check(session: AsyncSession, brand_id: UUID, check_id: UUID) -> AiSearchCheck:
@@ -477,3 +606,73 @@ def rivals_named(rows: list[AiSearchAnswer]) -> list[dict[str, Any]]:
             )
             entry["answers"] += 1
     return sorted(count.values(), key=lambda e: (-e["answers"], e["name"]))
+
+
+# --- what to fix -------------------------------------------------------------------------
+
+MAX_PAGES = 500
+
+
+@dataclass(frozen=True)
+class Advice:
+    check: AiSearchCheck | None
+    suggestions: list[advising.Suggestion]
+    # How many pages of the brand's own site were looked at for a match.
+    pages_known: int
+
+
+async def advice(session: AsyncSession, brand_id: UUID, realm: str) -> Advice:
+    """Suggestions from the newest finished check of this realm (``mos.ai_search.advice``)."""
+    check = await session.scalar(
+        select(AiSearchCheck)
+        .where(
+            AiSearchCheck.brand_id == brand_id,
+            AiSearchCheck.data_realm == realm,
+            AiSearchCheck.status == "done",
+        )
+        .order_by(AiSearchCheck.checked_on.desc(), AiSearchCheck.id.desc())
+        .limit(1)
+    )
+    if check is None:
+        return Advice(None, [], 0)
+    rows = [r for r in await answers(session, [check.id]) if r.status == "answered"]
+    domains = list(check.domains)
+    pages: dict[str, advising.Page] = {}
+    if domains:
+        found = await session.execute(
+            select(ResearchSource.url, ResearchSource.title)
+            .where(ResearchSource.brand_id == brand_id, ResearchSource.kind == "web_page")
+            .order_by(ResearchSource.retrieved_at.desc(), ResearchSource.id.desc())
+            .limit(MAX_PAGES * 4)
+        )
+        for url, title in found:
+            if url and detect.on_domain(url, domains) and len(pages) < MAX_PAGES:
+                pages.setdefault(advising.page_key(url), advising.Page(url, title))
+    issues: dict[str, list[str]] = {}
+    open_issues = await session.execute(
+        select(SiteAuditIssue.url, SiteAuditIssue.detail)
+        .where(SiteAuditIssue.brand_id == brand_id, SiteAuditIssue.status == "open")
+        .order_by(SiteAuditIssue.severity, SiteAuditIssue.kind, SiteAuditIssue.id)
+        .limit(2000)
+    )
+    for url, detail in open_issues:
+        issues.setdefault(advising.page_key(url), []).append(detail)
+    suggestions = advising.advise(
+        [
+            advising.Answer(
+                id=str(r.id),
+                question_id=str(r.question_id),
+                question=r.question,
+                provider=r.provider,
+                named=bool(r.named),
+                cited=bool(r.cited),
+                sources=list(r.sources),
+                competitors=list(r.competitors),
+            )
+            for r in rows
+        ],
+        list(pages.values()),
+        issues,
+        dict(assistants.NAMES),
+    )
+    return Advice(check, suggestions, len(pages))

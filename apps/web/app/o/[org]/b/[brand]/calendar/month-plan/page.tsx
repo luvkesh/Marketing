@@ -2,7 +2,6 @@ import { Badge, InlineAlert } from "@mos/ui";
 import { Check } from "lucide-react";
 import Link from "next/link";
 
-import "@/app/month-plan.css";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";

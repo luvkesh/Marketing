@@ -1,8 +1,6 @@
 import { Badge, Disclosure, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 
-import "@/app/calendar.css";
-import "@/app/month-plan.css";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelIcon } from "@/components/channel-icon";

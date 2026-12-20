@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Card,
   Disclosure,
   EmptyState,
@@ -47,8 +48,6 @@ type Asset = components["schemas"]["AssetOut"];
 
 const TILE =
   "group relative flex flex-col items-center gap-2 rounded-3xl border border-border bg-surface p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent";
-const BUTTON =
-  "inline-flex items-center rounded-full bg-accent-fill px-4 py-2 text-[14px] font-medium text-white hover:bg-accent-fill-hover";
 
 /** Google Business Profile upkeep (backlog L.3). One thing to do next, five tiles (offer,
  * update, hours, special day, photo) that each show what is set and open their form, and
@@ -254,12 +253,11 @@ function Account({
           ) : null}
         </div>
         {first && canAct ? (
-          <Link
-            className={BUTTON}
-            href={`${base}/listing?do=${first.form}#change`}
-          >
-            {TILES.find((t) => t.key === first.form)?.action}
-          </Link>
+          <Button asChild>
+            <Link href={`${base}/listing?do=${first.form}#change`}>
+              {TILES.find((t) => t.key === first.form)?.action}
+            </Link>
+          </Button>
         ) : null}
       </div>
       <ul

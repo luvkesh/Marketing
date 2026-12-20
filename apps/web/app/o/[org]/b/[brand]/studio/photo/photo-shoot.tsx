@@ -82,7 +82,7 @@ async function checked(status: (versionId: string) => Promise<string>, versionId
 function StepTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
     <h2 className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-semibold text-white">
+      <span className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-fg">
         {n}
       </span>
       {children}
@@ -337,13 +337,13 @@ export function PhotoShoot({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute right-1.5 top-1.5 hidden size-5 place-items-center rounded-full bg-accent text-white shadow peer-checked:grid"
+                    className="absolute right-1.5 top-1.5 hidden size-5 place-items-center rounded-full bg-accent text-accent-fg shadow peer-checked:grid"
                   >
                     <Check className="size-3.5" />
                   </span>
                   <span className="flex flex-col gap-0.5 px-2.5 py-2">
                     <span className="font-medium leading-tight">{look.label}</span>
-                    <span className={look.cost_nanos ? "text-fg-muted" : "font-medium text-emerald-700 dark:text-emerald-400"}>
+                    <span className={look.cost_nanos ? "text-fg-muted" : "font-medium text-success"}>
                       {lookPrice(look, currency)}
                     </span>
                   </span>

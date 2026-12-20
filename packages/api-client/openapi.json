@@ -24398,7 +24398,6 @@
             "type": "string"
           },
           "currency": {
-            "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "type": "string"
           },
@@ -40160,7 +40159,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40350,7 +40350,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40435,6 +40436,11 @@
       },
       "ScheduledTaskKindOut": {
         "properties": {
+          "available": {
+            "description": "Whether this deployment can do it at all.",
+            "title": "Available",
+            "type": "boolean"
+          },
           "can_manage": {
             "description": "Whether the caller may set one up for this brand.",
             "title": "Can Manage",
@@ -40454,7 +40460,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Key",
             "type": "string"
@@ -40462,6 +40469,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "one_each": {
+            "description": "One per person and brand.",
+            "title": "One Each",
+            "type": "boolean"
           },
           "params_schema": {
             "additionalProperties": true,
@@ -40481,7 +40493,9 @@
           "permission",
           "department",
           "params_schema",
-          "can_manage"
+          "can_manage",
+          "available",
+          "one_each"
         ],
         "title": "ScheduledTaskKindOut",
         "type": "object"
@@ -40537,7 +40551,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -52617,7 +52632,6 @@
           "currency": {
             "anyOf": [
               {
-                "pattern": "^[A-Z]{3}$",
                 "type": "string"
               },
               {

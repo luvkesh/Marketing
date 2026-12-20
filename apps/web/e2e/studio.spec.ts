@@ -27,11 +27,9 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(writer.getByText("Brief saved.")).toBeVisible();
   await expect(detail.getByText("Lead with Munnar.")).toBeVisible();
   await writer.getByRole("button", { name: "Send for review" }).click();
-  // The decision panel now offers the review choices.
-  await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
-  // A marketer cannot approve, and nobody approves their own brief.
-  await writer.getByRole("button", { name: "Approve brief" }).click();
-  await expect(writer.getByText("Your role does not allow this.")).toBeVisible();
+  // In review: a marketer cannot approve, so the writer is offered only Back to draft.
+  await expect(writer.getByRole("button", { name: "Back to draft" })).toBeVisible();
+  await expect(writer.getByRole("button", { name: "Approve brief" })).toHaveCount(0);
 
   await openPage(owner, "Studio");
   const row = owner.getByTestId("brief").filter({ hasText: "Monsoon hill stations" });

@@ -26648,7 +26648,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -26719,7 +26719,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -26754,6 +26754,11 @@ export interface components {
         /** ScheduledTaskKindOut */
         ScheduledTaskKindOut: {
             /**
+             * Available
+             * @description Whether this deployment can do it at all.
+             */
+            available: boolean;
+            /**
              * Can Manage
              * @description Whether the caller may set one up for this brand.
              */
@@ -26769,9 +26774,14 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Name */
             name: string;
+            /**
+             * One Each
+             * @description One per person and brand.
+             */
+            one_each: boolean;
             /** Params Schema */
             params_schema: {
                 [key: string]: unknown;
@@ -26815,7 +26825,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */

@@ -4,7 +4,8 @@ import Link from "next/link";
 
 import { AskConversation } from "@/components/assistant-chat";
 import { api, data } from "@/lib/api";
-import { conversationDay } from "@/lib/assistant";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateOnly } from "@/lib/when";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -20,6 +21,7 @@ export default async function AskPage({
   searchParams: Promise<{ c?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const { c } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/ask`;
@@ -80,7 +82,7 @@ export default async function AskPage({
                     >
                       <span className="block truncate font-medium">{item.title}</span>
                       <span className="block text-[12px] text-fg-muted">
-                        {conversationDay(item.last_message_at ?? item.created_at)}
+                        {dateOnly(item.last_message_at ?? item.created_at, zone)}
                       </span>
                     </Link>
                   </li>

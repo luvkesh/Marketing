@@ -33,8 +33,9 @@ export const MAX_ACTIVE = 20;
 export const DEFAULT_TIME = "09:00";
 
 /**
- * The three plain choices that start a new task. Nothing is emailed or sent yet: a results
- * summary is saved under Saved reports, so the label says "get", not "send".
+ * The plain choices that start a new task. A results summary is saved under Saved reports,
+ * not emailed, so its label says "get", not "send". Only the approval digest is emailed, and
+ * it is turned on from the Approvals page.
  */
 export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
   results_report: {
@@ -53,6 +54,10 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     title: "Get a weekly marketing review",
     detail: "Last week against the week before, and the top three things to do next.",
   },
+  approval_digest: {
+    title: "Email me what waits for my approval",
+    detail: "An email on each day that something waits for your yes, with a link to each request.",
+  },
 };
 
 /** What each kind is called on a task card. */
@@ -61,12 +66,14 @@ export const KIND_LABEL: Record<KindKey, string> = {
   trend_check: "Rising searches check",
   research_question: "Research question",
   weekly_review: "Weekly marketing review",
+  approval_digest: "Approval digest by email",
 };
 
 /** The permission each kind needs, in words ("Needs permission to …"). */
 export const PERMISSION_LABEL: Record<string, string> = {
   "analytics.read": "see results",
   "knowledge.write": "change research and knowledge",
+  "approvals.decide": "approve requests",
 };
 
 export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {
@@ -301,5 +308,20 @@ export function taskSettings(
     return [["Account", source ? names.source(source) : "The brand's only Google search account"]];
   }
   if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
+  if (task.kind === "approval_digest") {
+    return [["Sends", "An email to the person it runs as, only on days when something waits for them"]];
+  }
   return [["Question", typeof p.question === "string" ? p.question : "—"]];
+}
+
+/** The body that turns on a person's daily approval digest at a time of day, or why not. */
+export function digestPayload(form: FormData): { body: TaskIn } | { error: string } {
+  const time = field(form, "time_of_day") || DEFAULT_TIME;
+  if (!TIME.test(time)) return { error: "Choose a time of day, such as 09:00." };
+  return { body: { kind: "approval_digest", cadence: "daily", time_of_day: time, timezone: null, params: {} } };
+}
+
+/** The signed-in person's own digest schedule among a brand's tasks, if they have one. */
+export function myDigest<T extends { kind: string; created_by: string }>(tasks: readonly T[], me: string): T | null {
+  return tasks.find((t) => t.kind === "approval_digest" && t.created_by === me) ?? null;
 }

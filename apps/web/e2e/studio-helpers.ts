@@ -62,7 +62,8 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();
-  await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
+  // In review: the writer may take it back, but only an approver sees Approve.
+  await expect(writer.getByRole("button", { name: "Back to draft" })).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve brief" }).click();
   await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();

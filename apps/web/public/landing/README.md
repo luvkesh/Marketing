@@ -146,7 +146,8 @@ fill that also as we are showing a 24x7x365 team." The fifth pass, which is the 
   account's card has a gradient in its own colour, and the hub in the middle is the
   AutoGrow X wordmark.
 - **The bag's handle is see-through** (2). The shopping-bag icon had opaque white inside its
-  two handles; the film's copy has that cleared. The app's own icon file still has it.
+  two handles; the film's copy has that cleared. The app's own icon file is fixed separately
+  (PR 464).
 - **Colour on the dark, and room to breathe** (3). The "Pictures", "Short videos" and "Ads"
   cards are gradients (orange to pink, violet, blue to teal) where they were white. The line
   is longer and slower: "And there are many more. Pictures, short videos, ads: all handled
@@ -157,8 +158,8 @@ fill that also as we are showing a 24x7x365 team." The fifth pass, which is the 
 - **The corrected screens** (4 and 5). Every app scene was recorded again from the branch of
   PR 423, which has the marker stroke behind "in 3 minutes" and no card stacked behind the
   setup card, on top of the app-wide "no box inside a box" pass (PR 430). The three result
-  pictures are each cut on one card's own edge and corners. **So this film shows screens of
-  PR 423: put it on the page after that PR merges.**
+  pictures are each cut on one card's own edge and corners. The film shows screens of PR 423,
+  so it had to follow that PR onto the page; PR 423 merged on 2026-12-20 (`da537bd3`).
 - **When the daily check-in is needed** (8). The step-three card now says, in the voice and
   on the picture, "You need it at the start, or while you keep control.", and shows the five
   levels: the first four carry "Daily check-in: you approve what goes out", the fifth "Acts

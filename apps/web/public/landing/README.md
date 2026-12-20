@@ -1,7 +1,8 @@
 # Landing page product tour video
 
 `tour.mp4`, `tour-small.mp4`, `tour.webm` and `tour-poster.webp` are the 36-second product
-tour at the top of the public landing page, made on 2026-12-19. `tour.mp4` is the sharp file
+tour at the top of the public landing page. The sound was made on 2026-12-19; the picture was
+recorded again on 2026-12-20 from the app's revised look. `tour.mp4` is the sharp file
 (1920×1200) for wide screens, `tour-small.mp4` a lighter copy (1280×800) for phones, and
 `tour.webm` (1280×800) is for a browser that cannot play the other two. Its words and timings are `VIDEO_TOUR` in
 `apps/web/lib/site.ts`; the player is `apps/web/components/landing-video.tsx`.
@@ -31,6 +32,14 @@ sharp file is 1920×1200 at x264 `crf 26` (High profile, level 5.0); the phone c
 1280×800 at `crf 30` (level 4.0); the spare is VP9 at `crf 49`. The close-ups zoom up to
 three times into a screen, which is why the screenshots are taken at three times the
 detail. The page picks the file by the width of the window (`<source media>` in the player).
+
+On 2026-12-19 the owner asked for the video to "use the revised interface as per actual. We
+have a better calendar interface!". The six screens were captured again the next day from
+the app with its iCloud-style look and the calendar's month view, and every close-up was
+aimed again on the new layouts. The words, the voice, the music and the timings did not
+change. Each screen is captured in a window as tall as the page, not as a full-page
+capture of a short window: the app's background and menu are sized to the window, so a
+full-page capture leaves a hard edge where the first screenful ends.
 
 ## The sound
 

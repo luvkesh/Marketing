@@ -18,3 +18,13 @@ the picture lightly sharpened. The art itself is unchanged.
 
 Which page shows which icon is set in `apps/web/lib/art.ts`; `test/art.test.ts` checks that
 every name there has a file. The landing page can use the same files by name.
+
+## Second cut (2026-12-19): clean edges
+
+The owner saw the icons on a dark background and said they "are not naturally blending with
+the background". The first cut kept each edge pixel's own colour, which still held the sheet's
+white, and kept the pale shadow painted under each object: on dark that showed as a light rim
+and a grey smudge. `cut2.py` (next to the source sheets) removes the painted shadow, works out
+how much of each edge pixel is object, gives it the object's colour, and resizes with colour
+premultiplied by alpha. The gear's centre and the key's ring are see-through. Shadows are now
+drawn only by CSS (`drop-shadow`), so they suit the background they sit on.

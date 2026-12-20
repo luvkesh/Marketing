@@ -77,7 +77,7 @@ describe("landing page search data", () => {
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
       duration: "PT36S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
-      uploadDate: "2026-12-19T00:00:00+05:30",
+      uploadDate: "2026-12-20T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
     expect(software?.image).toBe("https://marketing.example.com/landing/tour-poster.webp");

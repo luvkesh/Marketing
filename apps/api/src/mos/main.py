@@ -116,7 +116,7 @@ from mos.core.observability import (
     instrument_engine,
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
-from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.auth import TokenVerifier, Verifier, product_verifier, verifier_from_settings
 from mos.iam.company_sign_in import CompanyDirectory, build_company_directory
 from mos.iam.two_step import SecondFactors, build_second_factors
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
@@ -132,7 +132,7 @@ def create_app(
     settings: Settings | None = None,
     checks: dict[str, CheckFn] | None = None,
     *,
-    verifier: TokenVerifier | None = None,
+    verifier: Verifier | None = None,
     admin_verifier: TokenVerifier | None = None,
     maker: async_sessionmaker[AsyncSession] | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
@@ -157,7 +157,7 @@ def create_app(
     )
     app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
     app.state.settings = settings
-    app.state.verifier = verifier or verifier_from_settings(settings)
+    app.state.verifier = verifier or product_verifier(settings)
     # Platform admin (backlog 1.7.1): its own audience and its own database role.
     app.state.admin_verifier = admin_verifier or verifier_from_settings(
         settings, settings.admin_audience
@@ -184,6 +184,8 @@ def create_app(
     )
     # Shared platform rate limits; the Redis client connects lazily on first use.
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
+    # When own-screens sign-ins happened (mos.iam.sessions), for step-up.
+    app.state.signin_redis = Redis.from_url(str(settings.redis_url))
     # Organization event streams for live updates; a separate client, because readers block.
     app.state.events = events or EventStream(
         reader_client(

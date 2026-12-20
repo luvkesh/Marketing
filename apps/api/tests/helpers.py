@@ -17,7 +17,7 @@ from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
 from mos.governance import service as governance
 from mos.governance.autonomy import Proposed
-from mos.iam.auth import TokenVerifier
+from mos.iam.auth import TokenVerifier, Verifier
 from mos.iam.models import Membership
 from mos.iam.two_step import SecondFactors
 from mos.knowledge.embeddings import Embedder
@@ -77,8 +77,9 @@ async def make_client(
     oauth_http: httpx.AsyncClient | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
     second_factors: SecondFactors | None = None,
+    verifier: Verifier | None = None,
 ) -> AsyncIterator[AsyncClient]:
-    verifier = TokenVerifier(
+    verifier = verifier or TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
     )
     admin_verifier = TokenVerifier(

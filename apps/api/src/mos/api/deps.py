@@ -1,5 +1,5 @@
 from collections.abc import Callable, Coroutine
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Annotated, Any
 from uuid import UUID
@@ -16,8 +16,8 @@ from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
 from mos.iam import service as iam
-from mos.iam import step_up
-from mos.iam.auth import TokenVerifier
+from mos.iam import sessions, step_up
+from mos.iam.auth import TokenVerifier, Verifier
 from mos.model_gateway.media import MediaGateway
 from mos.tenancy.models import Brand, Organization
 
@@ -31,6 +31,9 @@ class Principal:
     # The sign-in provider's id for the person (the token's ``sub``).
     subject: str = ""
     authentication: step_up.Authentication = step_up.UNKNOWN
+    # The WorkOS session of an own-screens session token (mos.iam.sessions); None for the
+    # hosted sign-in's tokens.
+    session_id: str | None = None
 
 
 def get_store(request: Request) -> ObjectStore:
@@ -63,10 +66,14 @@ async def get_principal(
     maker: Maker,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Principal:
-    verifier: TokenVerifier | None = request.app.state.verifier
+    verifier: Verifier | None = request.app.state.verifier
     if creds is None or verifier is None:
         raise ProblemError(401, "unauthenticated", "bearer token required")
     claims = verifier.verify(creds.credentials)
+    if claims.session_id is not None:
+        # An own-screens session token: its sign-in is dated by its session (mos.iam.sessions).
+        at = await sessions.signed_in_at(request.app.state.signin_redis, claims.session_id)
+        claims = replace(claims, authentication=replace(claims.authentication, auth_time=at))
     settings: Settings = request.app.state.settings
     if claims.client_id is not None and claims.client_id in settings.admin_client_ids:
         # The operator's admin sign-in is no use on the product API.
@@ -83,6 +90,7 @@ async def get_principal(
         user_id=user.id,
         email=user.email,
         subject=claims.subject,
+        session_id=claims.session_id,
         authentication=claims.authentication,
     )
 

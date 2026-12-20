@@ -112,6 +112,10 @@ class Settings(BaseSettings):
     # leaves only the usual sign-in.
     company_sign_in_provider: Literal["none", "workos", "local"] = "none"
     company_sign_in_local_domains: tuple[str, ...] = ()
+    # The app's own sign-in screens (the WorkOS API with our UI, owner 2026-12-20): the WorkOS
+    # environment's client id. Set, the product API also accepts WorkOS session tokens
+    # (mos.iam.auth.SessionTokenVerifier) for the same people as the hosted sign-in's.
+    auth_session_client_id: str | None = None
     # The admin sign-in's own OAuth client(s). Providers that give every client the same
     # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
     # the token's client_id instead: when this is set, admin tokens must come from one of
@@ -358,6 +362,20 @@ class Settings(BaseSettings):
     def _research_fetches_public_pages_only(self) -> "Settings":
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
+        return self
+
+    @model_validator(mode="after")
+    def _session_tokens_have_what_they_need(self) -> "Settings":
+        if self.auth_session_client_id is not None:
+            if self.workos_api_key is None:
+                raise ValueError("MOS_WORKOS_API_KEY is required with MOS_AUTH_SESSION_CLIENT_ID")
+            if not self.auth_session_client_id.startswith("client_"):
+                raise ValueError(
+                    "MOS_AUTH_SESSION_CLIENT_ID must be a WorkOS client id (client_...)"
+                )
+            hosted = self.environment in {"staging", "production"}
+            if hosted and not self.workos_api_url.startswith("https://"):
+                raise ValueError("MOS_WORKOS_API_URL must use https outside local and CI")
         return self
 
     @model_validator(mode="after")

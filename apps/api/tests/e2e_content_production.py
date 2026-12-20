@@ -1,0 +1,122 @@
+"""Writes the main version an "Ask the AI writer" request asked for, as the content production
+workflow would, for the explainer videos (tools/video) and browser tests. They run without a
+workflow worker or a live model, so a request made on the page stays "requested"; this does
+the workflow's own steps on the brief's open request with a scripted copywriter and Brand
+Guardian, storing their runs the way tests/test_content_production.py does. Test data only;
+not part of the product.
+
+    uv run python -m tests.e2e_content_production <org id> <brand id> <brief id>
+
+The copywriter's words come from ``COPY`` (a short travel post that states no figures, so
+the checks pass); the guardian passes it. Prints ``<status> <master content id>`` on its
+last line.
+"""
+
+import asyncio
+import sys
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select
+
+import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
+from mos.agents.models import AgentExecution
+from mos.core.db import OrgContext, get_sessionmaker, tenant_session
+from mos.creative import production as svc
+from mos.creative.models import OPEN_PRODUCTION, ContentProduction
+from mos.workflow import service as workflow
+
+COPY: dict[str, Any] = {
+    "concept": "Swap the city heat for cool hill air",
+    "headline": "Your cool weekend is closer than you think",
+    "core_message": "The hills are an easy weekend away, with cool air and cosy stays.",
+    "body": (
+        "Picture this: misty mornings, quiet mountain roads and a warm cup of chai on a "
+        "balcony. Our hill station weekends are planned for you from start to finish, so all "
+        "you pack is a jacket. Pick a weekend, and we will handle the rest."
+    ),
+    "claim_ids": [],
+    "cta": "Book a weekend trip",
+    "rationale": "Leads with the feeling of cool air, then makes booking feel easy.",
+    "confidence": "high",
+}
+REVIEW: dict[str, Any] = {"verdict": "pass", "issues": [], "confidence": "high"}
+
+
+async def _run(ctx: OrgContext, brand: UUID, agent: str, output: dict[str, Any]) -> UUID:
+    guardian = agent == "d5.brand_guardian"
+    async with tenant_session(ctx, get_sessionmaker()) as s:
+        run = AgentExecution(
+            organization_id=ctx.org_id,
+            brand_id=brand,
+            agent_id=agent,
+            agent_version=1,
+            definition_hash="0" * 64,
+            runtime_template="hybrid" if guardian else "llm_tool_loop",
+            runtime_version=1,
+            input_contract="brand_guardian.request@1" if guardian else "creative.copy_request@1",
+            output_contract="brand_guardian.review@1" if guardian else "creative.master_copy@1",
+            input_hash="1" * 64,
+            status="succeeded",
+            output=output,
+            checks=[] if guardian else None,
+            tool_calls=[],
+            cost_nanos=0,
+            cost_limit_nanos=500_000_000,
+            currency="USD",
+            over_limit=False,
+            latency_ms=10,
+            requested_by_type="workflow",
+        )
+        s.add(run)
+        await s.flush()
+        return run.id
+
+
+async def write(org: UUID, brand: UUID, brief_id: UUID) -> str:
+    ctx = OrgContext(org_id=org, actor_type="system", actor_id=None)
+    maker = get_sessionmaker()
+    async with tenant_session(ctx, maker) as s:
+        row = await s.scalar(
+            select(ContentProduction).where(
+                ContentProduction.brief_id == brief_id,
+                ContentProduction.status.in_(OPEN_PRODUCTION),
+            )
+        )
+    if row is None:
+        return "none -"
+    production_id, status = row.id, row.status
+    if status == "requested":
+        await _write(ctx, brand, production_id)
+    async with tenant_session(ctx, maker) as s:
+        row = await s.get_one(ContentProduction, production_id)
+        status = row.status
+    if status == "reviewing":
+        review = await _run(ctx, brand, "d5.brand_guardian", REVIEW)
+        async with tenant_session(ctx, maker) as s:
+            row = await svc.record_review(s, ctx, production_id, review)
+    return f"{row.status} {row.master_content_id}"
+
+
+async def _write(ctx: OrgContext, brand: UUID, production_id: UUID) -> None:
+    maker = get_sessionmaker()
+    async with tenant_session(ctx, maker) as s:
+        made = await workflow.create_instance(
+            s,
+            ctx,
+            brand_id=brand,
+            definition_key="content_production",
+            definition_version=1,
+            trigger_type="event",
+            trigger_ref=f"content_production:{production_id}",
+        )
+        await svc.start(s, ctx, production_id, made.id)
+    run = await _run(ctx, brand, svc.WRITER, COPY)
+    async with tenant_session(ctx, maker) as s:
+        await svc.record_copy(s, ctx, production_id, run)
+
+
+if __name__ == "__main__":
+    org_id, brand_id, brief = sys.argv[1:4]
+    result = asyncio.run(write(UUID(org_id), UUID(brand_id), UUID(brief)))
+    sys.stdout.write(result + "\n")

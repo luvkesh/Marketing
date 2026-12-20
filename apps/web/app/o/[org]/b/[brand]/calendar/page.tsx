@@ -25,7 +25,8 @@ import { loadChoices } from "./choices";
 import { EntryFields } from "./entry-fields";
 import { ContentGaps } from "./gaps";
 import { MonthView } from "./month-view";
-import { Board, ListView, Timeline, WeekView } from "./views";
+import { Board, ListView, Timeline } from "./views";
+import { WeekView } from "./week-view";
 
 // The view switcher and the period arrows: one rounded bar of pills each, as in iCloud Calendar.
 const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-surface-muted p-0.5";
@@ -172,7 +173,16 @@ export default async function Calendar({
             />
           ) : null}
           {view === "week" ? (
-            <WeekView start={p.start} end={p.end} today={today} entries={entries} href={href} marks={marks} />
+            <WeekView
+              key={anchor}
+              start={p.start}
+              end={p.end}
+              today={today}
+              entries={entries}
+              base={`${base}/calendar`}
+              marks={Object.fromEntries(marks)}
+              reschedule={rescheduleEntry.bind(null, org, brand)}
+            />
           ) : null}
           {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} /> : null}
           {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} /> : null}

@@ -8895,6 +8895,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Stock
+         * @description Copies the item's file into the brand's library as a new asset with its licence
+         *     (201; the version is ``verifying`` until its checks finish), or returns the brand's
+         *     earlier copy (``reused``). 404 ``library_off``, ``stock_item_not_found``; 429
+         *     ``library_busy``; 503 ``library_unavailable``; 413 ``file_too_large``; 502
+         *     ``file_host_refused``, ``file_unavailable``, ``stock_file_unusable``.
+         */
+        post: operations["import_stock_api_v1_orgs__org_id__brands__brand_id__stock_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Stock
+         * @description One page of results from one library, or from every library that has ``kind``.
+         *     Only items a business may use commercially and change are listed. 422
+         *     ``query_required``, ``kind_not_offered``; 404 ``library_off``.
+         */
+        get: operations["search_stock_api_v1_orgs__org_id__brands__brand_id__stock_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sources
+         * @description The libraries turned on here, in the order they are shown.
+         */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__stock_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
         parameters: {
             query?: never;
@@ -12368,7 +12434,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "image" | "logo" | "video" | "template";
+            kind: "image" | "logo" | "video" | "template" | "audio";
             /** @description The newest licence recorded. */
             licence: components["schemas"]["AssetLicenceOut"] | null;
             /**
@@ -12495,7 +12561,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "image" | "logo" | "video" | "template";
+            kind: "image" | "logo" | "video" | "template" | "audio";
             /** @description The newest licence recorded. */
             licence: components["schemas"]["AssetLicenceOut"] | null;
             /**
@@ -12623,7 +12689,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "uploaded" | "generated" | "rendered";
+            origin: "uploaded" | "generated" | "rendered" | "stock";
             /** Phash */
             phash: string | null;
             /** Scan Status */
@@ -28810,6 +28876,131 @@ export interface components {
             /** Template Id */
             template_id: string | null;
         };
+        /** StockImportIn */
+        StockImportIn: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /** Source */
+            source: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** StockImportOut */
+        StockImportOut: {
+            asset: components["schemas"]["AssetOut"];
+            /** Credit */
+            credit: string | null;
+            /** Credit Required */
+            credit_required: boolean | null;
+            /**
+             * Reused
+             * @description The brand already kept this item; nothing was copied.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
+        /**
+         * StockItemOut
+         * @description One result. ``preview_url`` is the library's own address (shown as is, as its
+         *     guidelines ask); keeping the item copies its file into the brand's library.
+         */
+        StockItemOut: {
+            /** Creator */
+            creator: string | null;
+            /** Creator Url */
+            creator_url: string | null;
+            /** Credit */
+            credit: string;
+            /**
+             * Credit Required
+             * @description The licence asks for this credit with the post.
+             */
+            credit_required: boolean;
+            /**
+             * Duration Ms
+             * @description As the library gives it; none when it does not.
+             */
+            duration_ms: number | null;
+            /** Height */
+            height: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /**
+             * Licence
+             * @enum {string}
+             */
+            licence: "pexels" | "unsplash" | "pixabay" | "coverr" | "cc0" | "pdm" | "cc-by";
+            /** Licence Name */
+            licence_name: string;
+            /** Licence Url */
+            licence_url: string;
+            /** Page Url */
+            page_url: string;
+            /** Preview Url */
+            preview_url: string | null;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** StockSearchOut */
+        StockSearchOut: {
+            /** Items */
+            items: components["schemas"]["StockItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /** Page */
+            page: number;
+            /** Query */
+            query: string;
+            /** Sources */
+            sources: components["schemas"]["StockSourceStateOut"][];
+        };
+        /** StockSourceOut */
+        StockSourceOut: {
+            /** Home Url */
+            home_url: string;
+            /** Kinds */
+            kinds: ("photo" | "video" | "sound")[];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+        };
+        /** StockSourceStateOut */
+        StockSourceStateOut: {
+            /** Has More */
+            has_more: boolean;
+            /** Label */
+            label: string;
+            /** Retry After Seconds */
+            retry_after_seconds: number | null;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @description busy: rate limited (retry_after_seconds); unavailable: did not answer; refused: our key was not accepted.
+             * @enum {string}
+             */
+            state: "ok" | "busy" | "unavailable" | "refused";
+        };
         /** StopIn */
         StopIn: {
             /** Reason */
@@ -35375,7 +35566,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "active" | "archived";
-                kind?: ("image" | "logo" | "video" | "template") | null;
+                kind?: ("image" | "logo" | "video" | "template" | "audio") | null;
                 q?: string | null;
                 tag?: string | null;
                 licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
@@ -51620,6 +51811,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpendCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_stock_api_v1_orgs__org_id__brands__brand_id__stock_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_stock_api_v1_orgs__org_id__brands__brand_id__stock_search_get: {
+        parameters: {
+            query: {
+                kind: "photo" | "video" | "sound";
+                q: string;
+                source?: string | null;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__stock_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSourceOut"][];
                 };
             };
             /** @description Validation Error */

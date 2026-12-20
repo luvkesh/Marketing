@@ -25303,6 +25303,82 @@
         "title": "MessageOut",
         "type": "object"
       },
+      "MethodOut": {
+        "properties": {
+          "added_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added At"
+          },
+          "method": {
+            "enum": [
+              "app",
+              "sms",
+              "whatsapp"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "sent_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent To"
+          }
+        },
+        "required": [
+          "method",
+          "sent_to",
+          "added_at"
+        ],
+        "title": "MethodOut",
+        "type": "object"
+      },
+      "MethodsOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "sms",
+                "whatsapp"
+              ],
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodOut"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "required_for_everyone": {
+            "title": "Required For Everyone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "methods",
+          "channels",
+          "required_for_everyone"
+        ],
+        "title": "MethodsOut",
+        "type": "object"
+      },
       "MetricValue": {
         "properties": {
           "calculation_id": {
@@ -30458,6 +30534,30 @@
           "close"
         ],
         "title": "Period",
+        "type": "object"
+      },
+      "PhoneIn": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "sms",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 24,
+            "minLength": 6,
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "channel"
+        ],
+        "title": "PhoneIn",
         "type": "object"
       },
       "PhotoIn": {
@@ -44262,6 +44362,24 @@
         "title": "SpendLineOut",
         "type": "object"
       },
+      "StartIn": {
+        "properties": {
+          "method": {
+            "enum": [
+              "app",
+              "sms",
+              "whatsapp"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "StartIn",
+        "type": "object"
+      },
       "StartOut": {
         "properties": {
           "action_request_id": {
@@ -44304,6 +44422,47 @@
           "experiment"
         ],
         "title": "StartOut",
+        "type": "object"
+      },
+      "StartedOut": {
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "app",
+              "sms",
+              "whatsapp"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "sent_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent To"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "method",
+          "sent_to",
+          "expires_in"
+        ],
+        "title": "StartedOut",
         "type": "object"
       },
       "StarterAddedOut": {
@@ -48139,6 +48298,27 @@
           "removal_change_id"
         ],
         "title": "VariantOut",
+        "type": "object"
+      },
+      "VerifyIn": {
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "code"
+        ],
+        "title": "VerifyIn",
         "type": "object"
       },
       "VersionIn": {
@@ -54890,6 +55070,161 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/second-step": {
+      "get": {
+        "operationId": "my_methods_api_v1_me_second_step_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Methods",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/second-step/phone": {
+      "post": {
+        "operationId": "add_phone_api_v1_me_second_step_phone_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Phone",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/second-step/phone/verify": {
+      "post": {
+        "operationId": "verify_phone_api_v1_me_second_step_phone_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Phone",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/second-step/phone/{channel}": {
+      "delete": {
+        "operationId": "remove_phone_api_v1_me_second_step_phone__channel__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sms",
+                "whatsapp"
+              ],
+              "title": "Channel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Phone",
         "tags": [
           "identity"
         ]
@@ -103437,6 +103772,203 @@
         "summary": "Payment Page Qr",
         "tags": [
           "payment links"
+        ]
+      }
+    },
+    "/api/v1/sign-in/second-step": {
+      "get": {
+        "operationId": "sign_in_methods_api_v1_sign_in_second_step_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign In Methods",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/sign-in/second-step/phone": {
+      "post": {
+        "description": "First number for someone who has no method yet (anyone else signs in with theirs).",
+        "operationId": "sign_in_first_phone_api_v1_sign_in_second_step_phone_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign In First Phone",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/sign-in/second-step/phone/verify": {
+      "post": {
+        "operationId": "sign_in_first_phone_verify_api_v1_sign_in_second_step_phone_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign In First Phone Verify",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/sign-in/second-step/start": {
+      "post": {
+        "operationId": "sign_in_start_api_v1_sign_in_second_step_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign In Start",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/sign-in/second-step/verify": {
+      "post": {
+        "operationId": "sign_in_verify_api_v1_sign_in_second_step_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign In Verify",
+        "tags": [
+          "identity"
         ]
       }
     },

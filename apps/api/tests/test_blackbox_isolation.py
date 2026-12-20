@@ -253,6 +253,17 @@ UNSCOPED = {
     # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
     "GET /api/v1/me/two-step",
     "POST /api/v1/me/two-step/reset",
+    # The person's own second-step methods and codes (mos.iam.second_step): row-level
+    # security keeps them to their own person; tests/test_second_step.py checks it.
+    "GET /api/v1/me/second-step",
+    "POST /api/v1/me/second-step/phone",
+    "POST /api/v1/me/second-step/phone/verify",
+    "DELETE /api/v1/me/second-step/phone/{channel}",
+    "GET /api/v1/sign-in/second-step",
+    "POST /api/v1/sign-in/second-step/start",
+    "POST /api/v1/sign-in/second-step/verify",
+    "POST /api/v1/sign-in/second-step/phone",
+    "POST /api/v1/sign-in/second-step/phone/verify",
     "POST /api/v1/orgs",
     "POST /api/v1/invitations/accept",
     "POST /api/v1/invitations/preview",

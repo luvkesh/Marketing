@@ -19,6 +19,7 @@ from mos.governance import service as governance
 from mos.governance.autonomy import Proposed
 from mos.iam.auth import TokenVerifier
 from mos.iam.models import Membership
+from mos.iam.two_step import SecondFactors
 from mos.knowledge.embeddings import Embedder
 from mos.main import create_app
 from tests.conftest import DbHandles, make_user
@@ -75,6 +76,7 @@ async def make_client(
     settings: Settings | None = None,
     oauth_http: httpx.AsyncClient | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
+    second_factors: SecondFactors | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
@@ -93,6 +95,7 @@ async def make_client(
         scanner=scanner,
         embedder=embedder,
         oauth_http=oauth_http,
+        second_factors=second_factors,
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c

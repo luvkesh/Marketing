@@ -55,6 +55,8 @@ jobs:
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
       TF_VAR_temporal_api_key: ${{ secrets.TEMPORAL_API_KEY }}
       TF_VAR_anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Optional two-step sign-in in Preferences (WorkOS API key, sk_...). Unset: not offered.
+      TF_VAR_workos_api_key: ${{ secrets.WORKOS_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the environment's settings

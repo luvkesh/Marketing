@@ -48,3 +48,49 @@ export async function setCurrency(org: string, brand: string, _prev: FormState, 
   return { ok: t("prefs.currency.saved", { currency: result.data.default_currency }) };
 }
 
+
+/** What the person needs to add this app to their authenticator app. */
+export type TwoStepSetup =
+  | { ticket: string; secret: string; qr: string; expiresIn: number }
+  | { error: string };
+
+/** Step 1 of turning on two-step sign-in: a QR code and the secret, nothing saved yet. */
+export async function startTwoStep(org: string, brand: string): Promise<TwoStepSetup> {
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/me/two-step/setup");
+  if (!result.data) return { error: problemState(result.error as unknown).error ?? "That did not work. Try again." };
+  return {
+    ticket: result.data.ticket,
+    secret: result.data.secret,
+    qr: result.data.qr_svg_data_uri,
+    expiresIn: result.data.expires_in_seconds,
+  };
+}
+
+/** Step 2: the first code from the app turns it on (the API checks it, then the sign-in service). */
+export async function confirmTwoStep(
+  org: string,
+  brand: string,
+  ticket: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const code = text(form, "code").replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(code)) return { error: t("prefs.two_step.code_invalid") };
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/me/two-step", { body: { ticket, code } });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.two_step.turned_on") };
+}
+
+/** Turning it off needs a fresh sign-in with the code (the API asks for it). */
+export async function turnOffTwoStep(org: string, brand: string, _prev: FormState): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.DELETE("/api/v1/me/two-step");
+  if (!result.response.ok) return problemState(result.error as unknown);
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.two_step.turned_off") };
+}

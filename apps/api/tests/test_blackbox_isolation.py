@@ -250,6 +250,11 @@ UNSCOPED = {
     "GET /healthz",
     "GET /readyz",
     "GET /api/v1/me",
+    # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
+    "GET /api/v1/me/two-step",
+    "POST /api/v1/me/two-step",
+    "POST /api/v1/me/two-step/setup",
+    "DELETE /api/v1/me/two-step",
     "POST /api/v1/orgs",
     "POST /api/v1/invitations/accept",
     "POST /api/v1/invitations/preview",

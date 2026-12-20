@@ -2,12 +2,14 @@ import { Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { ThemePicker } from "@/components/theme-picker";
+import { TwoStepCard } from "@/components/two-step-card";
 import { api, data } from "@/lib/api";
-import { LOCALES, translator } from "@/lib/i18n";
+import { brandTimeZone } from "@/lib/brand-time";
+import { formatDay, LOCALES, translator } from "@/lib/i18n";
 import { CURRENCY_ROLES, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
-import { setCurrency, setLanguage } from "./actions";
+import { confirmTwoStep, setCurrency, setLanguage, startTwoStep, turnOffTwoStep } from "./actions";
 
 /**
  * Preferences (localized, backlog 9.4.1): the person's theme and language, kept in this
@@ -19,9 +21,11 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
   const { theme, locale } = await preferences();
   const t = translator(locale);
   const client = await api(base);
-  const [me, organization] = await Promise.all([
+  const [me, organization, twoStep] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, base)),
+    // Two-step sign-in is the person's own; a provider hiccup hides the card, not the page.
+    client.GET("/api/v1/me/two-step").then((r) => r.data ?? null),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const currency = organization.default_currency;
@@ -68,6 +72,42 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
           </ActionForm>
           <InlineAlert tone="info" title={t("prefs.language.preview")} />
         </Card>
+
+        {twoStep?.available ? (
+          <TwoStepCard
+            on={twoStep.on}
+            since={
+              twoStep.since
+                ? t("prefs.two_step.on_since", { date: formatDay(new Date(twoStep.since), locale, await brandTimeZone(org, brand)) })
+                : null
+            }
+            requiredForEveryone={twoStep.required_for_everyone}
+            neededForSensitive={twoStep.needed_for_sensitive && ["owner", "admin"].includes(role)}
+            start={startTwoStep.bind(null, org, brand)}
+            confirm={confirmTwoStep.bind(null, org, brand)}
+            turnOff={turnOffTwoStep.bind(null, org, brand)}
+            labels={{
+              title: t("prefs.two_step.title"),
+              body: t("prefs.two_step.body"),
+              onForEveryone: t("prefs.two_step.on_for_everyone"),
+              neededForSensitive: t("prefs.two_step.needed_for_sensitive"),
+              start: t("prefs.two_step.start"),
+              starting: t("prefs.two_step.starting"),
+              scan: t("prefs.two_step.scan"),
+              qrAlt: t("prefs.two_step.qr_alt"),
+              typeInstead: t("prefs.two_step.type_instead"),
+              code: t("prefs.two_step.code"),
+              codeHint: t("prefs.two_step.code_hint"),
+              confirm: t("prefs.two_step.confirm"),
+              confirming: t("prefs.two_step.confirming"),
+              cancel: t("prefs.two_step.cancel"),
+              turnOff: t("prefs.two_step.turn_off"),
+              turningOff: t("prefs.two_step.turning_off"),
+              turnOffHint: t("prefs.two_step.turn_off_hint"),
+              expires: t("prefs.two_step.expires"),
+            }}
+          />
+        ) : null}
 
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.currency.title")}>
           <h2 className="text-base font-semibold">{t("prefs.currency.title")}</h2>

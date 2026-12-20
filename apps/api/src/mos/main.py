@@ -91,6 +91,7 @@ from mos.api.tracked_link_routes import public_router as tracked_link_page_route
 from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
+from mos.api.two_step_routes import router as two_step_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
 from mos.api.video_routes import router as video_router
@@ -115,6 +116,7 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.two_step import SecondFactors, build_second_factors
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.outbox.stream import EventStream, reader_client
@@ -140,6 +142,7 @@ def create_app(
     sealer: Sealer | None = None,
     oauth_http: httpx.AsyncClient | None = None,
     media: MediaGateway | None = None,
+    second_factors: SecondFactors | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -190,6 +193,8 @@ def create_app(
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )
+    # Optional two-step sign-in: the person's authenticator factors (mos.iam.two_step).
+    app.state.second_factors = second_factors or build_second_factors(settings)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -276,6 +281,7 @@ def create_app(
     app.include_router(model_router)
     app.include_router(usage_router)
     app.include_router(workflow_router)
+    app.include_router(two_step_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
     app.include_router(plan_router)

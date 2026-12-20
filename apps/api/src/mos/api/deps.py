@@ -16,7 +16,7 @@ from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
 from mos.iam import service as iam
-from mos.iam import step_up
+from mos.iam import step_up, two_step
 from mos.iam.auth import TokenVerifier
 from mos.model_gateway.media import MediaGateway
 from mos.tenancy.models import Brand, Organization
@@ -28,6 +28,8 @@ bearer = HTTPBearer(auto_error=False)
 class Principal:
     user_id: UUID
     email: str
+    # The sign-in provider's id for the person (the token's ``sub``).
+    subject: str = ""
     authentication: step_up.Authentication = step_up.UNKNOWN
 
 
@@ -77,7 +79,12 @@ async def get_principal(
     )
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
-    return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)
+    return Principal(
+        user_id=user.id,
+        email=user.email,
+        subject=claims.subject,
+        authentication=claims.authentication,
+    )
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
@@ -90,20 +97,57 @@ class StepUp:
 
     authentication: step_up.Authentication
     policy: step_up.StepUpPolicy
+    # When the person's oldest authenticator factor was added (optional two-step sign-in).
+    factor_since: int | None = None
+    # The provider could not be asked; a sensitive change then waits (503).
+    factor_unknown: bool = False
 
     def require(self, action: str) -> None:
-        step_up.require(self.authentication, self.policy, datetime.now(UTC), action)
+        if self.factor_unknown:
+            raise two_step.unavailable()
+        step_up.require(
+            self.authentication, self.policy, datetime.now(UTC), action, self.factor_since
+        )
 
 
-def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
-    settings: Settings = request.app.state.settings
-    policy = step_up.StepUpPolicy(
-        max_age_seconds=settings.step_up_max_age_seconds,
+def step_up_policy(settings: Settings, max_age_seconds: int) -> step_up.StepUpPolicy:
+    return step_up.StepUpPolicy(
+        max_age_seconds=max_age_seconds,
         acr_values=settings.step_up_acr_values,
         amr_values=settings.step_up_amr_values,
         provider_requires_mfa=settings.step_up_provider_requires_mfa,
+        enrolled_factor_counts=settings.two_step_needed_for_sensitive,
     )
-    return StepUp(principal.authentication, policy)
+
+
+async def _factor_since(
+    request: Request, subject: str, auth: step_up.Authentication, policy: step_up.StepUpPolicy
+) -> tuple[int | None, bool]:
+    """Asks the provider for the person's factors only when the answer can matter: two-step
+    sign-in decides, the token does not already show a second factor, and the sign-in is
+    recent (otherwise the person signs in again first anyway)."""
+    factors: two_step.SecondFactors | None = request.app.state.second_factors
+    if (
+        factors is None
+        or not policy.enrolled_factor_counts
+        or step_up.multi_factor(auth, policy)
+        or not step_up.recent(auth, policy, datetime.now(UTC))
+    ):
+        return None, False
+    try:
+        found = await factors.factors(subject)
+    except ProblemError:
+        return None, True
+    return (min(f.added_at for f in found) if found else None), False
+
+
+async def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
+    settings: Settings = request.app.state.settings
+    policy = step_up_policy(settings, settings.step_up_max_age_seconds)
+    since, unknown = await _factor_since(
+        request, principal.subject, principal.authentication, policy
+    )
+    return StepUp(principal.authentication, policy, since, unknown)
 
 
 RecentSignIn = Annotated[StepUp, Depends(get_step_up)]
@@ -198,7 +242,7 @@ def get_platform_maker(request: Request) -> async_sessionmaker[AsyncSession]:
 PlatformMaker = Annotated[async_sessionmaker[AsyncSession], Depends(get_platform_maker)]
 
 
-def get_platform_admin(
+async def get_platform_admin(
     request: Request,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> PlatformAdmin:
@@ -221,13 +265,11 @@ def get_platform_admin(
             "this account is not a platform admin",
             {"subject": claims.subject},
         )
-    policy = step_up.StepUpPolicy(
-        max_age_seconds=settings.admin_session_max_age_seconds,
-        acr_values=settings.step_up_acr_values,
-        amr_values=settings.step_up_amr_values,
-        provider_requires_mfa=settings.step_up_provider_requires_mfa,
-    )
-    step_up.require(claims.authentication, policy, datetime.now(UTC), "platform.admin")
+    policy = step_up_policy(settings, settings.admin_session_max_age_seconds)
+    since, unknown = await _factor_since(request, claims.subject, claims.authentication, policy)
+    if unknown:
+        raise two_step.unavailable()
+    step_up.require(claims.authentication, policy, datetime.now(UTC), "platform.admin", since)
     return PlatformAdmin(subject=claims.subject, email=claims.email)
 
 

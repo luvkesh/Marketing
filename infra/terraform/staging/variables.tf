@@ -81,6 +81,17 @@ variable "step_up_provider_requires_mfa" {
   default     = false
 }
 
+variable "workos_api_key" {
+  description = <<-EOT
+    WorkOS API key (sk_...) for optional two-step sign-in: people turn on an authenticator
+    app in Preferences and the API reads and changes their factors at WorkOS. Empty: the
+    setting is hidden. Stored in Secrets Manager.
+  EOT
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.40.0.0/16"

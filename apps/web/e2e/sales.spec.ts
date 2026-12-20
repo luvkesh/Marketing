@@ -18,7 +18,12 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible({ timeout: 30_000 });
   // Real sales are still empty: sample orders are never added to them.
   await expect(page.getByText("No orders yet")).toBeVisible();
-  await page.getByRole("link", { name: "Show sample sales" }).click();
+  // The page refreshes itself after the sample orders are added; a click that lands during
+  // that refresh is dropped (CI showed the live page still open), so click until it opens.
+  await expect(async () => {
+    await page.getByRole("link", { name: "Show sample sales" }).click();
+    await expect(page).toHaveURL(/data=demo/, { timeout: 3_000 });
+  }).toPass();
   const totals = page.getByRole("region", { name: "Last 30 days" });
   await expect(totals.getByText("Demo data")).toBeVisible();
   await expect(totals.getByTestId("sales-totals")).toContainText(/₹[\d,]+\.\d\d from \d+ orders/);

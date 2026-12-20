@@ -58,7 +58,7 @@ class AssetVersionOut(BaseModel):
     id: UUID
     asset_id: UUID
     version: int
-    origin: Literal["uploaded", "generated", "rendered"]
+    origin: Literal["uploaded", "generated", "rendered", "stock"]
     status: Literal[
         "awaiting_upload", "verifying", "stored", "duplicate", "rejected", "quarantined", "failed"
     ]
@@ -125,7 +125,7 @@ class AssetLicenceOut(BaseModel):
 
 class AssetOut(BaseModel):
     id: UUID
-    kind: Literal["image", "logo", "video", "template"]
+    kind: Literal["image", "logo", "video", "template", "audio"]
     title: str
     tags: list[str]
     status: Literal["active", "archived"]
@@ -283,7 +283,7 @@ async def list_assets(
     s: Read,
     maker: Maker,
     status: Literal["active", "archived"] = "active",
-    kind: Literal["image", "logo", "video", "template"] | None = None,
+    kind: Literal["image", "logo", "video", "template", "audio"] | None = None,
     q: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
     tag: Annotated[str | None, Query(min_length=1, max_length=50)] = None,
     licence: LicenceStateOut | None = None,

@@ -3488,7 +3488,8 @@
               "image",
               "logo",
               "video",
-              "template"
+              "template",
+              "audio"
             ],
             "title": "Kind",
             "type": "string"
@@ -3864,7 +3865,8 @@
               "image",
               "logo",
               "video",
-              "template"
+              "template",
+              "audio"
             ],
             "title": "Kind",
             "type": "string"
@@ -4184,7 +4186,8 @@
             "enum": [
               "uploaded",
               "generated",
-              "rendered"
+              "rendered",
+              "stock"
             ],
             "title": "Origin",
             "type": "string"
@@ -45058,6 +45061,381 @@
         "title": "StepOut",
         "type": "object"
       },
+      "StockImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "video",
+              "sound"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 18,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "source",
+          "kind",
+          "id"
+        ],
+        "title": "StockImportIn",
+        "type": "object"
+      },
+      "StockImportOut": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetOut"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          },
+          "credit_required": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Required"
+          },
+          "reused": {
+            "description": "The brand already kept this item; nothing was copied.",
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AssetVersionOut"
+          }
+        },
+        "required": [
+          "asset",
+          "version",
+          "reused",
+          "credit",
+          "credit_required"
+        ],
+        "title": "StockImportOut",
+        "type": "object"
+      },
+      "StockItemOut": {
+        "description": "One result. ``preview_url`` is the library's own address (shown as is, as its\nguidelines ask); keeping the item copies its file into the brand's library.",
+        "properties": {
+          "creator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creator"
+          },
+          "creator_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creator Url"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "credit_required": {
+            "description": "The licence asks for this credit with the post.",
+            "title": "Credit Required",
+            "type": "boolean"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the library gives it; none when it does not.",
+            "title": "Duration Ms"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "video",
+              "sound"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "licence": {
+            "enum": [
+              "pexels",
+              "unsplash",
+              "pixabay",
+              "coverr",
+              "cc0",
+              "pdm",
+              "cc-by"
+            ],
+            "title": "Licence",
+            "type": "string"
+          },
+          "licence_name": {
+            "title": "Licence Name",
+            "type": "string"
+          },
+          "licence_url": {
+            "title": "Licence Url",
+            "type": "string"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          },
+          "preview_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Url"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "kind",
+          "title",
+          "preview_url",
+          "page_url",
+          "creator",
+          "creator_url",
+          "licence",
+          "licence_name",
+          "licence_url",
+          "credit",
+          "credit_required",
+          "width",
+          "height",
+          "duration_ms"
+        ],
+        "title": "StockItemOut",
+        "type": "object"
+      },
+      "StockSearchOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StockItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "video",
+              "sound"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/StockSourceStateOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "query",
+          "page",
+          "items",
+          "sources"
+        ],
+        "title": "StockSearchOut",
+        "type": "object"
+      },
+      "StockSourceOut": {
+        "properties": {
+          "home_url": {
+            "title": "Home Url",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "photo",
+                "video",
+                "sound"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "kinds",
+          "home_url"
+        ],
+        "title": "StockSourceOut",
+        "type": "object"
+      },
+      "StockSourceStateOut": {
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "description": "busy: rate limited (retry_after_seconds); unavailable: did not answer; refused: our key was not accepted.",
+            "enum": [
+              "ok",
+              "busy",
+              "unavailable",
+              "refused"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "label",
+          "state",
+          "has_more",
+          "retry_after_seconds"
+        ],
+        "title": "StockSourceStateOut",
+        "type": "object"
+      },
       "StopIn": {
         "additionalProperties": false,
         "properties": {
@@ -59984,7 +60362,8 @@
                     "image",
                     "logo",
                     "video",
-                    "template"
+                    "template",
+                    "audio"
                   ],
                   "type": "string"
                 },
@@ -95638,6 +96017,251 @@
         "summary": "Acknowledge Spend Check",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/imports": {
+      "post": {
+        "description": "Copies the item's file into the brand's library as a new asset with its licence\n(201; the version is ``verifying`` until its checks finish), or returns the brand's\nearlier copy (``reused``). 404 ``library_off``, ``stock_item_not_found``; 429\n``library_busy``; 503 ``library_unavailable``; 413 ``file_too_large``; 502\n``file_host_refused``, ``file_unavailable``, ``stock_file_unusable``.",
+        "operationId": "import_stock_api_v1_orgs__org_id__brands__brand_id__stock_imports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Stock",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/search": {
+      "get": {
+        "description": "One page of results from one library, or from every library that has ``kind``.\nOnly items a business may use commercially and change are listed. 422\n``query_required``, ``kind_not_offered``; 404 ``library_off``.",
+        "operationId": "search_stock_api_v1_orgs__org_id__brands__brand_id__stock_search_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "photo",
+                "video",
+                "sound"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockSearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Stock",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/sources": {
+      "get": {
+        "description": "The libraries turned on here, in the order they are shown.",
+        "operationId": "list_sources_api_v1_orgs__org_id__brands__brand_id__stock_sources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockSourceOut"
+                  },
+                  "title": "Response List Sources Api V1 Orgs  Org Id  Brands  Brand Id  Stock Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sources",
+        "tags": [
+          "stock"
         ]
       }
     },

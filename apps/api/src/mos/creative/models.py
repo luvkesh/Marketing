@@ -37,9 +37,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-ASSET_KINDS = ("image", "logo", "video", "template")
+ASSET_KINDS = ("image", "logo", "video", "template", "audio")
 ASSET_STATUSES = ("active", "archived")
-VERSION_ORIGINS = ("uploaded", "generated", "rendered")
+# "stock": copied from a free stock library (backlog 4.3.4), its licence recorded with it.
+VERSION_ORIGINS = ("uploaded", "generated", "rendered", "stock")
 VERSION_STATUSES = (
     "awaiting_upload",  # presigned upload issued, bytes not confirmed yet
     "verifying",  # size, type, malware, hash and image checks running

@@ -37,6 +37,13 @@ describe("landing page interactive examples", () => {
         for (const p of plan) expect(p.title).not.toMatch(/undefined|\$\{/);
       }
     }
+    // Saturdays and Sundays are planned too (owner, 2026-12-20: "we are showing a 24x7x365 team").
+    for (const b of BUSINESSES) {
+      for (const g of GOALS) {
+        const days = new Set(examplePlan(b.id, g.id).map((p) => p.day));
+        for (const weekend of [6, 7, 13, 14, 20, 21, 27, 28]) expect(days.has(weekend), `${b.id} ${g.id} day ${weekend}`).toBe(true);
+      }
+    }
     expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("travel", "sales"));
     expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("hotel", "visits"));
   });

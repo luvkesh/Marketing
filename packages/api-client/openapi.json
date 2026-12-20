@@ -22505,6 +22505,18 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For telling apart a lead with no name.",
+            "title": "Email"
+          },
           "facts": {
             "items": {
               "$ref": "#/components/schemas/mos__api__lead_routes__FactOut"
@@ -22539,6 +22551,17 @@
             "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.",
             "title": "Not Counted",
             "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
           },
           "rule": {
             "default": "lead-score@2",
@@ -49593,6 +49616,12 @@
       },
       "mos__api__bi_schemas__ImportOut": {
         "properties": {
+          "archived_updated": {
+            "default": 0,
+            "description": "Of the updated products, those archived: they were updated and stay archived.",
+            "title": "Archived Updated",
+            "type": "integer"
+          },
           "created": {
             "title": "Created",
             "type": "integer"
@@ -86266,7 +86295,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/revenue": {
       "get": {
-        "description": "First-party revenue in the window per currency, net of the refunds received (never\nadded across currencies). No orders: unavailable, not zero.",
+        "description": "First-party revenue in the window per currency, net of the refunds received (never\nadded across currencies). No orders: unavailable, not zero. With neither start nor end,\nthe window is the 30 full days ending yesterday in the brand's time zone, the same days\nthe Money page's \"30 days\" counts.",
         "operationId": "first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get",
         "parameters": [
           {

@@ -15,6 +15,7 @@ from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.creators import labels, service
+from mos.creators.models import Creator
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
@@ -52,7 +53,7 @@ def test_engagement_and_fit_leave_out_what_is_unknown() -> None:
 
 def test_outreach_draft_names_topics_or_leaves_them_out() -> None:
     def creator(topics: list[str], own: list[str]) -> Any:
-        return service.Creator(display_name="Goa Trips", topics=topics, creator_topics=own)
+        return Creator(display_name="Goa Trips", topics=topics, creator_topics=own)
 
     # The brand's topics first, then the creator's own; with neither, no topic is named.
     assert "your posts about beaches and" not in service.draft_text("Acme", creator([], []))

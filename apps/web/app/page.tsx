@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
 import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
 import {
@@ -53,25 +54,11 @@ const SIGN_IN = "/auth/login";
 function Logo({ id }: { id: string }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight" aria-label={`${SITE_NAME} home`}>
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4285f4" />
-            <stop offset="0.5" stopColor="#9b72cb" />
-            <stop offset="1" stopColor="#d96570" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
-        <path
-          d="M7 22 L13 16 L17 19 L25 11 M19 11 H25 V17"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="whitespace-nowrap">{SITE_NAME}</span>
+      {/* Phones show the X icon alone: the full wordmark would push the buttons off the bar. */}
+      <span className="sm:hidden">
+        <BrandGlyph id={`${id}-icon`} size={32} />
+      </span>
+      <BrandLogo id={id} className="mos-logo hidden sm:block" />
     </Link>
   );
 }

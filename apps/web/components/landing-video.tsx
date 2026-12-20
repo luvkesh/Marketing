@@ -130,7 +130,7 @@ export function LandingVideo() {
       <div className="mos-frame sg-video">
         <Image
           src={VIDEO_TOUR.poster}
-          alt="Super Grow OS guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"
+          alt="AutoGrow X guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"
           width={VIDEO_TOUR.width}
           height={VIDEO_TOUR.height}
           unoptimized

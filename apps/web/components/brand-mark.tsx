@@ -1,30 +1,72 @@
 import { SITE_NAME } from "@/lib/site";
 
-/** The product's mark (the landing page's logo): a rounded square with a rising line. */
-export function BrandMark({ id, size = 28, withName = true }: { id: string; size?: number; withName?: boolean }) {
+/**
+ * The product's logo (owner, 2026-12-20): the AUTOGROWX wordmark from their own logo, redrawn as
+ * clean lines, with the G and R exactly as in their picture and a gold arrow rising through the
+ * X. Colours come from the library (packages/ui/src/css/brand.css): forest green on light pages,
+ * a lighter green on dark ones. Source drawings: project files autogrow-x/.
+ */
+export function BrandLogo({ id, className = "mos-logo" }: { id: string; className?: string }) {
+  const ink = { fill: "none", stroke: "currentColor", strokeWidth: 18, strokeLinejoin: "round" } as const;
   return (
-    <span className="flex items-center gap-2.5 font-semibold tracking-tight">
-      <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4285f4" />
-            <stop offset="0.5" stopColor="#9b72cb" />
-            <stop offset="1" stopColor="#d96570" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+    <svg viewBox="-14 -12 1608 112" className={className} role="img" aria-label={SITE_NAME}>
+      <clipPath id={`${id}-clip`}>
+        <rect x="-20" y="0" width="1646" height="100" />
+      </clipPath>
+      <g clipPath={`url(#${id}-clip)`}>
+        <path d="M-6.3 110 L59 8 L124.3 110" {...ink} />
+        <path d="M9 0 V61 A30 30 0 0 0 39 91 H73 A30 30 0 0 0 103 61 V0" transform="translate(152 0)" {...ink} />
+        <path d="M0 9 H112 M56 9 V100" transform="translate(298 0)" {...ink} />
+        <path d="M39 9 H111 A30 30 0 0 1 141 39 V61 A30 30 0 0 1 111 91 H39 A30 30 0 0 1 9 61 V39 A30 30 0 0 1 39 9 Z" transform="translate(444 0)" {...ink} />
         <path
-          d="M7 22 L13 16 L17 19 L25 11 M19 11 H25 V17"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          transform="translate(628 0)"
+          fill="currentColor"
+          d="M168 0 L46 0 A46 46 0 0 0 0 46 L0 54 A46 46 0 0 0 46 100 L132 100 A36 36 0 0 0 168 64 L168 42 L84 42 L77.28 60 L150 60 L150 64 A18 18 0 0 1 132 82 L46 82 A28 28 0 0 1 18 54 L18 46 A28 28 0 0 1 46 18 L162 18 Z"
         />
-      </svg>
-      {withName ? <span className="whitespace-nowrap">{SITE_NAME}</span> : null}
-    </span>
+        <path
+          transform="translate(830 0)"
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M0 0 H132 A28 28 0 0 1 160 28 A28 28 0 0 1 132 56 H101 L168 100 H141 L74 56 H18 V100 H0 Z M18 18 H132 A10 10 0 0 1 142 28 A10 10 0 0 1 132 38 H18 Z"
+        />
+        <path d="M39 9 H111 A30 30 0 0 1 141 39 V61 A30 30 0 0 1 111 91 H39 A30 30 0 0 1 9 61 V39 A30 30 0 0 1 39 9 Z" transform="translate(1032 0)" {...ink} />
+        <path d="M-4.9 -10 L44 89 L88 8 L132 89 L180.9 -10" transform="translate(1216 0)" {...ink} />
+        <g transform="translate(1426 0)">
+          <path d="M-12 -11.3 L58 38 M92 62 L162 111.3" stroke="currentColor" strokeWidth="21" />
+          <path d="M-13 110 L142 6" stroke="currentColor" strokeWidth="18" className="mos-logo-arrow" />
+        </g>
+      </g>
+      <path d="M1542 4 L1592 -10 L1574 38 Z" fill="currentColor" className="mos-logo-arrow" />
+    </svg>
   );
+}
+
+/**
+ * The app icon: the logo's X with its gold arrow on a forest green square. app/icon.svg and the
+ * PNG icons in public/ are this drawing (scripts in project files autogrow-x/).
+ */
+export function BrandGlyph({ id, size = 28 }: { id: string; size?: number }) {
+  return (
+    // No dashes: a parent that draws its lines dashed (the landing header) must not stripe the X.
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" strokeDasharray="none">
+      <clipPath id={`${id}-clip`}>
+        <rect x="-20" y="0" width="220" height="100" />
+      </clipPath>
+      <rect width="64" height="64" rx="15" fill="#0b5a37" />
+      <g transform="translate(12.5 20.3) scale(0.26)">
+        <g clipPath={`url(#${id}-clip)`}>
+          <path d="M-12 -11.3 L58 38 M92 62 L162 111.3" stroke="#ffffff" strokeWidth="21" />
+          <path d="M-13 110 L142 6" stroke="#f0b545" strokeWidth="18" />
+        </g>
+        <path d="M116 4 L166 -10 L148 38 Z" fill="#f0b545" />
+      </g>
+    </svg>
+  );
+}
+
+/** The logo where a page shows the product's name: the wordmark, or the icon alone. */
+export function BrandMark({ id, size = 28, withName = true }: { id: string; size?: number; withName?: boolean }) {
+  return withName ? <BrandLogo id={id} /> : <BrandGlyph id={id} size={size} />;
 }
 
 /**

@@ -3,13 +3,13 @@
  * what the app does today: no customer counts, ratings or results that were not measured.
  */
 
-export const SITE_NAME = "Super Grow OS";
+export const SITE_NAME = "AutoGrow X";
 
 export const SITE_TITLE =
-  "Super Grow OS: AI marketing that runs itself";
+  "AutoGrow X: AI marketing that runs itself";
 
 export const SITE_DESCRIPTION =
-  "Set a goal and a budget. Super Grow OS plans, creates, publishes, advertises and improves " +
+  "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
   "your marketing day and night, on its own, inside the limits you set.";
 
 export const SITE_KEYWORDS = [
@@ -130,7 +130,7 @@ export type Faq = { question: string; answer: string };
 
 export const FAQS: Faq[] = [
   {
-    question: "What is Super Grow OS?",
+    question: "What is AutoGrow X?",
     answer:
       "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes, runs ads and measures results inside them.",
   },
@@ -417,7 +417,7 @@ export const TOUR: TourStep[] = [
   {
     target: "hero-title",
     label: "Welcome",
-    say: "Welcome to Super Grow OS, your very own AI marketing team! You set a goal and a budget, and it runs your marketing for you, day and night. Let's take a quick tour.",
+    say: "Welcome to AutoGrow X, your very own AI marketing team! You set a goal and a budget, and it runs your marketing for you, day and night. Let's take a quick tour.",
     audio: "/landing/tour/welcome.mp3",
   },
   {
@@ -465,7 +465,7 @@ export const TOUR: TourStep[] = [
   {
     target: "cta-title",
     label: "Get started",
-    say: "That's Super Grow OS. A few short steps to set up, and then it just runs. So go on, press Start growing, and let's grow!",
+    say: "That's AutoGrow X! A few short steps to set up, and then it just runs. So go on, press Start growing, and let's grow!",
     audio: "/landing/tour/start.mp3",
   },
 ];

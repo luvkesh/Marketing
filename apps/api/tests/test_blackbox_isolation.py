@@ -125,6 +125,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "community-sources/": "community_source",
     "reviews/": "review",
     "review-replies/": "review_reply",
+    "listing-updates/": "listing_update",
     "competitor-watches/": "competitor_watch",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
@@ -723,6 +724,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         headers=auth(t.subs["owner"]),
     )
     assert replied.status_code == 201, replied.text
+
+    # An update post asked for on the brand's business listing.
+    listing = await connect(t, "simulated_google_business", f"b-gbp-{uuid4().hex[:8]}")
+    posted = await client.post(
+        f"{t.base}/listing-updates",
+        json={
+            "integration_account_id": listing["id"],
+            "change": {"kind": "update", "summary": MARKER},
+            "idempotency_key": f"b-listing-{uuid4()}",
+        },
+        headers=auth(t.subs["owner"]),
+    )
+    assert posted.status_code == 201, posted.text
 
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))

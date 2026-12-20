@@ -4366,6 +4366,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Listing Updates */
+        get: operations["list_listing_updates_api_v1_orgs__org_id__brands__brand_id__listing_updates_get"];
+        put?: never;
+        /**
+         * Request Listing Update
+         * @description Queue a change to the business listing. The listing update workflow asks the Action
+         *     Gateway as this person and sends it through the connector worker; it is ``live`` only
+         *     once the listing read back shows it.
+         */
+        post: operations["request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates/{update_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Listing Update */
+        get: operations["get_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates__update_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-upkeep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listing Upkeep Now
+         * @description Per connected business listing: what this app set and saw confirmed, and what needs
+         *     attention next (``listing_upkeep@1``, in code). Changes made in Google's own app are
+         *     not read back yet.
+         */
+        get: operations["listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
         parameters: {
             query?: never;
@@ -12418,6 +12480,16 @@ export interface components {
             /** Privileged */
             privileged: boolean;
         };
+        /** Button */
+        Button: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP" | "CALL";
+            /** Url */
+            url?: string | null;
+        };
         /** CalculationIn */
         CalculationIn: {
             /** Channel */
@@ -16890,6 +16962,19 @@ export interface components {
             reason: string;
         };
         /**
+         * HoursIn
+         * @description The whole week: a day with no period is closed that day.
+         */
+        HoursIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "hours";
+            /** Periods */
+            periods: components["schemas"]["Period"][];
+        };
+        /**
          * ImageGenerationIn
          * @description A new version of the image asset ``asset_id``, or the first of a new asset named
          *     ``title``. The same request (prompts, ratio, seed, format) on the same model returns
@@ -17652,6 +17737,121 @@ export interface components {
              * @description The CMS's version of the page when it was proposed.
              */
             version: string;
+        };
+        /** ListingUpdateIn */
+        ListingUpdateIn: {
+            /** Change */
+            change: components["schemas"]["OfferIn"] | components["schemas"]["UpdateIn"] | components["schemas"]["HoursIn"] | components["schemas"]["SpecialHoursIn"] | components["schemas"]["PhotoIn"];
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             * @description The connected Google Business Profile.
+             */
+            integration_account_id: string;
+        };
+        /** ListingUpdateOut */
+        ListingUpdateOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /** Asset Version Id */
+            asset_version_id: string | null;
+            /** Attempts */
+            attempts: number;
+            /** Channel */
+            channel: string;
+            /**
+             * Content
+             * @description What was asked for, as checked.
+             */
+            content: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** External Id */
+            external_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "offer" | "update" | "hours" | "special_hours" | "photo";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Routine
+             * @description One special day's hours or a photo from the library.
+             */
+            routine: boolean;
+            /** Starts On */
+            starts_on: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "live" | "unknown" | "failed";
+            /**
+             * Verified At
+             * @description When the listing read back showed it.
+             */
+            verified_at: string | null;
+        };
+        /** ListingUpkeepOut */
+        ListingUpkeepOut: {
+            /** Account Name */
+            account_name: string;
+            /** Checks */
+            checks: components["schemas"]["mos__api__listing_routes__CheckOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /** @description The week's hours last set from here. */
+            hours: components["schemas"]["ListingUpdateOut"] | null;
+            /**
+             * In Progress
+             * @description Changes asked for and not live yet.
+             */
+            in_progress: number;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            last_photo: components["schemas"]["ListingUpdateOut"] | null;
+            last_post: components["schemas"]["ListingUpdateOut"] | null;
+            /** Platform */
+            platform: string;
+            /** Rule */
+            rule: string;
+            /** Running Offers */
+            running_offers: components["schemas"]["ListingUpdateOut"][];
+            /**
+             * Special Days
+             * @description Special days still ahead.
+             */
+            special_days: components["schemas"]["ListingUpdateOut"][];
         };
         /** LogoSlot */
         LogoSlot: {
@@ -18588,6 +18788,34 @@ export interface components {
             value: string | null;
             /** Value Status */
             value_status: string;
+        };
+        /** OfferIn */
+        OfferIn: {
+            /** Coupon Code */
+            coupon_code?: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "offer";
+            /** Redeem Url */
+            redeem_url?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Summary */
+            summary: string;
+            /** Terms */
+            terms?: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * OpportunityCandidateOut
@@ -19702,6 +19930,37 @@ export interface components {
             updated_by: string | null;
             /** Upi Id */
             upi_id: string;
+        };
+        /** Period */
+        Period: {
+            /** Close */
+            close: string;
+            /**
+             * Day
+             * @enum {string}
+             */
+            day: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** Open */
+            open: string;
+        };
+        /** PhotoIn */
+        PhotoIn: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Category
+             * @default ADDITIONAL
+             * @enum {string}
+             */
+            category: "COVER" | "PROFILE" | "EXTERIOR" | "INTERIOR" | "PRODUCT" | "AT_WORK" | "FOOD_AND_DRINK" | "MENU" | "COMMON_AREA" | "ROOMS" | "TEAMS" | "ADDITIONAL";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "photo";
         };
         /** PillarIn */
         PillarIn: {
@@ -24559,6 +24818,30 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SpecialHoursIn */
+        SpecialHoursIn: {
+            /** Close */
+            close?: string | null;
+            /**
+             * Closed
+             * @default false
+             */
+            closed: boolean;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "special_hours";
+            /** Name */
+            name?: string | null;
+            /** Open */
+            open?: string | null;
+        };
         /** SpendCheckOut */
         SpendCheckOut: {
             /** Acknowledged At */
@@ -25911,6 +26194,17 @@ export interface components {
         UpcomingOut: {
             event: components["schemas"]["SeasonEventOut"];
             plan: components["schemas"]["mos__api__season_routes__PlanOut"];
+        };
+        /** UpdateIn */
+        UpdateIn: {
+            button?: components["schemas"]["Button"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "update";
+            /** Summary */
+            summary: string;
         };
         /** UploadIn */
         UploadIn: {
@@ -27706,6 +28000,27 @@ export interface components {
             label: string;
             /** Points */
             points: string;
+        };
+        /** CheckOut */
+        mos__api__listing_routes__CheckOut: {
+            /**
+             * Facts
+             * @description A day, a name or a count for the page's words.
+             */
+            facts: {
+                [key: string]: unknown;
+            };
+            /**
+             * Fix
+             * @description The kind of change that settles it.
+             * @enum {string}
+             */
+            fix: "offer" | "update" | "hours" | "special_hours" | "photo";
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "nothing_posted" | "offer_ending" | "special_day" | "no_new_photo";
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -37651,6 +37966,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_listing_updates_api_v1_orgs__org_id__brands__brand_id__listing_updates_get: {
+        parameters: {
+            query?: {
+                kind?: ("offer" | "update" | "hours" | "special_hours" | "photo") | null;
+                status?: ("queued" | "awaiting_approval" | "live" | "unknown" | "failed") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpdateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Replay of the same request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpdateOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates__update_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                update_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listing_upkeep_now_api_v1_orgs__org_id__brands__brand_id__listing_upkeep_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingUpkeepOut"][];
                 };
             };
             /** @description Validation Error */

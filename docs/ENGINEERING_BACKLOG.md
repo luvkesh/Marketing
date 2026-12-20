@@ -901,6 +901,21 @@ Asked by the owner on 2026-12-19 ("add all 5", item 5 of the feature list): a tr
 | P.1.3 | Page "Payment links" (Results & money): the UPI ID (owners), links with QR code download, copy link, opens and money received; the public pay page (`/pay/<token>`) with the QR code and a "Pay with a UPI app" button; money per link on the Money page | M | P.1.2 | browser test |
 | P.1.4 | Automatic confirmation by a payment provider (needs the owner's choice and account; proposed Razorpay UPI Payment Links and its signed webhooks, simulated twin first): the provider's link is made through the Action Gateway, and a confirmed payment becomes the same order as P.1.2 | L | P.1.2 | a payment is counted once whether confirmed by the provider or recorded by hand |
 | P.1.5 | Short tracked links and a link page for the Instagram bio (the second half of the feature) | M | P.1.3 | browser test |
+## Google Business Profile upkeep (task level, 2026-12-19)
+The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
+
+**Docs read 2026-12-19** (links in `apps/api/src/mos/connectors/simulated/README.md`): posts are `accounts.locations.localPosts` (My Business v4; an OFFER needs an event with a title and a schedule, a button is ignored on an offer, pictures only by URL); hours are `locations.patch` of `regularHours` or `specialHours` (Business Information v1; Google may hold an edit as pending); photos are `accounts.locations.media` (v4; other than cover and profile at least 250 px on the short edge and 10,240 bytes).
+
+**Not offered: answering questions on the listing.** Google ended support for the My Business Q&A API on 2025-09-15 and closed it on 2025-11-03 with no replacement, and has replaced public questions on Maps with its own AI answers. The owner decided on 2026-12-19 to leave it out. Nothing here scrapes or automates Google's pages (constraint 14).
+
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| L.1 | `listing_update` and its engine (`mos.listing`): a person asks for an offer or an update post, the week's hours, one special day's hours or a photo from the library; checked in code; sent as `content.listing_post`, `content.listing_hours` or `content.listing_photo` through the gateway as that person, once per request, live only when verified; the twin takes and refuses what Google's API does | M | EG.2, 2.4.x | a pause stops it; a refusal says why; another organization sees nothing |
+| L.2 | Upkeep checks in code: no offer or post running, a festival or holiday from the season planner (EG.6) coming with no special hours, no new photo for a while; each with the one change that fixes it | S | L.1, EG.6 | each check names its rule; a brand with no listing connected gets none |
+| L.3 | Page "Google listing" (Reach customers): what is live, what needs attention, forms for an offer, hours and a photo | M | L.1, L.2 | browser test on the twin |
+| L.4 | Live connector `google_business_profile` (posts, hours, photos, and reviews with it): Google sign-in with `business.manage`; finds a post or photo it made before sending again (Google takes no idempotency key); merges special hours with the days already set | L | L.1 | conformance kit; needs the owner's Google Business Profile API access |
+
+**What the owner supplies before it goes live:** Google Business Profile API access (an application to Google; the profile verified for 60 days) and a Google OAuth client with the `business.manage` scope.
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

@@ -14,7 +14,7 @@ import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
-  "relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 ease-soft";
+  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft";
 
 /**
  * The brand's pages: Home and Approvals at the top, the rest in groups that open on
@@ -63,14 +63,14 @@ export function SidebarNav({
         className={cn(
           ITEM,
           compact && "justify-center px-0",
-          active ? "font-medium text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+          active ? "font-medium text-fg" : "text-fg-muted hover:bg-fg/5 hover:text-fg",
         )}
       >
         {active ? (
           <motion.span
             layoutId="nav-current"
             aria-hidden="true"
-            className="absolute inset-0 rounded-md bg-accent-soft"
+            className="absolute inset-0 rounded-xl bg-fg/[0.07]"
             transition={{ type: "spring", stiffness: 520, damping: 42 }}
           />
         ) : null}
@@ -117,7 +117,7 @@ export function SidebarNav({
                         className={cn(
                           ITEM,
                           "w-full justify-center px-0",
-                          holdsCurrent ? "bg-accent-soft text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+                          holdsCurrent ? "bg-fg/[0.07] text-fg" : "text-fg-muted hover:bg-fg/5 hover:text-fg",
                         )}
                       >
                         <Art name={art} size={28} small eager className="size-7" />
@@ -136,8 +136,8 @@ export function SidebarNav({
                     className={cn(
                       ITEM,
                       "group w-full text-left font-medium",
-                      holdsCurrent && !open ? "text-accent-strong" : "text-fg",
-                      "hover:bg-surface-muted",
+                      holdsCurrent && !open ? "text-accent" : "text-fg",
+                      "hover:bg-fg/5",
                     )}
                   >
                     <Art name={art} size={28} small eager className="size-7 shrink-0" />

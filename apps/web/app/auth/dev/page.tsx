@@ -1,7 +1,8 @@
-import { Badge, Button, Card, Field, Input } from "@mos/ui";
+import { Badge, Button, Field, Input } from "@mos/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { WelcomeFrame } from "@/components/brand-mark";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { safeReturnTo } from "@/lib/session";
@@ -24,8 +25,8 @@ export default async function DevSignIn({
   const stepUp = admin || step_up === "1";
   const email = stepUp && !admin ? (await readSession())?.email : undefined;
   return (
-    <main className="mx-auto mt-24 max-w-sm px-4">
-      <Card>
+    <WelcomeFrame>
+      <div className="welcome-card w-full max-w-sm p-7 sm:p-8">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">
             {admin ? "Platform admin sign-in" : stepUp ? "Confirm it's you" : "Developer sign-in"}
@@ -50,9 +51,9 @@ export default async function DevSignIn({
               <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required />
             </Field>
           ) : null}
-          <Button type="submit">{stepUp && !admin ? "Confirm" : "Sign in"}</Button>
+          <Button type="submit" size="lg" className="w-full">{stepUp && !admin ? "Confirm" : "Sign in"}</Button>
         </form>
-      </Card>
-    </main>
+      </div>
+    </WelcomeFrame>
   );
 }

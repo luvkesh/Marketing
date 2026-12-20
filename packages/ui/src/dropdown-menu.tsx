@@ -24,7 +24,7 @@ export function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg border border-border bg-surface-raised p-1 text-fg shadow-md",
+          "z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-2xl border border-border/60 bg-surface-raised/90 p-1.5 text-fg shadow-lg backdrop-blur-xl",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-150",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           "data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1",
@@ -41,7 +41,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none select-none",
+        "relative flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none",
         "transition-colors duration-100 focus:bg-accent-soft data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:shrink-0 [&_svg]:text-fg-muted [&_svg:not([class*='size-'])]:size-4",
         className,

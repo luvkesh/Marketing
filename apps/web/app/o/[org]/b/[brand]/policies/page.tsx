@@ -325,7 +325,7 @@ export default async function PolicyRules({
               <h2 className="font-medium">{editing ? `Change “${editing.description}”` : "Add a rule"}</h2>
               <p className="text-[13px] text-fg-muted">
                 Checks: {CONDITIONS[kind].label}.{" "}
-                <Link className="underline" href={keep({ choose: "1" })}>
+                <Link className="text-accent hover:underline" href={keep({ choose: "1" })}>
                   Choose another check
                 </Link>
               </p>

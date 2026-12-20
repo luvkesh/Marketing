@@ -132,8 +132,8 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       role="option"
       aria-selected={index === active}
       className={cn(
-        "flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm",
-        index === active ? "bg-accent-soft" : "hover:bg-surface-muted",
+        "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm",
+        index === active ? "bg-accent-soft" : "hover:bg-fg/5",
       )}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => choose(option)}
@@ -152,7 +152,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       <button
         type="button"
         onClick={open}
-        className="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-fg-muted shadow-xs transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
+        className="flex h-9 w-full items-center gap-2 rounded-full border border-transparent bg-fg/[0.06] px-3.5 text-sm text-fg-muted transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-left">Search…</span>
@@ -162,7 +162,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       <dialog
         ref={dialog}
         aria-label="Search this brand"
-        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-black/40 backdrop:backdrop-blur-[2px] open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
+        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-[22px] border border-border/60 bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}

@@ -126,21 +126,22 @@ export default async function Opportunities({
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
-          <nav aria-label="Idea status" className="flex flex-wrap gap-4 text-sm">
-            {VIEWS.map((v) => (
-              <Link
-                key={v}
-                href={v === "open" ? `${base}/opportunities` : `${base}/opportunities?view=${v}`}
-                aria-current={v === current ? "page" : undefined}
-                className={v === current ? "font-medium text-fg" : "text-accent hover:underline"}
-              >
-                {VIEW_LABEL[v]}
-              </Link>
-            ))}
-            <Link href={`${base}/opportunities/suggestions`} className="ml-auto text-accent hover:underline">
+          <div className="flex flex-wrap items-center gap-3">
+            <nav aria-label="Idea status" className="mos-segmented">
+              {VIEWS.map((v) => (
+                <Link
+                  key={v}
+                  href={v === "open" ? `${base}/opportunities` : `${base}/opportunities?view=${v}`}
+                  aria-current={v === current ? "page" : undefined}
+                >
+                  {VIEW_LABEL[v]}
+                </Link>
+              ))}
+            </nav>
+            <Link href={`${base}/opportunities/suggestions`} className="ml-auto text-sm text-accent hover:underline">
               Ask the AI for ideas
             </Link>
-          </nav>
+          </div>
           <Disclosure label="How the score works" openLabel="Hide how the score works">
             <p className="max-w-prose text-[13px] text-fg-muted">
               Each idea gets <GlossaryTerm id="opportunity_score">points out of 100</GlossaryTerm> from the factors below,

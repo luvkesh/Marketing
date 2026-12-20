@@ -6,31 +6,40 @@
 @import "tw-animate-css";
 
 :root {
+  /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */
   --mos-surface: #ffffff;
-  --mos-surface-muted: #f5f6f8;
+  --mos-surface-muted: #f5f5f7;
   --mos-surface-raised: #ffffff;
-  --mos-border: #e4e5ea;
-  --mos-text: #15161c;
-  --mos-text-muted: #5b5d6b;
-  --mos-accent: #4f46e5;
-  --mos-accent-strong: #4338ca;
+  --mos-border: #e2e2e7;
+  --mos-text: #1d1d1f;
+  --mos-text-muted: #6e6e73;
+  --mos-accent: #0066cc;
+  --mos-accent-strong: #004f9e;
   --mos-accent-fg: #ffffff;
+  /* Filled buttons: the same blue in light and dark, so white text keeps 4.5:1. */
+  --mos-accent-fill: #0071e3;
+  --mos-accent-fill-hover: #0062c4;
   /* A quiet accent wash: the selected menu item, hovered rows, chosen options. */
-  --mos-accent-soft: #eeedfc;
-  --mos-success: #11703a;
+  --mos-accent-soft: #e8f1fc;
+  --mos-success: #137333;
   --mos-warning: #9c5500;
-  --mos-danger: #c42828;
+  --mos-danger: #d70015;
   /* Text on a danger fill (destructive buttons). */
   --mos-danger-fg: #ffffff;
-  --mos-info: #1d64ad;
-  --mos-focus: #4f46e5;
+  --mos-info: #0066cc;
+  --mos-focus: #0066cc;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
+  /* Glass bars and the page's soft wallpaper. */
+  --mos-glass: rgb(255 255 255 / 0.72);
+  --mos-wash-1: rgb(0 113 227 / 0.1);
+  --mos-wash-2: rgb(52 211 153 / 0.12);
+  --mos-wash-3: rgb(251 191 36 / 0.12);
   /* Elevation: three soft levels (cards, popovers, panels). */
-  --mos-shadow-xs: 0 1px 2px rgb(16 17 26 / 0.05);
-  --mos-shadow-sm: 0 1px 2px rgb(16 17 26 / 0.06), 0 1px 3px rgb(16 17 26 / 0.08);
-  --mos-shadow-md: 0 4px 12px -2px rgb(16 17 26 / 0.08), 0 2px 4px -2px rgb(16 17 26 / 0.06);
-  --mos-shadow-lg: 0 16px 40px -8px rgb(16 17 26 / 0.18), 0 6px 12px -6px rgb(16 17 26 / 0.1);
+  --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.04);
+  --mos-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.06);
+  --mos-shadow-md: 0 2px 6px rgb(0 0 0 / 0.04), 0 12px 32px -6px rgb(0 0 0 / 0.1);
+  --mos-shadow-lg: 0 4px 12px rgb(0 0 0 / 0.06), 0 24px 56px -12px rgb(0 0 0 / 0.2);
 }
 
 /*
@@ -39,52 +48,64 @@
  * The two blocks below must stay identical (test/theme.test.ts in apps/web checks it).
  */
 :root[data-theme="dark"] {
-  --mos-surface: #0d0e12;
-  --mos-surface-muted: #131419;
-  --mos-surface-raised: #1a1b22;
-  --mos-border: #2a2c35;
-  --mos-text: #ececf1;
-  --mos-text-muted: #a1a3b1;
-  --mos-accent: #8d95ff;
-  --mos-accent-strong: #b0b5ff;
-  --mos-accent-fg: #0d0e12;
-  --mos-accent-soft: #1f2040;
-  --mos-success: #4cc88a;
-  --mos-warning: #e6a23c;
-  --mos-danger: #ff7c7c;
-  --mos-danger-fg: #0d0e12;
-  --mos-info: #6eb2f4;
-  --mos-focus: #a5abff;
+  --mos-surface: #2c2c2e;
+  --mos-surface-muted: #0c0c0d;
+  --mos-surface-raised: #1c1c1e;
+  --mos-border: #38383a;
+  --mos-text: #f5f5f7;
+  --mos-text-muted: #a1a1a6;
+  --mos-accent: #4fabff;
+  --mos-accent-strong: #84c4ff;
+  --mos-accent-fg: #000000;
+  --mos-accent-fill: #0071e3;
+  --mos-accent-fill-hover: #0077ed;
+  --mos-accent-soft: #0d2a4a;
+  --mos-success: #30d158;
+  --mos-warning: #ffb340;
+  --mos-danger: #ff8a80;
+  --mos-danger-fg: #000000;
+  --mos-info: #64b2ff;
+  --mos-focus: #4fabff;
   --mos-chart-1: #6b8cff;
-  --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-  --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
-  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-  --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.65), 0 6px 12px -6px rgb(0 0 0 / 0.5);
+  --mos-glass: rgb(28 28 30 / 0.72);
+  --mos-wash-1: rgb(41 151 255 / 0.14);
+  --mos-wash-2: rgb(52 211 153 / 0.1);
+  --mos-wash-3: rgb(251 191 36 / 0.08);
+  --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
+  --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
+  --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
+  --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --mos-surface: #0d0e12;
-    --mos-surface-muted: #131419;
-    --mos-surface-raised: #1a1b22;
-    --mos-border: #2a2c35;
-    --mos-text: #ececf1;
-    --mos-text-muted: #a1a3b1;
-    --mos-accent: #8d95ff;
-    --mos-accent-strong: #b0b5ff;
-    --mos-accent-fg: #0d0e12;
-    --mos-accent-soft: #1f2040;
-    --mos-success: #4cc88a;
-    --mos-warning: #e6a23c;
-    --mos-danger: #ff7c7c;
-    --mos-danger-fg: #0d0e12;
-    --mos-info: #6eb2f4;
-    --mos-focus: #a5abff;
+    --mos-surface: #2c2c2e;
+    --mos-surface-muted: #0c0c0d;
+    --mos-surface-raised: #1c1c1e;
+    --mos-border: #38383a;
+    --mos-text: #f5f5f7;
+    --mos-text-muted: #a1a1a6;
+    --mos-accent: #4fabff;
+    --mos-accent-strong: #84c4ff;
+    --mos-accent-fg: #000000;
+    --mos-accent-fill: #0071e3;
+    --mos-accent-fill-hover: #0077ed;
+    --mos-accent-soft: #0d2a4a;
+    --mos-success: #30d158;
+    --mos-warning: #ffb340;
+    --mos-danger: #ff8a80;
+    --mos-danger-fg: #000000;
+    --mos-info: #64b2ff;
+    --mos-focus: #4fabff;
     --mos-chart-1: #6b8cff;
-    --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-    --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
-    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-    --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.65), 0 6px 12px -6px rgb(0 0 0 / 0.5);
+    --mos-glass: rgb(28 28 30 / 0.72);
+    --mos-wash-1: rgb(41 151 255 / 0.14);
+    --mos-wash-2: rgb(52 211 153 / 0.1);
+    --mos-wash-3: rgb(251 191 36 / 0.08);
+    --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
+    --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
+    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.6), 0 12px 32px -6px rgb(0 0 0 / 0.5);
+    --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.75), 0 6px 12px -6px rgb(0 0 0 / 0.6);
   }
 }
 
@@ -99,6 +120,8 @@
   --color-accent-strong: var(--mos-accent-strong);
   --color-accent-fg: var(--mos-accent-fg);
   --color-accent-soft: var(--mos-accent-soft);
+  --color-accent-fill: var(--mos-accent-fill);
+  --color-accent-fill-hover: var(--mos-accent-fill-hover);
   --color-success: var(--mos-success);
   --color-warning: var(--mos-warning);
   --color-danger: var(--mos-danger);
@@ -106,12 +129,12 @@
   --color-info: var(--mos-info);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", monospace;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --shadow-xs: var(--mos-shadow-xs);
   --shadow-sm: var(--mos-shadow-sm);
   --shadow-md: var(--mos-shadow-md);
@@ -148,20 +171,48 @@
 }
 
 /*
- * Glass (owner, 2026-12-19: "style should be like icloud.com"): a large rounded panel on a soft
- * wash of the icons' emerald and gold with a touch of blue. Page headers use it; `mos-glass-stat`
- * is a frosted number tile to place on it. Built from the theme tokens, so dark mode follows.
+ * iCloud look (owner, 2026-12-19 and 2026-12-20: "It should look like icloud.com"). A soft
+ * wallpaper behind everything, frosted bars, white tiles with no hard edges, Apple's blue and
+ * type. All from the theme tokens, so light and dark both follow. Unlayered on purpose where a
+ * rule must win over a page's own utilities.
  */
+@layer base {
+  body {
+    background:
+      radial-gradient(70rem 40rem at -10% -10%, var(--mos-wash-1), transparent 60%),
+      radial-gradient(60rem 36rem at 110% 0%, var(--mos-wash-2), transparent 60%),
+      radial-gradient(70rem 40rem at 50% 120%, var(--mos-wash-3), transparent 60%),
+      var(--mos-surface-muted);
+    background-attachment: fixed;
+    letter-spacing: -0.006em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.018em;
+  }
+}
+
+/* Frosted bars: the app's top bar and menu. */
+.mos-bar {
+  background: var(--mos-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Page titles: a large rounded panel on a soft wash of blue, emerald and gold. */
 .mos-glass {
   position: relative;
   border-radius: 28px;
-  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mos-border) 55%, transparent);
   background:
-    radial-gradient(60% 90% at 0% 0%, color-mix(in srgb, #34d399 26%, transparent), transparent 70%),
-    radial-gradient(50% 80% at 100% 0%, color-mix(in srgb, #fbbf24 24%, transparent), transparent 70%),
-    radial-gradient(60% 90% at 70% 120%, color-mix(in srgb, #60a5fa 24%, transparent), transparent 70%),
-    var(--mos-surface-raised);
-  box-shadow: var(--mos-shadow-md);
+    radial-gradient(60% 120% at 0% 0%, var(--mos-wash-2), transparent 70%),
+    radial-gradient(50% 120% at 100% 0%, var(--mos-wash-3), transparent 70%),
+    radial-gradient(70% 120% at 60% 130%, var(--mos-wash-1), transparent 70%),
+    var(--mos-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--mos-shadow-sm);
 }
 .mos-glass-stat {
   min-width: 9.5rem;
@@ -170,4 +221,76 @@
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
   background: color-mix(in srgb, var(--mos-surface-raised) 62%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/*
+ * Pill switcher for pages that switch views with links (status filters, sub-pages): the chosen
+ * one is a white pill on a grey track, like Apple's segmented controls. The chosen link carries
+ * aria-current="page".
+ */
+.mos-segmented {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mos-text) 6%, transparent);
+  scrollbar-width: none;
+}
+.mos-segmented > a,
+.mos-segmented > span {
+  flex-shrink: 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--mos-text-muted);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.mos-segmented > a:hover {
+  color: var(--mos-text);
+}
+.mos-segmented > [aria-current="page"] {
+  color: var(--mos-text);
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-sm);
+}
+
+/* An empty state inside a tile needs no second frame. */
+[data-slot="card"] [data-slot="empty-state"] {
+  border: 0;
+  background: transparent;
+  padding-block: 1.5rem;
+}
+
+/* Tables read like Apple's lists: quiet headers, hairline rows, a soft hover. */
+main table thead {
+  border-color: color-mix(in srgb, var(--mos-border) 70%, transparent);
+}
+main table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mos-text-muted);
+}
+main table tbody tr {
+  transition: background-color 0.15s ease;
+}
+main table tbody tr:hover {
+  background: color-mix(in srgb, var(--mos-text) 3%, transparent);
+}
+main table tbody tr + tr {
+  border-top: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
+}
+
+/* Tick boxes and choices in Apple's blue, a touch larger. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--mos-accent-fill);
+  width: 1rem;
+  height: 1rem;
 }

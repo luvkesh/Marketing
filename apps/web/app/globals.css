@@ -173,3 +173,33 @@ main :is(p, li) > a.text-accent {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+
+/* The welcome screen's panels (app/o): a big white tile, like iCloud's sign-in card. */
+.welcome-card {
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+  background: var(--color-surface-raised);
+  box-shadow: var(--mos-shadow-md);
+}
+.welcome-initial {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #34c759, #0a84ff 55%, #5e5ce6);
+}
+
+/* On a dark page a coloured drop shadow only draws a faint square around a picture's edge. */
+:root[data-theme="dark"] :is([data-slot="page-art"], [data-slot="empty-art"], .tile-art img) {
+  filter: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is([data-slot="page-art"], [data-slot="empty-art"], .tile-art img) {
+    filter: none;
+  }
+}

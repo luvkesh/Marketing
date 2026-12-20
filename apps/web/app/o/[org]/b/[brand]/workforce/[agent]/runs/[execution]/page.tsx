@@ -45,11 +45,11 @@ export default async function AgentRun({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link className="underline" href={`${brandBase}/workforce`}>
+        <Link className="text-accent hover:underline" href={`${brandBase}/workforce`}>
           AI team
         </Link>{" "}
         /{" "}
-        <Link className="underline" href={agentBase}>
+        <Link className="text-accent hover:underline" href={agentBase}>
           {name}
         </Link>
       </p>
@@ -75,7 +75,7 @@ export default async function AgentRun({
               <dt className="text-fg-muted">For</dt>
               <dd>
                 {run.run_id ? (
-                  <Link className="underline" href={`${brandBase}/workflows/${run.run_id}`}>
+                  <Link className="text-accent hover:underline" href={`${brandBase}/workflows/${run.run_id}`}>
                     Task {run.task_key}
                   </Link>
                 ) : (

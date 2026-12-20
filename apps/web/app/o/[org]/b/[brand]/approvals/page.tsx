@@ -3,6 +3,7 @@ import { Inbox } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -25,9 +26,10 @@ import {
 } from "@/lib/approvals";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
+import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { dateTime } from "@/lib/when";
 
-import { approveTogether, decideApproval } from "./actions";
+import { approveTogether, decideApproval, emailMeDaily } from "./actions";
 
 // The API's most per page. More than this many is rare, and the page says so.
 const SHOWN_MAX = 200;
@@ -64,6 +66,18 @@ export default async function Approvals({
   const together =
     canDecide && approvals.filter((a) => a.status === "pending" && a.low_risk && !mine(a)).length >= 2;
   const when = (iso: string) => dateTime(iso, timeZone);
+  // The daily email is a person's own schedule: offered to those who may decide, and only
+  // where this site can send it.
+  const path = { org_id: org, brand_id: brand };
+  const [kinds, tasks] = canDecide
+    ? await Promise.all([
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
+      ])
+    : [[], []];
+  const digestKind = kinds.find((k) => k.key === "approval_digest");
+  const digest = myDigest(tasks, me.id);
+  const offerDigest = status === "pending" && Boolean(digestKind?.can_manage && digestKind.available);
 
   return (
     <>
@@ -109,6 +123,36 @@ export default async function Approvals({
               submitLabel="Approve the ticked requests"
               className="flex flex-col gap-2"
             />
+          </Card>
+        ) : null}
+        {offerDigest ? (
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <Art name="mail" size={48} className="size-12 shrink-0" />
+              <div>
+                <h2 className="font-medium">Get this list by email</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {digest
+                    ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
+                    : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
+                </p>
+              </div>
+            </div>
+            {digest ? (
+              <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                Change the time or turn it off
+              </Link>
+            ) : (
+              <ActionForm
+                action={emailMeDaily.bind(null, org, brand)}
+                submitLabel="Email me every day"
+                className="flex flex-wrap items-end gap-3"
+              >
+                <Field id="digest-time" label="At what time">
+                  <Input id="digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                </Field>
+              </ActionForm>
+            )}
           </Card>
         ) : null}
         {approvals.length >= SHOWN_MAX ? (

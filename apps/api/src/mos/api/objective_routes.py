@@ -13,6 +13,7 @@ from mos.api import crud
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.core.money import CurrencyCode
 from mos.measurement.registry import registry
 from mos.objectives import service as svc
 from mos.objectives.models import CATEGORIES, BusinessObjective
@@ -67,11 +68,13 @@ class TargetIn(BaseModel):
     baseline_unavailable_reason: str | None = Field(default=None, max_length=300)
     target_value: Amount
     floor_value: Amount | None = None
-    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    currency: CurrencyCode | None = None
 
 
 class TargetOut(TargetIn):
     model_config = ConfigDict(from_attributes=True)
+    # What is stored is shown as it is, even a code saved before codes were checked.
+    currency: str | None = None
     id: UUID
     kpi_version: int
 

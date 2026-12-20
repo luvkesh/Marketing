@@ -6,6 +6,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import { formatMinor } from "./money";
+import { count } from "@/lib/numbers";
 
 export type Order = Schemas["OrderOut"];
 export type Revenue = Schemas["RevenueOut"];
@@ -23,7 +24,7 @@ export const realmOf = (value: string | string[] | undefined): Realm =>
 
 /** "₹12,499.00 from 3 orders, ₹1,000.00 refunded". */
 export function revenueLine(r: Revenue): string {
-  const orders = `${r.orders.toLocaleString("en-IN")} ${r.orders === 1 ? "order" : "orders"}`;
+  const orders = `${count(r.orders)} ${r.orders === 1 ? "order" : "orders"}`;
   const refunded = r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : "";
   return `${formatMinor(r.net_minor, r.currency)} from ${orders}${refunded}`;
 }
@@ -92,11 +93,11 @@ export function sourceLabel(key: string | null): string {
 /** "12 of 40 orders (30%) have a visit we can trace". */
 export function coverageLine(a: Attribution): string {
   if (a.orders === 0) return "No orders in this period.";
-  const pct = a.coverage_percent === null ? "" : ` (${Number(a.coverage_percent).toLocaleString("en-IN")}%)`;
-  return `${a.orders_with_touchpoints.toLocaleString("en-IN")} of ${a.orders.toLocaleString("en-IN")} orders${pct} have a visit we can trace.`;
+  const pct = a.coverage_percent === null ? "" : ` (${count(Number(a.coverage_percent))}%)`;
+  return `${count(a.orders_with_touchpoints)} of ${count(a.orders)} orders${pct} have a visit we can trace.`;
 }
 
 /** "₹1,200.00 credited, from 3 orders". */
 export function creditLine(c: Credit): string {
-  return `${formatMinor(c.credited_minor, c.currency)} credited, from ${c.orders.toLocaleString("en-IN")} ${c.orders === 1 ? "order" : "orders"}`;
+  return `${formatMinor(c.credited_minor, c.currency)} credited, from ${count(c.orders)} ${c.orders === 1 ? "order" : "orders"}`;
 }

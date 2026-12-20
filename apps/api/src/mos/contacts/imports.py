@@ -18,6 +18,7 @@ Importing the same file twice changes nothing the second time.
 
 import csv
 import io
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time
@@ -122,7 +123,9 @@ def _parse(
     name = " ".join(cell("name").split())[: service.MAX_NAME] or None
     try:
         tags = service.tags_of(
-            [*cell("tags").replace("|", ";").split(";"), *extra_tags],
+            # Commas too: the app's tag boxes say "comma separated", and a sheet typed
+            # that way became one long tag nobody could remove.
+            [*re.split(r"[;|,]", cell("tags")), *extra_tags],
         )
     except ProblemError as exc:
         raise addresses.AddressError(exc.title) from None

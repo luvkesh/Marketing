@@ -189,7 +189,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     assert run.result_ref_type == "results_report"
     assert run.result == (
         f"Saved the results report for {start.day} {start:%B %Y} to {end.day} {end:%B %Y} "
-        "(3 KPIs, 1 unavailable)."
+        "(3 numbers, 1 unavailable)."
     )
     # Once per due time: running it again, or looking again, does nothing.
     async with tenant_session(system(b), test_db.app_maker) as s:
@@ -235,7 +235,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     )
     assert engaged["reason"]
     assert report["summary"] == (
-        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 KPIs, "
+        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 numbers, "
         "2 with a value, 1 unavailable."
     )
     # Each number is the calculation measurement stored, with its provenance.
@@ -620,12 +620,13 @@ async def test_the_kind_s_permission_decides_who_manages_a_task(
 
     kinds = (await client.get(f"{base(b)}/scheduled-task-kinds", headers=auth(viewer))).json()
     assert {k["key"]: k["can_manage"] for k in kinds} == {
+        "approval_digest": False,
         "research_question": False,
         "results_report": True,
         "trend_check": False,
         "weekly_review": True,
     }
-    assert kinds[1]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
+    assert kinds[2]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
     # A viewer reads tasks and may set up a results report or a weekly review
     # (analytics.read), nothing else.
     listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()
@@ -904,3 +905,47 @@ async def test_a_new_org_s_owner_sets_up_a_task_in_their_brand(client: AsyncClie
     made = await create(client, b, owner, {**TREND_CHECK, "cadence": "monthly", "day_of_month": 28})
     assert made["schedule"] == "on day 28 of every month at 07:30 (Asia/Kolkata)"
     assert (made["weekday"], made["day_of_month"], made["time_of_day"]) == (None, 28, "07:30:00")
+
+
+async def test_a_report_someone_else_set_up_is_not_a_reader_s_to_stop(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    # Regression: the kind's permission is analytics.read, which every role has, so a viewer
+    # could pause or remove a report the owner had set up.
+    b = await new_brand(client)
+    owner_id = await user_id_of(client, b["owner"])
+    viewer, _ = await add_member(test_db, UUID(b["org"]), owner_id, "viewer")
+    analyst, _ = await add_member(test_db, UUID(b["org"]), owner_id, "analyst")
+    theirs = await create(client, b, b["owner"], WEEKLY_REPORT)
+    mine = await create(client, b, viewer, WEEKLY_REPORT)
+
+    def url(task: dict[str, Any], path: str) -> str:
+        return f"{base(b)}/scheduled-tasks/{task['id']}/{path}".rstrip("/")
+
+    for method, path, body in (
+        ("POST", "pause", {"reason": "not now"}),
+        ("POST", "resume", None),
+        ("POST", "run", None),
+        ("DELETE", "", None),
+    ):
+        r = await client.request(method, url(theirs, path), json=body, headers=auth(viewer))
+        assert (r.status_code, r.json()["code"]) == (403, "not_your_task"), (path, r.text)
+        assert r.json()["detail"] == "requires 'reports.write'"
+    listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()
+    assert {t["id"]: t["can_manage"] for t in listed} == {theirs["id"]: False, mine["id"]: True}
+    seen = (await client.get(url(theirs, ""), headers=auth(viewer))).json()
+    assert (seen["status"], seen["removed_at"], seen["can_manage"]) == ("active", None, False)
+
+    # Their own stays theirs to manage.
+    paused = await client.post(url(mine, "pause"), json={"reason": "later"}, headers=auth(viewer))
+    assert (paused.status_code, paused.json()["status"]) == (200, "paused")
+    assert (await client.post(url(mine, "resume"), headers=auth(viewer))).status_code == 200
+
+    # Someone who may edit reports manages anyone's.
+    listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(analyst))).json()
+    assert {t["can_manage"] for t in listed} == {True}
+    by_analyst = await client.post(
+        url(mine, "pause"), json={"reason": "duplicate"}, headers=auth(analyst)
+    )
+    assert (by_analyst.status_code, by_analyst.json()["status"]) == (200, "paused")
+    assert (await client.delete(url(theirs, ""), headers=auth(analyst))).status_code == 204

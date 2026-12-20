@@ -65,6 +65,8 @@ const MESSAGES: Record<string, string> = {
   conflict: "That clashes with something already saved, such as a name or code in use. Change it, or refresh the page.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  already_on: "You already get this email. Change its time or turn it off under Schedules.",
+  kind_not_set_up: "This is not set up on this site yet.",
   not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",
@@ -183,6 +185,8 @@ const MESSAGES: Record<string, string> = {
   post_not_out: "Only a post that went out can be made again.",
   already_planned: "A new post like this one is already planned. Open its brief from this page.",
   day_not_ahead: "Choose a day from tomorrow, and not too far ahead.",
+  repeat_start_needed:
+    "This campaign starts far ahead, so the same dates next year are more than two years away. Choose the new start day.",
   already_repeated: "This campaign is already repeated from that day. Choose another start day.",
   goal_not_active: "The goal this post served is no longer active. Plan the post from the Calendar with a goal you are working on now.",
   strategy_not_found: "The chosen strategy is not available. Refresh the page.",

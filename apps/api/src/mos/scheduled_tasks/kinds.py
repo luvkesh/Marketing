@@ -1,5 +1,6 @@
 """The catalogue of scheduled task kinds (v1). Each calls existing services only, as the
-person the task runs as, and none has an external side effect:
+person the task runs as. Only ``approval_digest`` has an external side effect, and it asks
+the Action Gateway for it:
 
 - ``results_report``: a saved summary of the brand's KPIs for the last whole week or month,
   each computed by measurement (``measurement.service.calculate_kpi``, the same function as
@@ -10,6 +11,9 @@ person the task runs as, and none has an external side effect:
   (``research.questions.ask``, as ``POST .../questions``);
 - ``weekly_review``: last week's marketing review, facts and the top three actions
   (``marketing_review.make``, as ``POST .../weekly-reviews``); once per brand and week.
+- ``approval_digest``: the person's own daily email of what waits for their approval
+  (``notices.digest.queue``, backlog I.1.3): made only when something waits, once a day, and
+  sent only if the gateway allows ``email.approval_digest``; the connector worker sends it.
 
 Each kind names the permission that its manual route needs; creating, changing or running a
 task of that kind needs it, and the person it runs as must still have it when it runs. It
@@ -29,6 +33,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.core.config import get_settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.marketing_review import service as marketing_review
@@ -36,13 +41,16 @@ from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.measurement.registry import registry
 from mos.measurement.values import MetricValue
+from mos.notices import digest as approval_digests
 from mos.objectives import service as objectives
 from mos.objectives.models import BusinessObjective
 from mos.research import questions, trends
 from mos.scheduled_tasks import cadence
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
 
-KindKey = Literal["results_report", "trend_check", "research_question", "weekly_review"]
+KindKey = Literal[
+    "results_report", "trend_check", "research_question", "weekly_review", "approval_digest"
+]
 # The weekly review's rule (mos.orchestration.weekly_review): the KPIs the brand's
 # objectives target, else these.
 DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
@@ -112,6 +120,10 @@ class WeeklyReviewParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ApprovalDigestParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 class ResearchQuestionParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=3, max_length=500)
@@ -144,6 +156,22 @@ class Kind:
     check: Callable[[AsyncSession, UUID, BaseModel], Awaitable[None]] | None = None
     # Refusals that mean "nothing to do this time": the run is skipped, not failed.
     nothing_to_do: frozenset[str] = frozenset()
+    # What pausing, resuming, running or removing a task that SOMEONE ELSE made needs, on top
+    # of ``permission``. Set for kinds that anyone who may read can set up for themselves: a
+    # read permission is no right to stop a colleague's task. None: ``permission`` is enough.
+    others: str | None = None
+    # Whether the chat assistant may set it up for the person (an assistant action
+    # ``schedule.<key>``). False: it is turned on from its own page only.
+    by_chat: bool = True
+    # Whether this deployment can do it at all (None: always). A kind that is not available
+    # cannot be set up, and no page offers it.
+    available: Callable[[], bool] | None = None
+    # One per person and brand (a person's own notice): a second one is refused.
+    one_each: bool = False
+
+
+def _numbers(n: int) -> str:
+    return f"{n} number" if n == 1 else f"{n} numbers"
 
 
 def _days(start: date, end: date) -> str:
@@ -199,11 +227,11 @@ async def _results_report(rc: RunContext) -> Outcome:
         values.append(value)
     available = sum(1 for v in values if v.status == "ok")
     summary = (
-        f"Results for {_days(start, end)}: {len(values)} KPIs, {available} with a value, "
+        f"Results for {_days(start, end)}: {_numbers(len(values))}, {available} with a value, "
         f"{len(values) - available} unavailable."
     )
     if left_out:
-        summary += f" Not in the KPI registry, so left out: {', '.join(left_out)}."
+        summary += f" Not known, so left out: {', '.join(left_out)}."
     report = ResultsReport(
         organization_id=rc.task.organization_id,
         brand_id=rc.task.brand_id,
@@ -233,7 +261,7 @@ async def _results_report(rc: RunContext) -> Outcome:
     }
     await audit.record(rc.session, rc.ctx, REPORT_SAVED, "results_report", report.id, data)
     return Outcome(
-        f"Saved the results report for {_days(start, end)} ({len(values)} KPIs, "
+        f"Saved the results report for {_days(start, end)} ({_numbers(len(values))}, "
         f"{len(values) - available} unavailable).",
         "results_report",
         report.id,
@@ -309,6 +337,38 @@ async def _weekly_review(rc: RunContext) -> Outcome:
     )
 
 
+def _can_send_notices() -> bool:
+    """Whether this deployment has a sender for its own notices: the address set in
+    staging and production (``MOS_NOTICE_EMAIL_FROM``); local and CI record them."""
+    settings = get_settings()
+    return settings.notice_sender is not None or settings.environment not in {
+        "staging",
+        "production",
+    }
+
+
+def available(kind: Kind) -> bool:
+    return kind.available is None or kind.available()
+
+
+async def _approval_digest(rc: RunContext) -> Outcome:
+    row = await approval_digests.queue(
+        rc.session,
+        rc.ctx,
+        rc.task.brand_id,
+        day=rc.today,
+        web_url=get_settings().web_base,
+    )
+    noun = "request" if row.request_count == 1 else "requests"
+    return Outcome(
+        f"Made your approval digest: {row.request_count} {noun} waiting. It goes to the email "
+        "address you sign in with.",
+        "approval_digest",
+        row.id,
+        {"requests": row.request_count, "channel": row.channel},
+    )
+
+
 def _question_title(params: BaseModel, _cadence: str) -> str:
     assert isinstance(params, ResearchQuestionParams)  # noqa: S101 (the kind's own model)
     return f"Research: {params.question}"[:200]
@@ -322,6 +382,7 @@ CATALOGUE: Final[dict[str, Kind]] = {
             name="Results report",
             description="A saved summary of the brand's KPIs for the last whole week or month.",
             permission="analytics.read",
+            others="reports.write",
             department="analytics",
             params=ResultsReportParams,
             title=_results_title,
@@ -357,10 +418,28 @@ CATALOGUE: Final[dict[str, Kind]] = {
             description="Last week's numbers against the week before and the top three things "
             "to do. Best set for Monday morning.",
             permission="analytics.read",
+            others="reports.write",
             department="analytics",
             params=WeeklyReviewParams,
             title=lambda _p, _c: "Weekly marketing review",
             run=_weekly_review,
+        ),
+        Kind(
+            key="approval_digest",
+            name="Approval digest",
+            description="An email to you each day that something waits for your approval, "
+            "with a link to each request. Nothing is sent on a day with nothing to decide.",
+            permission="approvals.decide",
+            department="governance",
+            params=ApprovalDigestParams,
+            title=lambda _p, _c: "Approval digest by email",
+            run=_approval_digest,
+            nothing_to_do=frozenset({"nothing_waiting", "already_made"}),
+            # A person's own notice, turned on from the Approvals page. Offering it in chat
+            # needs the assistant's eval set changed and run again (not done).
+            by_chat=False,
+            available=_can_send_notices,
+            one_each=True,
         ),
     )
 }

@@ -4,6 +4,7 @@
  * without terms the branded split is unavailable, never zero.
  */
 import type { Schemas } from "@mos/api-client";
+import { count as plainCount } from "@/lib/numbers";
 
 export type Term = Schemas["SearchTermOut"];
 export type Report = Schemas["SearchQueryReportOut"];
@@ -11,24 +12,23 @@ export type ReportSummary = Schemas["SearchQueryReportSummary"];
 export type Totals = Schemas["SearchQueryTotalsOut"];
 export type QueryRow = Schemas["SearchQueryRowOut"];
 
-const count = new Intl.NumberFormat("en-IN");
 
 /** "12 searches · 340 clicks · 4,500 times shown · 7.56% clicked · place 5.3 in results". */
 export function totalsLine(t: Totals | null | undefined): string {
   if (!t) return "Not available: add your name as people search it first.";
   const parts = [
-    `${count.format(t.queries)} search${t.queries === 1 ? "" : "es"}`,
-    `${count.format(t.clicks)} clicks`,
-    `${count.format(t.impressions)} times shown`,
+    `${plainCount(t.queries)} search${t.queries === 1 ? "" : "es"}`,
+    `${plainCount(t.clicks)} clicks`,
+    `${plainCount(t.impressions)} times shown`,
   ];
   if (t.ctr !== null) parts.push(`${t.ctr}% clicked`);
   if (t.position !== null) parts.push(`place ${t.position} in results`);
   return parts.join(" · ");
 }
 
-/** A count as people in India write it ("4,500"; "1,00,000"). */
+/** A count as the business's country writes it ("4,500"; "1,00,000" in India). */
 export function formatCount(n: number): string {
-  return count.format(n);
+  return plainCount(n);
 }
 
 export function brandedLabel(branded: boolean | null): string {

@@ -44,6 +44,7 @@ from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.leads import crm as crm_syncs
+from mos.listing import service as listing_updates
 from mos.measurement import service as measurement
 from mos.optimization import outcomes as optimization_outcomes
 from mos.orchestration import (
@@ -1361,6 +1362,45 @@ class ReviewReplyActivities:
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
             )
         return _review_reply_state(found)
+
+
+def _listing_update_state(found: listing_updates.Attempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class ListingUpdateCheckActivities:
+    """Where a change to the business listing stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="listing_update_check")
+    async def check(self, org_id: UUID, update_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _listing_update_state(await listing_updates.check(session, update_id))
+
+
+@dataclass
+class ListingUpdateActivities:
+    """One attempt to send a change to the business listing (connectors pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="listing_update_attempt")
+    async def attempt(self, org_id: UUID, update_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await listing_updates.attempt(
+                session, ctx, self.store, self.tokens, update_id, self.limiter
+            )
+        return _listing_update_state(found)
 
 
 def _change_state(found: post_changes.ChangeAttempt) -> ChangeState:

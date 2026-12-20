@@ -9,7 +9,7 @@ how each step went, and is approved or rejected once by a person.
 a person and is decided with its kit.
 
 Revision ID: 0250
-Revises: 0150
+Revises: 0230
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0250"
-down_revision = "0150"
+down_revision = "0230"
 branch_labels = None
 depends_on = None
 

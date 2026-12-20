@@ -41,12 +41,6 @@ _EVENT_ID = re.compile(r"^[\x21-\x7e]{1,64}$")
 _NOT_ALNUM = re.compile(r"[^A-Z0-9]")
 
 
-def shown(value: bytes) -> str:
-    """The secret as the business pastes it into Razorpay. Razorpay signs with these
-    characters, so they are also the key we check with."""
-    return value.hex()
-
-
 @dataclass(frozen=True)
 class Issued:
     key: secrets.SecretStatus
@@ -65,7 +59,7 @@ async def issue(
     key, replaced, value = await secrets.issue(
         session, ctx, keyring, PURPOSE, brand_id=brand_id, now=now, grace=GRACE
     )
-    return Issued(key, shown(value), replaced)
+    return Issued(key, secrets.shown_hex(value), replaced)
 
 
 async def active(session: AsyncSession, brand_id: UUID) -> secrets.SecretStatus | None:
@@ -138,14 +132,12 @@ async def signed(
     *,
     now: datetime,
 ) -> bool:
-    """Whether the body was signed with one of the brand's usable webhook secrets."""
-    for key in await secrets.listed(session, PURPOSE, brand_id):
-        if not key.usable(now):
-            continue
-        opened = await secrets.open_usable(session, keyring, key.id, PURPOSE, now=now)
-        if opened is not None and events.valid(shown(opened[1]).encode(), body, signature):
-            return True
-    return False
+    """Whether the body was signed with one of the brand's usable webhook secrets. The
+    vault checks it: the secret is never read here."""
+    found = await secrets.signed_by_brand_key(
+        session, keyring, PURPOSE, brand_id, body, signature, now=now
+    )
+    return found is not None
 
 
 @dataclass(frozen=True)

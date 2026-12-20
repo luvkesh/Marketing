@@ -12,6 +12,8 @@ change, and whether it may still be used is read from its row on every call, so 
 key stops working at once.
 """
 
+import hashlib
+import hmac
 import os
 import time
 from dataclasses import dataclass
@@ -295,3 +297,36 @@ async def open_usable(
     if not found.usable(now):
         return None
     return found, await _open_row(keyring, row)
+
+
+def shown_hex(value: bytes) -> str:
+    """A key as the characters a person pastes into another system's "secret" field."""
+    return value.hex()
+
+
+async def signed_by_brand_key(
+    session: AsyncSession,
+    keyring: Keyring,
+    purpose: Purpose,
+    brand_id: UUID,
+    body: bytes,
+    signature: str,
+    *,
+    now: datetime,
+) -> SecretStatus | None:
+    """The brand's usable key of this purpose that signed ``body``, or None. The signature
+    is the hex HMAC-SHA256 of the body with the key's shown characters (``shown_hex``), as a
+    system that was given those characters makes it. The key never leaves this module."""
+    given = signature.strip().lower()
+    rows = await session.scalars(
+        select(VaultSecret)
+        .where(VaultSecret.purpose == purpose, VaultSecret.brand_id == brand_id)
+        .order_by(VaultSecret.version.desc())
+    )
+    for row in rows:
+        if not _status(row).usable(now):
+            continue
+        key = shown_hex(await _open_row(keyring, row)).encode()
+        if hmac.compare_digest(hmac.new(key, body, hashlib.sha256).hexdigest(), given):
+            return _status(row)
+    return None

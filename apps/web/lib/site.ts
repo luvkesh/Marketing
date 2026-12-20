@@ -49,6 +49,8 @@ export const PRIVATE_PATHS = [
   "/invitations/",
   "/integrations/",
   "/unsubscribe",
+  "/pay/",
+  "/l/",
 ];
 
 export type Pain = { pain: string; icon: string };

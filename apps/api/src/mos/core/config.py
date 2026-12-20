@@ -2,6 +2,7 @@ import hmac
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -167,6 +168,10 @@ class Settings(BaseSettings):
     # and production, where the connector worker sends email; local and CI use the local
     # web app.
     unsubscribe_url: str | None = None
+    # The web app's public pay page for tracked payment links (backlog EP.1); each link's
+    # page is <url>/<token>. Required (HTTPS) in staging and production, since the address
+    # is printed in QR codes; local and CI use the local web app.
+    payment_page_url: str | None = None
     # The web app's address, which links in notices to the team open (the daily approval
     # digest, backlog I.1.3). Required (HTTPS) in staging and production; local and CI use
     # the local web app.
@@ -282,6 +287,30 @@ class Settings(BaseSettings):
         """Signs unsubscribe links: a key of its own, derived from the contact hash key, which
         is never rotated, so links in old email keep working."""
         return hmac.new(self.contact_hash_secret, b"mos-unsubscribe-links", "sha256").digest()
+
+    @property
+    def payment_page_base(self) -> str:
+        hosted = self.environment in {"staging", "production"}
+        if self.payment_page_url is None:
+            if hosted:
+                raise ValueError("MOS_PAYMENT_PAGE_URL is required")
+            return "http://localhost:3000/pay"
+        if hosted and not self.payment_page_url.startswith("https://"):
+            raise ValueError("MOS_PAYMENT_PAGE_URL must be an HTTPS address")
+        return self.payment_page_url.rstrip("/")
+
+    @property
+    def short_link_base(self) -> str:
+        """Where short addresses live: ``/l`` at the root of the site that serves the pay
+        pages (``<site>/l/<code>``)."""
+        parts = urlsplit(self.payment_page_base)
+        return f"{parts.scheme}://{parts.netloc}/l"
+
+    @property
+    def payment_link_token_key(self) -> bytes:
+        """Signs the tokens in payment link page addresses: a key of its own, derived from
+        the contact hash key, which is never rotated, so printed QR codes keep working."""
+        return hmac.new(self.contact_hash_secret, b"mos-payment-links", "sha256").digest()
 
     @property
     def resolved_log_format(self) -> str:

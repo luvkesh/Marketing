@@ -645,6 +645,24 @@ em.mos-premium {
   padding-inline-end: 0;
 }
 
+/*
+ * A code sample (the /css-lib examples): mono text with a thin line on its start side, no
+ * fill, so a sample inside a card is not a second box (owner rule: no box inside a box).
+ */
+@layer components {
+  .mos-code {
+    margin-top: 0.75rem;
+    max-width: 100%;
+    overflow-x: auto;
+    border-inline-start: 2px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+    padding: 0.25rem 0 0.25rem 0.875rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--mos-text);
+  }
+}
+
 /* Tables read like Apple's lists: quiet headers, hairline rows, a soft hover. */
 main table thead {
   border-color: color-mix(in srgb, var(--mos-border) 70%, transparent);
@@ -939,6 +957,17 @@ input[type="radio"] {
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     0 0 0 1px rgb(240 192 90 / 0.7),
     0 12px 30px -10px rgb(240 192 90 / 0.35);
+}
+
+/* The dark band a carousel with mos-carousel-on-dark sits on, where the page has no dark
+   section of its own (the /css-lib example). */
+@layer components {
+  .mos-carousel-band {
+    overflow: hidden;
+    border-radius: 28px;
+    padding-block: 1rem;
+    background: #0c0f1d;
+  }
 }
 
 /*

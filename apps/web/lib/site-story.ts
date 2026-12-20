@@ -52,6 +52,11 @@ export type Proof = {
   url: string;
   /** Plain words on who was asked. */
   sample: string;
+  /**
+   * The round badge: the publisher's or speaker's initials on the publisher's brand colour.
+   * Initials, not logos: a company's logo is its trademark and is not ours to redraw.
+   */
+  badge: { initials: string; color: string };
 };
 
 /**
@@ -66,6 +71,7 @@ export const PROOF: Proof[] = [
     date: "2025-05",
     url: "https://www.gartner.com/en/newsroom/press-releases/2025-05-12-gartner-2025-cmo-spend-survey-reveals-marketing-budgets-have-flatlined-at-seven-percent-of-overall-company-revenue",
     sample: "402 CMOs and marketing leaders in North America, the UK and Europe",
+    badge: { initials: "G", color: "#002856" },
   },
   {
     says: "“…marketing spending has stalled at a level that falls short for many CMOs.”",
@@ -75,6 +81,7 @@ export const PROOF: Proof[] = [
     date: "2025-05",
     url: "https://www.gartner.com/en/newsroom/press-releases/2025-05-12-gartner-2025-cmo-spend-survey-reveals-marketing-budgets-have-flatlined-at-seven-percent-of-overall-company-revenue",
     sample: "Quoted in Gartner's press release",
+    badge: { initials: "EM", color: "#002856" },
   },
   {
     says: "For small businesses, the top frustrations: not knowing what's working (23%), marketing being too expensive to do well (21%) and too much time to manage (19%).",
@@ -83,6 +90,7 @@ export const PROOF: Proof[] = [
     date: "2025-06",
     url: "https://www.marketingprofs.com/charts/2025/53746/small-business-frustrations-with-marketing-study-constant-contact",
     sample: "2,500 small business decision-makers in the US, UK, Canada and Australia",
+    badge: { initials: "CC", color: "#1856ED" },
   },
 ];
 

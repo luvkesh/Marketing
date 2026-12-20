@@ -38,7 +38,18 @@ describe("landing page motion", () => {
   it("animates only what the browser can move without laying the page out again", () => {
     const animated = [...code.slice(keyframes).matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]);
     expect(new Set(animated)).toEqual(
-      new Set(["opacity", "transform", "filter", "translate", "clip-path", "color", "background"]),
+      new Set([
+        "opacity",
+        "transform",
+        "filter",
+        "translate",
+        "clip-path",
+        "color",
+        "background",
+        // Paint only, never layout: the shine on gradient words and the hub's flowing dashes.
+        "background-position",
+        "stroke-dashoffset",
+      ]),
     );
   });
 

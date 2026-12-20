@@ -64,9 +64,27 @@ export function ProofSection() {
       <ul className="sgm-stagger mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
         {PROOF.map((p) => (
           <li key={p.says} className="sgs-proof sg-rise">
+            <div className="sgs-proof-head">
+              <span className="sgs-badge" style={{ background: p.badge.color }} aria-hidden="true">
+                {p.badge.initials}
+              </span>
+              <span>
+                <span className="sgs-badge-name">{p.who ? p.who.split(",")[0] : p.publisher.split(",")[0]}</span>
+                <span className="sgs-badge-role">{p.who ? p.who.split(",").slice(1).join(",").trim() : "Research"}</span>
+              </span>
+            </div>
             <blockquote cite={p.url}>
-              <p className="sgs-proof-says">{p.says}</p>
-              {p.who ? <p className="sgs-proof-who">{p.who}</p> : null}
+              <p className="sgs-proof-says">
+                {p.says.split(/(\d+%)/).map((part, i) =>
+                  /^\d+%$/.test(part) ? (
+                    <span key={i} className="sgs-fig">
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
             </blockquote>
             <p className="sgs-proof-source">
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="sg-link">
@@ -104,7 +122,7 @@ export function HubSection() {
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
           {HUB.map((h, i) => {
             const [x, y] = hubPoint(i, HUB.length);
-            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" pathLength={1} />;
+            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
           })}
         </svg>
         <div className="sgs-hub-core">

@@ -51,10 +51,46 @@
   line-height: 1.35;
   color: var(--sg-fg);
 }
-.sgs-proof-who {
-  margin-top: 10px;
+/* The round badge on each research card: who said it, as initials on their colour. */
+.sgs-proof-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sgs-proof-head > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.sgs-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 3px var(--sg-bg), 0 0 0 5px var(--sg-line), 0 10px 24px -12px rgb(20 24 60 / 0.6);
+}
+.sgs-badge-name {
   font-size: 15px;
-  color: var(--sg-muted);
+  font-weight: 700;
+  color: var(--sg-fg);
+}
+.sgs-badge-role {
+  font-size: 13px;
+  color: var(--sg-dim);
+}
+.sgs-fig {
+  background: var(--sg-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
 }
 .sgs-proof-source {
   font-size: 13px;
@@ -82,7 +118,7 @@
 .sgs-hub-line {
   stroke: var(--sg-violet);
   stroke-width: 2.5;
-  stroke-dasharray: 0.03 0.025;
+  stroke-dasharray: 1.2 1.6;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   opacity: 0.75;

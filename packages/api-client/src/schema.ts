@@ -314,16 +314,14 @@ export interface paths {
         /** Get Two Step */
         get: operations["get_two_step_api_v1_me_two_step_get"];
         put?: never;
-        /** Turn On */
-        post: operations["turn_on_api_v1_me_two_step_post"];
-        /** Turn Off */
-        delete: operations["turn_off_api_v1_me_two_step_delete"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/two-step/setup": {
+    "/api/v1/me/two-step/reset": {
         parameters: {
             query?: never;
             header?: never;
@@ -332,8 +330,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Setup */
-        post: operations["start_setup_api_v1_me_two_step_setup_post"];
+        /** Reset */
+        post: operations["reset_api_v1_me_two_step_reset_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29471,38 +29469,16 @@ export interface components {
              */
             reply: boolean;
         };
-        /** TwoStepConfirm */
-        TwoStepConfirm: {
-            /** Code */
-            code: string;
-            /** Ticket */
-            ticket: string;
-        };
         /** TwoStepOut */
         TwoStepOut: {
             /** Available */
             available: boolean;
-            /** Needed For Sensitive */
-            needed_for_sensitive: boolean;
             /** On */
             on: boolean;
             /** Required For Everyone */
             required_for_everyone: boolean;
             /** Since */
             since: string | null;
-        };
-        /** TwoStepSetupOut */
-        TwoStepSetupOut: {
-            /** Expires In Seconds */
-            expires_in_seconds: number;
-            /** Otpauth Uri */
-            otpauth_uri: string;
-            /** Qr Svg Data Uri */
-            qr_svg_data_uri: string;
-            /** Secret */
-            secret: string;
-            /** Ticket */
-            ticket: string;
         };
         /** UndoIn */
         UndoIn: {
@@ -32507,40 +32483,7 @@ export interface operations {
             };
         };
     };
-    turn_on_api_v1_me_two_step_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoStepConfirm"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TwoStepOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    turn_off_api_v1_me_two_step_delete: {
+    reset_api_v1_me_two_step_reset_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -32555,26 +32498,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    start_setup_api_v1_me_two_step_setup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TwoStepSetupOut"];
-                };
             };
         };
     };

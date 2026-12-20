@@ -91,15 +91,13 @@ class Settings(BaseSettings):
     # tokens carry no amr/acr (WorkOS AuthKit with Required MFA): a recent sign-in then
     # counts as one. The web app always asks for a fresh sign-in before a sensitive change.
     step_up_provider_requires_mfa: bool = False
-    # Optional two-step sign-in (mos.iam.two_step): where people's authenticator factors
-    # live. "workos" uses the WorkOS API with MOS_WORKOS_API_KEY; "local" keeps them in
-    # memory for local and CI runs and is refused elsewhere; "none" hides the setting. With
-    # a provider and without MOS_STEP_UP_PROVIDER_REQUIRES_MFA, sensitive changes and /admin
-    # need the person to have turned it on before their last sign-in.
+    # Two-step sign-in in Preferences (mos.iam.two_step): where people's authenticator
+    # factors live, to show that it is on and to reset it for a new phone. "workos" uses the
+    # WorkOS API with MOS_WORKOS_API_KEY; "local" keeps them in memory for local and CI runs
+    # and is refused elsewhere; "none" hides the card.
     two_step_provider: Literal["none", "workos", "local"] = "none"
     workos_api_key: SecretStr | None = None
     workos_api_url: str = "https://api.workos.com"
-    two_step_issuer: str = Field(default="Super Grow OS", min_length=1, max_length=60)
     # The admin sign-in's own OAuth client(s). Providers that give every client the same
     # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
     # the token's client_id instead: when this is set, admin tokens must come from one of
@@ -355,11 +353,6 @@ class Settings(BaseSettings):
         if self.two_step_provider == "workos" and self.workos_api_key is None:
             raise ValueError("MOS_WORKOS_API_KEY is required with MOS_TWO_STEP_PROVIDER=workos")
         return self
-
-    @property
-    def two_step_needed_for_sensitive(self) -> bool:
-        """Sensitive changes ask whether the person turned two-step sign-in on."""
-        return self.two_step_provider != "none" and not self.step_up_provider_requires_mfa
 
     @model_validator(mode="after")
     def _admin_audience_is_separate(self) -> "Settings":

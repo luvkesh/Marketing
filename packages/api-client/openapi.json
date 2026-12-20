@@ -47328,36 +47328,10 @@
         "title": "TriageResultOut",
         "type": "object"
       },
-      "TwoStepConfirm": {
-        "properties": {
-          "code": {
-            "maxLength": 10,
-            "minLength": 6,
-            "title": "Code",
-            "type": "string"
-          },
-          "ticket": {
-            "maxLength": 1000,
-            "minLength": 10,
-            "title": "Ticket",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ticket",
-          "code"
-        ],
-        "title": "TwoStepConfirm",
-        "type": "object"
-      },
       "TwoStepOut": {
         "properties": {
           "available": {
             "title": "Available",
-            "type": "boolean"
-          },
-          "needed_for_sensitive": {
-            "title": "Needed For Sensitive",
             "type": "boolean"
           },
           "on": {
@@ -47385,43 +47359,9 @@
           "available",
           "on",
           "since",
-          "required_for_everyone",
-          "needed_for_sensitive"
+          "required_for_everyone"
         ],
         "title": "TwoStepOut",
-        "type": "object"
-      },
-      "TwoStepSetupOut": {
-        "properties": {
-          "expires_in_seconds": {
-            "title": "Expires In Seconds",
-            "type": "integer"
-          },
-          "otpauth_uri": {
-            "title": "Otpauth Uri",
-            "type": "string"
-          },
-          "qr_svg_data_uri": {
-            "title": "Qr Svg Data Uri",
-            "type": "string"
-          },
-          "secret": {
-            "title": "Secret",
-            "type": "string"
-          },
-          "ticket": {
-            "title": "Ticket",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ticket",
-          "secret",
-          "otpauth_uri",
-          "qr_svg_data_uri",
-          "expires_in_seconds"
-        ],
-        "title": "TwoStepSetupOut",
         "type": "object"
       },
       "UndoIn": {
@@ -54511,23 +54451,6 @@
       }
     },
     "/api/v1/me/two-step": {
-      "delete": {
-        "operationId": "turn_off_api_v1_me_two_step_delete",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Turn Off",
-        "tags": [
-          "identity"
-        ]
-      },
       "get": {
         "operationId": "get_two_step_api_v1_me_two_step_get",
         "responses": {
@@ -54551,64 +54474,13 @@
         "tags": [
           "identity"
         ]
-      },
-      "post": {
-        "operationId": "turn_on_api_v1_me_two_step_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TwoStepConfirm"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoStepOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Turn On",
-        "tags": [
-          "identity"
-        ]
       }
     },
-    "/api/v1/me/two-step/setup": {
+    "/api/v1/me/two-step/reset": {
       "post": {
-        "operationId": "start_setup_api_v1_me_two_step_setup_post",
+        "operationId": "reset_api_v1_me_two_step_reset_post",
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoStepSetupOut"
-                }
-              }
-            },
+          "204": {
             "description": "Successful Response"
           }
         },
@@ -54617,7 +54489,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Start Setup",
+        "summary": "Reset",
         "tags": [
           "identity"
         ]

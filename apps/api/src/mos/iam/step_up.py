@@ -47,26 +47,10 @@ class StepUpPolicy:
     # environment-wide Required MFA), and its tokens say nothing about the factor: a
     # recent sign-in then counts as multi-factor.
     provider_requires_mfa: bool = False
-    # Two-step sign-in is optional and the provider's tokens say nothing about the factor
-    # (WorkOS AuthKit with Optional MFA; mos.iam.two_step): a sign-in counts as multi-factor
-    # when the person had an authenticator factor at the provider before signing in, since
-    # the provider then asks for its code at every sign-in.
-    enrolled_factor_counts: bool = False
 
 
-def multi_factor(
-    auth: Authentication, policy: StepUpPolicy, factor_since: int | None = None
-) -> bool:
-    """``factor_since``: when the person's oldest authenticator factor was added (Unix
-    seconds), if they have one; only read with ``enrolled_factor_counts``."""
+def multi_factor(auth: Authentication, policy: StepUpPolicy) -> bool:
     if policy.provider_requires_mfa:
-        return True
-    if (
-        policy.enrolled_factor_counts
-        and factor_since is not None
-        and auth.auth_time is not None
-        and factor_since <= auth.auth_time
-    ):
         return True
     by_acr = auth.acr is not None and auth.acr in policy.acr_values
     return by_acr or any(method in policy.amr_values for method in auth.amr)
@@ -79,20 +63,8 @@ def recent(auth: Authentication, policy: StepUpPolicy, now: datetime) -> bool:
     return -CLOCK_LEEWAY_SECONDS <= age <= policy.max_age_seconds
 
 
-def satisfied(
-    auth: Authentication, policy: StepUpPolicy, now: datetime, factor_since: int | None = None
-) -> bool:
-    return recent(auth, policy, now) and multi_factor(auth, policy, factor_since)
-
-
-def two_step_required(action: str) -> ProblemError:
-    """Signing in again cannot help: the person has no authenticator factor yet."""
-    return ProblemError(
-        403,
-        "two_step_required",
-        "turn on two-step sign-in in Preferences before making this change",
-        {"action": action},
-    )
+def satisfied(auth: Authentication, policy: StepUpPolicy, now: datetime) -> bool:
+    return recent(auth, policy, now) and multi_factor(auth, policy)
 
 
 def challenge(policy: StepUpPolicy, action: str) -> ProblemError:
@@ -116,28 +88,10 @@ def challenge(policy: StepUpPolicy, action: str) -> ProblemError:
     )
 
 
-def require(
-    auth: Authentication,
-    policy: StepUpPolicy,
-    now: datetime,
-    action: str,
-    factor_since: int | None = None,
-) -> None:
-    """Raises the challenge unless the person signed in with a second factor recently.
-
-    With ``enrolled_factor_counts``, a person without any authenticator factor gets 403
-    ``two_step_required`` instead, once their sign-in is recent: a fresh sign-in would not
-    ask them for a code. A factor added after the sign-in still needs a fresh sign-in."""
-    if satisfied(auth, policy, now, factor_since):
-        return
-    if (
-        policy.enrolled_factor_counts
-        and factor_since is None
-        and recent(auth, policy, now)
-        and not multi_factor(auth, policy)
-    ):
-        raise two_step_required(action)
-    raise challenge(policy, action)
+def require(auth: Authentication, policy: StepUpPolicy, now: datetime, action: str) -> None:
+    """Raises the challenge unless the person signed in with a second factor recently."""
+    if not satisfied(auth, policy, now):
+        raise challenge(policy, action)
 
 
 def parse_amr(value: object) -> tuple[str, ...]:

@@ -232,7 +232,7 @@ locals {
 
 # for_each needs keys that are not sensitive, so the names are listed on their own.
 locals {
-  # Optional two-step sign-in is offered once a WorkOS API key is given (only whether one is
+  # The two-step sign-in card is shown once a WorkOS API key is given (only whether one is
   # given is used here, never the key).
   two_step = nonsensitive(var.workos_api_key != "")
 }

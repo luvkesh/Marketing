@@ -1,15 +1,14 @@
-import { Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
+import { Button, Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { ThemePicker } from "@/components/theme-picker";
-import { TwoStepCard } from "@/components/two-step-card";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatDay, LOCALES, translator } from "@/lib/i18n";
 import { CURRENCY_ROLES, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
-import { confirmTwoStep, setCurrency, setLanguage, startTwoStep, turnOffTwoStep } from "./actions";
+import { resetTwoStep, setCurrency, setLanguage } from "./actions";
 
 /**
  * Preferences (localized, backlog 9.4.1): the person's theme and language, kept in this
@@ -74,39 +73,38 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         </Card>
 
         {twoStep?.available ? (
-          <TwoStepCard
-            on={twoStep.on}
-            since={
-              twoStep.since
-                ? t("prefs.two_step.on_since", { date: formatDay(new Date(twoStep.since), locale, await brandTimeZone(org, brand)) })
-                : null
-            }
-            requiredForEveryone={twoStep.required_for_everyone}
-            neededForSensitive={twoStep.needed_for_sensitive && ["owner", "admin"].includes(role)}
-            start={startTwoStep.bind(null, org, brand)}
-            confirm={confirmTwoStep.bind(null, org, brand)}
-            turnOff={turnOffTwoStep.bind(null, org, brand)}
-            labels={{
-              title: t("prefs.two_step.title"),
-              body: t("prefs.two_step.body"),
-              onForEveryone: t("prefs.two_step.on_for_everyone"),
-              neededForSensitive: t("prefs.two_step.needed_for_sensitive"),
-              start: t("prefs.two_step.start"),
-              starting: t("prefs.two_step.starting"),
-              scan: t("prefs.two_step.scan"),
-              qrAlt: t("prefs.two_step.qr_alt"),
-              typeInstead: t("prefs.two_step.type_instead"),
-              code: t("prefs.two_step.code"),
-              codeHint: t("prefs.two_step.code_hint"),
-              confirm: t("prefs.two_step.confirm"),
-              confirming: t("prefs.two_step.confirming"),
-              cancel: t("prefs.two_step.cancel"),
-              turnOff: t("prefs.two_step.turn_off"),
-              turningOff: t("prefs.two_step.turning_off"),
-              turnOffHint: t("prefs.two_step.turn_off_hint"),
-              expires: t("prefs.two_step.expires"),
-            }}
-          />
+          <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.two_step.title")}>
+            <h2 className="text-base font-semibold">{t("prefs.two_step.title")}</h2>
+            <p className="text-sm text-fg-muted">{t("prefs.two_step.body")}</p>
+            {twoStep.on && twoStep.since ? (
+              <>
+                <InlineAlert
+                  tone="success"
+                  title={t("prefs.two_step.on_since", {
+                    date: formatDay(new Date(twoStep.since), locale, await brandTimeZone(org, brand)),
+                  })}
+                />
+                <h3 className="text-sm font-medium">{t("prefs.two_step.new_phone.title")}</h3>
+                <p className="text-sm text-fg-muted">{t("prefs.two_step.new_phone.body")}</p>
+                <ActionForm
+                  action={resetTwoStep.bind(null, org, brand)}
+                  submitLabel={t("prefs.two_step.reset")}
+                  pendingLabel={t("prefs.two_step.resetting")}
+                  variant="secondary"
+                />
+              </>
+            ) : (
+              <>
+                <InlineAlert tone="info" title={t("prefs.two_step.not_set_up")} />
+                <form action="/auth/logout" method="post">
+                  <Button type="submit" variant="secondary">
+                    {t("prefs.two_step.sign_out")}
+                  </Button>
+                </form>
+              </>
+            )}
+            <p className="text-[13px] text-fg-muted">{t("prefs.two_step.lost_phone")}</p>
+          </Card>
         ) : null}
 
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.currency.title")}>

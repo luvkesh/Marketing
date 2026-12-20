@@ -382,26 +382,28 @@
     .sgm-hub {
       view-timeline: --sgm-hub block;
     }
+    /* Everything is in place, at full strength, before the hub reaches the middle of the
+       screen (owner, 2026-12-20: "fully loaded by the time it reaches the centre"). */
     .sgm-hub .sgs-hub-lines {
       animation: sgm-fade linear both;
       animation-timeline: --sgm-hub;
-      animation-range: entry 30% cover 40%;
+      animation-range: entry 10% cover 30%;
     }
     .sgm-hub-node {
       animation: sgm-node linear both;
       animation-timeline: --sgm-hub;
-      animation-range: entry calc(40% + var(--i) * 10%) cover calc(36% + var(--i) * 4%);
+      animation-range: entry calc(10% + var(--i) * 4%) cover calc(22% + var(--i) * 1.5%);
     }
     @media (max-width: 639px) {
       .sgm-hub-node {
         animation-name: sgm-node-grid;
-        animation-range: entry calc(20% + var(--i) * 4%) cover calc(30% + var(--i) * 2%);
+        animation-range: entry calc(10% + var(--i) * 3%) cover calc(15% + var(--i) * 2%);
       }
     }
     .sgm-hub .sgs-hub-check {
       animation: sgm-tick linear both;
       animation-timeline: --sgm-hub;
-      animation-range: cover 42% cover 52%;
+      animation-range: cover 30% cover 38%;
     }
 
     /* ----- Step bar: the step you are reading lights up ----- */

@@ -1,7 +1,8 @@
-import { Check } from "lucide-react";
+import { Check, CirclePlus, Globe } from "lucide-react";
+
+import { BrandGlyph } from "@/components/brand-mark";
 
 import { ChannelLogo } from "@/components/channel-logo";
-import { Icon3D } from "@/components/landing-art";
 import { SITE_NAME } from "@/lib/site";
 import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
 
@@ -11,9 +12,15 @@ import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@
  * packages/ui/src/css/landing-story.css; scroll motion in packages/ui/src/css/landing-motion.css (the design library). Drawn on the server.
  */
 
+/**
+ * One mark per channel, all flat and drawn at the same size, so they read as one set (owner,
+ * 2026-12-20: "the logos should be higher resolution and similar"). Official logos where the
+ * brand has one; a flat globe for your website and a plus for "and more".
+ */
 function Mark({ c, size }: { c: StoryChannel; size: number }) {
-  if (c.logo) return <ChannelLogo channel={c.logo} size={size} />;
-  return <Icon3D name={c.icon ?? "globe"} size={size + 8} />;
+  if (c.logo) return <ChannelLogo channel={c.logo} size={size} className="sgs-mark" />;
+  if (c.icon === "globe") return <Globe size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-web" aria-hidden="true" />;
+  return <CirclePlus size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-more" aria-hidden="true" />;
 }
 
 /** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
@@ -123,7 +130,7 @@ export function HubSection() {
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
           {HUB.map((h, i) => {
-            const [x, y] = hubPoint(i, HUB.length);
+            const [x, y] = hubLineEnd(i, HUB.length);
             return (
               <line
                 key={h.name}
@@ -137,7 +144,7 @@ export function HubSection() {
           })}
         </svg>
         <div className="sgs-hub-core">
-          <Icon3D name="rocket" size={72} />
+          <BrandGlyph id="sgs-hub-glyph" size={64} />
           <span>{SITE_NAME}</span>
         </div>
         <ul aria-label="Where it works">
@@ -150,7 +157,7 @@ export function HubSection() {
                 style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
               >
                 <span className="sgs-hub-mark">
-                  <Mark c={h} size={60} />
+                  <Mark c={h} size={52} />
                   {h.soon ? null : (
                     <span className="sgs-hub-check" aria-hidden="true">
                       <Check className="size-3" strokeWidth={3.5} />
@@ -173,6 +180,20 @@ export function HubSection() {
       </p>
     </section>
   );
+}
+
+/**
+ * Where a line to channel `i` stops: short of the logo, so the line meets its edge and does not
+ * run through it. The stage is 16 by 10 (landing-story.css); the logo's half-width plus a small
+ * gap is about 6% of the stage's width.
+ */
+function hubLineEnd(i: number, n: number): [number, number] {
+  const [x, y] = hubPoint(i, n);
+  const dx = (x - 50) * 16;
+  const dy = (y - 50) * 10;
+  const length = Math.hypot(dx, dy);
+  const keep = Math.max(0, (length - 6 * 16) / length);
+  return [Math.round((50 + (x - 50) * keep) * 10) / 10, Math.round((50 + (y - 50) * keep) * 10) / 10];
 }
 
 /** Points on an ellipse around the centre, starting at the top, in percent of the stage. */

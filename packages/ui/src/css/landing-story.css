@@ -21,11 +21,16 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.sgs-chip svg,
-.sgs-chip img,
-.sgs-hub-mark svg,
-.sgs-hub-mark img {
-  filter: drop-shadow(0 10px 14px rgb(20 24 60 / 0.22)) drop-shadow(0 2px 3px rgb(20 24 60 / 0.16));
+/* Every mark flat, the same size and drawn crisp: no blur, no fade once it is in place. */
+.sgs-mark {
+  flex: none;
+  shape-rendering: geometricPrecision;
+}
+.sgs-mark-web {
+  color: #0a84ff;
+}
+.sgs-mark-more {
+  color: var(--sg-muted);
 }
 .sgs-demands {
   font-size: clamp(1.4rem, 3.2vw, 2.4rem);

@@ -1,0 +1,318 @@
+/*
+ * "Plan my month" pages (calendar/month-plan): big rounded tiles with the 3D icons, in the
+ * look of the rest of the app. Colours come from the --mos-* tokens, so dark mode follows.
+ */
+.mp-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+.mp-hero h1 {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.mp-hero p {
+  margin-top: 0.4rem;
+  max-width: 38rem;
+  font-size: 1rem;
+  color: var(--mos-text-muted);
+}
+.mp-hero img {
+  flex: none;
+  filter: drop-shadow(
+    0 12px 18px color-mix(in srgb, var(--mos-text) 16%, transparent)
+  );
+}
+.mp-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mos-text-muted);
+}
+.mp-grid {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+}
+.mp-grid-3 {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.mp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 9.5rem;
+  padding: 1.1rem 1.1rem 1rem;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--mos-surface-raised),
+    var(--mos-surface)
+  );
+  box-shadow: var(--mos-shadow-sm);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+.mp-tile img {
+  filter: drop-shadow(
+    0 8px 10px color-mix(in srgb, var(--mos-text) 14%, transparent)
+  );
+}
+.mp-tile-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.mp-tile-sub {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--mos-text-muted);
+}
+a.mp-tile:hover,
+label.mp-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mos-shadow-md);
+}
+a.mp-tile:focus-visible {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 2px;
+}
+
+/* A choice shown as a tile: the radio button itself is kept for keyboards and screen readers. */
+label.mp-tile {
+  cursor: pointer;
+}
+.mp-tile input[type="radio"],
+.mp-pill input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.mp-tile:has(input:checked) {
+  border-color: var(--mos-accent);
+  box-shadow:
+    0 0 0 2px var(--mos-accent),
+    var(--mos-shadow-md);
+}
+.mp-tile:has(input:focus-visible),
+.mp-pill:has(input:focus-visible) {
+  outline: 2px solid var(--mos-focus);
+  outline-offset: 3px;
+}
+.mp-tick {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--mos-accent);
+  color: var(--mos-accent-fg);
+}
+.mp-tile:has(input:checked) .mp-tick {
+  display: flex;
+}
+
+.mp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mp-pill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 1.1rem;
+  border-radius: 18px;
+  border: 1px solid var(--mos-border);
+  background: var(--mos-surface-raised);
+  cursor: pointer;
+  font-weight: 600;
+}
+.mp-pill span {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--mos-text-muted);
+}
+.mp-pill:has(input:checked) {
+  border-color: var(--mos-accent);
+  background: var(--mos-accent-soft);
+  box-shadow: 0 0 0 1px var(--mos-accent);
+}
+.mp-month {
+  height: 3.35rem;
+  padding: 0 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--mos-border);
+  background: var(--mos-surface-raised);
+  color: var(--mos-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The one button of the page. */
+.mp-go button[type="submit"] {
+  height: 3.25rem;
+  padding: 0 2rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  box-shadow: var(--mos-shadow-md);
+}
+
+/* A step's state: a dot and a word. */
+.mp-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mos-text-muted);
+}
+.mp-state::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mos-text-muted) 45%, transparent);
+}
+.mp-state[data-state="done"] {
+  color: var(--mos-success);
+}
+.mp-state[data-state="done"]::before {
+  background: var(--mos-success);
+}
+.mp-state[data-state="bad"] {
+  color: var(--mos-danger);
+}
+.mp-state[data-state="bad"]::before {
+  background: var(--mos-danger);
+}
+.mp-state[data-state="busy"] {
+  color: var(--mos-accent);
+}
+.mp-state[data-state="busy"]::before {
+  background: var(--mos-accent);
+  animation: mp-pulse 1.2s ease-in-out infinite;
+}
+@keyframes mp-pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-state[data-state="busy"]::before {
+    animation: none;
+  }
+  .mp-tile {
+    transition: none;
+  }
+}
+
+.mp-section {
+  margin-top: 2.25rem;
+}
+.mp-section h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.mp-section > p {
+  margin: 0.25rem 0 1rem;
+  max-width: 42rem;
+  color: var(--mos-text-muted);
+}
+.mp-share {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--mos-accent);
+}
+
+/* The month's posts: one soft row a post, the day on the left. */
+.mp-posts {
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: var(--mos-surface-raised);
+  box-shadow: var(--mos-shadow-sm);
+}
+.mp-post {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+}
+.mp-post + .mp-post {
+  border-top: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
+}
+.mp-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  background: var(--mos-accent-soft);
+  line-height: 1;
+}
+.mp-day b {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.mp-day span {
+  margin-top: 0.2rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--mos-text-muted);
+}
+
+/* The approval: one bar that stays in reach at the bottom. */
+.mp-approve {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  margin-top: 2.25rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+  background: color-mix(in srgb, var(--mos-surface-raised) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--mos-shadow-lg);
+}
+.mp-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 22px;
+  background: var(--mos-accent-soft);
+}
+.mp-banner strong {
+  display: block;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}

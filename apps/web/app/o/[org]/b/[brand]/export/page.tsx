@@ -6,9 +6,9 @@ import { api, data } from "@/lib/api";
 import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export default async function DataExportPage({
   params,
@@ -18,6 +18,8 @@ export default async function DataExportPage({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = dataMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/export`;
   const client = await api(base);

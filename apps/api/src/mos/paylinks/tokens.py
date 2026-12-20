@@ -18,8 +18,11 @@ SIGNATURE_BYTES: Final = 16
 LENGTH: Final = 64
 
 
-def _sign(key: bytes, body: bytes) -> bytes:
-    return hmac.new(key, PURPOSE + body, hashlib.sha256).digest()[:SIGNATURE_BYTES]
+HOOK_PURPOSE: Final = b"mos-payment-hook-v1"
+
+
+def _sign(key: bytes, body: bytes, purpose: bytes = PURPOSE) -> bytes:
+    return hmac.new(key, purpose + body, hashlib.sha256).digest()[:SIGNATURE_BYTES]
 
 
 def token(key: bytes, org_id: UUID, link_id: UUID) -> str:
@@ -27,7 +30,19 @@ def token(key: bytes, org_id: UUID, link_id: UUID) -> str:
     return base64.urlsafe_b64encode(body + _sign(key, body)).decode()
 
 
-def read(key: bytes, value: str) -> tuple[UUID, UUID] | None:
+def hook_token(key: bytes, org_id: UUID, brand_id: UUID) -> str:
+    """The token in a brand's payment webhook address. It names the organization and the
+    brand and proves nothing else: each webhook is checked by its own signature."""
+    body = org_id.bytes + brand_id.bytes
+    return base64.urlsafe_b64encode(body + _sign(key, body, HOOK_PURPOSE)).decode()
+
+
+def read_hook(key: bytes, value: str) -> tuple[UUID, UUID] | None:
+    """The organization and brand a webhook address names, or None when it is not ours."""
+    return read(key, value, HOOK_PURPOSE)
+
+
+def read(key: bytes, value: str, purpose: bytes = PURPOSE) -> tuple[UUID, UUID] | None:
     """The organization and link a token names, or None when it is not ours."""
     if len(value) != LENGTH:
         return None
@@ -36,6 +51,6 @@ def read(key: bytes, value: str) -> tuple[UUID, UUID] | None:
     except ValueError:
         return None
     body, signature = raw[:32], raw[32:]
-    if not hmac.compare_digest(_sign(key, body), signature):
+    if not hmac.compare_digest(_sign(key, body, purpose), signature):
         return None
     return UUID(bytes=body[:16]), UUID(bytes=body[16:])

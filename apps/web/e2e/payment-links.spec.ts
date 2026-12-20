@@ -1,8 +1,10 @@
+import { createHmac } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
 
-test("payment links: an owner names the UPI ID, makes a link, and a recorded payment counts as money", async ({ browser }) => {
+test("payment links: an owner names the UPI ID, makes a link, and a recorded payment counts as money", async ({ browser, request }) => {
   const page = await onboard(browser, `paylinks-${Date.now()}@example.test`, "Fare Finders", "Main");
   await openPage(page, "Payment links");
   await expect(page.getByRole("heading", { name: "Payment links", exact: true })).toBeVisible();
@@ -72,6 +74,54 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   await openPage(page, "Payment links");
   await expect(page.getByTestId("payment-links")).toContainText("Diwali poster");
   await expect(page.getByTestId("link-row-received")).toContainText("₹499.00");
+
+  // The owner's own Razorpay account reports payments: a secret shown once, then a QR code id on the link.
+  const auto = page.getByRole("region", { name: "Count payments by themselves with Razorpay" });
+  await expect(auto.getByTestId("razorpay-state")).toHaveText("Not set up yet.");
+  const hook = await auto.getByLabel("Webhook address").inputValue();
+  expect(hook).toMatch(/\/pay\/hooks\/razorpay\/[A-Za-z0-9_-]{64}$/);
+  await auto.getByRole("button", { name: "Make the secret" }).click();
+  const secret = await auto.getByLabel("Webhook secret").inputValue();
+  expect(secret).toMatch(/^[0-9a-f]{64}$/);
+  await page.getByTestId("payment-links").getByRole("link", { name: "Diwali poster" }).click();
+  const counted = page.getByRole("region", { name: "Count payments by themselves" });
+  await counted.getByLabel("Razorpay QR code id").fill("qr_HO2e0813YlchUn");
+  await counted.getByRole("button", { name: "Save" }).click();
+  await expect(counted.getByTestId("link-razorpay-state")).toContainText("qr_HO2e0813YlchUn");
+
+  // Razorpay's message, signed over its exact bytes; a wrong signature counts nothing.
+  const event = JSON.stringify(
+    {
+      event: "qr_code.credited",
+      payload: {
+        payment: {
+          entity: {
+            id: "pay_HO2fEpc9JeOQU5",
+            amount: 25000,
+            currency: "INR",
+            status: "captured",
+            created_at: Math.floor(Date.now() / 1000) - 60,
+            acquirer_data: { rrn: "116812981837" },
+          },
+        },
+        qr_code: { entity: { id: "qr_HO2e0813YlchUn" } },
+      },
+    },
+    null,
+    2,
+  );
+  const hookPath = new URL(hook).pathname;
+  const sent = (signature: string) =>
+    request.post(hookPath, {
+      data: Buffer.from(event),
+      headers: { "Content-Type": "application/json", "X-Razorpay-Signature": signature, "X-Razorpay-Event-Id": "evt_e2e_1" },
+    });
+  expect((await sent("0".repeat(64))).status()).toBe(401);
+  expect((await sent(createHmac("sha256", secret).update(event).digest("hex"))).status()).toBe(204);
+  await page.reload();
+  await expect(page.getByTestId("link-received")).toContainText("₹749.00");
+  await expect(page.getByTestId("link-payment-rows")).toContainText("reported by Razorpay");
+  await expect(page.getByTestId("link-payment-rows")).toContainText("Ref 116812981837");
 });
 
 test("payment links: a link that is not ours shows nothing to pay", async ({ page }) => {

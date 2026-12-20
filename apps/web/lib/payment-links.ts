@@ -69,3 +69,12 @@ export const isPayToken = (value: string): boolean => TOKEN.test(value);
 export function moneyValue(minor: string | null | undefined, currency: string | null | undefined): string | null {
   return minor === null || minor === undefined ? null : minorToMajor(minor, currency ?? "INR");
 }
+
+/** What happened to the last message from Razorpay, in plain words. */
+export const RAZORPAY_OUTCOMES: Record<Schemas["ProviderEventOut"]["outcome"], string> = {
+  counted: "a payment was counted",
+  already_counted: "that payment was already counted",
+  unmatched: "a payment on a QR code that no link here has",
+  ignored: "nothing to count",
+  refused: "it could not be read",
+};

@@ -8,9 +8,9 @@ import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { localInput } from "@/lib/publishing";
-import { LINK_ROLES, RECORD_ROLES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { LINK_ROLES, PAYEE_ROLES, RECORD_ROLES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
 
-import { archiveLink, recordPayment, undoPayment } from "../actions";
+import { archiveLink, recordPayment, saveRazorpayQr, undoPayment } from "../actions";
 
 /** One payment link: its QR codes, the link to share, and the payments counted on it. */
 export default async function PaymentLinkPage({ params }: { params: Promise<{ org: string; brand: string; link: string }> }) {
@@ -180,6 +180,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
                   <span className={p.status === "undone" ? "font-medium line-through" : "font-medium"}>{formatMinor(p.amount_minor, p.currency)}</span>
                   <span>{indiaTime(p.paid_at)}</span>
                   <span className="text-fg-muted">Ref {p.reference}</span>
+                  {p.source === "razorpay" ? <Badge tone="neutral">reported by Razorpay</Badge> : null}
                   {p.status === "undone" ? <Badge tone="neutral">undone</Badge> : null}
                 </div>
                 {p.status === "undone" ? (
@@ -204,6 +205,30 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
           </ul>
         )}
       </Card>
+
+      {PAYEE_ROLES.includes(role) || link.razorpay_qr_id ? (
+        <Card role="region" aria-labelledby="link-razorpay" className="mb-4 flex flex-col gap-3">
+          <h2 id="link-razorpay" className="font-medium">
+            Count payments by themselves
+          </h2>
+          <p className="text-sm" data-testid="link-razorpay-state">
+            {link.razorpay_qr_id
+              ? `Payments on your Razorpay QR code ${link.razorpay_qr_id} are counted here as they arrive.`
+              : "Made a QR code for this link in Razorpay? Enter its id and its payments are counted here as they arrive."}
+          </p>
+          {PAYEE_ROLES.includes(role) ? (
+            <ActionForm action={saveRazorpayQr.bind(null, org, brand, id)} submitLabel="Save" variant="secondary" className="flex flex-col gap-3">
+              <Field
+                id="qr_id"
+                label="Razorpay QR code id"
+                hint="Starts with qr_. Set up Razorpay on the Payment links page first. Leave empty to stop."
+              >
+                <Input id="qr_id" name="qr_id" maxLength={40} defaultValue={link.razorpay_qr_id ?? ""} autoComplete="off" />
+              </Field>
+            </ActionForm>
+          ) : null}
+        </Card>
+      ) : null}
 
       {active && LINK_ROLES.includes(role) ? (
         <Card role="region" aria-labelledby="link-archive" className="flex flex-col gap-3">

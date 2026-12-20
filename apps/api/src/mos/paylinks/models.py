@@ -43,7 +43,9 @@ from mos.paylinks.upi import (
     UPI_ID,
 )
 
-PAYMENT_SOURCES = ("manual",)
+PAYMENT_SOURCES = ("manual", "razorpay")
+PROVIDERS = ("razorpay",)
+EVENT_OUTCOMES = ("counted", "already_counted", "unmatched", "ignored", "refused")
 PAYMENT_STATUSES = ("counted", "undone")
 MAX_REFERENCE = 40
 PLACEMENTS = ("whatsapp", "instagram", "facebook", "email", "website", "poster", "other")
@@ -98,6 +100,17 @@ class PaymentLink(IdMixin, TimestampMixin, Base):
         ),
         CheckConstraint("length(name) > 0", name="name_given"),
         CheckConstraint("(status = 'archived') = (archived_at IS NOT NULL)", name="archived_when"),
+        CheckConstraint(
+            "razorpay_qr_id IS NULL OR razorpay_qr_id ~ '^qr_[A-Za-z0-9]+$'",
+            name="razorpay_qr_format",
+        ),
+        Index(
+            "uq_payment_link_razorpay_qr",
+            "organization_id",
+            "razorpay_qr_id",
+            unique=True,
+            postgresql_where=text("razorpay_qr_id IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -115,6 +128,9 @@ class PaymentLink(IdMixin, TimestampMixin, Base):
     created_by: Mapped[UUID | None]
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_by: Mapped[UUID | None]
+    # The id of the QR code the brand made for this link in its own Razorpay account
+    # (backlog P.1.4): payments Razorpay reports on it are counted on this link.
+    razorpay_qr_id: Mapped[str | None] = mapped_column(String(40))
 
 
 class PaymentLinkOpenDay(Base):
@@ -161,6 +177,13 @@ class PaymentLinkPayment(IdMixin, Base):
         CheckConstraint("reference ~ '^[A-Z0-9]+$'", name="reference_format"),
         CheckConstraint("(status = 'undone') = (undone_at IS NOT NULL)", name="undone_when"),
         CheckConstraint("status <> 'undone' OR undone_reason IS NOT NULL", name="undone_why"),
+        Index(
+            "uq_payment_link_payment_provider_payment",
+            "organization_id",
+            "provider_payment_id",
+            unique=True,
+            postgresql_where=text("provider_payment_id IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -181,3 +204,30 @@ class PaymentLinkPayment(IdMixin, Base):
     undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     undone_by: Mapped[UUID | None]
     undone_reason: Mapped[str | None] = mapped_column(String(200))
+    # The provider's own id for the payment (Razorpay ``pay_...``), for payments it reported.
+    provider_payment_id: Mapped[str | None] = mapped_column(String(40))
+
+
+class PaymentProviderEvent(IdMixin, Base):
+    """One webhook a payment provider sent for a brand, once per event id, and what we did
+    with it. Kept so a repeated event changes nothing and so a person can see why a payment
+    was or was not counted."""
+
+    __tablename__ = "payment_provider_event"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "provider", "event_id"),
+        Index("ix_payment_provider_event_brand", "brand_id", "received_at"),
+        CheckConstraint(_in("provider", PROVIDERS), name="provider_valid"),
+        CheckConstraint(_in("outcome", EVENT_OUTCOMES), name="outcome_valid"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    provider: Mapped[str] = mapped_column(String(20))
+    event_id: Mapped[str] = mapped_column(String(64))
+    event: Mapped[str] = mapped_column(String(64))
+    outcome: Mapped[str] = mapped_column(String(20))
+    detail: Mapped[str | None] = mapped_column(String(200))
+    payment_id: Mapped[UUID | None]
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

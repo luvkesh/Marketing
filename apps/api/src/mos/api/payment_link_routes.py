@@ -17,12 +17,18 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.connectors.razorpay import events as razorpay_events
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
-from mos.paylinks import payments, qr, service, tokens
-from mos.paylinks.models import PaymentLink, PaymentLinkPayment, PaymentPayee
+from mos.paylinks import payments, provider, qr, service, tokens
+from mos.paylinks.models import (
+    PaymentLink,
+    PaymentLinkPayment,
+    PaymentPayee,
+    PaymentProviderEvent,
+)
 from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring
 
@@ -33,7 +39,10 @@ Write = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
 SetPayee = Annotated[BrandScope, Depends(brand_scope("payments.manage"))]
 Record = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
 NO_PAYMENT = "no payment has been recorded against this link"
-NOTE = "Payments recorded by a person against the link; undone ones are left out."
+NOTE = (
+    "Payments a person recorded against the link or the brand's Razorpay account reported; "
+    "undone ones are left out."
+)
 Token = Annotated[
     str, Path(min_length=tokens.LENGTH, max_length=tokens.LENGTH, pattern=r"^[A-Za-z0-9_-]+$")
 ]
@@ -66,6 +75,9 @@ class LinkOut(BaseModel):
     opens: int = Field(description="Times the page was opened in a browser.")
     payments: int = Field(description="Counted payments (undone ones left out).")
     received: MetricValue = Field(description="Money received; unavailable with no payment.")
+    razorpay_qr_id: str | None = Field(
+        description="The brand's Razorpay QR code whose payments are counted on this link."
+    )
     created_by: UUID | None
     created_at: datetime
     archived_at: datetime | None
@@ -146,6 +158,7 @@ def _link_out(
         opens=opens,
         payments=0 if total is None else total.payments,
         received=_received(total, {"link_id": str(row.id)}),
+        razorpay_qr_id=row.razorpay_qr_id,
         created_by=row.created_by,
         created_at=row.created_at,
         archived_at=row.archived_at,
@@ -281,7 +294,9 @@ class PaymentOut(BaseModel):
     currency: str
     paid_at: datetime
     reference: str
-    source: Literal["manual"]
+    source: Literal["manual", "razorpay"] = Field(
+        description="manual: a person recorded it; razorpay: the Razorpay account reported it."
+    )
     status: Literal["counted", "undone"]
     order_id: UUID = Field(description="The first-party order Sales and the Money page count.")
     recorded_by: UUID | None
@@ -446,6 +461,137 @@ async def undo_payment(
             session, s.ctx, keyring, s.brand_id, link_id, payment_id, body, now=datetime.now(UTC)
         )
         return _payment_out(row)
+
+
+# --- payments counted by themselves (Razorpay) ------------------------------------------
+
+
+class ProviderEventOut(BaseModel):
+    event: str
+    outcome: Literal["counted", "already_counted", "unmatched", "ignored", "refused"]
+    detail: str | None
+    received_at: datetime
+
+
+class ProviderOut(BaseModel):
+    provider: Literal["razorpay"]
+    webhook_url: str = Field(description="The address to enter as the webhook in Razorpay.")
+    events: list[str] = Field(description="The events to tick for the webhook in Razorpay.")
+    secret_made_at: datetime | None = Field(
+        description="When the current webhook secret was made; null: none yet."
+    )
+    last_event: ProviderEventOut | None = Field(
+        description="The last event Razorpay sent with a good signature, and what we did."
+    )
+
+
+class ProviderSecretOut(BaseModel):
+    secret: str = Field(description="Shown once: enter it as the webhook's secret in Razorpay.")
+    webhook_url: str
+    events: list[str]
+    previous_works_until: datetime | None = Field(
+        description="The secret this one replaces still works until then."
+    )
+
+
+class RazorpayQrIn(BaseModel):
+    qr_id: str | None = Field(
+        max_length=40, description="The QR code's id in Razorpay (qr_...); null forgets it."
+    )
+
+
+class HookOut(BaseModel):
+    outcome: Literal["counted", "already_counted", "unmatched", "ignored", "refused"]
+    repeated: bool
+
+
+def _hook_url(settings: Settings, org_id: UUID, brand_id: UUID) -> str:
+    token = tokens.hook_token(settings.payment_link_token_key, org_id, brand_id)
+    return f"{settings.payment_page_base}/hooks/razorpay/{token}"
+
+
+def _event_out(row: PaymentProviderEvent | None) -> ProviderEventOut | None:
+    if row is None:
+        return None
+    return ProviderEventOut(
+        event=row.event, outcome=row.outcome, detail=row.detail, received_at=row.received_at
+    )
+
+
+@router.get("/payment-provider", response_model=ProviderOut)
+async def get_payment_provider(s: Read, request: Request, maker: Maker) -> ProviderOut:
+    """How the brand's own Razorpay account reports payments to us, and whether it has."""
+    async with tenant_session(s.ctx, maker) as session:
+        key = await provider.active(session, s.brand_id)
+        last = await provider.last_event(session, s.brand_id)
+    return ProviderOut(
+        provider="razorpay",
+        webhook_url=_hook_url(_settings(request), s.ctx.org_id, s.brand_id),
+        events=list(provider.EVENTS),
+        secret_made_at=None if key is None else key.created_at,
+        last_event=_event_out(last),
+    )
+
+
+@router.post("/payment-provider/secret", response_model=ProviderSecretOut, status_code=201)
+async def make_payment_provider_secret(
+    s: SetPayee, recent: RecentSignIn, request: Request, maker: Maker
+) -> ProviderSecretOut:
+    """A new webhook secret, shown once (owners, with a second factor used in the last
+    minutes: whoever holds it can report payments). It replaces the current one, which
+    keeps working for a day."""
+    recent.require("payments.manage")
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        issued = await provider.issue(session, s.ctx, keyring, s.brand_id, now=datetime.now(UTC))
+    return ProviderSecretOut(
+        secret=issued.secret,
+        webhook_url=_hook_url(_settings(request), s.ctx.org_id, s.brand_id),
+        events=list(provider.EVENTS),
+        previous_works_until=None if issued.replaced is None else issued.replaced.usable_until,
+    )
+
+
+@router.put("/payment-links/{link_id}/razorpay-qr", response_model=LinkOut)
+async def set_razorpay_qr(
+    link_id: UUID, body: RazorpayQrIn, s: SetPayee, request: Request, maker: Maker
+) -> LinkOut:
+    """Name the QR code the brand made for this link in its Razorpay account: payments
+    Razorpay reports on it are counted here (owners). 409 ``qr_taken``; 422
+    ``invalid_qr_id``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await provider.set_qr(session, s.ctx, s.brand_id, link_id, body.qr_id)
+        return await _one(session, _settings(request), row)
+
+
+@public_router.post("/hooks/razorpay/{token}", response_model=HookOut)
+async def razorpay_webhook(token: Token, request: Request, maker: Maker) -> HookOut:
+    """Where a brand's Razorpay account sends its events. The signature
+    (``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook
+    secret before anything is read: 401 without a good one. A repeated event changes
+    nothing. 404 for an address that is not ours."""
+    found = tokens.read_hook(_settings(request).payment_link_token_key, token)
+    if found is None:
+        raise not_found("webhook")
+    org_id, brand_id = found
+    body = await request.body()
+    if len(body) > razorpay_events.MAX_BODY:
+        raise ProblemError(413, "too_large", "the event is too large")
+    signature = request.headers.get(razorpay_events.SIGNATURE_HEADER, "")
+    event_id = request.headers.get(razorpay_events.EVENT_ID_HEADER, "")
+    keyring: Keyring = request.app.state.secret_keyring
+    ctx = OrgContext(org_id, "system", None)
+    now = datetime.now(UTC)
+    async with tenant_session(ctx, maker) as session:
+        if not signature or not await provider.signed(
+            session, keyring, brand_id, body, signature, now=now
+        ):
+            raise ProblemError(401, "bad_signature", "the signature does not match")
+        event = razorpay_events.parse(body)
+        if event is None:
+            raise ProblemError(422, "not_an_event", "the body is not an event")
+        done = await provider.receive(session, ctx, keyring, brand_id, event_id, event, now=now)
+    return HookOut(outcome=done.outcome, repeated=done.repeated)
 
 
 # --- the public page ----------------------------------------------------------------------

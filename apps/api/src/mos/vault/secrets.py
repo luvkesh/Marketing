@@ -29,7 +29,7 @@ from mos.core.ids import uuid7
 from mos.vault.keys import Opener, Sealed, Sealer, VaultError
 from mos.vault.models import VaultSecret
 
-Purpose = Literal["ingestion_key", "customer_ref_key"]
+Purpose = Literal["ingestion_key", "customer_ref_key", "payment_webhook_key"]
 FORMAT = 1
 KEY_BYTES = 32
 _CACHE_SECONDS = 600.0

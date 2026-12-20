@@ -266,6 +266,8 @@ const MESSAGES: Record<string, string> = {
   reference_taken: "A payment with this reference number is already counted.",
   invalid_reference: "A reference number has 6 to 40 letters and digits.",
   amount_mismatch: "This link takes a fixed amount. The payment must be for exactly that amount.",
+  invalid_qr_id: "A Razorpay QR code id starts with qr_ and then has letters and digits.",
+  qr_taken: "Another link already has this QR code.",
   link_archived: "This link is archived.",
 };
 

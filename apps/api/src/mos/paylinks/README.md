@@ -51,6 +51,20 @@ code and the QR image is made in process (`segno`).
   the link's total. Its reference stays taken.
 - A link's money is `unavailable` until it has a counted payment.
 
+## Payments Razorpay reports (EP.1 task P.1.4, part 1)
+
+`provider.py`. Each business uses its own Razorpay account; we hold none of its API keys
+and call nothing. The owner makes a webhook secret here (shown once; we keep it sealed and
+a replaced one works for a day), adds the brand's webhook address
+(`<pay page>/hooks/razorpay/<token>`; the web app passes the bytes to
+`POST /api/v1/pay/hooks/razorpay/{token}` unchanged) with the event `qr_code.credited`,
+and enters a link's Razorpay QR code id on the link. An event counts only when its
+signature over the raw body matches, it is new by its event id, the payment is captured
+and in rupees, and a link of that brand has the QR code. It is then a payment like any
+other (source `razorpay`), by the bank's reference (`rrn`) when Razorpay gives one, so the
+same payment entered by hand is not counted twice. The token in the address only names the
+brand; the signature is the proof. Docs facts: `mos/connectors/razorpay/README.md`.
+
 ## Rules
 
 - Only owners (`payments.manage`) set or change the UPI ID, and only just after using a

@@ -4,8 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { FEATURES } from "@/lib/site";
-import { CHANNELS, CHAPTERS, POWERS, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
+import { POWERS, STEPS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
 
 const ROOT = join(__dirname, "..");
 const AGENTS = join(ROOT, "..", "api", "src", "mos", "agents", "definitions");
@@ -68,17 +67,8 @@ describe("landing page showcase", () => {
     for (const p of POWERS) expect(pages, p.title).toContain(POWER_PAGE[p.title]);
   });
 
-  it("connects only with platforms that have a connector", () => {
-    const connectors = join(ROOT, "..", "api", "src", "mos", "connectors");
-    for (const dir of ["instagram", "facebook_pages", "search_console", "ga4", "google_ads", "meta_ads", "whatsapp_cloud", "amazon_ses"]) {
-      expect(existsSync(join(connectors, dir)), dir).toBe(true);
-    }
-    expect(CHANNELS).toHaveLength(9);
-  });
-
   it("has a picture for every card", () => {
-    const details = Object.values(CHAPTERS).flatMap((c) => c.details);
-    for (const icon of [...TEAM, ...POWERS, ...STEPS, ...details].map((x) => x.icon)) {
+    for (const icon of [...TEAM, ...POWERS].map((x) => x.icon)) {
       expect(existsSync(join(ROOT, "public", "art", "icons", `${icon}.webp`)), icon).toBe(true);
     }
   });
@@ -91,18 +81,11 @@ describe("landing page showcase", () => {
     }
   });
 
-  it("gives every feature chapter a headline and three details", () => {
-    for (const f of FEATURES) {
-      expect(CHAPTERS[f.art].lead.length).toBeGreaterThan(0);
-      expect(CHAPTERS[f.art].details).toHaveLength(3);
-    }
-  });
-
   it("works its counts out from the product and makes no unmeasured claims", () => {
     const [team, tools] = stats();
     expect(team?.value).toBe(String(TEAM.length));
     expect(Number.parseInt(tools?.value ?? "0", 10)).toBeLessThanOrEqual(NAV.length);
-    const words = JSON.stringify([TEAM, POWERS, VERSUS, STEPS, CHAPTERS]);
+    const words = JSON.stringify([TEAM, TEAM_POINTS, POWERS, VERSUS, STEPS]);
     expect(words).not.toMatch(/guarantee|best|#1|customers love|\d+\s?(%|x\b)|trusted by/i);
   });
 });

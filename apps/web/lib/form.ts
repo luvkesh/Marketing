@@ -37,6 +37,7 @@ const MESSAGES: Record<string, string> = {
   generation_unavailable: "No image provider could answer. Try again later.",
   over_budget: "The image costs more than the limit for this request.",
   quota_exceeded: "Your organization's AI spending limit is reached.",
+  credits_exhausted: "There are not enough credits left for this. See Plan and usage.",
   no_photo_editing: "Studio pictures are not turned on for this workspace yet.",
   photo_unusable: "Start from a checked photo in your Media library, not from a picture made of one.",
   photo_unlicensed: "Say whose photo this is first: record the right to use it in the Media library.",

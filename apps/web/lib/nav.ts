@@ -58,6 +58,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
   { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
 
+  {
+    segment: "how-it-works",
+    label: "How it works",
+    group: "plan",
+    aliases: ["bird's eye view", "flow", "getting started", "channels", "what is live"],
+  },
   { segment: "objectives", label: "Goals", group: "plan", aliases: ["objectives", "targets", "kpi weights"] },
   { segment: "opportunities", label: "Ideas", group: "plan", aliases: ["opportunities", "topics"] },
   { segment: "strategy", label: "Strategy", group: "plan", aliases: ["positioning", "pillars"] },

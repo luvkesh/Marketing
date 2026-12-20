@@ -94,6 +94,8 @@ async def request(
     account_id: UUID,
     min_score: int,
     idempotency_key: str,
+    *,
+    order_key: bytes | None = None,
 ) -> Requested:
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person sends leads to the CRM")
@@ -126,7 +128,9 @@ async def request(
     now = datetime.now(UTC)
     ranked = [
         lead
-        for lead in await leads.ranked(session, brand_id, now, leads.MAX_LISTED)
+        for lead in await leads.ranked(
+            session, brand_id, now, leads.MAX_LISTED, order_key=order_key
+        )
         if (lead.score.value or 0) >= min_score
         and lead.contact.email is not None
         # Demo contacts go only to a demo CRM, live ones only to a live CRM.

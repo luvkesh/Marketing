@@ -216,6 +216,14 @@ async def ensure(
     return row.id, await _open_row(keyring, row)
 
 
+async def opened(session: AsyncSession, keyring: Keyring, purpose: Purpose) -> bytes | None:
+    """The organization's active key of this purpose, or None when it was never made: for
+    readers that must not make one (nothing was ever hashed with a key that does not
+    exist)."""
+    row = await _active(session, purpose, None)
+    return None if row is None else await _open_row(keyring, row)
+
+
 async def retire(
     session: AsyncSession, ctx: OrgContext, secret_id: UUID, *, now: datetime, reason: str
 ) -> SecretStatus | None:

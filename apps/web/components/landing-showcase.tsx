@@ -1,11 +1,11 @@
 import { Carousel } from "@mos/ui";
-import { X } from "lucide-react";
+import { CalendarX2, KeyRound, MessageCircleMore, MoonStar, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
-import { POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
+import { POWERS, TEAM, TEAM_POINTS, VERSUS, stats, type Versus } from "@/lib/site-showcase";
 import { JOURNEY, type JourneyStep } from "@/lib/site-story";
 
 /**
@@ -169,6 +169,15 @@ export function PowersGrid() {
 }
 
 /** Marketing the old way, crossed out, beside the new way. */
+/** The old way's line icons, one per line, struck through like the words beside them. */
+const WAS: Record<Versus["was"], LucideIcon> = {
+  people: Users,
+  logins: KeyRound,
+  chasing: MessageCircleMore,
+  missed: CalendarX2,
+  stopped: MoonStar,
+};
+
 export function VersusSection() {
   return (
     <section aria-labelledby="versus-title" className="mx-auto max-w-5xl px-5 py-24 md:py-32">
@@ -179,14 +188,17 @@ export function VersusSection() {
         <div className="sg-versus sg-versus-old sgm-from-left">
           <h3 className="sg-versus-head">Marketing before</h3>
           <ul className="mt-6 flex flex-col gap-5">
-            {VERSUS.map((v) => (
-              <li key={v.before} className="sg-versus-row">
-                <span className="sg-cross" aria-hidden="true">
-                  <X className="size-3.5" strokeWidth={3} />
-                </span>
-                {v.before}
-              </li>
-            ))}
+            {VERSUS.map((v) => {
+              const Was = WAS[v.was];
+              return (
+                <li key={v.before} className="sg-versus-row">
+                  <span className="sg-cross" aria-hidden="true">
+                    <Was className="size-4" strokeWidth={2.2} />
+                  </span>
+                  {v.before}
+                </li>
+              );
+            })}
           </ul>
         </div>
         <div className="sg-versus sg-versus-new sgm-from-right">
@@ -194,7 +206,7 @@ export function VersusSection() {
           <ul className="mt-6 flex flex-col gap-5">
             {VERSUS.map((v) => (
               <li key={v.after} className="sg-versus-row">
-                <Icon3D name="badge-check" size={30} className="sg-versus-icon" />
+                <Icon3D name={v.icon} size={30} className="sg-versus-icon" />
                 {v.after}
               </li>
             ))}

@@ -68,9 +68,14 @@ describe("landing page showcase", () => {
   });
 
   it("has a picture for every card", () => {
-    for (const icon of [...TEAM, ...POWERS, ...OUTCOMES].map((x) => x.icon)) {
+    for (const icon of [...TEAM, ...POWERS, ...OUTCOMES, ...VERSUS].map((x) => x.icon)) {
       expect(existsSync(join(ROOT, "public", "art", "icons", `${icon}.webp`)), icon).toBe(true);
     }
+  });
+
+  it("gives each line of the old way and the new way an icon of its own", () => {
+    expect(new Set(VERSUS.map((v) => v.icon)).size).toBe(VERSUS.length);
+    expect(new Set(VERSUS.map((v) => v.was)).size).toBe(VERSUS.length);
   });
 
   it("gives every specialist a 3D superhero of its own", () => {

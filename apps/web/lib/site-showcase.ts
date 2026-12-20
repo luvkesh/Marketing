@@ -62,15 +62,30 @@ export const POWERS: Power[] = [
   { title: "Ask", body: "Ask anything in chat, or hand over a job.", icon: "sparkles" },
 ];
 
-export type Versus = { before: string; after: string };
+/**
+ * `was` names the line icon beside the old way (components/landing-showcase.tsx), `icon` the
+ * 3D picture beside the new way (public/art/icons). Each line has its own (owner, 2026-12-20:
+ * "icons are same. use distinct icons").
+ */
+export type Versus = {
+  before: string;
+  after: string;
+  was: "people" | "logins" | "chasing" | "missed" | "stopped";
+  icon: string;
+};
 
 /** Marketing without the app, and with it (owner's words, 2026-12-20). */
 export const VERSUS: Versus[] = [
-  { before: "Multiple agencies and freelancers.", after: "One connected AI team." },
-  { before: "Endless tools and logins.", after: "One place for everything." },
-  { before: "Constant follow-ups.", after: "Work that runs around the clock." },
-  { before: "Missed opportunities.", after: "Opportunities spotted automatically." },
-  { before: "Marketing that stops when people stop working.", after: "You always stay in control." },
+  { before: "Multiple agencies and freelancers.", after: "One connected AI team.", was: "people", icon: "ai-team" },
+  { before: "Endless tools and logins.", after: "One place for everything.", was: "logins", icon: "inbox" },
+  { before: "Constant follow-ups.", after: "Work that runs around the clock.", was: "chasing", icon: "alarm-clock" },
+  { before: "Missed opportunities.", after: "Opportunities spotted automatically.", was: "missed", icon: "binoculars" },
+  {
+    before: "Marketing that stops when people stop working.",
+    after: "You always stay in control.",
+    was: "stopped",
+    icon: "key",
+  },
 ];
 
 export type Outcome = { title: string; sub: string; icon: string };

@@ -22,7 +22,7 @@ async function createInvitation(page: Page, email: string): Promise<string> {
   return link;
 }
 
-test("team: invite someone, they accept with the link, then change their role and remove them", async ({ browser }) => {
+test("team: invite someone, they accept with the link, then get their own role on one brand and are removed", async ({ browser }) => {
   const stamp = Date.now();
   const invitee = `teammate-${stamp}@example.test`;
   const owner = await onboard(browser, `team-owner-${stamp}@example.test`, `Crew ${stamp}`, "Main");
@@ -56,10 +56,40 @@ test("team: invite someone, they accept with the link, then change their role an
   await expect(owner.getByText("No open invitations")).toBeVisible();
   const row = owner.getByRole("row", { name: invitee });
   await expect(row.getByRole("cell", { name: "Marketer", exact: true })).toBeVisible();
-  await row.getByLabel("Role").selectOption("viewer");
-  await row.getByRole("button", { name: "Save role" }).click();
-  await expect(owner.getByText("Role changed.")).toBeVisible();
-  await expect(owner.getByRole("row", { name: invitee }).getByRole("cell", { name: "Viewer", exact: true })).toBeVisible();
+  // The Super Admin makes a role of their own with just the content rights...
+  await owner.getByRole("link", { name: "Roles and rights" }).click();
+  await expect(owner.getByRole("heading", { name: "Roles and rights" })).toBeVisible();
+  const matrix = owner.getByRole("region", { name: "What each role can do" });
+  await expect(matrix.getByRole("columnheader", { name: "Super Admin" })).toBeVisible();
+  await expect(matrix.getByRole("row", { name: /Delete the account/ }).getByText("Super Admin only")).toBeVisible();
+  const make = owner.getByRole("region", { name: "Make a role" });
+  await make.getByLabel("Name").fill("Content writer");
+  await make.getByText("Make posts, pictures and videos").click();
+  await make.getByRole("button", { name: "Make role" }).click();
+  await expect(owner.getByText("Role made. You can give it to people on the Team page.")).toBeVisible();
+  const made = owner.getByRole("listitem", { name: "Content writer" });
+  await expect(made.getByText("0 people")).toBeVisible();
+  await expect(made.getByText(/See brands · .*Make posts, pictures and videos/)).toBeVisible();
+  await owner.getByRole("link", { name: "Back to Team" }).click();
+
+  // ...and gives it to the new member, on one brand only.
+  const member = owner.getByRole("row", { name: invitee });
+  await member.getByRole("button", { name: "Change rights" }).click();
+  await member.getByLabel("Role").selectOption({ label: "Content writer" });
+  await member.getByText("Only these", { exact: true }).click();
+  await member.getByText("Main", { exact: true }).click();
+  await member.getByRole("button", { name: "Save rights" }).click();
+  await expect(owner.getByText("Rights and brands saved. They apply from their next click.")).toBeVisible();
+  const changed = owner.getByRole("row", { name: invitee });
+  await expect(changed.getByRole("cell", { name: "Content writer", exact: true })).toBeVisible();
+  await expect(changed.getByRole("cell", { name: "Main", exact: true })).toBeVisible();
+
+  // A role someone holds cannot be retired.
+  await owner.getByRole("link", { name: "Roles and rights" }).click();
+  const held = owner.getByRole("listitem", { name: "Content writer" });
+  await expect(held.getByText("1 person")).toBeVisible();
+  await expect(held.getByRole("button", { name: "Retire role" })).toHaveCount(0);
+  await owner.getByRole("link", { name: "Back to Team" }).click();
 
   await owner.getByRole("row", { name: invitee }).getByRole("button", { name: "Remove" }).click();
   await expect(owner.getByText("Member removed. They can no longer open this organization.")).toBeVisible();

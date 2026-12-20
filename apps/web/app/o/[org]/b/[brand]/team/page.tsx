@@ -1,18 +1,35 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, OptionTiles, PageHeader, Segmented, Select } from "@mos/ui";
+import {
+  Badge,
+  buttonVariants,
+  Card,
+  ChipChoice,
+  Disclosure,
+  EmptyState,
+  Field,
+  InlineAlert,
+  Input,
+  OptionTiles,
+  PageHeader,
+  Segmented,
+  Select,
+} from "@mos/ui";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import {
   brandSummary,
+  canGive,
   grantableRoles,
-  MANAGING_ROLES,
+  myRights,
   PRIVILEGED_ROLES,
+  roleChoice,
   roleLabel,
   teamMessage,
 } from "@/lib/team";
 
-import { changeRole, invite, setMemberStatus, withdrawInvitation } from "./actions";
+import { changeAccess, invite, setMemberStatus, withdrawInvitation } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -31,26 +48,49 @@ export default async function Team({
   const base = `/o/${org}/b/${brand}/team`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [me, members, brands, invitations] = await Promise.all([
+  const [me, members, brands, invitations, roleList] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/invitations", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/roles", orgPath).then((r) => data(r, base)),
   ]);
   const myRole = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const mine = members.find((m) => m.user_id === me.id);
-  const canManage = MANAGING_ROLES.includes(myRole);
+  // Rights, not role names, decide what shows: a business's own role may hold members.manage.
+  const rights = myRights(roleList, mine);
+  const canManage = rights.has("members.manage");
   // People limited to some brands may invite only to those brands.
   const myBrands = mine?.brand_ids ?? null;
   const invitable = myBrands === null ? brands : brands.filter((b) => myBrands.includes(b.id));
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
-  const roles = grantableRoles(myRole);
-  // Owners' access is changed only by owners (the API refuses others).
-  const canChange = (role: string) => canManage && (role !== "owner" || myRole === "owner");
+  const roles = grantableRoles(myRole).filter((r) =>
+    canGive(roleList.built_in.find((b) => b.name === r.value)?.permissions ?? [], rights),
+  );
+  const ownRoles = roleList.custom.filter((r) => r.status === "active" && canGive(r.permissions, rights));
+  const roleOptions = [
+    ...roles.map((r) => ({ value: r.value as string, label: r.label })),
+    ...ownRoles.map((r) => ({ value: `custom:${r.id}`, label: r.name })),
+  ];
+  // Super Admins' access is changed only by Super Admins (the API refuses others), and
+  // nobody changes a member who holds rights they do not.
+  const memberRights = (m: (typeof members)[number]) => [...myRights(roleList, m)];
+  const canChange = (role: string, held: readonly string[] = []) =>
+    canManage && (role !== "owner" || myRole === "owner") && canGive(held, rights);
+  // A manager limited to some brands changes only members limited to brands among theirs.
+  const withinMyBrands = (ids: string[] | null) => myBrands === null || (ids !== null && ids.every((id) => myBrands.includes(id)));
 
   return (
     <>
-      <PageHeader title="Team" description="Who can use this account, and what each person may do." />
+      <PageHeader
+        title="Team"
+        description="Who can use this account, and what each person may do. The Super Admin has every right; everyone else has only the rights of their role, on the brands you choose."
+        actions={
+          <Link href={`${base}/roles`} className={buttonVariants({ variant: "secondary" })}>
+            Roles and rights
+          </Link>
+        }
+      />
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <Card className="overflow-x-auto p-0" role="region" aria-label="Members" tabIndex={0}>
@@ -75,7 +115,7 @@ export default async function Team({
                       </p>
                       {m.name ? <p className="text-[13px] text-fg-muted">{m.email}</p> : null}
                     </td>
-                    <td className="px-4 py-2">{roleLabel(m.role)}</td>
+                    <td className="px-4 py-2">{roleLabel(m.role, m.custom_role_name)}</td>
                     <td className="px-4 py-2 text-fg-muted">{brandSummary(m.brand_ids, brandName)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={m.status === "active" ? "success" : "neutral"}>
@@ -84,24 +124,42 @@ export default async function Team({
                     </td>
                     {canManage ? (
                       <td className="px-4 py-2">
-                        {self || !canChange(m.role) ? null : m.status === "active" ? (
-                          <div className="flex flex-wrap items-end gap-2">
-                            <ActionForm
-                              action={changeRole.bind(null, org, brand, m.id)}
-                              submitLabel="Save role"
-                              variant="secondary"
-                              className="flex items-end gap-2"
-                            >
-                              <Field id={`role-${m.id}`} label="Role">
-                                <Select id={`role-${m.id}`} name="role" defaultValue={m.role}>
-                                  {roles.map((r) => (
-                                    <option key={r.value} value={r.value}>
-                                      {r.label}
-                                    </option>
-                                  ))}
-                                </Select>
-                              </Field>
-                            </ActionForm>
+                        {self || !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
+                          <div className="flex flex-col items-start gap-2">
+                            <Disclosure label="Change rights" openLabel="Close" keepMounted>
+                              <ActionForm
+                                action={changeAccess.bind(null, org, brand, m.id)}
+                                submitLabel="Save rights"
+                                variant="secondary"
+                                className="mt-2 flex min-w-64 flex-col gap-3"
+                              >
+                                <Field id={`role-${m.id}`} label="Role">
+                                  <Select id={`role-${m.id}`} name="role" defaultValue={roleChoice(m)}>
+                                    {roleOptions.map((r) => (
+                                      <option key={r.value} value={r.value}>
+                                        {r.label}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                </Field>
+                                <Segmented
+                                  name="brands"
+                                  legend="Brands"
+                                  defaultValue={m.brand_ids === null ? "all" : "some"}
+                                  options={[
+                                    ...(myBrands === null ? [{ value: "all", label: "All brands" }] : []),
+                                    { value: "some", label: "Only these" },
+                                  ]}
+                                />
+                                <ChipChoice
+                                  name="brand_id"
+                                  legend="Brands they work on"
+                                  hideLegend
+                                  defaultValue={m.brand_ids ?? []}
+                                  options={invitable.map((b) => ({ value: b.id, label: b.name }))}
+                                />
+                              </ActionForm>
+                            </Disclosure>
                             <ActionForm
                               action={setMemberStatus.bind(null, org, brand, m.id, "revoked")}
                               submitLabel="Remove"
@@ -130,7 +188,7 @@ export default async function Team({
           <h2 className="font-medium">Open invitations</h2>
           {invitations.length === 0 ? (
             <EmptyState title="No open invitations">
-              {canManage ? "Invite someone below." : "Owners and admins invite people."}
+              {canManage ? "Invite someone below." : "Super Admins and admins invite people."}
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -164,7 +222,8 @@ export default async function Team({
             <h2 className="font-medium">Invite someone</h2>
             <p className="text-[13px] text-fg-muted">
               You get a link to send them; no email is sent from here yet. They sign in with this email address to
-              accept. Inviting an owner, admin or approver asks you to confirm it&apos;s you with your second factor.
+              accept. Inviting a Super Admin, admin or approver asks you to confirm it&apos;s you with your second factor. To
+              give someone one of your own roles, invite them as a viewer, then change their rights here once they join.
             </p>
             <ActionForm action={invite.bind(null, org, brand)} submitLabel="Create invitation" resetOnSuccess>
               <Field id="invite-email" label="Email">
@@ -218,7 +277,7 @@ export default async function Team({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only owners and admins can invite people or change roles.</p>
+          <p className="text-[13px] text-fg-muted">Only Super Admins and admins can invite people or change rights.</p>
         )}
       </div>
     </>

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
   // A long spec: setup, 90 days of sample orders, four page loads and a second-factor round
@@ -35,7 +35,11 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   await page.waitForURL(/\/sales/);
-  await page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" }).click();
+  // Back on a freshly loaded page: a click before React owns the form is a plain form post,
+  // which shows no result (CI once lost "Key made." this way).
+  const makeKey = page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" });
+  await hydrated(makeKey);
+  await makeKey.click();
   const region = page.getByRole("region", { name: "Send orders from your systems" });
   await expect(region.getByText("Key made.")).toBeVisible();
   await expect(region.getByText("Copy it now: it is not shown again.", { exact: false })).toBeVisible();

@@ -108,8 +108,9 @@ async def _check_objectives(
 
 
 def _check_period(start: date, end: date) -> None:
-    if end <= start:
-        raise ProblemError(422, "invalid_period", "the period must end after it starts")
+    # One day (start == end) is a period too, as for every other dated record.
+    if end < start:
+        raise ProblemError(422, "invalid_period", "the period cannot end before it starts")
 
 
 async def get(session: AsyncSession, brand_id: UUID, strategy_id: UUID) -> MarketingStrategy:

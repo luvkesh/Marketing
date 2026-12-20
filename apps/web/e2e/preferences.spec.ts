@@ -19,7 +19,7 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await page.getByRole("button", { name: "Your account" }).click();
   await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(html).toHaveAttribute("data-theme", "light");
-  await page.getByRole("menuitemradio", { name: "Auto" }).click();
+  await page.getByRole("menuitemradio", { name: "System" }).click();
   await expect(html).not.toHaveAttribute("data-theme");
   await page.keyboard.press("Escape");
 

@@ -152,82 +152,195 @@ export const FAQS: Faq[] = [
 export type VideoPart = { start: number; title: string; text: string; say: string };
 
 /**
- * The product tour video at the top of the page (owner, 2026-12-19: the app screenshot
- * "should be replaced by a video that explain a lot more"; of the first, silent cut: "too
- * slow and has no audio. Add background music and commentary"; of the first voice: "toooooo
- * robotic. It needs to be warm and natural"; of the second: "the voice is good... But add
- * more expressions and excitement to it. It's marketing!"; of the picture: "a bit -
- * low-res"; and once the app had its new look: "use the revised interface as per actual. We
- * have a better calendar interface!"). It was recorded from the app itself on the demo
- * business Sunrise Holidays, the last time on the day in `recorded`: record the picture
- * again after any visible change to the screens it shows. A
- * warm, lively voice talks over quiet music, and each part's short words are written on the
- * picture, so it also works with the sound off, which is how it starts. `mp4` is the sharp
- * file, `width` by `height`, for wide screens; `small` is a lighter copy for phones, which
- * is as sharp as a phone's screen; `webm` is for a browser that cannot play the other two.
- * For each part, `start` is the second it begins, `title` and `text` are the words on the
- * picture, and `say` is what the voice says: the same thing, worded the way a person
- * talks. `say` is the video's text for anyone who cannot watch or hear it. The honesty rule
- * applies here too: the words say only what the screens show. The files are made by the
- * scripts kept with the project's files (landing-video/source), so change the words there
- * and here together. Where the voice and the music come from is written in
- * public/landing/README.md.
+ * The product video at the top of the page. The owner's words, in order (2026-12-19): the app
+ * screenshot "should be replaced by a video that explain a lot more"; of the first, silent
+ * cut: "too slow and has no audio. Add background music and commentary"; of the first voice:
+ * "toooooo robotic. It needs to be warm and natural"; of the second: "the voice is good... But
+ * add more expressions and excitement to it. It's marketing!"; of the picture: "a bit -
+ * low-res"; once the app had its new look: "use the revised interface as per actual. We have
+ * a better calendar interface!". Then, of the 36 second tour (2026-12-20): "The background
+ * music is too kiddish. The video should be: 1. The problems faced by marketing teams 2. The
+ * steps that users need to take to set up the account and on a day-to-day basis or even
+ * weekly basis, how much control can they pass on to AI. 3. The result that they get. The
+ * video right now is just panning still screens. There needs to be a lot more Motion
+ * graphics and show mouse movements and clicks and actions being performed during the
+ * video. The video should still be under 2mins".
+ *
+ * So this cut is a story in three acts, under two minutes: the problem, the steps (set up
+ * once, choose how much the AI does alone, a daily check-in, a weekly look at the numbers)
+ * and the result. Every app scene is a real action on the demo business Sunrise Holidays,
+ * recorded from the app on the day in `recorded`: typing, ticking, a preview, a pause, an
+ * approval, a post dragged to another day. The pointer and its clicks are drawn over those
+ * recordings by the film's own layout, because a recording browser shows no pointer. Record
+ * it again after any visible change to the screens it shows.
+ *
+ * A warm, lively voice talks over quiet music, and each part's short words are written on
+ * the picture, so it also works with the sound off, which is how it starts. `mp4` is the
+ * sharp file, `width` by `height`, for wide screens; `small` is a lighter copy for phones,
+ * which is as sharp as a phone's screen; `webm` is for a browser that cannot play the other
+ * two. For each part, `start` is the second it begins, `title` and `text` are its words as
+ * shown under the video on a phone (the same words as on the picture, or shorter), and
+ * `say` is what the voice says. `say` is the video's text for anyone who cannot watch or
+ * hear it. The honesty rule applies here too: the words say only what the screens show, and
+ * "the result" shows what the app reports on the demo business, never a customer's numbers.
+ * The files are made by the scripts kept with the project's files (landing-video/source),
+ * so change the words there and here together. Where the voice and the music come from is
+ * written in public/landing/README.md.
  */
 export const VIDEO_TOUR = {
-  title: "A quick look inside Super Grow OS",
+  title: `How ${SITE_NAME} works`,
   mp4: "/landing/tour.mp4",
   small: "/landing/tour-small.mp4",
   webm: "/landing/tour.webm",
   poster: "/landing/tour-poster.webp",
   width: 1920,
   height: 1200,
-  seconds: 36,
+  seconds: 110,
   recorded: "2026-12-20",
   parts: [
+    // The problem.
+    { start: 0, title: "Marketing never stops.", text: "Every day brings more to do.", say: "Marketing never stops." },
     {
-      start: 0,
-      title: `Meet ${SITE_NAME}.`,
-      text: "Your AI marketing team.",
-      say: `Meet ${SITE_NAME}, your AI marketing team!`,
+      start: 2.5,
+      title: "So much to do.",
+      text: "A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
+      say: "A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
     },
     {
-      start: 4,
-      title: "Tell it what you want.",
-      text: "Pick your goals in plain words.",
-      say: "Just tell it what you want! Then pick your goals, in plain words.",
+      start: 7.5,
+      title: "Every channel wants something.",
+      text: "Every single day.",
+      say: "Every channel wants something, every single day.",
     },
     {
-      start: 8,
-      title: "One calm home.",
-      text: "See what needs you, at a glance.",
-      say: "You get one calm home, where you see what needs you at a glance.",
+      start: 11.25,
+      title: "What actually worked?",
+      text: "When the month ends, it is hard to say.",
+      say: "And when the month ends, it's hard to say what actually worked.",
+    },
+    { start: 15, title: "There's a calmer way.", text: SITE_NAME, say: "There's a calmer way." },
+    // Step one: set up.
+    {
+      start: 17.5,
+      title: "Step one: set it up, once.",
+      text: "A short, guided setup.",
+      say: "Step one: set it up, once.",
     },
     {
-      start: 12,
-      title: "Your month, planned.",
-      text: "Every post has a day, a channel and a goal.",
-      say: "Your whole month, planned for you! Every post has a day, a channel, and a goal.",
+      start: 20,
+      title: "Tell it about your business.",
+      text: "What you sell, who buys it and where.",
+      say: "Tell it about your business.",
     },
     {
-      start: 16.5,
-      title: "Nothing goes out unchecked.",
-      text: "Every piece is checked against your rules.",
-      say: "And nothing goes out unchecked! Every piece is checked against your own rules first.",
+      start: 26.875,
+      title: "Pick your goals, in plain words.",
+      text: "Tick what marketing should do for you.",
+      say: "Pick your goals, in plain words.",
     },
     {
-      start: 21.5,
+      start: 31.875,
+      title: "Connect the accounts you already use.",
+      text: "It never asks for your passwords.",
+      say: "And connect the accounts you already use. It never asks for your passwords.",
+    },
+    // Step two: how much the AI does alone.
+    {
+      start: 37.5,
+      title: "Step two: your level of control.",
+      text: "Decide how much it does on its own.",
+      say: "Step two: decide how much it does on its own.",
+    },
+    {
+      start: 40.625,
+      title: "Start with suggestions only.",
+      text: "Or let it prepare the work, and ask you first.",
+      say: "Start with suggestions only. Let it prepare the work, and ask you first.",
+    },
+    {
+      start: 45.25,
+      title: "Or let routine work run by itself.",
+      text: "Always inside your rules and budgets.",
+      say: "Or let routine work run by itself, inside your rules and budgets.",
+    },
+    {
+      start: 49.375,
+      title: "See what changes before you save.",
+      text: "A preview comes first, every time.",
+      say: "You see exactly what changes, before anything is saved.",
+    },
+    {
+      start: 56.25,
+      title: "One button pauses everything.",
+      text: "Nothing new goes out until you lift the pause.",
+      say: "And one button pauses everything.",
+    },
+    // Step three: every day.
+    {
+      start: 60,
+      title: "Step three: your daily check-in.",
+      text: "Open Home and see what is waiting.",
+      say: "Step three: your daily check-in.",
+    },
+    {
+      start: 62.5,
+      title: "Open Home. See what's waiting.",
+      text: "Your AI team plans, writes and checks the work.",
+      say: "Your AI team plans, writes and checks the work. You open Home, and see what's waiting.",
+    },
+    {
+      start: 68.125,
+      title: "Approve with one click.",
+      text: "It goes ahead exactly as shown.",
+      say: "Read it, and approve with one click.",
+    },
+    {
+      start: 74.375,
+      title: "Another day? Just drag it.",
+      text: "The post keeps its time.",
+      say: "Want a post on another day? Just drag it.",
+    },
+    // Step four: every week.
+    {
+      start: 80,
+      title: "Every week: look at the numbers.",
+      text: "Each number's trend, week by week.",
+      say: "And once a week, look at the numbers.",
+    },
+    {
+      start: 82.5,
+      title: "Straight from your own accounts.",
+      text: "Every number shows how it was worked out.",
+      say: "They come straight from your own accounts, and every one shows how it was worked out.",
+    },
+    // The result.
+    { start: 90, title: "The result?", text: "Here is what you get.", say: "The result?" },
+    {
+      start: 91.875,
+      title: "A whole month, planned.",
+      text: "Every post has a day and a channel.",
+      say: "A whole month, planned.",
+    },
+    {
+      start: 94.375,
+      title: "Every post, checked before it goes out.",
+      text: "Against your own rules.",
+      say: "Every post, checked before it goes out.",
+    },
+    {
+      start: 97.5,
       title: "Numbers you can trust.",
-      text: "Straight from your own accounts.",
-      say: "The numbers? Ones you can trust, straight from your own accounts!",
+      text: "With how each one was worked out.",
+      say: "Numbers you can trust.",
     },
     {
-      start: 25.5,
-      title: "You stay in charge.",
-      text: "Set how much the AI does alone, and pause it any time.",
-      say: "And you always stay in charge! Decide how much the AI does on its own, and pause it whenever you like.",
+      start: 100,
+      title: "A quiet Home that says: all clear.",
+      text: "Nothing needs you right now.",
+      say: "And a quiet Home, that says: all clear.",
     },
     {
-      start: 32,
+      start: 103.75,
       title: "Marketing that runs itself.",
       text: SITE_NAME,
       say: `${SITE_NAME}. Marketing that runs itself!`,

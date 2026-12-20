@@ -75,7 +75,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT36S",
+      duration: "PT110S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-20T00:00:00+05:30",
     });
@@ -86,11 +86,21 @@ describe("landing page search data", () => {
   it("keeps the tour video light, in order and honest", () => {
     // The page must stay fast: a video file is only fetched when the video is watched. The sharp
     // file goes to wide screens only; the phone copy, the spare format and the first picture stay small.
+    // The limits are bytes for each second of film, and they are the ones the 36-second tour was held
+    // to (6 MB sharp, 2 MB phone and spare). The owner then asked for a story of up to two minutes, so
+    // the files are longer and heavier, but a second of film may not cost more than it did. The whole
+    // film has a ceiling too, so a longer cut cannot grow without anyone deciding it.
     const read = (file: string) => readFileSync(path.join(process.cwd(), "public", file));
     const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
-    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(6_000_000);
-    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(2_000_000);
-    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(2_000_000);
+    const SHARP_BYTES_A_SECOND = 6_000_000 / 36;
+    const SMALL_BYTES_A_SECOND = 2_000_000 / 36;
+    expect(VIDEO_TOUR.seconds).toBeLessThan(120);
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SHARP_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
+    expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(14_000_000);
+    expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(6_000_000);
+    expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(6_000_000);
     expect(size(VIDEO_TOUR.poster)).toBeLessThanOrEqual(120_000);
     // The owner found a 1600-wide film "a bit low-res": the sharp file is as large as the page says,
     // and the phone copy is the same shape. An MP4 keeps the picture's size 24 bytes into the "avc1"
@@ -110,6 +120,17 @@ describe("landing page search data", () => {
     expect(holds(VIDEO_TOUR.mp4, "mp4a")).toBe(true);
     expect(holds(VIDEO_TOUR.small, "mp4a")).toBe(true);
     expect(holds(VIDEO_TOUR.webm, "OpusHead")).toBe(true);
+    // The limits for each second lean on the length the page states, so the files must really be that
+    // long: an MP4 keeps its time scale and its length in the "mvhd" box.
+    const length = (file: string) => {
+      const bytes = read(file);
+      const at = bytes.indexOf(Buffer.from("mvhd", "latin1")) + 4;
+      return bytes.readUInt8(at) === 1
+        ? Number(bytes.readBigUInt64BE(at + 24)) / bytes.readUInt32BE(at + 20)
+        : bytes.readUInt32BE(at + 16) / bytes.readUInt32BE(at + 12);
+    };
+    expect(Math.abs(length(VIDEO_TOUR.mp4) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
+    expect(Math.abs(length(VIDEO_TOUR.small) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
 
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
@@ -126,12 +147,14 @@ describe("landing page search data", () => {
   });
 
   it("knows which part of the video is on screen", () => {
-    expect(videoPartAt(0)?.title).toBe("Meet Super Grow OS.");
-    expect(videoPartAt(3.99)?.title).toBe("Meet Super Grow OS.");
-    expect(videoPartAt(4)?.title).toBe("Tell it what you want.");
-    expect(videoPartAt(8)?.title).toBe("One calm home.");
-    expect(videoPartAt(30)?.title).toBe("You stay in charge.");
-    expect(videoPartAt(35.9)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(0)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(2.49)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(2.5)?.title).toBe("So much to do.");
+    expect(videoPartAt(20)?.title).toBe("Tell it about your business.");
+    expect(videoPartAt(47)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(70)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(85)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(109.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

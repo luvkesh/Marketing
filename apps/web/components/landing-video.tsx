@@ -19,9 +19,10 @@ function wantsCalm(): boolean {
 }
 
 /**
- * The product tour at the top of the landing page (lib/site.ts VIDEO_TOUR): a short video of
- * the app itself. A warm voice talks over quiet music, and each part's short words are
- * written on the picture.
+ * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): under two
+ * minutes, telling the problem, the steps and the result, with real actions recorded in the
+ * app itself. A warm voice talks over quiet music, and each part's short words are written
+ * on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
  * image, so the page paints as fast as it did with the screenshot. The video file is not
@@ -188,11 +189,14 @@ export function LandingVideo() {
       <figcaption>
         {/* On a phone the words on the picture are too small to read, so they are repeated here. */}
         <p className="sg-muted mx-auto mt-5 min-h-[4.25rem] max-w-md text-[15px] leading-snug md:hidden" aria-hidden="true">
-          <span className="sg-video-now font-semibold">{now ? now.title : "A quick look inside."}</span>{" "}
+          <span className="sg-video-now font-semibold">{now ? now.title : "See how it works."}</span>{" "}
           {now ? now.text : "Press play to watch."}
         </p>
         <div className="sr-only">
-          <p>{VIDEO_TOUR.title}: a short video of the app on a demo business, with a voice and music. What the voice says:</p>
+          <p>
+            {VIDEO_TOUR.title}: a video of under two minutes, with a voice and music. It tells the problem, the steps and
+            the result, and its app scenes are real actions on a demo business. What the voice says:
+          </p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (
               <li key={item.start}>{item.say}</li>

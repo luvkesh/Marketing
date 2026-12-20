@@ -6,6 +6,7 @@
 import type { NavIcon } from "@/lib/nav";
 
 export const ART = [
+  "ai-team",
   "alarm-clock",
   "archive",
   "badge-check",
@@ -135,7 +136,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   pauses: "circle-pause",
   policies: "scroll-text",
   workflows: "list-checks",
-  workforce: "bot",
+  workforce: "ai-team",
 
   integrations: "plug",
   team: "handshake",

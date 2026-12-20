@@ -35,6 +35,7 @@ from mos.integrations import worker
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
+from mos.plans import features
 from mos.reputation.models import (
     MAX_REPLY,
     MAX_REPLY_ATTEMPTS,
@@ -92,6 +93,7 @@ async def request(
     text: str,
     idempotency_key: str,
 ) -> Requested:
+    await features.require(session, ctx.org_id, "insights")
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person writes and sends a reply")
     text = text.strip()

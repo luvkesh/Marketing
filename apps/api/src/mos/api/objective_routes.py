@@ -13,6 +13,7 @@ from mos.api import crud
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.core.money import CurrencyCode
 from mos.measurement.registry import registry
 from mos.objectives import service as svc
 from mos.objectives.models import CATEGORIES, BusinessObjective
@@ -54,20 +55,26 @@ class ObjectiveIn(BaseModel):
         return fields
 
 
+# The columns are NUMERIC(20, 6): a larger value (1e30) was a server error when stored.
+Amount = Annotated[Decimal, Field(max_digits=20, decimal_places=6, allow_inf_nan=False)]
+
+
 class TargetIn(BaseModel):
     kpi_key: str
     is_primary: bool = False
-    baseline_value: Decimal | None = None
+    baseline_value: Amount | None = None
     baseline_period_start: date | None = None
     baseline_period_end: date | None = None
     baseline_unavailable_reason: str | None = Field(default=None, max_length=300)
-    target_value: Decimal
-    floor_value: Decimal | None = None
-    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    target_value: Amount
+    floor_value: Amount | None = None
+    currency: CurrencyCode | None = None
 
 
 class TargetOut(TargetIn):
     model_config = ConfigDict(from_attributes=True)
+    # What is stored is shown as it is, even a code saved before codes were checked.
+    currency: str | None = None
     id: UUID
     kpi_version: int
 

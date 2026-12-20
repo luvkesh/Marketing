@@ -90,19 +90,45 @@ export type HubChannel = {
   soon?: true;
 };
 
-/** The fix: Super Grow OS in the middle, every channel branching out (owner, 2026-12-20). */
+/** The fix: AutoGrow X in the middle, every channel branching out (owner, 2026-12-20). */
 export const HUB: HubChannel[] = [
   { name: "YouTube", logo: "youtube", where: { file: "publishing/capabilities.py", has: '"youtube"' } },
   { name: "Instagram", logo: "instagram", where: { file: "connectors/instagram/__init__.py", has: "" } },
   { name: "LinkedIn", logo: "linkedin", where: { file: "publishing/capabilities.py", has: '"linkedin"' } },
   { name: "Website", icon: "globe", where: { file: "connectors/pages.py", has: "" } },
-  { name: "Snapchat", logo: "snapchat", soon: true },
   { name: "Facebook", logo: "facebook", where: { file: "connectors/facebook_pages/__init__.py", has: "" } },
   { name: "WhatsApp", logo: "whatsapp", where: { file: "connectors/whatsapp_cloud/__init__.py", has: "" } },
   { name: "X", logo: "x", where: { file: "publishing/capabilities.py", has: '"x"' } },
-  { name: "Threads", logo: "threads", soon: true },
   { name: "Discord", logo: "discord", where: { file: "connectors/simulated/community_posting.py", has: "simulated_discord" } },
   { name: "Google Business", logo: "google", where: { file: "connectors/simulated/listing.py", has: "Google Business Profile" } },
+  // The rest of the owner's list (2026-12-20): every platform, each marked "Soon" until a
+  // connector reaches it. A name with no logo in lib/channel-brands.ts shows its initial.
+  { name: "Threads", logo: "threads", soon: true },
+  { name: "TikTok", logo: "tiktok", soon: true },
+  { name: "Snapchat", logo: "snapchat", soon: true },
+  { name: "Pinterest", logo: "pinterest", soon: true },
+  { name: "Reddit", logo: "reddit", soon: true },
+  { name: "Quora", logo: "quora", soon: true },
+  { name: "Messenger", logo: "messenger", soon: true },
+  { name: "Telegram", logo: "telegram", soon: true },
+  { name: "Signal", logo: "signal", soon: true },
+  { name: "Viber", logo: "viber", soon: true },
+  { name: "LINE", logo: "line", soon: true },
+  { name: "Twitch", logo: "twitch", soon: true },
+  { name: "Tumblr", logo: "tumblr", soon: true },
+  { name: "Bluesky", logo: "bluesky", soon: true },
+  { name: "Mastodon", logo: "mastodon", soon: true },
+  { name: "Picsart", logo: "picsart", soon: true },
+  { name: "Josh", soon: true },
+  { name: "Likee", soon: true },
+  { name: "WeChat", logo: "wechat", soon: true },
+  { name: "Weibo", logo: "weibo", soon: true },
+  { name: "Douyin", logo: "douyin", soon: true },
+  { name: "Kuaishou", logo: "kuaishou", soon: true },
+  { name: "Xiaohongshu", logo: "xiaohongshu", soon: true },
+  { name: "QQ", logo: "qq", soon: true },
+  { name: "Qzone", logo: "qzone", soon: true },
+  { name: "Tieba", soon: true },
 ];
 
 /** "May 2025" from "2025-05". */
@@ -114,3 +140,38 @@ export function monthYear(date: string): string {
     timeZone: "UTC",
   });
 }
+
+/**
+ * How it works, told as the landing film tells it (owner, 2026-12-20: "The homepage should also
+ * be the same story. A bit more expanded. And interactive."): set it up once, decide how much it
+ * does alone, check in each day, look at the numbers each week. `id` is the section's id on the
+ * page (step-<id>), which the audio tour also uses.
+ */
+export type JourneyStep = { id: string; label: string; title: string; lead: string };
+
+export const JOURNEY: JourneyStep[] = [
+  {
+    id: "setup",
+    label: "Step one",
+    title: "Set it up, once.",
+    lead: "Give it your website and your Instagram page. Your AI team reads your site and fills in the answers. You just check them, pick your goals and connect your accounts.",
+  },
+  {
+    id: "control",
+    label: "Step two",
+    title: "Decide how much it does on its own.",
+    lead: "Start with suggestions only. Let it prepare the work and ask you first. Or let routine work run by itself, inside your rules and budgets.",
+  },
+  {
+    id: "daily",
+    label: "Step three",
+    title: "Your daily check-in.",
+    lead: "Your AI team plans, writes and checks the work. You open Home and see what's waiting. Read the post exactly as it will go out, and approve it with one click.",
+  },
+  {
+    id: "weekly",
+    label: "Every week",
+    title: "Look at the numbers.",
+    lead: "See what's growing, and what isn't. Every number comes straight from your own accounts, and shows how it was worked out.",
+  },
+];

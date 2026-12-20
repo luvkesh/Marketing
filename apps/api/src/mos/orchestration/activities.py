@@ -55,6 +55,7 @@ from mos.orchestration import (
     assistant_turn,
     community_triage,
     content_production,
+    draft_notes,
     month_kit,
     monthly_plan,
     opportunity_suggestion,
@@ -91,6 +92,8 @@ from mos.orchestration.types import (
     ContentProductionStep,
     DataExportReport,
     DataExportRequest,
+    DraftNotesRunRequest,
+    DraftNotesStep,
     DueOrganizations,
     FreshnessOutcome,
     GraphRequest,
@@ -834,6 +837,41 @@ class OpportunitySuggestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await opportunity_suggestion.fail(session, ctx, request, reason)
+
+
+@dataclass
+class DraftNotesActivities:
+    """The opportunity suggestion's database steps (draft_notes.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="draft_notes_prepare")
+    async def prepare(self, request: DraftNotesRunRequest) -> DraftNotesStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await draft_notes.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="draft_notes_record")
+    async def record(self, request: DraftNotesRunRequest, task_id: UUID) -> DraftNotesStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await draft_notes.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="draft_notes_fail")
+    async def fail(self, request: DraftNotesRunRequest, reason: str) -> DraftNotesStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await draft_notes.fail(session, ctx, request, reason)
 
 
 @dataclass

@@ -197,6 +197,8 @@ export default async function AdaptationPage({
             me={me.id}
             canWrite={canWrite}
             canApprove={canApprove}
+            aiCanHandle={noted.ai_can_handle}
+            runs={noted.runs}
           />
           <PostPreview
             brandName={brandRow.name}
@@ -318,7 +320,7 @@ export default async function AdaptationPage({
               canSubmit={SUBMITTER_ROLES.includes(role)}
             />
           ) : null}
-          <QaPanel reviews={reviews} />
+          <QaPanel reviews={reviews} timeZone={brandRow.timezone} />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

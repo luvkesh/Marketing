@@ -40,8 +40,8 @@ export function actionLabel(actionType: string): string {
 }
 
 /** Agents are named by definition and version ("d6.channel_specialist@1" → "Channel specialist (AI, version 1)"). */
-export function requesterLabel(type: string, ref: string): string {
-  if (type !== "agent") return "A person";
+export function requesterLabel(type: string, ref: string, meId?: string): string {
+  if (type !== "agent") return meId !== undefined && ref === meId ? "You" : "A person";
   const [id, version] = ref.split("@");
   return version ? `${agentName(id!)} (AI, version ${version})` : `${agentName(ref)} (AI)`;
 }
@@ -72,6 +72,7 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   const v = Array.isArray(value) ? value[0] : value;
   if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
   if (v === "rejected") return "Rejected. It will not go ahead.";
+  if (v === "digest-on") return "Done. You will get an email on each day that something waits for you.";
   const together = /^together-(\d{1,2})$/.exec(v ?? "");
   if (together) {
     const n = Number(together[1]);
@@ -129,3 +130,14 @@ export const TOGETHER_MAX = 20;
 export function tickedApprovals(form: FormData): string[] {
   return [...new Set(form.getAll("approval").filter((v): v is string => typeof v === "string" && v !== ""))];
 }
+
+/**
+ * The person who asked for an action never decides it (creator is not the final
+ * reviewer): the workflow refuses, so their own request offers no Approve or Reject.
+ */
+export function ownRequest(request: { requester_type: string; requester_ref: string }, meId: string): boolean {
+  return request.requester_type === "user" && request.requester_ref === meId;
+}
+
+/** Shown in place of the decision forms on a person's own request. */
+export const OWN_REQUEST_NOTE = "You asked for this, so someone else on your team approves or rejects it.";

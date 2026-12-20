@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { tagsOf } from "@/lib/contacts";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { count } from "@/lib/numbers";
 import { withOffset } from "@/lib/publishing";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/email`;
@@ -79,8 +80,8 @@ export async function sendCampaign(
   const row = result.data;
   if (row.status === "failed") return { error: row.reason ?? "Your rules, AI permissions or pause settings did not allow this send." };
   if (row.status === "awaiting_approval") return { ok: "Waiting for approval: it is sent once someone approves it." };
-  if (row.send_at) return { ok: `Scheduled for ${row.recipient_count.toLocaleString("en-IN")} recipients.` };
-  return { ok: `Queued for ${row.recipient_count.toLocaleString("en-IN")} recipients. It goes out in batches.` };
+  if (row.send_at) return { ok: `Scheduled for ${count(row.recipient_count)} recipients.` };
+  return { ok: `Queued for ${count(row.recipient_count)} recipients. It goes out in batches.` };
 }
 
 /** Sends one copy to the person asking, at their own sign-in address. */

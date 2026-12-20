@@ -3,7 +3,8 @@ import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import { DocumentUpload } from "@/components/document-upload";
 import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
-import { formatBytes, STATUS_TONE } from "@/lib/knowledge";
+import { formatBytes, reasonLabel, SCAN_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/knowledge";
+import { can, roleIn } from "@/lib/roles";
 
 import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
 
@@ -17,11 +18,15 @@ export default async function KnowledgeDocuments({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}/knowledge`;
   const client = await api(base);
-  const documents = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [documents, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canWrite = can(roleIn(me, org), "knowledge.write");
   return (
     <>
       <PageHeader
@@ -59,17 +64,20 @@ export default async function KnowledgeDocuments({
                     </td>
                     <td className="px-4 py-2 tabular-nums text-fg-muted">{formatBytes(d.size_bytes)}</td>
                     <td className="px-4 py-2">
-                      <Badge tone={STATUS_TONE[d.status] ?? "neutral"}>{d.status.replaceAll("_", " ")}</Badge>
+                      <Badge tone={STATUS_TONE[d.status] ?? "neutral"}>{STATUS_LABEL[d.status] ?? d.status.replaceAll("_", " ")}</Badge>
                       {d.status_reason ? (
-                        <p className="mt-0.5 text-[12px] text-fg-muted">{d.status_reason.replaceAll("_", " ")}</p>
+                        <p className="mt-0.5 text-[12px] text-fg-muted">{reasonLabel(d.status_reason)}</p>
                       ) : null}
                     </td>
                     <td className="px-4 py-2">
-                      {d.scan_status === "not_scanned" ? (
+                      {d.scan_status === "pending" && ["rejected", "failed"].includes(d.status) ? (
+                        // Refused before the virus check ran: it never will.
+                        <span className="text-[13px] text-fg-muted">Not needed</span>
+                      ) : d.scan_status === "not_scanned" ? (
                         <Badge tone="warning">Not checked (local setup)</Badge>
                       ) : (
                         <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
-                          {d.scan_status}
+                          {SCAN_LABEL[d.scan_status] ?? d.scan_status}
                         </Badge>
                       )}
                     </td>
@@ -86,6 +94,7 @@ export default async function KnowledgeDocuments({
             </table>
           )}
         </Card>
+        {canWrite ? (
         <Card>
           <h2 className="mb-4 font-medium">Upload a document</h2>
           <DocumentUpload
@@ -98,6 +107,7 @@ export default async function KnowledgeDocuments({
             }}
           />
         </Card>
+        ) : null}
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { Inbox } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -14,6 +15,8 @@ import {
   outcomeLink,
   outcomeText,
   requesterLabel,
+  ownRequest,
+  OWN_REQUEST_NOTE,
   STATUS_LABEL,
   STATUS_TONE,
   statusFrom,
@@ -23,9 +26,13 @@ import {
 } from "@/lib/approvals";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
+import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { dateTime } from "@/lib/when";
 
-import { approveTogether, decideApproval } from "./actions";
+import { approveTogether, decideApproval, emailMeDaily } from "./actions";
+
+// The API's most per page. More than this many is rare, and the page says so.
+const SHOWN_MAX = 200;
 
 const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
 
@@ -47,7 +54,7 @@ export default async function Approvals({
     client.GET("/api/v1/me").then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { path: { org_id: org, brand_id: brand }, query: { status } },
+        params: { path: { org_id: org, brand_id: brand }, query: { status, limit: SHOWN_MAX } },
       })
       .then((r) => data(r)),
   ]);
@@ -55,8 +62,22 @@ export default async function Approvals({
   const canDecide = DECIDING_ROLES.includes(role);
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
-  const together = canDecide && approvals.filter((a) => a.status === "pending" && a.low_risk).length >= 2;
+  const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
+  const together =
+    canDecide && approvals.filter((a) => a.status === "pending" && a.low_risk && !mine(a)).length >= 2;
   const when = (iso: string) => dateTime(iso, timeZone);
+  // The daily email is a person's own schedule: offered to those who may decide, and only
+  // where this site can send it.
+  const path = { org_id: org, brand_id: brand };
+  const [kinds, tasks] = canDecide
+    ? await Promise.all([
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
+      ])
+    : [[], []];
+  const digestKind = kinds.find((k) => k.key === "approval_digest");
+  const digest = myDigest(tasks, me.id);
+  const offerDigest = status === "pending" && Boolean(digestKind?.can_manage && digestKind.available);
 
   return (
     <>
@@ -81,7 +102,7 @@ export default async function Approvals({
           <Card>
             <EmptyState
               icon={Inbox}
-              title={status === "pending" ? "Nothing is waiting for approval" : `No ${STATUS_LABEL[status].toLowerCase()} requests`}
+              title={status === "pending" ? "Nothing is waiting for approval" : `Nothing under “${STATUS_LABEL[status]}”`}
             >
               When the AI prepares something its permissions do not let it do alone, it waits here for you.
             </EmptyState>
@@ -104,6 +125,42 @@ export default async function Approvals({
             />
           </Card>
         ) : null}
+        {offerDigest ? (
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <Art name="mail" size={48} className="size-12 shrink-0" />
+              <div>
+                <h2 className="font-medium">Get this list by email</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {digest
+                    ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
+                    : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
+                </p>
+              </div>
+            </div>
+            {digest ? (
+              <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                Change the time or turn it off
+              </Link>
+            ) : (
+              <ActionForm
+                action={emailMeDaily.bind(null, org, brand)}
+                submitLabel="Email me every day"
+                className="flex flex-wrap items-end gap-3"
+              >
+                <Field id="digest-time" label="At what time">
+                  <Input id="digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                </Field>
+              </ActionForm>
+            )}
+          </Card>
+        ) : null}
+        {approvals.length >= SHOWN_MAX ? (
+          <InlineAlert
+            tone="warning"
+            title={`Showing the ${SHOWN_MAX} newest requests. Decide some to see the older ones, which expire first.`}
+          />
+        ) : null}
         {approvals.map((a) => {
           const request = a.action_request;
           const label = actionName(request.action_type);
@@ -122,7 +179,7 @@ export default async function Approvals({
               </div>
               <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
                 <dt className="text-fg-muted">Asked by</dt>
-                <dd>{requesterLabel(request.requester_type, request.requester_ref)}</dd>
+                <dd>{requesterLabel(request.requester_type, request.requester_ref, me.id)}</dd>
                 {request.estimated_cost_minor !== null && request.currency ? (
                   <>
                     <dt className="text-fg-muted">Estimated cost</dt>
@@ -208,14 +265,16 @@ export default async function Approvals({
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
                 <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+              ) : a.status === "pending" && mine(a) ? (
+                <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
               ) : null}
-              {together && a.status === "pending" && a.low_risk ? (
+              {together && a.status === "pending" && a.low_risk && !mine(a) ? (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" form={TOGETHER_FORM} name="approval" value={a.id} className="size-4" />
                   Tick to approve with others
                 </label>
               ) : null}
-              {a.status === "pending" && canDecide ? (
+              {a.status === "pending" && canDecide && !mine(a) ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <ActionForm
                     action={decideApproval.bind(null, org, brand, a.id, "approve")}

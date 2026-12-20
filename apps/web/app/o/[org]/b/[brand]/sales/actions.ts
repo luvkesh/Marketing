@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
+import { defaultCallingCode } from "@/lib/preferences-server";
 import { importDetails } from "@/lib/sales";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/sales`;
@@ -17,7 +18,7 @@ export async function importSales(org: string, brand: string, _prev: FormState, 
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: { kind, csv, default_calling_code: "91" },
+    body: { kind, csv, default_calling_code: await defaultCallingCode(client, org) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));

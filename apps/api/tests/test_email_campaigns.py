@@ -422,6 +422,19 @@ async def test_a_cancelled_campaign_sends_no_more(
     assert problem(again) == (409, "not_cancellable")
 
 
+async def test_a_draft_can_be_cancelled_and_is_never_sent(t: Team, test_db: DbHandles) -> None:
+    account = await connect(t, "simulated_email", f"news-{uuid4().hex[:8]}")
+    await contact(t, "asha@example.test")
+    row = await campaign(t, await email_adaptation(t, test_db), account)
+    assert row["status"] == "draft"
+    r = await t.call("marketer", "POST", f"/email-campaigns/{row['id']}/cancel")
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["counts"]["skipped"]) == ("cancelled", 0)
+    assert (await ask(t, row)).status_code == 409
+    again = await t.call("marketer", "POST", f"/email-campaigns/{row['id']}/cancel")
+    assert problem(again) == (409, "not_cancellable")
+
+
 async def test_campaigns_stay_in_their_organization_and_messages_move_only_forward(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
 ) -> None:

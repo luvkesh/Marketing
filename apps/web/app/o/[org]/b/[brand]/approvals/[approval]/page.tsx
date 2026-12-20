@@ -7,6 +7,8 @@ import {
   contentEntries,
   DECIDING_ROLES,
   requesterLabel,
+  ownRequest,
+  OWN_REQUEST_NOTE,
   STATUS_LABEL,
   STATUS_TONE,
   timeLeft,
@@ -60,7 +62,7 @@ export default async function ApprovalRequest({
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
             <dt className="text-fg-muted">Asked by</dt>
-            <dd>{requesterLabel(request.requester_type, request.requester_ref)}</dd>
+            <dd>{requesterLabel(request.requester_type, request.requester_ref, me.id)}</dd>
             {request.estimated_cost_minor !== null && request.currency ? (
               <>
                 <dt className="text-fg-muted">Estimated cost</dt>
@@ -97,6 +99,8 @@ export default async function ApprovalRequest({
             <InlineAlert tone="info" title={`This request is ${STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : !canDecide ? (
             <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+          ) : ownRequest(request, me.id) ? (
+            <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
           ) : (
             <div className="flex flex-col gap-4">
               <ActionForm

@@ -189,7 +189,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     assert run.result_ref_type == "results_report"
     assert run.result == (
         f"Saved the results report for {start.day} {start:%B %Y} to {end.day} {end:%B %Y} "
-        "(3 KPIs, 1 unavailable)."
+        "(3 numbers, 1 unavailable)."
     )
     # Once per due time: running it again, or looking again, does nothing.
     async with tenant_session(system(b), test_db.app_maker) as s:
@@ -235,7 +235,7 @@ async def test_a_weekly_results_report_keeps_what_measurement_computed(
     )
     assert engaged["reason"]
     assert report["summary"] == (
-        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 KPIs, "
+        f"Results for {start.day} {start:%B %Y} to {end.day} {end:%B %Y}: 3 numbers, "
         "2 with a value, 1 unavailable."
     )
     # Each number is the calculation measurement stored, with its provenance.
@@ -620,12 +620,13 @@ async def test_the_kind_s_permission_decides_who_manages_a_task(
 
     kinds = (await client.get(f"{base(b)}/scheduled-task-kinds", headers=auth(viewer))).json()
     assert {k["key"]: k["can_manage"] for k in kinds} == {
+        "approval_digest": False,
         "research_question": False,
         "results_report": True,
         "trend_check": False,
         "weekly_review": True,
     }
-    assert kinds[1]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
+    assert kinds[2]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
     # A viewer reads tasks and may set up a results report or a weekly review
     # (analytics.read), nothing else.
     listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()

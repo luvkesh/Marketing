@@ -126,8 +126,26 @@ variable "anthropic_api_key" {
   sensitive   = true
 }
 
+variable "api_desired_count" {
+  description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
+  type        = number
+  default     = 2
+}
+
 variable "worker_desired_count" {
   description = "Tasks per worker pool and for the outbox relay."
   type        = number
   default     = 1
+}
+
+variable "notice_email_from" {
+  description = "Address the product's own notices (the daily approval digest) are sent from, at a domain verified in this account's Amazon SES. Empty: none are sent."
+  type        = string
+  default     = ""
+}
+
+variable "notice_email_region" {
+  description = "Region of that SES identity. Empty: the deployment's region."
+  type        = string
+  default     = ""
 }

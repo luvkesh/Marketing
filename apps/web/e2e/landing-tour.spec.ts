@@ -66,7 +66,7 @@ test("landing page audio tour: silent until asked, then plays each part as the v
 
   // Each part plays when its own heading scrolls into view, wherever it is in the tour.
   const pain = TOUR.findIndex((s) => s.target === "pain-title");
-  const plan = TOUR.findIndex((s) => s.target === "feature-plan");
+  const plan = TOUR.findIndex((s) => s.target === "step-setup-title");
   await scrollTo(page, "pain-title");
   await expect(player).toContainText(`${pain + 1} of ${TOUR.length}`);
   await expect.poll(async () => (await played(page)).at(-1)).toBe(audio(pain));
@@ -82,7 +82,7 @@ test("landing page audio tour: silent until asked, then plays each part as the v
   // While paused, scrolling plays nothing; resuming plays the part now in view.
   await page.getByRole("button", { name: "Pause the tour" }).click();
   const before = (await played(page)).length;
-  await scrollTo(page, "feature-plan");
+  await scrollTo(page, "step-setup-title");
   await expect(player).toContainText(`${plan + 1} of ${TOUR.length}`);
   await page.waitForTimeout(300);
   expect((await played(page)).length).toBe(before);

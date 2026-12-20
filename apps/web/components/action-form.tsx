@@ -25,6 +25,7 @@ export function ActionForm({
   onSuccess,
   bar,
   id,
+  also,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -39,6 +40,11 @@ export function ActionForm({
   bar?: { start?: ReactNode; end?: ReactNode };
   /** Lets fields elsewhere on the page join this form (their `form` attribute). */
   id?: string;
+  /**
+   * More buttons that send the same fields with one more value (`name=value`), e.g. "I sent
+   * it" beside "Save the message", so what was typed goes with either button.
+   */
+  also?: { label: string; name: string; value: string; variant?: "primary" | "secondary" | "danger" }[];
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -57,14 +63,16 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   // A form that is only a button (Pause, Check now) sits in a row with other things: its result
   // goes beside the button as one short line, so the row keeps its shape.
-  const lone = !children && !bar && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;
+  const lone = !children && !bar && !also && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;
   return (
     <form
       id={id}
       ref={ref}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
+        // The button pressed adds its own name and value (one of `also`).
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        const data = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement ? submitter : null);
         startTransition(() => formAction(data));
       }}
       className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}
@@ -96,7 +104,18 @@ export function ActionForm({
               ) : null}
             </InlineAlert>
           ) : null}
-          {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
+          {state.ok ? (
+            <InlineAlert tone="success" title={state.ok}>
+              {/* A success can carry details too, e.g. an import's skipped rows and counts. */}
+              {state.details?.length ? (
+                <ul className="list-disc pl-5">
+                  {state.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </InlineAlert>
+          ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
           {children}
           {(() => {
@@ -110,6 +129,15 @@ export function ActionForm({
                 {bar.end}
                 {button}
               </StepBar>
+            ) : also ? (
+              <div className="flex flex-wrap gap-2">
+                {button}
+                {also.map((b) => (
+                  <Button key={b.value} type="submit" name={b.name} value={b.value} variant={b.variant ?? "secondary"} disabled={pending}>
+                    {b.label}
+                  </Button>
+                ))}
+              </div>
             ) : (
               <div>{button}</div>
             );

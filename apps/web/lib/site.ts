@@ -3,13 +3,13 @@
  * what the app does today: no customer counts, ratings or results that were not measured.
  */
 
-export const SITE_NAME = "Super Grow OS";
+export const SITE_NAME = "AutoGrow X";
 
 export const SITE_TITLE =
-  "Super Grow OS: AI marketing that runs itself";
+  "AutoGrow X: AI marketing that runs itself";
 
 export const SITE_DESCRIPTION =
-  "Set a goal and a budget. Super Grow OS plans, creates, publishes, advertises and improves " +
+  "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
   "your marketing day and night, on its own, inside the limits you set.";
 
 export const SITE_KEYWORDS = [
@@ -55,13 +55,12 @@ export const PRIVATE_PATHS = [
 
 export type Pain = { pain: string; icon: string };
 
-/** What a full-time marketer does every day (the owner's words, 2026-12-20). */
+/** The daily work that never stops, as the landing film says it (2026-12-20). */
 export const PAINS: Pain[] = [
-  { pain: "Post at the right time", icon: "alarm-clock" },
-  { pain: "Keep an eye on advertising money", icon: "banknote-arrow-up" },
-  { pain: "Stay ahead of festivals, trends and launches", icon: "party-popper" },
-  { pain: "Respond to customers", icon: "messages-square" },
-  { pain: "Track performance and prepare reports", icon: "chart-column" },
+  { pain: "A post to write", icon: "notebook-pen" },
+  { pain: "Comments to answer", icon: "messages-square" },
+  { pain: "Ads to watch", icon: "megaphone" },
+  { pain: "A website to keep fresh", icon: "globe" },
 ];
 
 export type Art = "plan" | "create" | "publish" | "ads" | "results";
@@ -111,7 +110,7 @@ export type Faq = { question: string; answer: string };
 
 export const FAQS: Faq[] = [
   {
-    question: "What is Super Grow OS?",
+    question: "What is AutoGrow X?",
     answer:
       "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes, runs ads and measures results inside them.",
   },
@@ -398,13 +397,19 @@ export const TOUR: TourStep[] = [
   {
     target: "hero-title",
     label: "Welcome",
-    say: "Welcome to Super Grow OS, your entire marketing department, on autopilot! You set the goals and the budgets, and your AI team takes care of everything else.",
+    say: "Welcome to AutoGrow X, your entire marketing department, on autopilot! You set the goals and the budgets, and your AI team takes care of everything else.",
     audio: "/landing/tour/welcome.mp3",
+  },
+  {
+    target: "pain-title",
+    label: "The problem",
+    say: "Marketing never stops. A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
+    audio: "/landing/tour/never-stops.mp3",
   },
   {
     target: "everywhere-title",
     label: "Everywhere",
-    say: "Here's the thing. Your customers are everywhere: Instagram, Facebook, YouTube, LinkedIn, Google, WhatsApp and your website. And every channel wants different content and attention!",
+    say: "Every channel wants something, every single day. And when the month ends, it's hard to say what actually worked.",
     audio: "/landing/tour/everywhere.mp3",
   },
   {
@@ -414,58 +419,52 @@ export const TOUR: TourStep[] = [
     audio: "/landing/tour/research.mp3",
   },
   {
-    target: "pain-title",
-    label: "The problem",
-    say: "Let's be honest. Marketing is a full-time job. Posting on time, watching ad money, festivals, replies to customers and reports. And it never stops!",
-    audio: "/landing/tour/problem.mp3",
-  },
-  {
     target: "hub-title",
-    label: "The fix",
-    say: "So meet Super Grow OS! Your entire marketing department, working as one. One goal, one budget, and one AI team that plans, creates, publishes, advertises and measures.",
+    label: "A calmer way",
+    say: "There's a calmer way. Meet AutoGrow X: an AI marketing team that does the daily work for you.",
     audio: "/landing/tour/fix.mp3",
   },
   {
     target: "team-title",
     label: "AI team",
-    say: "Don't hire a marketing team. Switch one on! A strategist, researchers, writers, a brand guardian, a data analyst and more. Each has a job, and they work together around the clock.",
+    say: "And you get an army of experts, each a master of its craft. Your copywriter writes in your voice. Your social writer shapes each post. Your analyst explains your numbers.",
     audio: "/landing/tour/team.mp3",
   },
   {
-    target: "feature-plan",
-    label: "Plan",
-    say: "First, it plans your whole month! It studies your market, spots what's rising, and fills your calendar, so every single post serves a goal.",
-    audio: "/landing/tour/plan.mp3",
-  },
-  {
-    target: "feature-create",
-    label: "Create",
-    say: "Then, it writes just like you! Posts, emails, pages and ads, all in your brand's voice. And every claim is checked before it goes out.",
-    audio: "/landing/tour/create.mp3",
-  },
-  {
-    target: "feature-publish",
-    label: "Publish",
-    say: "It publishes right on time, to social media, your website, email and WhatsApp. And each platform confirms the moment a post is live!",
-    audio: "/landing/tour/publish.mp3",
-  },
-  {
-    target: "feature-ads",
-    label: "Advertise",
-    say: "It runs your ads with real discipline. It tunes them around the clock, and it never, ever spends past the limit you set!",
-    audio: "/landing/tour/advertise.mp3",
-  },
-  {
-    target: "feature-results",
-    label: "Measure",
-    say: "And the numbers? Ones you can trust! Real figures, straight from your own accounts, and each one shows exactly where it came from.",
-    audio: "/landing/tour/measure.mp3",
-  },
-  {
     target: "more-title",
-    label: "More",
-    say: "And that's just scratching the surface! There are dozens more tools inside, from search and competitor watch to reviews, leads, customer conversations and trends.",
+    label: "And many more",
+    say: "And many more. Pictures, short videos, ads: all handled. You get the idea!",
     audio: "/landing/tour/more.mp3",
+  },
+  {
+    target: "step-setup-title",
+    label: "Step one",
+    say: "Step one: set it up, once. Give it your website and your Instagram page. Your AI team reads your site, and fills in the answers. You just check the answers, and fix anything that's off.",
+    audio: "/landing/tour/setup.mp3",
+  },
+  {
+    target: "step-control-title",
+    label: "Step two",
+    say: "Step two: decide how much it does on its own. Start with suggestions only. Let it prepare the work, and ask you first. Or let routine work run by itself, inside your rules and budgets.",
+    audio: "/landing/tour/control.mp3",
+  },
+  {
+    target: "step-daily-title",
+    label: "Step three",
+    say: "Step three: your daily check-in. Your AI team plans, writes and checks the work. You open Home, and see what's waiting. Read the post, exactly as it will go out. Then approve it with one click.",
+    audio: "/landing/tour/daily.mp3",
+  },
+  {
+    target: "step-weekly-title",
+    label: "Every week",
+    say: "And once a week, look at the numbers. See what's growing, and what isn't. They come straight from your own accounts, and every single one shows how it was worked out.",
+    audio: "/landing/tour/weekly.mp3",
+  },
+  {
+    target: "result-title",
+    label: "What you get",
+    say: "So, what do you get? A whole month of posts, planned and ready. Every post checked, before it ever goes out. And a quiet Home screen that says: all clear.",
+    audio: "/landing/tour/result.mp3",
   },
   {
     target: "versus-title",
@@ -474,21 +473,9 @@ export const TOUR: TourStep[] = [
     audio: "/landing/tour/versus.mp3",
   },
   {
-    target: "control-title",
-    label: "Control",
-    say: "And you? You're always the boss! Choose what the AI does on its own, what needs your approval, and what never happens without you. One tap pauses everything.",
-    audio: "/landing/tour/control.mp3",
-  },
-  {
-    target: "start-title",
-    label: "Getting started",
-    say: "Getting started is simple! Connect your website, set your goals and budgets, and switch on your AI team. It reads your site and fills in the setup for you.",
-    audio: "/landing/tour/steps.mp3",
-  },
-  {
     target: "cta-title",
     label: "Get started",
-    say: "That's Super Grow OS. You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",
+    say: "That's AutoGrow X! You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",
     audio: "/landing/tour/start.mp3",
   },
 ];

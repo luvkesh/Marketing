@@ -1,6 +1,7 @@
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatMinor } from "@/lib/money";
@@ -20,11 +21,13 @@ const AVAILABILITY_TONE = {
 export default async function Catalog({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/catalog`);
-  const products = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/products", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [products, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/products", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canWrite = can(roleIn(me, org), "catalog.write");
   const currency = await defaultCurrency(client, org);
   const active = products.filter((p) => p.status === "active");
   const archived = products.filter((p) => p.status !== "active");
@@ -35,7 +38,8 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
         description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-6">
+        {/* min-w-0: lets the wide table scroll inside its card instead of widening the page. */}
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="overflow-x-auto p-0">
             {active.length === 0 ? (
               <div className="p-5">
@@ -86,12 +90,14 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                         </Badge>
                       </td>
                       <td className="px-4 py-2 text-right">
-                        <ActionForm
-                          action={setProductStatus.bind(null, org, brand, p.id, "archived")}
-                          submitLabel="Archive"
-                          variant="secondary"
-                          className="flex justify-end"
-                        />
+                        {canWrite ? (
+                          <ActionForm
+                            action={setProductStatus.bind(null, org, brand, p.id, "archived")}
+                            submitLabel="Archive"
+                            variant="secondary"
+                            className="flex justify-end"
+                          />
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -108,13 +114,16 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                     <span>
                       {p.name} <span className="text-fg-muted">({p.sku})</span>
                     </span>
-                    <ActionForm action={setProductStatus.bind(null, org, brand, p.id, "active")} submitLabel="Restore" variant="secondary" className="flex" />
+                    {canWrite ? (
+                      <ActionForm action={setProductStatus.bind(null, org, brand, p.id, "active")} submitLabel="Restore" variant="secondary" className="flex" />
+                    ) : null}
                   </li>
                 ))}
               </ul>
             </Card>
           ) : null}
         </div>
+        {canWrite ? (
         <div className="flex flex-col gap-6">
           <Card>
             <h2 className="mb-4 font-medium">Add a product</h2>
@@ -166,6 +175,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
             </ActionForm>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );

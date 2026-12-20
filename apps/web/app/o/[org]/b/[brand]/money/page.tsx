@@ -10,6 +10,7 @@ import { formatMinor } from "@/lib/money";
 import { moneyValue } from "@/lib/payment-links";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
+import { count } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
 function Figure({
@@ -167,7 +168,7 @@ export default async function Money({
               <div key={r.currency} className="flex flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
-                  {r.orders.toLocaleString("en-IN")} orders
+                  {count(r.orders)} orders
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
               </div>
@@ -283,7 +284,7 @@ export default async function Money({
                   size="lg"
                 />
                 <span className="text-[13px] text-fg-muted">
-                  {links.payments.toLocaleString("en-IN")} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
+                  {count(links.payments)} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
                 </span>
               </div>
               <ul className="flex flex-col gap-1 text-sm" data-testid="money-links-rows">
@@ -295,7 +296,7 @@ export default async function Money({
                     <span className="text-fg-muted">
                       {" "}
                       · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? "INR")} from{" "}
-                      {l.payments.toLocaleString("en-IN")} {l.payments === 1 ? "payment" : "payments"}
+                      {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
                     </span>
                   </li>
                 ))}

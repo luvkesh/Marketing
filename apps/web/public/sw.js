@@ -20,7 +20,7 @@ self.addEventListener("push", (event) => {
     badge: "/icon-192.png",
     data: { link: typeof alert.link === "string" ? alert.link : "/" },
   };
-  event.waitUntil(self.registration.showNotification(String(alert.title || "Super Grow OS"), options));
+  event.waitUntil(self.registration.showNotification(String(alert.title || "AutoGrow X"), options));
 });
 
 self.addEventListener("notificationclick", (event) => {

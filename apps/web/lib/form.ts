@@ -62,9 +62,11 @@ const MESSAGES: Record<string, string> = {
   evidence_required: "Add evidence, or tick that there is none, before approving.",
   import_invalid: "The file was rejected and nothing was imported.",
   sensitive_attribute: "Customer groups cannot use sensitive personal details such as religion, caste, health or sexuality.",
-  conflict: "That clashes with something already saved, for example a product code already in use.",
+  conflict: "That clashes with something already saved, such as a name or code in use. Change it, or refresh the page.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  already_on: "You already get this email. Change its time or turn it off under Schedules.",
+  kind_not_set_up: "This is not set up on this site yet.",
   not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",
@@ -156,6 +158,9 @@ const MESSAGES: Record<string, string> = {
   version_not_draft: "Take this version back to draft first, then put the changes in.",
   quote_gone: "The text has changed since this was suggested, so the words are no longer there. Nothing was changed.",
   not_an_open_suggestion: "This suggestion is already settled. Refresh the page.",
+  no_open_notes: "There are no open notes left on this draft.",
+  notes_in_progress: "The AI is already working through these notes. Refresh the page in a moment.",
+  editor_unavailable: "The AI cannot handle notes yet. Make the changes yourself for now.",
   note_settled: "This note is already settled. Refresh the page.",
   too_many_pillars: "A strategy has at most 8 main themes.",
   duplicate_pillar: "Two main themes have the same name.",
@@ -174,6 +179,8 @@ const MESSAGES: Record<string, string> = {
   post_not_out: "Only a post that went out can be made again.",
   already_planned: "A new post like this one is already planned. Open its brief from this page.",
   day_not_ahead: "Choose a day from tomorrow, and not too far ahead.",
+  repeat_start_needed:
+    "This campaign starts far ahead, so the same dates next year are more than two years away. Choose the new start day.",
   already_repeated: "This campaign is already repeated from that day. Choose another start day.",
   goal_not_active: "The goal this post served is no longer active. Plan the post from the Calendar with a goal you are working on now.",
   strategy_not_found: "The chosen strategy is not available. Refresh the page.",
@@ -334,12 +341,64 @@ export function problemState(error: unknown, fallback = "That did not work. Try 
   }
   return {
     error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
-    details: problemDetails(error.code, error.detail),
+    details: problemDetails(error.code, error.detail, error.title),
   };
 }
 
+/** The API's title for a request its schema refused (the reasons are in the detail). */
+const GENERIC_VALIDATION_TITLE = "request validation failed";
+
+/** snake_case names in a reason ("timeframe_end must be after timeframe_start") as words. */
+function words(text: string): string {
+  return text.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => m.replaceAll("_", " ").replace(/ minor\b/, ""));
+}
+
+/** A service's own reason as a sentence a person reads. */
+export function plainReason(text: string): string {
+  return sentence(words(text.replace(/^Value error, /, "")));
+}
+
+/**
+ * The schema's reasons, which are written for developers ("String should have at least 1
+ * character"), in plain words, for the most common checks. Others keep their text.
+ */
+const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^Field required$/, () => "is required"],
+  [/^String should have at least 1 character$/, () => "can't be empty"],
+  [/^String should have at least (\d+) characters$/, (m) => `needs at least ${m[1]} characters`],
+  [/^String should have at most (\d+) characters?$/, (m) => `can be at most ${m[1]} characters long`],
+  [/^List should have at least (\d+) items?/, (m) => `needs at least ${m[1]}`],
+  [/^List should have at most (\d+) items?/, (m) => `can have at most ${m[1]}`],
+  [/^String should match pattern/, () => "is not in the right form"],
+  [/^Input should be a valid (decimal|number|integer)/, () => "must be a number"],
+  [/^Input should be a finite number/, () => "must be a number"],
+  [/^Input should be a valid (date|datetime)/, () => "must be a date"],
+  [/^Input should be a valid URL/, () => "must be a web address starting with https://"],
+  [/^Input should be a valid UUID/, () => "is not a valid choice"],
+  [/^Input should be (greater than or equal to|greater than) (-?[\d.]+)$/, (m) => `must be at least ${m[2]}`],
+  [/^Input should be (less than or equal to|less than) (-?[\d.]+)$/, () => "is too large"],
+  [/^Decimal input should have no more than \d+ digits? in total$/, () => "is too large"],
+  [/^Decimal input should have no more than (\d+) decimal places?$/, (m) => `can have at most ${m[1]} decimals`],
+  [/^Input should be /, () => "is not one of the choices"],
+  [/^Extra inputs are not permitted$/, () => "is not expected here"],
+];
+
+function fieldReason(loc: unknown[], msg: string): string {
+  const reason = msg.replace(/^Value error, /, "");
+  const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
+  const field = path.at(-1);
+  if (!field) return plainReason(reason);
+  const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  for (const [pattern, say] of PYDANTIC) {
+    const m = reason.match(pattern);
+    if (m) return `${label} ${say(m)}.`;
+  }
+  return `${label}: ${plainReason(reason)}`;
+}
+
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
-function problemDetails(code: string, detail: unknown): string[] | undefined {
+function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
@@ -359,12 +418,14 @@ function problemDetails(code: string, detail: unknown): string[] | undefined {
     }
     return undefined;
   }
+  const checked = code === "validation_failed" || code === "invalid_params";
+  // A check of the service's own: its reason is plain text in the detail or the title.
+  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
+  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title)];
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
-  if (code === "validation_failed" || code === "invalid_params") {
-    return items.map(
-      (d) => `${((d.loc as unknown[] | undefined) ?? []).filter((p) => p !== "body").join(".")}: ${String(d.msg ?? "")}`,
-    );
+  if (checked) {
+    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? "")));
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
   if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);

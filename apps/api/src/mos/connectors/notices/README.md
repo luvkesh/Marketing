@@ -1,7 +1,7 @@
 # Platform notices (email)
 
 Backlog I.1.3. Notices from the product itself to a customer's team: the daily approval
-digest. The owner decided on 2026-12-19 that Super Grow OS sends these from its own sender,
+digest. The owner decided on 2026-12-19 that AutoGrow X sends these from its own sender,
 not from each business's accounts.
 
 This is not a brand integration: it has no account row, no sign-in and no vault secret. It

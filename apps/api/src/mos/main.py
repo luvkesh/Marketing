@@ -37,6 +37,7 @@ from mos.api.creative_routes import router as creative_router
 from mos.api.creator_routes import router as creator_router
 from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
@@ -258,6 +259,7 @@ def create_app(
     app.include_router(spend_check_router)
     app.include_router(report_router)
     app.include_router(anomaly_router)
+    app.include_router(dip_router)
     app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)

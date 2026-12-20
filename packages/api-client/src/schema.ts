@@ -5242,6 +5242,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/drops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drops
+         * @description The key numbers (as on the results overview) that moved their worse way by at least
+         *     ten percent against the period before, goals first, then the worst; and the new
+         *     unusual days in the period that went the worse way.
+         */
+        get: operations["list_drops_api_v1_orgs__org_id__brands__brand_id__measurement_drops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/drops/{kpi}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diagnose Drop
+         * @description One number opened: now and before, the same number per channel (worst first), data
+         *     checks (fewer days with readings, late sources), its unusual days, and suggested fixes,
+         *     each a page where a person does the work. Fixes are places to start, not a cause.
+         */
+        get: operations["diagnose_drop_api_v1_orgs__org_id__brands__brand_id__measurement_drops__kpi__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview": {
         parameters: {
             query?: never;
@@ -15137,6 +15181,21 @@ export interface components {
             /** Reviews */
             reviews: number;
         };
+        /** ChannelOut */
+        ChannelOut: {
+            before: components["schemas"]["MetricValue"];
+            /** Better */
+            better: boolean | null;
+            change: components["schemas"]["MetricValue"];
+            /** Channel */
+            channel: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            now: components["schemas"]["MetricValue"];
+        };
         /** ChannelPlanOut */
         ChannelPlanOut: {
             baseline_forecast: components["schemas"]["MetricValue"];
@@ -17730,6 +17789,100 @@ export interface components {
             /** Record Id */
             record_id: string | null;
         };
+        /** DiagnosisOut */
+        DiagnosisOut: {
+            before: components["schemas"]["MetricValue"];
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /** Better */
+            better: boolean | null;
+            /** Category */
+            category: string;
+            change: components["schemas"]["MetricValue"];
+            /**
+             * Channel
+             * @description Set when one channel was asked for.
+             */
+            channel: string | null;
+            /**
+             * Channels
+             * @description The same number per channel, worst first.
+             */
+            channels: components["schemas"]["ChannelOut"][];
+            /** Days */
+            days: number;
+            /** Days With Data */
+            days_with_data: number;
+            /** Days With Data Before */
+            days_with_data_before: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "higher_is_better" | "lower_is_better";
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Fixes */
+            fixes: components["schemas"]["FixOut"][];
+            /** Kpi */
+            kpi: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Late Sources */
+            late_sources: components["schemas"]["LateSourceOut"][];
+            /** Method */
+            method: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            now: components["schemas"]["MetricValue"];
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /**
+             * Severity
+             * @description None: it did not drop.
+             */
+            severity: ("big" | "drop") | null;
+            /** Time Zone */
+            time_zone: string;
+            /** Unit */
+            unit: string;
+            /** Unusual Days */
+            unusual_days: components["schemas"]["UnusualOut"][];
+            /** Version */
+            version: number;
+            /** Worst Channel */
+            worst_channel: string | null;
+        };
         /** DocumentLimits */
         DocumentLimits: {
             /** Max Bytes */
@@ -17973,6 +18126,42 @@ export interface components {
             campaign: components["schemas"]["AdCampaignOut"];
             launch: components["schemas"]["AdDecisionOut"];
         };
+        /** DropOut */
+        DropOut: {
+            before: components["schemas"]["MetricValue"];
+            /** Category */
+            category: string;
+            /** @description Percent change, calculated. */
+            change: components["schemas"]["MetricValue"];
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "higher_is_better" | "lower_is_better";
+            /** Kpi */
+            kpi: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            /** Name */
+            name: string;
+            now: components["schemas"]["MetricValue"];
+            /**
+             * Severity
+             * @description big: worse by 25% or more; drop: by 10%.
+             * @enum {string}
+             */
+            severity: "big" | "drop";
+            /**
+             * Targeted
+             * @description An active objective of the brand targets this KPI.
+             */
+            targeted: boolean;
+            /** Version */
+            version: number;
+        };
         /** DroppedOut */
         DroppedOut: {
             /** Key */
@@ -17984,6 +18173,53 @@ export interface components {
             kind: "destination" | "proposal" | "source_ref";
             /** Reason */
             reason: string;
+        };
+        /** DropsOut */
+        DropsOut: {
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /** Days */
+            days: number;
+            /** Drops */
+            drops: components["schemas"]["DropOut"][];
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Method */
+            method: string;
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Unusual Days
+             * @description New unusual days in the period that went the KPI's worse way.
+             */
+            unusual_days: components["schemas"]["UnusualOut"][];
         };
         /** EmailCampaignIn */
         EmailCampaignIn: {
@@ -19005,6 +19241,20 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** FixOut */
+        FixOut: {
+            /** Key */
+            key: string;
+            /**
+             * Page
+             * @description The brand page to do it on, relative to the brand's home.
+             */
+            page: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
         /** FloorOut */
         FloorOut: {
             /** Expected */
@@ -20017,6 +20267,20 @@ export interface components {
              * @enum {string}
              */
             main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+        };
+        /** LateSourceOut */
+        LateSourceOut: {
+            /** Channel */
+            channel: string | null;
+            /**
+             * Freshness
+             * @enum {string}
+             */
+            freshness: "stale" | "never_synced";
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Name */
+            name: string;
         };
         /** LaunchIn */
         LaunchIn: {
@@ -30128,6 +30392,46 @@ export interface components {
             brand: string;
             /** Unsubscribed */
             unsubscribed: boolean;
+        };
+        /** UnusualOut */
+        UnusualOut: {
+            /**
+             * Anomaly Id
+             * Format: uuid
+             */
+            anomaly_id: string;
+            /** Channel */
+            channel: string;
+            /** Currency */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Expected High */
+            expected_high: string;
+            /** Expected Low */
+            expected_low: string;
+            /** Kpi */
+            kpi: string;
+            /** Method */
+            method: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+            /** Version */
+            version: number;
         };
         /** UpcomingOut */
         UpcomingOut: {
@@ -43689,6 +43993,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drops_api_v1_orgs__org_id__brands__brand_id__measurement_drops_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each period: 7, 30 or 90. */
+                days?: number;
+                realm?: "live" | "demo" | "test";
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diagnose_drop_api_v1_orgs__org_id__brands__brand_id__measurement_drops__kpi__get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each period: 7, 30 or 90. */
+                days?: number;
+                realm?: "live" | "demo" | "test";
+                channel?: string | null;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                kpi: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisOut"];
                 };
             };
             /** @description Validation Error */

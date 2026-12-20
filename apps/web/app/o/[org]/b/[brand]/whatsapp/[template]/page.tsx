@@ -76,11 +76,15 @@ export default async function TemplatePage({
             </>
           ) : null}
           <dt className="text-fg-muted">Meta&apos;s status</dt>
-          <dd>{t.platform_status ?? "Not with Meta yet"}</dd>
+          <dd>
+            {t.platform_status
+              ? t.platform_status.charAt(0) + t.platform_status.slice(1).toLowerCase().replaceAll("_", " ")
+              : "Not with Meta yet"}
+          </dd>
           {t.platform_ref ? (
             <>
               <dt className="text-fg-muted">Meta&apos;s reference</dt>
-              <dd className="font-mono text-[13px]">{t.platform_ref}</dd>
+              <dd className="break-all">{t.platform_ref}</dd>
             </>
           ) : null}
           <dt className="text-fg-muted">Last checked</dt>

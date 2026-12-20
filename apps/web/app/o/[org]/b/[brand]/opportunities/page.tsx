@@ -3,6 +3,7 @@ import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
@@ -95,7 +96,7 @@ export default async function Opportunities({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/opportunities`);
-  const [opportunities, weights, objectives, audiences, findings] = await Promise.all([
+  const [opportunities, weights, objectives, audiences, findings, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
         params: { path, query: { status: current, limit: LIMIT } },
@@ -109,7 +110,10 @@ export default async function Opportunities({
         params: { path, query: { status: "all", limit: 200 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Approvers and viewers read the ideas; owners, admins and marketers change them.
+  const canWrite = can(roleIn(me, org), "planning.write");
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));
@@ -151,7 +155,7 @@ export default async function Opportunities({
               the weight has information behind it, and under {share(weights.min_coverage)} there is no score.
             </p>
           </Disclosure>
-          {stale > 0 ? (
+          {canWrite && stale > 0 ? (
             <InlineAlert
               tone="warning"
               title={`${stale === 1 ? "1 score is" : `${stale} scores are`} out of date: goal weights or findings changed since.`}
@@ -180,10 +184,12 @@ export default async function Opportunities({
               brand={brand}
               names={{ objective: objectiveName, audience: audienceName }}
               findingById={findingById}
+              canWrite={canWrite}
             />
           ))}
         </div>
 
+        {canWrite ? (
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="new-opportunity">
             <h2 id="new-opportunity" className="mb-4 font-medium">
@@ -242,6 +248,7 @@ export default async function Opportunities({
             </Disclosure>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );
@@ -281,6 +288,7 @@ function OpportunityCard({
   brand,
   names,
   findingById,
+  canWrite,
 }: {
   o: Opportunity;
   rank: number | null;
@@ -288,6 +296,7 @@ function OpportunityCard({
   brand: string;
   names: { objective: Map<string, string>; audience: Map<string, string> };
   findingById: Map<string, { summary: string; evidence_grade: "A" | "B" | "C" | "D"; status: string }>;
+  canWrite: boolean;
 }) {
   const score = points(o.score.value);
   const open = o.status === "new" || o.status === "accepted";
@@ -369,6 +378,7 @@ function OpportunityCard({
         </div>
       </Disclosure>
       {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
+      {canWrite ? (
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>
           m.to === "rejected" ? (
@@ -390,7 +400,8 @@ function OpportunityCard({
           ),
         )}
       </div>
-      {open ? (
+      ) : null}
+      {canWrite && open ? (
         <Disclosure label="Rate it" openLabel="Hide the ratings">
           <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
             {RATINGS.map((r) => (

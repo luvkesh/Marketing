@@ -6,6 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
+import { can, roleIn } from "@/lib/roles";
 import { todayIn } from "@/lib/when";
 import {
   bestAllowed,
@@ -49,7 +50,7 @@ export default async function Research({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/research`);
-  const [findings, sources, documents, captures] = await Promise.all([
+  const [findings, sources, documents, captures, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings", {
         params: { path, query: { status, limit: LIMIT } },
@@ -64,7 +65,10 @@ export default async function Research({
         params: { path, query: { limit: RECENT_CAPTURES } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Recording findings and adding sources is for the roles that write knowledge.
+  const canWrite = can(roleIn(me, org), "knowledge.write");
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const reading = captures.some((c) => c.status === "requested");
   const cited = sources.find((s) => s.id === query.cite);
@@ -81,7 +85,7 @@ export default async function Research({
         title="Research"
         description="What you know about your market, competitors and customers, with the sources behind each finding. Demo data is badged and never counts as real evidence."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className={canWrite ? "grid gap-6 xl:grid-cols-[1fr_24rem]" : "grid gap-6"}>
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <nav aria-label="Finding status" className="mos-segmented">
@@ -155,7 +159,7 @@ export default async function Research({
                       ))}
                     </ol>
                   </div>
-                  {f.status === "active" ? (
+                  {f.status === "active" && !canWrite ? null : f.status === "active" ? (
                     <details>
                       <summary className="cursor-pointer text-[13px] text-accent">Archive</summary>
                       <div className="mt-3">
@@ -220,6 +224,7 @@ export default async function Research({
           </Card>
         </div>
 
+        {canWrite ? (
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="record-finding" className="scroll-mt-4">
             <h2 id="record-finding" className="mb-4 font-medium">
@@ -266,7 +271,7 @@ export default async function Research({
                 <fieldset className="flex flex-col gap-2">
                   <legend className="mb-1 text-[13px] font-medium">Sources</legend>
                   <p className="text-[13px] text-fg-muted">Tick each source this finding rests on. At least one.</p>
-                  <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
+                  <div className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto">
                     {choices.map((s) => (
                       <SourceChoice key={s.id} source={s} checked={s.id === cited?.id} />
                     ))}
@@ -290,12 +295,12 @@ export default async function Research({
               </Field>
             </ActionForm>
             {captures.length ? (
-              <ul aria-label="Recent captures" className="mt-4 flex flex-col gap-2 text-[13px]">
+              <ul aria-label="Recent captures" className="mt-4 flex flex-col divide-y divide-border text-[13px]">
                 {captures.map((c) => {
                   const status = CAPTURE_STATUS[c.status];
                   const source = c.source_id ? sourceById.get(c.source_id) : undefined;
                   return (
-                    <li key={c.id} className="flex flex-col gap-0.5 rounded-md border border-border p-2">
+                    <li key={c.id} className="flex flex-col gap-0.5 py-2">
                       <div className="flex items-start justify-between gap-2">
                         <span className="break-all">{c.url}</span>
                         <Badge tone={status.tone}>{status.label}</Badge>
@@ -392,6 +397,7 @@ export default async function Research({
             </p>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );
@@ -430,7 +436,7 @@ function SnapshotLink({ source, base }: { source: Source; base: string }) {
 function SourceChoice({ source, checked }: { source: Source; checked: boolean }) {
   const id = source.id;
   return (
-    <div className="rounded-md border border-border p-2">
+    <div className="py-2">
       <label className="flex items-start gap-2 text-[13px]">
         <input type="checkbox" name="source" value={id} defaultChecked={checked} className="mt-0.5" />
         <span>

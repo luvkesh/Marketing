@@ -29,14 +29,21 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/calendar/plans/${id}`;
   const client = await api(returnTo);
-  const [p, { names }] = await Promise.all([
+  const [p, { names }, kits] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}", {
         params: { path: { org_id: org, brand_id: brand, plan_id: id } },
       })
       .then((r) => data(r, returnTo)),
     loadChoices(client, org, brand, returnTo),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => data(r, returnTo)),
   ]);
+  // A plan made by "Plan my month" is decided with its month plan, not here.
+  const kit = kits.find((k) => k.plan?.id === p.id);
   const status = PLAN_STATUS[p.status];
   const month = monthLabel(p.month);
   const waiting = WAITING.includes(p.status);
@@ -112,7 +119,19 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
           </section>
         </div>
 
-        {waiting ? (
+        {waiting && kit ? (
+          <Card role="region" aria-labelledby="decide-plan" className="flex flex-col gap-3">
+            <h2 id="decide-plan" className="font-medium">
+              Decide
+            </h2>
+            <p className="text-[13px]">
+              This plan is part of the month plan for {month}. Approve or reject it there, with its ideas and strategy.
+            </p>
+            <Link href={`${base}/calendar/month-plan/${kit.id}`} className="text-sm text-accent hover:underline">
+              Open the month plan
+            </Link>
+          </Card>
+        ) : waiting ? (
           <Card role="region" aria-labelledby="decide-plan" className="flex flex-col gap-3">
             <h2 id="decide-plan" className="font-medium">
               Decide

@@ -7,7 +7,10 @@ import {
   changeActions,
   changeKindLabel,
   changeStatusText,
+  checkLabel,
   diffFields,
+  findingField,
+  patternWords,
   previewDocument,
   zoneText,
 } from "@/lib/sites";
@@ -35,6 +38,26 @@ describe("site changes", () => {
     expect(doc).toContain("<p>Hill stations</p>");
     expect(doc).toContain("Preview: A &amp; B");
     expect(doc.startsWith("<!doctype html>")).toBe(true);
+  });
+
+  it("shows the title once when the body opens with its own heading, in the theme's own colours", () => {
+    const doc = previewDocument({ title: "About us", body: "<h1>About us</h1><p>Hi</p>" });
+    expect(doc.match(/<h1>/g)).toHaveLength(1);
+    // A different opening heading is the body's own: the title still shows above it.
+    const other = previewDocument({ title: "About our team", body: "<h1>About us</h1><p>Hi</p>" });
+    expect(other.match(/<h1>/g)).toHaveLength(2);
+    expect(doc).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    expect(doc).toContain("color-scheme:light dark");
+  });
+
+  it("names checks and the fields they flag in plain words", () => {
+    expect(checkLabel("html_allowed")).toBe("Only allowed HTML");
+    expect(checkLabel("meta_lengths")).toBe("Title and description length");
+    expect(checkLabel("some_new_check")).toBe("Some new check");
+    expect(findingField("meta_description")).toBe("Meta description");
+    expect(findingField("body")).toBe("Body (HTML)");
+    expect(findingField("body.img.alt")).toBe("Image description");
+    expect(findingField("claim_ids[1]")).toBe("Claim 2");
   });
 
   it("offers each step to the roles that may take it, never review to the writer", () => {
@@ -67,7 +90,14 @@ describe("site changes", () => {
   });
 
   it("says which zone protects a page", () => {
-    expect(zoneText({ kind: "path", pattern: "**/cart/**", source: "default" })).toBe("**/cart/** (always protected)");
+    expect(zoneText({ kind: "path", pattern: "**/cart/**", source: "default" })).toBe(
+      "every page under /cart (always protected)",
+    );
+    expect(patternWords("/wp-admin/**")).toBe("every page under /wp-admin");
+    expect(patternWords("**/*.js")).toBe("every .js file");
+    expect(patternWords("**/privacy")).toBe("every page ending in /privacy");
+    expect(patternWords("/robots.txt")).toBe("/robots.txt");
+    expect(patternWords("/flights-*")).toBe("/flights-*");
     expect(zoneText({ kind: "resource", pattern: "theme", source: "platform" })).toBe("theme files (protected by the CMS)");
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateOnly, dateTime, todayIn } from "@/lib/when";
+import { dateOnly, dateTime, dateTimeIn, todayIn, zoneName } from "@/lib/when";
 
 const MOMENT = "2026-12-19T20:30:00Z";
 
@@ -21,5 +21,14 @@ describe("moments in the brand's time zone", () => {
   it("falls back to UTC for a zone it does not know", () => {
     expect(dateTime(MOMENT, "Not/AZone")).toBe("19 Dec 2026, 8:30 pm");
     expect(todayIn("Not/AZone", new Date(MOMENT))).toBe("2026-12-19");
+  });
+});
+
+describe("zoneName (bug sweep)", () => {
+  it("names a zone by its city, in plain words", () => {
+    expect(zoneName("Asia/Kolkata")).toBe("Kolkata time");
+    expect(zoneName("America/New_York")).toBe("New York time");
+    expect(zoneName("UTC")).toBe("UTC");
+    expect(dateTimeIn("2026-12-20T06:15:00Z", "Asia/Kolkata")).toMatch(/\(Kolkata time\)$/);
   });
 });

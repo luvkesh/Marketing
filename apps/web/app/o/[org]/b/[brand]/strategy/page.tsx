@@ -311,7 +311,7 @@ function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<str
       {d.summary ? (
         <div>
           <p className="mb-1 font-medium">Summary</p>
-          <div className="flex flex-col rounded-md border border-border p-2 font-mono text-[12px]">
+          <div className="flex flex-col font-mono text-[12px]">
             {d.summary.map((line, i) =>
               line.kind === "added" ? (
                 <ins key={i} className="whitespace-pre-wrap text-success no-underline">

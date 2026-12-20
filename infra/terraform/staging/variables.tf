@@ -137,3 +137,15 @@ variable "worker_desired_count" {
   type        = number
   default     = 1
 }
+
+variable "notice_email_from" {
+  description = "Address the product's own notices (the daily approval digest) are sent from, at a domain verified in this account's Amazon SES. Empty: none are sent."
+  type        = string
+  default     = ""
+}
+
+variable "notice_email_region" {
+  description = "Region of that SES identity. Empty: the deployment's region."
+  type        = string
+  default     = ""
+}

@@ -8,7 +8,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { ServiceWorker } from "@/components/service-worker";
-import { themeAttribute } from "@/lib/preferences";
+import { themeAttribute, themeColors } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
@@ -39,14 +39,11 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0e12" },
-  ],
-};
+// The browser bar follows the theme the person chose (the `mos.theme` cookie), not only the device.
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await preferences();
+  return { width: "device-width", initialScale: 1, themeColor: themeColors(theme) };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // The person's theme and language are rendered on the server, so the first paint is right.

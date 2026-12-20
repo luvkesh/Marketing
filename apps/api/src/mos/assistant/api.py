@@ -395,8 +395,11 @@ def flagged(issues: Sequence[Any]) -> Flagged:
     return Flagged(record, unread)
 
 
-async def known_for(session: AsyncSession, brand_id: UUID) -> actions.Known:
-    """The brand's time zone and its scheduled tasks that were not removed."""
+async def known_for(
+    session: AsyncSession, brand_id: UUID, person: UUID, permissions: frozenset[str]
+) -> actions.Known:
+    """The brand's time zone and its scheduled tasks that were not removed, each with
+    whether ``person`` may manage it when someone else made it."""
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
@@ -404,7 +407,15 @@ async def known_for(session: AsyncSession, brand_id: UUID) -> actions.Known:
     return actions.Known(
         brand.timezone,
         {
-            t.id: actions.TaskView(t.kind, t.title, t.status, schedules.schedule_text(t))
+            t.id: actions.TaskView(
+                t.kind,
+                t.title,
+                t.status,
+                schedules.schedule_text(t),
+                theirs_to_manage=(others := schedules.kind_of(t.kind).others) is None
+                or t.created_by == person
+                or others in permissions,
+            )
             for t in tasks
         },
     )
@@ -490,7 +501,11 @@ async def answer(
 ) -> AssistantMessage:
     """Records the agent's checked reply: the text, the page that passed and the proposals
     that passed (``proposed``, waiting for the person), with what was dropped and why."""
-    known = await known_for(session, turn.conversation.brand_id) if _needs_known(reply) else None
+    known = (
+        await known_for(session, turn.conversation.brand_id, turn.conversation.user_id, permissions)
+        if _needs_known(reply)
+        else None
+    )
     destination, proposals, dropped, refs = checked_reply(
         reply, role=role, permissions=permissions, read=read, flags=flags, known=known
     )

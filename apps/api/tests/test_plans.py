@@ -227,3 +227,26 @@ def test_no_limit_is_never_reached() -> None:
 
     plan = plans.CurrentPlan(_Plan(), None)  # type: ignore[arg-type]
     plans.enforce(plan, "seats", 10**9)
+
+
+async def test_putting_an_organization_on_its_own_plan_changes_nothing(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    key = await make_plan(client, seats=4)
+    assert (await put_on(client, org["id"], key)).status_code == 200
+    again = await put_on(client, org["id"], key)
+    assert again.status_code == 409
+    assert again.json()["code"] == "already_on_plan"
+    # Only the first assignment is recorded, in the history and in the audit log.
+    ctx = OrgContext(org_id=UUID(org["id"]), actor_type="system", actor_id=None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        events = (
+            await session.scalars(
+                select(AuditEvent).where(
+                    AuditEvent.organization_id == ctx.org_id, AuditEvent.action == "org.plan_set"
+                )
+            )
+        ).all()
+    assert len(events) == 1

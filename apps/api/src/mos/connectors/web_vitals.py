@@ -85,8 +85,17 @@ def origin_of(domain: str) -> str:
 
 def page_url(origin: str, value: str) -> str:
     """A page of ``origin`` as the services read it: an HTTPS URL on that host, without a
-    query or a fragment. A path ("/flights") is taken as a page of the origin."""
+    query or a fragment. A path ("/flights", or "flights" as people often type it) is taken
+    as a page of the origin, and so is the site's address without its scheme."""
     text = value.strip()
+    if not text or any(c.isspace() for c in text):
+        raise AddressError("that is not a web address")
+    if "://" not in text and not text.startswith("/"):
+        bare = origin.removeprefix("https://")
+        named = text.lower() == bare or text.lower().startswith(
+            (f"{bare}/", f"{bare}?", f"{bare}#")
+        )
+        text = f"https://{text}" if named else f"/{text}"
     if text.startswith("/"):
         text = origin + text
     try:

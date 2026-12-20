@@ -21,11 +21,16 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.sgs-chip svg,
-.sgs-chip img,
-.sgs-hub-mark svg,
-.sgs-hub-mark img {
-  filter: drop-shadow(0 10px 14px rgb(20 24 60 / 0.22)) drop-shadow(0 2px 3px rgb(20 24 60 / 0.16));
+/* Every mark flat, the same size and drawn crisp: no blur, no fade once it is in place. */
+.sgs-mark {
+  flex: none;
+  shape-rendering: geometricPrecision;
+}
+.sgs-mark-web {
+  color: #0a84ff;
+}
+.sgs-mark-more {
+  color: var(--sg-muted);
 }
 .sgs-demands {
   font-size: clamp(1.4rem, 3.2vw, 2.4rem);
@@ -110,7 +115,7 @@
 /* One post out to every channel: a centre, lines, and each channel's own logo with a tick. */
 .sgs-hub {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 12;
 }
 .sgs-hub-lines {
   position: absolute;
@@ -135,14 +140,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 22px 26px;
-  border-radius: 30px;
+  padding: 20px 24px;
+  border-radius: 999px;
   background: var(--sg-surface);
   border: 1px solid var(--sg-line);
   box-shadow: 0 24px 60px -28px rgb(20 24 60 / 0.5);
   font-size: 17px;
   font-weight: 600;
   transform: translate(-50%, -50%);
+}
+/* The real logo, the AUTOGROWX wordmark (owner, 2026-12-20: "The actual AutoGrowX logo should
+   be in the centre"). */
+.sgs-hub-core .sgs-hub-logo {
+  height: 15px;
+}
+@media (min-width: 1024px) {
+  .sgs-hub-core .sgs-hub-logo {
+    height: 18px;
+  }
 }
 .sgs-hub ul {
   position: absolute;
@@ -212,8 +227,8 @@
     width: 52px;
     height: 52px;
   }
-  .sgs-hub-mark svg,
-  .sgs-hub-mark img {
+  .sgs-hub-mark > svg,
+  .sgs-hub-mark > img {
     width: 32px;
     height: 32px;
   }
@@ -226,26 +241,96 @@
   }
 }
 
-/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
-.sgs-hub-line-soon {
-  opacity: 0.3;
-}
+/* Every other platform (owner, 2026-12-20): a smaller outer ring with no line, as none of them
+   is reached yet; the key under the hub says so in words. */
 .sgs-hub-name {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
-.sgs-soon {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.sgs-hub-node-soon {
+  gap: 4px;
+}
+.sgs-hub-node-soon .sgs-hub-mark {
+  width: 40px;
+  height: 40px;
+}
+.sgs-hub-node-soon .sgs-hub-name {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--sg-muted);
+}
+.sgs-hub-soon-title {
+  display: none;
+}
+/* The inner ring (its lines and channels) as one layer, so it can turn round the centre. */
+.sgs-hub-ring {
+  position: absolute;
+  inset: 0;
+}
+/* A channel's logo and name, kept upright while its ring turns (landing-motion.css). */
+.sgs-hub-upright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
+.sgs-mark-initial {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sg-fg);
   background: var(--sg-soft);
   border: 1px solid var(--sg-line);
+}
+.sgs-hub-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.sgs-hub-key .sgs-hub-check-key {
+  position: static;
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .sgs-hub-ring {
+    display: contents;
+  }
+  .sgs-hub .sgs-hub-core {
+    order: -1;
+  }
+  .sgs-hub-soon-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sg-muted);
+  }
+  .sgs-hub ul.sgs-hub-soon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark > svg,
+  .sgs-hub-node-soon .sgs-hub-mark > .sgs-mark-initial {
+    width: 26px;
+    height: 26px;
+  }
+  .sgs-hub-node-soon .sgs-hub-name {
+    font-size: 11px;
+  }
 }
 
 /* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
@@ -353,5 +438,884 @@
   .sg-flow-shot {
     margin-left: 56px;
     width: calc(100% - 56px);
+  }
+}
+
+/* ---------- Story examples: set it up once, and the daily check-in (landing-demos.tsx) ---------- */
+.sgd-btn-small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.sgd-setup-site,
+.sgd-setup-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@keyframes sgd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sgd-setup-accounts {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+.sgd-setup-accounts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgd-setup-ok,
+.sgd-setup-finish {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: #137333;
+}
+
+.sgd-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.sgd-daily-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sgd-daily-post {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-daily-title {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sgd-daily-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.sgd-daily-week {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.sgd-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--sg-soft);
+  transition: box-shadow 150ms;
+}
+.sgd-week-over {
+  box-shadow: 0 0 0 2px var(--sg-violet);
+}
+.sgd-week-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-muted);
+}
+.sgd-week-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--sg-surface);
+  box-shadow: 0 8px 18px -10px rgb(20 24 60 / 0.5);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: grab;
+  animation: sgd-pop 360ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sgd-week-post:active {
+  cursor: grabbing;
+}
+.sgd-week-drop {
+  flex: 1;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px dashed transparent;
+  cursor: pointer;
+}
+.sgd-week-drop:hover,
+.sgd-week-drop:focus-visible {
+  border-color: var(--sg-line);
+}
+.sgd-daily-note {
+  text-align: center;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+
+/* The story's steps: a label, a big line and what is said under it. */
+.sg-story-step {
+  scroll-margin-top: 96px;
+}
+.sg-outcomes {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .sg-outcomes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.sg-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sg-outcome-sub {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sg-muted);
+}
+
+/* ---------- Month plan: each planned day shows the picture that goes out with it ---------- */
+/* Owner 2026-12-20: "This should be with the images that will go out that day in most posts."
+   The picture fills the day's tile, the day number sits on it, the channel is a small badge. */
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic {
+  position: relative;
+  overflow: hidden;
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-cal .sgd-cal-has-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(0 0 0 / 0.45), transparent 45%);
+  pointer-events: none;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+.sgd-cal-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 1;
+  display: grid;
+}
+/* The channel tile on a planned day keeps its own size: the 20 px icon rule in landing.css is
+   for the old pictures. */
+.sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgb(0 0 0 / 0.3);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile > svg {
+  width: 60%;
+  height: 60%;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--sg-blue),
+    0 10px 22px -12px rgb(40 60 120 / 0.55);
+}
+/* The finished post beside the month (owner, 2026-12-20: "The samples here should be really
+   amazing posts"): drawn the way its channel shows it, with the words on the picture. */
+.sgd-plan:has(.sgd-post) {
+  align-items: start;
+}
+.sgd-post {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--sg-surface, #ffffff);
+  box-shadow:
+    0 0 0 1px var(--sg-line),
+    0 22px 50px -26px rgb(20 30 60 / 0.6);
+  animation: sgd-pic-in 320ms ease-out both;
+}
+.sgd-post-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.sgd-post-head b {
+  display: block;
+  font-weight: 650;
+  color: var(--sg-fg);
+}
+.sgd-post-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sg-muted);
+}
+.sgd-post-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 2px var(--sg-surface, #ffffff),
+    0 0 0 3.5px #e1306c;
+}
+.sgd-post-art {
+  position: relative;
+  aspect-ratio: 1;
+}
+.sgd-post-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-post-words {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 48px 16px 14px;
+  color: #ffffff;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.72));
+}
+.sgd-post-headline {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+.sgd-post-line {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.sgd-post-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--sg-blue);
+}
+/* An ad: the button is a filled bar, as ad platforms draw it. */
+.sgd-post-ad .sgd-post-cta {
+  margin: 10px 12px 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #0866ff;
+}
+/* An email: wider picture, the subject in the header, a filled button. */
+.sgd-post-email .sgd-post-art {
+  aspect-ratio: 4 / 3;
+}
+.sgd-post-email .sgd-post-avatar {
+  box-shadow: none;
+}
+.sgd-post-email .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 14px;
+  width: max-content;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #0a6cf0;
+}
+/* A WhatsApp message: a green bubble with the picture inside and a quick reply under it. */
+.sgd-post-chat {
+  padding: 6px;
+  border-radius: 18px 18px 18px 6px;
+  background: #d9fdd3;
+}
+.sgd-post-chat .sgd-post-art {
+  overflow: hidden;
+  border-radius: 13px;
+}
+.sgd-post-chat .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  color: #027eb5;
+}
+/* A website page: a browser bar over a hero picture, with a filled button. */
+.sgd-post-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--sg-soft);
+}
+.sgd-post-dots {
+  width: 34px;
+  height: 8px;
+  background:
+    radial-gradient(circle at 4px 4px, #ff5f57 3.5px, transparent 4px),
+    radial-gradient(circle at 17px 4px, #febc2e 3.5px, transparent 4px),
+    radial-gradient(circle at 30px 4px, #28c840 3.5px, transparent 4px);
+}
+.sgd-post-url {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--sg-muted);
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-post-web .sgd-post-art {
+  aspect-ratio: 4 / 3;
+}
+.sgd-post-web .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 14px;
+  width: max-content;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--sg-fg);
+}
+.sgd-post-web .sgd-post-cta {
+  color: var(--sg-bg);
+}
+/* The words on the picture, set like a designer would (owner, 2026-12-20: "fancy post on the
+   images that merge with the image well. Like great pieces of arts"). Sizes follow the
+   picture's width (container units), so a post reads the same at every size. */
+.sgd-post-art {
+  container-type: inline-size;
+  overflow: hidden;
+}
+.sgd-post-word {
+  position: absolute;
+  inset-inline: 0;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* A giant word printed into the photo: blended, so the picture's light shows through it. */
+.sgd-art-poster .sgd-post-words {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 38%, transparent 55%, rgb(0 0 0 / 0.7));
+}
+.sgd-art-poster .sgd-post-word {
+  top: 5cqi;
+  font-size: min(27cqi, calc(150cqi / var(--len, 6)));
+  color: rgb(255 255 255 / 0.92);
+  mix-blend-mode: overlay;
+}
+.sgd-art-poster .sgd-post-headline {
+  font-size: 8.4cqi;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+/* An outlined word across the middle, the photo seen through its letters. */
+.sgd-art-outline .sgd-post-words {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, transparent 50%, rgb(0 0 0 / 0.72));
+}
+.sgd-art-outline .sgd-post-word {
+  top: 34%;
+  font-size: min(25cqi, calc(145cqi / var(--len, 6)));
+  color: transparent;
+  -webkit-text-stroke: 0.45cqi rgb(255 255 255 / 0.95);
+  text-shadow: 0 0 40px rgb(0 0 0 / 0.25);
+}
+/* An editorial cover: a small spaced kicker between rules over an italic serif title. */
+.sgd-art-serif .sgd-post-words {
+  padding: 30% 8cqi 7cqi;
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.66) 70%);
+}
+.sgd-post-kicker {
+  display: flex;
+  align-items: center;
+  gap: 3cqi;
+  margin-bottom: 2.5cqi;
+  font-size: 3.4cqi;
+  font-weight: 650;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+.sgd-post-kicker::before,
+.sgd-post-kicker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(255 255 255 / 0.6);
+}
+.sgd-art-serif .sgd-post-headline {
+  font-family: var(--font-premium);
+  font-size: 13cqi;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+/* A handwritten note on the photo, with a gold marker stroke under it. */
+.sgd-art-hand .sgd-post-words {
+  padding: 30% 7cqi 7cqi;
+}
+.sgd-art-hand .sgd-post-headline {
+  display: inline;
+  font-family: var(--font-hand);
+  font-size: 15cqi;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: 0;
+  rotate: -4deg;
+  background-image: linear-gradient(transparent 62%, rgb(212 167 58 / 0.55) 62%, rgb(212 167 58 / 0.55) 90%, transparent 90%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.sgd-art-hand .sgd-post-line {
+  margin-top: 3cqi;
+  font-size: 3.6cqi;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* A joined carousel: one wide picture across five square slides, and words cut at a slide's
+   edge that carry on in the next (owner: "Loooooo | oooooo | ngggg | Weekend | Alert"). */
+.sgd-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.sgd-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.sgd-slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  container-type: inline-size;
+  scroll-snap-align: start;
+}
+.sgd-slide-pano {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 500%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-slide:nth-child(2) .sgd-slide-pano {
+  left: -100%;
+}
+.sgd-slide:nth-child(3) .sgd-slide-pano {
+  left: -200%;
+}
+.sgd-slide:nth-child(4) .sgd-slide-pano {
+  left: -300%;
+}
+.sgd-slide:nth-child(5) .sgd-slide-pano {
+  left: -400%;
+}
+.sgd-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.32));
+}
+.sgd-slide-word {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 25cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow: 0 1cqi 6cqi rgb(0 0 0 / 0.3);
+}
+.sgd-slide-end {
+  text-align: right;
+}
+.sgd-slide-start {
+  text-align: left;
+}
+.sgd-slide-fill {
+  display: flex;
+  justify-content: center;
+  font-size: 30cqi;
+}
+.sgd-slide-centre {
+  text-align: center;
+  font-size: 22cqi;
+}
+.sgd-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+}
+.sgd-carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: var(--sg-fg);
+  background: var(--sg-soft);
+}
+.sgd-carousel-arrow:disabled {
+  opacity: 0.35;
+}
+.sgd-carousel-dots {
+  display: flex;
+  gap: 5px;
+}
+.sgd-carousel-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sg-line);
+}
+.sgd-carousel-dots span[data-on] {
+  background: var(--sg-blue);
+}
+.sgd-carousel-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px 10px 0;
+}
+.sgd-carousel-strip .sgd-slide {
+  border-radius: 4px;
+}
+.sgd-carousel-note {
+  padding: 6px 12px 12px;
+  font-size: 12px;
+  color: var(--sg-muted);
+}
+
+/* A short reel: scenes drift and cross-fade while captions pop in (motion below). */
+.sgd-reel {
+  max-width: 270px;
+}
+.sgd-reel-stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #000000;
+}
+.sgd-reel-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%, transparent 70%, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+.sgd-reel-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.sgd-reel-scene:first-child {
+  opacity: 1;
+}
+.sgd-reel-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-reel-caption {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  top: 44%;
+  font-size: 11cqi;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+  color: #ffffff;
+  text-shadow: 0 1cqi 5cqi rgb(0 0 0 / 0.55);
+}
+.sgd-reel-progress {
+  position: absolute;
+  z-index: 2;
+  top: 4cqi;
+  left: 5cqi;
+  right: 5cqi;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.35);
+}
+.sgd-reel-progress span {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transform-origin: left;
+  transform: scaleX(0.33);
+}
+.sgd-reel-tag {
+  position: absolute;
+  z-index: 2;
+  top: 9cqi;
+  left: 5cqi;
+  font-size: 5cqi;
+  font-weight: 750;
+  color: #ffffff;
+}
+.sgd-reel-rail {
+  position: absolute;
+  z-index: 2;
+  right: 4cqi;
+  bottom: 22cqi;
+  display: flex;
+  flex-direction: column;
+  gap: 5cqi;
+  color: #ffffff;
+}
+.sgd-reel-foot {
+  position: absolute;
+  z-index: 2;
+  left: 5cqi;
+  bottom: 5cqi;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.sgd-reel-foot b,
+.sgd-reel-foot small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sgd-reel-foot small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sgd-reel-scene {
+    animation: sgd-reel-scene 12s linear infinite both;
+  }
+  .sgd-reel-caption {
+    animation: sgd-reel-pop 12s ease-out infinite both;
+  }
+  .sgd-reel-scene:nth-child(2),
+  .sgd-reel-scene:nth-child(2) .sgd-reel-caption {
+    animation-delay: 4s;
+  }
+  .sgd-reel-scene:nth-child(3),
+  .sgd-reel-scene:nth-child(3) .sgd-reel-caption {
+    animation-delay: 8s;
+  }
+  .sgd-reel-progress span {
+    animation: sgd-reel-bar 12s linear infinite;
+  }
+}
+@keyframes sgd-reel-scene {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) translate(2%, 1%);
+  }
+  3%,
+  33% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: scale(1) translate(-2%, -1%);
+  }
+}
+@keyframes sgd-reel-pop {
+  0%,
+  3% {
+    opacity: 0;
+    translate: 0 18%;
+    scale: 0.92;
+  }
+  7%,
+  31% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sgd-reel-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes sgd-pic-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgd-post {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .sgd-cal-badge {
+    right: 2px;
+    bottom: 2px;
+  }
+  .sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+  }
+  .sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+    top: 3px;
+    left: 5px;
+  }
+}
+
+/* The setup example, drawn with the app's setup kit (owner, 2026-12-20: "This is not as pretty
+   like the actual interface"): the step rail beside one question card, no window around them. */
+.sgd-setup {
+  text-align: left;
+}
+.sgd-setup-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--sg-fg);
+}
+.sgd-setup-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sg-muted);
+}
+.sgd-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .sgd-setup-grid {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+}
+.sgd-setup-scan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.sgd-setup-scan .mos-orbit {
+  --size: 14rem;
+}
+@media (min-width: 1280px) {
+  .sgd-setup-scan {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+  .sgd-setup-scan .mos-orbit {
+    --size: 12rem;
+  }
+}
+/* The bar floats over long steps in the app; here the step is short, so it sits flat in the
+   card (no box inside the card). */
+.sgd-setup .mos-step-bar {
+  position: static;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.sgd-setup-answers {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 700px) {
+  .sgd-setup-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

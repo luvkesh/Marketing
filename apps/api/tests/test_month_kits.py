@@ -369,6 +369,12 @@ async def test_one_approval_accepts_the_ideas_approves_the_strategy_and_fills_th
         "strategy_approved": True,
         "entries_created": 2,
     }
+    # Once approved, each step says what the approval did (bug sweep: it still said "to approve").
+    assert approved["steps"] == {
+        "ideas": {"status": "done", "note": "1 idea accepted"},
+        "strategy": {"status": "done", "note": "Approved"},
+        "calendar": {"status": "done", "note": "2 posts added to the calendar"},
+    }
     made = await d.entries()
     assert sorted((e["topic"], e["pillar_key"]) for e in made) == [
         ("Topic entry-0", "trips"),
@@ -427,6 +433,10 @@ async def test_steps_that_cannot_run_are_skipped_with_the_reason_and_a_kit_can_b
         "Too early",
     )
     assert rejected["outcome"]["entries_created"] == 0
+    assert rejected["steps"]["calendar"] == {
+        "status": "done",
+        "note": "Rejected: nothing was added to the calendar",
+    }
     assert await d.entries() == []
     # The month is free again; without a strategy a marketer approves alone.
     again = await ask(d)

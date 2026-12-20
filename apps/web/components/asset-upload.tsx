@@ -27,8 +27,8 @@ interface Actions {
 
 const RESULT: Record<string, string> = {
   stored: "Uploaded and checked.",
-  duplicate: "The brand already has this exact file; the existing version is kept.",
-  rejected: "The file was refused by the checks.",
+  duplicate: "The brand already has this exact file; the existing one is kept and nothing new was added.",
+  rejected: "The file was refused by the checks, so it was not added.",
   quarantined: "Malware was found; the file was deleted.",
   failed: "The checks could not run. Try again later.",
 };
@@ -47,15 +47,16 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   async function submit(form: HTMLFormElement) {
     const data = new FormData(form);
     const file = data.get("file");
+    // A new try replaces the last one's result, whatever happens next.
+    setResult(null);
     if (!(file instanceof File) || file.size === 0) return setError("Choose an image.");
     const type = imageType(file);
     if (!type) return setError("Use a PNG, JPEG or WebP image.");
     if (file.size > maxBytes) return setError("The file is larger than the upload limit.");
     setError(null);
-    setResult(null);
     setStep("uploading");
     const ticket = await actions.start({
-      title: String(data.get("title") || file.name).slice(0, 200),
+      title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
       kind: data.get("kind") === "logo" ? "logo" : "image",
       filename: file.name.slice(0, 255),
       contentType: type,

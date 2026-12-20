@@ -17,6 +17,7 @@ import {
   instagramHandleOf,
   nextStep,
   nextTwelveMonths,
+  spendAnswer,
 } from "@/lib/onboarding";
 
 type Profile = Schemas["CompanyProfileContent"];
@@ -114,7 +115,7 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
     languages: chips(form, "languages"),
     sales_channels: chips(form, "sales_channels"),
     unique_selling_propositions: chips(form, "unique_selling_propositions"),
-    marketing_budget_summary: optional(form, "marketing_budget_summary") ?? current.data?.content.marketing_budget_summary ?? null,
+    marketing_budget_summary: spendAnswer(form, current.data?.content.marketing_budget_summary),
   };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);

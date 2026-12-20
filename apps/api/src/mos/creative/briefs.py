@@ -20,9 +20,10 @@ the due date and notes. Who may do what is decided here, in code (CLAUDE.md cons
 """
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Final
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -163,6 +164,14 @@ async def _check(
             raise ProblemError(422, "segment_not_found", "unknown audience segment for this brand")
     if "due_on" in changed and brief.due_on is not None:
         planned_day = local_of(entry).date()
+        today = datetime.now(UTC).astimezone(ZoneInfo(entry.timezone)).date()
+        if brief.due_on < today:
+            raise ProblemError(
+                422,
+                "due_in_past",
+                "pick a due day from today on",
+                {"today": today.isoformat()},
+            )
         if brief.due_on > planned_day:
             raise ProblemError(
                 422,

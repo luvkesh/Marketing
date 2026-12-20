@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 test("opportunities: scored in code with a breakdown, reweighted with a preview, and decided", async ({ browser }) => {
   const stamp = Date.now();
@@ -83,6 +83,9 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   const weights = page.getByRole("region", { name: "What counts in the score" });
   await weights.getByRole("button", { name: "Change the weights" }).click();
   await expect(weights.getByText("Using the defaults")).toBeVisible();
+  // The page now holds an edit form per idea and hydrates later. On CI the preview once showed
+  // other numbers, as when the weight is typed before React owns the form: wait for it.
+  await hydrated(weights.getByRole("button", { name: "Preview ranking" }));
   await weights.getByLabel("Objective alignment importance").fill("100");
   await weights.getByRole("button", { name: "Preview ranking" }).click();
   const preview = weights.getByRole("region", { name: "Preview" });

@@ -67,11 +67,13 @@ export default async function Guidelines({
                   ))}
                   {canWrite ? (
                     <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section">
+                      {current ? <input type="hidden" name="current" value={body(current.content)} /> : null}
                       <Textarea
                         aria-label={`${human(section)} guideline`}
                         name="text"
                         defaultValue={current ? body(current.content) : ""}
                         className="min-h-32"
+                        maxLength={20000}
                       />
                     </ActionForm>
                   ) : current ? (

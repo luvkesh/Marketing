@@ -1,0 +1,63 @@
+import { Field, InlineAlert, Input } from "@mos/ui";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
+import { WelcomeFrame } from "@/components/brand-mark";
+import { api, data } from "@/lib/api";
+import { can, roleIn } from "@/lib/roles";
+
+import { addBrand } from "./actions";
+
+export const metadata: Metadata = { title: "Add a brand" };
+
+export default async function NewBrand({ params }: { params: Promise<{ org: string }> }) {
+  const { org } = await params;
+  const client = await api(`/o/${org}/brands/new`);
+  const [me, brands] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } }).then((r) => data(r)),
+  ]);
+  const membership = me.memberships.find((m) => m.organization_id === org);
+  if (!membership) notFound();
+  const allowed = can(roleIn(me, org), "brand.manage");
+  // A new brand starts in the same time zone and language as the business's first brand.
+  const like = brands.find((b) => b.status === "active") ?? brands[0];
+  return (
+    <WelcomeFrame>
+      <div className="w-full max-w-[34rem]">
+        <div className="mb-8 flex flex-col items-center gap-4 text-center">
+          <Art name="sprout" size={96} eager className="art-float" />
+          <h1 className="mos-premium text-[2.25rem] leading-[1.1] text-balance">Add a brand</h1>
+          <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
+            A brand of {membership.organization_name} with its own goals, posts and accounts. A few short setup steps
+            come next.
+          </p>
+        </div>
+        <div data-slot="card" className="mos-liquid welcome-card w-full p-7 sm:p-8">
+          {allowed ? (
+            <ActionForm action={addBrand} submitLabel="Add brand" pendingLabel="Adding…">
+              <input type="hidden" name="org" value={org} />
+              {like ? <input type="hidden" name="timezone" value={like.timezone} /> : null}
+              {like ? <input type="hidden" name="default_language" value={like.default_language} /> : null}
+              <Field id="name" label="Brand name" hint="The name your customers know this brand by.">
+                <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12 text-[15px]" />
+              </Field>
+            </ActionForm>
+          ) : (
+            <InlineAlert tone="info" title="Only owners and admins add brands.">
+              Ask one of them to add it for you.
+            </InlineAlert>
+          )}
+        </div>
+        <p className="mt-6 text-center text-[13px]">
+          <Link href={like ? `/o/${org}/b/${like.id}/home` : "/o"} className="text-fg-muted underline hover:text-fg">
+            Back
+          </Link>
+        </p>
+      </div>
+    </WelcomeFrame>
+  );
+}

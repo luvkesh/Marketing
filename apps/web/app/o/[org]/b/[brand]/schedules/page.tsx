@@ -6,10 +6,10 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { NewScheduledTask } from "@/components/new-scheduled-task";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { resultsName } from "@/lib/kpi-names";
 import {
   KIND_LABEL,
   KIND_KEYS,
-  kpiLabel,
   MAX_ACTIVE,
   PERMISSION_LABEL,
   RESULT_LINK,
@@ -62,7 +62,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
   const kindByKey = new Map(kinds.map((k) => [k.key, k]));
   // The most asked-for first (the API lists kinds by key).
   const allowed = KIND_KEYS.filter((k) => kindByKey.get(k)?.can_manage);
-  const kpiName = new Map(kpis.map((k) => [k.key, kpiLabel(k.key, k.name)]));
+  const kpiName = new Map(kpis.map((k) => [k.key, resultsName(k.key, k.name)]));
   const consoles = sources.filter((s) => s.connector === "search_console").map((s) => ({ id: s.id, name: s.name }));
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const email = new Map(members.map((m) => [m.user_id, m.email]));
@@ -197,13 +197,15 @@ function TaskCard({
       </div>
 
       {t.can_manage ? (
-        <div className="flex flex-wrap items-start gap-2">
+        // The forms lay their button and message out in this row: the buttons stay together on
+        // one line and a result ("Ran. …") goes on its own line under them.
+        <div className="flex flex-wrap items-center gap-2 [&>[data-slot=alert]]:order-last [&>[data-slot=alert]]:basis-full">
           <ActionForm
             action={runTask.bind(null, org, brand, t.id)}
             submitLabel="Run now"
             pendingLabel="Running…"
             variant="secondary"
-            className="flex flex-col gap-2"
+            className="contents"
           />
           {t.status === "active" ? (
             <ActionForm
@@ -211,7 +213,7 @@ function TaskCard({
               submitLabel="Pause"
               pendingLabel="Pausing…"
               variant="secondary"
-              className="flex flex-col gap-2"
+              className="contents"
             />
           ) : (
             <ActionForm
@@ -219,7 +221,7 @@ function TaskCard({
               submitLabel="Resume"
               pendingLabel="Resuming…"
               variant="secondary"
-              className="flex flex-col gap-2"
+              className="contents"
             />
           )}
           <ConfirmAction
@@ -265,9 +267,9 @@ function TaskCard({
             {runs.length === 0 ? (
               <p className="text-fg-muted">None yet.</p>
             ) : (
-              <ol className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={`Past runs of ${t.title}`}>
+              <ol className="flex flex-col divide-y divide-border" aria-label={`Past runs of ${t.title}`}>
                 {runs.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-1 px-3 py-2">
+                  <li key={r.id} className="flex flex-col gap-1 py-2">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="text-fg-muted">{when(r.started_at ?? r.scheduled_for, t.timezone)}</span>
                       <Badge tone={RUN_STATUS[r.status].tone}>{RUN_STATUS[r.status].label}</Badge>

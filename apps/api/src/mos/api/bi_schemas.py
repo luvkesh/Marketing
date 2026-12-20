@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import date, datetime
 from decimal import Decimal
@@ -53,8 +54,19 @@ class GuidelinesOverview(BaseModel):
     missing_sections: list[str]
 
 
+# A section's words go into every agent's prompt: a long one crowds out the rest.
+MAX_GUIDELINE_CHARS = 20_000
+
+
 class GuidelineIn(BaseModel):
     content: dict[str, Any]
+
+    @field_validator("content")
+    @classmethod
+    def _not_too_long(cls, v: dict[str, Any]) -> dict[str, Any]:
+        if len(json.dumps(v, ensure_ascii=False)) > MAX_GUIDELINE_CHARS + 100:
+            raise ValueError(f"a section can be at most {MAX_GUIDELINE_CHARS:,} characters long")
+        return v
 
 
 class ProposalDecision(BaseModel):
@@ -196,6 +208,10 @@ class ImportOut(BaseModel):
     created: int
     updated: int
     errors: list[dict[str, Any]]
+    archived_updated: int = Field(
+        default=0,
+        description="Of the updated products, those archived: they were updated and stay archived.",
+    )
 
 
 class MarketIn(BaseModel):

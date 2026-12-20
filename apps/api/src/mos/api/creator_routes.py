@@ -3,6 +3,7 @@ deciding about creators, and drafting messages, need ``knowledge.write``; readin
 ``brand.read``. Nothing here sends a message: a person sends it from their own account."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -88,7 +89,8 @@ def _rate(row: Creator) -> MetricValue:
         kpi="creator_engagement_rate",
         version=1,
         status="ok",
-        value=str(row.engagement_rate),
+        # Stored to 0.0001; shown to 0.01 ("4.89%"), which is all a person can use.
+        value=str(row.engagement_rate.quantize(Decimal("0.01"))),
         unit="percent",
         classification="calculated",
         notes=["(likes + comments per post) / followers * 100, from the platform's counts"],

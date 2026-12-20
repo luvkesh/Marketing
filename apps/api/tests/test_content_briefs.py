@@ -230,6 +230,7 @@ async def test_fields_are_checked(t: Team) -> None:
     base = {"calendar_entry_id": e["id"]}
     for body, expected in (
         ({"due_on": "2027-01-06"}, (422, "due_after_planned")),
+        ({"due_on": "2020-01-01"}, (422, "due_in_past")),
         ({"key_messages": ["   "]}, (422, "empty_key_message")),
         ({"key_messages": ["Book early", "book  EARLY"]}, (422, "duplicate_key_message")),
         ({"audience_segment_id": str(UUID(int=7))}, (422, "segment_not_found")),

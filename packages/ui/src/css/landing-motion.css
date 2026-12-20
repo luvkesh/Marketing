@@ -18,7 +18,7 @@
 
 /* ---------- Without motion: plain layout (also the fallback) ---------- */
 
-/* The chapter bar: a frosted pill of the five jobs that stays under the header. */
+/* The step bar: a frosted pill of the four steps that stays under the header. */
 .sgm-chapnav {
   position: sticky;
   top: 76px;
@@ -102,6 +102,22 @@
   /* The colour wash behind the page drifts, like light moving through glass. */
   .sg-sky-page::before {
     animation: sgm-drift 28s ease-in-out infinite alternate;
+  }
+  /* The hub's two rings turn slowly, in opposite directions (owner, 2026-12-20), with every
+     logo kept upright. On a phone the channels are a grid, so nothing turns there. */
+  @media (min-width: 640px) {
+    .sgm-ring {
+      animation: sgm-turn 140s linear infinite;
+    }
+    .sgm-ring .sgs-hub-upright {
+      animation: sgm-turn-back 140s linear infinite;
+    }
+    .sgm-ring-back {
+      animation: sgm-turn-back 200s linear infinite;
+    }
+    .sgm-ring-back .sgs-hub-upright {
+      animation: sgm-turn 200s linear infinite;
+    }
   }
   /* The hub's lines flow out from the post to each channel, and the post pulses. */
   .sgs-hub-line {
@@ -382,50 +398,59 @@
     .sgm-hub {
       view-timeline: --sgm-hub block;
     }
+    /* Everything is in place, at full strength, before the hub reaches the middle of the
+       screen (owner, 2026-12-20: "fully loaded by the time it reaches the centre"). */
     .sgm-hub .sgs-hub-lines {
       animation: sgm-fade linear both;
       animation-timeline: --sgm-hub;
-      animation-range: entry 30% cover 40%;
+      animation-range: entry 10% cover 30%;
     }
     .sgm-hub-node {
       animation: sgm-node linear both;
       animation-timeline: --sgm-hub;
-      animation-range: entry calc(40% + var(--i) * 10%) cover calc(36% + var(--i) * 4%);
+      animation-range: entry calc(10% + var(--i) * 4%) cover calc(22% + var(--i) * 1.5%);
+    }
+    .sgm-hub-soon {
+      animation: sgm-node linear both;
+      animation-timeline: --sgm-hub;
+      animation-range: entry calc(20% + var(--i) * 1%) cover calc(26% + var(--i) * 0.5%);
     }
     @media (max-width: 639px) {
+      .sgm-hub-soon {
+        animation-name: sgm-node-grid;
+        animation-range: cover calc(10% + var(--i) * 0.8%) cover calc(20% + var(--i) * 0.8%);
+      }
       .sgm-hub-node {
         animation-name: sgm-node-grid;
-        animation-range: entry calc(20% + var(--i) * 4%) cover calc(30% + var(--i) * 2%);
+        animation-range: entry calc(10% + var(--i) * 3%) cover calc(15% + var(--i) * 2%);
       }
     }
     .sgm-hub .sgs-hub-check {
       animation: sgm-tick linear both;
       animation-timeline: --sgm-hub;
-      animation-range: cover 42% cover 52%;
+      animation-range: cover 30% cover 38%;
     }
 
-    /* ----- Chapter bar: the job you are reading lights up ----- */
+    /* ----- Step bar: the step you are reading lights up ----- */
     @supports (timeline-scope: --a) {
       .sgm-chapters {
-        timeline-scope: --sgm-plan, --sgm-create, --sgm-publish, --sgm-ads, --sgm-results;
+        timeline-scope: --sgm-setup, --sgm-control, --sgm-daily, --sgm-weekly;
       }
-      .sgm-chapters article[data-art="plan"] { view-timeline: --sgm-plan block; }
-      .sgm-chapters article[data-art="create"] { view-timeline: --sgm-create block; }
-      .sgm-chapters article[data-art="publish"] { view-timeline: --sgm-publish block; }
-      .sgm-chapters article[data-art="ads"] { view-timeline: --sgm-ads block; }
-      .sgm-chapters article[data-art="results"] { view-timeline: --sgm-results block; }
+      .sgm-chapters [data-step="setup"]:not(a) { view-timeline: --sgm-setup block; }
+      .sgm-chapters [data-step="control"]:not(a) { view-timeline: --sgm-control block; }
+      .sgm-chapters [data-step="daily"]:not(a) { view-timeline: --sgm-daily block; }
+      .sgm-chapters [data-step="weekly"]:not(a) { view-timeline: --sgm-weekly block; }
       .sgm-chapnav a {
         animation: sgm-chip linear none;
-        /* On from the moment the chapter's top passes the middle of the screen until its
+        /* On from the moment the step's top passes the middle of the screen until its
            bottom does: the whole "cover" range less half a screen at each end. Outside that
            range the pill shows its plain look. */
         animation-range: cover 50vh cover calc(100% - 50vh);
       }
-      .sgm-chapnav a[data-art="plan"] { animation-timeline: --sgm-plan; }
-      .sgm-chapnav a[data-art="create"] { animation-timeline: --sgm-create; }
-      .sgm-chapnav a[data-art="publish"] { animation-timeline: --sgm-publish; }
-      .sgm-chapnav a[data-art="ads"] { animation-timeline: --sgm-ads; }
-      .sgm-chapnav a[data-art="results"] { animation-timeline: --sgm-results; }
+      .sgm-chapnav a[data-step="setup"] { animation-timeline: --sgm-setup; }
+      .sgm-chapnav a[data-step="control"] { animation-timeline: --sgm-control; }
+      .sgm-chapnav a[data-step="daily"] { animation-timeline: --sgm-daily; }
+      .sgm-chapnav a[data-step="weekly"] { animation-timeline: --sgm-weekly; }
     }
   }
 }
@@ -632,6 +657,16 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes sgm-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sgm-turn-back {
+  to {
+    rotate: -360deg;
   }
 }
 @keyframes sgm-node {

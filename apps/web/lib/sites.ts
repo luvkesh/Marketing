@@ -62,10 +62,56 @@ const SOURCE_LABEL: Record<Zone["source"], string> = {
   brand: "added by the brand",
 };
 
-/** "/cart/** (always protected)" for a zone, or "theme files" for a kind of resource. */
+// A zone's address pattern in words: "**" + "/cart/**" is "every page under /cart", a
+// pattern for "*.js" anywhere is "every .js file", one ending in "/privacy" is "every page
+// ending in /privacy". A pattern of another shape is shown as it is.
+export function patternWords(pattern: string): string {
+  const file = pattern.match(/^(?:\*\*)?\/?\*\.([A-Za-z0-9]+)$/);
+  if (file) return `every .${file[1]} file`;
+  const under = pattern.match(/^(?:\*\*)?(\/[^*]+?)\/\*\*$/);
+  if (under) return `every page under ${under[1]}`;
+  const ending = pattern.match(/^\*\*(\/[^*]+)$/);
+  if (ending) return `every page ending in ${ending[1]}`;
+  return pattern;
+}
+
+/** "every page under /cart (always protected)" for a zone, or "theme files" for a kind of resource. */
 export function zoneText(zone: Pick<Zone, "kind" | "pattern" | "source">): string {
-  const what = zone.kind === "resource" ? `${zone.pattern.replaceAll("_", " ")} files` : zone.pattern;
+  const what = zone.kind === "resource" ? `${zone.pattern.replaceAll("_", " ")} files` : patternWords(zone.pattern);
   return `${what} (${SOURCE_LABEL[zone.source]})`;
+}
+
+/** What each check of a change looks at, in words (the API's keys are `html_allowed` and so on). */
+export const CHECK_LABEL: Record<string, string> = {
+  html_allowed: "Only allowed HTML",
+  links_safe: "Safe links and images",
+  one_h1: "One main heading",
+  images_alt: "Every image has a description",
+  canonical_same_site: "Canonical address on your site",
+  prohibited_terms: "No words the brand avoids",
+  claims_usable: "Claims are approved",
+  figures_from_claims: "Figures come from approved claims",
+  meta_lengths: "Title and description length",
+  not_near_duplicate: "Not a copy of another page",
+  not_cannibalizing: "Does not compete with your own page",
+  trend_quota: "Within the limit of new pages",
+};
+
+export const checkLabel = (check: string): string => {
+  const known = CHECK_LABEL[check];
+  if (known) return known;
+  const spaced = check.replaceAll("_", " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+
+/** The part of the page a finding is about: "Body (HTML)", "Image description", "Claim 2". */
+export function findingField(field: string): string {
+  if (field in FIELD_LABEL) return FIELD_LABEL[field as FieldName];
+  if (field === "body.img.alt") return "Image description";
+  const claim = field.match(/^claim_ids\[(\d+)\]$/);
+  if (claim) return `Claim ${Number(claim[1]) + 1}`;
+  const spaced = field.replaceAll(/[._]/g, " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 export function changeKindLabel(change: Pick<SiteChange, "kind">): string {
@@ -103,14 +149,20 @@ const escape = (value: string) =>
  */
 export function previewDocument(fields: Record<string, string>): string {
   const title = fields.title ?? "";
+  const body = fields.body ?? "";
+  // A body that opens with the same main heading already shows the title (not twice).
+  const opening = /^\s*<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(body)?.[1];
+  const ownHeading = opening !== undefined && opening.replace(/<[^>]*>/g, "").trim() === title.trim();
   return [
     "<!doctype html><html><head><meta charset=\"utf-8\">",
     `<title>${escape(title)}</title>`,
-    "<style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;color:#1a1a1a}img{max-width:100%}</style>",
+    // The frame cannot read the app's colour tokens, so it uses the browser's own light and
+    // dark text colours (system colours, no raw values) on a see-through page.
+    "<style>:root{color-scheme:light dark}body{font:15px/1.5 system-ui,sans-serif;margin:0;color:CanvasText;background:transparent}img{max-width:100%}.note{opacity:.65;font-size:12px;margin:0 0 8px}</style>",
     "</head><body>",
-    `<p style="color:#666;font-size:12px;margin:0 0 8px">Preview${fields.meta_title ? `: ${escape(fields.meta_title)}` : ""}</p>`,
-    `<h1>${escape(title)}</h1>`,
-    fields.body ?? "",
+    `<p class="note">Preview${fields.meta_title ? `: ${escape(fields.meta_title)}` : ""}</p>`,
+    ownHeading ? "" : `<h1>${escape(title)}</h1>`,
+    body,
     "</body></html>",
   ].join("");
 }

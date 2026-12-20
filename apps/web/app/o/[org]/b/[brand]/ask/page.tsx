@@ -93,9 +93,11 @@ export default async function AskPage({
             <p className="text-sm text-fg-muted">No conversations yet. Your first question starts one.</p>
           )}
         </nav>
+        {/* Sized to what is left under the page header (about 20rem with the top bar), so the
+            message box is on screen without scrolling the page. */}
         <section
           aria-label={conversation ? conversation.title : "New conversation"}
-          className="flex h-[calc(100dvh-15rem)] min-h-[28rem] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
+          className="flex h-[calc(100dvh-21rem)] min-h-[22rem] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
         >
           <AskConversation base={base} org={org} brand={brand} initial={conversation} />
         </section>

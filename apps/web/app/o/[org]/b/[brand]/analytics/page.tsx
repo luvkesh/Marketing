@@ -17,6 +17,7 @@ import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSou
 import { GLOSSARY } from "@/lib/glossary";
 import { MONEY_PAGE_KPIS, categoryName, kpiName } from "@/lib/kpi-names";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
+import { plainReason } from "@/lib/comparisons";
 import { problemState } from "@/lib/form";
 import { dayLabel, defaultWindow } from "@/lib/periods";
 import {
@@ -66,6 +67,8 @@ export default async function Analytics({
   const { calculation } = query;
   const window = defaultWindow(new Date());
   const trend = trendQuery(query, window);
+  // A period that ends before it starts is explained here, not sent for the API to refuse.
+  const reversed = trend !== null && trend.to < trend.from;
   const path = { params: { path: { org_id: org, brand_id: brand } } };
   const client = await api(`/o/${org}/b/${brand}/analytics`);
   const [kpis, sources, explained, series] = await Promise.all([
@@ -78,7 +81,9 @@ export default async function Analytics({
           })
           .then((r) => data(r))
       : Promise.resolve(null),
-    trend
+    reversed
+      ? Promise.resolve<TrendResult>({ refused: "The period must end on or after its first day." })
+      : trend
       ? client
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series", {
             params: {
@@ -163,7 +168,7 @@ export default async function Analytics({
               />
               {calc.status !== "ok" ? (
                 <InlineAlert tone="warning" title="Unavailable, not zero">
-                  {calc.reason ?? "No reason was given."}
+                  {plainReason(calc.reason)}
                 </InlineAlert>
               ) : null}
               {stale ? (
@@ -463,7 +468,7 @@ function Trend({
                           realm={p.value.data_realm}
                         />
                         {p.value.status !== "ok" ? (
-                          <span className="block text-fg-muted">{p.value.reason}</span>
+                          <span className="block text-fg-muted">{plainReason(p.value.reason)}</span>
                         ) : null}
                         {partialNote(points[i]!) ? (
                           <span className="block text-fg-muted">{partialNote(points[i]!)}</span>
@@ -612,9 +617,9 @@ function Inspector({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">What the accounts sent</h3>
-        <ul className="flex flex-col gap-2 text-[13px]">
+        <ul className="flex flex-col divide-y divide-border text-[13px]">
           {explained.runs.map((r) => (
-            <li key={r.id} className="rounded-md border border-border p-2">
+            <li key={r.id} className="py-2">
               <p>
                 {sourceName(r.data_source_id)} · {dayLabel(r.window_start)} to {dayLabel(r.window_end)} · {r.records} records · read{" "}
                 {when(r.started_at)}

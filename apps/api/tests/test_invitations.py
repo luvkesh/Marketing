@@ -357,3 +357,94 @@ async def test_a_member_limited_to_brands_cannot_widen_anyones_brands(
     assert by_id[str(own)] == [main]
     assert by_id[str(same)] is None
     assert by_id[str(other)] == [second]
+
+
+async def test_what_belongs_to_the_whole_organization_needs_every_brand(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    # An admin limited to some brands could add a brand and change the organization's
+    # settings: both reach past the brands their access stops at.
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brands = f"/api/v1/orgs/{org_id}/brands"
+    main = (await client.get(brands, headers=auth(owner))).json()[0]["id"]
+    limited, _ = await add_member(test_db, org_id, owner_id, "admin", [UUID(main)])
+    everywhere, _ = await add_member(test_db, org_id, owner_id, "admin")
+
+    added = await client.post(brands, json={"name": "Theirs"}, headers=auth(limited))
+    assert (added.status_code, added.json()["code"]) == (403, "all_brands_required")
+    renamed = await client.patch(
+        f"/api/v1/orgs/{org_id}", json={"name": "Renamed"}, headers=auth(limited, mfa=True)
+    )
+    assert (renamed.status_code, renamed.json()["code"]) == (403, "all_brands_required")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert [b["name"] for b in listed if b["name"] == "Theirs"] == []
+    assert (await client.get(f"/api/v1/orgs/{org_id}", headers=auth(owner))).json()["name"] != (
+        "Renamed"
+    )
+
+    # An admin with every brand does both, as before.
+    added = await client.post(brands, json={"name": "Second"}, headers=auth(everywhere))
+    assert added.status_code == 201, added.text
+    renamed = await client.patch(
+        f"/api/v1/orgs/{org_id}", json={"name": "Renamed"}, headers=auth(everywhere, mfa=True)
+    )
+    assert renamed.status_code == 200, renamed.text
+
+
+async def test_a_member_limited_to_brands_reads_only_their_brands_activity(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brands = f"/api/v1/orgs/{org_id}/brands"
+    main = (await client.get(brands, headers=auth(owner))).json()[0]["id"]
+    second = (await client.post(brands, json={"name": "Second"}, headers=auth(owner))).json()["id"]
+    limited, _ = await add_member(test_db, org_id, owner_id, "analyst", [UUID(main)])
+    everywhere, _ = await add_member(test_db, org_id, owner_id, "analyst")
+    # Work on each brand that the log records with its brand, and an organization change.
+    task: dict[str, Any] = {
+        "kind": "results_report",
+        "params": {"kpis": ["impressions"]},
+        "cadence": "weekly",
+        "weekday": 1,
+        "time_of_day": "09:00",
+    }
+    for brand in (main, second):
+        made = await client.post(
+            f"{brands}/{brand}/scheduled-tasks", json=task, headers=auth(owner)
+        )
+        assert made.status_code == 201, made.text
+    await client.patch(f"/api/v1/orgs/{org_id}", json={"name": "Renamed"}, headers=auth(owner))
+
+    async def log(sub: str, **params: Any) -> list[dict[str, Any]]:
+        r = await client.get(f"/api/v1/orgs/{org_id}/audit", params=params, headers=auth(sub))
+        assert r.status_code == 200, r.text
+        items: list[dict[str, Any]] = r.json()["items"]
+        return items
+
+    def brand_of(entry: dict[str, Any]) -> str | None:
+        if entry["entity_type"] == "brand":
+            return str(entry["entity_id"])
+        named = entry["data"].get("brand_id")
+        return str(named) if named else None
+
+    full = await log(everywhere, limit=200)
+    assert {brand_of(e) for e in full} >= {main, second, None}
+    for params in ({"limit": 200}, {"limit": 200, "newest_first": True}):
+        own = await log(limited, **params)
+        assert own, params
+        assert {brand_of(e) for e in own} == {main}
+        assert {e["seq"] for e in own} == {e["seq"] for e in full if brand_of(e) == main}
+    # Pages still follow one another when entries are left out.
+    first = await client.get(
+        f"/api/v1/orgs/{org_id}/audit", params={"limit": 1}, headers=auth(limited)
+    )
+    rest = await log(limited, limit=200, after_seq=first.json()["next_after_seq"])
+    assert [e["seq"] for e in first.json()["items"]] + [e["seq"] for e in rest] == [
+        e["seq"] for e in await log(limited, limit=200)
+    ]

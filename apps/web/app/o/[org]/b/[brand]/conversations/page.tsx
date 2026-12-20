@@ -1,6 +1,7 @@
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
 
 import type { components } from "@mos/api-client";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
@@ -14,6 +15,7 @@ import {
   postReply,
   readSource,
   recordPosted,
+  restoreThread,
   writeDraft,
 } from "./actions";
 
@@ -64,8 +66,16 @@ const REPLY_STATUS: Record<string, { label: string; tone: Tone }> = {
 /** Conversations beyond the brand's own accounts (backlog E6.8): communities the brand
  * watches, the threads found there with their scores, drafts and their checks, approvals,
  * posted replies and their numbers. */
-export default async function Conversations({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function Conversations({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ threads?: string }>;
+}) {
   const { org, brand } = await params;
+  // Threads set aside (dismissed here or in the Inbox) are listed on their own, to bring back.
+  const aside = (await searchParams).threads === "dismissed";
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/conversations`);
   const path = { org_id: org, brand_id: brand };
@@ -76,7 +86,7 @@ export default async function Conversations({ params }: { params: Promise<{ org:
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources", { params: { path } }).then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads", {
-        params: { path, query: { status: "new", min_relevance: 1 } },
+        params: { path, query: aside ? { status: "dismissed" } : { status: "new", min_relevance: 1 } },
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts", { params: { path } }).then(data),
@@ -174,19 +184,33 @@ export default async function Conversations({ params }: { params: Promise<{ org:
           <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
-                {PLATFORM[p.platform] ?? p.platform}: not connected yet{p.missing ? `. It needs ${missingNote(p.missing)}` : ""}.
+                {PLATFORM[p.platform] ?? p.platform}: {p.missing ? `not connected yet. It needs ${missingNote(p.missing)}` : "not available yet"}.
               </li>
             ))}
           </ul>
         ) : null}
       </section>
       <section aria-labelledby="threads" className="flex flex-col gap-3">
-        <h2 id="threads" className="text-[15px] font-semibold">
-          Threads found
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="threads" className="text-[15px] font-semibold">
+            Threads found
+          </h2>
+          <nav aria-label="Which threads" className="mos-segmented">
+            <Link href={`${base}/conversations`} aria-current={aside ? undefined : "page"}>
+              New
+            </Link>
+            <Link href={`${base}/conversations?threads=dismissed`} aria-current={aside ? "page" : undefined}>
+              Set aside
+            </Link>
+          </nav>
+        </div>
         {threads.length === 0 ? (
           <Card>
-            <EmptyState title="No threads yet">Read a community to find threads about the brand&apos;s topics.</EmptyState>
+            {aside ? (
+              <EmptyState title="Nothing set aside">Threads you dismiss here or set aside in the Inbox wait here.</EmptyState>
+            ) : (
+              <EmptyState title="No threads yet">Read a community to find threads about the brand&apos;s topics.</EmptyState>
+            )}
           </Card>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -211,6 +235,9 @@ export default async function Conversations({ params }: { params: Promise<{ org:
     </>
   );
 }
+
+/** A data source is named "<account> (<platform key>)"; people read only the account. */
+const accountName = (name: string) => name.replace(/\s*\([a-z0-9_]+\)$/, "") || name;
 
 function group<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
   const out = new Map<string, T[]>();
@@ -311,7 +338,9 @@ function ThreadItem({
               canApprove={canManage && !open && d.created_by !== me && d.edited_by !== me}
             />
           ))}
-        {canManage && !open ? (
+        {canManage && t.status === "dismissed" ? (
+          <ActionForm action={restoreThread.bind(null, org, brand, t.id)} submitLabel="Back to new" variant="secondary" />
+        ) : canManage && !open ? (
           <div className="flex flex-col gap-2 border-t border-border pt-2">
             <ActionForm action={writeDraft.bind(null, org, brand, t.id)} submitLabel="Save draft" resetOnSuccess>
               <Field
@@ -393,7 +422,7 @@ function ReplyItem({
             </li>
           ))}
           <li>
-            {numbers.source ? `From ${numbers.source.name}` : "No data source yet"}
+            {numbers.source ? `From ${accountName(numbers.source.name)}` : "No data source yet"}
             {numbers.as_of ? `, as of ${numbers.as_of}` : ""}
           </li>
         </ul>

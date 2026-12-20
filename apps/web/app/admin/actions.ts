@@ -8,9 +8,9 @@ import { ADMIN_SIGN_IN, adminApi, clearAdminSession } from "@/lib/admin";
 import { type FormState, text } from "@/lib/form";
 import { ADMIN_MESSAGES } from "@/lib/tenants";
 
-function refused(error: unknown): FormState {
+function refused(error: unknown, own: Record<string, string> = {}): FormState {
   const code = isProblem(error) ? error.code : "";
-  return { error: ADMIN_MESSAGES[code] ?? "That did not work. Try again." };
+  return { error: own[code] ?? ADMIN_MESSAGES[code] ?? "That did not work. Try again." };
 }
 
 /** Suspends or resumes one organization, with the reason kept in its audit log. */
@@ -53,7 +53,8 @@ export async function setPlan(orgId: string, _state: FormState, form: FormData):
     body: { plan_key: planKey, reason },
   });
   if (response.status === 401) redirect(ADMIN_SIGN_IN);
-  if (error !== undefined) return refused(error);
+  // On this form "not found" is the plan (the business itself was found to show the page).
+  if (error !== undefined) return refused(error, { not_found: "That plan no longer exists. Refresh the page." });
   revalidatePath("/admin");
   revalidatePath(`/admin/tenants/${orgId}`);
   return { ok: "Plan changed. New limits apply from now; nothing already in use is removed." };

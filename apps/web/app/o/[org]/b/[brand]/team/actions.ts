@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
-import { invitationLink, type Role, ROLES } from "@/lib/team";
+import { invitationLink, parseRoleChoice, type Role, ROLES } from "@/lib/team";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/team`;
 
@@ -53,24 +53,31 @@ export async function withdrawInvitation(
   redirect(`${path(org, brand)}?done=withdrawn`);
 }
 
-/** Granting owner, admin or approver asks for a second factor (the API checks). */
-export async function changeRole(
+/**
+ * Changes what a member may do: their role (built-in or one of the business's own) and the
+ * brands they work on. Giving a role that can approve or administer asks for a second factor
+ * (the API checks).
+ */
+export async function changeAccess(
   org: string,
   brand: string,
   membership: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const role = text(form, "role");
-  if (!ROLES.some((r) => r.value === role)) return { error: "Choose a role." };
+  const role = parseRoleChoice(text(form, "role"));
+  if (!role) return { error: "Choose a role." };
+  const some = text(form, "brands") === "some";
+  const brandIds = form.getAll("brand_id").map(String).filter(Boolean);
+  if (some && brandIds.length === 0) return { error: "Choose at least one brand, or all brands." };
   const client = await api(path(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
     params: { path: { org_id: org, membership_id: membership } },
-    body: { role: role as Role },
+    body: { ...role, brand_ids: some ? brandIds : null },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path(org, brand));
-  redirect(`${path(org, brand)}?done=role`);
+  redirect(`${path(org, brand)}?done=access`);
 }
 
 export async function setMemberStatus(

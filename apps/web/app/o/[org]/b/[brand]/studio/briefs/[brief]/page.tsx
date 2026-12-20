@@ -123,9 +123,17 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               <h2 className="mb-4 font-medium">Edit the brief</h2>
               <ActionForm action={editBrief.bind(null, org, brand, brief.id)} submitLabel="Save brief">
                 <Field id="topic" label="Topic">
-                  <Input id="topic" name="topic" defaultValue={brief.topic} maxLength={300} required />
+                  <Input
+                    id="topic"
+                    name="topic"
+                    defaultValue={brief.topic}
+                    maxLength={300}
+                    required
+                    pattern=".*\S.*"
+                    title="Give the brief a topic."
+                  />
                 </Field>
-                <Field id="key-messages" label="Key messages" hint="One per line.">
+                <Field id="key-messages" label="Key messages" hint="One per line. At least one is needed before the brief goes for review.">
                   <Textarea id="key-messages" name="key_messages" rows={4} defaultValue={brief.key_messages.join("\n")} />
                 </Field>
                 <fieldset className="flex flex-col gap-1.5">
@@ -194,6 +202,11 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                     variant="secondary"
                   />
                 </div>
+              ) : null}
+              {working ? (
+                <p role="status" className="text-[13px]">
+                  The AI copywriter is writing. Its version appears here once it passes the checks.
+                </p>
               ) : null}
               {open ? (
                 <p className="text-[13px] text-fg-muted">

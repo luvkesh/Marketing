@@ -1,6 +1,9 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { channelName } from "./inbox";
+import { words } from "./names";
+import { ROLE_PERMISSIONS } from "./roles";
 import { agentName } from "./workforce";
 
 export type Approval = components["schemas"]["ApprovalOut"];
@@ -59,12 +62,134 @@ export function timeLeft(expiresAt: string, now: Date): string {
   return `Expires in ${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 
-/** The content to approve as label/value pairs: text as written, anything else as JSON. */
+/** Plain names for the keys that requests carry (the API's payload and target keys). */
+const CONTENT_LABEL: Record<string, string> = {
+  text: "Text",
+  caption: "Caption",
+  title: "Title",
+  description: "Description",
+  body: "Body",
+  header: "Header",
+  footer: "Footer",
+  buttons: "Buttons",
+  tags: "Tags",
+  hashtags: "Hashtags",
+  link: "Link",
+  url: "Page address",
+  urls: "Page addresses",
+  subject: "Subject line",
+  subject_b: "Second subject line (tested against the first)",
+  preheader: "Preheader",
+  from_address: "Sent from",
+  recipients: "People it goes to",
+  audience_tags: "Audience tags",
+  send_at: "Sends at",
+  send_until: "Sends until",
+  template_name: "Template",
+  language: "Language",
+  category: "Category",
+  platform: "Platform",
+  display_name: "Account name",
+  realm: "Live or demo",
+  spend: "Spend",
+  posts: "Posts",
+};
+
+/** Keys that only point at records (ids, platform references, fingerprints): not content to read. */
+export const isReferenceKey = (key: string): boolean =>
+  /(^|_)(id|ids|ref|refs|hash|key)$/.test(key);
+
+/** The label for a content key: a known name, or the key in words ("audience_tags" → "Audience tags"). */
+export const contentLabel = (key: string): string => CONTENT_LABEL[key] ?? words(key);
+
+function contentValue(key: string, value: unknown): string {
+  if (typeof value === "string") return key === "platform" ? channelName(value) : value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value) && value.every((v) => typeof v === "string" || typeof v === "number")) return value.join(", ");
+  return JSON.stringify(value, null, 2);
+}
+
+/**
+ * The content to approve as label/value pairs, in plain names: text as written, lists joined,
+ * anything else as JSON. References (ids, fingerprints) are left out here: `referenceEntries`
+ * lists them for support.
+ */
 export function contentEntries(payload: Record<string, unknown>): [string, string][] {
-  return Object.entries(payload).map(([key, value]) => [
-    key.replaceAll("_", " "),
-    typeof value === "string" ? value : JSON.stringify(value, null, 2),
-  ]);
+  return Object.entries(payload)
+    .filter(([key]) => !isReferenceKey(key))
+    .map(([key, value]) => [contentLabel(key), contentValue(key, value)]);
+}
+
+/** "publication_id" → "Publication reference"; "content_hash" → "Content check code". */
+function referenceLabel(key: string): string {
+  if (/(^|_)hash$/.test(key)) return `${words(key.replace(/_?hash$/, "") || "content")} check code`;
+  const base = key.replace(/_?(id|ids|ref|refs|key)$/, "");
+  return base ? `${words(base)} reference` : "Reference";
+}
+
+/** The references a request carries, for the details a support person may ask for. */
+export function referenceEntries(...parts: Record<string, unknown>[]): [string, string][] {
+  return parts.flatMap((part) =>
+    Object.entries(part)
+      .filter(([key]) => isReferenceKey(key))
+      .map(([key, value]): [string, string] => [referenceLabel(key), contentValue(key, value)]),
+  );
+}
+
+/** Why a request waits, in plain words, from the gateway's reason code (mos.governance.gateway). */
+export function reasonText(reason: { code: string; message: string }): string {
+  if (reason.code.startsWith("rule:")) return `One of your rules asks for a yes: ${reason.message}`;
+  switch (reason.code) {
+    case "approval_required":
+      return "Your autonomy setting asks a person to approve this before it goes ahead.";
+    case "prepare_only":
+      return "Your autonomy setting lets the AI only prepare this. A person starts it.";
+    case "level_too_low":
+      return "Your autonomy setting does not let the AI do this alone.";
+    case "not_routine":
+      return "This is not a routine action, so the AI does not do it alone.";
+    case "first_spend":
+      return "The first spend on a new ad account or WhatsApp number is approved by a person.";
+    case "over_soft_budget":
+      return "It goes past one of your soft budget limits, so a person approves it.";
+    default:
+      return reason.message.charAt(0).toUpperCase() + reason.message.slice(1);
+  }
+}
+
+const ROLE_PLURAL: Record<string, string> = {
+  owner: "owners",
+  admin: "admins",
+  marketer: "marketers",
+  approver: "approvers",
+  analyst: "analysts",
+  viewer: "viewers",
+};
+
+/** "approvals.decide" → "Owners, admins and approvers": the built-in roles that hold it. */
+export function whoMayDecide(permission: string): string {
+  const roles = Object.entries(ROLE_PERMISSIONS)
+    .filter(([, rights]) => rights.has(permission))
+    .map(([role]) => ROLE_PLURAL[role] ?? role);
+  if (roles.length === 0) return "People whose role allows it";
+  const text = roles.length === 1 ? roles[0]! : `${roles.slice(0, -1).join(", ")} and ${roles.at(-1)!}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** A team member as the API lists them, for naming who asked. */
+type Member = { user_id: string; name?: string | null; email: string };
+
+/** Who asked: "You", a team member's name (or email), an AI team member, or "A person" when unknown. */
+export function askedBy(
+  request: { requester_type: string; requester_ref: string },
+  meId: string,
+  members: readonly Member[],
+): string {
+  if (request.requester_type !== "agent" && request.requester_ref !== meId) {
+    const asker = members.find((m) => m.user_id === request.requester_ref);
+    if (asker) return asker.name?.trim() || asker.email;
+  }
+  return requesterLabel(request.requester_type, request.requester_ref, meId);
 }
 
 /** The confirmation after a decision (the action redirects with ?decided=). */
@@ -141,6 +266,9 @@ export function tickedApprovals(form: FormData): string[] {
 export function ownRequest(request: { requester_type: string; requester_ref: string }, meId: string): boolean {
   return request.requester_type === "user" && request.requester_ref === meId;
 }
+
+/** A rejection needs a reason that is more than spaces (the API refuses it too). */
+export const REJECT_REASON_NEEDED = "Write why you are rejecting it.";
 
 /** Shown in place of the decision forms on a person's own request. */
 export const OWN_REQUEST_NOTE = "You asked for this, so someone else on your team approves or rejects it.";

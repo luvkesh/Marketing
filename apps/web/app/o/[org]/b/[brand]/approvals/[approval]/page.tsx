@@ -4,14 +4,15 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import {
+  askedBy as askedByLabel,
   contentEntries,
   DECIDING_ROLES,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
-  requesterLabel,
   ownRequest,
   OWN_REQUEST_NOTE,
+  reasonText,
   STATUS_LABEL,
   STATUS_TONE,
   timeLeft,
@@ -59,17 +60,13 @@ export default async function ApprovalRequest({
   const request = a.action_request;
   const label = actionName(request.action_type);
   const byPerson = request.requester_type !== "agent";
-  const asker = members.find((m) => m.user_id === request.requester_ref);
-  const askedBy =
-    byPerson && request.requester_ref !== me.id && asker
-      ? (asker.name?.trim() || asker.email)
-      : requesterLabel(request.requester_type, request.requester_ref, me.id);
+  const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
   const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
   const content = [
     ...contentEntries(request.payload),
-    ...contentEntries(request.target_ref).map(([k, v]): [string, string] => [`target ${k}`, v]),
+    ...contentEntries(request.target_ref),
   ];
 
   return (
@@ -103,7 +100,7 @@ export default async function ApprovalRequest({
             <dd>
               <ul>
                 {request.reasons.map((r) => (
-                  <li key={`${r.step}-${r.code}`}>{r.message}</li>
+                  <li key={`${r.step}-${r.code}`}>{reasonText(r)}</li>
                 ))}
               </ul>
             </dd>
@@ -137,10 +134,11 @@ export default async function ApprovalRequest({
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
             <h2 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h2>
+            {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
-              {content.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-[12px] uppercase tracking-wide text-fg-muted">{k}</dt>
+              {content.map(([k, v], i) => (
+                <div key={`${k}-${i}`}>
+                  <dt className="text-[12px] font-medium text-fg-muted">{k}</dt>
                   <dd className="whitespace-pre-wrap break-words">{v}</dd>
                 </div>
               ))}

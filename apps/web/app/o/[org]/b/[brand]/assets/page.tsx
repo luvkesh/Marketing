@@ -98,7 +98,7 @@ export default async function AssetLibrary({
             <option value="">Any</option>
             {KINDS.map((k) => (
               <option key={k} value={k}>
-                {k}
+                {k.charAt(0).toUpperCase() + k.slice(1)}
               </option>
             ))}
           </Select>

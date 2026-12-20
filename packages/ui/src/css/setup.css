@@ -506,6 +506,12 @@
   padding: 0.6rem 0.6rem 0.6rem 1rem;
   border-radius: 999px;
 }
+/* On a phone the bar keeps only its buttons; the hint would crowd them. */
+@media (max-width: 767px) {
+  .mos-step-bar .mos-hint {
+    display: none;
+  }
+}
 /* More solid than a plain bar: it floats over the step's fields while the page scrolls. */
 .mos-step-bar.mos-bar {
   background: color-mix(in srgb, var(--mos-surface-raised) 82%, transparent);

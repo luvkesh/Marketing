@@ -144,6 +144,34 @@ export function refsOf(raw: string): string[] {
   return [...new Set(raw.split(/[\n,]/).map((r) => r.trim()).filter(Boolean))];
 }
 
+const REF_WORDS: Record<string, [string, string]> = {
+  calculation: ["a saved calculation", "saved calculations"],
+  observation: ["a reading from a connected account", "readings from connected accounts"],
+  spend: ["a day of ad spend", "days of ad spend"],
+  ad_campaign: ["another campaign", "other campaigns"],
+};
+
+/**
+ * What a decision rests on, in words: "Cost per click, this campaign, 3 days of ad spend".
+ * The refs themselves ("kpi:cpc", "ad_campaign:<id>") are how the form and the API name
+ * them; ``campaignId`` is the campaign the decision is on.
+ */
+export function refsLine(refs: readonly string[], campaignId?: string): string {
+  const out: string[] = [];
+  const counts = new Map<string, number>();
+  for (const ref of refs) {
+    const at = ref.indexOf(":");
+    const kind = at === -1 ? "" : ref.slice(0, at);
+    const key = ref.slice(at + 1);
+    if (kind === "kpi") out.push(kpiName(key, key.toUpperCase()));
+    else if (kind === "ad_campaign" && campaignId && key === campaignId) out.push("this campaign");
+    else if (REF_WORDS[kind]) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    else out.push(ref);
+  }
+  for (const [kind, n] of counts) out.push(n === 1 ? REF_WORDS[kind]![0] : `${n} ${REF_WORDS[kind]![1]}`);
+  return [...new Set(out)].join(", ");
+}
+
 /** The decision part of a form: why, on what data and what it expects. */
 export function decisionOf(form: FormData, prefix = ""): { rationale: string; data_refs: string[]; expected_outcome: Outcome } | { error: string } {
   const direction = text(form, `${prefix}direction`) as Outcome["direction"];

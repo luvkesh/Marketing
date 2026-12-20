@@ -60,6 +60,7 @@ from mos.orchestration.activities import (
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
+    MonthKitActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
@@ -113,6 +114,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -188,6 +190,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_reads = SiteReadActivities(deps.maker)
         site_audits = SiteAuditActivities(deps.maker, deps.store)
         plans = MonthlyPlanActivities(deps.maker)
+        kits = MonthKitActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
@@ -231,6 +234,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteAuditWorkflow,
             BrandScanWorkflow,
             MonthlyPlanWorkflow,
+            MonthKitWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
@@ -286,6 +290,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             plans.check,
             plans.decide,
             plans.fail,
+            kits.prepare,
+            kits.strategy,
+            kits.calendar,
+            kits.finish,
+            kits.fail,
             productions.prepare,
             productions.written,
             productions.reviewed,

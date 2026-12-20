@@ -12,8 +12,10 @@ nothing for it, so nothing changes for an organization until it is put on a pric
   action) when the balance cannot pay for all of it; nothing is taken then.
 
 Every grant and spend carries a key and is made once: asking again with the same key
-returns what was made the first time. Writes for one organization are serialised by the
-plans lock, so two spends cannot both take the last credits. The balance is always the
+returns what was made the first time. Writes for one organization are serialised by a
+lock, so two spends cannot both take the last credits. A **refund** gives a spend's credits
+back as grants that end when the grants they came from end (work that was paid for and
+then not done: a refused image, a video the provider failed). The balance is always the
 ledger's sum, never a counter kept on the side.
 """
 
@@ -22,7 +24,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -69,6 +71,16 @@ def month_of(now: datetime) -> tuple[datetime, datetime]:
     return start, end
 
 
+async def _lock(session: AsyncSession, org_id: UUID) -> None:
+    """Serialise one organization's credit writes until the transaction ends. The audit
+    log's lock is taken first, always in that order, so a transaction that already wrote
+    an audit event and one that is about to cannot wait on each other."""
+    for key in (f"audit:{org_id}", f"mos.credits:{org_id}"):
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": key}
+        )
+
+
 def _platform(org_id: UUID) -> OrgContext:
     return OrgContext(org_id=org_id, actor_type="platform", actor_id=None)
 
@@ -108,7 +120,7 @@ async def grant(
     """Add credits once per ``key``. The caller has set the tenant to the organization."""
     if credits < 1:
         raise ProblemError(422, "validation_failed", "a grant adds at least one credit")
-    await service.lock(session, ctx.org_id)
+    await _lock(session, ctx.org_id)
     existing = await session.scalar(
         select(CreditEntry).where(
             CreditEntry.organization_id == ctx.org_id,
@@ -159,6 +171,15 @@ async def _grant_month(session: AsyncSession, org_id: UUID, plan: PlanPrice, now
     if plan.credits_month < 1:
         return
     start, end = month_of(now)
+    there = await session.scalar(
+        select(CreditEntry.id).where(
+            CreditEntry.organization_id == org_id,
+            CreditEntry.kind == "grant",
+            CreditEntry.key == f"plan:{start:%Y-%m}",
+        )
+    )
+    if there is not None:
+        return  # the usual case: nothing to write, so no lock is taken
     await grant(
         session,
         _platform(org_id),
@@ -183,6 +204,37 @@ async def status(session: AsyncSession, ctx: OrgContext, now: datetime | None = 
     return Status(plan, prices, await _left(session, ctx.org_id, now))
 
 
+def _exhausted(action: Action, price: int, balance: int, plan: PlanPrice) -> ProblemError:
+    return ProblemError(
+        409,
+        "credits_exhausted",
+        f"this needs {price} credits and {balance} are left",
+        {"action": action, "price": price, "balance": balance, "plan": plan.key},
+    )
+
+
+async def require(
+    session: AsyncSession,
+    ctx: OrgContext,
+    action: Action,
+    *,
+    units: int = 1,
+    now: datetime | None = None,
+) -> bool:
+    """Whether the organization is metered, refusing with 409 ``credits_exhausted`` when its
+    balance cannot pay for ``units`` of ``action``. Takes nothing and holds no lock, so it
+    is the check to make before slow work (a picture, a video) that ``spend`` pays for once
+    the work is done; two actions racing for the last credits are settled by ``spend``."""
+    now_ = now or datetime.now(UTC)
+    current = await status(session, ctx, now_)
+    if current.plan is None:
+        return False
+    price = current.prices.actions[action] * units
+    if current.balance < price:
+        raise _exhausted(action, price, current.balance, current.plan)
+    return True
+
+
 async def spend(
     session: AsyncSession,
     ctx: OrgContext,
@@ -193,7 +245,8 @@ async def spend(
     units: int = 1,
     now: datetime | None = None,
 ) -> list[CreditEntry] | None:
-    """Pay for ``units`` of ``action`` before the work starts. None: the organization is not
+    """Pay for ``units`` of ``action``: before quick work starts, or once slow work is done
+    after ``require`` let it start. None: the organization is not
     metered. Refused with 409 ``credits_exhausted`` when the balance cannot pay; the same
     ``key`` again returns the first spend and takes nothing more."""
     if units < 1:
@@ -202,7 +255,7 @@ async def spend(
     plan = await _plan_of(session, ctx.org_id)
     if plan is None:
         return None
-    await service.lock(session, ctx.org_id)
+    await _lock(session, ctx.org_id)
     done = list(
         (
             await session.scalars(
@@ -224,12 +277,7 @@ async def spend(
     grants = await _left(session, ctx.org_id, now)
     balance = sum(g.left for g in grants)
     if balance < price:
-        raise ProblemError(
-            409,
-            "credits_exhausted",
-            f"this needs {price} credits and {balance} are left",
-            {"action": action, "price": price, "balance": balance, "plan": plan.key},
-        )
+        raise _exhausted(action, price, balance, plan)
     rows: list[CreditEntry] = []
     owed = price
     for g in grants:
@@ -262,6 +310,49 @@ async def spend(
         {"action": action, "units": units, "credits": price, "key": key, "left": balance - price},
     )
     return rows
+
+
+async def refund(session: AsyncSession, ctx: OrgContext, *, key: str, by: str, reason: str) -> int:
+    """Give back what the spend ``key`` took, once: one grant per spend row, ending when
+    the grant it came from ends. Returns the credits given back by this call (0 when there
+    was no such spend or it was refunded before)."""
+    await _lock(session, ctx.org_id)
+    rows = (
+        await session.scalars(
+            select(CreditEntry)
+            .where(
+                CreditEntry.organization_id == ctx.org_id,
+                CreditEntry.kind == "spend",
+                CreditEntry.key == key,
+            )
+            .order_by(CreditEntry.created_at, CreditEntry.id)
+        )
+    ).all()
+    back = 0
+    for row in rows:
+        refund_key = f"refund:{key}:{row.grant_id}"
+        done = await session.scalar(
+            select(CreditEntry.id).where(
+                CreditEntry.organization_id == ctx.org_id,
+                CreditEntry.kind == "grant",
+                CreditEntry.key == refund_key,
+            )
+        )
+        if done is not None:
+            continue
+        source = await session.get(CreditEntry, row.grant_id)
+        await grant(
+            session,
+            ctx,
+            credits=row.credits,
+            source="adjustment",
+            key=refund_key,
+            expires_at=source.expires_at if source is not None else None,
+            by=by,
+            note=reason,
+        )
+        back += row.credits
+    return back
 
 
 async def recent(session: AsyncSession, org_id: UUID, limit: int = 20) -> list[CreditEntry]:

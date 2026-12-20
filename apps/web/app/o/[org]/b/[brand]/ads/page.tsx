@@ -14,18 +14,20 @@ import {
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
+import { todayIn } from "@/lib/when";
 
 import { acknowledgeSpendCheck, draftCampaign } from "./actions";
 import { DraftFields } from "./draft-fields";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const tomorrow = (): string => {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const d = new Date(`${today}T00:00:00Z`);
+/** The day after today on the brand's own calendar. */
+const tomorrow = (zone: string): string => {
+  const d = new Date(`${todayIn(zone)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 };
@@ -44,13 +46,14 @@ export default async function Ads({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
-  const [me, campaigns, accounts, alerts, currency, brandRow] = await Promise.all([
+  const [me, campaigns, accounts, alerts, currency, brandRow, zone] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { path, query: { alerts: "all", limit: 50 } } }).then(data),
     defaultCurrency(client, org),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => r.data ?? null),
+    brandTimeZone(org, brand),
   ]);
   const brandName = brandRow?.name ?? "Your brand";
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
@@ -82,7 +85,7 @@ export default async function Ads({
     const rules = rulesOf.get(a.platform);
     return rules ? [{ id: a.id, label: `${platformLabel(a.platform)}: ${a.display_name}`, rules }] : [];
   });
-  const first = tomorrow();
+  const first = tomorrow(zone);
   return (
     <>
       <PageHeader

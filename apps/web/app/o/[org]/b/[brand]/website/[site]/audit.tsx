@@ -88,6 +88,7 @@ export function SiteAudit({
               <p className="text-[13px] text-fg-muted">
                 {open.length} open: {counts.high} high, {counts.medium} medium, {counts.low} low.
               </p>
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]" aria-label="Open issues">
                 <thead className="text-fg-muted">
                   <tr>
@@ -126,6 +127,7 @@ export function SiteAudit({
                   })}
                 </tbody>
               </table>
+              </div>
             </>
           )}
           <Disclosure label="How the health check works" openLabel="Hide how the health check works">

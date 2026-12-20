@@ -32,9 +32,12 @@ import {
   notOffered,
   observedLine,
   platformTerms,
+  refsLine,
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
@@ -46,13 +49,12 @@ import { AgentProposals } from "./agent-proposals";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
+type When = (iso: string | null | undefined) => string;
 
 const Version = ({ c }: { c: AdCampaign }) => <input type="hidden" name="version" value={c.version} />;
 
 /** What the platform reported, day by day; a day not read is missing, not zero. */
-function Spend({ spend, c }: { spend: AdSpend; c: AdCampaign }) {
+function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }) {
   const money = (minor: number) => formatMinor(minor, spend.currency);
   return (
     <Card role="region" aria-labelledby="ad-spend" className="mb-4 flex flex-col gap-2">
@@ -197,7 +199,7 @@ function Groups({
                 <span data-testid="ad-group-status">
                   <Badge tone={PART_STATUS[g.status]?.tone ?? "neutral"}>{PART_STATUS[g.status]?.label ?? g.status}</Badge>
                 </span>
-                {g.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
+                {g.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated platform</Badge> : null}
               </div>
               <p className="text-sm">
                 <span className="text-fg-muted" title={terms.audience}>
@@ -223,7 +225,7 @@ function Groups({
   );
 }
 
-function Decision({ d, currency, creatives }: { d: AdDecision; currency: string; creatives: Map<string, Creative> }) {
+function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
   const s = decisionStatus(d.status);
   const observed = observedLine(d.observed_outcome);
   const change = changeLine(d, currency, creatives);
@@ -243,7 +245,7 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
       </div>
       <p className="text-sm">{d.rationale}</p>
       <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
-      <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
+      <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
       {observed ? (
@@ -263,6 +265,8 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
  */
 export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
   const { org, brand, campaign } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when: When = (iso) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
@@ -491,7 +495,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
-      <Spend spend={spend} c={c} />
+      <Spend spend={spend} c={c} when={when} />
 
       <AgentProposals org={org} brand={brand} c={c} decisions={decisions} manager={manager} />
 
@@ -504,7 +508,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         ) : (
           <ul className="flex flex-col gap-3">
             {decisions.map((d) => (
-              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} />
+              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} when={when} />
             ))}
           </ul>
         )}

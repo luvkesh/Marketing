@@ -87,6 +87,15 @@ class Settings(BaseSettings):
     admin_session_max_age_seconds: int = Field(default=3600, ge=60, le=43_200)
     step_up_acr_values: tuple[str, ...] = ()
     step_up_amr_values: tuple[str, ...] = ("mfa",)
+    # Set only when the provider itself refuses any sign-in without a second factor and its
+    # tokens carry no amr/acr (WorkOS AuthKit with Required MFA): a recent sign-in then
+    # counts as one. The web app always asks for a fresh sign-in before a sensitive change.
+    step_up_provider_requires_mfa: bool = False
+    # The admin sign-in's own OAuth client(s). Providers that give every client the same
+    # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
+    # the token's client_id instead: when this is set, admin tokens must come from one of
+    # these clients, product tokens must not, and the admin audience may equal the product's.
+    admin_client_ids: tuple[str, ...] = ()
     # Object storage. Endpoint and keys are for MinIO locally; on AWS leave them unset so
     # the bucket is reached through the region endpoint with the task role.
     s3_bucket: str = "mos-local"
@@ -293,9 +302,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _admin_audience_is_separate(self) -> "Settings":
-        # The same audience would let product tokens reach the platform admin API.
-        if self.admin_audience == self.auth_audience:
-            raise ValueError("MOS_ADMIN_AUDIENCE must differ from MOS_AUTH_AUDIENCE")
+        # The same audience would let product tokens reach the platform admin API, unless the
+        # admin sign-in is told apart by its own client (admin_client_ids).
+        if self.admin_audience == self.auth_audience and not self.admin_client_ids:
+            raise ValueError(
+                "MOS_ADMIN_AUDIENCE must differ from MOS_AUTH_AUDIENCE "
+                "unless MOS_ADMIN_CLIENT_IDS is set"
+            )
         return self
 
 

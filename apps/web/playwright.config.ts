@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { CODE_FILE } from "./e2e/second-step-codes";
+
 /**
  * End-to-end tests against the real API, Postgres and Redis (P1 exit criterion 1:
  * two organizations onboarded through the UI). Before running, migrate the database
@@ -37,6 +39,27 @@ const env = {
 };
 /** The same web app with the own sign-in screens switched on. */
 const ownEnv = { ...env, MOS_SIGN_IN_MODE: "own", MOS_WEB_URL: "http://localhost:3001" };
+/**
+ * The app's own second step (text or WhatsApp codes, MOS_SECOND_STEP=own): a second API on
+ * :8001 and web app on :3002, with a WorkOS twin on :8021 whose two-step sign-in is Optional.
+ * Codes sent are written to a file the spec reads (e2e/own-second-step.spec.ts).
+ */
+const secondStepApiEnv = {
+  ...env,
+  MOS_SECOND_STEP: "own",
+  MOS_SECOND_STEP_SMS: "local",
+  MOS_SECOND_STEP_WHATSAPP: "local",
+  MOS_SECOND_STEP_LOCAL_CODE_FILE: CODE_FILE,
+  MOS_WORKOS_API_URL: "http://localhost:8021",
+  MOS_WEB_URL: "http://localhost:3002",
+};
+const secondStepWebEnv = {
+  ...ownEnv,
+  MOS_SECOND_STEP: "own",
+  MOS_API_URL: "http://localhost:8001",
+  MOS_WORKOS_API_URL: "http://localhost:8021",
+  MOS_WEB_URL: "http://localhost:3002",
+};
 
 export default defineConfig({
   testDir: "e2e",
@@ -73,6 +96,29 @@ export default defineConfig({
       cwd: "../api",
       url: "http://localhost:8020/sso/jwks/client_E2E",
       env: { ...process.env, ...env } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.iam.workos_twin:app --port 8021",
+      cwd: "../api",
+      url: "http://localhost:8021/sso/jwks/client_E2E",
+      env: { ...process.env, ...env, MOS_WORKOS_API_URL: "http://localhost:8021", MOS_TWIN_MFA: "optional" } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.main:app --port 8001",
+      cwd: "../api",
+      url: "http://localhost:8001/healthz",
+      env: { ...process.env, ...secondStepApiEnv } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "pnpm start -p 3002",
+      url: "http://localhost:3002",
+      env: { ...process.env, ...secondStepWebEnv } as Record<string, string>,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

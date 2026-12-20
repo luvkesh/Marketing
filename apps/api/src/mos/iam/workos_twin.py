@@ -80,6 +80,9 @@ def create_app(client_id: str | None = None, api_key: str | None = None) -> Fast
     client = client_id or os.environ.get("MOS_AUTH_SESSION_CLIENT_ID", "client_TWIN")
     key = api_key or os.environ.get("MOS_WORKOS_API_KEY", "sk_test_twin")
     base = os.environ.get("MOS_WORKOS_API_URL", "http://localhost:8020").rstrip("/")
+    # "optional": WorkOS multi-factor auth set to Optional (the app asks for its own second
+    # step, MOS_SECOND_STEP=own): people without a factor get tokens straight away.
+    mfa_optional = os.environ.get("MOS_TWIN_MFA", "required") == "optional"
     twin = Twin(base=base)
     app = FastAPI(title="WorkOS twin")
 
@@ -111,6 +114,8 @@ def create_app(client_id: str | None = None, api_key: str | None = None) -> Fast
 
     def second_factor(user: TwinUser) -> JSONResponse:
         token = _id("pat")
+        if not user.factors and mfa_optional:
+            return JSONResponse(tokens(user))
         if not user.factors:
             twin.pending[token] = (user.id, "enrol")
             return refuse(

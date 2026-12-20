@@ -908,6 +908,24 @@ Official docs read 2026-12-19:
 | AS.3 | What to fix, found in code from the answers: questions where competitors are named and the business is not, the sources the assistants cite, whether the brand's site has a page for the question. **Built 2026-12-19**: `mos.ai_search.advice` (`ai_search_advice@1`), `GET /ai-search/advice`; computed on read, nothing stored | M | AS.1 | each suggestion names the answers it rests on |
 | AS.4 | Weekly: scheduled task kind `ai_search_check`. **Built 2026-12-19** (migration 0236 widens the kind rule; chat action `schedule.ai_search_check`) | S | AS.1, X.5.1 | the weekly run makes one check |
 | AS.5 | Page "AI search" (Results): questions, the latest check per assistant, the trend, each answer with its sources as links, demo badge, "sampled" on every number | M | AS.1 | browser test |
+| AS.6 | The optional keys reach the live app: GitHub secrets `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY`, `DEEPSEEK_API_KEY` through Terraform to the API and the connectors worker. **Built 2026-12-19** | S | AS.2 | terraform validate in CI |
+| AS.7 | Claude and DeepSeek join the assistants (owner, 2026-12-19). Claude: Messages API `web_search_20260318` tool through the SDK, docs https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool (read 2026-12-19); asked with the platform's Claude API key. DeepSeek: `POST https://api.deepseek.com/anthropic/v1/messages` with `deepseek_web_search`, docs https://api-docs.deepseek.com/guides/web_tools (read 2026-12-19); no location option. Migration 0237. **Built 2026-12-19** | M | AS.2 | parser and request tests |
+
+## Google Business Profile upkeep (task level, 2026-12-19)
+The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
+
+**Docs read 2026-12-19** (links in `apps/api/src/mos/connectors/simulated/README.md`): posts are `accounts.locations.localPosts` (My Business v4; an OFFER needs an event with a title and a schedule, a button is ignored on an offer, pictures only by URL); hours are `locations.patch` of `regularHours` or `specialHours` (Business Information v1; Google may hold an edit as pending); photos are `accounts.locations.media` (v4; other than cover and profile at least 250 px on the short edge and 10,240 bytes).
+
+**Not offered: answering questions on the listing.** Google ended support for the My Business Q&A API on 2025-09-15 and closed it on 2025-11-03 with no replacement, and has replaced public questions on Maps with its own AI answers. The owner decided on 2026-12-19 to leave it out. Nothing here scrapes or automates Google's pages (constraint 14).
+
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| L.1 | `listing_update` and its engine (`mos.listing`): a person asks for an offer or an update post, the week's hours, one special day's hours or a photo from the library; checked in code; sent as `content.listing_post`, `content.listing_hours` or `content.listing_photo` through the gateway as that person, once per request, live only when verified; the twin takes and refuses what Google's API does | M | EG.2, 2.4.x | a pause stops it; a refusal says why; another organization sees nothing |
+| L.2 | Upkeep checks in code: no offer or post running, a festival or holiday from the season planner (EG.6) coming with no special hours, no new photo for a while; each with the one change that fixes it | S | L.1, EG.6 | each check names its rule; a brand with no listing connected gets none |
+| L.3 | Page "Google listing" (Reach customers): what is live, what needs attention, forms for an offer, hours and a photo | M | L.1, L.2 | browser test on the twin |
+| L.4 | Live connector `google_business_profile` (posts, hours, photos, and reviews with it): Google sign-in with `business.manage`; finds a post or photo it made before sending again (Google takes no idempotency key); merges special hours with the days already set | L | L.1 | conformance kit; needs the owner's Google Business Profile API access |
+
+**What the owner supplies before it goes live:** Google Business Profile API access (an application to Google; the profile verified for 60 days) and a Google OAuth client with the `business.manage` scope.
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

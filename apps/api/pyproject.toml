@@ -100,7 +100,7 @@ layers = [
   "mos.assistant",
   "mos.scheduled_tasks",
   "mos.voc",
-  "mos.reputation",
+  "mos.reputation | mos.listing",
   "mos.leads",
   "mos.brand_safety",
   "mos.community | mos.marketing_review",

@@ -330,7 +330,7 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_WEB_URL", value = "https://${var.domain_name}" },
       { name = "MOS_OIDC_ISSUER", value = var.oidc_issuer },
       { name = "MOS_OIDC_CLIENT_ID", value = var.oidc_client_id },
-      { name = "MOS_OIDC_AUDIENCE", value = var.oidc_audience },
+      { name = "MOS_OIDC_AUDIENCE", value = var.oidc_request_audience },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
     ]
@@ -406,7 +406,11 @@ resource "aws_ecs_service" "clamav" {
     enabled = true
     service {
       port_name = "clamav"
-      client_alias { port = 3310 }
+      # Without dns_name the alias is "clamav.<namespace>", and callers use the bare name.
+      client_alias {
+        port     = 3310
+        dns_name = "clamav"
+      }
     }
   }
 }
@@ -430,7 +434,11 @@ resource "aws_ecs_service" "api" {
     enabled = true
     service {
       port_name = "api"
-      client_alias { port = 8000 }
+      # Without dns_name the alias is "api.<namespace>", and callers use the bare name.
+      client_alias {
+        port     = 8000
+        dns_name = "api"
+      }
     }
   }
   # The deploy workflow rolls out new task definition revisions.

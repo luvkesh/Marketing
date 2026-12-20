@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "certificate, plan or apply"
+        description: "certificate, plan, apply, or errors (recent app errors, redacted)"
         required: true
         default: plan
         type: choice
-        options: [certificate, plan, apply]
+        options: [certificate, plan, apply, errors]
 
 permissions:
   contents: read
@@ -44,7 +44,7 @@ jobs:
       TF_VAR_certificate_arn: ${{ vars.CERTIFICATE_ARN }}
       TF_VAR_oidc_issuer: ${{ vars.OIDC_ISSUER }}
       TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}
-      # The audience the API expects in access tokens (WorkOS AuthKit: the client id).
+      # The audience the API expects in access tokens (WorkOS AuthKit: the environment client id).
       TF_VAR_oidc_audience: ${{ vars.OIDC_AUDIENCE || 'mos-api' }}
       TF_VAR_temporal_address: ${{ vars.TEMPORAL_ADDRESS }}
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
@@ -83,6 +83,29 @@ jobs:
           role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           role-duration-seconds: 7200
+      - name: Recent app errors (last 60 minutes, redacted)
+        if: inputs.step == 'errors'
+        run: |
+          # This repository is public: print only error lines, with emails, tokens and long
+          # ids masked, so the log shows what broke without user data or credentials.
+          start=$(( ($(date +%s) - 3600) * 1000 ))
+          for svc in web api migrate; do
+            echo "=== $svc"
+            aws logs filter-log-events --log-group-name "/mos-staging/$svc" --start-time "$start" \
+              --filter-pattern '?refused ?error ?Error ?ERROR ?Traceback ?exception ?Exception ?digest ?" 500 "' \
+              --output json | jq -r '.events | sort_by(.timestamp) | .[] | "\((.timestamp/1000)|todate) \(.message)"' | tail -n 80 \
+              | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g;
+                        s/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g;
+                        s/(sk-ant-|tmprl)[A-Za-z0-9_-]+/<key>/g;
+                        s/(code|state|token|secret|password|cookie)=[^ &"]+/\1=<redacted>/Ig'
+          done
+          echo "=== migrate (last 40 lines, unfiltered)"
+          aws logs filter-log-events --log-group-name "/mos-staging/migrate" --start-time "$start" \
+            --output json | jq -r '.events | sort_by(.timestamp) | .[-40:] | .[] | "\((.timestamp/1000)|todate) \(.message)"' \
+            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g; s/(postgres(ql)?(\+[a-z]+)?:\/\/)[^@ ]+@/\1<credentials>@/g'
+          echo "=== services"
+          aws ecs describe-services --cluster mos-staging --services api web orchestration connectors agents relay \
+            --query 'services[].{name: serviceName, running: runningCount, desired: desiredCount, events: events[0:3].message}' --output json
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.3

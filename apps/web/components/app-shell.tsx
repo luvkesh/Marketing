@@ -214,10 +214,10 @@ export function AppShell({
                 />
               </SheetContent>
             </Sheet>
-            <div className="w-full max-w-sm">
+            <div className="w-full min-w-0 max-w-sm">
               <CommandPalette base={base} items={items} />
             </div>
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} />
               <VoiceGuide base={base} />
               <Link

@@ -110,6 +110,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
+  listing: "building",
   email: "mail",
   whatsapp: "smartphone",
   creators: "clapperboard",

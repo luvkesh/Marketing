@@ -6,6 +6,7 @@
 import type { NavIcon } from "@/lib/nav";
 
 export const ART = [
+  "ai-team",
   "alarm-clock",
   "archive",
   "badge-check",
@@ -135,7 +136,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   pauses: "circle-pause",
   policies: "scroll-text",
   workflows: "list-checks",
-  workforce: "bot",
+  workforce: "ai-team",
 
   integrations: "plug",
   team: "handshake",
@@ -166,6 +167,21 @@ export const GOAL_ART: Record<string, ArtName> = {
   "Show up in Google search": "search",
   "Keep customers coming back": "handshake",
   "Launch something new": "rocket",
+};
+
+/** The picture on each "what should the rule check" tile (AI controls, rules). */
+export const CONDITION_ART: Record<string, ArtName> = {
+  contains_terms: "message-quote",
+  cost_above: "coins",
+  outside_hours: "alarm-clock",
+  number_above: "chart-column",
+};
+
+/** The picture on each "how often" pill of a scheduled task. */
+export const CADENCE_ART: Record<string, ArtName> = {
+  daily: "alarm-clock",
+  weekly: "calendar",
+  monthly: "history",
 };
 
 export function artSrc(name: ArtName, small = false): string {

@@ -2,6 +2,8 @@
 
 import { Button, InlineAlert } from "@mos/ui";
 
+import { WelcomeFrame } from "@/components/brand-mark";
+
 export default function ErrorBoundary({
   error,
   reset,
@@ -10,13 +12,15 @@ export default function ErrorBoundary({
   reset: () => void;
 }) {
   return (
-    <main className="mx-auto mt-24 max-w-md px-4">
-      <InlineAlert tone="danger" title="Something went wrong">
-        <p>{error.digest ? `Reference: ${error.digest}` : "Please try again."}</p>
-        <Button variant="secondary" size="sm" className="mt-3" onClick={reset}>
-          Retry
-        </Button>
-      </InlineAlert>
-    </main>
+    <WelcomeFrame>
+      <div className="w-full max-w-md">
+        <InlineAlert tone="danger" title="Something went wrong">
+          <p>{error.digest ? `Reference: ${error.digest}` : "Please try again."}</p>
+          <Button variant="secondary" size="sm" className="mt-3" onClick={reset}>
+            Retry
+          </Button>
+        </InlineAlert>
+      </div>
+    </WelcomeFrame>
   );
 }

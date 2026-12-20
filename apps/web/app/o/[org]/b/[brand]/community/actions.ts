@@ -74,3 +74,23 @@ export async function askForTriage(
   revalidatePath(root);
   return { ok: "Asked: the suggestions appear on the comments once the AI has read them." };
 }
+
+/** Turn the WhatsApp sales assistant on or off. What it may send without a person is the
+ * brand's AI permission for WhatsApp replies, never this switch. */
+export async function setSalesAssistant(
+  org: string,
+  brand: string,
+  enabled: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const root = `/o/${org}/b/${brand}/community`;
+  const client = await api(root);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { enabled },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root);
+  return { ok: enabled ? "The sales assistant is on." : "The sales assistant is off." };
+}

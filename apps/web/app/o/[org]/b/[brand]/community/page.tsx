@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
 import {
@@ -13,6 +14,10 @@ import {
   OPEN_TRIAGE,
   WHATSAPP_MAX_REPLY,
   type ReplyWindow,
+  answersByComment,
+  assistantDraft,
+  assistantLine,
+  assistantSummary,
   categoryText,
   commentStatus,
   replyWindow,
@@ -22,10 +27,11 @@ import {
 } from "@/lib/community";
 import { inZone } from "@/lib/publishing";
 
-import { askForTriage, decideComment, replyToComment } from "./actions";
+import { askForTriage, decideComment, replyToComment, setSalesAssistant } from "./actions";
 
 type Comment = components["schemas"]["CommentOut"];
 type Reply = components["schemas"]["ReplyOut"];
+type AssistantAnswer = components["schemas"]["SalesAssistantAnswerOut"];
 type Status = Comment["status"];
 
 /** The community inbox (backlog 5.6.1): comments on the brand's posts and messages to its
@@ -45,7 +51,7 @@ export default async function Community({
   const client = await api(`${base}/community`);
   const path = { org_id: org, brand_id: brand };
   const status = (filter || undefined) as Status | undefined;
-  const [brandRow, me, comments, waiting, accounts, publications, replies, triages] = await Promise.all([
+  const [brandRow, me, comments, waiting, accounts, publications, replies, triages, assistant, assisted] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", { params: { path, query: { status } } }).then(data),
@@ -54,12 +60,16 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/replies", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = COMMUNITY_ROLES.includes(role);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
   const answers = repliesByComment(replies);
+  const assistantAnswers = answersByComment(assisted);
+  const assistantNow = assistantSummary(assistant);
   const zone = brandRow.timezone;
   const latest = triages[0];
   const latestText = latest ? triageText(latest) : null;
@@ -69,7 +79,7 @@ export default async function Community({
     <>
       <PageHeader
         title="Comments & messages"
-        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them. Times are in ${zone}.`}
+        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zone}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
@@ -78,18 +88,17 @@ export default async function Community({
           number by itself. The AI can suggest a category and a reply, but only a person sends anything.
         </p>
       </Disclosure>
-      <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+      <nav aria-label="Filter comments" className="mos-segmented mb-4">
         {FILTERS.map((f) => {
           const count = f.value === "escalated" ? waiting.escalated : f.value === "new" ? waiting.new : null;
           const label = count ? `${f.label} (${count})` : f.label;
           return f.value === filter ? (
-            <span key={f.value} aria-current="page" className="rounded border border-accent px-2 py-1 font-medium">
+            <span key={f.value} aria-current="page">
               {label}
             </span>
           ) : (
             <Link
               key={f.value}
-              className="rounded border border-border px-2 py-1 hover:bg-surface-muted"
               href={f.value ? `${base}/community?status=${f.value}` : `${base}/community`}
             >
               {label}
@@ -121,6 +130,60 @@ export default async function Community({
           <ActionForm action={askForTriage.bind(null, org, brand)} submitLabel="Suggest categories and replies" />
         ) : null}
       </Card>
+      {assistant.ready ? (
+        <Card className="mb-4 flex flex-col gap-2" data-testid="sales-assistant">
+          <div className="flex items-start gap-4">
+            <Art name="bot" size={72} className="size-14 shrink-0 drop-shadow-md sm:size-18" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[15px] font-semibold">WhatsApp sales assistant</span>
+                <Badge tone={assistant.enabled ? "success" : "neutral"}>{assistant.enabled ? "On" : "Off"}</Badge>
+                <Badge tone="accent">AI</Badge>
+              </div>
+              <p className="text-[13px] text-fg-muted">
+                Answers customers who write to your WhatsApp number from your{" "}
+                <Link className="text-accent hover:underline" href={`${base}/catalog`}>
+                  products
+                </Link>{" "}
+                ({assistant.products} now), and hands the chat to you when it is not sure, when someone wants to
+                order or book, or when someone is unhappy.
+              </p>
+            </div>
+          </div>
+          <InlineAlert tone={assistantNow.tone} title={assistantNow.text}>
+            {assistant.enabled && assistant.level < 4 ? (
+              <>
+                To let it send on its own, raise WhatsApp replies in{" "}
+                <Link className="text-accent hover:underline" href={`${base}/autonomy`}>
+                  AI permissions
+                </Link>
+                .
+              </>
+            ) : null}
+          </InlineAlert>
+          <Disclosure label="What the assistant may say and do" openLabel="Hide what the assistant may say and do">
+            <p className="text-[13px] text-fg-muted">
+              It only states a price, a feature or availability that is in your products, and never promises a
+              discount, a refund or a date. Every answer is checked before it goes: one with a price that is not in
+              your products is thrown away and the chat comes to you. It never sees the customer&apos;s phone number,
+              and a message about a legal, press, safety or refund topic is never given to it.
+            </p>
+          </Disclosure>
+          {canDecide ? (
+            assistant.enabled ? (
+              <ActionForm
+                action={setSalesAssistant.bind(null, org, brand, false)}
+                submitLabel="Turn the assistant off"
+                variant="secondary"
+              />
+            ) : assistant.products === 0 ? (
+              <p className="text-[13px] text-fg-muted">Add your products first: the assistant answers from them.</p>
+            ) : (
+              <ActionForm action={setSalesAssistant.bind(null, org, brand, true)} submitLabel="Turn the assistant on" />
+            )
+          ) : null}
+        </Card>
+      ) : null}
       {comments.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No comments here" : "No comments yet"}>
@@ -139,6 +202,7 @@ export default async function Community({
               account={accountName.get(c.integration_account_id) ?? "A disconnected account"}
               adaptation={c.publication_id ? adaptationOf.get(c.publication_id) : undefined}
               replies={answers.get(c.id) ?? []}
+              assistant={assistantAnswers.get(c.id)}
               canDecide={canDecide}
               window={replyWindow(c, now)}
             />
@@ -157,6 +221,7 @@ function CommentItem({
   account,
   adaptation,
   replies,
+  assistant,
   canDecide,
   window,
 }: {
@@ -167,6 +232,7 @@ function CommentItem({
   account: string;
   adaptation: string | undefined;
   replies: Reply[];
+  assistant: AssistantAnswer | undefined;
   canDecide: boolean;
   window: ReplyWindow | null;
 }) {
@@ -174,7 +240,9 @@ function CommentItem({
   const category = categoryText(c);
   const decide = (to: Status) => decideComment.bind(null, org, brand, c.id, to);
   // The agent's draft fills the reply box until someone has replied.
-  const suggested = replies.length === 0 ? c.suggested_reply : null;
+  const drafted = replies.length === 0 ? assistantDraft(assistant) : null;
+  const suggested = replies.length === 0 ? (drafted?.text ?? c.suggested_reply) : null;
+  const said = assistant ? assistantLine(assistant) : null;
   const canReply = canDecide && (window === null || window.kind === "open");
   return (
     <li>
@@ -213,6 +281,12 @@ function CommentItem({
             The AI&apos;s note ({c.suggestion_confidence ?? "unknown"} confidence): {c.suggestion_note}
           </p>
         ) : null}
+        {said ? (
+          <p className="flex flex-wrap items-center gap-2 text-[13px]" data-testid="assistant-line">
+            <Badge tone={said.tone}>Sales assistant</Badge>
+            <span className="text-fg-muted">{said.text}</span>
+          </p>
+        ) : null}
         {replies.length ? (
           <ul className="flex flex-col gap-2 border-l-2 border-border pl-3" aria-label="Replies">
             {replies.map((r) => {
@@ -221,6 +295,7 @@ function CommentItem({
                 <li key={r.id} className="flex flex-col gap-1 text-[13px]" data-testid="reply">
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={status.tone}>{status.label}</Badge>
+                    {r.requested_by_agent ? <Badge tone="accent">By the sales assistant (AI)</Badge> : null}
                     <span className="text-fg-muted">{inZone(r.verified_at ?? r.created_at, zone)}</span>
                     {r.url ? (
                       <a className="text-accent hover:underline" href={r.url} target="_blank" rel="noreferrer">
@@ -249,9 +324,11 @@ function CommentItem({
               id={`reply-${c.id}`}
               label="Reply"
               hint={
-                c.status === "escalated"
+                c.status === "escalated" && !drafted
                   ? "This comment was sent to a person: you are that person. Check what you promise."
-                  : suggested
+                  : drafted
+                    ? drafted.hint
+                    : suggested
                     ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, once your rules allow it."
                     : window !== null
                       ? "Sent as you to the customer's WhatsApp, once your rules allow it (at most 4,096 characters)."

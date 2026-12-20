@@ -85,9 +85,22 @@ async def list_brands(session: AsyncSession, ctx: OrgContext) -> list[Brand]:
     return list((await session.scalars(query)).all())
 
 
+def whole_organization(ctx: OrgContext) -> None:
+    """Refuse a person who is limited to some brands. What belongs to the whole organization
+    (a new brand, the organization's own settings) reaches past any one brand, so a role's
+    permission is not enough for someone whose access stops at their brands."""
+    if ctx.brand_ids is not None:
+        raise ProblemError(
+            403,
+            "all_brands_required",
+            "only people with access to every brand can change this for the organization",
+        )
+
+
 async def create_brand(
     session: AsyncSession, ctx: OrgContext, *, name: str, timezone: str, default_language: str
 ) -> Brand:
+    whole_organization(ctx)
     await plans.lock(session, ctx.org_id)
     active = await session.scalar(
         select(func.count())

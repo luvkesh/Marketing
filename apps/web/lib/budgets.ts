@@ -8,7 +8,7 @@ import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { optional, text } from "./form";
-import { formatMinor, toMinor } from "./money";
+import { exponent, formatMinor, toMinor } from "./money";
 
 export type Budget = components["schemas"]["BudgetOut"];
 export type BudgetWindow = components["schemas"]["WindowOut"];
@@ -77,6 +77,26 @@ export const RELEASE_REASON: Record<string, string> = {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CURRENCY = /^[A-Z]{3}$/;
+/** The most a budget may hold, in minor units (mos.budget.models.MAX_LIMIT_MINOR). */
+export const MAX_LIMIT_MINOR = 10 ** 15;
+// ISO 4217 codes the runtime knows, so a typo such as "XYZ" is refused before the API sees it.
+const KNOWN_CURRENCIES: ReadonlySet<string> = new Set(
+  typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : [],
+);
+
+/** Whether a code is a real currency; any three letters pass where the runtime has no list. */
+export function knownCurrency(code: string): boolean {
+  return CURRENCY.test(code) && (KNOWN_CURRENCIES.size === 0 || KNOWN_CURRENCIES.has(code));
+}
+
+/** The limit checked against the currency's decimals and the most a budget may hold. */
+function limitError(limit: number | null, currency: string): string | null {
+  if (limit === null || limit <= 0) {
+    return `Enter the limit in ${currency}, for example ${exponent(currency) ? "50000.00" : "50000"}.`;
+  }
+  if (limit > MAX_LIMIT_MINOR) return `The most a budget can be is ${formatMinor(MAX_LIMIT_MINOR, currency)}.`;
+  return null;
+}
 export const CHANNEL_PATTERN = "[a-z0-9_]+";
 
 /** "2027-01-05" → "5 Jan 2027", read as a calendar day (no time zone shift). */
@@ -185,8 +205,10 @@ export function readBudgetForm(form: FormData, brandId: string): Parsed<BudgetBo
   if (endsOn !== null && endsOn < startsOn) return { error: "The last day is before the first." };
   const currency = text(form, "currency").toUpperCase();
   if (!CURRENCY.test(currency)) return { error: "Enter a three-letter currency code, for example INR." };
+  if (!knownCurrency(currency)) return { error: `${currency} is not a currency code. Use one such as INR or USD.` };
   const limit = toMinor(text(form, "limit"), currency);
-  if (limit === null || limit <= 0) return { error: `Enter the limit in ${currency}, for example 50000.00.` };
+  const badLimit = limitError(limit, currency);
+  if (badLimit || limit === null) return { error: badLimit ?? "" };
   const channel = optional(form, "channel");
   if (channel !== null && !new RegExp(`^${CHANNEL_PATTERN}$`).test(channel)) {
     return { error: "Write the channel as the platform is named in integrations, for example meta_ads." };
@@ -220,7 +242,8 @@ export function readChangeForm(form: FormData, budget: Pick<Budget, "currency">)
   const name = text(form, "name");
   if (!name || name.length > 120) return { error: "Give the budget a name of up to 120 characters." };
   const limit = toMinor(text(form, "limit"), budget.currency);
-  if (limit === null || limit <= 0) return { error: `Enter the limit in ${budget.currency}, for example 50000.00.` };
+  const badLimit = limitError(limit, budget.currency);
+  if (badLimit || limit === null) return { error: badLimit ?? "" };
   return {
     body: {
       version,

@@ -96,6 +96,18 @@ export function risksFrom(value: string): string[] {
     .filter(Boolean);
 }
 
+/** Most risks an idea lists, and the longest one (the API's OpportunityIn.risks). */
+export const MAX_RISKS = 10;
+export const MAX_RISK_LENGTH = 300;
+
+/** Why the risks typed cannot be saved, in plain words, or null when they can. */
+export function risksProblem(risks: string[]): string | null {
+  if (risks.length > MAX_RISKS) return `List at most ${MAX_RISKS} risks, one per line.`;
+  const long = risks.findIndex((r) => r.length > MAX_RISK_LENGTH);
+  if (long >= 0) return `Risk ${long + 1} is too long: keep each risk to ${MAX_RISK_LENGTH} characters.`;
+  return null;
+}
+
 /** Factor weights from the allocator's fields (`w:<factor>`). */
 export function weightsFrom(form: FormData): Record<string, number> {
   const raw: Record<string, number> = {};

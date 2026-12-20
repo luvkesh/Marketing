@@ -156,6 +156,10 @@ class Kind:
     check: Callable[[AsyncSession, UUID, BaseModel], Awaitable[None]] | None = None
     # Refusals that mean "nothing to do this time": the run is skipped, not failed.
     nothing_to_do: frozenset[str] = frozenset()
+    # What pausing, resuming, running or removing a task that SOMEONE ELSE made needs, on top
+    # of ``permission``. Set for kinds that anyone who may read can set up for themselves: a
+    # read permission is no right to stop a colleague's task. None: ``permission`` is enough.
+    others: str | None = None
     # Whether the chat assistant may set it up for the person (an assistant action
     # ``schedule.<key>``). False: it is turned on from its own page only.
     by_chat: bool = True
@@ -378,6 +382,7 @@ CATALOGUE: Final[dict[str, Kind]] = {
             name="Results report",
             description="A saved summary of the brand's KPIs for the last whole week or month.",
             permission="analytics.read",
+            others="reports.write",
             department="analytics",
             params=ResultsReportParams,
             title=_results_title,
@@ -413,6 +418,7 @@ CATALOGUE: Final[dict[str, Kind]] = {
             description="Last week's numbers against the week before and the top three things "
             "to do. Best set for Monday morning.",
             permission="analytics.read",
+            others="reports.write",
             department="analytics",
             params=WeeklyReviewParams,
             title=lambda _p, _c: "Weekly marketing review",

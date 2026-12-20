@@ -12,6 +12,7 @@ import {
   currencyChoices,
   currencyName,
   themeAttribute,
+  themeColors,
 } from "@/lib/preferences";
 
 const styles = readFileSync(fileURLToPath(new URL("../../../packages/ui/src/styles.css", import.meta.url)), "utf8");
@@ -37,6 +38,13 @@ describe("theme", () => {
     expect(themeAttribute("auto")).toBeUndefined();
     expect(themeAttribute("dark")).toBe("dark");
     expect(themeAttribute("light")).toBe("light");
+  });
+
+  it("colours the browser bar for the chosen theme, and by device only for auto", () => {
+    expect(themeColors("auto").map((t) => t.color)).toEqual(["#ffffff", "#0d0e12"]);
+    expect(themeColors("dark").map((t) => t.color)).toEqual(["#0d0e12", "#0d0e12"]);
+    expect(themeColors("light").map((t) => t.color)).toEqual(["#ffffff", "#ffffff"]);
+    expect(themeColors("dark").map((t) => t.media)).toEqual(themeColors("auto").map((t) => t.media));
   });
 
   it("uses the same dark tokens when chosen and when the device is dark", () => {

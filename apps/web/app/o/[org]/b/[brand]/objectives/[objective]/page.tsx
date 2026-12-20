@@ -23,6 +23,7 @@ import { groupKpis } from "@/lib/kpi-groups";
 import {
   CATEGORIES,
   CONSTRAINT_KINDS,
+  goalDateBounds,
   human,
   OBJECTIVE_STATUS_HINT,
   OBJECTIVE_STATUSES,
@@ -63,6 +64,7 @@ export default async function ObjectiveDetail({
   ]);
   const canWrite = can(roleIn(me, org), "objectives.write");
   const month = lastFullMonth(todayIn(timeZone));
+  const bounds = goalDateBounds(todayIn(timeZone));
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const latest = new Map(
     await Promise.all(
@@ -100,7 +102,7 @@ export default async function ObjectiveDetail({
         description={`${human(o.category)} · ${dateRange(o.timeframe_start, o.timeframe_end)}${o.description ? ` · ${o.description}` : ""}`}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
-        <Card>
+        <Card className="min-w-0">
           <h2 className="mb-1 font-medium">Targets</h2>
           <p className="mb-4 text-[13px] text-fg-muted">
             The <GlossaryTerm id="kpi">numbers that show progress</GlossaryTerm>{" "}
@@ -111,15 +113,16 @@ export default async function ObjectiveDetail({
               Set one with the form, for example bookings per month.
             </EmptyState>
           ) : (
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-[13px] text-fg-muted">
                 <tr>
-                  <th className="py-1 font-medium">Number</th>
-                  <th className="py-1 font-medium">
+                  <th className="py-1 pe-3 font-medium">Number</th>
+                  <th className="py-1 pe-3 font-medium">
                     <GlossaryTerm id="baseline" />
                   </th>
-                  <th className="py-1 font-medium">Target</th>
-                  <th className="py-1 font-medium">
+                  <th className="py-1 pe-3 font-medium">Target</th>
+                  <th className="py-1 pe-3 font-medium">
                     <GlossaryTerm id="floor" />
                   </th>
                 </tr>
@@ -133,7 +136,7 @@ export default async function ObjectiveDetail({
                         <Badge tone="accent">Main number</Badge>
                       ) : null}
                     </td>
-                    <td className="py-2 tabular-nums">
+                    <td className="py-2 pe-3 tabular-nums">
                       {t.baseline_value !== null &&
                       t.baseline_value !== undefined ? (
                         targetValue(
@@ -155,14 +158,14 @@ export default async function ObjectiveDetail({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 tabular-nums">
+                    <td className="py-2 pe-3 tabular-nums">
                       {targetValue(
                         t.target_value,
                         kpiName.get(t.kpi_key)?.unit,
                         t.currency,
                       )}
                     </td>
-                    <td className="py-2 tabular-nums">
+                    <td className="py-2 pe-3 tabular-nums">
                       {t.floor_value
                         ? targetValue(
                             t.floor_value,
@@ -175,6 +178,7 @@ export default async function ObjectiveDetail({
                 ))}
               </tbody>
             </table>
+            </div>
           )}
           {(o.targets ?? []).length > 0 ? (
             <section aria-labelledby="progress" className="mt-6">
@@ -257,7 +261,7 @@ export default async function ObjectiveDetail({
           ) : null}
         </Card>
         {canWrite ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <h2 className="mb-4 font-medium">Set a target</h2>
             <ActionForm
@@ -303,13 +307,13 @@ export default async function ObjectiveDetail({
                 <Field
                   id="currency"
                   label="Currency"
-                  hint="For money, e.g. INR"
+                  hint={`For money only, e.g. ${organization.default_currency}, your usual currency. Leave it empty for other numbers.`}
                 >
                   <Input
                     id="currency"
                     name="currency"
                     maxLength={3}
-                    placeholder="INR"
+                    placeholder={organization.default_currency}
                   />
                 </Field>
               </div>
@@ -384,6 +388,8 @@ export default async function ObjectiveDetail({
                       name="timeframe_start"
                       type="date"
                       required
+                      min={bounds.min}
+                      max={bounds.max}
                       defaultValue={o.timeframe_start}
                     />
                   </Field>
@@ -393,6 +399,8 @@ export default async function ObjectiveDetail({
                       name="timeframe_end"
                       type="date"
                       required
+                      min={bounds.min}
+                      max={bounds.max}
                       defaultValue={o.timeframe_end}
                     />
                   </Field>

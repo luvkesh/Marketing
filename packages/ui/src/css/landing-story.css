@@ -21,11 +21,16 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.sgs-chip svg,
-.sgs-chip img,
-.sgs-hub-mark svg,
-.sgs-hub-mark img {
-  filter: drop-shadow(0 10px 14px rgb(20 24 60 / 0.22)) drop-shadow(0 2px 3px rgb(20 24 60 / 0.16));
+/* Every mark flat, the same size and drawn crisp: no blur, no fade once it is in place. */
+.sgs-mark {
+  flex: none;
+  shape-rendering: geometricPrecision;
+}
+.sgs-mark-web {
+  color: #0a84ff;
+}
+.sgs-mark-more {
+  color: var(--sg-muted);
 }
 .sgs-demands {
   font-size: clamp(1.4rem, 3.2vw, 2.4rem);
@@ -110,7 +115,7 @@
 /* One post out to every channel: a centre, lines, and each channel's own logo with a tick. */
 .sgs-hub {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 12;
 }
 .sgs-hub-lines {
   position: absolute;
@@ -212,8 +217,8 @@
     width: 52px;
     height: 52px;
   }
-  .sgs-hub-mark svg,
-  .sgs-hub-mark img {
+  .sgs-hub-mark > svg,
+  .sgs-hub-mark > img {
     width: 32px;
     height: 32px;
   }
@@ -226,26 +231,96 @@
   }
 }
 
-/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
-.sgs-hub-line-soon {
-  opacity: 0.3;
-}
+/* Every other platform (owner, 2026-12-20): a smaller outer ring with no line, as none of them
+   is reached yet; the key under the hub says so in words. */
 .sgs-hub-name {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
-.sgs-soon {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.sgs-hub-node-soon {
+  gap: 4px;
+}
+.sgs-hub-node-soon .sgs-hub-mark {
+  width: 40px;
+  height: 40px;
+}
+.sgs-hub-node-soon .sgs-hub-name {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--sg-muted);
+}
+.sgs-hub-soon-title {
+  display: none;
+}
+/* The inner ring (its lines and channels) as one layer, so it can turn round the centre. */
+.sgs-hub-ring {
+  position: absolute;
+  inset: 0;
+}
+/* A channel's logo and name, kept upright while its ring turns (landing-motion.css). */
+.sgs-hub-upright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
+.sgs-mark-initial {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sg-fg);
   background: var(--sg-soft);
   border: 1px solid var(--sg-line);
+}
+.sgs-hub-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.sgs-hub-key .sgs-hub-check-key {
+  position: static;
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .sgs-hub-ring {
+    display: contents;
+  }
+  .sgs-hub .sgs-hub-core {
+    order: -1;
+  }
+  .sgs-hub-soon-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sg-muted);
+  }
+  .sgs-hub ul.sgs-hub-soon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark > svg,
+  .sgs-hub-node-soon .sgs-hub-mark > .sgs-mark-initial {
+    width: 26px;
+    height: 26px;
+  }
+  .sgs-hub-node-soon .sgs-hub-name {
+    font-size: 11px;
+  }
 }
 
 /* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
@@ -353,5 +428,489 @@
   .sg-flow-shot {
     margin-left: 56px;
     width: calc(100% - 56px);
+  }
+}
+
+/* ---------- Story examples: set it up once, and the daily check-in (landing-demos.tsx) ---------- */
+.sgd-btn-small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.sgd-setup-site,
+.sgd-setup-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@keyframes sgd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sgd-setup-accounts {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+.sgd-setup-accounts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgd-setup-ok,
+.sgd-setup-finish {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: #137333;
+}
+
+.sgd-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.sgd-daily-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sgd-daily-post {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-daily-title {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sgd-daily-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.sgd-daily-week {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.sgd-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--sg-soft);
+  transition: box-shadow 150ms;
+}
+.sgd-week-over {
+  box-shadow: 0 0 0 2px var(--sg-violet);
+}
+.sgd-week-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-muted);
+}
+.sgd-week-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--sg-surface);
+  box-shadow: 0 8px 18px -10px rgb(20 24 60 / 0.5);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: grab;
+  animation: sgd-pop 360ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sgd-week-post:active {
+  cursor: grabbing;
+}
+.sgd-week-drop {
+  flex: 1;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px dashed transparent;
+  cursor: pointer;
+}
+.sgd-week-drop:hover,
+.sgd-week-drop:focus-visible {
+  border-color: var(--sg-line);
+}
+.sgd-daily-note {
+  text-align: center;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+
+/* The story's steps: a label, a big line and what is said under it. */
+.sg-story-step {
+  scroll-margin-top: 96px;
+}
+.sg-outcomes {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .sg-outcomes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.sg-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sg-outcome-sub {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sg-muted);
+}
+
+/* ---------- Month plan: each planned day shows the picture that goes out with it ---------- */
+/* Owner 2026-12-20: "This should be with the images that will go out that day in most posts."
+   The picture fills the day's tile, the day number sits on it, the channel is a small badge. */
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic {
+  position: relative;
+  overflow: hidden;
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-cal .sgd-cal-has-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(0 0 0 / 0.45), transparent 45%);
+  pointer-events: none;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+.sgd-cal-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 1;
+  display: grid;
+}
+/* The channel tile on a planned day keeps its own size: the 20 px icon rule in landing.css is
+   for the old pictures. */
+.sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgb(0 0 0 / 0.3);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile > svg {
+  width: 60%;
+  height: 60%;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--sg-blue),
+    0 10px 22px -12px rgb(40 60 120 / 0.55);
+}
+/* The finished post beside the month (owner, 2026-12-20: "The samples here should be really
+   amazing posts"): drawn the way its channel shows it, with the words on the picture. */
+.sgd-plan:has(.sgd-post) {
+  align-items: start;
+}
+.sgd-post {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--sg-surface, #ffffff);
+  box-shadow:
+    0 0 0 1px var(--sg-line),
+    0 22px 50px -26px rgb(20 30 60 / 0.6);
+  animation: sgd-pic-in 320ms ease-out both;
+}
+.sgd-post-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.sgd-post-head b {
+  display: block;
+  font-weight: 650;
+  color: var(--sg-fg);
+}
+.sgd-post-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sg-muted);
+}
+.sgd-post-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 2px var(--sg-surface, #ffffff),
+    0 0 0 3.5px #e1306c;
+}
+.sgd-post-art {
+  position: relative;
+  aspect-ratio: 1;
+}
+.sgd-post-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-post-words {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 48px 16px 14px;
+  color: #ffffff;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.72));
+}
+.sgd-post-headline {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+.sgd-post-line {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.sgd-post-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--sg-blue);
+}
+/* An ad: the button is a filled bar, as ad platforms draw it. */
+.sgd-post-ad .sgd-post-cta {
+  margin: 10px 12px 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #0866ff;
+}
+/* An email: wider picture, the subject in the header, a filled button. */
+.sgd-post-email .sgd-post-art {
+  aspect-ratio: 4 / 3;
+}
+.sgd-post-email .sgd-post-avatar {
+  box-shadow: none;
+}
+.sgd-post-email .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 14px;
+  width: max-content;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #0a6cf0;
+}
+/* A WhatsApp message: a green bubble with the picture inside and a quick reply under it. */
+.sgd-post-chat {
+  padding: 6px;
+  border-radius: 18px 18px 18px 6px;
+  background: #d9fdd3;
+}
+.sgd-post-chat .sgd-post-art {
+  overflow: hidden;
+  border-radius: 13px;
+}
+.sgd-post-chat .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  color: #027eb5;
+}
+/* A website page: a browser bar over a hero picture, with a filled button. */
+.sgd-post-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--sg-soft);
+}
+.sgd-post-dots {
+  width: 34px;
+  height: 8px;
+  background:
+    radial-gradient(circle at 4px 4px, #ff5f57 3.5px, transparent 4px),
+    radial-gradient(circle at 17px 4px, #febc2e 3.5px, transparent 4px),
+    radial-gradient(circle at 30px 4px, #28c840 3.5px, transparent 4px);
+}
+.sgd-post-url {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--sg-muted);
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-post-web .sgd-post-art {
+  aspect-ratio: 4 / 3;
+}
+.sgd-post-web .sgd-post-cta {
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 14px;
+  width: max-content;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--sg-fg);
+}
+.sgd-post-web .sgd-post-cta {
+  color: var(--sg-bg);
+}
+@keyframes sgd-pic-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgd-post {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .sgd-cal-badge {
+    right: 2px;
+    bottom: 2px;
+  }
+  .sgd-cal .sgd-cal-on .sgd-cal-badge .mos-brand-tile {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+  }
+  .sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+    top: 3px;
+    left: 5px;
+  }
+}
+
+/* The setup example, drawn with the app's setup kit (owner, 2026-12-20: "This is not as pretty
+   like the actual interface"): the step rail beside one question card, no window around them. */
+.sgd-setup {
+  text-align: left;
+}
+.sgd-setup-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--sg-fg);
+}
+.sgd-setup-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sg-muted);
+}
+.sgd-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .sgd-setup-grid {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+}
+.sgd-setup-scan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.sgd-setup-scan .mos-orbit {
+  --size: 14rem;
+}
+@media (min-width: 1280px) {
+  .sgd-setup-scan {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+  .sgd-setup-scan .mos-orbit {
+    --size: 12rem;
+  }
+}
+/* The bar floats over long steps in the app; here the step is short, so it sits flat in the
+   card (no box inside the card). */
+.sgd-setup .mos-step-bar {
+  position: static;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.sgd-setup-answers {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 700px) {
+  .sgd-setup-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

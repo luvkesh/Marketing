@@ -41,6 +41,7 @@ from mos.budget import spend as budget_spend
 from mos.commerce import attribution
 from mos.commerce.models import CustomerOrder
 from mos.core.money import exponent
+from mos.core.timezones import known_zone
 from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
@@ -100,7 +101,7 @@ def window(days: int, time_zone: str, now: datetime, last_day: date | None = Non
     """The ``days`` full days ending ``last_day`` (yesterday in the brand's zone by default)."""
     if days not in WINDOWS:
         raise ValueError(f"days is one of {', '.join(str(d) for d in WINDOWS)}")
-    last = last_day or now.astimezone(ZoneInfo(time_zone)).date() - timedelta(days=1)
+    last = last_day or now.astimezone(known_zone(time_zone)).date() - timedelta(days=1)
     return Window(days, last - timedelta(days=days - 1), last, time_zone)
 
 

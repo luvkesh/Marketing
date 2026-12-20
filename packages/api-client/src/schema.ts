@@ -447,7 +447,8 @@ export interface paths {
          * List Audit
          * @description Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
          *     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
-         *     the history wants on its first page.
+         *     the history wants on its first page. A person limited to some brands gets only the
+         *     entries that name one of those brands (``seq`` then has gaps; the cursors still work).
          */
         get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
         put?: never;
@@ -7632,7 +7633,9 @@ export interface paths {
         /**
          * First Party Revenue
          * @description First-party revenue in the window per currency, net of the refunds received (never
-         *     added across currencies). No orders: unavailable, not zero.
+         *     added across currencies). No orders: unavailable, not zero. With neither start nor end,
+         *     the window is the 30 full days ending yesterday in the brand's time zone, the same days
+         *     the Money page's "30 days" counts.
          */
         get: operations["first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get"];
         put?: never;
@@ -19944,6 +19947,11 @@ export interface components {
             contact_id: string;
             /** Data Realm */
             data_realm: string;
+            /**
+             * Email
+             * @description For telling apart a lead with no name.
+             */
+            email?: string | null;
             /** Facts */
             facts: components["schemas"]["mos__api__lead_routes__FactOut"][];
             /** Last Activity */
@@ -19955,6 +19963,8 @@ export interface components {
              * @default Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.
              */
             not_counted: string;
+            /** Phone */
+            phone?: string | null;
             /**
              * Rule
              * @default lead-score@2
@@ -26758,7 +26768,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At
@@ -26935,7 +26948,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At
@@ -31224,6 +31240,12 @@ export interface components {
         };
         /** ImportOut */
         mos__api__bi_schemas__ImportOut: {
+            /**
+             * Archived Updated
+             * @description Of the updated products, those archived: they were updated and stay archived.
+             * @default 0
+             */
+            archived_updated: number;
             /** Created */
             created: number;
             /** Errors */

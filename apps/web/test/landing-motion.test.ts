@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { JOURNEY } from "@/lib/site-story";
+
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const css = read("../../../packages/ui/src/css/landing-motion.css");
 const page = read("../app/page.tsx");
@@ -43,6 +45,8 @@ describe("landing page motion", () => {
         "transform",
         "filter",
         "translate",
+        // The hub's rings turning (a transform, like translate).
+        "rotate",
         "clip-path",
         "color",
         "background",
@@ -58,10 +62,10 @@ describe("landing page motion", () => {
     expect(colours).toEqual([]);
   });
 
-  it("lights one chapter pill per chapter, by the chapter's own timeline", () => {
-    for (const art of ["plan", "create", "publish", "ads", "results"]) {
-      expect(code).toContain(`article[data-art="${art}"] { view-timeline: --sgm-${art} block; }`);
-      expect(code).toContain(`a[data-art="${art}"] { animation-timeline: --sgm-${art}; }`);
+  it("lights one step pill per step, by the step's own timeline", () => {
+    for (const { id } of JOURNEY) {
+      expect(code).toContain(`[data-step="${id}"]:not(a) { view-timeline: --sgm-${id} block; }`);
+      expect(code).toContain(`a[data-step="${id}"] { animation-timeline: --sgm-${id}; }`);
     }
   });
 });

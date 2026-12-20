@@ -44,6 +44,9 @@ export default async function PauseSwitches({
   const here = brandName(brand) ?? "this brand";
   const covering = forBrand(view.pauses, brand);
   const elsewhere = view.pauses.filter((p) => !covering.includes(p));
+  // A scope already paused is not offered again; the list above shows its pause.
+  const orgPaused = covering.some((p) => p.scope_type === "org");
+  const brandPaused = covering.some((p) => p.scope_type === "brand" && p.brand_id === brand);
 
   const whereField = (id: string) => (
     <Field id={id} label="Where">
@@ -95,11 +98,11 @@ export default async function PauseSwitches({
               Your AI team is working, inside its permissions and your rules.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y divide-border">
               {[...covering, ...elsewhere].map((p) => {
                 const label = scopeLabel(p, brandName);
                 return (
-                  <li key={p.id} aria-label={label} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                  <li key={p.id} aria-label={label} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{label}</span>
                       <Badge tone={covering.includes(p) ? "danger" : "neutral"}>
@@ -140,16 +143,24 @@ export default async function PauseSwitches({
               <Card role="region" aria-label="Pause this brand" className="flex flex-col gap-3">
                 <h2 className="font-medium">Pause {here}</h2>
                 <p className="text-[13px] text-fg-muted">Everything for this brand stops; other brands carry on.</p>
-                <ActionForm action={activatePause.bind(null, org, brand, "brand")} submitLabel="Pause brand" variant="danger">
-                  {reasonField("brand-reason")}
-                </ActionForm>
+                {brandPaused ? (
+                  <p className="text-[13px] font-medium">Already paused. Lift it under Active pauses.</p>
+                ) : (
+                  <ActionForm action={activatePause.bind(null, org, brand, "brand")} submitLabel="Pause brand" variant="danger">
+                    {reasonField("brand-reason")}
+                  </ActionForm>
+                )}
               </Card>
               <Card role="region" aria-label="Pause the organization" className="flex flex-col gap-3">
                 <h2 className="font-medium">Pause the whole organization</h2>
                 <p className="text-[13px] text-fg-muted">Every brand, department and channel stops at once.</p>
-                <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
-                  {reasonField("org-reason")}
-                </ActionForm>
+                {orgPaused ? (
+                  <p className="text-[13px] font-medium">Already paused. Lift it under Active pauses.</p>
+                ) : (
+                  <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
+                    {reasonField("org-reason")}
+                  </ActionForm>
+                )}
               </Card>
             </div>
             <Disclosure label="Pause only part of the work" openLabel="Hide the finer pauses">

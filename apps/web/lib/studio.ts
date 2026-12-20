@@ -1,5 +1,7 @@
 import type { Tone } from "@mos/ui";
 
+import { fieldLabel } from "./adaptation";
+
 export const BRIEF_TONE: Record<string, Tone> = {
   draft: "neutral",
   in_review: "info",
@@ -96,4 +98,37 @@ export function currentReviews<T extends Review>(reviews: readonly T[]): { check
   const checks = reviews.find((r) => r.stage !== "final");
   const ai = reviews.find((r) => r.stage === "final");
   return { checks, ai, older: reviews.filter((r) => r !== checks && r !== ai) };
+}
+
+/** The fields of a main version, in the words the editor uses. */
+const VERSION_FIELD: Record<string, string> = {
+  concept: "The idea",
+  headline: "Headline",
+  core_message: "Main message",
+  body: "Text",
+  cta: "What readers should do",
+  media: "Pictures",
+  asset_version_ids: "Pictures",
+  claim_ids: "Approved statements",
+};
+
+/** What a list item is called, one by one ("Picture 1"). */
+const ITEM_NAME: Record<string, string> = {
+  asset_version_ids: "Picture",
+  media: "Picture",
+  claim_ids: "Statement",
+  posts: "Post",
+};
+
+/**
+ * A field a check found something in, in plain words: "core_message" is "Main message" and
+ * "asset_version_ids[0]" is "Picture 1". Never the API's own name.
+ */
+export function checkFieldLabel(field: string): string {
+  const item = /^([a-z_]+)\[(\d+)\]$/.exec(field);
+  if (item) {
+    const name = ITEM_NAME[item[1]!] ?? VERSION_FIELD[item[1]!] ?? fieldLabel(item[1]!);
+    return `${name} ${Number(item[2]) + 1}`;
+  }
+  return VERSION_FIELD[field] ?? fieldLabel(field);
 }

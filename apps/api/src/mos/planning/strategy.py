@@ -244,6 +244,81 @@ async def update(
     return strategy
 
 
+async def open_version(
+    session: AsyncSession, brand_id: UUID, period_start: date, period_end: date
+) -> MarketingStrategy | None:
+    """The version of the period being written or reviewed, if any."""
+    found: MarketingStrategy | None = await session.scalar(
+        select(MarketingStrategy).where(
+            MarketingStrategy.brand_id == brand_id,
+            MarketingStrategy.period_start == period_start,
+            MarketingStrategy.period_end == period_end,
+            MarketingStrategy.status.in_(("draft", "in_review")),
+        )
+    )
+    return found
+
+
+async def submit_agent_draft(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    period_start: date,
+    period_end: date,
+    title: str,
+    summary: str,
+    pillars: Sequence[Pillar],
+    objective_ids: Sequence[UUID],
+    now: datetime,
+) -> MarketingStrategy:
+    """An agent run's draft for the period, sent for review at once (the strategist of a
+    month kit, backlog 3.4.4). ``ctx`` is the run. A draft an agent left for the same period
+    (sent back by a person) is rewritten; a version a person is writing, or one in review,
+    refuses it (409 ``strategy_in_progress``). Only a person approves (``move``)."""
+    if ctx.actor_type != "agent" or ctx.actor_id is None:
+        raise ProblemError(403, "agent_required", "an agent run submits its own draft")
+    existing = await open_version(session, brand_id, period_start, period_end)
+    if existing is not None and existing.status == "draft" and existing.created_by_type == "agent":
+        strategy = await update(
+            session,
+            ctx,
+            brand_id,
+            existing.id,
+            title=title,
+            summary=summary,
+            pillars=pillars,
+            objective_ids=objective_ids,
+        )
+        strategy.created_by_id = ctx.actor_id
+    else:
+        strategy = await create(
+            session,
+            ctx,
+            brand_id,
+            period_start=period_start,
+            period_end=period_end,
+            title=title,
+            summary=summary,
+            pillars=pillars,
+            objective_ids=objective_ids,
+            based_on_id=None,
+        )
+    strategy.status = "in_review"
+    strategy.submitted_at, strategy.submitted_by_id = now, ctx.actor_id
+    strategy.review_note = None
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "strategy.submitted",
+        "marketing_strategy",
+        strategy.id,
+        {"brand_id": str(brand_id), "version": strategy.version, "from": "draft", "note": None},
+    )
+    return strategy
+
+
 def _may(ctx: OrgContext, needed: str) -> bool:
     return any(p in ctx.permissions for p in needed.split("|"))
 

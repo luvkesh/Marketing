@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { platformLabel } from "@/lib/integrations";
-import { SITE_ROLES } from "@/lib/sites";
+import { editorAccounts, SITE_ROLES } from "@/lib/sites";
 
 import { addSite } from "./actions";
 
@@ -14,14 +14,15 @@ export default async function Website({ params }: { params: Promise<{ org: strin
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/website`);
   const path = { org_id: org, brand_id: brand };
-  const [me, sites, accounts] = await Promise.all([
+  const [me, sites, accounts, connectors] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const taken = new Set(sites.filter((s) => s.status === "active").map((s) => s.integration_account_id));
-  const cms = accounts.filter((a) => a.channel === "website" && a.status === "connected" && !taken.has(a.id));
+  const cms = editorAccounts(accounts, connectors).filter((a) => !taken.has(a.id));
   return (
     <>
       <PageHeader

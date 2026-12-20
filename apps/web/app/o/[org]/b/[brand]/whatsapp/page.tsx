@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { platformLabel } from "@/lib/integrations";
 import {
   broadcastLabel,
@@ -22,8 +24,6 @@ import { submitTemplate } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** The brand's WhatsApp message templates (6.6.1), per account, and submitting a new one. */
 export default async function WhatsApp({
@@ -34,6 +34,8 @@ export default async function WhatsApp({
   searchParams: Promise<{ adaptation?: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const { adaptation: chosen } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp`);

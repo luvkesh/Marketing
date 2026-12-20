@@ -14,7 +14,7 @@ from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
-from mos.creative import claims
+from mos.creative import claims, draft_notes, photo_posts
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 from mos.website import trend_flow
@@ -166,8 +166,13 @@ async def move_master_content(
             note=body.note,
             now=datetime.now(UTC),
         )
+        if master.status in ("approved", "rejected"):
+            # Deciding settles the notes still open on it.
+            await draft_notes.close(session, s.ctx, master)
         if master.status == "approved":
             # A trend page goes on by itself after each approval (backlog 6.9.3).
             await trend_flow.after_approval(session, store, s.brand_id, master.calendar_entry_id)
+            # So does a post from a picture (backlog S.4).
+            await photo_posts.after_approval(session, s.brand_id, master.calendar_entry_id)
         await session.refresh(master)
         return _out(master, await claims.by_id(session, set(master.claim_ids)))

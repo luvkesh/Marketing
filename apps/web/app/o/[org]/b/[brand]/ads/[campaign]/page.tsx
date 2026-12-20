@@ -1,5 +1,5 @@
 import type { Schemas } from "@mos/api-client";
-import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
+import { AdPreview, Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -25,13 +25,19 @@ import {
   LAUNCH_STATE,
   learning,
   interestsValue,
+  linkHost,
+  OBJECTIVE_WORDS,
+  objectiveName,
   MANAGER_ROLES,
   notOffered,
   observedLine,
   platformTerms,
+  refsLine,
   spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
@@ -43,13 +49,12 @@ import { AgentProposals } from "./agent-proposals";
 
 export const dynamic = "force-dynamic";
 
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
+type When = (iso: string | null | undefined) => string;
 
 const Version = ({ c }: { c: AdCampaign }) => <input type="hidden" name="version" value={c.version} />;
 
 /** What the platform reported, day by day; a day not read is missing, not zero. */
-function Spend({ spend, c }: { spend: AdSpend; c: AdCampaign }) {
+function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }) {
   const money = (minor: number) => formatMinor(minor, spend.currency);
   return (
     <Card role="region" aria-labelledby="ad-spend" className="mb-4 flex flex-col gap-2">
@@ -194,7 +199,7 @@ function Groups({
                 <span data-testid="ad-group-status">
                   <Badge tone={PART_STATUS[g.status]?.tone ?? "neutral"}>{PART_STATUS[g.status]?.label ?? g.status}</Badge>
                 </span>
-                {g.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
+                {g.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated platform</Badge> : null}
               </div>
               <p className="text-sm">
                 <span className="text-fg-muted" title={terms.audience}>
@@ -220,7 +225,7 @@ function Groups({
   );
 }
 
-function Decision({ d, currency, creatives }: { d: AdDecision; currency: string; creatives: Map<string, Creative> }) {
+function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
   const s = decisionStatus(d.status);
   const observed = observedLine(d.observed_outcome);
   const change = changeLine(d, currency, creatives);
@@ -240,7 +245,7 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
       </div>
       <p className="text-sm">{d.rationale}</p>
       <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
-      <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
+      <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
       {observed ? (
@@ -260,17 +265,21 @@ function Decision({ d, currency, creatives }: { d: AdDecision; currency: string;
  */
 export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
   const { org, brand, campaign } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when: When = (iso) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, c, decisions, spend, accounts, groups] = await Promise.all([
+  const [me, c, decisions, spend, accounts, groups, connectors, brandRow] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/spend", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then((r) => r.data ?? null),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const manager = MANAGER_ROLES.includes(role);
@@ -312,6 +321,19 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     if (a) creatives.set(a.id, a);
   }
   const terms = platformTerms(account?.platform);
+  const rules = connectors.find((x) => x.platform === account?.platform)?.ads ?? null;
+  // Before launch, the ad as it may look, made from the draft's post (when an ad is made here).
+  const previewed =
+    c.status === "draft" && rules?.ad_objectives.includes(c.objective)
+      ? (creatives.get(c.adaptation_id) ??
+        (await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
+            params: { path: { org_id: org, brand_id: brand, adaptation_id: c.adaptation_id } },
+          })
+          .then((r) => r.data ?? null)))
+      : null;
+  const previewText = typeof previewed?.copy.text === "string" ? previewed.copy.text : "";
+  const previewImages = previewed?.asset_version_ids ?? [];
   const notes = notOffered(c.status, stillLearning && c.learning_until ? when(c.learning_until) : null, {
     group: group !== undefined,
     ad: shownAd !== undefined,
@@ -378,7 +400,10 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 Aim
               </Term>
             </dt>
-            <dd className="font-mono text-[13px]">{c.objective}</dd>
+            <dd>
+              {objectiveName(c.objective)}
+              {OBJECTIVE_WORDS[c.objective] ? <span className="text-[13px] text-fg-muted"> ({c.objective})</span> : null}
+            </dd>
             <dt className="text-fg-muted">
               <Term term={GLOSSARY.targeting.term} explanation={GLOSSARY.targeting.explanation}>
                 Who sees the ads
@@ -406,6 +431,27 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </dl>
         </Disclosure>
       </Card>
+
+      {previewed ? (
+        <Card role="region" aria-labelledby="ad-preview-title" className="mb-4 flex flex-col gap-3" data-testid="ad-preview">
+          <h2 id="ad-preview-title" className="font-medium">
+            How the ad may look
+          </h2>
+          <AdPreview
+            name={brandRow?.name ?? "Your brand"}
+            text={previewText}
+            image={previewImages[0] ? `${base}/assets/versions/${previewImages[0]}/file` : null}
+            host={linkHost(c.destination_url ?? "")}
+          />
+          <p className="text-[12px] text-fg-muted">
+            Made from{" "}
+            <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${c.adaptation_id}`}>
+              the approved post
+            </Link>
+            . A guide only: the platform crops the picture and lays the ad out for each place it shows it.
+          </p>
+        </Card>
+      ) : null}
 
       {c.status === "draft" ? (
         <Card role="region" aria-labelledby="ad-checks" className="mb-4 flex flex-col gap-3">
@@ -449,7 +495,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
-      <Spend spend={spend} c={c} />
+      <Spend spend={spend} c={c} when={when} />
 
       <AgentProposals org={org} brand={brand} c={c} decisions={decisions} manager={manager} />
 
@@ -462,7 +508,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         ) : (
           <ul className="flex flex-col gap-3">
             {decisions.map((d) => (
-              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} />
+              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} when={when} />
             ))}
           </ul>
         )}
@@ -560,7 +606,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 </p>
               </fieldset>
             ) : null}
-            <DecisionFields kpi={c.kpi_key} refs={`kpi:${c.kpi_key}, ad_campaign:${c.id}`} />
+            <DecisionFields kpi={c.kpi_key} refs={`kpi:${c.kpi_key}, ad_campaign:${c.id}`} kpis={rules?.kpis} />
           </ActionForm>
         </Card>
       ) : null}

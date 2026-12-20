@@ -51,6 +51,15 @@ export function withDecimals(value: string | null, decimals: number | undefined)
   return `${digits ? value : `${value}.`}${"0".repeat(decimals - digits)}`;
 }
 
+/**
+ * A stored target without the zeros the database pads it with: "2.500000" → "2.5",
+ * "900.000000" → "900". Text only, so no digit is ever rounded.
+ */
+export function withoutPadding(value: string): string {
+  if (!/^-?\d+\.\d+$/.test(value)) return value;
+  return value.replace(/\.?0+$/, "");
+}
+
 /** Integer minor units as a decimal string in major units: "129950" INR → "1299.50". */
 export function minorToMajor(minor: string, currency: string): string {
   const match = /^(-?)(\d+)(?:\.0+)?$/.exec(minor);

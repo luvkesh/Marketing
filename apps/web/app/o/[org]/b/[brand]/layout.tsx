@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { PlanNotice } from "@/components/plan-notice";
 import { api, data } from "@/lib/api";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
@@ -13,6 +14,7 @@ import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, pageTitle } from "@/lib/page-title";
 import { pauseStatus } from "@/lib/pauses";
+import { planNeeds } from "@/lib/plan-features";
 import { navCookies, preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
@@ -39,7 +41,7 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands, pauses, deletion, waiting] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, waiting, plan] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -56,6 +58,11 @@ export default async function BrandShell({
       })
       .then((r) => (r.data ? r.data.length : null))
       .catch(() => null),
+    // Only for the "needs a higher plan" badges: a failure shows none.
+    client
+      .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
@@ -65,7 +72,14 @@ export default async function BrandShell({
   const { theme, locale } = await preferences();
   const savedNav = await navCookies();
   const t = translator(locale);
-  const menu = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
+  const needs = planNeeds(plan?.missing_features ?? []);
+  const localized = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
+  const menu = {
+    groups: localized.groups,
+    items: localized.items.map((item) =>
+      needs[item.segment] ? { ...item, needsPlan: needs[item.segment]?.plan } : item,
+    ),
+  };
 
   return (
     <AppShell
@@ -104,6 +118,14 @@ export default async function BrandShell({
             )}
           </InlineAlert>
         </div>
+      ) : null}
+      {plan && Object.keys(needs).length > 0 ? (
+        <PlanNotice
+          base={base}
+          plan={plan.name}
+          needs={needs}
+          labels={Object.fromEntries(menu.items.map((item) => [item.segment, item.label]))}
+        />
       ) : null}
       {children}
     </AppShell>

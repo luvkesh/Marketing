@@ -165,6 +165,8 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
             "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
         ),
         CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
+        # A contact's emails, for their timeline (mos.leads.timeline).
+        Index("ix_email_message_contact", "contact_id", "created_at"),
         Index(
             "ix_email_message_open",
             "campaign_id",

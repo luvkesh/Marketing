@@ -3,8 +3,9 @@ import "server-only";
 import type { ApiClient } from "@mos/api-client";
 
 import { data } from "@/lib/api";
+import type { BestTime } from "@/lib/best-time";
 import { parentLabel } from "@/lib/campaigns";
-import { byName } from "@/lib/objectives";
+import { groupKpis } from "@/lib/kpi-groups";
 import { dateRange } from "@/lib/periods";
 
 import type { EntryChoices } from "./entry-fields";
@@ -26,7 +27,7 @@ export async function loadChoices(
   returnTo: string,
 ): Promise<{ choices: EntryChoices; names: Names }> {
   const path = { org_id: org, brand_id: brand };
-  const [objectives, kpis, channels, campaigns, strategies, audiences, open, planned] = await Promise.all([
+  const [objectives, kpis, channels, campaigns, strategies, audiences, open, planned, bestTimes] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r, returnTo)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r, returnTo)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", { params: { path } }).then((r) => data(r, returnTo)),
@@ -41,6 +42,11 @@ export async function loadChoices(
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", { params: { path, query: { status: "planned", limit: 200 } } })
       .then((r) => data(r, returnTo)),
+    // A hint only: the form works the same when it cannot be read.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/best-times", { params: { path } })
+      .then((r) => (r.data ?? []) as BestTime[])
+      .catch((): BestTime[] => []),
   ]);
   const pillars = new Map<string, string>();
   for (const s of strategies) for (const p of s.pillars) if (!pillars.has(p.key)) pillars.set(p.key, p.name);
@@ -48,7 +54,7 @@ export async function loadChoices(
   return {
     choices: {
       objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
-      kpis: byName(kpis).map((k) => ({ id: k.key, label: k.name })),
+      kpis: groupKpis(kpis).map((g) => ({ label: g.label, options: g.items.map((k) => ({ id: k.key, label: k.name })) })),
       channels,
       campaigns: campaigns
         .filter((c) => c.status !== "completed" && c.status !== "cancelled")
@@ -56,6 +62,7 @@ export async function loadChoices(
       pillars: [...pillars].map(([key, name]) => ({ id: key, label: name })),
       audiences: audiences.filter((a) => a.status !== "archived").map((a) => ({ id: a.id, label: a.name })),
       opportunities: opportunities.map((o) => ({ id: o.id, label: o.topic })),
+      bestTimes,
     },
     names: {
       objective: new Map(objectives.map((o) => [o.id, o.name])),

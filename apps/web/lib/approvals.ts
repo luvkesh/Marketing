@@ -72,5 +72,60 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   const v = Array.isArray(value) ? value[0] : value;
   if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
   if (v === "rejected") return "Rejected. It will not go ahead.";
+  const together = /^together-(\d{1,2})$/.exec(v ?? "");
+  if (together) {
+    const n = Number(together[1]);
+    return n === 1
+      ? "Approved. It can now go ahead exactly as shown."
+      : `${n} requests approved. Each can now go ahead exactly as shown.`;
+  }
   return null;
+}
+
+export type Outcome = NonNullable<Approval["outcome"]>;
+
+export const OUTCOME_LABEL: Record<Outcome["state"], string> = {
+  waiting: "Not yet",
+  running: "In progress",
+  done: "Done",
+  done_unverified: "Sent, not confirmed",
+  failed: "Failed",
+  unknown: "Not known",
+};
+
+/**
+ * What became of an approved request, in a sentence. "Done" is said only when the platform
+ * confirmed it; sent-but-unconfirmed and not-yet-carried-out are said as such.
+ */
+export function outcomeText(outcome: Outcome, when: (iso: string) => string): { text: string; tone: Tone } {
+  const at = outcome.finished_at ? ` on ${when(outcome.finished_at)}` : "";
+  switch (outcome.state) {
+    case "waiting":
+      return { text: "Not carried out yet. It goes ahead at its planned time.", tone: "neutral" };
+    case "running":
+      return { text: "Being carried out now.", tone: "info" };
+    case "done":
+      return { text: `Done${at}, and confirmed where it went out.`, tone: "success" };
+    case "done_unverified":
+      return { text: `Sent${at}, but not confirmed yet. It counts as done only once it is confirmed.`, tone: "warning" };
+    case "failed":
+      return { text: `It did not go through${at}${outcome.detail ? `: ${outcome.detail}` : "."}`, tone: "danger" };
+    default:
+      return { text: `No answer came back${at}, so the result is not known yet. It is being checked.`, tone: "warning" };
+  }
+}
+
+/** A web address the platform gave for the result, when it gave one. */
+export const outcomeLink = (outcome: Outcome): string | null =>
+  outcome.platform_ref && /^https:\/\/\S+$/.test(outcome.platform_ref) ? outcome.platform_ref : null;
+
+/** The form that ticked requests join (each card's tick box names it). */
+export const TOGETHER_FORM = "approve-together";
+
+/** How many requests one click may approve (mos.governance.approvals.BULK_MAX). */
+export const TOGETHER_MAX = 20;
+
+/** The ticked request ids from the form, each once. */
+export function tickedApprovals(form: FormData): string[] {
+  return [...new Set(form.getAll("approval").filter((v): v is string => typeof v === "string" && v !== ""))];
 }

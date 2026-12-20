@@ -37,6 +37,19 @@ const MESSAGES: Record<string, string> = {
   generation_unavailable: "No image provider could answer. Try again later.",
   over_budget: "The image costs more than the limit for this request.",
   quota_exceeded: "Your organization's AI spending limit is reached.",
+  credits_exhausted: "There are not enough credits left for this. See Plan and usage.",
+  plan_feature_missing: "Your plan does not include this. See Plan and usage.",
+  no_photo_editing: "Studio pictures are not turned on for this workspace yet.",
+  photo_unusable: "Start from a checked photo in your Media library, not from a picture made of one.",
+  photo_unlicensed: "Say whose photo this is first: record the right to use it in the Media library.",
+  no_subject: "We could not find the product in this photo. Try one where it stands out from what is behind it.",
+  photo_too_narrow: "This photo is too long and narrow. Use one closer to a square.",
+  unreadable_image: "This picture could not be read. Try another photo.",
+  colour_required: "Choose the colour for the background.",
+  picture_unfit: "This picture does not fit that kind of post. Choose another place, or make it in another shape.",
+  about_required: "Say what the picture shows.",
+  picture_not_ready: "The picture is still being checked. Try again in a moment.",
+  not_a_picture: "Choose one of your pictures.",
   already_decided: "Someone already decided this.",
   human_confirmation_required: "Only a person can confirm this.",
   invalid_fact_key: "Use lowercase words joined by _, for example founded_year.",
@@ -52,6 +65,7 @@ const MESSAGES: Record<string, string> = {
   conflict: "That clashes with something already saved, for example a product code already in use.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",
   no_sign_in: "This platform is connected by its account ID, not a sign-in.",
@@ -120,11 +134,29 @@ const MESSAGES: Record<string, string> = {
   reason_required: "Say why.",
   weights_must_cover_factors: "Give every factor a weight.",
   invalid_period: "The end date must come after the start date.",
+  address_required: "Give an email address, a phone number or both.",
+  contact_exists: "This brand already has a contact with that address.",
+  invalid_phone: "Write the phone number with its country code, such as +91 98765 43210.",
+  invalid_email: "That does not look like an email address.",
+  consent_in_future: "An agreement cannot be dated in the future.",
+  theme_exists: "You already count a theme with that name.",
+  too_many_points: "That is too many points to draw. Choose weeks or months, or a shorter period.",
   strategy_in_progress: "A version of this period is already being written or reviewed. Work on that one.",
   strategy_not_draft: "Only drafts can be edited. Start the next version instead.",
   creator_cannot_approve: "You wrote this version, so someone else must approve it.",
   person_required: "Only a person can make this decision.",
   note_required: "Add a note saying why.",
+  quote_not_found: "Those words are not in this part of the draft. Copy them exactly as written.",
+  quote_ambiguous: "Those words appear more than once here. Add a few words around them so it is clear which ones.",
+  nothing_changes: "The new words are the same as the old ones.",
+  suggestion_incomplete: "Say which words to change.",
+  comment_required: "Write your comment.",
+  version_closed: "This version is finished, so notes can no longer be added to it.",
+  too_many_notes: "There are already 50 open notes here. Settle some first.",
+  version_not_draft: "Take this version back to draft first, then put the changes in.",
+  quote_gone: "The text has changed since this was suggested, so the words are no longer there. Nothing was changed.",
+  not_an_open_suggestion: "This suggestion is already settled. Refresh the page.",
+  note_settled: "This note is already settled. Refresh the page.",
   too_many_pillars: "A strategy has at most 8 main themes.",
   duplicate_pillar: "Two main themes have the same name.",
   invalid_pillar_key: "A theme name needs at least one letter.",
@@ -139,6 +171,11 @@ const MESSAGES: Record<string, string> = {
   parent_not_active: "Start the parent campaign first.",
   children_running: "Finish or cancel its sub-campaigns first.",
   campaign_finished: "Finished campaigns cannot be edited.",
+  post_not_out: "Only a post that went out can be made again.",
+  already_planned: "A new post like this one is already planned. Open its brief from this page.",
+  day_not_ahead: "Choose a day from tomorrow, and not too far ahead.",
+  already_repeated: "This campaign is already repeated from that day. Choose another start day.",
+  goal_not_active: "The goal this post served is no longer active. Plan the post from the Calendar with a goal you are working on now.",
   strategy_not_found: "The chosen strategy is not available. Refresh the page.",
   strategy_not_approved: "Only an approved strategy version can be linked.",
   objective_not_active: "Link an active goal.",
@@ -160,6 +197,13 @@ const MESSAGES: Record<string, string> = {
   month_passed: "That month has passed. Choose this month or a later one.",
   no_active_objectives: "The AI planner needs at least one active goal. Add one under Goals.",
   plan_in_progress: "A plan for this month is already being drafted. Wait for it to finish.",
+  kit_in_progress: "This month is already being planned, or waits for your approval. Open it from the list below.",
+  kit_requested: "Your AI team is still drafting this month. Give it a moment.",
+  kit_working: "Your AI team is still drafting this month. Give it a moment.",
+  kit_applied: "This month is already approved.",
+  kit_rejected: "This month plan was rejected. Plan the month again to get a new one.",
+  kit_failed: "This month plan did not work. Plan the month again.",
+  part_of_month_kit: "This plan is part of a whole-month plan. Approve or reject it there.",
   nothing_to_apply: "No item of this plan can go on the calendar now. Reject it and ask again.",
   plan_applied: "This plan is already on the calendar.",
   plan_rejected: "Someone already rejected this plan.",
@@ -263,12 +307,26 @@ const MESSAGES: Record<string, string> = {
 };
 
 /** Turns an API problem into a message a person can act on. */
+/**
+ * The API's own words for a refusal with no message here, as a sentence: its titles are
+ * written for logs ("a theme with this name exists"), and a form should not show one bare.
+ */
+export function sentence(title: string): string {
+  const words = title.trim();
+  if (!words) return words;
+  const first = words.charAt(0).toUpperCase() + words.slice(1);
+  return /[.!?…]$/.test(first) ? first : `${first}.`;
+}
+
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   if (!isProblem(error)) return { error: fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
-  return { error: MESSAGES[error.code] ?? error.title ?? fallback, details: problemDetails(error.code, error.detail) };
+  return {
+    error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
+    details: problemDetails(error.code, error.detail),
+  };
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */

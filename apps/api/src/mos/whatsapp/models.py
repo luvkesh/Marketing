@@ -307,6 +307,8 @@ class BroadcastMessage(IdMixin, TimestampMixin, Base):
             " AND pricing_type IS NOT NULL)",
             name="charge_priced",
         ),
+        # A contact's broadcast messages, for their timeline and lead score.
+        Index("ix_whatsapp_broadcast_message_contact", "contact_id", "created_at"),
         Index(
             "ix_whatsapp_broadcast_message_open",
             "broadcast_id",

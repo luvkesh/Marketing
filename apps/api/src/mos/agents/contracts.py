@@ -197,6 +197,48 @@ class MonthlyPlan(_Contract):
     items: list[PlannedItem] = Field(min_length=1, max_length=60)
 
 
+# --- cmo.strategist -------------------------------------------------------------------------
+# A draft marketing strategy for one period (the "plan my month" run, backlog 3.4.4). The
+# planning module checks the pillars and objectives again in code and keeps the draft as a
+# version in review: only a person approves a strategy.
+
+_PILLAR_KEY = r"^[a-z][a-z0-9_]{0,39}$"
+
+
+class StrategyRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    period_start: date
+    period_end: date
+    # The goal the person asked to lead with; one of ``objectives``.
+    goal_id: UUID | None = None
+    objectives: list[PlanObjective] = Field(min_length=1, max_length=20)
+    findings: list[PlanFinding] = Field(default_factory=list, max_length=30)
+    # Topics of content ideas waiting for the same approval, so the pillars leave room for them.
+    idea_topics: list[Annotated[str, Field(max_length=300)]] = Field(
+        default_factory=list, max_length=30
+    )
+    # Pillars of the strategy approved last, if any, to keep what still fits.
+    current_pillars: list[PlanPillar] = Field(default_factory=list, max_length=8)
+    constraints: list[str] = Field(default_factory=list, max_length=30)
+
+
+class StrategyPillar(_Contract):
+    key: str = Field(pattern=_PILLAR_KEY, examples=["travel_tips"])
+    name: str = Field(min_length=2, max_length=120)
+    description: str = Field(min_length=3, max_length=500)
+    # Share of the content mix in percent; the pillars' shares add up to 100.
+    mix_target_pct: int = Field(ge=1, le=100)
+
+
+class StrategyDraft(_Contract):
+    title: str = Field(min_length=3, max_length=200)
+    summary: str = Field(min_length=20, max_length=4_000)
+    pillars: list[StrategyPillar] = Field(min_length=2, max_length=6)
+    # The objectives the strategy pursues, from those given.
+    objective_ids: list[UUID] = Field(min_length=1, max_length=20)
+    confidence: Confidence
+
+
 # --- d2.market_researcher -------------------------------------------------------------------
 
 Grade = Literal["A", "B", "C", "D"]
@@ -774,6 +816,54 @@ class ExternalReplyDraft(_Contract):
     rationale: str = Field(min_length=3, max_length=500)
 
 
+# --- d9.sales_assistant (the WhatsApp sales assistant) ---------------------------------------
+
+SalesIntent = Literal[
+    "product_question", "greeting", "thanks", "order_or_booking", "complaint", "other"
+]
+
+
+class SalesProduct(_Contract):
+    """One product of the brand's catalog, as the company entered it."""
+
+    ref: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=300)
+    category: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=1_000)
+    # The exact price with its currency ("4999.00 INR"); None when the catalog has none.
+    price: str | None = Field(default=None, max_length=40)
+    availability: str = Field(max_length=20)
+
+
+class SalesTurn(_Contract):
+    """An earlier message of the chat, oldest first."""
+
+    role: Literal["customer", "brand"]
+    text: str = Field(min_length=1, max_length=4_000)
+
+
+class SalesAnswerRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    # The customer's newest message, the one to answer.
+    message: str = Field(min_length=1, max_length=10_000)
+    conversation: list[SalesTurn] = Field(default_factory=list, max_length=12)
+    # The catalog's products that may bear on the message, and nothing else to sell from.
+    products: list[SalesProduct] = Field(min_length=1, max_length=40)
+    reply_limit: int = Field(ge=1, le=10_000)
+
+
+class SalesAnswer(_Contract):
+    intent: SalesIntent
+    # None when a person must answer; ``handoff_reason`` says why.
+    answer: str | None = Field(default=None, max_length=10_000)
+    product_refs: list[str] = Field(default_factory=list, max_length=40)
+    handoff: bool
+    handoff_reason: str | None = Field(default=None, max_length=300)
+    confidence: Confidence
+    rationale: str = Field(min_length=3, max_length=500)
+
+
 # --- d0.assistant (the in-app assistant) -----------------------------------------------------
 
 
@@ -857,6 +947,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "cmo.task_graph@1": TaskGraphProposal,
     "cmo.monthly_plan_request@1": MonthlyPlanRequest,
     "cmo.monthly_plan@1": MonthlyPlan,
+    "cmo.strategy_request@1": StrategyRequest,
+    "cmo.strategy_draft@1": StrategyDraft,
     "research.request@1": ResearchRequest,
     "research.findings@1": ResearchFindings,
     "opportunity.request@1": OpportunityRequest,
@@ -877,6 +969,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "paid_media.decision_proposals@1": MediaDecisionProposals,
     "community.external_reply_request@1": ExternalReplyRequest,
     "community.external_reply@1": ExternalReplyDraft,
+    "sales.answer_request@1": SalesAnswerRequest,
+    "sales.answer@1": SalesAnswer,
     "assistant.turn_request@1": AssistantTurnRequest,
     "assistant.reply@1": AssistantReply,
 }

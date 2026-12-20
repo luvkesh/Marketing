@@ -30,7 +30,7 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   await expect(page.getByText('Simulated Reddit account "Brand account" connected.')).toBeVisible();
 
   await openPage(page, "Community threads");
-  await expect(page.getByRole("heading", { name: "Conversations", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Community threads", exact: true })).toBeVisible();
   await expect(page.getByText("No communities yet")).toBeVisible();
 
   await page.getByLabel("Name", { exact: true }).fill("Travel subreddit");
@@ -43,13 +43,13 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   const source = page.getByTestId("source");
   await expect(source.getByText("Travel subreddit")).toBeVisible();
   await expect(source.getByText("No links", { exact: true })).toBeVisible();
-  await expect(source.getByText("demo", { exact: true })).toBeVisible();
+  await expect(source.getByText("Demo data", { exact: true })).toBeVisible();
 
   await source.getByRole("button", { name: "Read now" }).click();
   await expect(page.getByText(/^Read: \d+ new threads?, 0 seen before\.$/)).toBeVisible();
   const threads = page.getByTestId("thread");
   await expect(threads.first()).toBeVisible();
-  await expect(threads.first().getByText("demo", { exact: true })).toBeVisible();
+  await expect(threads.first().getByText("Demo data", { exact: true })).toBeVisible();
   await expect(threads.first().getByText(/^Score \d+ of 100$/)).toBeVisible();
 
   // A draft that does not say it comes from the brand fails the checks and cannot be approved.

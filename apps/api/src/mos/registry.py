@@ -13,6 +13,7 @@ from mos.budget import models as budget_models
 from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
+from mos.community import assistant_models as community_assistant_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
 from mos.competitors import models as competitors_models
@@ -35,6 +36,7 @@ from mos.listing import models as listing_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
+from mos.notices import models as notices_models
 from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
 from mos.optimization import models as optimization_models
@@ -71,6 +73,7 @@ __all__ = [
     "budget_planner_models",
     "catalog_models",
     "commerce_models",
+    "community_assistant_models",
     "community_mention_models",
     "community_models",
     "competitors_models",
@@ -93,6 +96,7 @@ __all__ = [
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",
+    "notices_models",
     "objectives_models",
     "opportunities_models",
     "optimization_models",

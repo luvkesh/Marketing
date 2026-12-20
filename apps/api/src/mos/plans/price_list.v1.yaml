@@ -11,6 +11,12 @@ approved_on: "2026-12-19"
 gst_basis_points: 1800
 # Yearly billing: pay for this many months, get twelve.
 yearly_months_charged: 10
+# `features`: what a plan includes beyond planning, content, calendar, publishing, website
+# and search, and results, which every plan has (checked by mos.plans.features):
+#   campaigns   email and WhatsApp campaigns
+#   ads         ads on Google and Meta
+#   insights    competitor watch, review replies, the weekly review
+#   team_tools  custom roles and saved reports
 plans:
   # Pay as you go: no monthly fee, work only when asked (no autopilot). Credits come from
   # packs. `ai_spend_month_cents` is a safety cap in the price tables' currency (USD) until
@@ -20,6 +26,7 @@ plans:
     price_month_minor: 0
     credits_month: 0
     autopilot: false
+    features: []
     seats: 1
     brands: 1
     posts_month: 15
@@ -31,6 +38,7 @@ plans:
     price_month_minor: 199900
     credits_month: 2000
     autopilot: true
+    features: []
     seats: 2
     brands: 1
     posts_month: 30
@@ -40,6 +48,7 @@ plans:
     price_month_minor: 599900
     credits_month: 6500
     autopilot: true
+    features: [campaigns, ads, insights]
     seats: 5
     brands: 3
     posts_month: 100
@@ -49,6 +58,7 @@ plans:
     price_month_minor: 1499900
     credits_month: 18000
     autopilot: true
+    features: [campaigns, ads, insights, team_tools]
     seats: 15
     brands: 10
     posts_month: 300

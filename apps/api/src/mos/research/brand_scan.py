@@ -199,6 +199,15 @@ def _socials(pages: list[_Page]) -> list[dict[str, Any]]:
     return [{"platform": k, "url": v} for k, v in sorted(seen.items())]
 
 
+def _union(pages: list[_Page], pick: Callable[[BrandFacts], list[str]]) -> list[str]:
+    """Each value once, in the order the pages (home page first) give them."""
+    seen: dict[str, None] = {}
+    for page in pages:
+        for value in pick(page.facts):
+            seen.setdefault(value, None)
+    return list(seen)[:10]
+
+
 def assemble(pages: list[_Page], sheets: list[BrandFacts]) -> dict[str, Any]:
     """What a scan found, from its parsed pages (the home page first) and style sheets."""
     logos = _logos(pages)
@@ -212,6 +221,9 @@ def assemble(pages: list[_Page], sheets: list[BrandFacts]) -> dict[str, Any]:
         "images": _images(pages, (x["url"] for x in logos)),
         "products": _products(pages),
         "socials": _socials(pages),
+        "languages": _union(pages, lambda f: f.languages),
+        "kinds": _union(pages, lambda f: f.kinds),
+        "countries": _union(pages, lambda f: f.countries),
         "stylesheets_read": len(sheets),
     }
 

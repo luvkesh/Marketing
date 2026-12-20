@@ -171,6 +171,11 @@ class ReplyOut(BaseModel):
     reason: str | None
     data_realm: str
     requested_by: UUID
+    requested_by_agent: str | None = Field(
+        default=None,
+        description="Set when the WhatsApp sales assistant asked for it; requested_by is "
+        "then the person who had the assistant on.",
+    )
     created_at: datetime
 
 

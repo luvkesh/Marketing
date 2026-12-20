@@ -41,7 +41,7 @@ function ReviewBlock({ review, title }: { review: Review; title: string }) {
         <Badge tone={review.outcome === "passed" ? "success" : "danger"}>{review.outcome}</Badge>
       </div>
       <p className="text-[12px] text-fg-muted">
-        {time(review.created_at)} · {review.requested_by_type === "agent" ? "by an AI agent" : "by a person"}
+        {time(review.created_at)} · {review.requested_by_type === "agent" ? "by your AI team" : "by a person"}
       </p>
       <ul className="flex flex-col gap-2">
         {review.checks.map((c) => (
@@ -60,18 +60,18 @@ export function QaPanel({ reviews }: { reviews: Review[] }) {
   const { checks, ai, older } = currentReviews(reviews);
   return (
     <Card className="flex flex-col gap-4" data-testid="qa-panel">
-      <h2 className="font-medium">QA</h2>
+      <h2 className="font-medium">Quality checks</h2>
       {!checks && !ai ? (
         <p className="text-[13px] text-fg-muted">Not checked yet. Sending it for checks runs them.</p>
       ) : null}
-      {checks ? <ReviewBlock review={checks} title="Checks" /> : null}
+      {checks ? <ReviewBlock review={checks} title="Rule checks" /> : null}
       {ai ? <ReviewBlock review={ai} title="AI review" /> : null}
       {older.length ? (
         <details className="text-[13px]">
           <summary className="cursor-pointer text-fg-muted">Earlier reviews ({older.length})</summary>
           <div className="mt-3 flex flex-col gap-4">
             {older.map((r) => (
-              <ReviewBlock key={r.id} review={r} title={r.stage === "final" ? "AI review" : "Checks"} />
+              <ReviewBlock key={r.id} review={r} title={r.stage === "final" ? "AI review" : "Rule checks"} />
             ))}
           </div>
         </details>

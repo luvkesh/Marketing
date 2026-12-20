@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@mos/ui";
+import { Badge, cn, Tooltip, TooltipContent, TooltipTrigger } from "@mos/ui";
 import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
@@ -9,12 +9,12 @@ import { Collapsible } from "radix-ui";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { Art } from "@/components/art";
-import { NAV_ART } from "@/lib/art";
+import { NAV_ART, PAGE_ART } from "@/lib/art";
 import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
-  "relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 ease-soft";
+  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft";
 
 /**
  * The brand's pages: Home and Approvals at the top, the rest in groups that open on
@@ -54,6 +54,8 @@ export function SidebarNav({
     const href = `${base}/${item.segment}`;
     const active = item.segment === current;
     const art = item.icon ? NAV_ART[item.icon] : null;
+    // A page inside a group shows its own picture, smaller than the group's.
+    const pageArt = art ? null : (PAGE_ART[item.segment] ?? null);
     const body = (
       <Link
         href={href}
@@ -63,19 +65,29 @@ export function SidebarNav({
         className={cn(
           ITEM,
           compact && "justify-center px-0",
-          active ? "font-medium text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+          active ? "font-medium text-fg" : "text-fg-muted hover:bg-fg/5 hover:text-fg",
         )}
       >
         {active ? (
+          // Shown in place with a short fade. It used to slide from the last page's item
+          // (a shared layout), but the menu and the page scroll, so it started from the
+          // wrong place and drifted for a moment, looking misaligned.
           <motion.span
-            layoutId="nav-current"
             aria-hidden="true"
-            className="absolute inset-0 rounded-md bg-accent-soft"
-            transition={{ type: "spring", stiffness: 520, damping: 42 }}
+            className="absolute inset-0 rounded-xl bg-fg/[0.07]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           />
         ) : null}
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}
+        {pageArt ? <Art name={pageArt} size={20} small className="relative size-5 shrink-0" /> : null}
         {compact ? null : <span className="relative truncate">{item.label}</span>}
+        {compact || !item.needsPlan ? null : (
+          <span className="relative ml-auto" title={`Part of the ${item.needsPlan} plan`}>
+            <Badge tone="accent">{item.needsPlan}</Badge>
+          </span>
+        )}
       </Link>
     );
     if (!compact) return body;
@@ -117,7 +129,7 @@ export function SidebarNav({
                         className={cn(
                           ITEM,
                           "w-full justify-center px-0",
-                          holdsCurrent ? "bg-accent-soft text-accent-strong" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+                          holdsCurrent ? "bg-fg/[0.07] text-fg" : "text-fg-muted hover:bg-fg/5 hover:text-fg",
                         )}
                       >
                         <Art name={art} size={28} small eager className="size-7" />
@@ -136,8 +148,8 @@ export function SidebarNav({
                     className={cn(
                       ITEM,
                       "group w-full text-left font-medium",
-                      holdsCurrent && !open ? "text-accent-strong" : "text-fg",
-                      "hover:bg-surface-muted",
+                      holdsCurrent && !open ? "text-accent" : "text-fg",
+                      "hover:bg-fg/5",
                     )}
                   >
                     <Art name={art} size={28} small eager className="size-7 shrink-0" />

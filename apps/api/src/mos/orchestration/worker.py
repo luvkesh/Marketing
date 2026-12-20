@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from temporalio.client import Client
 from temporalio.worker import Worker
 
+from mos.connectors.notices import NoticeSender, SesSender, sender_for
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
@@ -60,6 +61,7 @@ from mos.orchestration.activities import (
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
+    MonthKitActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
@@ -73,6 +75,7 @@ from mos.orchestration.activities import (
     ReviewActivities,
     ReviewReplyActivities,
     ReviewReplyCheckActivities,
+    SalesAssistantActivities,
     ScheduledTaskActivities,
     SeoSuggestionActivities,
     SiteAuditActivities,
@@ -87,6 +90,7 @@ from mos.orchestration.activities import (
     WhatsAppTemplateCheckActivities,
 )
 from mos.orchestration.agent_tasks import AgentServices
+from mos.orchestration.approval_digest import ApprovalDigestActivities, ApprovalDigestWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -112,6 +116,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -122,6 +127,7 @@ from mos.orchestration.workflows import (
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
+    SalesAssistantWorkflow,
     ScheduledTasksWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
@@ -164,6 +170,9 @@ class Dependencies:
     tokens: TokenConfig | None = None
     # The connectors pool only: unsubscribe links for email (mos.email.unsubscribe).
     mail: MailConfig | None = None
+    # The connectors pool only: the platform's own sender of notices to a team (the daily
+    # approval digest, mos.connectors.notices). None: no sender is set up.
+    notices: NoticeSender | None = None
     # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
     # and limits for the made video's checks.
     media: MediaGateway | None = None
@@ -186,6 +195,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_reads = SiteReadActivities(deps.maker)
         site_audits = SiteAuditActivities(deps.maker, deps.store)
         plans = MonthlyPlanActivities(deps.maker)
+        kits = MonthKitActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
@@ -201,6 +211,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
+        sales_assistants = SalesAssistantActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
         ad_reviews = AdReviewActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
@@ -228,6 +239,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteAuditWorkflow,
             BrandScanWorkflow,
             MonthlyPlanWorkflow,
+            MonthKitWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
@@ -243,6 +255,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
+            SalesAssistantWorkflow,
             SeoSuggestionWorkflow,
             AdReviewWorkflow,
             WhatsAppTemplateWorkflow,
@@ -256,6 +269,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             VideoGenerationWorkflow,
+            ApprovalDigestWorkflow,
             BrandScanMediaWorkflow,
         ]
         return workflows, [
@@ -282,6 +296,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             plans.check,
             plans.decide,
             plans.fail,
+            kits.prepare,
+            kits.strategy,
+            kits.calendar,
+            kits.finish,
+            kits.fail,
             productions.prepare,
             productions.written,
             productions.reviewed,
@@ -300,6 +319,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             triages.prepare,
             triages.record,
             triages.fail,
+            sales_assistants.prepare,
+            sales_assistants.record,
+            sales_assistants.fail,
             seo_runs.prepare,
             seo_runs.record,
             seo_runs.fail,
@@ -383,6 +405,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    digests = ApprovalDigestActivities(deps.maker, deps.store, deps.tokens, deps.notices)
     broadcasts = WhatsAppBroadcastActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
@@ -409,6 +432,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change.attempt,
         campaigns.batch,
         templates.attempt,
+        digests.send,
         broadcasts.batch,
         launches.attempt,
         campaign_pauses.round,
@@ -435,6 +459,12 @@ def build_worker(
         max_concurrent_activities=POOLS[pool].max_concurrent_activities,
         graceful_shutdown_timeout=SHUTDOWN_GRACE,
     )
+
+
+def _notice_sender(settings: Settings) -> NoticeSender | None:
+    found = settings.notice_sender
+    ses = SesSender(found[0], found[1], found[2], found[3]) if found is not None else None
+    return sender_for(settings.environment, ses)
 
 
 async def run(settings: Settings, pool: Pool) -> None:
@@ -486,6 +516,7 @@ async def run(settings: Settings, pool: Pool) -> None:
             if pool == "connectors"
             else None
         ),
+        notices=_notice_sender(settings) if pool == "connectors" else None,
         media=media,
         scanner=scanner,
         video_limits=UploadLimits(

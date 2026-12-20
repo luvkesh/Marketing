@@ -28,6 +28,8 @@ turned into Temporal calls:
   and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
+- ``planning.month_kit_requested`` starts ``MonthKit``, which plans a month in one go once:
+  the kit's ideas, a strategy draft and its monthly plan (it ends ready or failed);
 - ``creative.production_requested`` starts ``ContentProduction``, which has the copywriter
   write and the Brand Guardian review master content for a brief once (it ends ready or
   escalated for people, or failed);
@@ -60,6 +62,8 @@ turned into Temporal calls:
 - ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
   through the gateway and the email connector (one message per contact), and
   ``email.campaign.cancelled`` signals it to read the campaign again;
+- ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
+  approval digest through the gateway and the platform's notice sender (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -84,6 +88,9 @@ turned into Temporal calls:
   campaign, verified);
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
+- ``whatsapp.assistant_requested`` starts ``SalesAssistant``, which has the sales assistant
+  answer one customer message from the catalog; code then hands it to a person, keeps the
+  answer as a draft, or asks the gateway for the reply (which ``Reply`` sends);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
   strategist propose titles and descriptions once (people accept them as site change drafts);
 - ``ads.review_requested`` starts ``AdReview``, which has the paid media agent propose
@@ -118,6 +125,7 @@ from mos.core.config import Settings
 from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
+from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -146,6 +154,7 @@ from mos.orchestration.types import (
     EmailCampaignRequest,
     GraphRequest,
     ListingUpdateRequest,
+    MonthKitRunRequest,
     MonthlyPlanRunRequest,
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
@@ -155,6 +164,7 @@ from mos.orchestration.types import (
     ReplyRequest,
     ResearchQuestionRunRequest,
     ReviewReplyRequest,
+    SalesAssistantRequest,
     SeoSuggestionRequest,
     SignInReleaseRequest,
     SiteAuditRequest,
@@ -186,6 +196,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
+    MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -195,6 +206,7 @@ from mos.orchestration.workflows import (
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
+    SalesAssistantWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
@@ -244,9 +256,11 @@ class Relay:
             "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
+            "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
+            "notices.digest.queued": self._start_approval_digest,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
@@ -263,6 +277,7 @@ class Relay:
             "email.campaign.queued": self._start_email_campaign,
             "email.campaign.cancelled": self._signal_email_campaign,
             "community.triage_requested": self._start_community_triage,
+            "whatsapp.assistant_requested": self._start_sales_assistant,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "ads.review_requested": self._start_ad_review,
             "whatsapp.template.queued": self._start_whatsapp_template,
@@ -418,6 +433,18 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_month_kit(self, event: OutboxEvent) -> None:
+        request = MonthKitRunRequest(org_id=event.organization_id, kit_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                MonthKitWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_content_production(self, event: OutboxEvent) -> None:
         request = ContentProductionRunRequest(
             org_id=event.organization_id, production_id=event.entity_id
@@ -439,6 +466,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # copied once already
             await self._client.start_workflow(
                 BrandScanMediaWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_approval_digest(self, event: OutboxEvent) -> None:
+        request = ApprovalDigestRequest(org_id=event.organization_id, digest_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
+            await self._client.start_workflow(
+                ApprovalDigestWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
@@ -517,6 +556,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # sorted once already
             await self._client.start_workflow(
                 CommunityTriageWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_sales_assistant(self, event: OutboxEvent) -> None:
+        request = SalesAssistantRequest(org_id=event.organization_id, answer_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # answered once already
+            await self._client.start_workflow(
+                SalesAssistantWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
   IMPORT_ROLES,
@@ -21,8 +23,6 @@ import {
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
 export default async function Sales({
@@ -33,6 +33,8 @@ export default async function Sales({
   searchParams: Promise<{ data?: string | string[]; model?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const query = await searchParams;
   const realm = realmOf(query.data);
   const model = modelOf(query.model);
@@ -78,7 +80,7 @@ export default async function Sales({
           <h2 id="sales-totals" className="font-medium">
             Last 30 days
           </h2>
-          {demo ? <Badge tone="warning">demo</Badge> : null}
+          {demo ? <Badge tone="warning">Demo data</Badge> : null}
           <Link className="text-sm underline" href={demo ? base : `${base}?data=demo`}>
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
@@ -125,7 +127,7 @@ export default async function Sales({
                       {o.external_id}
                       {o.data_realm === "demo" ? (
                         <span className="ml-2">
-                          <Badge tone="warning">demo</Badge>
+                          <Badge tone="warning">Demo data</Badge>
                         </span>
                       ) : null}
                     </td>
@@ -149,20 +151,20 @@ export default async function Sales({
           <h2 id="sales-sources" className="font-medium">
             Where sales came from
           </h2>
-          {demo ? <Badge tone="warning">demo</Badge> : null}
+          {demo ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         <p className="text-[13px] text-fg-muted">
           From the visits your shop sends with each order (links with our tags, or an ad click). Last 30 days, visits up to{" "}
           {credit.lookback_days} days before the order.
         </p>
-        <nav aria-label="How orders are credited" className="flex flex-wrap gap-3 text-sm">
+        <nav aria-label="How orders are credited" className="mos-segmented">
           {MODELS.map((m) =>
             m.key === model ? (
-              <span key={m.key} className="font-medium" title={m.title} aria-current="page">
+              <span key={m.key} title={m.title} aria-current="page">
                 {m.label}
               </span>
             ) : (
-              <Link key={m.key} className="underline" href={here(m.key)} title={m.title}>
+              <Link key={m.key} href={here(m.key)} title={m.title}>
                 {m.label}
               </Link>
             ),

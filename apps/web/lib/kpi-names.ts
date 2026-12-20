@@ -90,7 +90,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   ad_spend: { plain: "Ad spend", explanation: "What your ad accounts reported spending; the newest days may still change." },
   contribution_after_ad_spend: { plain: "Left after costs", explanation: "The margin your orders made, minus what the ads cost." },
   first_party_roas: {
-    plain: "Sales for every 1 spent on ads",
+    plain: "Your own sales for each unit spent on ads",
     explanation: "Your own sales credited to an ad channel, divided by what that channel spent.",
   },
   first_party_revenue: { plain: "Revenue from your own records", explanation: "Sales as your own systems record them, not as an ad platform claims them." },

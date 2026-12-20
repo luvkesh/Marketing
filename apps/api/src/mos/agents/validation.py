@@ -97,8 +97,13 @@ from mos.agents.contracts import (
     OpportunityRequest,
     ResearchFindings,
     ResearchRequest,
+    SalesAnswer,
+    SalesAnswerRequest,
+    SalesProduct,
     SeoProposals,
     SeoRequest,
+    StrategyDraft,
+    StrategyRequest,
     TaskGraphProposal,
     TriageRequest,
 )
@@ -311,6 +316,35 @@ def _monthly_plan(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     if len(output.items) > given.entries_wanted:
         detail = f"{len(output.items)} items, {given.entries_wanted} wanted"
         issues.append(Issue("too_many_items", "flag", "items", detail))
+    return issues
+
+
+def _strategy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """What the planning module would refuse when it keeps the draft: a pillar key used
+    twice, mix targets that do not add up to 100%, an objective that was not given (or given
+    twice). A draft that does not pursue the goal the person chose is flagged."""
+    assert isinstance(output, StrategyDraft)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, StrategyRequest)  # noqa: S101
+    issues: list[Issue] = []
+    keys: set[str] = set()
+    for i, pillar in enumerate(output.pillars):
+        if pillar.key in keys:
+            issues.append(Issue("duplicate_pillar", "block", f"pillars[{i}].key", pillar.key))
+        keys.add(pillar.key)
+    total = sum(p.mix_target_pct for p in output.pillars)
+    if total != 100:
+        issues.append(Issue("pillar_mix_total", "block", "pillars", f"adds up to {total}%"))
+    known = {o.id for o in given.objectives}
+    linked: set[object] = set()
+    for i, objective in enumerate(output.objective_ids):
+        path = f"objective_ids[{i}]"
+        if objective not in known:
+            issues.append(Issue("unknown_objective", "block", path, str(objective)))
+        elif objective in linked:
+            issues.append(Issue("duplicate_objective", "block", path, str(objective)))
+        linked.add(objective)
+    if given.goal_id is not None and given.goal_id not in linked:
+        issues.append(Issue("goal_not_pursued", "flag", "objective_ids", str(given.goal_id)))
     return issues
 
 
@@ -814,11 +848,65 @@ def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -
     return issues
 
 
+def sales_product_text(product: SalesProduct) -> str:
+    """Everything the catalog says about a product, as one text (what an answer that cites
+    it may take figures from)."""
+    parts = [product.name, product.category or "", product.description or "", product.price or ""]
+    return " ".join(p for p in parts if p)
+
+
+def _sales_answer(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """An answer cites only products it was given, each once, fits the platform and has no
+    link. A price or percentage in it must be in a product it cites, and any other number in
+    a cited product or in what the customer wrote: the assistant never makes up a figure. A
+    hand-off says why; without one there is an answer."""
+    del read
+    assert isinstance(output, SalesAnswer)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, SalesAnswerRequest)  # noqa: S101
+    known = {p.ref: p for p in given.products}
+    issues = _links(
+        output.product_refs, set(known), "product_refs", "unknown_product", "duplicate_product"
+    )
+    answer = (output.answer or "").strip()
+    if output.handoff:
+        if not (output.handoff_reason or "").strip():
+            issues.append(Issue("handoff_without_reason", "block", "handoff_reason", "no reason"))
+        return issues
+    if not answer:
+        issues.append(Issue("no_answer", "block", "answer", "neither an answer nor a hand-off"))
+        return issues
+    if len(answer) > given.reply_limit:
+        issues.append(Issue("too_long", "block", "answer", f"{len(answer)} > {given.reply_limit}"))
+    if links(answer):
+        issues.append(Issue("link_not_allowed", "block", "answer", ", ".join(links(answer))))
+    cited = [sales_product_text(known[r]) for r in output.product_refs if r in known]
+    text = normal(answer)
+    spans = []
+    for _, start, end in unapproved_figures(text, cited):
+        issues.append(Issue("unsupported_figure", "block", "answer", text[start:end]))
+    for _, start, end in figure_spans(text):
+        spans.append((start, end))
+    said = [given.message, *(t.text for t in given.conversation if t.role == "customer")]
+    allowed = {
+        value
+        for source in (*cited, *said)
+        for token in numbers(normal(source))
+        if (value := _decimal(token)) is not None
+    }
+    for match in _NUMBER.finditer(text):
+        if any(a <= match.start() < b for a, b in spans):
+            continue  # a price or percentage: checked above
+        if _decimal(match.group(0)) not in allowed:
+            issues.append(Issue("unsupported_number", "block", "answer", match.group(0)))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
     "cmo.monthly_plan@1": _monthly_plan,
+    "cmo.strategy_draft@1": _strategy,
     "research.findings@1": _research,
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
@@ -829,6 +917,7 @@ CHECKS: Final[dict[str, Check]] = {
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,
     "community.external_reply@1": _external_reply,
+    "sales.answer@1": _sales_answer,
 }
 
 

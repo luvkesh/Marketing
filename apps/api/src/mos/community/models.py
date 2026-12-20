@@ -92,6 +92,8 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
             name="suggestion_confidence_valid",
         ),
         Index("ix_community_comment_brand_time", "brand_id", "commented_at"),
+        # One author's messages (a WhatsApp contact's, for their timeline).
+        Index("ix_community_comment_author", "brand_id", "author_ref", "commented_at"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -251,6 +253,9 @@ class CommunityReply(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # Set when the WhatsApp sales assistant asked for it (``<agent>@<version>``): the gateway
+    # is asked in the agent's name, and ``requested_by`` is the person who had it on.
+    requested_by_agent: Mapped[str | None] = mapped_column(String(80))
 
 
 SOURCE_PLATFORMS = ("reddit", "discord", "stackexchange", "hackernews", "web")

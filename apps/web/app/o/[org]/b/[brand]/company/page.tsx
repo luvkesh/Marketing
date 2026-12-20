@@ -7,6 +7,8 @@ import { human } from "@/lib/objectives";
 import { BUSINESS_MODEL_LABEL, BUSINESS_MODELS } from "@/lib/onboarding";
 
 import { restoreVersion, saveProfile } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
 
 function show(value: unknown): string {
@@ -23,6 +25,7 @@ export default async function CompanyProfile({
   searchParams: Promise<{ compare?: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const { compare } = await searchParams;
   const base = `/o/${org}/b/${brand}/company`;
   const client = await api(base);
@@ -125,7 +128,7 @@ export default async function CompanyProfile({
                       {v.is_current ? <Badge tone="success">Current</Badge> : null}
                     </div>
                     <p className="text-[12px] text-fg-muted">
-                      {new Date(v.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · {v.created_by_type}
+                      {dateTime(v.created_at, zone)} · {v.created_by_type}
                     </p>
                     {!v.is_current ? (
                       <div className="flex items-center gap-3">

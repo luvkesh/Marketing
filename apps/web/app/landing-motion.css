@@ -209,6 +209,23 @@
       animation-timeline: --sgm-pains;
       animation-range: contain 70% contain 84%;
     }
+    /* On a phone the whole stage has to fit one screen while it is pinned. */
+    @media (max-width: 639px) {
+      .sgm-pin-stage {
+        padding-top: 72px;
+      }
+      .sgm-pin .sg-pain {
+        gap: 10px;
+        padding: 16px 10px;
+      }
+      .sgm-pin .sg-pain img {
+        width: 56px;
+        height: 56px;
+      }
+      .sgm-pin .sg-pain-text {
+        font-size: 15px;
+      }
+    }
 
     /* ----- Chapter bar: the job you are reading lights up ----- */
     @supports (timeline-scope: --a) {

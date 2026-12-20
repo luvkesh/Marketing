@@ -21,7 +21,7 @@ import { navCookies, preferences } from "@/lib/preferences-server";
 const WAITING_LIMIT = 100;
 
 /**
- * Each page's own name in the browser tab ("Calendar · Super Grow OS"), in the person's
+ * Each page's own name in the browser tab ("Calendar · AutoGrow X"), in the person's
  * language. Signed-in pages are never for search engines.
  */
 export async function generateMetadata(): Promise<Metadata> {

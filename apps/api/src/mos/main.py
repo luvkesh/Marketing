@@ -42,7 +42,7 @@ from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
-from mos.api.http_security import SecurityHeadersMiddleware
+from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
@@ -103,7 +103,7 @@ from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings, get_settings
-from mos.core.db import get_sessionmaker
+from mos.core.db import get_sessionmaker, limit_statement_time
 from mos.core.errors import install_handlers
 from mos.core.health import CheckFn, build_router
 from mos.core.malware import Scanner, scanner_from_settings
@@ -164,6 +164,10 @@ def create_app(
         expire_on_commit=False,
     )
     app.state.sessionmaker = maker or get_sessionmaker()
+    # No statement of a request may hold its connection for longer than this.
+    for served in (app.state.sessionmaker, app.state.platform_sessionmaker):
+        if isinstance(bind := served.kw.get("bind"), AsyncEngine):
+            limit_statement_time(bind, settings.api_statement_timeout_seconds)
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
@@ -287,6 +291,8 @@ def create_app(
     app.include_router(plan_router)
     app.include_router(search_router)
     app.include_router(agent_router)
+    # Added first, so innermost: a refusal still carries the security headers and request id.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.api_max_body_bytes)
     app.add_middleware(
         SecurityHeadersMiddleware, hosted=settings.environment in {"staging", "production"}
     )

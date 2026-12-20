@@ -9,11 +9,11 @@ import { formatMinor, minorToDecimal } from "@/lib/money";
 import { dateRange, dayLabel } from "@/lib/periods";
 
 import { setLimit } from "./actions";
+import { count } from "@/lib/numbers";
 
 type Line = Schemas["CostLineOut"];
 const QUOTA_LABEL = { day: "Today (UTC)", month: "This month (UTC)" } as const;
 const LIMIT_NAME = { day: "daily", month: "monthly" } as const;
-const count = (n: number) => n.toLocaleString("en-IN");
 
 export default async function Costs({
   params,

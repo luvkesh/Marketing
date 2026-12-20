@@ -73,7 +73,7 @@ test("platform admin: only operators get in, and a suspended organization is clo
   await owner.goto(home);
   await expect(owner).toHaveURL(home);
   await openPage(owner, "Activity history");
-  for (const action of ["org.suspended", "org.resumed"]) {
+  for (const action of ["Organization suspended", "Organization resumed"]) {
     await expect(owner.getByText(action, { exact: true })).toBeVisible();
   }
 });

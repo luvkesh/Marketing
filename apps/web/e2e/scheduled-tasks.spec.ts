@@ -70,7 +70,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await card.getByRole("button", { name: "Run now" }).click();
   const last = card.getByRole("group", { name: "Last run" });
   await expect(last.getByText("Done", { exact: true })).toBeVisible();
-  await expect(last.getByText(/^Saved the results report for .+ \(2 KPIs, 2 unavailable\)\.$/)).toBeVisible();
+  await expect(last.getByText(/^Saved the results report for .+ \(2 numbers, 2 unavailable\)\.$/)).toBeVisible();
   await last.getByRole("link", { name: "Open the report" }).click();
   await page.waitForURL(/\/reports\/[0-9a-f-]{36}$/);
   await expect(

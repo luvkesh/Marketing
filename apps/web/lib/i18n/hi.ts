@@ -57,6 +57,16 @@ export const hi: Record<MessageKey, string> = {
   "prefs.two_step.resetting": "रीसेट हो रहा है…",
   "prefs.two_step.reset_done": "हो गया। नया फ़ोन सेट करने के लिए साइन आउट करके फिर से साइन इन करें।",
   "prefs.two_step.lost_phone": "फ़ोन खो गया? उसके बिना साइन इन नहीं हो सकता, इसलिए सहायता टीम से संपर्क करें, हम इसे आपके लिए रीसेट कर देंगे।",
+  "prefs.country.title": "देश",
+  "prefs.country.body":
+    "वह देश जहाँ से {org} काम करता है। संख्याएँ उसी देश के तरीके से लिखी जाती हैं, और बिना देश कोड के लिखा फ़ोन नंबर उसी देश का माना जाता है। पहले से सहेजे गए फ़ोन नंबर नहीं बदलते।",
+  "prefs.country.example": "एक लाख को {number} लिखा जाता है।",
+  "prefs.country.field": "देश",
+  "prefs.country.hint": "बिना देश कोड के फ़ोन नंबर को +{code} मिलता है।",
+  "prefs.country.hint.unknown": "हमें इस देश का कॉलिंग कोड नहीं पता, इसलिए फ़ोन नंबर देश कोड के साथ लिखें।",
+  "prefs.country.saved": "देश अब {country} है।",
+  "prefs.country.invalid": "कोई देश चुनें।",
+  "prefs.country.readonly": "{org} {country} से काम करता है। इसे मालिक और एडमिन बदल सकते हैं।",
   "locale.en-IN": "English (India)",
   "locale.hi-IN": "हिन्दी (प्रीव्यू)",
 };

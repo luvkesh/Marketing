@@ -93,6 +93,8 @@ from mos.agents.contracts import (
     MediaReviewRequest,
     MonthlyPlan,
     MonthlyPlanRequest,
+    NoteAnswers,
+    NotesRequest,
     OpportunityCandidates,
     OpportunityRequest,
     ResearchFindings,
@@ -848,6 +850,53 @@ def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -
     return issues
 
 
+def _note_answers(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """One answer per note given. Accepting is for suggestions; a change names passages
+    that are in the draft exactly once, so nothing outside them can change; a reply says
+    something; figures in new text come only from the claims or the draft itself."""
+    del read
+    assert isinstance(output, NoteAnswers)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, NotesRequest)  # noqa: S101
+    notes = {n.ref: n for n in given.notes}
+    texts = {f.name: f.text for f in given.fields}
+    support = [c.text for c in given.claims]
+    asked = [t for n in given.notes for t in (n.comment, n.replacement) if t]
+    mentioned = " ".join([*texts.values(), *support, *asked])
+    issues: list[Issue] = []
+    answered: set[str] = set()
+    for i, answer in enumerate(output.answers):
+        path = f"answers[{i}]"
+        note = notes.get(answer.ref)
+        if note is None:
+            issues.append(Issue("unknown_note", "block", path, answer.ref))
+            continue
+        if answer.ref in answered:
+            issues.append(Issue("duplicate_note", "block", path, answer.ref))
+            continue
+        answered.add(answer.ref)
+        if answer.action == "accept":
+            if note.kind != "suggestion" or answer.changes:
+                issues.append(Issue("accept_not_possible", "block", path, answer.ref))
+        elif answer.action == "reply":
+            if answer.changes or not (answer.reply or "").strip():
+                issues.append(Issue("reply_missing", "block", path, answer.ref))
+        else:
+            if not answer.changes:
+                issues.append(Issue("no_change", "block", path, answer.ref))
+            for j, change in enumerate(answer.changes):
+                where = f"{path}.changes[{j}]"
+                if texts.get(change.field, "").count(change.quote) != 1:
+                    issues.append(Issue("passage_not_found", "block", where, change.field))
+                elif change.replacement == change.quote:
+                    issues.append(Issue("nothing_changes", "block", where, change.field))
+            pairs = [(f"{path}.changes[{j}]", c.replacement) for j, c in enumerate(answer.changes)]
+            issues += _figure_issues(pairs, support, mentioned)
+    for ref in notes:
+        if ref not in answered:
+            issues.append(Issue("note_unanswered", "block", "answers", ref))
+    return issues
+
+
 def sales_product_text(product: SalesProduct) -> str:
     """Everything the catalog says about a product, as one text (what an answer that cites
     it may take figures from)."""
@@ -913,6 +962,7 @@ CHECKS: Final[dict[str, Check]] = {
     "brand_profile.proposals@1": _profile,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
+    "creative.note_answers@1": _note_answers,
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,

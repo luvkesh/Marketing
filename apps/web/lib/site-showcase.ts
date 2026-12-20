@@ -83,7 +83,7 @@ export type Step = { title: string; body: string; shot: string; alt: string };
 export const STEPS: Step[] = [
   {
     title: "Tell us about your business.",
-    body: "Connect your website. Super Grow OS learns about your brand.",
+    body: "Connect your website. AutoGrow X learns about your brand.",
     shot: "/landing/setup/1-reading.webp",
     alt: "The app reading a website: found your website, looking for your pages, picking out your name, colours, logo and products, filling in your answers.",
   },

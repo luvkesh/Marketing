@@ -2,6 +2,7 @@ import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
@@ -26,7 +27,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path: { ...path, brief_id: briefId } },
     })
     .then((r) => data(r));
-  const [timeZone, brief, history, allClaims, masters, productions, kpis] = await Promise.all([
+  const [timeZone, brief, history, allClaims, masters, productions, kpis, me] = await Promise.all([
     brandTimeZone(org, brand),
     loadBrief,
     loadBrief.then((b) =>
@@ -48,7 +49,12 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       })
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Writers edit and send; approvers decide. Each sees only the controls they can use.
+  const role = roleIn(me, org);
+  const canWrite = can(role, "creative.write");
+  const canApprove = can(role, "content.approve");
   const claims = allClaims.filter((c) => c.status === "approved");
   const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
@@ -112,7 +118,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </p>
             ) : null}
           </Card>
-          {brief.status === "draft" ? (
+          {canWrite && brief.status === "draft" ? (
             <Card>
               <h2 className="mb-4 font-medium">Edit the brief</h2>
               <ActionForm action={editBrief.bind(null, org, brand, brief.id)} submitLabel="Save brief">
@@ -174,7 +180,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : (
                 <p className="text-[13px] text-fg-muted">None yet.</p>
               )}
-              {brief.status === "approved" && !open && !working ? (
+              {canWrite && brief.status === "approved" && !open && !working ? (
                 <div className="flex flex-wrap items-start gap-3">
                   <Button asChild>
                     <Link href={`${base}/briefs/${brief.id}/write${masters[0] ? `?from=${masters[0].id}` : ""}`}>
@@ -217,13 +223,18 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
-            {brief.status === "draft" ? (
+            {!canWrite && !canApprove ? (
+              <p className="text-[13px] text-fg-muted">Writers and approvers move a brief on.</p>
+            ) : null}
+            {canWrite && brief.status === "draft" ? (
               <ActionForm action={move("in_review")} submitLabel="Send for review">
                 <p className="text-[13px] text-fg-muted">Someone who can approve, and who did not write it, decides.</p>
               </ActionForm>
             ) : null}
-            {brief.status === "in_review" ? (
+            {(canApprove || canWrite) && brief.status === "in_review" ? (
               <>
+                {canApprove ? (
+                <>
                 <ActionForm action={move("approved")} submitLabel="Approve brief">
                   <Field id="approve-note" label="Note (optional)">
                     <Input id="approve-note" name="note" maxLength={2000} />
@@ -234,6 +245,8 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                     <Input id="reject-note" name="note" maxLength={2000} required />
                   </Field>
                 </ActionForm>
+                </>
+                ) : null}
                 <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
                   <Field id="return-note" label="Note" hint="Needed when it is someone else's version.">
                     <Input id="return-note" name="note" maxLength={2000} />
@@ -244,7 +257,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             {brief.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">Approved. The main version can be written now.</p>
             ) : null}
-            {brief.status === "rejected" || brief.status === "approved" ? (
+            {canWrite && (brief.status === "rejected" || brief.status === "approved") ? (
               <ActionForm
                 action={async () => {
                   "use server";

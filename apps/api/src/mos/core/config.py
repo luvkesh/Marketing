@@ -60,6 +60,13 @@ class Settings(BaseSettings):
     # (only for a load test run). Over the limit: 429 with Retry-After.
     api_rate_limit_per_minute: int = Field(default=600, ge=0, le=100_000)
     api_rate_limit_burst: int = Field(default=600, ge=1, le=100_000)
+    # The longest one SQL statement of an API request may run before Postgres cancels it
+    # (the request is answered 503 ``query_timeout``); 0 turns the limit off. Workers and
+    # command-line jobs are not limited: their activities carry their own time limits.
+    api_statement_timeout_seconds: float = Field(default=30.0, ge=0, le=600)
+    # The largest request body the API reads (413 ``body_too_large`` beyond it). The largest
+    # legitimate bodies are imports of 2 MB of text; 0 turns the limit off.
+    api_max_body_bytes: int = Field(default=8 * 1024 * 1024, ge=0)
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)
     # Entries kept in each organization's event stream (trimmed approximately).
@@ -181,7 +188,7 @@ class Settings(BaseSettings):
     # nothing is sent in staging and production; local and CI record notices instead.
     notice_email_from: str | None = None
     notice_email_region: str | None = None
-    notice_email_name: str = "Super Grow OS"
+    notice_email_name: str = "AutoGrow X"
     notice_email_configuration_set: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.

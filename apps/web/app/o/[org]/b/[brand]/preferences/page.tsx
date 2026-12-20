@@ -1,18 +1,21 @@
 import { Button, Card, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
+import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { formatDay, LOCALES, translator } from "@/lib/i18n";
+import { count } from "@/lib/numbers";
 import { CURRENCY_ROLES, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
-import { resetTwoStep, setCurrency, setLanguage } from "./actions";
+import { resetTwoStep, setCountry, setCurrency, setLanguage } from "./actions";
 
 /**
  * Preferences (localized, backlog 9.4.1): the person's theme and language, kept in this
- * browser, and the organization's default currency, kept by the API.
+ * browser, and the organization's default currency and country, kept by the API.
  */
 export default async function Preferences({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -28,6 +31,8 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const currency = organization.default_currency;
+  const country = organization.country;
+  const code = callingCode(country);
 
   return (
     <>
@@ -73,37 +78,57 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         </Card>
 
         {twoStep?.available ? (
-          <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.two_step.title")}>
-            <h2 className="text-base font-semibold">{t("prefs.two_step.title")}</h2>
-            <p className="text-sm text-fg-muted">{t("prefs.two_step.body")}</p>
-            {twoStep.on && twoStep.since ? (
-              <>
-                <InlineAlert
-                  tone="success"
-                  title={t("prefs.two_step.on_since", {
-                    date: formatDay(new Date(twoStep.since), locale, await brandTimeZone(org, brand)),
-                  })}
-                />
-                <h3 className="text-sm font-medium">{t("prefs.two_step.new_phone.title")}</h3>
-                <p className="text-sm text-fg-muted">{t("prefs.two_step.new_phone.body")}</p>
-                <ActionForm
-                  action={resetTwoStep.bind(null, org, brand)}
-                  submitLabel={t("prefs.two_step.reset")}
-                  pendingLabel={t("prefs.two_step.resetting")}
-                  variant="secondary"
-                />
-              </>
-            ) : (
-              <>
-                <InlineAlert tone="info" title={t("prefs.two_step.not_set_up")} />
-                <form action="/auth/logout" method="post">
-                  <Button type="submit" variant="secondary">
-                    {t("prefs.two_step.sign_out")}
-                  </Button>
-                </form>
-              </>
-            )}
-            <p className="text-[13px] text-fg-muted">{t("prefs.two_step.lost_phone")}</p>
+          <Card className="flex flex-col gap-4" role="region" aria-label={t("prefs.two_step.title")}>
+            <div className="flex items-start gap-4">
+              <Art name="shield-check" size={56} />
+              <div className="flex flex-col gap-1">
+                <h2 className="text-base font-semibold">{t("prefs.two_step.title")}</h2>
+                <p className="text-sm text-fg-muted">{t("prefs.two_step.body")}</p>
+              </div>
+            </div>
+            <ul className="flex flex-col divide-y divide-border border-t border-border">
+              {twoStep.on && twoStep.since ? (
+                <>
+                  <li className="flex items-start gap-4 py-4">
+                    <Art name="badge-check" size={40} />
+                    <p className="pt-2 text-sm font-medium">
+                      {t("prefs.two_step.on_since", {
+                        date: formatDay(new Date(twoStep.since), locale, await brandTimeZone(org, brand)),
+                      })}
+                    </p>
+                  </li>
+                  <li className="flex items-start gap-4 py-4">
+                    <Art name="smartphone" size={40} />
+                    <div className="flex flex-col gap-2">
+                      <h3 className="text-sm font-medium">{t("prefs.two_step.new_phone.title")}</h3>
+                      <p className="text-sm text-fg-muted">{t("prefs.two_step.new_phone.body")}</p>
+                      <ActionForm
+                        action={resetTwoStep.bind(null, org, brand)}
+                        submitLabel={t("prefs.two_step.reset")}
+                        pendingLabel={t("prefs.two_step.resetting")}
+                        variant="secondary"
+                      />
+                    </div>
+                  </li>
+                </>
+              ) : (
+                <li className="flex items-start gap-4 py-4">
+                  <Art name="smartphone" size={40} />
+                  <div className="flex flex-col gap-2">
+                    <p className="pt-2 text-sm font-medium">{t("prefs.two_step.not_set_up")}</p>
+                    <form action="/auth/logout" method="post">
+                      <Button type="submit" variant="secondary">
+                        {t("prefs.two_step.sign_out")}
+                      </Button>
+                    </form>
+                  </div>
+                </li>
+              )}
+              <li className="flex items-start gap-4 pt-4">
+                <Art name="key" size={40} />
+                <p className="pt-2 text-sm text-fg-muted">{t("prefs.two_step.lost_phone")}</p>
+              </li>
+            </ul>
           </Card>
         ) : null}
 
@@ -130,6 +155,42 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
           ) : (
             <p className="text-sm">
               {t("prefs.currency.readonly", { org: organization.name, currency: currencyName(currency, locale) })}
+            </p>
+          )}
+        </Card>
+        <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.country.title")}>
+          <h2 className="text-base font-semibold">{t("prefs.country.title")}</h2>
+          <p className="text-sm text-fg-muted">{t("prefs.country.body", { org: organization.name })}</p>
+          <p className="text-sm text-fg-muted" data-testid="number-example">
+            {t("prefs.country.example", { number: count(100000) })}
+          </p>
+          {CURRENCY_ROLES.includes(role) ? (
+            <ActionForm
+              action={setCountry.bind(null, org, brand)}
+              submitLabel={t("prefs.save")}
+              pendingLabel={t("prefs.saving")}
+              variant="secondary"
+            >
+              <Field
+                id="country"
+                label={t("prefs.country.field")}
+                hint={code ? t("prefs.country.hint", { code }) : t("prefs.country.hint.unknown")}
+              >
+                <Select id="country" name="country" defaultValue={country} className="max-w-xs">
+                  {countryChoices(country)
+                    .map((c) => ({ code: c, name: countryName(c, locale) }))
+                    .sort((a, b) => a.name.localeCompare(b.name, locale))
+                    .map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            </ActionForm>
+          ) : (
+            <p className="text-sm">
+              {t("prefs.country.readonly", { org: organization.name, country: countryName(country, locale) })}
             </p>
           )}
         </Card>

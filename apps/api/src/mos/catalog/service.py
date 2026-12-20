@@ -38,6 +38,19 @@ class ImportResult:
 
 
 REQUIRED_COLUMNS = {"sku", "name", "currency"}
+# The columns' lengths (catalog.models.Product) and a price ceiling under BIGINT: past
+# them a file used to fail as a server error instead of naming its line.
+MAX_LENGTHS = {"sku": 100, "name": 300, "category": 200, "description": 20_000}
+MAX_PRICE_MINOR = 10**17
+
+
+def _amount(text: str, currency: str, what: str) -> int:
+    value = to_minor(text, currency)
+    if value < 0:
+        raise ValueError(f"the {what} cannot be below zero")
+    if value > MAX_PRICE_MINOR:
+        raise ValueError(f"the {what} is too large")
+    return value
 
 
 def parse_products_csv(text: str, default_currency: str) -> ImportResult:
@@ -50,7 +63,7 @@ def parse_products_csv(text: str, default_currency: str) -> ImportResult:
     headers = {h.strip().lower() for h in (reader.fieldnames or [])}
     missing = (REQUIRED_COLUMNS - {"currency"}) - headers
     if missing:
-        result.errors.append({"line": 1, "error": f"missing columns: {sorted(missing)}"})
+        result.errors.append({"line": 1, "error": f"missing columns: {', '.join(sorted(missing))}"})
         return result
     seen: set[str] = set()
     for line, raw in enumerate(reader, start=2):
@@ -59,6 +72,9 @@ def parse_products_csv(text: str, default_currency: str) -> ImportResult:
             sku, name = row.get("sku", ""), row.get("name", "")
             if not sku or not name:
                 raise ValueError("sku and name are required")
+            for column, limit in MAX_LENGTHS.items():
+                if len(row.get(column, "")) > limit:
+                    raise ValueError(f"the {column} is longer than {limit} characters")
             if sku in seen:
                 raise ValueError(f"duplicate sku {sku!r}")
             seen.add(sku)
@@ -75,9 +91,13 @@ def parse_products_csv(text: str, default_currency: str) -> ImportResult:
                     "category": row.get("category") or None,
                     "description": row.get("description") or None,
                     "currency": currency,
-                    "price_minor": to_minor(row["price"], currency) if row.get("price") else None,
+                    "price_minor": (
+                        _amount(row["price"], currency, "price") if row.get("price") else None
+                    ),
                     "unit_cost_minor": (
-                        to_minor(row["unit_cost"], currency) if row.get("unit_cost") else None
+                        _amount(row["unit_cost"], currency, "unit cost")
+                        if row.get("unit_cost")
+                        else None
                     ),
                     "availability": availability,
                 }

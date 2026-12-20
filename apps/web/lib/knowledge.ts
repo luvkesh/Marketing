@@ -38,6 +38,47 @@ export const STATUS_TONE: Record<string, Tone> = {
   failed: "danger",
 };
 
+export const STATUS_LABEL: Record<string, string> = {
+  awaiting_upload: "Waiting for the file",
+  verifying: "Checking",
+  stored: "Checked",
+  processing: "Reading",
+  ready: "Ready",
+  unparseable: "Could not be read",
+  rejected: "Refused",
+  quarantined: "Blocked: virus found",
+  failed: "Failed",
+};
+
+const REASON_LABEL: Record<string, string> = {
+  upload_missing: "The file never arrived. Upload it again.",
+  file_too_large: "The file is larger than 25 MB.",
+  size_mismatch: "The file changed while it was uploaded. Upload it again.",
+  scan_unavailable: "The virus check could not run. Try again later.",
+  malware_detected: "The virus check found something harmful.",
+  type_mismatch: "The file is not the kind its name says.",
+  unsupported_type: "This kind of file can't be read. Use PDF, Word, text or a spreadsheet.",
+  empty_file: "The file is empty.",
+  corrupt_archive: "The file is damaged and can't be opened.",
+  archive_too_complex: "The file has too many parts inside to read safely.",
+  archive_too_large_when_unpacked: "The file is too large once opened to read safely.",
+  unsafe_archive_path: "The file holds something that can't be read safely.",
+};
+
+/** Why a document is not ready, in words ("duplicate_of:<id>" is a copy of another file). */
+export function reasonLabel(reason: string): string {
+  if (reason.startsWith("duplicate_of:")) return "The same file is already in your documents.";
+  return REASON_LABEL[reason] ?? reason.replaceAll("_", " ");
+}
+
+export const SCAN_LABEL: Record<string, string> = {
+  pending: "Not checked yet",
+  clean: "No virus found",
+  infected: "Virus found",
+  error: "Check failed",
+  skipped: "Not checked",
+};
+
 export const IN_PROGRESS = new Set(["verifying", "stored", "processing"]);
 
 export function formatBytes(n: number): string {
@@ -50,11 +91,16 @@ export function formatBytes(n: number): string {
 export function parseFactValue(input: string): unknown {
   const trimmed = input.trim();
   if (!trimmed) return null;
+  let parsed: unknown;
   try {
-    return JSON.parse(trimmed);
+    parsed = JSON.parse(trimmed);
   } catch {
     return trimmed;
   }
+  // A number JavaScript cannot hold exactly (a long phone or account number, 1e400)
+  // stays as the text typed: as a number its digits would change.
+  if (typeof parsed === "number" && String(parsed) !== trimmed) return trimmed;
+  return parsed;
 }
 
 export function showValue(value: unknown): string {

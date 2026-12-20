@@ -1,4 +1,5 @@
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 const NAMES: Record<string, string> = {
   ga4: "Google Analytics 4",
@@ -94,7 +95,7 @@ export function statusTone(status: string): Tone {
   return "neutral";
 }
 
-const plural = (n: number, one: string, many: string): string => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string): string => `${count(n)} ${n === 1 ? one : many}`;
 
 /** What a sync run did, in words. */
 export function syncSummary(

@@ -3,18 +3,24 @@
 from collections.abc import AsyncIterator
 
 import pytest
-from httpx import AsyncClient
+from fastapi import FastAPI, Request
+from httpx import ASGITransport, AsyncClient
 from redis.exceptions import ConnectionError as RedisConnectionError
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from mos.api.http_security import (
     API_CSP,
     HSTS,
+    BodyLimitMiddleware,
     enforce_request_limit,
     security_headers,
     subject_key,
 )
 from mos.connectors.ratelimit import BucketSpec, RateLimiter
 from mos.core.config import Settings
+from mos.core.db import limit_statement_time
 from mos.core.errors import ProblemError
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, new_sub
@@ -135,3 +141,63 @@ def test_subject_keys_hide_the_subject_and_separate_issuers() -> None:
     key = subject_key("https://issuer.example", "user-1")
     assert "user-1" not in key
     assert key != subject_key("https://other.example", "user-1")
+
+
+def _echo(max_bytes: int) -> FastAPI:
+    app = FastAPI()
+
+    @app.post("/echo")
+    async def echo(request: Request) -> dict[str, int]:
+        return {"bytes": len(await request.body())}
+
+    app.add_middleware(BodyLimitMiddleware, max_bytes=max_bytes)
+    return app
+
+
+async def _chunks(total: int, size: int = 64) -> AsyncIterator[bytes]:
+    for _ in range(total // size):
+        yield b"x" * size
+
+
+async def test_a_body_over_the_limit_is_refused_and_one_within_it_is_read() -> None:
+    async with AsyncClient(transport=ASGITransport(app=_echo(1024)), base_url="http://t") as c:
+        within = await c.post("/echo", content=b"x" * 1024)
+        assert (within.status_code, within.json()) == (200, {"bytes": 1024})
+        declared = await c.post("/echo", content=b"x" * 1025)
+        assert (declared.status_code, declared.json()["code"]) == (413, "body_too_large")
+        assert declared.headers["content-type"] == "application/problem+json"
+        # No Content-Length (chunked): counted as it arrives.
+        streamed = await c.post("/echo", content=_chunks(4096))
+        assert (streamed.status_code, streamed.json()["code"]) == (413, "body_too_large")
+        small_stream = await c.post("/echo", content=_chunks(512))
+        assert (small_stream.status_code, small_stream.json()) == (200, {"bytes": 512})
+    async with AsyncClient(transport=ASGITransport(app=_echo(0)), base_url="http://t") as c:
+        assert (await c.post("/echo", content=b"x" * 4096)).status_code == 200  # 0: no limit
+
+
+async def test_the_api_refuses_a_huge_body_before_it_looks_at_who_sent_it(
+    test_db: DbHandles,
+) -> None:
+    settings = Settings(environment="ci", api_max_body_bytes=2048)
+    async for c in make_client(test_db, settings=settings):
+        refused = await c.post("/v1/organizations", content=b"x" * 4096)
+        assert (refused.status_code, refused.json()["code"]) == (413, "body_too_large")
+        assert refused.headers["x-content-type-options"] == "nosniff"
+        assert (await c.post("/v1/organizations", content=b"{}")).status_code != 413
+
+
+async def test_postgres_stops_a_statement_that_runs_past_the_limit(test_db: DbHandles) -> None:
+    engine = limit_statement_time(create_async_engine(test_db.app_url), 0.2)
+    try:
+        async with engine.connect() as conn:
+            assert (await conn.scalar(text("SELECT 1"))) == 1
+            with pytest.raises(DBAPIError) as stopped:
+                await conn.execute(text("SELECT pg_sleep(5)"))
+            assert getattr(stopped.value.orig, "sqlstate", None) == "57014"
+        # No limit asked for: the connection keeps Postgres's own setting.
+        free = limit_statement_time(create_async_engine(test_db.app_url), 0)
+        async with free.connect() as conn:
+            assert (await conn.scalar(text("SHOW statement_timeout"))) == "0"
+        await free.dispose()
+    finally:
+        await engine.dispose()

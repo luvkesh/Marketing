@@ -56,7 +56,7 @@ def test_product_fields_longer_than_their_columns_and_huge_prices_are_refused() 
         {"unit_cost_minor": 10**19},
     ):
         with pytest.raises(ValidationError):
-            ProductIn(**base, **extra)  # type: ignore[arg-type]
+            ProductIn.model_validate({**base, **extra})
     with pytest.raises(ValidationError):
         ProductPatch(category="c" * 201)
     with pytest.raises(ValidationError):

@@ -28,10 +28,13 @@ chapters:
         say:
           - en: Your customers live on WhatsApp! In this video, you'll set up WhatsApp, so you can send them offers and news.
             hi: आपके ग्राहक WhatsApp पर ही रहते हैं! इस वीडियो में, आप WhatsApp सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।
+            speak: { hi: "आपके ग्राहक व्हाट्सऐप पर ही रहते हैं! इस वीडियो में, आप व्हाट्सऐप सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।" }
           - en: There's one rule to know first. A business can start a chat only with a message that Meta has approved. Meta calls these templates.
             hi: पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे Meta ने मंज़ूर किया हो। Meta इन्हें टेम्पलेट कहता है।
+            speak: { hi: "पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे मेटा ने मंज़ूर किया हो। मेटा इन्हें टेम्पलेट कहता है।" }
           - en: So the steps are simple. Connect your account, send a message for Meta's review, and broadcast it once it's approved.
             hi: तो कदम आसान हैं। अपना खाता जोड़ें, संदेश Meta की समीक्षा के लिए भेजें, और मंज़ूरी मिलने पर उसे ब्रॉडकास्ट करें।
+            speak: { hi: "तो कदम आसान हैं। अपना खाता जोड़ें, संदेश मेटा की समीक्षा के लिए भेजें, और मंज़ूरी मिलने पर उसे ब्रॉडकास्ट करें।" }
 
   - id: connect
     title: { en: Connect WhatsApp, hi: WhatsApp जोड़ें }
@@ -43,6 +46,7 @@ chapters:
         say:
           - en: Open Reach customers in the menu, and then WhatsApp.
             hi: मेन्यू में “ग्राहकों तक पहुँचें” खोलें, और फिर WhatsApp।
+            speak: { hi: "मेन्यू में “ग्राहकों तक पहुँचें” खोलें, और फिर व्हाट्सऐप।" }
           - en: No account is connected yet, so let's connect one first.
             hi: अभी कोई खाता नहीं जुड़ा है, तो पहले एक जोड़ते हैं।
         steps:
@@ -54,8 +58,10 @@ chapters:
         say:
           - en: Go to Connected accounts. Until your real WhatsApp Business account is connected, you can practise with a simulated one.
             hi: “जुड़े हुए खाते” पर जाएँ। जब तक आपका असली WhatsApp Business खाता नहीं जुड़ता, आप एक सिम्युलेटेड खाते से अभ्यास कर सकते हैं।
+            speak: { hi: "“जुड़े हुए खाते” पर जाएँ। जब तक आपका असली व्हाट्सऐप बिज़नेस खाता नहीं जुड़ता, आप एक सिम्युलेटेड खाते से अभ्यास कर सकते हैं।" }
           - en: Choose Simulated WhatsApp, give it a name, such as Bookings line, and an ID. Then press Connect.
             hi: “सिम्युलेटेड WhatsApp” चुनें, इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक ID। फिर “जोड़ें” दबाएँ।
+            speak: { hi: "“सिम्युलेटेड व्हाट्सऐप” चुनें, इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक आईडी। फिर “जोड़ें” दबाएँ।" }
           - en: A practice account never sends a real message, and its numbers are always marked as demo data.
             hi: अभ्यास खाता कभी असली संदेश नहीं भेजता, और उसके आँकड़ों पर हमेशा डेमो डेटा लिखा होता है।
         steps:
@@ -78,12 +84,14 @@ chapters:
         say:
           - en: Back on the WhatsApp page, your account is there, with its demo data badge.
             hi: WhatsApp पेज पर वापस, आपका खाता वहाँ है, डेमो डेटा के बैज के साथ।
+            speak: { hi: "व्हाट्सऐप पेज पर वापस, आपका खाता वहाँ है, डेमो डेटा के बैज के साथ।" }
           - en: Under Submit a template, pick the broadcast. It's a message you wrote in the Studio and approved, just like any post.
             hi: “टेम्पलेट भेजें” में, ब्रॉडकास्ट चुनें। यह वह संदेश है जो आपने स्टूडियो में लिखा और मंज़ूर किया, बिल्कुल किसी पोस्ट की तरह।
           - en: Its template name is filled in for you. Choose the language your customers read.
             hi: इसका टेम्पलेट नाम आपके लिए भर दिया गया है। वह भाषा चुनें जो आपके ग्राहक पढ़ते हैं।
           - en: Then the message type. Marketing is for offers and news. Utility is about something the customer did, like a booking. The type sets what Meta charges.
             hi: फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि Meta कितना शुल्क लेता है।
+            speak: { hi: "फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि मेटा कितना शुल्क लेता है।" }
         steps:
           - { do: ring, target: { role: region, name: "Simulated WhatsApp: Bookings line" }, line: 0 }
           - { do: zoom, target: { role: region, name: Submit a template }, scale: 1.4, line: 1 }
@@ -97,12 +105,15 @@ chapters:
         say:
           - en: Now press Submit for Meta's review.
             hi: अब “Meta की समीक्षा के लिए भेजें” दबाएँ।
+            speak: { hi: "अब “मेटा की समीक्षा के लिए भेजें” दबाएँ।" }
           - en: Here's your template. It's queued, and it can't be sent yet. Only a template Meta approved is ever sent.
             hi: यह रहा आपका टेम्पलेट। यह कतार में है, और अभी भेजा नहीं जा सकता। सिर्फ़ Meta का मंज़ूर किया टेम्पलेट ही कभी भेजा जाता है।
+            speak: { hi: "यह रहा आपका टेम्पलेट। यह कतार में है, और अभी भेजा नहीं जा सकता। सिर्फ़ मेटा का मंज़ूर किया टेम्पलेट ही कभी भेजा जाता है।" }
           - en: Below, you see exactly what a customer will see on their phone.
             hi: नीचे, आप ठीक वही देखते हैं जो ग्राहक अपने फ़ोन पर देखेगा।
           - en: The app checks with WhatsApp every hour, so Meta's answer shows up here on its own.
             hi: ऐप हर घंटे WhatsApp से जाँच करता है, इसलिए Meta का जवाब यहाँ अपने आप दिख जाता है।
+            speak: { hi: "ऐप हर घंटे व्हाट्सऐप से जाँच करता है, इसलिए मेटा का जवाब यहाँ अपने आप दिख जाता है।" }
         steps:
           - { do: click, target: { role: button, name: "Submit for Meta's review" }, line: 0 }
           - { do: zoom, scale: 1 }
@@ -121,8 +132,10 @@ chapters:
         say:
           - en: Once Meta approves it, open Broadcasts, and write one from the template.
             hi: Meta की मंज़ूरी के बाद, “ब्रॉडकास्ट” खोलें, और टेम्पलेट से एक ब्रॉडकास्ट लिखें।
+            speak: { hi: "मेटा की मंज़ूरी के बाद, “ब्रॉडकास्ट” खोलें, और टेम्पलेट से एक ब्रॉडकास्ट लिखें।" }
           - en: It goes only to contacts who agreed to hear from you on WhatsApp.
             hi: यह सिर्फ़ उन संपर्कों को जाता है जिन्होंने WhatsApp पर आपसे सुनने की सहमति दी है।
+            speak: { hi: "यह सिर्फ़ उन संपर्कों को जाता है जिन्होंने व्हाट्सऐप पर आपसे सुनने की सहमति दी है।" }
           - en: And the most it can cost is held in your budgets first, so it never spends more than you allowed.
             hi: और इसकी अधिकतम लागत पहले आपके बजट में रोकी जाती है, ताकि यह कभी आपकी अनुमति से ज़्यादा ख़र्च न करे।
         steps:
@@ -141,5 +154,6 @@ chapters:
         say:
           - en: That's it! Your WhatsApp is set up, and your first message is with Meta for review.
             hi: बस इतना ही! आपका WhatsApp सेट हो गया है, और आपका पहला संदेश Meta के पास समीक्षा के लिए है।
+            speak: { hi: "बस इतना ही! आपका व्हाट्सऐप सेट हो गया है, और आपका पहला संदेश मेटा के पास समीक्षा के लिए है।" }
           - en: When it's approved, you'll be ready to send it to everyone who said yes.
             hi: मंज़ूरी मिलते ही, आप इसे हर उस व्यक्ति को भेजने के लिए तैयार होंगे जिसने हाँ कहा।

@@ -43,10 +43,13 @@ chapters:
         say:
           - en: Open Connected accounts. Your real Google and Meta ad accounts connect here too.
             hi: “जुड़े हुए खाते” खोलें। आपके असली Google और Meta विज्ञापन खाते भी यहीं जुड़ते हैं।
+            speak: { hi: "“जुड़े हुए खाते” खोलें। आपके असली गूगल और मेटा विज्ञापन खाते भी यहीं जुड़ते हैं।" }
           - en: To practise, choose Simulated Meta Ads. It behaves like the real thing, but it never spends real money.
             hi: अभ्यास के लिए, “सिम्युलेटेड Meta Ads” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।
+            speak: { hi: "अभ्यास के लिए, “सिम्युलेटेड मेटा ऐड्स” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।" }
           - en: Give it a name and an ID, and press Connect.
             hi: इसे एक नाम और एक ID दें, और “जोड़ें” दबाएँ।
+            speak: { hi: "इसे एक नाम और एक आईडी दें, और “जोड़ें” दबाएँ।" }
         steps:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
           - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4 }
@@ -144,6 +147,7 @@ chapters:
             hi: नीचे लॉन्च से पहले की जाँचें हैं। क्या विज्ञापन खाता सक्रिय है? क्या पोस्ट मंज़ूर है? क्या वह अपनी गुणवत्ता जाँच में पास हुई?
           - en: All of them pass. When you press Launch campaign, your rules, your AI permissions and your pause switches are checked again, as you.
             hi: सब पास हैं। जब आप “अभियान लॉन्च करें” दबाते हैं, तो आपके नियम, आपकी AI अनुमतियाँ और आपके पॉज़ स्विच फिर से जाँचे जाते हैं, आपके नाम से।
+            speak: { hi: "सब पास हैं। जब आप “अभियान लॉन्च करें” दबाते हैं, तो आपके नियम, आपकी एआई अनुमतियाँ और आपके पॉज़ स्विच फिर से जाँचे जाते हैं, आपके नाम से।" }
           - en: The platform makes the campaign paused first. Once that's confirmed, it's switched on.
             hi: प्लेटफ़ॉर्म पहले अभियान को रुका हुआ बनाता है। इसकी पुष्टि होते ही, उसे चालू कर दिया जाता है।
         steps:

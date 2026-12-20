@@ -29,6 +29,7 @@ chapters:
         say:
           - en: Marketing is rarely a one person job! In this video, you'll set up your team in AutoGrow X.
             hi: मार्केटिंग शायद ही कभी एक व्यक्ति का काम होता है! इस वीडियो में, आप AutoGrow X में अपनी टीम सेट करेंगे।
+            speak: { hi: "मार्केटिंग शायद ही कभी एक व्यक्ति का काम होता है! इस वीडियो में, आप ऑटोग्रो एक्स में अपनी टीम सेट करेंगे।" }
           - en: You'll invite people, decide what each person may do, and choose which brands they work on.
             hi: आप लोगों को बुलाएँगे, तय करेंगे कि हर व्यक्ति क्या कर सकता है, और चुनेंगे कि वे किन ब्रांड पर काम करें।
 
@@ -166,6 +167,7 @@ chapters:
             hi: अब नई भूमिका किसी को दें। वापस टीम पर जाएँ।
           - en: Riya joined as a marketer. Press Change rights on her row, and pick the Ads manager role.
             hi: रिया एक मार्केटर के रूप में जुड़ी थीं। उनकी पंक्ति में “अधिकार बदलें” दबाएँ, और “ऐड्स मैनेजर” भूमिका चुनें।
+            speak: { en: "[Riya](/ɹˈiə/) joined as a marketer. Press Change rights on her row, and pick the Ads manager role." }
           - en: She only runs ads for the holidays brand, so choose Only these brands, and tick Sunrise Holidays.
             hi: वे सिर्फ़ हॉलिडे ब्रांड के विज्ञापन चलाती हैं, इसलिए “सिर्फ़ ये ब्रांड” चुनें, और सनराइज़ हॉलिडेज़ पर टिक करें।
           - en: Press Save rights. The change applies from her very next click.

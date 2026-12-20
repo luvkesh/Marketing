@@ -43,10 +43,12 @@ chapters:
         say:
           - en: Open Connected accounts. For real email, choose Amazon SES, and give it your region, your sending domain and its configuration set.
             hi: “जुड़े हुए खाते” खोलें। असली ईमेल के लिए, Amazon SES चुनें, और उसे अपना क्षेत्र, अपना भेजने वाला डोमेन और उसका कॉन्फ़िगरेशन सेट दें।
+            speak: { hi: "“जुड़े हुए खाते” खोलें। असली ईमेल के लिए, ऐमज़ॉन एस ई एस चुनें, और उसे अपना क्षेत्र, अपना भेजने वाला डोमेन और उसका कॉन्फ़िगरेशन सेट दें।" }
           - en: To practise first, choose Simulated email. It sends nothing real, and everything it does is marked as demo data.
             hi: पहले अभ्यास के लिए, “सिम्युलेटेड ईमेल” चुनें। यह कुछ भी असली नहीं भेजता, और इसका हर काम डेमो डेटा के रूप में दिखता है।
           - en: Give it a name and an ID, and press Connect.
             hi: इसे एक नाम और एक ID दें, और “जोड़ें” दबाएँ।
+            speak: { hi: "इसे एक नाम और एक आईडी दें, और “जोड़ें” दबाएँ।" }
         steps:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
           - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4 }

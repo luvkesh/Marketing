@@ -39,6 +39,7 @@ with workflow.unsafe.imports_passed_through():
         CrmSyncActivities,
         CrmSyncCheckActivities,
         DeletionActivities,
+        DraftNotesActivities,
         EmailCampaignActivities,
         EmailCampaignCheckActivities,
         EmailTestSendActivities,
@@ -130,6 +131,9 @@ with workflow.unsafe.imports_passed_through():
         CrmSyncRequest,
         DataExportReport,
         DataExportRequest,
+        DraftNotesReport,
+        DraftNotesRunRequest,
+        DraftNotesStep,
         DueOrganizations,
         EmailCampaignRequest,
         EmailTestSendRequest,
@@ -1104,6 +1108,43 @@ class MonthKitWorkflow:
             activity, request, start_to_close_timeout=DB_TIMEOUT, retry_policy=DB_RETRY
         )
         return step
+
+
+NOTES_FAILED = "The notes workflow failed. Ask the AI again."
+
+
+@workflow.defn(name="DraftNotes")
+class DraftNotesWorkflow:
+    """Has the note editor handle the open notes of one ask (draft_notes.py, backlog R.1.3),
+    started by the outbox relay under ``request.workflow_id``: its changes become a new
+    version sent for checks, its replies stay on the notes. A step that fails fails the
+    ask, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: DraftNotesRunRequest) -> DraftNotesReport:
+        try:
+            step: DraftNotesStep = await workflow.execute_activity_method(
+                DraftNotesActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "edit" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    DraftNotesActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                DraftNotesActivities.fail,
+                args=[request, NOTES_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return DraftNotesReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
 
 TRIAGE_FAILED = "The comment sorting workflow failed. Ask for suggestions again."

@@ -17506,6 +17506,11 @@
       },
       "DraftNotesOut": {
         "properties": {
+          "ai_can_handle": {
+            "description": "Whether the AI note editor has an active version, so it can be asked.",
+            "title": "Ai Can Handle",
+            "type": "boolean"
+          },
           "notes": {
             "description": "Oldest first, across versions.",
             "items": {
@@ -17518,6 +17523,14 @@
             "description": "Open notes on this content (at most 50).",
             "title": "Open",
             "type": "integer"
+          },
+          "runs": {
+            "description": "The newest asks for the AI to handle notes.",
+            "items": {
+              "$ref": "#/components/schemas/NoteRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
           },
           "status": {
             "description": "The listed version's status; suggestions apply to a draft.",
@@ -17548,7 +17561,9 @@
           "version",
           "status",
           "open",
-          "notes"
+          "notes",
+          "ai_can_handle",
+          "runs"
         ],
         "title": "DraftNotesOut",
         "type": "object"
@@ -26176,6 +26191,155 @@
           "organization_status"
         ],
         "title": "MyMembership",
+        "type": "object"
+      },
+      "NoteRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "subject_id": {
+            "description": "The draft whose open notes the AI handles.",
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id"
+        ],
+        "title": "NoteRunIn",
+        "type": "object"
+      },
+      "NoteRunOut": {
+        "properties": {
+          "agent_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Execution Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "outcome": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per note id: applied, answered, or left with the reason.",
+            "title": "Outcome",
+            "type": "object"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed; nothing changed then.",
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version written from its changes, sent for checks.",
+            "title": "Result Version Id"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "working",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          },
+          "version_id": {
+            "description": "The draft it was asked on.",
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject_type",
+          "version_id",
+          "note_ids",
+          "status",
+          "result_version_id",
+          "outcome",
+          "reason",
+          "agent_execution_id",
+          "requested_by",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "NoteRunOut",
         "type": "object"
       },
       "NumberAbove-Input": {
@@ -70356,6 +70520,75 @@
           }
         ],
         "summary": "Apply Draft Notes",
+        "tags": [
+          "draft notes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs": {
+      "post": {
+        "description": "A person who writes (``creative.write``) asks the AI note editor to handle the open\nnotes on a draft: it accepts suggestions, changes passages for comments or answers; its\nchanges become a new version in its run's name, sent for checks (it never approves).\n409 ``editor_unavailable`` (no active version of the editor), ``version_not_draft``,\n``no_open_notes`` or ``notes_in_progress``. The workflow\nstarts from the outbox event; read the result with ``GET /draft-notes``.",
+        "operationId": "ask_ai_to_handle_notes_api_v1_orgs__org_id__brands__brand_id__draft_notes_runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRunIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Ai To Handle Notes",
         "tags": [
           "draft notes"
         ]

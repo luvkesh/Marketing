@@ -368,6 +368,7 @@ async def test_every_runnable_definition_runs_on_the_fake_gateway(
         "d10.data_analyst": REQUEST,
         # Its refs and currency follow patterns the schema example cannot make up.
         "d8.media_buyer": evaluation.eval_sets()["d8.media_buyer"].cases[0].input,
+        "d4.note_editor": evaluation.eval_sets()["d4.note_editor"].cases[0].input,
     }
     ctx = system(org)
     for definition in registry().versions():

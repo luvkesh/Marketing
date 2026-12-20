@@ -5,6 +5,7 @@ for the person to edit. Nothing is saved to the business profile here."""
 
 import asyncio
 import json
+import os
 import re
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
@@ -39,6 +40,7 @@ from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route, ToolCall, Usage
 from mos.orchestration import agent_tasks, business_draft
+from mos.orchestration import client as temporal
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import task_queue
 from mos.orchestration.relay import Relay
@@ -371,6 +373,12 @@ async def test_a_business_that_answered_setup_is_not_asked_again(
         await brand_service.save_profile(session, ctx, UUID(b["brand"]), content)
     await scanned(client, test_db, s3_store, b, brand_site())
     assert await drafts_of(test_db, b) == []
+
+
+@pytest.fixture
+async def temporal_client() -> Client:
+    address = os.environ.get("MOS_TEST_TEMPORAL_ADDRESS", "localhost:7233")
+    return await temporal.connect(Settings(environment="ci", temporal_address=address))
 
 
 @pytest.fixture

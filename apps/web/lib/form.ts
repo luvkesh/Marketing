@@ -174,6 +174,8 @@ const MESSAGES: Record<string, string> = {
   post_not_out: "Only a post that went out can be made again.",
   already_planned: "A new post like this one is already planned. Open its brief from this page.",
   day_not_ahead: "Choose a day from tomorrow, and not too far ahead.",
+  repeat_start_needed:
+    "This campaign starts far ahead, so the same dates next year are more than two years away. Choose the new start day.",
   already_repeated: "This campaign is already repeated from that day. Choose another start day.",
   goal_not_active: "The goal this post served is no longer active. Plan the post from the Calendar with a goal you are working on now.",
   strategy_not_found: "The chosen strategy is not available. Refresh the page.",

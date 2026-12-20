@@ -318,7 +318,7 @@ export default async function AdaptationPage({
               canSubmit={SUBMITTER_ROLES.includes(role)}
             />
           ) : null}
-          <QaPanel reviews={reviews} />
+          <QaPanel reviews={reviews} timeZone={brandRow.timezone} />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

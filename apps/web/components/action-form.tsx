@@ -104,7 +104,18 @@ export function ActionForm({
               ) : null}
             </InlineAlert>
           ) : null}
-          {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
+          {state.ok ? (
+            <InlineAlert tone="success" title={state.ok}>
+              {/* A success can carry details too, e.g. an import's skipped rows and counts. */}
+              {state.details?.length ? (
+                <ul className="list-disc pl-5">
+                  {state.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </InlineAlert>
+          ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
           {children}
           {(() => {

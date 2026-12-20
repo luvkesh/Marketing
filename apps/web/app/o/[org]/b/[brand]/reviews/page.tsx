@@ -108,10 +108,14 @@ export default async function Reviews({
       </nav>
       {reviews.length === 0 ? (
         <Card>
-          <EmptyState title={filter ? "No reviews here" : "No reviews yet"}>
-            Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews arrive
-            with its next sync.
-          </EmptyState>
+          {filter ? (
+            <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
+          ) : (
+            <EmptyState title="No reviews yet">
+              Connect your Google business listing, Google Play app or App Store app under Connected accounts. Reviews
+              arrive with its next sync.
+            </EmptyState>
+          )}
         </Card>
       ) : (
         <ul className="flex flex-col gap-3" data-testid="reviews">

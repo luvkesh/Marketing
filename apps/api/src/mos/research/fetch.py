@@ -26,6 +26,7 @@ https://www.rfc-editor.org/rfc/rfc9309.html (2.2.1 product token, 2.3.1.2 redire
 
 import asyncio
 import ipaddress
+import re
 import socket
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -49,6 +50,10 @@ HTML_ACCEPT = "text/html,application/xhtml+xml,text/plain;q=0.9"
 # Sitemaps (sitemaps.org), read by mos.research.site; never handed to the text extractor.
 XML_TYPES = {"application/xml": "application/xml", "text/xml": "application/xml"}
 TIMEOUT = httpx.Timeout(20.0, connect=10.0)
+# A host name's labels (after IDNA): letters, digits, hyphens (and the odd underscore), no
+# spaces or percent signs, which httpx would otherwise encode into a name no DNS can hold.
+_LABEL = r"[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?"
+HOST_NAME = re.compile(rf"^{_LABEL}(?:\.{_LABEL})*\.?$")
 NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 Resolver = Callable[[str, int], Awaitable[list[str]]]
@@ -124,11 +129,21 @@ def target(url: str) -> Target:
     if parsed.userinfo:
         raise FetchRefusedError("credentials_in_url")
     host = parsed.raw_host.decode("ascii").lower().strip("[]")
-    if not host:
+    if not host or not _valid_host(host):
         raise FetchRefusedError("invalid_url")
     if parsed.port not in (None, PORTS[scheme]):
         raise FetchRefusedError("port_not_allowed", str(parsed.port))
     return Target(scheme, host, PORTS[scheme], parsed.raw_path or b"/")
+
+
+def _valid_host(host: str) -> bool:
+    if ":" in host:  # an IPv6 literal
+        try:
+            ipaddress.IPv6Address(host.split("%", 1)[0])
+        except ValueError:
+            return False
+        return True
+    return len(host) <= 253 and HOST_NAME.match(host) is not None
 
 
 def is_public(address: str) -> bool:

@@ -36,12 +36,17 @@ export async function removeTerm(org: string, brand: string, term: string, _prev
 
 export async function makeReport(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const realm = text(form, "realm");
+  const start = text(form, "period_start");
+  const end = text(form, "period_end");
+  if (!start || !end) return { error: "Choose the first and the last day." };
+  // ISO dates compare as text.
+  if (end < start) return { error: "The last day is before the first day." };
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports", {
     params: { path: path(org, brand) },
     body: {
-      period_start: text(form, "period_start"),
-      period_end: text(form, "period_end"),
+      period_start: start,
+      period_end: end,
       realm: REALMS.find((r) => r === realm) ?? "live",
       data_source_id: optional(form, "data_source_id"),
     },

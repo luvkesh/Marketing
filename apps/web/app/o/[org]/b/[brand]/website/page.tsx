@@ -76,7 +76,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 <option value="">None: a person changes it</option>
               </Select>
             </Field>
-            <Field id="base_url" label="Address (only without an editor account)" hint="HTTPS only, for example https://www.example.com.">
+            <Field id="base_url" label="Address (only without an editor account)" hint="The site's own address over HTTPS, without a page, for example https://www.example.com.">
               <Input id="base_url" name="base_url" maxLength={300} />
             </Field>
           </ActionForm>

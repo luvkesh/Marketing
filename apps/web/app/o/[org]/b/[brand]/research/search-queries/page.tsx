@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { day } from "@/lib/research";
+import { can, roleIn } from "@/lib/roles";
 import { defaultPeriod, formatCount, periodOf, totalsLine } from "@/lib/search-queries";
 
 import { addTerm, makeReport, removeTerm } from "./actions";
@@ -14,13 +15,16 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
   const returnTo = `${base}/research/search-queries`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(returnTo);
-  const [terms, reports, sources] = await Promise.all([
+  const [terms, reports, sources, me] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports", { params: { path, query: { limit: 50 } } })
       .then((r) => data(r, returnTo)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources", { params: { path } }).then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
+  // Anyone who reads results can make a report; the search terms are for data managers.
+  const canManage = can(roleIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
   const period = defaultPeriod(new Date());
 
@@ -131,16 +135,20 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                 {terms.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-2 text-[13px]">
                     <span>{t.term}</span>
-                    <ActionForm action={removeTerm.bind(null, org, brand, t.id)} submitLabel={`Remove ${t.term}`} variant="secondary" />
+                    {canManage ? (
+                      <ActionForm action={removeTerm.bind(null, org, brand, t.id)} submitLabel={`Remove ${t.term}`} variant="secondary" />
+                    ) : null}
                   </li>
                 ))}
               </ul>
             )}
-            <ActionForm action={addTerm.bind(null, org, brand)} submitLabel="Add name" resetOnSuccess>
-              <Field id="term" label="Your name as people search it" hint="The brand's name, a product or a common misspelling.">
-                <Input id="term" name="term" minLength={2} maxLength={100} required />
-              </Field>
-            </ActionForm>
+            {canManage ? (
+              <ActionForm action={addTerm.bind(null, org, brand)} submitLabel="Add name" resetOnSuccess>
+                <Field id="term" label="Your name as people search it" hint="The brand's name, a product or a common misspelling.">
+                  <Input id="term" name="term" minLength={2} maxLength={100} required />
+                </Field>
+              </ActionForm>
+            ) : null}
           </Card>
         </div>
       </div>

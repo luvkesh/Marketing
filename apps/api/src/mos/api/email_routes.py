@@ -217,7 +217,9 @@ async def list_email_campaigns(
     """Newest first."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await campaigns.listed(session, s.brand_id, status, limit, offset)
-        return [_out(r) for r in rows]
+        # Each campaign's recipients by status, as one campaign's page shows them.
+        counted = await campaigns.counts_of(session, [r.id for r in rows])
+        return [_out(r, counted.get(r.id)) for r in rows]
 
 
 @router.post("/brands/{brand_id}/email-campaigns", response_model=EmailCampaignOut, status_code=201)

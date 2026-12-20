@@ -1,4 +1,4 @@
-# Video script format (version 1)
+# Video script format (version 1.1)
 
 Every explainer and Academy video is one YAML file in `tools/video/scripts/<id>.yaml`.
 The pipeline (`tools/video`, see `README.md`) reads it, records the real app on a demo
@@ -96,6 +96,15 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `wait` | `ms` or `target` | wait (not shown as time in the film) |
 | `ring` | `target` | draw a soft ring around something for a moment |
 | `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
+| `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
+| `py` | `script`, `args` | **setup only**: run a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}` in an arg becomes the brand's path |
+
+Typed text may hold dates, filled in at record time in India time as YYYY-MM-DD:
+`{date:+30}`, `{date:-7}` (days from today), `{month-start}`, `{month-end}`.
+
+A scene may say `as: marketer@sunriseholidays.example` to record another person's
+browser (the fixture signs them in with `ctx.as(email)` and invites them to the business).
+Use it where the app needs two people, such as a creator and a different approver.
 
 `target` finds an element the way the e2e tests do, in this order of preference:
 `{ role: button, name: Save }`, `{ label: Website }`, `{ text: Waiting for you }`,
@@ -110,12 +119,16 @@ plus a short breath; give a scene at least one line.
 
 A fixture is the business the video starts from, made in a fresh database each build:
 `tools/video/fixtures/<name>.mjs` exports `async function fixture(ctx)`. `ctx` has
-`browser`, `page` (signed in), `api(method, path, body)` and `base` (the brand's path).
-It returns `{ org, brand }`. `demo-business` signs up as the demo owner and creates the
+`browser`, `page` (the owner, signed in), `as(email)` (another signed-in person),
+`py(script, ...args)` (a `tests/e2e_*` helper), `web`, `root` and `fixtures` (paths).
+It returns `{ org, brand }`. Pictures for uploads go in `tools/video/fixtures/assets/`;
+pictures the stand-in picture maker should return while recording go in
+`tools/video/fixtures/assets/generated/` (made by us or free-licence, licence noted in a
+README there). `demo-business` signs up as the demo owner and creates the
 company "Sunrise Holidays" with the brand "Sunrise Holidays", then skips setup. A video
 that needs more (posts on the calendar, an approval waiting, a budget) adds a fixture of
 its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
-Fixtures only use the app's own screens and API, never the database directly.
+Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
 
 ## Writing the lines
 

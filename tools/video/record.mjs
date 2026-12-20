@@ -1,0 +1,252 @@
+/**
+ * Records the app for one video script (FORMAT.md): makes the fixture's business in the
+ * running stack, then performs every scene's steps with Playwright and photographs the
+ * window after each one. Writes <out>/rec.json and the pictures; draws nothing.
+ *
+ *   node record.mjs <script.json> <out dir> [--web http://localhost:3000]
+ *
+ * Playwright comes from apps/web (the same version the e2e tests use).
+ */
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
+const require = createRequire(path.join(ROOT, "apps/web/package.json"));
+const { chromium } = require("@playwright/test");
+
+export const VIEWPORT = { width: 1600, height: 900 };
+export const DSF = 2;
+const MAX_TYPING_SHOTS = 6;
+
+function arg(name, fallback) {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : fallback;
+}
+
+/** A Playwright locator from a FORMAT.md target. */
+function locate(page, t) {
+  let loc;
+  if (t.role) loc = page.getByRole(t.role, t.name ? { name: t.name, exact: !!t.exact } : {});
+  else if (t.label) loc = page.getByLabel(t.label, { exact: !!t.exact });
+  else if (t.text) loc = page.getByText(t.text, { exact: !!t.exact });
+  else if (t.testid) loc = page.getByTestId(t.testid);
+  else loc = page.locator(t.css);
+  return loc.nth(t.nth ?? 0);
+}
+
+async function settle(page) {
+  await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
+  await page
+    .evaluate(() =>
+      Promise.race([
+        Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2_000)),
+      ]),
+    )
+    .catch(() => {});
+  await page.evaluate(() => document.fonts?.ready).catch(() => {});
+  await page.waitForTimeout(250);
+}
+
+async function box(loc) {
+  await loc.waitFor({ state: "visible", timeout: 20_000 });
+  const before = await loc.page().evaluate(() => [scrollX, scrollY]);
+  await loc.scrollIntoViewIfNeeded();
+  const after = await loc.page().evaluate(() => [scrollX, scrollY]);
+  const b = await loc.boundingBox();
+  if (!b) throw new Error("the target has no box on screen");
+  return { rect: [b.x, b.y, b.width, b.height], scrolled: before[0] !== after[0] || before[1] !== after[1] };
+}
+
+/** Dates in typed text, in India time, so a rebuild months later still types sensible days:
+ * {date:+30} / {date:-7} (days from today), {month-start}, {month-end}, as YYYY-MM-DD. */
+export function expandDates(text, now = new Date()) {
+  const ist = (d) => new Date(d.getTime() + 330 * 60_000);
+  const fmt = (d) => d.toISOString().slice(0, 10);
+  const today = ist(now);
+  return text
+    .replace(/\{date:([+-]\d+)\}/g, (_, n) => fmt(new Date(today.getTime() + Number(n) * 86_400_000)))
+    .replace(/\{month-start\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))))
+    .replace(/\{month-end\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0))));
+}
+
+function route(base, r) {
+  if (r.startsWith("//")) return r.slice(1);
+  return `${base}${r.startsWith("/") ? r : `/${r}`}`;
+}
+
+function runPy(script, args, env = {}) {
+  const res = spawnSync("uv", ["run", "python", script, ...args], {
+    cwd: path.join(ROOT, "apps/api"),
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+  });
+  if (res.status !== 0) throw new Error(`${script} failed:\n${res.stdout}\n${res.stderr}`);
+  return res.stdout.trim();
+}
+
+async function main() {
+  const [scriptPath, outDir] = process.argv.slice(2);
+  const web = arg("--web", "http://localhost:3000");
+  const script = JSON.parse(readFileSync(scriptPath, "utf8"));
+  mkdirSync(outDir, { recursive: true });
+
+  const browser = await chromium.launch({ args: ["--hide-scrollbars", "--force-color-profile=srgb"] });
+  const newPage = async () => {
+    const context = await browser.newContext({
+      baseURL: web,
+      viewport: VIEWPORT,
+      deviceScaleFactor: DSF,
+      locale: "en-IN",
+      colorScheme: "light",
+      reducedMotion: "no-preference",
+    });
+    return context.newPage();
+  };
+  const owner = await newPage();
+  const people = { owner };
+  const ctx = {
+    browser,
+    page: owner,
+    web,
+    root: ROOT,
+    fixtures: path.join(HERE, "fixtures"),
+    py: (s, ...a) => runPy(s, a),
+    /** A second signed-in person (dev sign-in); the fixture invites them if they must join. */
+    as: async (email) => {
+      if (people[email]) return people[email];
+      const p = await newPage();
+      await p.goto("/");
+      await p.getByRole("link", { name: "Sign in" }).first().click();
+      await p.getByLabel("Email").fill(email);
+      await p.getByRole("button", { name: "Sign in" }).click();
+      await p.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
+      people[email] = p;
+      return p;
+    },
+  };
+
+  let base = "";
+  if (script.fixture !== "none") {
+    const mod = await import(pathToFileURL(path.join(HERE, "fixtures", `${script.fixture}.mjs`)).href);
+    const made = await mod.fixture(ctx);
+    base = `/o/${made.org}/b/${made.brand}`;
+    ctx.base = base;
+  }
+
+  let shotCount = 0;
+  const shoot = async (page) => {
+    await settle(page);
+    const file = `s${String(++shotCount).padStart(4, "0")}.png`;
+    await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
+    return file;
+  };
+
+  async function perform(page, step, ev, record) {
+    const t = step.target ? locate(page, step.target) : null;
+    if (t && step.do !== "wait") {
+      const b = await box(t);
+      ev.box = b.rect;
+      if (b.scrolled && record) ev.before = await shoot(page);
+    }
+    switch (step.do) {
+      case "goto":
+        await page.goto(route(base, step.route));
+        break;
+      case "click":
+        await t.click();
+        break;
+      case "hover":
+        await t.hover();
+        break;
+      case "type": {
+        await t.click();
+        await t.fill("");
+        const text = expandDates(step.text);
+        const n = record ? Math.min(MAX_TYPING_SHOTS, Math.max(1, Math.ceil(text.length / 4))) : 1;
+        ev.typing = [];
+        for (let i = 1; i <= n; i++) {
+          const upto = Math.round((text.length * i) / n);
+          await t.pressSequentially(text.slice(Math.round((text.length * (i - 1)) / n), upto));
+          if (record && i < n) ev.typing.push({ chars: upto, file: await shoot(page) });
+        }
+        break;
+      }
+      case "select":
+        await t.selectOption({ label: step.option }).catch(() => t.selectOption(step.option));
+        break;
+      case "press":
+        await page.keyboard.press(step.key);
+        break;
+      case "scroll":
+        if (!t) await page.mouse.wheel(0, step.y);
+        break;
+      case "wait":
+        if (t) await t.waitFor({ state: "visible", timeout: 30_000 });
+        else await page.waitForTimeout(step.ms ?? 500);
+        break;
+      case "upload": {
+        const file = path.join(HERE, "fixtures", step.file);
+        const isInput = await t.evaluate((el) => el instanceof HTMLInputElement && el.type === "file");
+        if (isInput) await t.setInputFiles(file);
+        else {
+          const chooser = page.waitForEvent("filechooser");
+          await t.click();
+          await (await chooser).setFiles(file);
+        }
+        break;
+      }
+      case "py":
+        runPy(step.script, (step.args ?? []).map((a) => a.replaceAll("{base}", base)));
+        break;
+      case "ring":
+      case "zoom":
+        break;
+      default:
+        throw new Error(`unknown step ${step.do}`);
+    }
+  }
+
+  const scenes = [];
+  for (const chapter of script.chapters) {
+    for (const scene of chapter.scenes) {
+      if (scene.type !== "app") {
+        scenes.push({ id: scene.id, type: scene.type, shots: [], events: [] });
+        continue;
+      }
+      const page = scene.as ? await ctx.as(scene.as) : owner;
+      try {
+        if (scene.route) await page.goto(route(base, scene.route));
+        for (const step of scene.setup ?? []) await perform(page, step, {}, false);
+        if (scene.setup?.length && scene.route) await page.goto(route(base, scene.route));
+        const start = await shoot(page);
+        const events = [];
+        for (const [i, step] of (scene.steps ?? []).entries()) {
+          const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
+          if (step.do === "type") ev.text = expandDates(step.text);
+          await perform(page, step, ev, true);
+          if (!["ring", "zoom", "wait"].includes(step.do)) ev.after = await shoot(page);
+          events.push(ev);
+        }
+        scenes.push({ id: scene.id, type: "app", start, events, url: new URL(page.url()).pathname });
+      } catch (err) {
+        await page.screenshot({ path: path.join(outDir, `failed-${scene.id}.png`) }).catch(() => {});
+        throw new Error(`scene ${scene.id}: ${err.message}`);
+      }
+    }
+  }
+  writeFileSync(
+    path.join(outDir, "rec.json"),
+    JSON.stringify({ viewport: VIEWPORT, dsf: DSF, scenes }, null, 1),
+  );
+  await browser.close();
+}
+
+main().catch((err) => {
+  console.error(err.stack ?? String(err));
+  process.exit(1);
+});

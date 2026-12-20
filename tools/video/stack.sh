@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Starts the app for recording, the way the e2e tests run it: moto's S3 on :9000, the API on
+# :8000 and the built web app on :3000, against a migrated database (MOS_* variables as in
+# .github/workflows/ci.yml's e2e job). Waits until all three answer. Logs go to $LOGS.
+#
+#   tools/video/stack.sh start | stop
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+LOGS="${LOGS:-$ROOT/tools/video/work/logs}"
+mkdir -p "$LOGS"
+
+export MOS_ENVIRONMENT="${MOS_ENVIRONMENT:-ci}"
+export MOS_DATABASE_URL="${MOS_DATABASE_URL:-postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos}"
+export MOS_MIGRATION_DATABASE_URL="${MOS_MIGRATION_DATABASE_URL:-postgresql+asyncpg://mos:mos@localhost:5432/mos}"
+export MOS_REDIS_URL="${MOS_REDIS_URL:-redis://localhost:6379/0}"
+export MOS_AUTH_DEV_SECRET="${MOS_AUTH_DEV_SECRET:-video-dev-secret-0123456789abcdef}"
+export MOS_SESSION_SECRET="${MOS_SESSION_SECRET:-video-session-secret-0123456789abcdef}"
+export MOS_API_URL=http://localhost:8000 MOS_WEB_URL=http://localhost:3000
+export MOS_S3_ENDPOINT_URL=http://localhost:9000 MOS_UPLOAD_ORIGIN=http://localhost:9000
+export MOS_PLATFORM_ADMIN_SUBJECTS="${MOS_PLATFORM_ADMIN_SUBJECTS:-[\"dev:operator@platform.test\"]}"
+# Recording only: the stand-in picture provider returns these files instead of colour blocks.
+export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
+
+wait_for() {  # url, name
+  for _ in $(seq 1 120); do
+    if curl -fsS -o /dev/null "$1"; then return 0; fi
+    sleep 1
+  done
+  echo "$2 did not start; see $LOGS" >&2
+  return 1
+}
+
+case "${1:-start}" in
+  start)
+    cd "$ROOT/apps/api"
+    uv run moto_server -H 127.0.0.1 -p 9000 > "$LOGS/moto.log" 2>&1 &
+    echo $! > "$LOGS/moto.pid"
+    wait_for http://localhost:9000/ moto
+    uv run python -m mos.cli storage-bootstrap > "$LOGS/storage.log" 2>&1
+    uv run python -m mos.cli plans-sync --actor video > "$LOGS/plans.log" 2>&1
+    uv run uvicorn mos.main:app --port 8000 > "$LOGS/api.log" 2>&1 &
+    echo $! > "$LOGS/api.pid"
+    wait_for http://localhost:8000/healthz API
+    cd "$ROOT/apps/web"
+    pnpm start -p 3000 > "$LOGS/web.log" 2>&1 &
+    echo $! > "$LOGS/web.pid"
+    wait_for http://localhost:3000/ web
+    echo "app is up: http://localhost:3000"
+    ;;
+  stop)
+    for name in web api moto; do
+      if [ -f "$LOGS/$name.pid" ]; then kill "$(cat "$LOGS/$name.pid")" 2>/dev/null || true; rm -f "$LOGS/$name.pid"; fi
+    done
+    ;;
+esac

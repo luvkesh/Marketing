@@ -16,7 +16,7 @@ ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 
 
 def _text(value: Any) -> Any:
@@ -47,8 +47,11 @@ class Target(Strict):
         return self
 
 
-DO = Literal["goto", "click", "type", "select", "hover", "scroll", "press", "wait", "ring", "zoom"]
-NEEDS_TARGET = {"click", "type", "select", "hover", "ring"}
+DO = Literal[
+    "goto", "click", "type", "select", "hover", "scroll", "press", "wait", "ring", "zoom", "upload", "py"
+]
+SETUP_ONLY = {"py"}
+NEEDS_TARGET = {"click", "type", "select", "hover", "ring", "upload"}
 
 
 class Step(Strict):
@@ -61,6 +64,9 @@ class Step(Strict):
     ms: int | None = Field(default=None, ge=0, le=60_000)
     y: int | None = None
     scale: float | None = Field(default=None, ge=1, le=4)
+    file: str | None = None
+    script: str | None = None
+    args: list[str] = Field(default_factory=list)
     line: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
@@ -73,6 +79,10 @@ class Step(Strict):
             raise ValueError("type needs text")
         if self.do == "select" and self.option is None:
             raise ValueError("select needs an option")
+        if self.do == "upload" and not self.file:
+            raise ValueError("upload needs a file (relative to tools/video/fixtures)")
+        if self.do == "py" and not (self.script and re.match(r"^tests/e2e_[a-z0-9_]+\.py$", self.script)):
+            raise ValueError("py runs a helper named tests/e2e_<name>.py from apps/api")
         if self.do == "press" and not self.key:
             raise ValueError("press needs a key")
         if self.do == "scroll" and self.target is None and self.y is None:
@@ -122,6 +132,7 @@ class Scene(Strict):
     id: str
     type: Literal["app", "card"]
     route: str | None = None
+    as_: str | None = Field(default=None, alias="as")
     setup: list[Step] = Field(default_factory=list)
     steps: list[Step] = Field(default_factory=list)
     caption: Text | None = None
@@ -139,6 +150,8 @@ class Scene(Strict):
         if self.type == "app" and self.card is not None:
             raise ValueError(f"scene {self.id}: an app scene has no card")
         for step in self.steps:
+            if step.do in SETUP_ONLY:
+                raise ValueError(f"scene {self.id}: {step.do} may only be used in setup")
             if step.line is not None and step.line >= len(self.say):
                 raise ValueError(f"scene {self.id}: step at line {step.line}, but it has {len(self.say)}")
         return self

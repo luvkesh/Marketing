@@ -152,10 +152,19 @@ async def test_each_plan_refuses_only_what_it_leaves_out(
     assert made.status_code == 403, made.text
     assert made.json()["code"] == "plan_feature_missing"
 
+    # The plan's own page says what it leaves out, so the menu can show it.
+    page = await client.get(f"/api/v1/orgs/{org['id']}/plan", headers=auth(owner))
+    assert page.status_code == 200, page.text
+    assert [(m["feature"], m["included_in"]) for m in page.json()["missing_features"]] == [
+        ("team_tools", ["Scale"])
+    ]
+
     # Another organization, on the default plan, is not touched by this one's plan.
     other = await new_org(client, new_sub())
     other_ctx = OrgContext(org_id=UUID(other["id"]), actor_type="system", actor_id=None)
     assert await refused(test_db, other_ctx) == set()
+    theirs = await client.get(f"/api/v1/orgs/{other['id']}/plan", headers=auth(owner))
+    assert theirs.status_code in (403, 404), theirs.text
 
 
 @pytest.mark.integration

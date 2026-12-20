@@ -1,0 +1,278 @@
+/**
+ * "How it works": the bird's-eye flow from setup to results for each channel (owner,
+ * 2026-12-20: "the user needs to have a bird's eye view", "a lot more visual, less text";
+ * in the menu and on Home, each business seeing its own status).
+ *
+ * Every channel runs the same eight steps. What each step does with a real account and with a
+ * practice account is written here from what the code does today, so the page never claims
+ * more than the app can do:
+ * - real accounts: Instagram and Facebook read account numbers only (no posting, no comments),
+ *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email
+ *   (mos/connectors/registry.py; publishing/capabilities.py says a person posts the rest);
+ * - everything else connects to a practice account (a simulated twin, demo data only).
+ * When a live connector ships, change its channel's `real` steps here and the test with it.
+ */
+import type { ArtName } from "@/lib/art";
+
+export const STEPS = ["connect", "plan", "write", "check", "approve", "publish", "replies", "results"] as const;
+export type Step = (typeof STEPS)[number];
+
+/** live: works with the business's real account. practice: a practice account only. you: a
+ * person does it (posts it and pastes the link). none: not a step for this channel or not
+ * built. todo: waits for the business to connect an account. */
+export type StepState = "live" | "practice" | "you" | "none" | "todo";
+
+export const STEP_INFO: Record<Step, { label: string; hint: string; art: ArtName }> = {
+  connect: { label: "Connect", hint: "once", art: "plug" },
+  plan: { label: "Plan", hint: "on the calendar", art: "calendar" },
+  write: { label: "AI writes", hint: "posts & pictures", art: "sparkles" },
+  check: { label: "Checked", hint: "brand & rules", art: "shield-check" },
+  approve: { label: "Approve", hint: "by a teammate", art: "badge-check" },
+  publish: { label: "Goes out", hint: "checked it's live", art: "rocket" },
+  replies: { label: "Replies", hint: "AI drafts, you OK", art: "messages-square" },
+  results: { label: "Results", hint: "real numbers", art: "chart-column" },
+};
+
+export const STATE_LABEL: Record<StepState, string> = {
+  live: "Live",
+  practice: "Practice account",
+  you: "You do it",
+  none: "Not yet",
+  todo: "Connect first",
+};
+
+type Plan = Record<Step, StepState>;
+/** A few words per step, shown under its picture; a missing step shows its state's label. */
+type Words = Partial<Record<Step, string>>;
+
+export interface FlowChannel {
+  key: string;
+  name: string;
+  /** Account channels (AccountOut.channel) that count as this channel. */
+  channels: readonly string[];
+  /** ChannelIcon's logo key, or a 3D picture for channels without one. */
+  logo: { brand: string } | { art: ArtName };
+  /** The steps with a real account connected; null when only practice accounts exist. */
+  real: Plan | null;
+  practice: Plan;
+  words: Words;
+  /** What turns practice into live, in a few words; empty when it is live already. */
+  toGoLive: string;
+  /** The page where its work happens. */
+  page: string;
+}
+
+const P = (s: string): Plan => {
+  const parts = s.split(" ") as StepState[];
+  return Object.fromEntries(STEPS.map((step, i) => [step, parts[i]])) as Plan;
+};
+
+const PRACTICE = P("practice live live live live practice practice practice");
+const SOCIAL_REAL = P("live live live live live you practice live");
+
+export const FLOW_CHANNELS: readonly FlowChannel[] = [
+  {
+    key: "instagram",
+    name: "Instagram",
+    channels: ["instagram"],
+    logo: { brand: "instagram" },
+    real: SOCIAL_REAL,
+    practice: PRACTICE,
+    words: { connect: "Meta sign-in", write: "Caption + picture", publish: "You post, paste link", results: "Account numbers" },
+    toGoLive: "Meta app review for posting",
+    page: "calendar",
+  },
+  {
+    key: "facebook",
+    name: "Facebook",
+    channels: ["facebook"],
+    logo: { brand: "facebook" },
+    real: SOCIAL_REAL,
+    practice: PRACTICE,
+    words: { connect: "Pick your Page", publish: "You post, paste link", results: "Page numbers" },
+    toGoLive: "Meta app review for posting",
+    page: "calendar",
+  },
+  {
+    key: "linkedin",
+    name: "LinkedIn",
+    channels: ["linkedin"],
+    logo: { brand: "linkedin" },
+    real: null,
+    practice: PRACTICE,
+    words: { publish: "Posts itself; articles by you" },
+    toGoLive: "LinkedIn API access",
+    page: "calendar",
+  },
+  {
+    key: "youtube",
+    name: "YouTube",
+    channels: ["youtube"],
+    logo: { brand: "youtube" },
+    real: null,
+    practice: PRACTICE,
+    words: { write: "Title + short video", publish: "Uploads itself; live by you" },
+    toGoLive: "Google approval for uploads",
+    page: "calendar",
+  },
+  {
+    key: "x",
+    name: "X",
+    channels: ["x"],
+    logo: { brand: "x" },
+    real: null,
+    practice: PRACTICE,
+    words: { write: "Fits 280 characters" },
+    toGoLive: "X developer credits",
+    page: "calendar",
+  },
+  {
+    key: "email",
+    name: "Email",
+    channels: ["email"],
+    logo: { art: "mail" },
+    real: P("live live live live live live none live"),
+    practice: P("practice live live live live practice none practice"),
+    words: {
+      connect: "Your sending domain",
+      write: "Two subject lines",
+      check: "Only subscribers",
+      publish: "Sends itself",
+      replies: "Land in your mailbox",
+      results: "Opens & clicks",
+    },
+    toGoLive: "",
+    page: "email",
+  },
+  {
+    key: "whatsapp",
+    name: "WhatsApp",
+    channels: ["whatsapp"],
+    logo: { brand: "whatsapp" },
+    real: null,
+    practice: PRACTICE,
+    words: { write: "Template", check: "Cost shown first", replies: "AI sales assistant" },
+    toGoLive: "Your WhatsApp Business account",
+    page: "whatsapp",
+  },
+  {
+    key: "website",
+    name: "Website",
+    channels: ["website", "organic_search"],
+    logo: { art: "globe" },
+    // Google Analytics and Search Console read the real site; changing it is practice only.
+    real: P("live live live live live practice none live"),
+    practice: P("practice live live live live practice none practice"),
+    words: {
+      connect: "Google sign-in",
+      plan: "Search ideas",
+      write: "Page changes",
+      check: "Safe pages locked",
+      publish: "Practice site, can undo",
+      results: "Visits & clicks",
+    },
+    toGoLive: "Access to your site to change it",
+    page: "website",
+  },
+  {
+    key: "listing",
+    name: "Google listing",
+    channels: ["google_business"],
+    logo: { art: "building" },
+    real: null,
+    practice: PRACTICE,
+    words: { plan: "Offers & hours", write: "Offer post", replies: "Review replies" },
+    toGoLive: "Google Business Profile access",
+    page: "listing",
+  },
+  {
+    key: "ads",
+    name: "Ads",
+    channels: ["meta_ads", "google_ads"],
+    logo: { art: "megaphone" },
+    real: null,
+    practice: P("practice live live live live practice none practice"),
+    words: { plan: "Spend limit", write: "AI media buyer", check: "Can't overspend", results: "Money page" },
+    toGoLive: "Meta ads review and a Google Ads token",
+    page: "ads",
+  },
+  {
+    key: "communities",
+    name: "Reddit & Discord",
+    channels: ["reddit", "discord"],
+    logo: { brand: "reddit" },
+    real: null,
+    practice: PRACTICE,
+    words: { plan: "Finds threads", write: "Helpful reply", replies: "Follow-ups" },
+    toGoLive: "",
+    page: "conversations",
+  },
+];
+
+/** Channels with no flow in the app yet. */
+export const NOT_YET = ["Threads", "Pinterest", "Snapchat"] as const;
+
+export type Connection = "real" | "practice" | "broken" | "none";
+
+export interface AccountLike {
+  channel: string;
+  data_realm: string;
+  status: string;
+}
+
+/** How the business is connected to a channel: a real account wins over a practice one, and
+ * accounts that exist but are not connected (expired, failed) need fixing. Revoked accounts
+ * do not count. */
+export function connectionOf(channel: FlowChannel, accounts: readonly AccountLike[]): Connection {
+  const mine = accounts.filter((a) => channel.channels.includes(a.channel) && a.status !== "revoked");
+  const connected = mine.filter((a) => a.status === "connected");
+  if (connected.some((a) => a.data_realm === "live") && channel.real) return "real";
+  if (connected.length) return "practice";
+  return mine.length ? "broken" : "none";
+}
+
+/** Each step's state for this business. Planning, writing, checks and approvals always work;
+ * the rest waits for an account. */
+export function stepsFor(channel: FlowChannel, connection: Connection): StepState[] {
+  if (connection === "real" && channel.real) return STEPS.map((s) => channel.real![s]);
+  if (connection === "practice") return STEPS.map((s) => channel.practice[s]);
+  return STEPS.map((s) =>
+    s === "plan" || s === "write" || s === "check" || s === "approve"
+      ? "live"
+      : channel.practice[s] === "none"
+        ? "none"
+        : "todo",
+  );
+}
+
+export const CONNECTION_LABEL: Record<Connection, string> = {
+  real: "Connected",
+  practice: "Practice account",
+  broken: "Reconnect",
+  none: "Not connected",
+};
+
+/** The words under a step's picture. */
+export function stepWords(channel: FlowChannel, step: Step, state: StepState): string {
+  if (state === "todo") return STATE_LABEL.todo;
+  return channel.words[step] ?? STATE_LABEL[state];
+}
+
+export interface FlowRow {
+  channel: FlowChannel;
+  connection: Connection;
+  steps: StepState[];
+}
+
+export function flowRows(accounts: readonly AccountLike[]): FlowRow[] {
+  return FLOW_CHANNELS.map((channel) => {
+    const connection = connectionOf(channel, accounts);
+    return { channel, connection, steps: stepsFor(channel, connection) };
+  });
+}
+
+/** Rows for Home: connected channels first (real, then practice, then to fix), then the rest. */
+export function homeRows(rows: readonly FlowRow[], limit: number): FlowRow[] {
+  const rank: Record<Connection, number> = { real: 0, practice: 1, broken: 2, none: 3 };
+  return [...rows].sort((a, b) => rank[a.connection] - rank[b.connection]).slice(0, limit);
+}

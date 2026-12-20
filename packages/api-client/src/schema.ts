@@ -481,7 +481,8 @@ export interface paths {
          * List Audit
          * @description Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
          *     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
-         *     the history wants on its first page.
+         *     the history wants on its first page. A person limited to some brands gets only the
+         *     entries that name one of those brands (``seq`` then has gaps; the cursors still work).
          */
         get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
         put?: never;
@@ -26632,7 +26633,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At
@@ -26658,7 +26662,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -26729,7 +26733,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -26764,6 +26768,11 @@ export interface components {
         /** ScheduledTaskKindOut */
         ScheduledTaskKindOut: {
             /**
+             * Available
+             * @description Whether this deployment can do it at all.
+             */
+            available: boolean;
+            /**
              * Can Manage
              * @description Whether the caller may set one up for this brand.
              */
@@ -26779,9 +26788,14 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Name */
             name: string;
+            /**
+             * One Each
+             * @description One per person and brand.
+             */
+            one_each: boolean;
             /** Params Schema */
             params_schema: {
                 [key: string]: unknown;
@@ -26799,7 +26813,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At
@@ -26825,7 +26842,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */

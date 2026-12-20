@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -36,6 +39,24 @@ describe("landing page interactive examples", () => {
     }
     expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("travel", "sales"));
     expect(examplePlan("hotel", "sales")).not.toEqual(examplePlan("hotel", "visits"));
+  });
+
+  it("shows the picture that goes out with most posts, each a real file, rarely the same twice", () => {
+    for (const b of BUSINESSES) {
+      for (const g of GOALS) {
+        const plan = examplePlan(b.id, g.id);
+        const pictures = plan.flatMap((p) => (p.picture ? [p.picture] : []));
+        expect(pictures.length).toBeGreaterThan(plan.length / 2);
+        for (const pic of pictures) {
+          expect(pic.src).toMatch(new RegExp(`^/landing/plan/${b.id}-[a-z]+\\.webp$`));
+          expect(existsSync(join(__dirname, "..", "public", pic.src))).toBe(true);
+          expect(pic.alt.length).toBeGreaterThan(10);
+        }
+        const uses = new Map<string, number>();
+        for (const pic of pictures) uses.set(pic.src, (uses.get(pic.src) ?? 0) + 1);
+        expect(Math.max(...uses.values())).toBeLessThanOrEqual(2);
+      }
+    }
   });
 
   it("has a different draft for every voice and channel, with no prices or promises", () => {

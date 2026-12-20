@@ -40109,6 +40109,7 @@
             "type": "string"
           },
           "can_manage": {
+            "description": "Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.",
             "title": "Can Manage",
             "type": "boolean"
           },
@@ -40148,7 +40149,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40338,7 +40340,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40423,6 +40426,11 @@
       },
       "ScheduledTaskKindOut": {
         "properties": {
+          "available": {
+            "description": "Whether this deployment can do it at all.",
+            "title": "Available",
+            "type": "boolean"
+          },
           "can_manage": {
             "description": "Whether the caller may set one up for this brand.",
             "title": "Can Manage",
@@ -40442,7 +40450,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Key",
             "type": "string"
@@ -40450,6 +40459,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "one_each": {
+            "description": "One per person and brand.",
+            "title": "One Each",
+            "type": "boolean"
           },
           "params_schema": {
             "additionalProperties": true,
@@ -40469,7 +40483,9 @@
           "permission",
           "department",
           "params_schema",
-          "can_manage"
+          "can_manage",
+          "available",
+          "one_each"
         ],
         "title": "ScheduledTaskKindOut",
         "type": "object"
@@ -40486,6 +40502,7 @@
             "type": "string"
           },
           "can_manage": {
+            "description": "Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.",
             "title": "Can Manage",
             "type": "boolean"
           },
@@ -40525,7 +40542,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -55251,7 +55269,7 @@
     },
     "/api/v1/orgs/{org_id}/audit": {
       "get": {
-        "description": "Oldest first from ``after_seq`` (exports and checks read the chain in order), or,\nwith ``newest_first``, the latest entries before ``before_seq``: what a person reading\nthe history wants on its first page.",
+        "description": "Oldest first from ``after_seq`` (exports and checks read the chain in order), or,\nwith ``newest_first``, the latest entries before ``before_seq``: what a person reading\nthe history wants on its first page. A person limited to some brands gets only the\nentries that name one of those brands (``seq`` then has gaps; the cursors still work).",
         "operationId": "list_audit_api_v1_orgs__org_id__audit_get",
         "parameters": [
           {

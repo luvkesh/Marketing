@@ -21,11 +21,16 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.sgs-chip svg,
-.sgs-chip img,
-.sgs-hub-mark svg,
-.sgs-hub-mark img {
-  filter: drop-shadow(0 10px 14px rgb(20 24 60 / 0.22)) drop-shadow(0 2px 3px rgb(20 24 60 / 0.16));
+/* Every mark flat, the same size and drawn crisp: no blur, no fade once it is in place. */
+.sgs-mark {
+  flex: none;
+  shape-rendering: geometricPrecision;
+}
+.sgs-mark-web {
+  color: #0a84ff;
+}
+.sgs-mark-more {
+  color: var(--sg-muted);
 }
 .sgs-demands {
   font-size: clamp(1.4rem, 3.2vw, 2.4rem);
@@ -110,7 +115,7 @@
 /* One post out to every channel: a centre, lines, and each channel's own logo with a tick. */
 .sgs-hub {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 12;
 }
 .sgs-hub-lines {
   position: absolute;
@@ -212,8 +217,8 @@
     width: 52px;
     height: 52px;
   }
-  .sgs-hub-mark svg,
-  .sgs-hub-mark img {
+  .sgs-hub-mark > svg,
+  .sgs-hub-mark > img {
     width: 32px;
     height: 32px;
   }
@@ -226,26 +231,78 @@
   }
 }
 
-/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
-.sgs-hub-line-soon {
-  opacity: 0.3;
-}
+/* Every other platform (owner, 2026-12-20): a smaller outer ring with no line, as none of them
+   is reached yet; the key under the hub says so in words. */
 .sgs-hub-name {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
-.sgs-soon {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.sgs-hub-node-soon {
+  gap: 4px;
+}
+.sgs-hub-node-soon .sgs-hub-mark {
+  width: 40px;
+  height: 40px;
+}
+.sgs-hub-node-soon .sgs-hub-name {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--sg-muted);
+}
+.sgs-hub-soon-title {
+  display: none;
+}
+.sgs-mark-initial {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sg-fg);
   background: var(--sg-soft);
   border: 1px solid var(--sg-line);
+}
+.sgs-hub-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.sgs-hub-key .sgs-hub-check-key {
+  position: static;
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .sgs-hub-soon-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sg-muted);
+  }
+  .sgs-hub ul.sgs-hub-soon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark > svg,
+  .sgs-hub-node-soon .sgs-hub-mark > .sgs-mark-initial {
+    width: 26px;
+    height: 26px;
+  }
+  .sgs-hub-node-soon .sgs-hub-name {
+    font-size: 11px;
+  }
 }
 
 /* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */
@@ -353,5 +410,437 @@
   .sg-flow-shot {
     margin-left: 56px;
     width: calc(100% - 56px);
+  }
+}
+
+/* ---------- Story examples: set it up once, and the daily check-in (landing-demos.tsx) ---------- */
+.sgd-btn-small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+.sgd-setup-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--sg-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sg-dim);
+}
+.sgd-setup-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sgd-setup-steps li[aria-current="step"] {
+  color: var(--sg-fg);
+}
+.sgd-setup-done {
+  color: var(--sg-muted);
+}
+.sgd-setup-n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--sg-muted);
+  background: var(--sg-soft);
+}
+.sgd-setup-steps li[aria-current="step"] .sgd-setup-n,
+.sgd-setup-done .sgd-setup-n {
+  color: #ffffff;
+  background: #1e8e5a;
+}
+.sgd-setup-body {
+  padding: 22px 20px 24px;
+}
+.sgd-setup-site,
+.sgd-setup-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sgd-setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sg-muted);
+}
+.sgd-setup-field input {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sg-line);
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+  font-size: 15px;
+  font-weight: 500;
+}
+.sgd-setup-field input:focus-visible {
+  outline: 2px solid var(--sg-violet);
+  outline-offset: 1px;
+}
+.sgd-setup-from {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e8e5a;
+}
+.sgd-setup-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--sg-dim);
+}
+.sgd-setup-reading li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 200ms;
+}
+.sgd-read-done,
+.sgd-read-now {
+  color: var(--sg-fg);
+}
+.sgd-read-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--sg-line);
+  color: #ffffff;
+}
+.sgd-read-done .sgd-read-dot {
+  border-color: #1e8e5a;
+  background: #1e8e5a;
+}
+.sgd-read-now .sgd-read-dot {
+  border-color: #1e8e5a;
+  border-right-color: transparent;
+  animation: sgd-spin 0.8s linear infinite;
+}
+@keyframes sgd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgd-read-now .sgd-read-dot {
+    animation: none;
+  }
+}
+.sgd-setup-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sgd-setup-goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+@media (min-width: 640px) {
+  .sgd-setup-goals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sgd-goal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sg-line);
+  background: var(--sg-bg);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 150ms,
+    box-shadow 150ms,
+    background 150ms;
+}
+.sgd-goal:hover {
+  transform: translateY(-2px);
+}
+.sgd-goal[aria-pressed="true"] {
+  border-color: #1e8e5a;
+  background: color-mix(in srgb, #1e8e5a 9%, var(--sg-bg));
+  box-shadow: 0 0 0 2px color-mix(in srgb, #1e8e5a 45%, transparent);
+}
+.sgd-goal-tick {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #1e8e5a;
+}
+.sgd-setup-accounts {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+.sgd-setup-accounts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgd-setup-ok,
+.sgd-setup-finish {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: #137333;
+}
+.sgd-setup-finish {
+  font-size: 17px;
+}
+
+.sgd-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.sgd-daily-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sgd-daily-post {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-daily-title {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sgd-daily-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.sgd-daily-week {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sg-line);
+}
+.sgd-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.sgd-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--sg-soft);
+  transition: box-shadow 150ms;
+}
+.sgd-week-over {
+  box-shadow: 0 0 0 2px var(--sg-violet);
+}
+.sgd-week-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-muted);
+}
+.sgd-week-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--sg-surface);
+  box-shadow: 0 8px 18px -10px rgb(20 24 60 / 0.5);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: grab;
+  animation: sgd-pop 360ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sgd-week-post:active {
+  cursor: grabbing;
+}
+.sgd-week-drop {
+  flex: 1;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px dashed transparent;
+  cursor: pointer;
+}
+.sgd-week-drop:hover,
+.sgd-week-drop:focus-visible {
+  border-color: var(--sg-line);
+}
+.sgd-daily-note {
+  text-align: center;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+
+/* The story's steps: a label, a big line and what is said under it. */
+.sg-story-step {
+  scroll-margin-top: 96px;
+}
+.sg-outcomes {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .sg-outcomes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.sg-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sg-outcome-sub {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sg-muted);
+}
+
+/* ---------- Month plan: each planned day shows the picture that goes out with it ---------- */
+/* Owner 2026-12-20: "This should be with the images that will go out that day in most posts."
+   The picture fills the day's tile, the day number sits on it, the channel is a small badge. */
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic {
+  position: relative;
+  overflow: hidden;
+  background: var(--sg-surface, #ffffff);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sgd-cal .sgd-cal-has-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(0 0 0 / 0.45), transparent 45%);
+  pointer-events: none;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+.sgd-cal-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.sgd-cal .sgd-cal-on .sgd-cal-badge img,
+.sgd-cal .sgd-cal-on .sgd-cal-badge svg {
+  width: 15px;
+  height: 15px;
+}
+.sgd-cal .sgd-cal-on.sgd-cal-has-pic[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--sg-blue),
+    0 10px 22px -12px rgb(40 60 120 / 0.55);
+}
+.sgd-plan-pic {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 16px;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -22px rgb(20 30 60 / 0.55);
+  animation: sgd-pic-in 320ms ease-out both;
+}
+@keyframes sgd-pic-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgd-plan-pic {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .sgd-cal-badge {
+    right: 2px;
+    bottom: 2px;
+    width: 18px;
+    height: 18px;
+  }
+  .sgd-cal .sgd-cal-on .sgd-cal-badge img,
+  .sgd-cal .sgd-cal-on .sgd-cal-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+  .sgd-cal .sgd-cal-on.sgd-cal-has-pic .sg-cal-day {
+    top: 3px;
+    left: 5px;
   }
 }

@@ -259,8 +259,6 @@ function TaskCard({
                 <dd>{when(t.next_run_at, t.timezone)}</dd>
               </>
             ) : null}
-            <dt className="text-fg-muted">Task ID</dt>
-            <dd className="font-mono text-[12px]">{t.id}</dd>
           </dl>
           <div className="flex flex-col gap-2">
             <h4 className="font-medium">Past runs</h4>

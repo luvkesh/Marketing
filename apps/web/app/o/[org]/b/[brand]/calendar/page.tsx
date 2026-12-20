@@ -116,7 +116,7 @@ export default async function Calendar({
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <h2 className="text-2xl font-semibold tracking-tight">{p.label}</h2>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <nav aria-label="Period" className={`${PILL_BAR} text-sm`}>
                 <Link href={here(view, p.previous)} aria-label={`Previous ${unit}`} title={`Previous ${unit}`} className={`${PILL} w-8 px-0`}>
                   <ChevronLeft aria-hidden="true" className="size-5 text-fg" />
@@ -160,6 +160,9 @@ export default async function Calendar({
           ) : null}
           {view === "month" ? (
             <MonthView
+              // A new month is a fresh grid: the day picked on the phone in the last one
+              // does not carry over to a month where it is not shown.
+              key={anchor}
               anchor={anchor}
               today={today}
               entries={entries}

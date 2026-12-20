@@ -176,6 +176,23 @@ async def test_a_campaign_is_made_again_with_its_posts_on_the_new_dates(
     assert default.json()["campaign"]["start_date"] == str(
         repeats.next_start(date(2027, 1, 1), today)
     )
+    # A campaign far ahead: the same dates next year are past the limit, so it asks for a day.
+    far_start = today + timedelta(days=500)
+    far = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {
+            "name": "Far ahead",
+            "campaign_type": "seasonal",
+            "start_date": str(far_start),
+            "end_date": str(far_start + timedelta(days=5)),
+        },
+    )
+    assert problem(await repeat(t, "marketer", far, with_posts=False)) == (
+        422,
+        "repeat_start_needed",
+    )
 
     # Another organization cannot repeat it.
     other = await team(client, test_db)

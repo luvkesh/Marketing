@@ -11,6 +11,21 @@ export interface KpiWords {
   explanation: string;
 }
 
+/**
+ * Numbers worked out from the brand's own orders and ad spend on the Money page, never from
+ * readings, so Results cannot check them (the API's `reports.overview.MONEY_KPIS`; a test
+ * compares the two lists).
+ */
+export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
+  "ad_spend",
+  "ai_cost",
+  "cac",
+  "contribution_after_ad_spend",
+  "first_party_revenue",
+  "first_party_roas",
+  "mer",
+]);
+
 export const KPI_WORDS: Record<string, KpiWords> = {
   avg_search_position: {
     plain: "Average place in Google results",

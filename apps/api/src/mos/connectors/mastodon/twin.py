@@ -2,6 +2,7 @@
 (README.md): ``httpx.MockTransport`` behind ``PublicHost``, with a resolver that gives a
 public address. Never registered and never used outside tests."""
 
+import html
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -68,7 +69,8 @@ class MastodonTwin:
             self.statuses[ref] = {
                 "id": ref,
                 "created_at": datetime.now(UTC).isoformat(),
-                "content": f"<p>{form['status']}</p>",
+                # Mastodon answers with the text as HTML; the twin only escapes it.
+                "content": html.escape(form["status"]),
                 "visibility": form.get("visibility"),
                 "url": f"https://{HOST}/@brand/{ref}",
                 "account": {"id": ACCOUNT_ID},

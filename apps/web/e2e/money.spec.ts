@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
@@ -41,7 +43,7 @@ test("money: on sample data every number names its model and window, and real nu
   await expect(totals.getByTestId("money-spend")).toContainText("No ad spend was recorded for these days.");
   await page.getByRole("link", { name: "Show sample numbers" }).click();
   const shown = page.getByRole("region", { name: "Last 30 days" });
-  await expect(shown.getByText("demo", { exact: true })).toBeVisible();
+  await expect(shown.getByText("Demo data", { exact: true }).first()).toBeVisible();
   await expect(shown.getByTestId("money-spend")).toContainText(/₹[\d,]+\.\d\d/);
   await expect(shown.getByTestId("money-sales")).toContainText(/₹[\d,]+\.\d\d/);
   await expect(shown.getByTestId("money-mer")).toContainText(/[\d.]+×/);
@@ -61,7 +63,37 @@ test("money: on sample data every number names its model and window, and real nu
   await expect(roas.getByTestId("roas-last_touch-meta_ads")).toContainText("Last visit · visits up to 30 days before each order");
   await expect(roas.getByTestId("roas-first_touch-all")).toContainText("First visit");
 
+  // Each figure beside the same one for the 30 days before, with the change in words.
+  const compared = page.getByRole("region", { name: "Compared with the 30 days before" });
+  await expect(compared.getByTestId("compare-sales:INR")).toContainText(/₹[\d,]+\.\d\d/);
+  await expect(compared.getByTestId("compare-sales:INR").getByTestId("change")).toContainText(
+    /Up [\d.]+%|Down [\d.]+%|No change|No comparison/,
+  );
+  await expect(compared.getByTestId("compare-spend:INR").getByTestId("change")).toBeVisible();
+
+  // Profit by campaign: the sample spend is on the account's own campaign, in no campaign of ours.
+  const byCampaign = page.getByRole("region", { name: "Profit by campaign" });
+  await expect(byCampaign.getByText("Demo data").first()).toBeVisible();
+  await expect(byCampaign.getByText("Ads not in a campaign", { exact: true })).toBeVisible();
+  await expect(byCampaign.getByTestId("campaign-line").first()).toContainText(/₹[\d,]+\.\d\d/);
+  await expect(byCampaign.getByTestId("campaign-line").first()).toContainText("These ads belong to no campaign");
+  await byCampaign.getByRole("link", { name: "First visit" }).click();
+  await page.waitForURL(/model=first_touch/);
+  await expect(page.getByRole("region", { name: "Profit by campaign" }).getByText("First visit", { exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  // The whole page as a spreadsheet, sample numbers marked in its name.
+  const downloading = page.waitForEvent("download");
+  await page.getByTestId("money-export").click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toMatch(/^money-\d{4}-\d\d-\d\d-to-\d{4}-\d\d-\d\d-demo\.csv$/);
+  const csv = readFileSync(await file.path(), "utf8");
+  expect(csv.split("\r\n")[0]).toMatch(/^section,figure,currency,/);
+  expect(csv).toContain("by_campaign,Ads not in a campaign,INR,");
+
   // Another window keeps the demo realm.
   await page.getByRole("link", { name: "7 days" }).click();
-  await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("demo", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("Demo data", { exact: true }).first()).toBeVisible();
 });

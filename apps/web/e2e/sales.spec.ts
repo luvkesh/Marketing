@@ -16,7 +16,7 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await expect(page.getByText("No orders yet")).toBeVisible();
   await page.getByRole("link", { name: "Show sample sales" }).click();
   const totals = page.getByRole("region", { name: "Last 30 days" });
-  await expect(totals.getByText("demo")).toBeVisible();
+  await expect(totals.getByText("Demo data")).toBeVisible();
   await expect(totals.getByTestId("sales-totals")).toContainText(/₹[\d,]+\.\d\d from \d+ orders/);
   // Sample orders carry visits, so the last visit gets the credit; ads' own counts are listed apart.
   const sources = page.getByRole("region", { name: "Where sales came from" });

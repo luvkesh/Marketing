@@ -1,9 +1,14 @@
+import "../landing.css";
+import "@mos/ui/css/landing-story.css";
+import "@mos/ui/css/landing-motion.css";
+
 import {
   AiBadge,
   Badge,
   Button,
   ChipChoice,
   ChipInput,
+  SitePicture,
   HintBubble,
   Orbit,
   PictureChoice,
@@ -29,7 +34,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Inbox } from "lucide-react";
+import { ImageOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,6 +45,8 @@ import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
+import { HubSection, ProofSection } from "@/components/landing-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
 
@@ -91,12 +98,13 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 
 function Code({ children }: { children: string }) {
   return (
-    <pre className="mt-3 overflow-x-auto rounded-xl bg-fg/[0.05] px-3.5 py-2.5 font-mono text-[12px] leading-relaxed text-fg">
+    <pre className="mos-code">
       <code>{children}</code>
     </pre>
   );
 }
 
+/** The section menu: every Section on the page, in order (test/css-library.test.ts checks this). */
 const SECTIONS = [
   ["font", "Font"],
   ["colours", "Colours"],
@@ -107,7 +115,15 @@ const SECTIONS = [
   ["status", "Status"],
   ["cards", "Cards and tiles"],
   ["setup", "Setup kit"],
+  ["carousel", "Carousel"],
+  ["logo", "Logo"],
+  ["business-mark", "Business mark"],
+  ["channel-tiles", "Channel tiles"],
+  ["frame", "Frame"],
   ["numbers", "Numbers"],
+  ["flow", "How it works"],
+  ["campaigns", "Campaign tiles"],
+  ["landing", "Landing page"],
 ] as const;
 
 /**
@@ -124,13 +140,6 @@ export default function CssLibrary() {
           <Link href="/" aria-label={`${SITE_NAME} home`}>
             <BrandMark id="css-lib-mark" />
           </Link>
-          <nav aria-label="Library sections" className="mos-segmented hidden md:inline-flex">
-            {SECTIONS.map(([id, label]) => (
-              <a key={id} href={`#${id}`}>
-                {label}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
       <main className="mx-auto flex max-w-6xl flex-col gap-14 px-5 py-10">
@@ -138,6 +147,14 @@ export default function CssLibrary() {
           title="Design library"
           description={`Every colour, font, surface and part that ${SITE_NAME} is built from, in one place. The app and the website both use it, so a change here changes everywhere.`}
         />
+        {/* The section menu wraps onto more lines instead of running off a phone's screen. */}
+        <nav aria-label="Library sections" className="mos-segmented mos-segmented-wrap -mt-8 self-start">
+          {SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
         <Card>
           <p className="text-[15px]">
             All styles come from <code className="font-mono text-[13px]">packages/ui/src/styles.css</code> and the
@@ -180,7 +197,7 @@ export default function CssLibrary() {
         <Section id="colours" title="Colours" intro="Apple's greys, emerald and gold buttons, and a soft wallpaper of five colours behind every screen.">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {COLOURS.map(([token, label]) => (
-              <div key={token} className="mos-liquid rounded-2xl p-2.5">
+              <div key={token} className="min-w-0">
                 <span
                   aria-hidden="true"
                   className="block h-14 rounded-xl border border-border/60"
@@ -209,6 +226,11 @@ export default function CssLibrary() {
               <p className="font-semibold">mos-bar</p>
               <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
               <Code>{`<header className="mos-bar …">`}</Code>
+              <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
+                <img src="/icon-192.png" alt="" className="mos-account-logo" />
+                mos-account-logo: the business&apos;s logo on the account button
+              </p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -286,7 +308,7 @@ export default function CssLibrary() {
                 legend="Segmented"
                 defaultValue="auto"
                 options={[
-                  { value: "auto", label: "Auto" },
+                  { value: "auto", label: "System" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
                 ]}
@@ -335,7 +357,7 @@ export default function CssLibrary() {
               </div>
               <div>
                 <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
-                  mos-range (a liquid glass slider; the filled part follows --value)
+                  mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
                 <input
                   id="lib-range"
@@ -344,7 +366,7 @@ export default function CssLibrary() {
                   max={100}
                   defaultValue={40}
                   className="mos-range max-w-sm"
-                  style={{ ["--value" as string]: "40%" }}
+                  style={{ ["--at" as string]: 0.4 }}
                 />
               </div>
               <Tabs defaultValue="one">
@@ -359,7 +381,7 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
-              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--value": "40%" }} />`}</Code>
+              <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>
         </Section>
@@ -374,12 +396,6 @@ export default function CssLibrary() {
               <Badge tone="success">Live</Badge>
               <Badge tone="danger">Failed</Badge>
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-              <InlineAlert tone="info" title="A note" />
-              <InlineAlert tone="success" title="Saved" />
-              <InlineAlert tone="warning" title="Needs a look" />
-              <InlineAlert tone="danger" title="Something went wrong" />
-            </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
               <Button variant="secondary">Check now</Button>
               <InlineAlert compact tone="success" title="2 changes found." />
@@ -387,6 +403,13 @@ export default function CssLibrary() {
             </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
+          {/* On the page background, so each alert is its own box (inside a card it turns into a line). */}
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+            <InlineAlert tone="info" title="A note" />
+            <InlineAlert tone="success" title="Saved" />
+            <InlineAlert tone="warning" title="Needs a look" />
+            <InlineAlert tone="danger" title="Something went wrong" />
+          </div>
           <Card className="mt-4 flex flex-col gap-3">
             <p className="font-semibold">mos-timeline</p>
             <ol className="mos-timeline text-sm">
@@ -509,7 +532,27 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-remove; mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+                <div className="flex flex-wrap gap-2">
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_off" />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, not ticked
+                  </label>
+                  <label className="mos-chip">
+                    <input type="checkbox" name="lib_yes_on" defaultChecked />
+                    <span aria-hidden="true" className="mos-chip-box" />
+                    A yes/no chip, ticked
+                  </label>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SitePicture src="/icon-192.png" alt="A picture from the business's website" className="h-8 max-w-24 object-contain" />
+                  <span className="mos-picture-missing" role="img" aria-label="A picture that could not be shown">
+                    <ImageOff aria-hidden="true" className="size-4" />
+                    <span>Can&apos;t show this one</span>
+                  </span>
+                  <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
                 <ChipChoice
                   name="lib_countries"
                   legend="ChipChoice"
@@ -536,11 +579,14 @@ export default function CssLibrary() {
                   <span className="sr-only">Example big field</span>
                   <input placeholder="mos-hero-input: yourwebsite.com" />
                 </label>
-                <StepBar start={<span className="text-sm text-fg-muted">StepBar (mos-step-bar)</span>}>
-                  <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <StepBar flat start={<span className="text-sm text-fg-muted">StepBar flat (mos-step-bar[data-flat]): a short step&apos;s bar, flat in its card</span>}>
                   <Button type="button">Continue</Button>
                 </StepBar>
               </QuestionCard>
+              <StepBar start={<span className="text-sm text-fg-muted">StepBar (mos-step-bar mos-bar): floats under a long step, outside its cards</span>}>
+                <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <Button type="button">Continue</Button>
+              </StepBar>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>
@@ -557,13 +603,16 @@ export default function CssLibrary() {
                     ]}
                   />
                 </div>
-                <Orbit
-                  busy
-                  centre={<Art name="globe" size={128} />}
-                  items={(["palette", "images", "package", "users", "target", "star"] as const).map((n) => (
-                    <Art key={n} name={n} size={52} />
-                  ))}
-                />
+                {/* The orbit's items stand half outside its ring: keep room for them inside the card. */}
+                <div className="md:px-8">
+                  <Orbit
+                    busy
+                    centre={<Art name="globe" size={128} />}
+                    items={(["palette", "images", "package", "users", "target", "star"] as const).map((n) => (
+                      <Art key={n} name={n} size={52} />
+                    ))}
+                  />
+                </div>
               </Card>
             </div>
           </div>
@@ -571,7 +620,7 @@ export default function CssLibrary() {
         </Section>
 
         <Section id="carousel" title="Carousel" intro="A row of cards that moves left and right: swipe, scroll or use the two glass buttons. The middle card is full size.">
-          <div className="overflow-hidden rounded-[28px] bg-[#0c0f1d] py-4">
+          <div className="mos-carousel-band">
             <Carousel className="mos-carousel-on-dark" label="Example carousel" previousLabel="Previous card" nextLabel="Next card">
               {["strategist", "copywriter", "data"].map((hero) => (
                 <li key={hero} className="mos-carousel-slide">
@@ -585,7 +634,7 @@ export default function CssLibrary() {
             </Carousel>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
+            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark; mos-carousel-band is the dark band itself where a page has none
           </p>
         </Section>
 
@@ -595,11 +644,31 @@ export default function CssLibrary() {
             <BrandGlyph id="css-lib-glyph" size={56} />
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
+            mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold) · mos-glyph-tile, mos-glyph-x, mos-glyph-arrow (the icon, in --mos-glyph-tile, --mos-glyph-x, --mos-glyph-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
           </p>
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
+        <Section
+          id="business-mark"
+          title="Business mark"
+          intro="Each business in the account menu's switcher: its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from the business's id."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {["0", "1", "2", "3", "4", "5", "6", "7"].map((hue) => (
+              <span key={hue} className="mos-business-mark" data-hue={hue} aria-hidden="true">
+                {"ABCDEFGH"[Number(hue)]}
+              </span>
+            ))}
+            <span className="mos-business-mark mos-business-mark-logo" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
+              <img src="/icon.svg" alt="" />
+            </span>
+          </div>
+          <p className="mt-3 font-mono text-[12px] text-fg-muted">
+            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside)
+          </p>
+        </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
           <div className="flex flex-wrap items-center gap-4">
             {["instagram", "facebook", "whatsapp", "youtube", "linkedin", "google", "x", "snapchat", "telegram"].map((c) => (
@@ -815,6 +884,55 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+        </Section>
+
+        <Section
+          id="landing"
+          title="Landing page"
+          intro="The public landing page's own parts: the story sections, the live examples and the scroll motion. They sit inside an sg wrapper, which brings the landing colours (light and dark), so here they are shown on the landing page's own background."
+        >
+          <div className="sg overflow-hidden rounded-[28px] pb-16">
+            <ProofSection />
+            <HubSection />
+            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5 lg:grid-cols-2">
+              <StoryDemo which="setup" />
+              <FeatureDemo art="plan" />
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            Parts: EverywhereSection, ProofSection, HubSection from components/landing-story.tsx; StoryDemo, FeatureDemo,
+            ControlDemo from components/landing-demos.tsx. The landing colours (--sg-*) come with the sg wrapper.
+          </p>
+          <p className="mt-3 text-[13px] font-medium">landing-story.css: the story and the examples</p>
+          <code className="block font-mono text-[12px] text-fg-muted">
+            sg-cal-day · sg-flow · sg-flow-dot · sg-flow-shot · sg-flow-step · sg-flow-words · sg-marquee-track · sg-montage ·
+            sg-montage-body · sg-montage-tile · sg-montage-title · sg-outcome · sg-outcome-sub · sg-outcomes · sg-story-step ·
+            sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
+            sgd-cal-has-pic · sgd-cal-on · sgd-cal-pic · sgd-carousel-arrow · sgd-carousel-bar · sgd-carousel-dots ·
+            sgd-carousel-note · sgd-carousel-strip · sgd-carousel-track · sgd-daily · sgd-daily-head · sgd-daily-note ·
+            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
+            sgd-post-avatar · sgd-post-bar · sgd-post-chat · sgd-post-cta · sgd-post-dots · sgd-post-email · sgd-post-head ·
+            sgd-post-headline · sgd-post-kicker · sgd-post-line · sgd-post-url · sgd-post-web · sgd-post-word · sgd-post-words ·
+            sgd-reel · sgd-reel-caption · sgd-reel-foot · sgd-reel-progress · sgd-reel-rail · sgd-reel-scene · sgd-reel-stage ·
+            sgd-reel-tag · sgd-setup · sgd-setup-accounts · sgd-setup-answers · sgd-setup-finish · sgd-setup-grid ·
+            sgd-setup-head · sgd-setup-ok · sgd-setup-scan · sgd-setup-site · sgd-setup-tag · sgd-slide · sgd-slide-centre ·
+            sgd-slide-end · sgd-slide-fill · sgd-slide-pano · sgd-slide-start · sgd-slide-word · sgd-week · sgd-week-day ·
+            sgd-week-drop · sgd-week-name · sgd-week-over · sgd-week-post · sgs-badge · sgs-badge-name · sgs-badge-role ·
+            sgs-chip · sgs-cloud · sgs-demand · sgs-demands · sgs-fig · sgs-hub · sgs-hub-check · sgs-hub-check-key ·
+            sgs-hub-core · sgs-hub-key · sgs-hub-line · sgs-hub-lines · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
+            sgs-hub-node · sgs-hub-node-soon · sgs-hub-ring · sgs-hub-soon · sgs-hub-soon-title · sgs-hub-upright · sgs-mark ·
+            sgs-mark-initial · sgs-mark-more · sgs-mark-web · sgs-proof · sgs-proof-head · sgs-proof-says · sgs-proof-source
+          </code>
+          <p className="mt-3 text-[13px] font-medium">
+            landing-motion.css: scroll motion (only when motion is on and the browser has scroll timelines)
+          </p>
+          <code className="block font-mono text-[12px] text-fg-muted">
+            sg-detail · sg-eyebrow · sg-gradient · sg-member · sg-pain · sg-pain-text · sg-power · sg-sky-page · sg-step ·
+            sgm-chapnav · sgm-chapnav-n · sgm-chapters · sgm-expand · sgm-flow · sgm-from-left · sgm-from-right · sgm-head ·
+            sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-p2-chip · sgm-p2-demand · sgm-p2-end ·
+            sgm-p2-lead · sgm-p2-title · sgm-par · sgm-pin · sgm-pin-end · sgm-pin-item · sgm-pin-stage · sgm-pin-title ·
+            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
+          </code>
         </Section>
       </main>
     </div>

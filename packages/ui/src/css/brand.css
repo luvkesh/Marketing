@@ -9,6 +9,10 @@
 :root {
   --mos-logo-ink: #0b5a37;
   --mos-logo-gold: #e3aa3c;
+  /* The app icon (BrandGlyph) is the same in light and dark, like app/icon.svg. */
+  --mos-glyph-tile: #0b5a37;
+  --mos-glyph-x: #ffffff;
+  --mos-glyph-gold: #f0b545;
 }
 :root[data-theme="dark"] {
   --mos-logo-ink: #3ccf8e;
@@ -41,5 +45,16 @@
   }
   .mos-logo-arrow {
     color: var(--mos-logo-gold);
+  }
+  /* The app icon: the X in white with its gold arrow on a forest green square. Each part
+     draws in currentColor. */
+  .mos-glyph-tile {
+    color: var(--mos-glyph-tile);
+  }
+  .mos-glyph-x {
+    color: var(--mos-glyph-x);
+  }
+  .mos-glyph-arrow {
+    color: var(--mos-glyph-gold);
   }
 }

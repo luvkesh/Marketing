@@ -130,6 +130,16 @@ async def test_usage_and_costs_by_month(client: AsyncClient, test_db: DbHandles)
         f"/admin/v1/tenants/{org.org_id}/usage?month=2999-01", headers=admin_auth(ADMIN)
     )
     assert (future.status_code, future.json()["code"]) == (422, "month_in_future")
+    # A month that ended before the business joined: unavailable with the reason, not zero.
+    before = await client.get(
+        f"/admin/v1/tenants/{org.org_id}/usage?month=1999-01", headers=admin_auth(ADMIN)
+    )
+    assert before.status_code == 200, before.text
+    assert before.json()["figures"]
+    for f in before.json()["figures"]:
+        assert (f["status"], f["value"]) == ("unavailable", None)
+        assert f["classification"] == "unavailable"
+        assert "joined" in f["reason"]
 
 
 async def test_the_audit_trail_pages_newest_first(client: AsyncClient) -> None:
@@ -141,6 +151,10 @@ async def test_the_audit_trail_pages_newest_first(client: AsyncClient) -> None:
             headers=admin_auth(ADMIN),
         )
         assert changed.status_code == 200, changed.text
+        # The answer reads like the list: the plan, this month's cost and the last activity.
+        assert changed.json()["plan_key"] is not None
+        assert changed.json()["ai_cost_month"]
+        assert changed.json()["last_activity_at"] is not None
     base = f"/admin/v1/tenants/{org.org_id}/audit"
     first = (await client.get(f"{base}?limit=2", headers=admin_auth(ADMIN))).json()
     assert [e["action"] for e in first["events"]] == ["org.suspended", "org.resumed"]

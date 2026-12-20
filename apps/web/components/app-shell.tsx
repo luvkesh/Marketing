@@ -28,12 +28,14 @@ import {
   PanelLeftOpen,
   Plus,
   Settings2,
+  UserPlus,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { AssistantDrawer } from "@/components/assistant-drawer";
+import { BusinessMark } from "@/components/business-mark";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
@@ -49,6 +51,35 @@ import { setTheme, THEMES, type Theme } from "@/lib/preferences";
 export interface ShellBrand {
   id: string;
   name: string;
+}
+
+/** Another account signed in on this browser, with the businesses it can open. */
+export interface ShellAccount {
+  slot: number;
+  email: string;
+  signedOut: boolean;
+  businesses: readonly ShellBrand[];
+}
+
+/**
+ * The account menu's switcher, like Google's: every business of every account signed in
+ * here (this one left out), and whether one more account fits.
+ */
+export function switchTargets(
+  accounts: readonly ShellAccount[],
+  currentOrg: string,
+): { business: ShellBrand; email: string }[] {
+  const seen = new Set([currentOrg]);
+  const out: { business: ShellBrand; email: string }[] = [];
+  for (const account of accounts) {
+    if (account.signedOut) continue;
+    for (const business of account.businesses) {
+      if (seen.has(business.id)) continue;
+      seen.add(business.id);
+      out.push({ business, email: account.email });
+    }
+  }
+  return out;
 }
 
 /** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
@@ -76,9 +107,13 @@ export function AppShell({
   waiting,
   email,
   role,
+  accounts = [],
+  accountSlot = null,
+  canAddAccount = false,
   theme: initialTheme,
   savedNav,
   labels,
+  logo = null,
   children,
 }: {
   base: string;
@@ -93,12 +128,20 @@ export function AppShell({
   waiting: number | null;
   email: string;
   role: string;
+  /** Every account signed in on this browser (Google-style switching, at most five). */
+  accounts?: readonly ShellAccount[];
+  /** Which of them this page is opened with. */
+  accountSlot?: number | null;
+  /** Whether one more account can be added. */
+  canAddAccount?: boolean;
   /** The theme the server rendered with (the person's cookie). */
   theme: Theme;
   /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
   labels: { theme: ThemeLabels; preferences: string };
+  /** A short-lived link to the business's logo, shown on the account button; null for none. */
+  logo?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -106,13 +149,20 @@ export function AppShell({
   const compact = useSyncExternalStore(subscribe, compactSnapshot, () => savedNav.compact) === "1";
   // The slide-in menu on small screens closes when one of its pages is chosen.
   const [menuOpen, setMenuOpen] = useState(false);
+  // A logo that cannot load gives way to the plain account icon.
+  const [logoFailed, setLogoFailed] = useState(false);
 
   // Opening this business again returns to this brand (app/o/[org]/page.tsx).
   useEffect(() => {
     writeCookie(LAST_BRAND_COOKIE, brand.id);
   }, [brand.id]);
 
-  const org = `/o/${base.split("/")[2] ?? ""}`;
+  const orgId = base.split("/")[2] ?? "";
+  const org = `/o/${orgId}`;
+  const several = accounts.length > 1;
+  const switchTo = switchTargets(accounts, orgId);
+  const signedOutAccounts = accounts.filter((a) => a.signedOut);
+  const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
   const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
@@ -264,7 +314,12 @@ export function AppShell({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
-                    <CircleUserRound aria-hidden="true" />
+                    {logo && !logoFailed ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
+                      <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
+                    ) : (
+                      <CircleUserRound aria-hidden="true" />
+                    )}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -302,18 +357,80 @@ export function AppShell({
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
+                  {switchTo.length > 0 ? (
+                    <>
+                      <DropdownMenuLabel>Switch business</DropdownMenuLabel>
+                      {switchTo.map(({ business, email: owner }) => (
+                        <DropdownMenuItem key={business.id} asChild>
+                          <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
+                            <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate">{business.name}</span>
+                              {several ? (
+                                <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
+                              ) : null}
+                            </span>
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </>
+                  ) : null}
+                  {accounts
+                    .filter((a) => !a.signedOut && a.slot !== accountSlot && a.businesses.length === 0)
+                    .map((a) => (
+                      <DropdownMenuItem key={a.slot} asChild>
+                        <Link href="/o">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate">{a.email}</span>
+                            <span className="block text-[11px] text-fg-muted">No businesses yet</span>
+                          </span>
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  {signedOutAccounts.map((a) => (
+                    <DropdownMenuItem key={a.slot} asChild>
+                      <Link
+                        href={`/auth/login?${new URLSearchParams({ hint: a.email, returnTo: "/o" }).toString()}`}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">{a.email}</span>
+                          <span className="block text-[11px] text-fg-muted">Signed out · sign in again</span>
+                        </span>
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                  {canAddAccount ? (
+                    <DropdownMenuItem asChild>
+                      <Link href={addAccount}>
+                        <UserPlus aria-hidden="true" />
+                        Add another account
+                      </Link>
+                    </DropdownMenuItem>
+                  ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">All brands and organizations</Link>
+                    <Link href="/o">All businesses and accounts</Link>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {several && accountSlot !== null ? (
+                    <DropdownMenuItem asChild>
+                      <button type="submit" form="sign-out-one">
+                        <LogOut aria-hidden="true" />
+                        Sign out of this account
+                      </button>
+                    </DropdownMenuItem>
+                  ) : null}
                   <DropdownMenuItem asChild>
                     <button type="submit" form="sign-out">
                       <LogOut aria-hidden="true" />
-                      Sign out
+                      {several ? "Sign out of all accounts" : "Sign out"}
                     </button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <form id="sign-out" action="/auth/logout" method="post" className="hidden" />
+              {several && accountSlot !== null ? (
+                <form id="sign-out-one" action={`/auth/logout?account=${accountSlot}`} method="post" className="hidden" />
+              ) : null}
             </div>
           </header>
           <main

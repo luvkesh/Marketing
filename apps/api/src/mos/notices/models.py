@@ -1,4 +1,5 @@
-"""One approval digest for one person, brand and day (backlog I.1.3)."""
+"""One approval digest for one person, brand, day and channel (backlog I.1.3), and the
+WhatsApp number a person gave for their own notices (I.1.4)."""
 
 from datetime import date, datetime
 from typing import Any
@@ -20,7 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, brand_fk
 
-CHANNELS = ("email",)
+CHANNELS = ("email", "whatsapp")
 # queued: the gateway allowed it and the send step has not run. sent: the provider took
 # it. failed: refused, nothing went. unknown: the answer was lost; never sent again.
 # skipped: nothing was left to decide, or the person may no longer decide, when it was due.
@@ -62,3 +63,24 @@ class ApprovalDigest(IdMixin, Base):
     provider_ref: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class NoticePhone(IdMixin, Base):
+    """The WhatsApp number a member of the team gave for their own notices from the
+    product, with when they agreed to get them there. One per person and organization;
+    removing it is deleting the row. It is the person's own number, entered by them while
+    signed in; it is never shown whole again and never written to the audit log."""
+
+    __tablename__ = "notice_phone"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "user_id"),
+        CheckConstraint("phone ~ '^\\+[1-9][0-9]{7,14}$'", name="phone_e164"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organization.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    phone: Mapped[str] = mapped_column(String(16))
+    consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

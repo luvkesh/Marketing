@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
+import { canAddAccount } from "@/lib/accounts";
+import { readAccounts } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
@@ -13,6 +15,10 @@ import { parseMaxAge } from "@/lib/step-up";
  * `admin=1` signs an operator in to the platform admin area: always a fresh sign-in with
  * the step-up `acr_values`, through the admin sign-in's own client or for the admin API's
  * audience.
+ * `add=1` adds another account beside those already signed in (at most five, like Google's
+ * account switcher): the provider is asked to sign someone in afresh. `hint=<email>` names
+ * the account to sign in again; with more than one account here the provider asks afresh too,
+ * since its own session may belong to another of them.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -20,10 +26,19 @@ export async function GET(request: NextRequest) {
   const admin = search.get("admin") === "1";
   const returnTo = admin ? ADMIN_PATH : safeReturnTo(search.get("returnTo"));
   const stepUp = admin || search.get("step_up") === "1";
+  const add = !admin && search.get("add") === "1";
+  const rawHint = (search.get("hint") ?? "").trim();
+  const hint = !admin && rawHint.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(rawHint) ? rawHint : undefined;
+  const accounts = admin ? [] : await readAccounts();
+  if (add && !canAddAccount(accounts)) {
+    return NextResponse.redirect(new URL("/o?notice=accounts_full", cfg.webUrl));
+  }
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
       const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
       if (stepUp && !admin) dev.set("step_up", "1");
+      if (add) dev.set("add", "1");
+      if (hint) dev.set("hint", hint);
       return NextResponse.redirect(new URL(`/auth/dev?${dev.toString()}`, cfg.webUrl));
     }
     return new NextResponse("Sign-in is not configured.", { status: 503 });
@@ -38,6 +53,7 @@ export async function GET(request: NextRequest) {
     codeVerifier: client.randomPKCECodeVerifier(),
     returnTo,
     ...(admin ? { admin: true } : {}),
+    ...(add ? { add: true } : {}),
   };
   const params: Record<string, string> = {
     redirect_uri: callbackUrl(),
@@ -49,6 +65,8 @@ export async function GET(request: NextRequest) {
   };
   const audience = admin ? cfg.oidc.adminAudience : cfg.oidc.audience;
   if (audience) params.audience = audience;
+  if (hint) params.login_hint = hint;
+  if (add || (hint && accounts.length > 1)) params.prompt = "login";
   if (stepUp) {
     params.prompt = "login";
     params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));

@@ -1,35 +1,41 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   APPROVAL_STATUSES,
+  askedBy,
   contentEntries,
   decidedMessage,
   DECIDING_ROLES,
   OUTCOME_LABEL,
   outcomeLink,
   outcomeText,
-  requesterLabel,
   ownRequest,
   OWN_REQUEST_NOTE,
+  reasonText,
+  referenceEntries,
   STATUS_LABEL,
   STATUS_TONE,
   statusFrom,
   timeLeft,
   TOGETHER_FORM,
   TOGETHER_MAX,
+  whoMayDecide,
 } from "@/lib/approvals";
+import { channelName } from "@/lib/inbox";
 import { formatMinor } from "@/lib/money";
 import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { dateTime } from "@/lib/when";
 
-import { approveTogether, decideApproval, emailMeDaily } from "./actions";
+import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
 // The API's most per page. More than this many is rare, and the page says so.
 const SHOWN_MAX = 200;
@@ -49,7 +55,7 @@ export default async function Approvals({
   const decided = decidedMessage(query.decided);
   const base = `/o/${org}/b/${brand}/approvals`;
   const client = await api(base);
-  const [timeZone, me, approvals] = await Promise.all([
+  const [timeZone, me, approvals, members] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r)),
     client
@@ -57,6 +63,11 @@ export default async function Approvals({
         params: { path: { org_id: org, brand_id: brand }, query: { status, limit: SHOWN_MAX } },
       })
       .then((r) => data(r)),
+    // Only to name the person who asked: if the team cannot be read, it says "A person".
+    client
+      .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = DECIDING_ROLES.includes(role);
@@ -69,15 +80,21 @@ export default async function Approvals({
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
   const path = { org_id: org, brand_id: brand };
-  const [kinds, tasks] = canDecide
+  const [kinds, tasks, channels] = canDecide
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels", { params: { path } }).then((r) => data(r)),
       ])
-    : [[], []];
+    : [[], [], null];
   const digestKind = kinds.find((k) => k.key === "approval_digest");
   const digest = myDigest(tasks, me.id);
-  const offerDigest = status === "pending" && Boolean(digestKind?.can_manage && digestKind.available);
+  const mayDigest = status === "pending" && Boolean(digestKind?.can_manage);
+  const offerDigest = mayDigest && Boolean(channels?.email_available);
+  // The same list on WhatsApp, from the product's own number, where this site has one.
+  const offerWhatsApp = mayDigest && Boolean(channels?.whatsapp_available);
+  const whatsappDigest = myDigest(tasks, me.id, "whatsapp");
+  const myNumber = channels?.whatsapp_number ?? null;
 
   return (
     <>
@@ -85,7 +102,7 @@ export default async function Approvals({
         title="Approvals"
         description="What your AI team wants to do next. Nothing here goes ahead without your yes. If it changes after you approve, it must ask again, and each request expires after 48 hours."
       />
-      <nav aria-label="Approval status" className="mos-segmented mb-6">
+      <nav aria-label="Approval status" className="mos-segmented mos-segmented-wrap mb-6">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
@@ -155,6 +172,62 @@ export default async function Approvals({
             )}
           </Card>
         ) : null}
+        {offerWhatsApp ? (
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
+              <div>
+                <h2 className="font-medium">Get this list on WhatsApp</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {whatsappDigest && myNumber
+                    ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
+                    : myNumber
+                      ? `Your number ${myNumber} is saved. Choose a time, and one message comes on each day that something waits for your yes.`
+                      : "One WhatsApp message on each day that something waits for your yes, with a button that opens this list after you sign in. It says how many requests wait, never what they are."}
+                </p>
+              </div>
+            </div>
+            {myNumber ? (
+              <>
+                {whatsappDigest ? (
+                  <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                    Change the time or turn it off
+                  </Link>
+                ) : (
+                  <ActionForm
+                    action={whatsappMeDaily.bind(null, org, brand)}
+                    submitLabel="Message me every day"
+                    className="flex flex-wrap items-end gap-3"
+                  >
+                    <Field id="whatsapp-digest-time" label="At what time">
+                      <Input id="whatsapp-digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                    </Field>
+                  </ActionForm>
+                )}
+                <ActionForm
+                  action={removeMyNumber.bind(null, org, brand)}
+                  submitLabel="Remove my number"
+                  variant="secondary"
+                  className="flex flex-col gap-2"
+                />
+              </>
+            ) : (
+              <ActionForm
+                action={saveMyNumber.bind(null, org, brand)}
+                submitLabel="Save my number"
+                className="flex flex-col gap-3"
+              >
+                <Field id="whatsapp-number" label="Your WhatsApp number" hint="With the country code, such as +91 98765 43210.">
+                  <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
+                </Field>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4" />
+                  Yes, send me this daily message on WhatsApp at this number. I can remove my number here at any time.
+                </label>
+              </ActionForm>
+            )}
+          </Card>
+        ) : null}
         {approvals.length >= SHOWN_MAX ? (
           <InlineAlert
             tone="warning"
@@ -166,8 +239,9 @@ export default async function Approvals({
           const label = actionName(request.action_type);
           const content = [
             ...contentEntries(request.payload),
-            ...contentEntries(request.target_ref).map(([k, v]): [string, string] => [`target ${k}`, v]),
+            ...contentEntries(request.target_ref),
           ];
+          const references = referenceEntries(request.payload, request.target_ref);
           return (
             <Card key={a.id} role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -179,7 +253,7 @@ export default async function Approvals({
               </div>
               <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
                 <dt className="text-fg-muted">Asked by</dt>
-                <dd>{requesterLabel(request.requester_type, request.requester_ref, me.id)}</dd>
+                <dd>{askedBy(request, me.id, members)}</dd>
                 {request.estimated_cost_minor !== null && request.currency ? (
                   <>
                     <dt className="text-fg-muted">Estimated cost</dt>
@@ -190,7 +264,7 @@ export default async function Approvals({
                 <dd>
                   <ul>
                     {request.reasons.map((r) => (
-                      <li key={`${r.step}-${r.code}`}>{r.message}</li>
+                      <li key={`${r.step}-${r.code}`}>{reasonText(r)}</li>
                     ))}
                   </ul>
                 </dd>
@@ -226,12 +300,14 @@ export default async function Approvals({
                   </>
                 ) : null}
               </dl>
-              <section aria-label="Content to approve" className="rounded-md border border-border p-3">
+              {/* A heading and spacing, not a second box inside the card (owner rule). */}
+              <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
                 <h3 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h3>
+                {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
                 <dl className="flex flex-col gap-2 text-sm">
-                  {content.map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="text-[12px] uppercase tracking-wide text-fg-muted">{k}</dt>
+                  {content.map(([k, v], i) => (
+                    <div key={`${k}-${i}`}>
+                      <dt className="text-[12px] font-medium text-fg-muted">{k}</dt>
                       <dd className="whitespace-pre-wrap break-words">{v}</dd>
                     </div>
                   ))}
@@ -239,28 +315,31 @@ export default async function Approvals({
               </section>
               <Disclosure>
                 <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
-                  <dt className="text-fg-muted">Action</dt>
-                  <dd className="font-mono text-[12px]">{request.action_type}</dd>
                   <dt className="text-fg-muted">Department</dt>
                   <dd>{departmentName(request.department)}</dd>
                   {request.channel ? (
                     <>
                       <dt className="text-fg-muted">Channel</dt>
-                      <dd>{request.channel}</dd>
-                    </>
-                  ) : null}
-                  {request.requester_type === "agent" ? (
-                    <>
-                      <dt className="text-fg-muted">AI team member</dt>
-                      <dd className="font-mono text-[12px]">{request.requester_ref}</dd>
+                      <dd>{channelName(request.channel)}</dd>
                     </>
                   ) : null}
                   <dt className="text-fg-muted">Asked</dt>
                   <dd>{when(a.created_at)}</dd>
                   <dt className="text-fg-muted">Who may decide</dt>
-                  <dd className="font-mono text-[12px]">{a.required_permission}</dd>
-                  <dt className="text-fg-muted">Content fingerprint</dt>
-                  <dd className="font-mono text-[12px] break-all">{a.payload_hash}</dd>
+                  <dd>{whoMayDecide(a.required_permission)}</dd>
+                  {references.map(([k, v], i) => (
+                    <Fragment key={`${k}-${i}`}>
+                      <dt className="text-fg-muted">{k}</dt>
+                      <dd className="break-all">{v}</dd>
+                    </Fragment>
+                  ))}
+                  <dt className="text-fg-muted">Check code</dt>
+                  <dd className="break-all">
+                    {a.payload_hash}
+                    <span className="block text-fg-muted">
+                      Made from exactly what you approve. If anything in it changes, the code changes and it must ask again.
+                    </span>
+                  </dd>
                 </dl>
               </Disclosure>
               {a.status === "pending" && !canDecide ? (
@@ -276,12 +355,13 @@ export default async function Approvals({
               ) : null}
               {a.status === "pending" && canDecide && !mine(a) ? (
                 <div className="grid gap-3 sm:grid-cols-2">
+                  {/* Both fields carry a hint line, so the two buttons sit on one line. */}
                   <ActionForm
                     action={decideApproval.bind(null, org, brand, a.id, "approve")}
                     submitLabel="Approve"
                     className="flex flex-col gap-2"
                   >
-                    <Field id={`approve-${a.id}`} label="Comment (optional)">
+                    <Field id={`approve-${a.id}`} label="Comment (optional)" hint="Shown with the decision.">
                       <Input id={`approve-${a.id}`} name="comment" maxLength={1000} />
                     </Field>
                   </ActionForm>
@@ -292,7 +372,14 @@ export default async function Approvals({
                     className="flex flex-col gap-2"
                   >
                     <Field id={`reject-${a.id}`} label="Reason" hint="The AI and the team see why.">
-                      <Input id={`reject-${a.id}`} name="comment" maxLength={1000} required />
+                      <Input
+                        id={`reject-${a.id}`}
+                        name="comment"
+                        maxLength={1000}
+                        required
+                        pattern=".*\S.*"
+                        title="Write why you are rejecting it."
+                      />
                     </Field>
                   </ActionForm>
                 </div>

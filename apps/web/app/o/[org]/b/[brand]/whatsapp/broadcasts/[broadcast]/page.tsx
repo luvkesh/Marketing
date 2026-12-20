@@ -90,7 +90,12 @@ export default async function BroadcastPage({
           <span data-testid="broadcast-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated WhatsApp, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? (
+            <>
+              <Badge tone="warning">Demo data</Badge>
+              <span className="text-[13px] text-fg-muted">Simulated WhatsApp, sample contacts</span>
+            </>
+          ) : null}
         </div>
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
@@ -186,13 +191,15 @@ export default async function BroadcastPage({
                   ? "Nothing to send, so nothing is held."
                   : `It can cost at most ${formatMinor(preflight.most_minor, preflight.currency)}, held in your budgets before anything goes.`}
               </li>
-              <li className="text-[13px] text-fg-muted">
-                Sent by {preflight.send_until}
-                {preflight.messaging_limit !== null
-                  ? ` (${count(preflight.messaging_limit)} people a day at most)`
-                  : ""}
-                ; Meta may deliver and charge messages until {preflight.reserved_until}.
-              </li>
+              {preflight.audience > 0 ? (
+                <li className="text-[13px] text-fg-muted">
+                  Sent by {dayLabel(preflight.send_until)}
+                  {preflight.messaging_limit !== null
+                    ? ` (${count(preflight.messaging_limit)} people a day at most)`
+                    : ""}
+                  ; Meta may deliver and charge messages until {dayLabel(preflight.reserved_until)}.
+                </li>
+              ) : null}
             </ul>
           ) : (
             <InlineAlert tone="warning" title="What sending would find could not be read: is the account connected?" />

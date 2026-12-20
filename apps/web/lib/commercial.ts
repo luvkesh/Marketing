@@ -105,8 +105,10 @@ export function aiLine(a: { currency: string; cost_minor: number; calls: number 
   return `${formatMinor(a.cost_minor, a.currency)} for ${n} AI ${a.calls === 1 ? "request" : "requests"}`;
 }
 
-/** "1 new, 3 returning" with orders that name no customer, if any. */
+/** "1 new, 3 returning" with orders that name no customer, if any; with no orders, says so. */
 export function customersLine(c: Commercial["customers"]): string {
+  // No orders at all: missing, not "0 new, 0 returning".
+  if (c.new + c.returning + c.orders_without_customer === 0) return "not known, no orders in these days";
   const base = `${count(c.new)} new, ${count(c.returning)} returning`;
   return c.orders_without_customer ? `${base}; ${count(c.orders_without_customer)} orders name no customer` : base;
 }

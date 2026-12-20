@@ -32,6 +32,7 @@ import { formatMetric } from "@/lib/metrics";
 import { inZone } from "@/lib/publishing";
 
 import { cancelCampaign, sendCampaign, sendTest } from "../actions";
+import { count } from "@/lib/numbers";
 
 export const dynamic = "force-dynamic";
 
@@ -120,7 +121,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
                 </th>
                 {halves.map((h) => (
                   <td key={h.variant} className="px-3 py-2 tabular-nums">
-                    {Number(h[r.key]).toLocaleString("en-IN")}
+                    {count(Number(h[r.key]))}
                   </td>
                 ))}
               </tr>
@@ -238,7 +239,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               ) : null}
               <dt className="text-fg-muted">Recipients</dt>
               <dd data-testid="campaign-counts">
-                {row.recipient_count.toLocaleString("en-IN")}: {countsLine(row.counts)}
+                {count(row.recipient_count)}: {countsLine(row.counts)}
               </dd>
               <dt className="text-fg-muted">Sent in batches</dt>
               <dd>{row.batches}</dd>
@@ -296,7 +297,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <span className="min-w-0 break-words">{domain.label}</span>
             </li>
             <li data-testid="campaign-audience">
-              {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
+              {count(preflight.audience)} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
               email now.
             </li>
           </ul>

@@ -15,7 +15,8 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "mos-track inline-flex w-fit items-center gap-1 rounded-full p-1",
+        // Wraps on a narrow screen so every tab stays in view; 20 px corners read as a pill on one line.
+        "mos-track inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-[1.25rem] p-1",
         className,
       )}
       {...props}
@@ -34,7 +35,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-fg-muted",
+        "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-fg-muted",
         "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg",
         "data-[state=active]:bg-surface-raised data-[state=active]:text-fg data-[state=active]:shadow-sm",
         "disabled:pointer-events-none disabled:opacity-50",

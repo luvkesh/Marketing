@@ -1,4 +1,5 @@
 import type { Schemas } from "@mos/api-client";
+import { count } from "@/lib/numbers";
 
 type Grant = Schemas["GrantOut"];
 type Entry = Schemas["CreditEntryOut"];
@@ -22,7 +23,6 @@ export const GRANT_LABEL: Record<Grant["source"], string> = {
   adjustment: "Added by support",
 };
 
-const count = (n: number) => n.toLocaleString("en-IN");
 
 /** "1,980 credits" / "1 credit". */
 export function creditsText(n: number): string {

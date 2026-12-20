@@ -10,6 +10,7 @@ import { conclusionText, points, slugFrom, testStatus } from "@/lib/page-tests";
 import { inZone } from "@/lib/publishing";
 
 import { addVariant, createPageTest, endPageTest, startPageTest } from "./actions";
+import { count } from "@/lib/numbers";
 
 type PageTest = components["schemas"]["PageTestOut"];
 type Metric = components["schemas"]["ResultsOut"]["pages"][number]["rate"];
@@ -280,7 +281,7 @@ function TestItem({
               </ul>
             ) : null}
             {results.required_sessions ? (
-              <p className="text-fg-muted">Each page needs {results.required_sessions.toLocaleString("en-IN")} visits for a fair answer.</p>
+              <p className="text-fg-muted">Each page needs {count(results.required_sessions)} visits for a fair answer.</p>
             ) : null}
           </div>
         ) : null}

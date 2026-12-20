@@ -21956,6 +21956,11 @@ export interface components {
             /** Brand Name */
             brand_name: string;
             /**
+             * Country
+             * @default IN
+             */
+            country: string;
+            /**
              * Default Currency
              * @default INR
              */
@@ -21970,6 +21975,8 @@ export interface components {
         };
         /** OrganizationOut */
         OrganizationOut: {
+            /** Country */
+            country: string;
             /** Data Realm */
             data_realm: string;
             /** Default Currency */
@@ -21990,6 +21997,8 @@ export interface components {
         };
         /** OrganizationUpdate */
         OrganizationUpdate: {
+            /** Country */
+            country?: string | null;
             /** Default Currency */
             default_currency?: string | null;
             /** Legal Name */

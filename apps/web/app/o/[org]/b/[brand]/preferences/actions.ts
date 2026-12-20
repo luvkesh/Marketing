@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 import { api } from "@/lib/api";
+import { callingCode, countryName } from "@/lib/countries";
 import { type FormState, problemState, text } from "@/lib/form";
 import { asLocale, translator } from "@/lib/i18n";
 import { LOCALE_COOKIE } from "@/lib/preferences";
@@ -48,3 +49,23 @@ export async function setCurrency(org: string, brand: string, _prev: FormState, 
   return { ok: t("prefs.currency.saved", { currency: result.data.default_currency }) };
 }
 
+
+/**
+ * The country the organization works from (PATCH /orgs/{id}, `org.update`, recorded in the
+ * activity history). Only countries whose calling code we know are offered. Saved phone
+ * numbers are not changed: the country applies to numbers written from now on.
+ */
+export async function setCountry(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const { locale } = await preferences();
+  const t = translator(locale);
+  const country = text(form, "country").toUpperCase();
+  if (!callingCode(country)) return { error: t("prefs.country.invalid") };
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}", {
+    params: { path: { org_id: org } },
+    body: { country },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}`, "layout");
+  return { ok: t("prefs.country.saved", { country: countryName(result.data.country, locale) }) };
+}

@@ -2,6 +2,9 @@ import { Badge, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mo
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
+
+const CREATED_BY: Record<string, string> = { user: "saved by a person", agent: "written by the AI", system: "made by the app" };
 import { api, data } from "@/lib/api";
 import { human } from "@/lib/objectives";
 import { BUSINESS_MODEL_LABEL, BUSINESS_MODELS } from "@/lib/onboarding";
@@ -30,22 +33,26 @@ export default async function CompanyProfile({
   const base = `/o/${org}/b/${brand}/company`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [current, versions] = await Promise.all([
+  const [current, versions, me] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/versions", path).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Everyone reads the profile; only roles that may change it get working fields.
+  const canWrite = can(roleIn(me, org), "company.write");
   const p = current?.content;
   const compareVersion = Number(compare);
+  // A version that does not exist (an old link) compares nothing; the page still opens.
   const diff =
-    current && compareVersion && compareVersion !== current.version
-      ? data(
+    current && Number.isSafeInteger(compareVersion) && compareVersion > 0 && compareVersion !== current.version
+      ? ((
           await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/diff", {
             params: {
               path: { org_id: org, brand_id: brand },
               query: { from_version: compareVersion, to_version: current.version },
             },
-          }),
-        )
+          })
+        ).data ?? null)
       : null;
 
   return (
@@ -56,6 +63,10 @@ export default async function CompanyProfile({
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <Card>
+          {!canWrite ? (
+            <p className="mb-4 text-[13px] text-fg-muted">Owners, admins and marketers change the profile.</p>
+          ) : null}
+          <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">
             <div className="grid gap-4 md:grid-cols-2">
               <Field id="legal_identity" label="Registered company name">
@@ -113,6 +124,7 @@ export default async function CompanyProfile({
               </div>
             </Disclosure>
           </ActionForm>
+          </fieldset>
         </Card>
         <div className="flex flex-col gap-6">
           <Card>
@@ -128,19 +140,22 @@ export default async function CompanyProfile({
                       {v.is_current ? <Badge tone="success">Current</Badge> : null}
                     </div>
                     <p className="text-[12px] text-fg-muted">
-                      {dateTime(v.created_at, zone)} · {v.created_by_type}
+                      {dateTime(v.created_at, zone)} · {CREATED_BY[v.created_by_type] ?? "saved"}
                     </p>
                     {!v.is_current ? (
                       <div className="flex items-center gap-3">
+                        {/* Restore is a write: shown to the roles that may. */}
                         <Link className="text-[13px] text-accent hover:underline" href={`${base}?compare=${v.version}`}>
                           Compare with current
                         </Link>
-                        <ActionForm
-                          action={restoreVersion.bind(null, org, brand, v.version)}
-                          submitLabel="Restore"
-                          variant="secondary"
-                          className="flex items-center gap-2"
-                        />
+                        {canWrite ? (
+                          <ActionForm
+                            action={restoreVersion.bind(null, org, brand, v.version)}
+                            submitLabel="Restore"
+                            variant="secondary"
+                            className="flex items-center gap-2"
+                          />
+                        ) : null}
                       </div>
                     ) : null}
                   </li>

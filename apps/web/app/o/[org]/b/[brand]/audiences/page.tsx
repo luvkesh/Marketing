@@ -1,20 +1,23 @@
-import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { AudienceFields } from "@/components/audience-fields";
 import { api, data } from "@/lib/api";
 import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
+import { can, roleIn } from "@/lib/roles";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
 
 export default async function Audiences({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/audiences`);
-  const audiences = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [audiences, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canWrite = can(roleIn(me, org), "audience.write");
   return (
     <>
       <PageHeader
@@ -44,24 +47,31 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
                   </div>
                 ))}
               </dl>
-              <details>
-                <summary className="cursor-pointer text-[13px] text-accent">Edit</summary>
-                <div className="mt-3 flex flex-col gap-4">
-                  <ActionForm action={updateAudience.bind(null, org, brand, a.id)} submitLabel="Save changes" variant="secondary">
-                    <AudienceFields id={`edit-${a.id}`} defaults={a} />
-                  </ActionForm>
-                  <ActionForm action={deleteAudience.bind(null, org, brand, a.id)} submitLabel="Delete group" variant="danger" className="flex" />
-                </div>
-              </details>
+              {canWrite ? (
+                <Disclosure label="Edit" openLabel="Hide the edit form">
+                  <div className="mt-3 flex flex-col gap-4">
+                    <ActionForm action={updateAudience.bind(null, org, brand, a.id)} submitLabel="Save changes" variant="secondary">
+                      <AudienceFields id={`edit-${a.id}`} defaults={a} />
+                    </ActionForm>
+                    <Disclosure label="Delete this group" openLabel="Keep this group">
+                      <div className="pt-2">
+                        <ActionForm action={deleteAudience.bind(null, org, brand, a.id)} submitLabel="Yes, delete the group" variant="danger" className="flex" />
+                      </div>
+                    </Disclosure>
+                  </div>
+                </Disclosure>
+              ) : null}
             </Card>
           ))}
         </div>
-        <Card>
-          <h2 className="mb-4 font-medium">New customer group</h2>
-          <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save group" resetOnSuccess>
-            <AudienceFields id="new" />
-          </ActionForm>
-        </Card>
+        {canWrite ? (
+          <Card>
+            <h2 className="mb-4 font-medium">New customer group</h2>
+            <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save group" resetOnSuccess>
+              <AudienceFields id="new" />
+            </ActionForm>
+          </Card>
+        ) : null}
       </div>
     </>
   );

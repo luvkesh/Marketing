@@ -13,12 +13,12 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByRole("button", { name: "Preview" }).click();
 
   const preview = page.getByRole("region", { name: "Preview" });
-  const publish = preview.getByRole("row", { name: /content\.publish/ });
+  const publish = preview.getByRole("row", { name: /Publish content/ });
   await expect(publish).toContainText("All brands · Social posts · every channel");
   await expect(publish).toContainText("Suggest only (L1)");
   await expect(publish).toContainText("Do it after approval (L3)");
   await expect(publish.getByText("Unlocks")).toBeVisible();
-  await expect(preview.getByRole("row", { name: /whatsapp\.broadcast/ })).toBeVisible();
+  await expect(preview.getByRole("row", { name: /Send a WhatsApp broadcast/ })).toBeVisible();
 
   // The box must be ticked; then MFA step-up before anything is saved.
   await preview.getByLabel("Reason").fill("Pilot with approvals");
@@ -29,7 +29,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   // Back on the same preview.
-  await expect(preview.getByRole("row", { name: /content\.publish/ })).toBeVisible();
+  await expect(preview.getByRole("row", { name: /Publish content/ })).toBeVisible();
   await preview.getByLabel("Reason").fill("Pilot with approvals");
   await preview.getByRole("checkbox").check();
   await preview.getByRole("button", { name: "Raise to Ask first (L3)" }).click();
@@ -47,7 +47,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByLabel("Channel", { exact: true }).fill("instagram");
   await page.getByLabel("Level", { exact: true }).selectOption({ label: "Prepare for you (L2)" });
   await page.getByRole("button", { name: "Preview" }).click();
-  await expect(preview.getByRole("row", { name: /content\.publish/ })).toContainText("Prepare for a person (L2)");
+  await expect(preview.getByRole("row", { name: /Publish content/ })).toContainText("Prepare for a person (L2)");
   await expect(preview.getByRole("checkbox")).toHaveCount(0);
   await preview.getByLabel("Reason").fill("Instagram needs a person");
   await preview.getByRole("button", { name: "Change to Prepare for you (L2)" }).click();

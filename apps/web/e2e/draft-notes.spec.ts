@@ -17,7 +17,8 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   await writer.waitForURL(/\/studio\/briefs\//);
   const briefUrl = writer.url();
   await writer.getByRole("button", { name: "Send for review" }).click();
-  await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
+  // In review: the writer may take it back, but only an approver sees Approve.
+  await expect(writer.getByRole("button", { name: "Back to draft" })).toBeVisible();
   await owner.goto(briefUrl);
   await owner.getByRole("button", { name: "Approve brief" }).click();
   await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();

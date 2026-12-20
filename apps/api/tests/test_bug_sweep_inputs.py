@@ -108,3 +108,16 @@ def test_a_product_file_names_the_line_with_a_long_value_or_a_bad_price() -> Non
 def test_a_product_file_without_its_columns_names_them_in_words() -> None:
     result = parse_products_csv("price\n10\n", "INR")
     assert result.errors == [{"line": 1, "error": "missing columns: name, sku"}]
+
+
+def test_a_made_up_currency_code_is_refused_where_money_comes_in() -> None:
+    from mos.core.money import KNOWN_CURRENCIES, known_currency
+
+    assert {"INR", "USD", "EUR", "JPY", "AED"} <= KNOWN_CURRENCIES
+    assert known_currency("INR") == "INR"
+    for code in ("XYZ", "ABC", "QQQ"):
+        with pytest.raises(ValueError, match="not a currency code"):
+            known_currency(code)
+    with pytest.raises(ValidationError):
+        MarketIn(country="IN", currency="XYZ")
+    assert MarketIn(country="IN", currency="INR").currency == "INR"

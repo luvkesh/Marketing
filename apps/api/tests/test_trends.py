@@ -140,7 +140,7 @@ async def test_rising_and_emerging_queries_name_their_numbers(
     assert (rising["position"], rising["previous_position"]) == ("8.0", "8.0")
     assert rising["evidence"] == (
         "Search Console impressions for “goa monsoon packages” rose 150% week over week: "
-        "140 from 2026-10-01 to 2026-10-07, 350 from 2026-10-08 to 2026-10-14 and 14 clicks."
+        "140 from 1 Oct 2026 to 7 Oct 2026, 350 from 8 Oct 2026 to 14 Oct 2026 and 14 clicks."
     )
     assert (emerging["term"], emerging["kind"]) == ("kedarnath helicopter booking", "emerging")
     # Not listed the week before: unknown, never zero.

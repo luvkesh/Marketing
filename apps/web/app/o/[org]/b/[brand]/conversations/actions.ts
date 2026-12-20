@@ -85,6 +85,25 @@ export async function dismissThread(
   return { ok: "Dismissed." };
 }
 
+/** Brings a thread that was set aside (dismissed) back to the new threads. */
+export async function restoreThread(
+  org: string,
+  brand: string,
+  thread: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const path = root(org, brand);
+  const client = await api(path);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}/status", {
+    params: { path: { org_id: org, brand_id: brand, thread_id: thread } },
+    body: { status: "new" },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path, "layout");
+  return { ok: "Back with the new threads." };
+}
+
 /** A person's draft reply; the checks run as it is saved. */
 export async function writeDraft(
   org: string,

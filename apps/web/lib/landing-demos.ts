@@ -17,6 +17,15 @@ export type Business = {
   season: string;
   proof: string;
   question: string;
+  /** The made-up business's name and handle, shown on its example posts. */
+  brand: string;
+  handle: string;
+  /** What a buyer taps on a post, in this trade's own words. */
+  buy: string;
+  /** One big word for poster-style posts. */
+  word: string;
+  /** A joined carousel: one wide picture and words that run on from slide to slide. */
+  carousel: { headline: string; slides: readonly string[]; alt: string };
 };
 
 export const BUSINESSES: Business[] = [
@@ -27,6 +36,11 @@ export const BUSINESSES: Business[] = [
     season: "the long weekend",
     proof: "a traveller's story",
     question: "When is the best time to visit Kerala?",
+    brand: "Sunrise Holidays",
+    handle: "sunriseholidays",
+    buy: "Book your trip",
+    word: "Escape",
+    carousel: { headline: "Long weekend alert", slides: ["Loooooo", "oooooo", "ngggg", "Weekend", "Alert"], alt: "The Kerala backwaters at sunset, a houseboat, a canoe and palm trees, across five slides" },
   },
   {
     id: "hotel",
@@ -35,6 +49,11 @@ export const BUSINESSES: Business[] = [
     season: "New Year's Eve",
     proof: "a guest's story",
     question: "Is breakfast included?",
+    brand: "Hill View Hotel",
+    handle: "hillviewhotel",
+    buy: "Book your stay",
+    word: "Winter",
+    carousel: { headline: "Cosy winter nights ahead", slides: ["Coooo", "oooozy", "Winter", "Nights", "Ahead"], alt: "A warm-lit hill hotel, a fire pit terrace and snowy peaks at dusk, across five slides" },
   },
   {
     id: "boutique",
@@ -43,6 +62,11 @@ export const BUSINESSES: Business[] = [
     season: "wedding season",
     proof: "a customer's look",
     question: "How do I pick the right size?",
+    brand: "Rang Boutique",
+    handle: "rangboutique",
+    buy: "Shop the look",
+    word: "Festive",
+    carousel: { headline: "Shaadi season looks are in", slides: ["Shaaaa", "aaaadi", "Season", "Looks", "Are in"], alt: "Five festive outfits in magenta, emerald, saffron, blue and gold, one on each slide" },
   },
   {
     id: "salon",
@@ -51,6 +75,11 @@ export const BUSINESSES: Business[] = [
     season: "the festive rush",
     proof: "a before and after",
     question: "How early should I book?",
+    brand: "Glow Studio",
+    handle: "glowstudio",
+    buy: "Book a slot",
+    word: "Bridal",
+    carousel: { headline: "Glow up for the big day", slides: ["Glooo", "ooooow", "Up for", "The big", "Day"], alt: "A bride having her makeup done in a softly lit salon, across five slides" },
   },
 ];
 
@@ -61,49 +90,125 @@ export const GOALS: { id: GoalId; label: string }[] = [
 ];
 
 /** Which of the business's example pictures a post goes out with; none for work that is not a post. */
-export type PicKind = "offer" | "season" | "proof" | "guide" | "deal" | "ad";
+/** `pano` is the wide picture a joined carousel runs across. */
+export type PicKind = "offer" | "season" | "proof" | "guide" | "deal" | "ad" | "team" | "chat" | "pano";
 
 /** An example picture: made-up photos for the example plan only, never a customer's work. */
 export type PlanPicture = { src: string; alt: string };
 
-export type PlanItem = { day: number; channel: string; title: string; why: string; picture?: PlanPicture };
+/**
+ * How the words sit on the picture, like a designer would set them (owner, 2026-12-20: "fancy
+ * post on the images that merge with the image well. Like great pieces of arts"): an italic
+ * serif title, a giant word printed into the photo, an outlined word, or a handwritten note.
+ */
+export type PostLook = "serif" | "poster" | "outline" | "hand";
 
-type Template = { day: number; channel: string; title: (b: Business) => string; why: string; pic?: PicKind };
+/** The finished post as it goes out: words on the picture and the button under it. */
+export type PlanPost = { headline: string; line: string; cta: string; look: PostLook; word?: string };
+
+/** A post can be one picture, a joined carousel or a short reel. */
+export type PostFormat = "post" | "carousel" | "reel";
+
+export type PlanItem = {
+  day: number;
+  channel: string;
+  title: string;
+  why: string;
+  picture?: PlanPicture;
+  post?: PlanPost;
+  brand: string;
+  handle: string;
+  /** The business's profile picture on its posts. */
+  avatar: string;
+  format: PostFormat;
+  /** A carousel's slides, in order; the picture runs across all of them. */
+  slides?: readonly string[];
+  /** A reel's scenes: a picture and the caption over it. */
+  scenes?: { picture: PlanPicture; caption: string }[];
+};
+
+type Template = {
+  day: number;
+  channel: string;
+  title: (b: Business) => string;
+  why: string;
+  pic?: PicKind;
+  post?: (b: Business) => PlanPost;
+  format?: PostFormat;
+  /** A reel: its scenes after the first (the first is `pic`), with every caption. */
+  reel?: { more: PicKind[]; captions: (b: Business) => string[] };
+};
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const TEMPLATES: Record<GoalId, Template[]> = {
   sales: [
-    { day: 2, channel: "Instagram", title: (b) => `Spotlight: ${b.offer}`, why: "Puts what you sell in front of people first.", pic: "offer" },
-    { day: 5, channel: "Email", title: (b) => `${cap(b.offer)}, for people who bought before`, why: "Past buyers are the likeliest to buy again.", pic: "deal" },
-    { day: 9, channel: "WhatsApp", title: (b) => `Early word on ${b.season}`, why: "Reaches people who agreed to hear from you.", pic: "season" },
-    { day: 13, channel: "Instagram", title: (b) => `${cap(b.proof)}`, why: "Proof from a real customer, with their permission.", pic: "proof" },
-    { day: 18, channel: "Website", title: (b) => `A page for ${b.season}`, why: "Gives every post and ad one place to send people.", pic: "guide" },
-    { day: 23, channel: "Ads", title: (b) => `${cap(b.offer)}, inside your budget limit`, why: "Paid reach, capped at the amount you set.", pic: "ad" },
-    { day: 27, channel: "Email", title: () => "Last call before the month ends", why: "A reminder for people who looked and left.", pic: "offer" },
+    { day: 2, channel: "Instagram", title: (b) => `Spotlight: ${b.offer}`, why: "Puts what you sell in front of people first.", pic: "offer", post: (b) => ({ headline: cap(b.offer), line: "Picked for this month", cta: b.buy, look: "serif" }) },
+    { day: 5, channel: "Email", title: (b) => `${cap(b.offer)}, for people who bought before`, why: "Past buyers are the likeliest to buy again.", pic: "deal", post: (b) => ({ headline: "Welcome back", line: `${cap(b.offer)}, saved for you first`, cta: b.buy, look: "hand" }) },
+    { day: 9, channel: "WhatsApp", title: (b) => `Early word on ${b.season}`, why: "Reaches people who agreed to hear from you.", pic: "season", post: (b) => ({ headline: `${cap(b.season)} is coming`, line: "Be the first to plan it", cta: "Reply to book", look: "poster", word: "Soon" }) },
+    {
+      day: 13,
+      channel: "Instagram",
+      title: (b) => `Reel: ${b.proof}`,
+      why: "Proof from a real customer, with their permission.",
+      pic: "proof",
+      format: "reel",
+      reel: { more: ["offer", "ad"], captions: (b) => [cap(b.proof), cap(b.offer), "Your turn next"] },
+      post: (b) => ({ headline: cap(b.proof), line: "Shared with their permission", cta: b.buy, look: "poster" }),
+    },
+    {
+      day: 16,
+      channel: "Instagram",
+      title: (b) => `Carousel: ${b.carousel.headline.toLowerCase()}`,
+      why: "Five slides that join into one picture keep people swiping.",
+      pic: "pano",
+      format: "carousel",
+      post: (b) => ({ headline: b.carousel.headline, line: "Swipe to the end", cta: b.buy, look: "poster" }),
+    },
+    { day: 18, channel: "Website", title: (b) => `A page for ${b.season}`, why: "Gives every post and ad one place to send people.", pic: "ad", post: (b) => ({ headline: `${cap(b.season)}, all on one page`, line: "Everything you need to decide", cta: b.buy, look: "serif" }) },
+    { day: 23, channel: "Ads", title: (b) => `${cap(b.offer)}, inside your budget limit`, why: "Paid reach, capped at the amount you set.", pic: "deal", post: (b) => ({ headline: cap(b.offer), line: "Made for people near you", cta: b.buy, look: "outline", word: b.word }) },
+    { day: 27, channel: "Email", title: () => "Last call before the month ends", why: "A reminder for people who looked and left.", pic: "season", post: (b) => ({ headline: "Last call", line: `${cap(b.offer)}, before the month ends`, cta: b.buy, look: "poster", word: "Last call" }) },
   ],
   enquiries: [
-    { day: 1, channel: "Website", title: (b) => `Answer page: "${b.question}"`, why: "The question people ask most, answered on your site.", pic: "guide" },
-    { day: 4, channel: "Instagram", title: (b) => `Ask us anything about ${b.offer}`, why: "Invites the questions that turn into enquiries.", pic: "offer" },
-    { day: 8, channel: "WhatsApp", title: () => "Message us, with one tap", why: "The shortest road from interest to a conversation.", pic: "deal" },
-    { day: 12, channel: "Facebook", title: (b) => `${cap(b.proof)}`, why: "Shows what happens after someone gets in touch.", pic: "proof" },
-    { day: 16, channel: "Email", title: (b) => `Planning for ${b.season}? Start here`, why: "Arrives early, while people are still deciding.", pic: "season" },
-    { day: 21, channel: "Ads", title: () => "Enquiry ad, inside your budget limit", why: "Paid reach, capped at the amount you set.", pic: "ad" },
-    { day: 26, channel: "Instagram", title: (b) => `Three things to know about ${b.offer}`, why: "Clears doubts before they stop an enquiry.", pic: "offer" },
+    { day: 1, channel: "Website", title: (b) => `Answer page: "${b.question}"`, why: "The question people ask most, answered on your site.", pic: "guide", post: (b) => ({ headline: b.question, line: "Answered by our team", cta: "Read the answer", look: "serif" }) },
+    { day: 4, channel: "Instagram", title: (b) => `Ask us anything about ${b.offer}`, why: "Invites the questions that turn into enquiries.", pic: "team", post: (b) => ({ headline: `Ask us about ${b.offer}`, line: "A real person replies", cta: "Send a message", look: "hand" }) },
+    { day: 8, channel: "WhatsApp", title: () => "Message us, with one tap", why: "The shortest road from interest to a conversation.", pic: "chat", post: () => ({ headline: "Questions? Just message us", line: "One tap, no forms", cta: "Message us", look: "poster", word: "Hello" }) },
+    { day: 12, channel: "Facebook", title: (b) => `${cap(b.proof)}`, why: "Shows what happens after someone gets in touch.", pic: "proof", post: (b) => ({ headline: "It started with one question", line: cap(b.proof), cta: "Ask us yours", look: "serif" }) },
+    { day: 16, channel: "Email", title: (b) => `Planning for ${b.season}? Start here`, why: "Arrives early, while people are still deciding.", pic: "guide", post: (b) => ({ headline: `Planning for ${b.season}?`, line: "Tell us what you have in mind", cta: "Get in touch", look: "hand" }) },
+    { day: 21, channel: "Ads", title: () => "Enquiry ad, inside your budget limit", why: "Paid reach, capped at the amount you set.", pic: "chat", post: (b) => ({ headline: "Talk to us before you decide", line: `Advice on ${b.offer}, from our team`, cta: "Send a message", look: "outline", word: "Ask" }) },
+    {
+      day: 26,
+      channel: "Instagram",
+      title: (b) => `Reel: three things to know about ${b.offer}`,
+      why: "Clears doubts before they stop an enquiry.",
+      pic: "team",
+      format: "reel",
+      reel: { more: ["guide", "chat"], captions: (b) => ["Three things to know", `About ${b.offer}`, "Ask us the fourth"] },
+      post: (b) => ({ headline: `Three things to know about ${b.offer}`, line: "Ask us the fourth", cta: "Ask a question", look: "poster" }),
+    },
   ],
   visits: [
-    { day: 2, channel: "Website", title: (b) => `Guide: "${b.question}"`, why: "A page written for a search people already make.", pic: "guide" },
-    { day: 6, channel: "Website", title: (b) => `Everything about ${b.offer}`, why: "One strong page instead of five thin ones.", pic: "offer" },
-    { day: 10, channel: "Instagram", title: () => "A teaser that links to the guide", why: "Social sends readers to the page that keeps them.", pic: "ad" },
-    { day: 14, channel: "Website", title: (b) => `Getting ready for ${b.season}`, why: "Published early, so search engines find it in time.", pic: "season" },
-    { day: 19, channel: "Email", title: () => "This month's most-read page", why: "Brings back people who already know you.", pic: "deal" },
+    { day: 2, channel: "Website", title: (b) => `Guide: "${b.question}"`, why: "A page written for a search people already make.", pic: "guide", post: (b) => ({ headline: b.question, line: "Our full guide", cta: "Read the guide", look: "serif" }) },
+    { day: 6, channel: "Website", title: (b) => `Everything about ${b.offer}`, why: "One strong page instead of five thin ones.", pic: "offer", post: (b) => ({ headline: `Everything about ${b.offer}`, line: "One page, all you need", cta: "Read more", look: "outline", word: b.word }) },
+    {
+      day: 10,
+      channel: "Instagram",
+      title: () => "Reel: a teaser that links to the guide",
+      why: "Social sends readers to the page that keeps them.",
+      pic: "ad",
+      format: "reel",
+      reel: { more: ["season", "guide"], captions: (b) => ["New on our site", `The guide to ${b.offer}`, "Link in bio"] },
+      post: (b) => ({ headline: "New on our site", line: `The guide to ${b.offer}`, cta: "Link in bio", look: "poster" }),
+    },
+    { day: 14, channel: "Website", title: (b) => `Getting ready for ${b.season}`, why: "Published early, so search engines find it in time.", pic: "season", post: (b) => ({ headline: `Getting ready for ${b.season}`, line: "Read it before the rush", cta: "Read the guide", look: "poster", word: "Ready" }) },
+    { day: 19, channel: "Email", title: () => "This month's most-read page", why: "Brings back people who already know you.", pic: "deal", post: (b) => ({ headline: "This month's most-read page", line: `All about ${b.offer}`, cta: "Read it", look: "hand" }) },
     { day: 24, channel: "Website", title: () => "Fixes for slow or hard-to-find pages", why: "Drafted for you, live only after checks and your yes." },
-    { day: 28, channel: "Facebook", title: (b) => `${cap(b.proof)}, with a link`, why: "A story that earns the click.", pic: "proof" },
+    { day: 28, channel: "Facebook", title: (b) => `${cap(b.proof)}, with a link`, why: "A story that earns the click.", pic: "proof", post: (b) => ({ headline: `${cap(b.proof)}, in full`, line: "The whole story is on our site", cta: "Read the story", look: "serif" }) },
   ],
 };
 
 /** What each example picture shows (its alt text). The files are public/landing/plan/<business>-<kind>.webp. */
-export const PLAN_PICTURES: Record<BusinessId, Record<PicKind, string>> = {
+export const PLAN_PICTURES: Record<BusinessId, Record<Exclude<PicKind, "pano">, string>> = {
   travel: {
     offer: "A houseboat on the Kerala backwaters at sunset",
     season: "A packed weekend bag and sunglasses on a car seat",
@@ -111,6 +216,8 @@ export const PLAN_PICTURES: Record<BusinessId, Record<PicKind, string>> = {
     guide: "A map of Kerala, a compass and a cup of coffee",
     deal: "A resort pool above the sea in Goa",
     ad: "A couple watching sunrise above the clouds",
+    team: "A travel consultant helping a customer plan a trip",
+    chat: "A phone with trip photos beside a passport",
   },
   hotel: {
     offer: "A cosy hotel room with warm blankets and a view of misty hills",
@@ -119,6 +226,8 @@ export const PLAN_PICTURES: Record<BusinessId, Record<PicKind, string>> = {
     guide: "A breakfast tray in bed with idli, dosa, fruit and coffee",
     deal: "A hotel reception desk with flowers and a brass bell",
     ad: "A calm hotel spa room with candles and orchids",
+    team: "A smiling concierge at the hotel front desk",
+    chat: "A guest with a phone by a window with a mountain view",
   },
   boutique: {
     offer: "A rack of embroidered festive kurtas and lehengas",
@@ -127,6 +236,8 @@ export const PLAN_PICTURES: Record<BusinessId, Record<PicKind, string>> = {
     guide: "A measuring tape beside folded kurtas in different sizes",
     deal: "A gold-embroidered dupatta in a gift box",
     ad: "A boutique window with festive outfits on display",
+    team: "A stylist showing a festive kurta to a customer",
+    chat: "A phone with outfit photos beside fabric swatches",
   },
   salon: {
     offer: "A bride with mehendi and a bouquet of roses",
@@ -135,8 +246,15 @@ export const PLAN_PICTURES: Record<BusinessId, Record<PicKind, string>> = {
     guide: "An open appointment book on the salon's front desk",
     deal: "Makeup brushes, lipsticks and rose petals on marble",
     ad: "A stylist blow-drying a client's long hair",
+    team: "A smiling stylist beside a salon chair",
+    chat: "A client with freshly styled hair smiling at her phone",
   },
 };
+
+const picture = (b: Business, kind: PicKind): PlanPicture => ({
+  src: `/landing/plan/${b.id}-${kind}.webp`,
+  alt: kind === "pano" ? b.carousel.alt : PLAN_PICTURES[b.id][kind],
+});
 
 /** The example month for one kind of business and one goal. */
 export function examplePlan(business: BusinessId, goal: GoalId): PlanItem[] {
@@ -146,7 +264,21 @@ export function examplePlan(business: BusinessId, goal: GoalId): PlanItem[] {
     channel: t.channel,
     title: t.title(b),
     why: t.why,
-    ...(t.pic ? { picture: { src: `/landing/plan/${b.id}-${t.pic}.webp`, alt: PLAN_PICTURES[b.id][t.pic] } } : {}),
+    brand: b.brand,
+    handle: b.handle,
+    avatar: `/landing/plan/${b.id}-offer.webp`,
+    format: t.format ?? "post",
+    ...(t.pic ? { picture: picture(b, t.pic) } : {}),
+    ...(t.post ? { post: t.post(b) } : {}),
+    ...(t.format === "carousel" ? { slides: b.carousel.slides } : {}),
+    ...(t.reel && t.pic
+      ? {
+          scenes: [t.pic, ...t.reel.more].map((kind, i) => ({
+            picture: picture(b, kind),
+            caption: t.reel!.captions(b)[i] ?? "",
+          })),
+        }
+      : {}),
   }));
 }
 
@@ -263,7 +395,7 @@ export const PROOFS: Proof[] = [
     value: "₹212",
     kind: "Calculated",
     source: "Ad spend from your ad accounts, enquiries from your own records",
-    how: "Spend divided by enquiries, for the same days. The sum is shown, so you can check it.",
+    how: "₹59,360 spent ÷ 280 enquiries = ₹212, for the same 28 days. The sum is shown, so you can check it.",
   },
   {
     id: "sales",
@@ -346,8 +478,8 @@ export const SETUP_READING = [
 /** The answers the example fills in from the made-up website. */
 export const SETUP_ANSWERS = [
   { id: "name", label: "Business name", value: "Sunrise Holidays" },
-  { id: "sell", label: "What you sell", value: "Holiday packages to Kerala and Goa" },
-  { id: "who", label: "Who buys", value: "Families and couples planning a break" },
+  { id: "sell", label: "What you sell", value: "Kerala and Goa holidays" },
+  { id: "who", label: "Who buys", value: "Families and couples" },
   { id: "voice", label: "How you sound", value: "Warm and friendly" },
 ] as const;
 

@@ -4,7 +4,7 @@ import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { decisionBody, draftBody } from "@/lib/ads";
+import { changeBody, decisionBody, draftBody } from "@/lib/ads";
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
 
@@ -46,6 +46,11 @@ const ADS_MESSAGES: Record<string, string> = {
 function problem(error: unknown): FormState {
   const state = problemState(error);
   const code = isProblem(error) ? error.code : "";
+  if (code === "currency_mismatch" && isProblem(error)) {
+    // The API names the account's currency ("the ad account spends in USD, not INR").
+    const spends = /spends in ([A-Z]{3})/.exec(typeof error.detail === "string" ? error.detail : "")?.[1];
+    if (spends) return { ...state, error: `This ad account spends in ${spends}. Write the budget in ${spends}.` };
+  }
   return ADS_MESSAGES[code] ? { ...state, error: ADS_MESSAGES[code] } : state;
 }
 
@@ -91,9 +96,32 @@ export async function launchCampaign(org: string, brand: string, campaign: strin
   if (result.error) return problem(result.error);
   revalidatePath(here);
   const c = result.data;
-  if (c.status === "draft") return { error: c.reason ?? "Your rules, AI permissions or budgets did not allow this launch." };
+  // The page shows the stored reason beside the campaign's status; saying it here too would repeat it.
+  if (c.status === "draft") return { error: c.reason ? "Not launched: the reason is shown at the top of the page." : "Your rules, AI permissions or budgets did not allow this launch." };
   if (c.launch_state === "awaiting_approval") return { ok: "Waiting for an approval: it launches once someone approves it." };
   return { ok: "Launching: the platform makes it paused, and it is switched on once that is confirmed." };
+}
+
+/** Changes a draft (its link, budget or days); its checks run again. */
+export async function changeDraft(
+  org: string,
+  brand: string,
+  campaign: string,
+  currency: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const body = changeBody(form, currency);
+  if ("error" in body) return { error: body.error };
+  const here = `${root(org, brand)}/${campaign}`;
+  const client = await api(here);
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", {
+    params: { path: pathOf(org, brand, campaign) },
+    body,
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(here);
+  return { ok: result.data.checks_passed ? "Saved. Every check passes now." : "Saved. Some checks still fail." };
 }
 
 export async function cancelCampaign(org: string, brand: string, campaign: string, _prev: FormState, form: FormData): Promise<FormState> {

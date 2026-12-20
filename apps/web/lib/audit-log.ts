@@ -21,3 +21,12 @@ export function auditActionLabel(action: string): string {
     .join(" ");
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : action;
 }
+
+/** Who did it, for a person's entry: their name, else their email, else "A former member". */
+export function auditPerson(
+  actorId: string | null | undefined,
+  members: readonly { user_id: string; name: string | null; email: string }[],
+): string {
+  const m = actorId ? members.find((x) => x.user_id === actorId) : undefined;
+  return m ? m.name?.trim() || m.email : "A former member";
+}

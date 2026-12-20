@@ -94,7 +94,7 @@ describe("calendar", () => {
       ["2027-01-05", ["a", "b"]],
       ["2027-01-06", ["c"]],
     ]);
-    expect(when(entry({}))).toBe("Tue, 5 Jan 2027, 10:00 (Asia/Kolkata)");
+    expect(when(entry({}))).toBe("Tue, 5 Jan 2027, 10:00 (Kolkata time)");
     expect(placement({ channel: "youtube", format: "short" })).toBe("YouTube short");
     expect(placement({ channel: "email", format: "campaign_email" })).toBe("Email campaign email");
   });

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import type { NavItem } from "@/lib/nav";
+import { announceOpen, closeWhenOtherOpens } from "@/lib/overlays";
 import { KIND_LABEL, MIN_QUERY, matchCount, matchPages, shortcutLabel, step, type PaletteResult } from "@/lib/palette";
 
 const noSubscription = () => () => {};
@@ -85,6 +86,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
     setSearching(false);
     setFailed(false);
     setActive(-1);
+    announceOpen("palette");
     dialog.current?.showModal();
     input.current?.focus();
   };
@@ -101,8 +103,10 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       }
     };
     window.addEventListener("keydown", onKey);
+    const stop = closeWhenOtherOpens("palette", () => dialog.current?.close());
     return () => {
       window.removeEventListener("keydown", onKey);
+      stop();
       cancel();
     };
   }, []);

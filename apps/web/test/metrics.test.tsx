@@ -52,7 +52,8 @@ describe("MetricValue renders every classification", () => {
   it("unavailable is a dash with its reason, never zero", () => {
     const html = render({ value: null, status: "unavailable", classification: "unavailable", reason: "no data for this scope and period" });
     expect(html).toContain("—");
-    expect(html).toContain("Unavailable: no data for this scope and period");
+    // The engine's reason is shown in plain words.
+    expect(html).toContain("Unavailable: No readings for these days.");
     expect(html).not.toMatch(/>0(\.0+)?%?</);
   });
 

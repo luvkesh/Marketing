@@ -59,6 +59,57 @@ describe("landing page interactive examples", () => {
     }
   });
 
+  it("gives each goal its own posts: different words and, nearly always, different pictures", () => {
+    for (const b of BUSINESSES) {
+      const plans = GOALS.map((g) => examplePlan(b.id, g.id));
+      for (const plan of plans) for (const p of plan) if (p.picture) expect(p.post, `${b.id} day ${p.day}`).toBeDefined();
+      for (let i = 0; i < plans.length; i++) {
+        for (let j = i + 1; j < plans.length; j++) {
+          const a = plans[i]!;
+          const c = plans[j]!;
+          const headlines = new Set(a.map((p) => p.post?.headline));
+          expect(c.filter((p) => p.post && headlines.has(p.post.headline)).length).toBeLessThanOrEqual(1);
+        }
+      }
+      // More sales and More enquiries side by side share at most one picture (owner, 2026-12-20:
+      // "more sales and more enquiries are having the same content").
+      const [sales, enquiries] = plans;
+      const salesPics = new Set(sales!.map((p) => p.picture?.src));
+      const shared = new Set(enquiries!.filter((p) => p.picture && salesPics.has(p.picture.src)).map((p) => p.picture!.src));
+      expect(shared.size).toBeLessThanOrEqual(1);
+      for (const p of plans.flat()) if (p.post) expect(JSON.stringify(p.post)).not.toMatch(/₹|\d|guarantee|cheapest|best (deal|price)|\bfree\b/i);
+    }
+  });
+
+  it("sets words on pictures in several designed looks, with a joined carousel and reels", () => {
+    for (const b of BUSINESSES) {
+      for (const g of GOALS) {
+        const plan = examplePlan(b.id, g.id);
+        // At least three different looks a month, and a carousel or a reel in every month.
+        expect(new Set(plan.flatMap((p) => (p.post ? [p.post.look] : []))).size).toBeGreaterThanOrEqual(3);
+        expect(plan.some((p) => p.format !== "post")).toBe(true);
+        for (const p of plan) {
+          if (p.post?.look === "poster" || p.post?.look === "outline") expect(p.post.word ?? p.post.headline).not.toBe("");
+          if (p.format === "reel") {
+            expect(p.scenes).toHaveLength(3);
+            for (const s of p.scenes ?? []) {
+              expect(s.caption.length).toBeGreaterThan(2);
+              expect(s.caption).not.toMatch(/₹|\d|guarantee|cheapest|\bfree\b/i);
+              expect(existsSync(join(__dirname, "..", "public", s.picture.src))).toBe(true);
+            }
+          }
+        }
+      }
+      // The carousel: five slides over one wide picture; a cut word carries on into the next.
+      const carousel = examplePlan(b.id, "sales").find((p) => p.format === "carousel");
+      expect(carousel?.slides).toHaveLength(5);
+      expect(carousel?.picture?.src).toBe(`/landing/plan/${b.id}-pano.webp`);
+      const slides = carousel?.slides ?? [];
+      expect(slides.slice(1).some((w) => /^[a-z]/.test(w))).toBe(true);
+      expect(/^[A-Z]/.test(slides[0] ?? "")).toBe(true);
+    }
+  });
+
   it("has a different draft for every voice and channel, with no prices or promises", () => {
     const all = TONES.flatMap((t) => FORMATS.map((f) => VOICE_SAMPLES[t.id][f.id]));
     expect(new Set(all).size).toBe(TONES.length * FORMATS.length);
@@ -93,6 +144,16 @@ describe("landing page interactive examples", () => {
     expect(missing).toHaveLength(1);
     for (const p of missing) expect(p.value).not.toMatch(/\d/);
     for (const p of PROOFS) expect(p.source.length * p.how.length).toBeGreaterThan(0);
+  });
+
+  it("shows the working for a calculated number, and the working adds up", () => {
+    for (const p of PROOFS.filter((x) => x.kind === "Calculated")) {
+      const m = /₹([\d,]*\d) spent ÷ ([\d,]*\d) enquiries = ₹([\d,]*\d)/.exec(p.how);
+      expect(m, p.id).not.toBeNull();
+      const [spend, count, result] = [m?.[1], m?.[2], m?.[3]].map((n) => Number((n ?? "").replaceAll(",", "")));
+      expect(Math.round((spend ?? 0) / (count ?? 1))).toBe(result);
+      expect(p.value).toBe(`₹${m?.[3] ?? ""}`);
+    }
   });
 
   it("keeps replies with a person in every mode", () => {

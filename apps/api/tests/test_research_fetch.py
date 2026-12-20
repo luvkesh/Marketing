@@ -293,6 +293,9 @@ async def test_network_failures_are_worth_retrying() -> None:
         ("https://example.test:8443/", "port_not_allowed"),
         ("http://example.test:22/", "port_not_allowed"),
         ("https:///no-host", "invalid_url"),
+        ("https://exa mple.com/", "invalid_url"),
+        ("https://exa%20mple.com/", "invalid_url"),
+        ("https://[::zz]/", "invalid_url"),
     ],
 )
 def test_only_plain_public_web_urls_are_taken(url: str, code: str) -> None:

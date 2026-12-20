@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { entryFields, type EntryStatus } from "@/lib/calendar";
+import { dayLabel } from "@/lib/periods";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/calendar`;
@@ -37,6 +38,27 @@ export async function editEntry(
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
   return { ok: result.data.version === version ? "Nothing changed." : `Saved as version ${result.data.version}.` };
+}
+
+/** Moves an entry to another day at the same time (dragged on the month view). The reason is
+ * kept in the entry's history like any other change; the API checks the day against the
+ * campaign's dates and the entry's version. */
+export async function rescheduleEntry(
+  org: string,
+  brand: string,
+  entry: string,
+  version: number,
+  plannedLocal: string,
+): Promise<FormState> {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(plannedLocal)) return { error: "That day could not be read." };
+  const client = await api(base(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", {
+    params: { path: { ...path(org, brand), entry_id: entry } },
+    body: { version, planned_local: plannedLocal, reason: "Moved on the calendar" },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: `"${result.data.topic}" moved to ${dayLabel(plannedLocal.slice(0, 10))}.` };
 }
 
 const MOVED: Record<EntryStatus, string> = {

@@ -44,8 +44,16 @@ export function oneOf<T extends string>(value: string, allowed: readonly T[], fa
   return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
+/** Keys whose plain name is more than the key with spaces. */
+const HUMAN: Record<string, string> = {
+  cac_reduction: "Lower cost per new customer",
+  lead_generation: "More enquiries",
+  retention: "Keep customers coming back",
+  search_visibility: "Show up in search",
+};
+
 export const human = (s: string): string =>
-  s.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+  HUMAN[s] ?? s.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 
 /**
  * A target, starting point or floor as people read it: "2.5%", "₹1,200", "40". Stored

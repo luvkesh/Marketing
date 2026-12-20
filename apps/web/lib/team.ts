@@ -19,8 +19,8 @@ export const ROLES: readonly { value: Role; label: string; hint: string }[] = [
   { value: "owner", label: "Owner", hint: "Everything, including deleting the organization and budgets." },
   { value: "admin", label: "Admin", hint: "Everything except deleting the organization and budgets." },
   { value: "marketer", label: "Marketer", hint: "Edits company and brand content, runs publishing and ads." },
-  { value: "approver", label: "Approver", hint: "Decides approvals, approves claims and facts, reads the audit log." },
-  { value: "analyst", label: "Analyst", hint: "Manages data sources and uploads, reads the audit log." },
+  { value: "approver", label: "Approver", hint: "Decides approvals, approves statements and facts, reads the activity history." },
+  { value: "analyst", label: "Analyst", hint: "Manages data sources and uploads, reads the activity history." },
   { value: "viewer", label: "Viewer", hint: "Reads everything, changes nothing." },
 ];
 

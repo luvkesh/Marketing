@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from temporalio.client import Client
 from temporalio.worker import Worker
 
+from mos.connectors.notices import NoticeSender, SesSender, sender_for
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
@@ -89,6 +90,7 @@ from mos.orchestration.activities import (
     WhatsAppTemplateCheckActivities,
 )
 from mos.orchestration.agent_tasks import AgentServices
+from mos.orchestration.approval_digest import ApprovalDigestActivities, ApprovalDigestWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -168,6 +170,9 @@ class Dependencies:
     tokens: TokenConfig | None = None
     # The connectors pool only: unsubscribe links for email (mos.email.unsubscribe).
     mail: MailConfig | None = None
+    # The connectors pool only: the platform's own sender of notices to a team (the daily
+    # approval digest, mos.connectors.notices). None: no sender is set up.
+    notices: NoticeSender | None = None
     # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
     # and limits for the made video's checks.
     media: MediaGateway | None = None
@@ -264,6 +269,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             VideoGenerationWorkflow,
+            ApprovalDigestWorkflow,
             BrandScanMediaWorkflow,
         ]
         return workflows, [
@@ -399,6 +405,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    digests = ApprovalDigestActivities(deps.maker, deps.store, deps.tokens, deps.notices)
     broadcasts = WhatsAppBroadcastActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
@@ -425,6 +432,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change.attempt,
         campaigns.batch,
         templates.attempt,
+        digests.send,
         broadcasts.batch,
         launches.attempt,
         campaign_pauses.round,
@@ -451,6 +459,12 @@ def build_worker(
         max_concurrent_activities=POOLS[pool].max_concurrent_activities,
         graceful_shutdown_timeout=SHUTDOWN_GRACE,
     )
+
+
+def _notice_sender(settings: Settings) -> NoticeSender | None:
+    found = settings.notice_sender
+    ses = SesSender(found[0], found[1], found[2], found[3]) if found is not None else None
+    return sender_for(settings.environment, ses)
 
 
 async def run(settings: Settings, pool: Pool) -> None:
@@ -502,6 +516,7 @@ async def run(settings: Settings, pool: Pool) -> None:
             if pool == "connectors"
             else None
         ),
+        notices=_notice_sender(settings) if pool == "connectors" else None,
         media=media,
         scanner=scanner,
         video_limits=UploadLimits(

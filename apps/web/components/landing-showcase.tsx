@@ -1,7 +1,7 @@
 import { ArrowRight, X } from "lucide-react";
 
 import { Icon3D } from "@/components/landing-art";
-import type { Art } from "@/lib/site";
+import { FEATURES, type Art } from "@/lib/site";
 import { CHANNELS, CHAPTERS, POWERS, SAYING, STEPS, TEAM, VERSUS, stats } from "@/lib/site-showcase";
 
 /**
@@ -37,10 +37,14 @@ export function ChannelStrip() {
 export function TeamBand() {
   return (
     <section id="team" aria-labelledby="team-title" className="sg-night mt-28 px-5 py-24 md:mt-36 md:py-32">
-      <div className="mx-auto max-w-6xl">
+      {/* On wide screens, with motion on, the cards slide sideways while this stays pinned
+          (.sgm-hpin in landing-motion.css). Otherwise it is the plain grid. */}
+      <div className="sgm-hpin">
+      <div className="sgm-hstage">
+      <div className="sgm-hbox mx-auto max-w-6xl">
         <div className="mx-auto max-w-4xl text-center">
           <p className="sg-eyebrow sg-eyebrow-gold">Your AI team</p>
-          <h2 id="team-title" className="sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          <h2 id="team-title" className="sgm-head sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
             Don&apos;t hire a marketing team.
             <br />
             <span className="sg-gold">Switch one on.</span>
@@ -50,7 +54,7 @@ export function TeamBand() {
           </p>
         </div>
 
-        <ul className="mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+        <ul className="sgm-track sgm-stagger mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {TEAM.map((t) => (
             <li key={t.role} className="sg-member sg-rise">
               <Icon3D name={t.icon} size={72} className="sg-member-icon" />
@@ -67,7 +71,11 @@ export function TeamBand() {
             <p className="sg-member-does">The boss. Nothing goes out against your rules.</p>
           </li>
         </ul>
+      </div>
+      </div>
+      </div>
 
+      <div className="mx-auto max-w-6xl">
         <dl className="sg-stats mt-16 grid grid-cols-2 gap-y-10 md:mt-20 md:grid-cols-4">
           {stats().map((s) => (
             <div key={s.label} className="flex flex-col-reverse text-center">
@@ -106,26 +114,28 @@ export function Chapter({
 }) {
   const chapter = CHAPTERS[feature.art];
   return (
-    <article className="sg-chapter">
+    <article className="sg-chapter" data-art={feature.art}>
       {/* The audio tour centres this id on the screen, so it sits on the words, not the whole chapter. */}
       <header id={`feature-${feature.art}`} className="mx-auto max-w-4xl scroll-mt-24 text-center">
-        <Icon3D name={feature.icon} size={104} className="sg-float mx-auto" />
-        <p className="mt-6 flex items-center justify-center gap-3">
+        <div className="sgm-head">
+          <Icon3D name={feature.icon} size={104} className="sg-float mx-auto" />
+        </div>
+        <p className="sgm-head mt-6 flex items-center justify-center gap-3">
           <span className="sg-num" aria-hidden="true">
             {String(index + 1).padStart(2, "0")}
           </span>
           <span className="sg-eyebrow">{feature.eyebrow}</span>
         </p>
-        <h3 className="sg-chapter-title mt-4">{feature.title}</h3>
-        <p className="sg-title sg-chapter-lead mt-3">
+        <h3 className="sgm-head sg-chapter-title mt-4">{feature.title}</h3>
+        <p className="sgm-zoom sg-title sg-chapter-lead mt-3">
           {chapter.lead.map((line) => (
             <span key={line}>{line} </span>
           ))}
         </p>
-        <p className="sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">{feature.body}</p>
+        <p className="sgm-head sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">{feature.body}</p>
       </header>
-      <div className="mx-auto mt-12 max-w-5xl md:mt-14">{children}</div>
-      <ul className="mx-auto mt-10 grid max-w-5xl gap-4 md:mt-12 md:grid-cols-3 md:gap-6">
+      <div className="sgm-tilt mx-auto mt-12 max-w-5xl md:mt-14">{children}</div>
+      <ul className="sgm-stagger mx-auto mt-10 grid max-w-5xl gap-4 md:mt-12 md:grid-cols-3 md:gap-6">
         {chapter.details.map((d) => (
           <li key={d.title} className="sg-detail sg-rise">
             <Icon3D name={d.icon} size={64} className="sg-detail-icon" />
@@ -145,7 +155,7 @@ export function PowersGrid() {
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
           <p className="sg-eyebrow">And much more</p>
-          <h2 id="more-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
+          <h2 id="more-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
             That was five.
             <br />
             <span className="sg-gradient">There are dozens more.</span>
@@ -154,7 +164,7 @@ export function PowersGrid() {
             Everything a marketing department uses, already built in and already talking to each other.
           </p>
         </div>
-        <ul className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="sgm-stagger mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {POWERS.map((p) => (
             <li key={p.title} className={`sg-power sg-rise ${p.wide ? "sg-power-wide sm:col-span-2" : ""}`}>
               <Icon3D name={p.icon} size={p.wide ? 96 : 64} className="sg-power-icon" />
@@ -174,11 +184,11 @@ export function PowersGrid() {
 export function VersusSection() {
   return (
     <section aria-labelledby="versus-title" className="mx-auto max-w-5xl px-5 py-24 md:py-32">
-      <h2 id="versus-title" className="sg-title text-center text-4xl font-semibold sm:text-5xl md:text-6xl">
+      <h2 id="versus-title" className="sgm-zoom sg-title text-center text-4xl font-semibold sm:text-5xl md:text-6xl">
         The old way is <span className="sg-gradient">over.</span>
       </h2>
       <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
-        <div className="sg-versus sg-versus-old sg-rise">
+        <div className="sg-versus sg-versus-old sgm-from-left">
           <h3 className="sg-versus-head">Marketing before</h3>
           <ul className="mt-6 flex flex-col gap-5">
             {VERSUS.map((v) => (
@@ -191,7 +201,7 @@ export function VersusSection() {
             ))}
           </ul>
         </div>
-        <div className="sg-versus sg-versus-new sg-rise">
+        <div className="sg-versus sg-versus-new sgm-from-right">
           <h3 className="sg-versus-head">Marketing on autopilot</h3>
           <ul className="mt-6 flex flex-col gap-5">
             {VERSUS.map((v) => (
@@ -213,11 +223,11 @@ export function StepsSection({ signIn }: { signIn: string }) {
     <section id="start" aria-labelledby="start-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-3xl text-center">
         <p className="sg-eyebrow">Getting started</p>
-        <h2 id="start-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
+        <h2 id="start-title" className="sgm-head sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
           Three steps. <span className="sg-gradient">Then it runs.</span>
         </h2>
       </div>
-      <ol className="mt-14 grid gap-4 md:grid-cols-3 md:gap-6">
+      <ol className="sgm-stagger mt-14 grid gap-4 md:grid-cols-3 md:gap-6">
         {STEPS.map((s, i) => (
           <li key={s.title} className="sg-step sg-rise">
             <span className="sg-step-n" aria-hidden="true">
@@ -235,5 +245,29 @@ export function StepsSection({ signIn }: { signIn: string }) {
         </a>
       </div>
     </section>
+  );
+}
+
+/**
+ * A frosted bar of the five jobs that stays under the header while the chapters scroll by
+ * (like monday.com's product tabs). Where the browser has scroll timelines, the job on
+ * screen is lit (landing-motion.css); everywhere else it is a plain set of links.
+ */
+export function ChapterNav() {
+  return (
+    <nav aria-label="The five jobs" className="sgm-chapnav">
+      <ol>
+        {FEATURES.map((f, i) => (
+          <li key={f.art}>
+            <a href={`#feature-${f.art}`} data-art={f.art}>
+              <span className="sgm-chapnav-n" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {f.eyebrow}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

@@ -32,8 +32,53 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Tenants */
+        /**
+         * List Tenants
+         * @description Every organization, newest first, with its plan, this month's AI spend and last
+         *     activity.
+         */
         get: operations["list_tenants_admin_v1_tenants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant
+         * @description One organization for the back office: details, brands, people and open invitations,
+         *     its plan with what it uses of each limit, and its plan history.
+         */
+        get: operations["get_tenant_admin_v1_tenants__org_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Audit
+         * @description The organization's audit trail, newest first, a page at a time.
+         */
+        get: operations["get_tenant_audit_admin_v1_tenants__org_id__audit_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -95,6 +140,26 @@ export interface paths {
          *     until it is resumed.
          */
         post: operations["suspend_admin_v1_tenants__org_id__suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/tenants/{org_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Usage
+         * @description The organization's usage and costs for a month (usage_meter@1), as its owners see it.
+         */
+        get: operations["get_tenant_usage_admin_v1_tenants__org_id__usage_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11134,38 +11199,25 @@ export interface components {
             /** Status */
             status: string;
         };
-        /** AuditEventOut */
-        AuditEventOut: {
-            /** Action */
-            action: string;
-            /** Actor Id */
-            actor_id: string | null;
-            /** Actor Type */
-            actor_type: string;
-            /** Data */
-            data: {
-                [key: string]: unknown;
-            };
-            /** Entity Id */
-            entity_id: string | null;
-            /** Entity Type */
-            entity_type: string;
-            /** Hash */
-            hash: string;
-            /**
-             * Occurred At
-             * Format: date-time
-             */
-            occurred_at: string;
-            /** Seq */
-            seq: number;
-        };
         /** AuditPage */
         AuditPage: {
             /** Items */
-            items: components["schemas"]["AuditEventOut"][];
+            items: components["schemas"]["mos__api__schemas__AuditEventOut"][];
             /** Next After Seq */
             next_after_seq: number | null;
+        };
+        /** AuditPageOut */
+        AuditPageOut: {
+            /**
+             * Events
+             * @description Newest first.
+             */
+            events: components["schemas"]["mos__api__admin_routes__AuditEventOut"][];
+            /**
+             * Next Before Seq
+             * @description Pass as before_seq for the next, older page (None: no older events).
+             */
+            next_before_seq: number | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -11457,27 +11509,6 @@ export interface components {
              * Format: uuid
              */
             thread_id: string;
-        };
-        /** BrandOut */
-        BrandOut: {
-            /** Default Language */
-            default_language: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-            /**
-             * Organization Id
-             * Format: uuid
-             */
-            organization_id: string;
-            /** Status */
-            status: string;
-            /** Timezone */
-            timezone: string;
         };
         /**
          * BrandScanChangesOut
@@ -17056,43 +17087,9 @@ export interface components {
         };
         /** InvitationCreated */
         InvitationCreated: {
-            invitation: components["schemas"]["InvitationOut"];
+            invitation: components["schemas"]["mos__api__schemas__InvitationOut"];
             /** Token */
             token: string;
-        };
-        /** InvitationOut */
-        InvitationOut: {
-            /** Brand Ids */
-            brand_ids: string[] | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Email */
-            email: string;
-            /**
-             * Expires At
-             * Format: date-time
-             */
-            expires_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Invited By Email */
-            invited_by_email: string | null;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending" | "expired" | "accepted" | "revoked";
         };
         /** InvitationPreviewOut */
         InvitationPreviewOut: {
@@ -19713,6 +19710,42 @@ export interface components {
             day: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
             /** Open */
             open: string;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /**
+             * All Brands
+             * @description False: limited to brand_count brands.
+             */
+            all_brands: boolean;
+            /** Brand Count */
+            brand_count: number | null;
+            /**
+             * Custom Role
+             * @description The organization's own role, if custom.
+             */
+            custom_role: string | null;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string | null;
+            /** Role */
+            role: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "invited" | "active" | "revoked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** PhotoIn */
         PhotoIn: {
@@ -25311,8 +25344,38 @@ export interface components {
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** TenantDetailOut */
+        TenantDetailOut: {
+            /** Brands */
+            brands: components["schemas"]["mos__api__admin_routes__BrandOut"][];
+            /** Default Currency */
+            default_currency: string;
+            /**
+             * Invitations
+             * @description Open (pending, not expired) ones.
+             */
+            invitations: components["schemas"]["mos__api__admin_routes__InvitationOut"][];
+            /** Legal Name */
+            legal_name: string | null;
+            /** People */
+            people: components["schemas"]["PersonOut"][];
+            plan: components["schemas"]["mos__api__plan_routes__PlanOut"];
+            /**
+             * Plan History
+             * @description Newest first.
+             */
+            plan_history: components["schemas"]["AssignedOut"][];
+            /** Region */
+            region: string;
+            tenant: components["schemas"]["TenantOut"];
+        };
         /** TenantOut */
         TenantOut: {
+            /**
+             * Ai Cost Month
+             * @description usage.ai_and_media_cost this UTC month, per currency it was spent in (USD 0 when nothing was), from model_usage.
+             */
+            ai_cost_month?: components["schemas"]["MetricValue"][];
             /** Brands */
             brands: number;
             /**
@@ -25327,10 +25390,20 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Last Activity At
+             * @description The newest event in its audit log (None: none yet).
+             */
+            last_activity_at?: string | null;
             /** Members */
             members: number;
             /** Name */
             name: string;
+            /**
+             * Plan Key
+             * @description Its plan (the default plan when none was assigned).
+             */
+            plan_key?: string | null;
             /** Purge After */
             purge_after: string | null;
             /**
@@ -27245,6 +27318,69 @@ export interface components {
              */
             state: "pending" | "reviewing" | "passed";
         };
+        /** AuditEventOut */
+        mos__api__admin_routes__AuditEventOut: {
+            /** Action */
+            action: string;
+            /**
+             * Actor Email
+             * @description For a user actor, who it is.
+             */
+            actor_email: string | null;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Type */
+            actor_type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Seq */
+            seq: number;
+        };
+        /** BrandOut */
+        mos__api__admin_routes__BrandOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
+        /** InvitationOut */
+        mos__api__admin_routes__InvitationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Role */
+            role: string;
+        };
         /** PlanIn */
         mos__api__admin_routes__PlanIn: {
             /** Ai Spend Month Minor */
@@ -28166,6 +28302,87 @@ export interface components {
              */
             status: "new" | "dismissed";
         };
+        /** AuditEventOut */
+        mos__api__schemas__AuditEventOut: {
+            /** Action */
+            action: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Type */
+            actor_type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /** Hash */
+            hash: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Seq */
+            seq: number;
+        };
+        /** BrandOut */
+        mos__api__schemas__BrandOut: {
+            /** Default Language */
+            default_language: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+        };
+        /** InvitationOut */
+        mos__api__schemas__InvitationOut: {
+            /** Brand Ids */
+            brand_ids: string[] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invited By Email */
+            invited_by_email: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "expired" | "accepted" | "revoked";
+        };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
             /** Query */
@@ -28442,6 +28659,73 @@ export interface operations {
             };
         };
     };
+    get_tenant_admin_v1_tenants__org_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_audit_admin_v1_tenants__org_id__audit_get: {
+        parameters: {
+            query?: {
+                before_seq?: number | null;
+                limit?: number;
+                /** @description Action prefix, e.g. org. */
+                action?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_plan_admin_v1_tenants__org_id__plan_put: {
         parameters: {
             query?: never;
@@ -28534,6 +28818,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenant_usage_admin_v1_tenants__org_id__usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; this month. */
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
                 };
             };
             /** @description Validation Error */
@@ -29031,7 +29349,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BrandOut"][];
+                    "application/json": components["schemas"]["mos__api__schemas__BrandOut"][];
                 };
             };
             /** @description Validation Error */
@@ -29066,7 +29384,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BrandOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__BrandOut"];
                 };
             };
             /** @description Validation Error */
@@ -29098,7 +29416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BrandOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__BrandOut"];
                 };
             };
             /** @description Validation Error */
@@ -48164,7 +48482,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationOut"][];
+                    "application/json": components["schemas"]["mos__api__schemas__InvitationOut"][];
                 };
             };
             /** @description Validation Error */
@@ -48231,7 +48549,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__InvitationOut"];
                 };
             };
             /** @description Validation Error */

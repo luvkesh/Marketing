@@ -90,6 +90,11 @@ async def get_usage(
     chosen = usage.Month.parse(month) if month else usage.Month.of(now)
     async with tenant_session(ctx, maker) as session:
         found = await usage.month_usage(session, ctx, chosen, now)
+    return usage_out(chosen, found)
+
+
+def usage_out(chosen: usage.Month, found: usage.MonthUsage) -> UsageOut:
+    """Also the platform back office's answer for one organization's month."""
     u = found.usage
     return UsageOut(
         month=chosen.label,

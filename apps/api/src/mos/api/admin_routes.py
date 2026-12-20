@@ -1,17 +1,27 @@
 """Platform admin API (backlog 1.7.1): the operator lists organizations and suspends or
-resumes them, and keeps the plan catalogue and each organization's plan (9.2.2). Separate
-from the product API: admin-audience tokens only, allow-listed subjects, a recent second
-factor, and the ``mos_platform`` database role."""
+resumes them, and keeps the plan catalogue and each organization's plan (9.2.2). The back
+office (1.7.3) adds one organization's details, people, plan and usage, costs and audit
+trail. Separate from the product API: admin sign-in tokens only, allow-listed subjects, a
+recent second factor, and the ``mos_platform`` database role. Reads change nothing and are
+not audited; every change is, in the organization's own audit log."""
 
-from datetime import datetime
-from typing import Literal
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentAdmin, PlatformMaker
-from mos.core.db import set_tenant
+from mos.api.plan_routes import LimitOut
+from mos.api.plan_routes import PlanOut as PlanStatusOut
+from mos.api.usage_routes import MONTH, UsageOut, usage_out
+from mos.billing import plans as plan_usage
+from mos.billing import usage
+from mos.core.config import Settings
+from mos.core.db import OrgContext, set_tenant
+from mos.measurement.values import MetricValue
+from mos.model_gateway import quota
 from mos.plans import service as plans
 from mos.plans.models import Plan
 from mos.platform_admin import service as platform
@@ -29,6 +39,17 @@ class TenantOut(BaseModel):
     members: int
     # When a scheduled deletion will purge it, while one is open.
     purge_after: datetime | None
+    plan_key: str | None = Field(
+        default=None, description="Its plan (the default plan when none was assigned)."
+    )
+    ai_cost_month: list[MetricValue] = Field(
+        default_factory=list,
+        description="usage.ai_and_media_cost this UTC month, per currency it was spent in "
+        "(USD 0 when nothing was), from model_usage.",
+    )
+    last_activity_at: datetime | None = Field(
+        default=None, description="The newest event in its audit log (None: none yet)."
+    )
 
 
 class StatusChange(BaseModel):
@@ -36,8 +57,20 @@ class StatusChange(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
-def _out(t: platform.Tenant) -> TenantOut:
+def _out(t: platform.Tenant, view: platform.Overview | None = None) -> TenantOut:
     org = t.organization
+    extras: dict[str, Any] = {}
+    if view is not None:
+        month = usage.Month.of(datetime.now(UTC))
+        spent = view.costs.get(org.id) or {"USD": (0, 0)}
+        extras = {
+            "plan_key": platform.plan_key(view, org.id),
+            "ai_cost_month": [
+                usage.cost_value(month, "ai_and_media_cost", currency, nanos, calls)
+                for currency, (nanos, calls) in sorted(spent.items())
+            ],
+            "last_activity_at": view.last_activity.get(org.id),
+        }
     return TenantOut(
         id=org.id,
         name=org.name,
@@ -47,13 +80,18 @@ def _out(t: platform.Tenant) -> TenantOut:
         brands=t.brands,
         members=t.members,
         purge_after=t.purge_after,
+        **extras,
     )
 
 
 @router.get("/tenants", response_model=list[TenantOut])
 async def list_tenants(admin: CurrentAdmin, maker: PlatformMaker) -> list[TenantOut]:
+    """Every organization, newest first, with its plan, this month's AI spend and last
+    activity."""
+    since = usage.Month.of(datetime.now(UTC)).start
     async with maker() as session, session.begin():
-        return [_out(t) for t in await platform.list_tenants(session)]
+        view = await platform.overview(session, since)
+        return [_out(t, view) for t in await platform.list_tenants(session)]
 
 
 async def _change(
@@ -145,3 +183,188 @@ async def set_plan(
             session, org_id, body.plan_key, reason=body.reason, admin=admin.email
         )
         return AssignedOut.model_validate(row, from_attributes=True)
+
+
+# --- the back office: one organization ---------------------------------------------------
+
+
+class BrandOut(BaseModel):
+    id: UUID
+    name: str
+    status: str
+    created_at: datetime
+
+
+class PersonOut(BaseModel):
+    user_id: UUID
+    email: str
+    name: str | None
+    role: str
+    custom_role: str | None = Field(description="The organization's own role, if custom.")
+    status: Literal["invited", "active", "revoked"]
+    all_brands: bool = Field(description="False: limited to brand_count brands.")
+    brand_count: int | None
+    since: datetime
+
+
+class InvitationOut(BaseModel):
+    email: str
+    role: str
+    expires_at: datetime
+    created_at: datetime
+
+
+class TenantDetailOut(BaseModel):
+    tenant: TenantOut
+    legal_name: str | None
+    default_currency: str
+    region: str
+    brands: list[BrandOut]
+    people: list[PersonOut]
+    invitations: list[InvitationOut] = Field(description="Open (pending, not expired) ones.")
+    plan: PlanStatusOut
+    plan_history: list[AssignedOut] = Field(description="Newest first.")
+
+
+def _platform_ctx(org_id: UUID) -> OrgContext:
+    # The platform reads the whole organization (every brand), changing nothing.
+    return OrgContext(org_id=org_id, actor_type="platform", actor_id=None)
+
+
+def _plan_status(status: plan_usage.PlanStatus) -> PlanStatusOut:
+    return PlanStatusOut(
+        key=status.plan.key,
+        name=status.plan.name,
+        since=status.since,
+        ai_currency=status.ai_currency,
+        month_starts_at=status.month_starts_at,
+        month_resets_at=status.month_resets_at,
+        limits=[
+            LimitOut(
+                limit=u.limit,
+                used=u.used,
+                allowed=u.allowed,
+                reached=u.allowed is not None and u.used >= u.allowed,
+            )
+            for u in status.limits
+        ],
+    )
+
+
+@router.get("/tenants/{org_id}", response_model=TenantDetailOut)
+async def get_tenant(
+    org_id: UUID, admin: CurrentAdmin, maker: PlatformMaker, request: Request
+) -> TenantDetailOut:
+    """One organization for the back office: details, brands, people and open invitations,
+    its plan with what it uses of each limit, and its plan history."""
+    settings: Settings = request.app.state.settings
+    defaults = quota.QuotaDefaults(
+        settings.model_daily_quota_minor, settings.model_monthly_quota_minor
+    )
+    now = datetime.now(UTC)
+    since = usage.Month.of(now).start
+    async with maker() as session, session.begin():
+        view = await platform.overview(session, since)
+        listed = await platform.tenant(session, org_id)
+        org = await platform.open_organization(session, org_id)
+        brands = await platform.brands(session, org_id)
+        people = await platform.people(session, org_id)
+        invitations = await platform.open_invitations(session, org_id, now)
+        status = await plan_usage.status(session, _platform_ctx(org_id), defaults, now)
+        history = await platform.plan_history(session, org_id)
+    return TenantDetailOut(
+        tenant=_out(listed, view),
+        legal_name=org.legal_name,
+        default_currency=org.default_currency,
+        region=org.region,
+        brands=[BrandOut.model_validate(b, from_attributes=True) for b in brands],
+        people=[
+            PersonOut(
+                user_id=p.membership.user_id,
+                email=p.email,
+                name=p.name,
+                role=p.membership.role,
+                custom_role=p.custom_role,
+                status=p.membership.status,
+                all_brands=p.membership.brand_ids is None,
+                brand_count=None if p.membership.brand_ids is None else len(p.membership.brand_ids),
+                since=p.membership.created_at,
+            )
+            for p in people
+        ],
+        invitations=[InvitationOut.model_validate(i, from_attributes=True) for i in invitations],
+        plan=_plan_status(status),
+        plan_history=[AssignedOut.model_validate(h, from_attributes=True) for h in history],
+    )
+
+
+@router.get("/tenants/{org_id}/usage", response_model=UsageOut)
+async def get_tenant_usage(
+    org_id: UUID,
+    admin: CurrentAdmin,
+    maker: PlatformMaker,
+    month: Annotated[str | None, Query(pattern=MONTH, description="YYYY-MM; this month.")] = None,
+) -> UsageOut:
+    """The organization's usage and costs for a month (usage_meter@1), as its owners see it."""
+    now = datetime.now(UTC)
+    chosen = usage.Month.parse(month) if month else usage.Month.of(now)
+    async with maker() as session, session.begin():
+        await platform.open_organization(session, org_id)
+        found = await usage.month_usage(session, _platform_ctx(org_id), chosen, now)
+    return usage_out(chosen, found)
+
+
+class AuditEventOut(BaseModel):
+    seq: int
+    occurred_at: datetime
+    actor_type: str
+    actor_id: UUID | None
+    actor_email: str | None = Field(description="For a user actor, who it is.")
+    action: str
+    entity_type: str
+    entity_id: UUID | None
+    data: dict[str, Any]
+
+
+class AuditPageOut(BaseModel):
+    events: list[AuditEventOut] = Field(description="Newest first.")
+    next_before_seq: int | None = Field(
+        description="Pass as before_seq for the next, older page (None: no older events)."
+    )
+
+
+@router.get("/tenants/{org_id}/audit", response_model=AuditPageOut)
+async def get_tenant_audit(
+    org_id: UUID,
+    admin: CurrentAdmin,
+    maker: PlatformMaker,
+    before_seq: Annotated[int | None, Query(ge=1)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    action: Annotated[
+        str | None,
+        Query(max_length=100, pattern=r"^[a-z0-9_.]+$", description="Action prefix, e.g. org."),
+    ] = None,
+) -> AuditPageOut:
+    """The organization's audit trail, newest first, a page at a time."""
+    async with maker() as session, session.begin():
+        await platform.open_organization(session, org_id)
+        page = await platform.audit_trail(
+            session, org_id, before_seq=before_seq, limit=limit, action_prefix=action
+        )
+    return AuditPageOut(
+        events=[
+            AuditEventOut(
+                seq=e.seq,
+                occurred_at=e.occurred_at,
+                actor_type=e.actor_type,
+                actor_id=e.actor_id,
+                actor_email=page.emails.get(e.actor_id) if e.actor_id else None,
+                action=e.action,
+                entity_type=e.entity_type,
+                entity_id=e.entity_id,
+                data=e.data,
+            )
+            for e in page.events
+        ],
+        next_before_seq=page.next_before,
+    )

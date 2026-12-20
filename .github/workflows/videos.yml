@@ -64,6 +64,8 @@ jobs:
       MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
       MOS_REDIS_URL: redis://localhost:6379/0
       AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
+      MOSVIDEO_POLLY_REGION: ap-southeast-1
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -169,6 +171,8 @@ jobs:
     environment: staging
     env:
       AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
+      MOSVIDEO_POLLY_REGION: ap-southeast-1
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

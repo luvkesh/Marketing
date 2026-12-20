@@ -13,7 +13,10 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    the pipeline's own code. If it equals the last build's, the video is kept as it is.
 3. **Speak** (`mosvideo/voice.py`): every line in every language with Kokoro v1.0, the site's
    voice recipe (`voice/README.md` in the project files; English is the "site" voice at 1.05).
-   Takes are cached by their words, so a rebuild only records changed lines.
+   Hindi is Amazon Polly's generative voice Kiara (needs AWS credentials with
+   `polly:SynthesizeSpeech`; CI has them; without them Kokoro's Hindi voice stands in and the
+   build says so). Takes are cached by their words, so a rebuild only records changed lines.
+   Sounds: one soft 35 ms tap per click and quiet key taps for at most 1.2 s of typing.
 4. **Plan** (`mosvideo/plan.py`): when each line is said and each step happens, per language.
 5. **Titles** (`overlays.mjs`): title card, end card, chapter marks, captions and card points,
    set by Chromium in the app's font (Sora; Noto for Devanagari and CJK).

@@ -117,7 +117,12 @@ describe("setup pre-fill from the website scan", () => {
       "More enquiries",
       "Get better known",
     ]);
-    expect(suggestedGoals(null, [])).toEqual(["Get better known"]);
+  });
+
+  it("suggests no goals when no website was read", () => {
+    expect(suggestedGoals(null, [])).toEqual([]);
+    // Answers the person typed are not a website read: still nothing ticked for them.
+    expect(suggestedGoals(null, ["b2c", "b2b"])).toEqual([]);
   });
 
   it("draws flags and spend stops", () => {

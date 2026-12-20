@@ -69,3 +69,17 @@ def test_steps_follow_their_lines_and_stay_apart() -> None:
         assert times[2] - times[1] >= 0.9  # a hover needs room after the zoom
         assert all(home.start < t < home.end for t in times)
         assert p.total > p.end_start > p.scenes[-1].start
+
+
+def test_hindi_is_polly_with_a_kokoro_fallback_cached_apart(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mosvideo import voice
+
+    hi = voice.VOICES["hi"]
+    assert (hi.engine, hi.name, hi.lang) == ("polly", "Kiara", "hi-IN")
+    assert hi.fallback is not None
+    monkeypatch.setattr(voice, "polly_ready", lambda: False)
+    assert voice.voice_for("hi") == hi.fallback
+    monkeypatch.setattr(voice, "polly_ready", lambda: True)
+    assert voice.voice_for("hi") == hi
+    # A take from one engine is never served for the other.
+    assert voice.key("नमस्ते", "hi", hi) != voice.key("नमस्ते", "hi", hi.fallback)

@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 import { Icon3D } from "@/components/landing-art";
 import {
   ENTERPRISE,
@@ -49,13 +51,20 @@ export function PricingSection() {
 
       <ul className="mt-14 grid gap-5 md:grid-cols-3">
         {SITE_PLANS.map((p) => (
-          <li key={p.key} className={`${p.popular ? "sg-frame" : "sg-card"} flex flex-col rounded-[28px] p-8`}>
-            <div className="flex items-start justify-between gap-3">
-              <Icon3D name={p.icon} size={72} />
-              {p.popular ? <span className="sg-tag">Popular</span> : null}
-            </div>
-            <h3 className="mt-4 text-xl font-semibold">{p.name}</h3>
-            <p className="sg-muted mt-2 min-h-12 text-[15px] leading-snug">{p.line}</p>
+          <li
+            key={p.key}
+            className={`${p.popular ? "sg-frame" : "sg-card overflow-visible"} relative flex flex-col rounded-[28px] p-8`}
+          >
+            {p.popular ? (
+              <span className="sg-tag absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-4 py-1.5 text-sm">
+                Popular
+              </span>
+            ) : null}
+            <h3 className="flex items-center gap-3 text-2xl font-semibold">
+              <Icon3D name={p.icon} size={44} />
+              {p.name}
+            </h3>
+            <p className="sg-muted mt-3 min-h-12 text-[15px] leading-snug">{p.line}</p>
             <p className="mt-6">
               <span className="sg-title text-5xl font-semibold">{rupees(p.priceMonthMinor)}</span>
               <span className="sg-muted text-base"> a month</span>
@@ -76,8 +85,8 @@ export function PricingSection() {
                 ]}
               />
             </ul>
-            <a href={SIGN_IN} className={`sg-btn ${p.popular ? "sg-btn-primary" : "sg-btn-ghost"} mt-8 h-12 px-6 text-base`}>
-              Get started
+            <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold">
+              Get started <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -85,15 +94,17 @@ export function PricingSection() {
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <div className="sg-card flex flex-col p-8">
-          <Icon3D name="wallet" size={72} />
-          <h3 className="mt-4 text-xl font-semibold">Pay as you go</h3>
+          <h3 className="flex items-center gap-3 text-2xl font-semibold">
+            <Icon3D name="wallet" size={44} />
+            Pay as you go
+          </h3>
           <p className="sg-muted mt-2 text-[15px] leading-relaxed">
             No monthly fee. Buy credits, ask for work when you need it, and use them within {PACK_VALID_MONTHS}{" "}
             months. One brand, one person; work on a schedule comes with the monthly plans.
           </p>
           <ul className="mt-6 grid flex-1 grid-cols-3 gap-3">
             {SITE_PACKS.map((k) => (
-              <li key={k.key} className="sg-pill flex flex-col items-center justify-center rounded-3xl px-2 py-5 text-center">
+              <li key={k.key} className="flex flex-col items-center justify-center px-2 py-5 text-center">
                 <Icon3D name="sm/coins" size={36} />
                 <p className="sg-title mt-2 text-2xl font-semibold">{rupees(k.priceMinor)}</p>
                 <p className="sg-muted mt-1 text-sm">{grouped(k.credits)} credits</p>
@@ -103,8 +114,10 @@ export function PricingSection() {
         </div>
 
         <div className="sg-card flex flex-col p-8">
-          <Icon3D name={ENTERPRISE.icon} size={72} />
-          <h3 className="mt-4 text-xl font-semibold">{ENTERPRISE.name}</h3>
+          <h3 className="flex items-center gap-3 text-2xl font-semibold">
+            <Icon3D name={ENTERPRISE.icon} size={44} />
+            {ENTERPRISE.name}
+          </h3>
           <p className="sg-muted mt-2 text-[15px] leading-relaxed">{ENTERPRISE.line}</p>
           <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
             <Lines lines={ENTERPRISE.adds} />
@@ -112,9 +125,9 @@ export function PricingSection() {
           {contact ? (
             <a
               href={`mailto:${contact}?subject=${encodeURIComponent("Enterprise plan")}`}
-              className="sg-btn sg-btn-ghost mt-8 h-12 px-6 text-base"
+              className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold"
             >
-              Contact us
+              Contact us <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           ) : null}
         </div>

@@ -1237,6 +1237,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/photo-shoots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Studio Picture
+         * @description Makes a studio picture of the brand's photo (201; the version is ``verifying``
+         *     until its checks finish) or returns the one made from the same request (``reused``).
+         *     The product is cut out once per photo and kept. 503 ``no_photo_editing`` where it is
+         *     not turned on; 422 ``photo_unusable``, ``photo_unlicensed``, ``no_subject``,
+         *     ``unreadable_image``, ``colour_required``, ``colour_not_used``,
+         *     ``generation_rejected``; 429 ``quota_exceeded``; 409 ``over_budget``; 503
+         *     ``generation_unavailable``.
+         */
+        post: operations["make_studio_picture_api_v1_orgs__org_id__brands__brand_id__assets_photo_shoots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/renders": {
         parameters: {
             query?: never;
@@ -5529,6 +5555,26 @@ export interface paths {
          *     and publish it on the Website page as any change.
          */
         post: operations["add_page_test_variant_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__variants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Looks
+         * @description The looks a studio picture can have, with what each costs here.
+         */
+        get: operations["list_looks_api_v1_orgs__org_id__brands__brand_id__photo_shoots_looks_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19733,6 +19779,114 @@ export interface components {
              */
             kind: "photo";
         };
+        /** PhotoLookOut */
+        PhotoLookOut: {
+            /**
+             * Cost Nanos
+             * @description What one picture in this look costs; none where it is not turned on.
+             */
+            cost_nanos: number | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "white" | "soft_grey" | "warm" | "colour" | "marble" | "wood" | "outdoors" | "festive" | "pastel";
+            /**
+             * Kind
+             * @description plain: a backdrop drawn in code; scene: a background painted by the model.
+             * @enum {string}
+             */
+            kind: "plain" | "scene";
+            /** Label */
+            label: string;
+            /** Needs Colour */
+            needs_colour: boolean;
+        };
+        /** PhotoLooksOut */
+        PhotoLooksOut: {
+            /**
+             * Available
+             * @description Whether studio pictures are turned on here.
+             */
+            available: boolean;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Cutout Cost Nanos
+             * @description What cutting the product out of a new photo costs, once per photo.
+             */
+            cutout_cost_nanos: number | null;
+            /** Looks */
+            looks: components["schemas"]["PhotoLookOut"][];
+            /** Shapes */
+            shapes: ("1:1" | "4:5" | "9:16")[];
+        };
+        /**
+         * PhotoShootIn
+         * @description One studio picture of the photo ``source_version_id`` in a look. The same request
+         *     returns the picture already made, at no cost; give another seed for another take of a
+         *     scene look.
+         */
+        PhotoShootIn: {
+            /**
+             * Colour
+             * @description The backdrop of the colour look, as #rrggbb.
+             */
+            colour?: string | null;
+            /**
+             * Look
+             * @enum {string}
+             */
+            look: "white" | "soft_grey" | "warm" | "colour" | "marble" | "wood" | "outdoors" | "festive" | "pastel";
+            /**
+             * Max Cost Minor
+             * @description The most each model call may cost, in US cents.
+             */
+            max_cost_minor?: number | null;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+            /**
+             * Shape
+             * @default 1:1
+             * @enum {string}
+             */
+            shape: "1:1" | "4:5" | "9:16";
+            /**
+             * Source Version Id
+             * Format: uuid
+             */
+            source_version_id: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** PhotoShootOut */
+        PhotoShootOut: {
+            asset: components["schemas"]["AssetOut"];
+            /**
+             * Cost Nanos
+             * @description What this request cost: the picture, and the cut-out when it was new.
+             */
+            cost_nanos: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Cutout Version Id
+             * Format: uuid
+             * @description The photo's cut-out the picture was made from.
+             */
+            cutout_version_id: string;
+            /**
+             * Reused
+             * @description An earlier picture made from the same request.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
         /** PillarIn */
         PillarIn: {
             /** Description */
@@ -30901,6 +31055,42 @@ export interface operations {
             };
         };
     };
+    make_studio_picture_api_v1_orgs__org_id__brands__brand_id__assets_photo_shoots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoShootIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoShootOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     render_template_api_v1_orgs__org_id__brands__brand_id__assets_renders_post: {
         parameters: {
             query?: never;
@@ -40546,6 +40736,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_looks_api_v1_orgs__org_id__brands__brand_id__photo_shoots_looks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoLooksOut"];
                 };
             };
             /** @description Validation Error */

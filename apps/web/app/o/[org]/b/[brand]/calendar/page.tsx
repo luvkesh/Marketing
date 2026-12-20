@@ -1,4 +1,5 @@
 import { Card, Field, Input, PageHeader, Select } from "@mos/ui";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -19,10 +20,16 @@ import {
   todayIn,
 } from "@/lib/calendar";
 
-import { planEntry } from "./actions";
+import { planEntry, rescheduleEntry } from "./actions";
 import { loadChoices } from "./choices";
 import { EntryFields } from "./entry-fields";
-import { Board, ListView, MonthView, Timeline, WeekView } from "./views";
+import { MonthView } from "./month-view";
+import { Board, ListView, Timeline, WeekView } from "./views";
+
+// The view switcher and the period arrows: one rounded bar of pills each, as in iCloud Calendar.
+const PILL_BAR = "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-surface-muted p-0.5";
+const PILL =
+  "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-focus";
 
 const UNIT_WORD = { month: "month", week: "week", quarter: "quarter" } as const;
 
@@ -106,32 +113,34 @@ export default async function Calendar({
       />
       <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Calendar view" className="flex flex-wrap gap-4 text-sm">
-              {CALENDAR_VIEWS.map((v) => (
-                <Link
-                  key={v}
-                  href={here(v, query.date)}
-                  aria-current={v === view ? "page" : undefined}
-                  className={v === view ? "font-medium text-fg" : "text-accent hover:underline"}
-                >
-                  {CALENDAR_VIEW_LABEL[v]}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <h2 className="text-2xl font-semibold tracking-tight">{p.label}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <nav aria-label="Period" className={`${PILL_BAR} text-sm`}>
+                <Link href={here(view, p.previous)} aria-label={`Previous ${unit}`} title={`Previous ${unit}`} className={`${PILL} w-8 px-0`}>
+                  <ChevronLeft aria-hidden="true" className="size-5 text-fg" />
                 </Link>
-              ))}
-            </nav>
-            <nav aria-label="Period" className="flex items-center gap-3 text-sm">
-              <Link href={here(view, p.previous)} className="text-accent hover:underline">
-                Previous {unit}
-              </Link>
-              <Link href={here(view)} className="text-accent hover:underline">
-                Today
-              </Link>
-              <Link href={here(view, p.next)} className="text-accent hover:underline">
-                Next {unit}
-              </Link>
-            </nav>
+                <Link href={here(view)} className={PILL}>
+                  Today
+                </Link>
+                <Link href={here(view, p.next)} aria-label={`Next ${unit}`} title={`Next ${unit}`} className={`${PILL} w-8 px-0`}>
+                  <ChevronRight aria-hidden="true" className="size-5 text-fg" />
+                </Link>
+              </nav>
+              <nav aria-label="Calendar view" className={`${PILL_BAR} text-sm`}>
+                {CALENDAR_VIEWS.map((v) => (
+                  <Link
+                    key={v}
+                    href={here(v, query.date)}
+                    aria-current={v === view ? "page" : undefined}
+                    className={`${PILL} ${v === view ? "bg-surface-raised font-medium text-fg shadow-sm" : ""}`}
+                  >
+                    {CALENDAR_VIEW_LABEL[v]}
+                  </Link>
+                ))}
+              </nav>
+            </div>
           </div>
-          <h2 className="text-lg font-medium">{p.label}</h2>
           {entries.length === 0 && view !== "timeline" && view !== "list" ? (
             <p className="text-sm text-fg-muted" data-testid="empty-period">
               Nothing is planned for this {unit}.{" "}
@@ -148,7 +157,16 @@ export default async function Calendar({
               )}
             </p>
           ) : null}
-          {view === "month" ? <MonthView anchor={anchor} today={today} entries={entries} href={href} marks={marks} /> : null}
+          {view === "month" ? (
+            <MonthView
+              anchor={anchor}
+              today={today}
+              entries={entries}
+              base={`${base}/calendar`}
+              marks={Object.fromEntries(marks)}
+              reschedule={rescheduleEntry.bind(null, org, brand)}
+            />
+          ) : null}
           {view === "week" ? (
             <WeekView start={p.start} end={p.end} today={today} entries={entries} href={href} marks={marks} />
           ) : null}

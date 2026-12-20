@@ -80,6 +80,24 @@ export const channelLabel = (key: string) => CHANNEL_LABEL[key] ?? words(key);
 export const formatLabel = (key: string) => FORMAT_LABEL[key] ?? words(key);
 export const placement = (e: { channel: string; format: string }) => `${channelLabel(e.channel)} ${formatLabel(e.format).toLowerCase()}`;
 
+/** Channels with a colour of their own on the calendar (app/calendar.css); the rest share one. */
+const CHANNEL_COLOURS = new Set(Object.keys(CHANNEL_LABEL));
+export const channelColour = (key: string) => (CHANNEL_COLOURS.has(key) ? key : "other");
+
+/** The channels a set of entries uses, in name order, for the month view's colour key. */
+export function channelsOf(entries: readonly { channel: string }[]): string[] {
+  return [...new Set(entries.map((e) => e.channel))].sort((a, b) => channelLabel(a).localeCompare(channelLabel(b)));
+}
+
+/** How many of a day's entries a month cell shows: all that fit, or one fewer to leave room
+ * for the "more" line. */
+export function shownInCell(count: number, room = 3): number {
+  return count <= room ? count : room - 1;
+}
+
+/** The same time on another day, as the API's local time: "2027-01-08T10:00:00". */
+export const onDay = (e: { planned_local: string }, day: string) => `${day}${e.planned_local.slice(10)}`;
+
 // Calendar arithmetic on ISO dates (YYYY-MM-DD), in UTC so no local zone shifts a day.
 const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const iso = (d: Date) => d.toISOString().slice(0, 10);

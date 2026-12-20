@@ -63,6 +63,30 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(fifth.getByRole("link", { name: "10:00 Hill-station guide, Instagram carousel, Planned" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "7 Jan 2027, 1 entry" })).toContainText("Visa explainer");
 
+  // Drag an entry to another day: it keeps its time, and the page says where it went.
+  const visa = page.getByRole("link", { name: "18:30 Visa explainer, YouTube short, Idea" });
+  await visa.dragTo(page.getByRole("cell", { name: "8 Jan 2027", exact: true }));
+  await expect(page.getByText('"Visa explainer" moved to 8 Jan 2027.')).toBeVisible();
+  await expect(page.getByRole("cell", { name: "8 Jan 2027, 1 entry" })).toContainText("Visa explainer");
+  await visa.dragTo(page.getByRole("cell", { name: "7 Jan 2027", exact: true }));
+  await expect(page.getByText('"Visa explainer" moved to 7 Jan 2027.')).toBeVisible();
+
+  // Each channel has a colour, and its button hides or shows that channel's entries.
+  const channels = page.getByRole("group", { name: "Channels shown" });
+  await channels.getByRole("button", { name: "YouTube" }).click();
+  await expect(visa).toBeHidden();
+  await expect(fifth.getByRole("link", { name: /Hill-station guide/ })).toBeVisible();
+  await channels.getByRole("button", { name: "YouTube" }).click();
+  await expect(visa).toBeVisible();
+
+  // On a phone the days show dots, and the chosen day's entries are listed under the grid.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: "Show 5 Jan 2027, 1 entry" }).click();
+  await expect(
+    page.getByRole("region", { name: "Entries on 5 Jan 2027" }).getByRole("link", { name: /Hill-station guide/ }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   // Week, reached with the keyboard.
   await page.getByRole("link", { name: "Week", exact: true }).focus();
   await page.keyboard.press("Enter");

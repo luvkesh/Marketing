@@ -10,6 +10,9 @@ import {
   contentEntries,
   decidedMessage,
   DECIDING_ROLES,
+  OUTCOME_LABEL,
+  outcomeLink,
+  outcomeText,
   requesterLabel,
   STATUS_LABEL,
   STATUS_TONE,
@@ -138,6 +141,25 @@ export default async function Approvals({
                   <>
                     <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
                     <dd>{when(a.decided_at)}</dd>
+                  </>
+                ) : null}
+                {a.outcome ? (
+                  <>
+                    <dt className="text-fg-muted">What happened</dt>
+                    <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
+                      <Badge tone={outcomeText(a.outcome, when).tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                      <span>{outcomeText(a.outcome, when).text}</span>
+                      {outcomeLink(a.outcome) ? (
+                        <a
+                          className="text-accent hover:underline"
+                          href={outcomeLink(a.outcome)!}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          Open it
+                        </a>
+                      ) : null}
+                    </dd>
                   </>
                 ) : null}
                 {a.comment ? (

@@ -2256,6 +2256,27 @@ export interface paths {
         patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Repeat Campaign
+         * @description A new planned campaign like this one on new dates, with its posts planned again as
+         *     calendar entries. Nothing is published and no content is copied.
+         */
+        post: operations["repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/status": {
         parameters: {
             query?: never;
@@ -6213,6 +6234,28 @@ export interface paths {
         put?: never;
         /** Reschedule Publication */
         post: operations["reschedule_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reuse Post
+         * @description Plans a new post like one that went out and drafts its brief from the old one
+         *     (``mos.publishing.reuse``). Nothing is published: the draft goes through review, checks
+         *     and approval like any other.
+         */
+        post: operations["reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11175,6 +11218,8 @@ export interface components {
              * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
              */
             low_risk: boolean;
+            /** @description For an approved request: what became of it. Null otherwise. */
+            outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -11185,6 +11230,25 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /**
+         * ApprovalOutcomeOut
+         * @description What became of an approved request. ``done`` means the platform confirmed it;
+         *     ``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has
+         *     not been carried out yet.
+         */
+        ApprovalOutcomeOut: {
+            /** Detail */
+            detail: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Platform Ref */
+            platform_ref: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {
@@ -12938,6 +13002,8 @@ export interface components {
             limit_minor: number;
             /** Name */
             name: string;
+            /** @description How fast the current window is being used, as of today in the budget's time zone; none without a current window. */
+            pace?: components["schemas"]["PaceOut"] | null;
             /** Period */
             period: string;
             /** Protected */
@@ -13662,6 +13728,11 @@ export interface components {
             /** Parent Id */
             parent_id: string | null;
             /**
+             * Repeated From Id
+             * @description The campaign it was made again from.
+             */
+            repeated_from_id: string | null;
+            /**
              * Start Date
              * Format: date
              */
@@ -13705,6 +13776,31 @@ export interface components {
             start_date?: string | null;
             /** Strategy Id */
             strategy_id?: string | null;
+        };
+        /** CampaignRepeatIn */
+        CampaignRepeatIn: {
+            /**
+             * Start Date
+             * @description The new first day, from tomorrow (the brand's time zone). Left out: the old dates moved forward by whole years until they start after today.
+             */
+            start_date?: string | null;
+            /**
+             * With Posts
+             * @description Plan its calendar entries again, moved by the same days.
+             * @default true
+             */
+            with_posts: boolean;
+        };
+        /** CampaignRepeatOut */
+        CampaignRepeatOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /**
+             * Left Out
+             * @description What of the old campaign could not come along, each with why.
+             */
+            left_out: string[];
+            /** Posts Planned */
+            posts_planned: number;
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
@@ -17800,6 +17896,8 @@ export interface components {
             publication_id: string;
             /** Published At */
             published_at: string | null;
+            /** @description A new post made from this one that is still planned ahead, if any. */
+            reuse: components["schemas"]["ReuseOut"] | null;
             robust_z: components["schemas"]["MetricValue"] | null;
             score: components["schemas"]["MetricValue"];
             /** Url */
@@ -20698,6 +20796,56 @@ export interface components {
             realm: "live" | "demo" | "test";
             /** Time Zone */
             time_zone: string;
+        };
+        /**
+         * PaceOut
+         * @description A straight-line forecast from what is used so far: never a measured number.
+         */
+        PaceOut: {
+            /**
+             * Classification
+             * @default forecast
+             * @constant
+             */
+            classification: "forecast";
+            /**
+             * Daily Rate Minor
+             * @description Used so far for each day gone.
+             */
+            daily_rate_minor: number | null;
+            /**
+             * Days Elapsed
+             * @description Days of the window gone, today included.
+             */
+            days_elapsed: number;
+            /** Days Total */
+            days_total: number;
+            /**
+             * Projected Used Minor
+             * @description What is used by the window's last day at this rate.
+             */
+            projected_used_minor: number | null;
+            /**
+             * Runs Out On
+             * @description The day the limit is reached at this rate, when before the last day.
+             */
+            runs_out_on: string | null;
+            /**
+             * Status
+             * @description not_started and nothing_used carry no forecast; runs_out_early names the day; spent means the limit is reached.
+             * @enum {string}
+             */
+            status: "not_started" | "nothing_used" | "on_track" | "runs_out_early" | "spent";
+            /**
+             * Threshold
+             * @description The highest of 50, 80 and 100 reached.
+             */
+            threshold: number | null;
+            /**
+             * Used Percent
+             * @description Whole percent of the limit used, rounded down.
+             */
+            used_percent: number;
         };
         /** PageAccountOut */
         PageAccountOut: {
@@ -23895,6 +24043,52 @@ export interface components {
             note?: string | null;
             /** Version */
             version: number;
+        };
+        /** ReuseIn */
+        ReuseIn: {
+            /**
+             * Planned On
+             * @description The new post's day in the brand's time zone, from tomorrow; a week from today when left out. The time of day is the old post's.
+             */
+            planned_on?: string | null;
+        };
+        /**
+         * ReuseOut
+         * @description The calendar entry and draft brief made from a post that went out.
+         */
+        ReuseOut: {
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Left Out
+             * @description What of the old plan and brief could not come along, each with why.
+             */
+            left_out: string[];
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Timezone */
+            timezone: string;
         };
         /** RevenueLineOut */
         RevenueLineOut: {
@@ -34750,6 +34944,43 @@ export interface operations {
             };
         };
     };
+    repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignRepeatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRepeatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     move_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__status_post: {
         parameters: {
             query?: never;
@@ -43594,6 +43825,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReuseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReuseOut"];
                 };
             };
             /** @description Validation Error */

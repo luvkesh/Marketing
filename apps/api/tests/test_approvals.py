@@ -15,7 +15,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.governance import approvals, execution, service
 from mos.governance.gateway import Requester
-from mos.governance.models import ActionRequest, Approval
+from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam.permissions import permissions_for
 from mos.outbox.models import OutboxEvent
 from tests.conftest import DbHandles
@@ -315,3 +315,98 @@ async def test_approval_binding_cannot_be_rewritten(
         headers=auth(stranger),
     )
     assert r.status_code == 404
+
+
+async def test_an_approved_request_shows_what_became_of_it(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """Waiting until it runs, running, then done only once the platform confirmed it."""
+    request = await ask(test_db, org, key="outcome-1")
+    row = await approval_of(test_db, org, request)
+    listing = f"{org.base}/brands/{org.brand_id}/approvals"
+
+    async def outcome(status: str) -> dict[str, Any] | None:
+        r = await client.get(f"{listing}?status={status}", headers=auth(org.owner))
+        assert r.status_code == 200, r.text
+        (found,) = [a for a in r.json() if a["id"] == str(row.id)]
+        return found["outcome"]  # type: ignore[no-any-return]
+
+    # Nothing has been decided: there is no outcome to show.
+    assert await outcome("pending") is None
+
+    approver, _ = await add_member(test_db, org.org_id, org.owner_id, "approver")
+    url = f"{listing}/{row.id}/decision"
+    r = await client.post(url, json={"decision": "approve"}, headers=auth(approver))
+    assert r.status_code == 200, r.text
+    # Approved is not done: nothing has been carried out yet.
+    waiting = await outcome("approved")
+    assert waiting == {
+        "state": "waiting",
+        "finished_at": None,
+        "platform_ref": None,
+        "detail": None,
+    }
+
+    authorized = await authorize(test_db, org, request, {"text": "Monsoon fares to Goa"})
+    assert isinstance(authorized, approvals.Authorized)
+    token = execution.issue(KEY, org.ctx(), authorized.request, TTL, authorized.approval)
+    redeemed = await redeem(test_db, org, token)
+    running = await outcome("approved")
+    assert running is not None
+    assert running["state"] == "running"
+
+    async def finish(**fields: Any) -> None:
+        async with tenant_session(org.ctx(), test_db.app_maker) as session:
+            run = await session.get(ActionExecution, redeemed.execution.id)
+            assert run is not None
+            for name, value in fields.items():
+                setattr(run, name, value)
+            run.finished_at = datetime.now(UTC)
+
+    # Sent, but the platform has not confirmed it: not "done" (published means verified).
+    await finish(
+        status="succeeded",
+        verified=False,
+        verification_detail="not verified",
+        platform_ref="post-1",
+    )
+    sent = await outcome("approved")
+    assert sent is not None
+    assert (sent["state"], sent["platform_ref"], sent["detail"]) == (
+        "done_unverified",
+        "post-1",
+        "not verified",
+    )
+
+    await finish(verified=True, verification_detail="seen on the platform")
+    done = await outcome("approved")
+    assert done is not None
+    assert (done["state"], done["detail"]) == ("done", "seen on the platform")
+    assert done["finished_at"] is not None
+
+
+def _run(status: str, **fields: Any) -> ActionExecution:
+    started = datetime(2026, 12, 19, 10, 0, tzinfo=UTC)
+    return ActionExecution(
+        status=status,
+        batch=fields.pop("batch", 0),
+        started_at=started,
+        finished_at=None if status == "executing" else started + timedelta(minutes=1),
+        **fields,
+    )
+
+
+def test_outcome_of_batches_is_the_worst_of_them() -> None:
+    assert approvals.outcome_of([]).state == "waiting"
+    ok = _run("succeeded", verified=True, batch=1)
+    assert approvals.outcome_of([ok]).state == "done"
+    assert approvals.outcome_of([ok, _run("executing", batch=2)]).state == "running"
+    failed = approvals.outcome_of([ok, _run("failed", error="rate limited", batch=2)])
+    assert (failed.state, failed.detail) == ("failed", "rate limited")
+    assert (
+        approvals.outcome_of([ok, _run("unknown", error="timed out", batch=2)]).state == "unknown"
+    )
+    assert (
+        approvals.outcome_of([ok, _run("succeeded", verified=False, batch=2)]).state
+        == "done_unverified"
+    )

@@ -179,3 +179,29 @@ describe("budgets", () => {
     expect(stoppedLine({ paused: 0, failed: 0, settled_at: "x" })).toBe("No campaign under it was running.");
   });
 });
+
+describe("budget pace", () => {
+  const w = { end: "2027-02-01", limit_minor: 10_000_000 };
+  const base = { classification: "forecast" as const, days_total: 31, days_elapsed: 10, used_percent: 60, threshold: 50 };
+
+  it("names the day a budget runs out when that is early", async () => {
+    const { paceLine, paceBadge } = await import("@/lib/budgets");
+    const pace = { ...base, status: "runs_out_early" as const, daily_rate_minor: 600_000, runs_out_on: "2027-01-17", projected_used_minor: 18_600_000 };
+    expect(paceLine(pace, w, "INR")).toBe(
+      "At this rate (about ₹6,000.00 a day) the budget is spent by 17 Jan 2027, before its last day, 31 Jan 2027.",
+    );
+    expect(paceBadge(pace)).toEqual({ label: "50% used", tone: "info" });
+  });
+
+  it("says what is left when on track, and nothing without a forecast", async () => {
+    const { paceLine, paceBadge } = await import("@/lib/budgets");
+    const on = { ...base, status: "on_track" as const, used_percent: 30, threshold: null, daily_rate_minor: 300_000, runs_out_on: null, projected_used_minor: 9_300_000 };
+    expect(paceLine(on, w, "INR")).toBe("At this rate (about ₹3,000.00 a day) about ₹7,000.00 is left on 31 Jan 2027.");
+    expect(paceBadge(on)).toBeNull();
+    const none = { ...base, status: "nothing_used" as const, used_percent: 0, threshold: null, daily_rate_minor: null, runs_out_on: null, projected_used_minor: null };
+    expect(paceLine(none, w, "INR")).toBeNull();
+    expect(paceLine(null, w, "INR")).toBeNull();
+    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
+    expect(paceBadge({ ...on, threshold: 80 })).toEqual({ label: "80% used", tone: "warning" });
+  });
+});

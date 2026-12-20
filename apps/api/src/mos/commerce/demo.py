@@ -67,7 +67,9 @@ def plan(
             returning = u("returning") < 0.25
             customer = f"demo-{int(u('who') * 40)}" if returning else f"demo-{day}-{n}"
             refunds: tuple[ingest.RefundIn, ...] = ()
-            if u("refund") < 0.05:
+            # The first order always carries one, so a demo never shows a refund-free shop
+            # (with few orders, one in twenty leaves none about once in a hundred brands).
+            if u("refund") < 0.05 or (back == days and n == 0):
                 refunds = (
                     ingest.RefundIn(
                         f"demo-{day}-{n}-r1",

@@ -413,44 +413,6 @@
       .sgm-chapnav a[data-art="results"] { animation-timeline: --sgm-results; }
     }
   }
-
-  /* ----- Pinned sideways: the AI team -----
-     On a wide, tall enough screen the team's cards sit in one row and slide left while the
-     page holds still (monday.com's "an agent for every use case"). Smaller screens keep the
-     grid. */
-  @supports (animation-timeline: view()) {
-    @media (min-width: 900px) and (min-height: 700px) {
-      .sgm-hpin {
-        height: 260vh;
-        view-timeline: --sgm-team block;
-      }
-      .sgm-hstage {
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding-top: 64px;
-        container-type: inline-size;
-      }
-      .sgm-track {
-        display: flex;
-        gap: 16px;
-        width: max-content;
-        margin-top: 48px;
-        animation: sgm-track linear both;
-        animation-timeline: --sgm-team;
-        animation-range: contain 6% contain 94%;
-      }
-      .sgm-track > li {
-        flex: none;
-        width: 280px;
-        /* The cards are already on screen while the row slides, so they do not rise. */
-        animation: none;
-      }
-    }
-  }
 }
 
 @keyframes sgm-intro {
@@ -688,13 +650,5 @@
   to {
     color: var(--sg-on-fg);
     background: var(--sg-fg);
-  }
-}
-@keyframes sgm-track {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-100% + 100cqw));
   }
 }

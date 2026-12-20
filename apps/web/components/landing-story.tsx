@@ -7,7 +7,7 @@ import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@
 /**
  * The problem told in detail, then the matching fix (owner, 2026-12-20: "Problem and then
  * matching solutions. That's what will win them."). Words in lib/site-story.ts; looks in
- * app/landing-story.css; scroll motion in app/landing-motion.css. Drawn on the server.
+ * packages/ui/src/css/landing-story.css; scroll motion in packages/ui/src/css/landing-motion.css (the design library). Drawn on the server.
  */
 
 function Mark({ c, size }: { c: StoryChannel; size: number }) {

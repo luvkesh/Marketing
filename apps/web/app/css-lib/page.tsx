@@ -2,6 +2,7 @@ import {
   Badge,
   Button,
   Card,
+  Carousel,
   EmptyState,
   Field,
   FieldGroup,
@@ -19,6 +20,7 @@ import {
 } from "@mos/ui";
 import { Inbox } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -362,6 +364,24 @@ export default function CssLibrary() {
               </span>
             </div>
           </div>
+        </Section>
+        <Section id="carousel" title="Carousel" intro="A row of cards that moves left and right: swipe, scroll or use the two glass buttons. The middle card is full size.">
+          <div className="overflow-hidden rounded-[28px] bg-[#0c0f1d] py-4">
+            <Carousel label="Example carousel" previousLabel="Previous card" nextLabel="Next card">
+              {["strategist", "copywriter", "data"].map((hero) => (
+                <li key={hero} className="mos-carousel-slide">
+                  <div className="mos-hero-card">
+                    <Image src={`/art/heroes/${hero}.webp`} alt="" width={560} height={560} unoptimized className="mos-hero-card-art" />
+                    <p className="mos-hero-card-name">mos-hero-card</p>
+                    <p className="mos-hero-card-job">mos-hero-card-art, mos-hero-card-name, mos-hero-card-job</p>
+                  </div>
+                </li>
+              ))}
+            </Carousel>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn
+          </p>
         </Section>
       </main>
     </div>

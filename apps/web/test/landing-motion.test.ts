@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-const css = read("../app/landing-motion.css");
+const css = read("../../../packages/ui/src/css/landing-motion.css");
 const page = read("../app/page.tsx");
 
 /** The CSS with comments removed, split at the motion block and at the first keyframes. */
@@ -16,7 +16,7 @@ const inside = code.slice(guard, keyframes);
 
 describe("landing page motion", () => {
   it("is on the page", () => {
-    expect(page).toContain('import "./landing-motion.css";');
+    expect(page).toContain('import "@mos/ui/css/landing-motion.css";');
   });
 
   it("moves nothing for a visitor who turned motion off", () => {

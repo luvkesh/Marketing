@@ -1,6 +1,6 @@
 import "./landing.css";
-import "./landing-story.css";
-import "./landing-motion.css";
+import "@mos/ui/css/landing-story.css";
+import "@mos/ui/css/landing-motion.css";
 
 import { InlineAlert } from "@mos/ui";
 import { ArrowRight, Plus } from "lucide-react";

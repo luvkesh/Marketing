@@ -1,4 +1,6 @@
+import { Carousel } from "@mos/ui";
 import { ArrowRight, X } from "lucide-react";
+import Image from "next/image";
 
 import { Icon3D } from "@/components/landing-art";
 import { FEATURES, type Art } from "@/lib/site";
@@ -8,7 +10,7 @@ import { CHANNELS, CHAPTERS, POWERS, SAYING, STEPS, TEAM, VERSUS, stats } from "
 /**
  * The landing page's showcase sections (owner, 2026-12-19: market the features "in a much
  * grander way"). Words and counts come from lib/site-showcase.ts; styles are in
- * app/landing.css under "Showcase". All of it is drawn on the server: no script is added.
+ * app/landing.css under "Showcase". Drawn on the server; only the team carousel's two buttons use script.
  */
 
 /** A moving line of the accounts the app connects with. The second copy only fills the loop. */
@@ -38,43 +40,47 @@ export function ChannelStrip() {
 export function TeamBand() {
   return (
     <section id="team" aria-labelledby="team-title" className="sg-night mt-28 px-5 py-24 md:mt-36 md:py-32">
-      {/* On wide screens, with motion on, the cards slide sideways while this stays pinned
-          (.sgm-hpin in landing-motion.css). Otherwise it is the plain grid. */}
-      <div className="sgm-hpin">
-      <div className="sgm-hstage">
-      <div className="sgm-hbox mx-auto max-w-6xl">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="sg-eyebrow sg-eyebrow-gold">Your AI team</p>
-          <h2 id="team-title" className="sgm-head sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-            Don&apos;t hire a marketing team.
-            <br />
-            <span className="sg-gold">Switch one on.</span>
-          </h2>
-          <p className="sg-night-sub mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-            {TEAM.length} AI specialists, each with one job, working together around the clock.
-          </p>
-        </div>
+      <div className="mx-auto max-w-4xl text-center">
+        <p className="sg-eyebrow sg-eyebrow-gold">Your AI team</p>
+        <h2 id="team-title" className="sgm-head sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+          Don&apos;t hire a marketing team.
+          <br />
+          <span className="sg-gold">Switch one on.</span>
+        </h2>
+        <p className="sg-night-sub mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
+          {TEAM.length} AI specialists, each with one job, working together around the clock.
+        </p>
+      </div>
 
-        <ul className="sgm-track sgm-stagger mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {TEAM.map((t) => (
-            <li key={t.role} className="sg-member sg-rise">
-              <Icon3D name={t.icon} size={72} className="sg-member-icon" />
-              <p className="sg-member-role">
-                <span className="sg-live" aria-hidden="true" />
-                {t.role}
-              </p>
-              <p className="sg-member-does">{t.does}</p>
-            </li>
-          ))}
-          <li className="sg-member sg-member-you sg-rise">
-            <Icon3D name="badge-check" size={72} className="sg-member-icon" />
-            <p className="sg-member-role">And you</p>
-            <p className="sg-member-does">The boss. Nothing goes out against your rules.</p>
+      {/* A left/right carousel from the design library: one 3D superhero per specialist. */}
+      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="-mx-5 mt-10 md:mt-14">
+        {TEAM.map((t) => (
+          <li key={t.role} className="mos-carousel-slide">
+            <div className="mos-hero-card">
+              <Image
+                src={`/art/heroes/${t.hero}.webp`}
+                alt=""
+                width={560}
+                height={560}
+                unoptimized
+                loading="lazy"
+                className="mos-hero-card-art"
+              />
+              <p className="mos-hero-card-name">{t.role}</p>
+              <p className="mos-hero-card-job">{t.does}</p>
+            </div>
           </li>
-        </ul>
-      </div>
-      </div>
-      </div>
+        ))}
+        <li className="mos-carousel-slide">
+          <div className="mos-hero-card">
+            <span className="grid aspect-square w-full place-items-center">
+              <Icon3D name="badge-check" size={168} />
+            </span>
+            <p className="mos-hero-card-name">And you</p>
+            <p className="mos-hero-card-job">The boss. Nothing goes out against your rules.</p>
+          </div>
+        </li>
+      </Carousel>
 
       <div className="mx-auto max-w-6xl">
         <dl className="sg-stats mt-16 grid grid-cols-2 gap-y-10 md:mt-20 md:grid-cols-4">

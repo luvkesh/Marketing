@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Field, Input } from "@mos/ui";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, MessageSquareText, Smartphone } from "lucide-react";
 import { useActionState, useEffect } from "react";
 
 import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
@@ -211,6 +211,90 @@ export function OwnSignIn({
         </>
       );
       break;
+    case "second_choose": {
+      const choices = state.methods ?? [];
+      const channels = state.channels ?? [];
+      body =
+        choices.length > 0 ? (
+          <>
+            <p className="text-sm text-fg-muted">Every account uses two-step sign-in. How should we check it&apos;s you?</p>
+            {state.error ? (
+              <p role="alert" className="text-sm text-danger">
+                {state.error}
+              </p>
+            ) : null}
+            {choices.map((choice) => (
+              <Button
+                key={choice.method}
+                type="submit"
+                name="intent"
+                value={`second_start:${choice.method}`}
+                variant="secondary"
+                size="lg"
+                className="w-full justify-start gap-2.5"
+                disabled={busy}
+              >
+                <MethodIcon method={choice.method} />
+                {METHOD_LABEL[choice.method]}
+                {choice.sentTo ? <span className="ml-auto text-fg-muted">{choice.sentTo}</span> : null}
+              </Button>
+            ))}
+            <BackButton busy={busy} />
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-fg-muted">
+              Every account uses two-step sign-in. Add your mobile number and we&apos;ll send a code to it each time you
+              sign in.
+            </p>
+            <Field id={`${id}-number`} label="Mobile number" hint={state.error ? undefined : "With the country code, like +91 98765 43210."} error={state.error}>
+              <Input
+                id={`${id}-number`}
+                name="number"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+91 98765 43210"
+                required
+                autoFocus
+                aria-invalid={state.error ? "true" : undefined}
+                aria-describedby={state.error ? `${id}-number-error` : `${id}-number-hint`}
+              />
+            </Field>
+            {channels.map((channel) => (
+              <Button key={channel} type="submit" name="intent" value={`phone_start:${channel}`} size="lg" variant={channel === channels[0] ? "primary" : "secondary"} className="w-full gap-2" disabled={busy}>
+                <MethodIcon method={channel} />
+                {channel === "whatsapp" ? "Send me a code on WhatsApp" : "Text me a code"}
+              </Button>
+            ))}
+            {channels.length === 0 ? (
+              <p role="alert" className="text-sm text-danger">
+                Codes by text or WhatsApp aren&apos;t switched on yet. Please contact us.
+              </p>
+            ) : null}
+            <BackButton busy={busy} />
+          </>
+        );
+      break;
+    }
+    case "second_code":
+      body = (
+        <>
+          <p role="status" className="text-sm text-fg-muted">
+            {state.method === "app"
+              ? "Open your authenticator app and type the code for AutoGrow X."
+              : `We sent a 6-digit code ${state.method === "whatsapp" ? "on WhatsApp" : "by text"}${state.sentTo ? ` to ${state.sentTo}` : ""}.`}
+          </p>
+          {code(state.method === "app" ? "Code from your authenticator app" : "Code we sent you", "It has 6 digits.")}
+          <Button type="submit" name="intent" value="second_code" size="lg" className="w-full" disabled={busy}>
+            {going ? "Signing you in…" : pending ? "Checking…" : "Sign in"}
+          </Button>
+          <Button type="submit" name="intent" value="second_other" variant="link" formNoValidate disabled={busy} className="self-center text-sm">
+            Use another way
+          </Button>
+        </>
+      );
+      break;
     case "reset_sent":
       body = (
         <>
@@ -254,6 +338,17 @@ export function OwnSignIn({
       {body}
     </form>
   );
+}
+
+const METHOD_LABEL = {
+  app: "Code from my authenticator app",
+  sms: "Text me a code",
+  whatsapp: "Send me a code on WhatsApp",
+} as const;
+
+function MethodIcon({ method }: { method: keyof typeof METHOD_LABEL }) {
+  const Icon = method === "app" ? Smartphone : method === "whatsapp" ? MessageCircle : MessageSquareText;
+  return <Icon aria-hidden="true" className="size-4" />;
 }
 
 function BackButton({ busy, label = "Back" }: { busy: boolean; label?: string }) {

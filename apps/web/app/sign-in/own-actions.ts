@@ -1,7 +1,16 @@
 "use server";
 
 import { writeSession } from "@/lib/auth";
-import { clearPending, readPending, visitor, writePending } from "@/lib/own-sign-in";
+import { clearPending, readPending, signedIn, visitor, writePending } from "@/lib/own-sign-in";
+import {
+  type Channel,
+  type MethodChoice,
+  type Method,
+  SecondStepProblem,
+  start,
+  startFirstPhone,
+  verify as verifySecondStep,
+} from "@/lib/second-step";
 import { safeReturnTo } from "@/lib/session";
 import {
   challengeApp,
@@ -18,7 +27,17 @@ import {
 } from "@/lib/workos";
 
 /** Where the own sign-in screens are (components/own-sign-in.tsx). */
-export type OwnStep = "email" | "password" | "code" | "sign_up" | "verify" | "enrol" | "app_code" | "reset_sent";
+export type OwnStep =
+  | "email"
+  | "password"
+  | "code"
+  | "sign_up"
+  | "verify"
+  | "enrol"
+  | "app_code"
+  | "reset_sent"
+  | "second_choose"
+  | "second_code";
 
 export interface OwnSignInState {
   step: OwnStep;
@@ -28,9 +47,18 @@ export interface OwnSignInState {
   /** The authenticator app's QR code (a data: image from WorkOS) and its secret, to type in. */
   qr?: string;
   secret?: string;
+  /** The app's own second step: the ways this person can get a code, and where it went. */
+  methods?: MethodChoice[];
+  channels?: Channel[];
+  method?: Method;
+  sentTo?: string | null;
   /** Signed in: where the browser goes now. */
   go?: string;
 }
+
+const METHODS: readonly Method[] = ["app", "sms", "whatsapp"];
+const CHANNELS: readonly Channel[] = ["sms", "whatsapp"];
+const LATE = "That took too long. Please start again.";
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const CODE = /^\d{6}$/;
@@ -42,11 +70,7 @@ function field(form: FormData, name: string, max = 254): string {
 
 /** Turns WorkOS's answer into the next screen: signed in, or the step still to do. */
 async function next(outcome: Outcome, email: string, returnTo: string): Promise<OwnSignInState> {
-  if (outcome.ok) {
-    await writeSession({ ...outcome.session, email: outcome.session.email || email });
-    await clearPending();
-    return { step: "email", go: returnTo };
-  }
+  if (outcome.ok) return signedIn(outcome.session, email, returnTo);
   if ("error" in outcome) return { step: "password", email, error: outcome.error };
   const { pending } = outcome;
   if (pending.kind === "verify_email") {
@@ -67,7 +91,7 @@ async function next(outcome: Outcome, email: string, returnTo: string): Promise<
 
 /** Every step of the own sign-in screens, told apart by the button's `intent`. */
 export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<OwnSignInState> {
-  const intent = field(form, "intent", 20);
+  const [intent = "", choice = ""] = field(form, "intent", 30).split(":");
   const returnTo = safeReturnTo(field(form, "returnTo", 500));
   const email = field(form, "email") || prev.email || "";
   try {
@@ -122,7 +146,7 @@ export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<O
       case "app_code": {
         const code = field(form, "code", 6);
         const pending = await readPending();
-        if (!pending?.challengeId || pending.pending.kind === "verify_email") {
+        if (!pending?.challengeId || pending.pending.kind === "verify_email" || pending.pending.kind === "second_step") {
           return { step: "email", email, error: "That took too long. Please start again." };
         }
         const here = pending.pending.kind === "enrol" ? "enrol" : "app_code";
@@ -133,6 +157,53 @@ export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<O
         }
         return next(outcome, email, pending.returnTo);
       }
+      case "second_start": {
+        const pending = await readPending();
+        const method = choice as Method;
+        if (pending?.pending.kind !== "second_step") return { step: "email", email, error: LATE };
+        if (!METHODS.includes(method)) return { ...prev, step: "second_choose" };
+        try {
+          const started = await start(pending.pending.session.accessToken, method);
+          await writePending({ ...pending, pending: { ...pending.pending, firstPhone: false }, challengeId: started.challengeId });
+          return { ...prev, step: "second_code", error: undefined, method, sentTo: started.sentTo };
+        } catch (error) {
+          if (error instanceof SecondStepProblem) return { ...prev, step: "second_choose", error: error.message };
+          throw error;
+        }
+      }
+      case "phone_start": {
+        const pending = await readPending();
+        const channel = choice as Channel;
+        const number = field(form, "number", 24);
+        if (pending?.pending.kind !== "second_step") return { step: "email", email, error: LATE };
+        if (!CHANNELS.includes(channel)) return { ...prev, step: "second_choose", error: "Pick text or WhatsApp." };
+        try {
+          const started = await startFirstPhone(pending.pending.session.accessToken, number, channel);
+          await writePending({ ...pending, pending: { ...pending.pending, firstPhone: true }, challengeId: started.challengeId });
+          return { ...prev, step: "second_code", error: undefined, method: channel, sentTo: started.sentTo };
+        } catch (error) {
+          if (error instanceof SecondStepProblem) return { ...prev, step: "second_choose", error: error.message };
+          throw error;
+        }
+      }
+      case "second_code": {
+        const pending = await readPending();
+        const code = field(form, "code", 6);
+        if (pending?.pending.kind !== "second_step" || !pending.challengeId) return { step: "email", email, error: LATE };
+        if (!CODE.test(code)) return { ...prev, step: "second_code", error: "Enter the 6 digits." };
+        const { session, firstPhone } = pending.pending;
+        try {
+          await verifySecondStep(session.accessToken, pending.challengeId, code, firstPhone === true);
+        } catch (error) {
+          if (error instanceof SecondStepProblem) return { ...prev, step: "second_code", error: error.message };
+          throw error;
+        }
+        await writeSession(session);
+        await clearPending();
+        return { step: "email", go: pending.returnTo };
+      }
+      case "second_other":
+        return { ...prev, step: "second_choose", error: undefined };
       case "forgot":
         if (!EMAIL.test(email)) return { step: "password", email, error: "Enter your email first." };
         await sendPasswordReset(email);

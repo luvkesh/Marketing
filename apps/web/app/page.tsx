@@ -10,16 +10,19 @@ import { redirect } from "next/navigation";
 
 import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
-import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
+import { ControlDemo, FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import {
   Chapter,
   ChapterNav,
   PowersGrid,
-  StepsSection,
+  StoryStep,
+  StoryStepHead,
   TeamBand,
   VersusSection,
 } from "@/components/landing-showcase";
 import { EverywhereSection, HubSection, ProofSection } from "@/components/landing-story";
+import { OUTCOMES } from "@/lib/site-showcase";
+import { JOURNEY } from "@/lib/site-story";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
@@ -29,7 +32,6 @@ import { config } from "@/lib/config";
 import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
-  FEATURES,
   GUARDRAILS,
   PAINS,
   SITE_DESCRIPTION,
@@ -98,8 +100,8 @@ export default async function Landing({
             <a href="#product" className="sg-link">
               How it works
             </a>
-            <a href="#control" className="sg-link">
-              Control
+            <a href="#result" className="sg-link">
+              What you get
             </a>
             <a href="#faq" className="sg-link">
               FAQ
@@ -170,22 +172,19 @@ export default async function Landing({
           </div>
         </section>
 
-        {/* The pitch: the problem in detail first, then the matching fix. */}
-        <EverywhereSection />
-
-        <ProofSection />
-
-        {/* Pinned while it plays out, where motion is on: see .sgm-pin in landing-motion.css. */}
-        <section aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
+        {/* The story follows the landing film: the problem, the calmer way, the team, the four
+            steps, and what you get. Pinned while it plays out, where motion is on (.sgm-pin). */}
+        <section id="problem" aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <div className="sgm-pin-stage">
-            <h2 id="pain-title" className="sgm-pin-title sg-title text-4xl font-semibold md:text-6xl">
-              Marketing is a full-time job.
+            <p className="sg-eyebrow">The problem</p>
+            <h2 id="pain-title" className="sgm-pin-title sg-title mt-4 text-4xl font-semibold md:text-6xl">
+              Marketing never stops.
             </h2>
-            <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-5">
+            <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
               {PAINS.map((p, i) => (
                 <li
                   key={p.pain}
-                  className={`sgm-pin-item sg-pain ${i === PAINS.length - 1 && PAINS.length % 2 ? "col-span-2 md:col-span-1" : ""}`}
+                  className="sgm-pin-item sg-pain"
                   style={{ "--i": i } as React.CSSProperties}
                 >
                   <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
@@ -199,55 +198,50 @@ export default async function Landing({
               ))}
             </ul>
             <p className="sgm-pin-end mt-10 text-2xl font-semibold md:text-4xl">
-              <span className="sg-gradient">And it never stops.</span>
+              <span className="sg-gradient">So much to do. Every single day.</span>
             </p>
           </div>
         </section>
+
+        <EverywhereSection />
+
+        <ProofSection />
 
         <HubSection />
 
         <TeamBand />
 
-        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl">
+        <PowersGrid />
+
+        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 pb-16 pt-24 md:pt-32">
           <div className="mx-auto max-w-4xl text-center">
             <h2 id="product-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-7xl">
               Here&apos;s <span className="sg-gradient">how it works.</span>
             </h2>
             <p className="sgm-head sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-              Five jobs. One connected system.
+              Four simple steps. Try each one right here.
             </p>
-          </div>
-          <div className="sgm-chapters mt-24 md:mt-32">
-            <ChapterNav />
-            <div className="flex flex-col gap-28 pt-16 md:gap-40">
-              {FEATURES.map((f, i) => (
-                <Chapter key={f.title} index={i} feature={f}>
-                  <FeatureDemo art={f.art} />
-                </Chapter>
-              ))}
-            </div>
-          </div>
           </div>
         </section>
 
-        <PowersGrid />
+        {/* One wrapper for the four steps, so the step bar stays on screen through all of them. */}
+        <div className="sgm-chapters">
+          <ChapterNav />
 
-        <VersusSection />
+        <section className="sg-sky px-5 pt-8">
+          <div className="mx-auto max-w-6xl">
+            <StoryStep step={JOURNEY[0]!}>
+              <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
+                <StoryDemo which="setup" />
+              </div>
+            </StoryStep>
+          </div>
+        </section>
 
-        <section id="control" aria-labelledby="control-title" className="sg-band px-5 py-24 md:py-32">
+        <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sg-band mt-24 px-5 py-24 md:mt-32 md:py-32">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
             <div className="md:w-[44%]">
-              <h2 id="control-title" className="sgm-head sg-title sg-title-light text-4xl font-semibold md:text-5xl">
-                It runs.
-                <br />
-                You rule.
-              </h2>
-              <p className="sg-title sg-title-light mt-6 text-2xl font-semibold">You&apos;re always the boss.</p>
-              <p className="sg-cta-sub mt-3 text-lg leading-relaxed">
-                Choose what AI can do independently, what needs your approval and what should never happen without
-                you.
-              </p>
+              <StoryStepHead step={JOURNEY[1]!} light />
               <ul className="mt-8 flex flex-col gap-4">
                 {GUARDRAILS.map((g) => (
                   <li key={g.title} className="sg-guard">
@@ -263,7 +257,69 @@ export default async function Landing({
           </div>
         </section>
 
-        <StepsSection />
+        <section className="sg-sky px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <StoryStep step={JOURNEY[2]!}>
+              <div className="mt-16 flex flex-col gap-24 md:gap-32">
+                <Chapter art="create" eyebrow="First" title="Your AI team writes it, and checks every word.">
+                  <FeatureDemo art="create" />
+                </Chapter>
+                <article>
+                  <header id="step-daily-approve" className="mx-auto max-w-4xl scroll-mt-24 text-center">
+                    <p className="sgm-head sg-eyebrow">Then</p>
+                    <h3 className="sgm-zoom sg-title mx-auto mt-4 max-w-3xl text-3xl font-semibold md:text-5xl">
+                      You approve it with one click. Another day? Just drag it.
+                    </h3>
+                  </header>
+                  <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
+                    <StoryDemo which="daily" />
+                  </div>
+                </article>
+                <Chapter art="publish" eyebrow="And" title="It goes out on time, on every channel.">
+                  <FeatureDemo art="publish" />
+                </Chapter>
+              </div>
+            </StoryStep>
+
+            <StoryStep step={JOURNEY[3]!} className="mt-32 md:mt-48">
+              <div className="mt-16">
+                <Chapter art="results" eyebrow="Tap a number" title="Every figure shows where it came from.">
+                  <FeatureDemo art="results" />
+                </Chapter>
+              </div>
+            </StoryStep>
+          </div>
+        </section>
+        </div>
+
+        <section id="result" aria-labelledby="result-title" className="px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 id="result-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-7xl">
+                So, <span className="sg-gradient">what do you get?</span>
+              </h2>
+            </div>
+            <ul className="sg-outcomes sgm-stagger mt-14">
+              {OUTCOMES.map((o) => (
+                <li key={o.title} className="sg-outcome sg-rise">
+                  <Icon3D name={o.icon} size={96} className="sg-float" />
+                  {o.title}
+                  <span className="sg-outcome-sub">{o.sub}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-24 flex flex-col gap-24 md:gap-32">
+              <Chapter art="plan" eyebrow="A whole month" title="Planned for your business and your goal.">
+                <FeatureDemo art="plan" />
+              </Chapter>
+              <Chapter art="ads" eyebrow="Your money" title="Ads that never spend past your limit.">
+                <FeatureDemo art="ads" />
+              </Chapter>
+            </div>
+          </div>
+        </section>
+
+        <VersusSection />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">

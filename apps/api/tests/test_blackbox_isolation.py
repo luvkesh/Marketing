@@ -255,6 +255,17 @@ UNSCOPED = {
     "POST /api/v1/me/two-step/reset",
     # Company sign-in (mos.iam.company_sign_in): where a work email signs in, before sign-in.
     "POST /api/v1/sign-in/company",
+    # The person's own second-step methods and codes (mos.iam.second_step): row-level
+    # security keeps them to their own person; tests/test_second_step.py checks it.
+    "GET /api/v1/me/second-step",
+    "POST /api/v1/me/second-step/phone",
+    "POST /api/v1/me/second-step/phone/verify",
+    "DELETE /api/v1/me/second-step/phone/{channel}",
+    "GET /api/v1/sign-in/second-step",
+    "POST /api/v1/sign-in/second-step/start",
+    "POST /api/v1/sign-in/second-step/verify",
+    "POST /api/v1/sign-in/second-step/phone",
+    "POST /api/v1/sign-in/second-step/phone/verify",
     "POST /api/v1/orgs",
     "POST /api/v1/invitations/accept",
     "POST /api/v1/invitations/preview",

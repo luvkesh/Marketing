@@ -2,8 +2,12 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 
+import type { OwnSignInState } from "@/app/sign-in/own-actions";
+
+import { writeSession } from "./auth";
 import { config } from "./config";
-import { PENDING_SIGN_IN_COOKIE, seal, unseal } from "./session";
+import { methods, secondStepOn } from "./second-step";
+import { PENDING_SIGN_IN_COOKIE, type Session, seal, unseal } from "./session";
 import type { Pending, Visitor } from "./workos";
 
 /**
@@ -11,10 +15,19 @@ import type { Pending, Visitor } from "./workos";
  * email check or the authenticator app is still to come. Kept sealed in a cookie for ten
  * minutes, so nothing about it reaches the browser in the clear.
  */
+/** Signed in at WorkOS, with the app's own second step still to do (MOS_SECOND_STEP=own). */
+export interface SecondStepPending {
+  kind: "second_step";
+  email: string;
+  session: Session;
+  /** The code is for a first phone number being set up (not one already there). */
+  firstPhone?: boolean;
+}
+
 export interface PendingSignIn {
-  pending: Pending;
+  pending: Pending | SecondStepPending;
   returnTo: string;
-  /** The challenge the authenticator code answers, once one is made. */
+  /** The challenge the code answers, once one is made. */
   challengeId?: string;
 }
 
@@ -51,3 +64,20 @@ export async function visitor(): Promise<Visitor> {
     ...(h.get("user-agent") ? { userAgent: h.get("user-agent")!.slice(0, 500) } : {}),
   };
 }
+
+/**
+ * Signed in at WorkOS. With the app's own second step the session waits in the pending
+ * cookie until its code is right; otherwise it is the person's session now.
+ */
+export async function signedIn(session: Session, email: string, returnTo: string): Promise<OwnSignInState> {
+  const who = session.email || email;
+  if (secondStepOn()) {
+    const found = await methods(session.accessToken);
+    await writePending({ pending: { kind: "second_step", email: who, session: { ...session, email: who } }, returnTo });
+    return { step: "second_choose", email: who, methods: found.methods, channels: found.channels };
+  }
+  await writeSession({ ...session, email: who });
+  await clearPending();
+  return { step: "email", go: returnTo };
+}
+

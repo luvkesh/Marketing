@@ -75,6 +75,8 @@ async def get_principal(
         at = await sessions.signed_in_at(request.app.state.signin_redis, claims.session_id)
         claims = replace(claims, authentication=replace(claims.authentication, auth_time=at))
     settings: Settings = request.app.state.settings
+    if settings.second_step == "own":
+        await _require_second_step(request, claims.session_id)
     if claims.client_id is not None and claims.client_id in settings.admin_client_ids:
         # The operator's admin sign-in is no use on the product API.
         raise ProblemError(401, "unauthenticated", "admin sign-in tokens are for /admin only")
@@ -96,6 +98,28 @@ async def get_principal(
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+# Where a first-step sign-in may go before its second step (mos.iam.second_step routes).
+SECOND_STEP_PREFIX = "/api/v1/sign-in/second-step"
+
+
+async def _require_second_step(request: Request, session_id: str | None) -> None:
+    """With the app's own second step (MOS_SECOND_STEP=own), a sign-in counts only once its
+    code is right: until then its session reaches the second-step routes only. The hosted
+    sign-in page has no such step, so its tokens are refused outright."""
+    if session_id is None:
+        raise ProblemError(401, "unauthenticated", "sign in again on the sign-in screens")
+    path = request.url.path
+    if path == SECOND_STEP_PREFIX or path.startswith(SECOND_STEP_PREFIX + "/"):
+        return
+    if not await sessions.second_step_done(request.app.state.signin_redis, session_id):
+        raise ProblemError(401, "second_step_required", "finish the second sign-in step first")
+
+
+async def mark_second_step_done(request: Request, principal: Principal) -> None:
+    """app.state.second_step_done: the person typed the right code, so their session may go on."""
+    if principal.session_id is not None:
+        await sessions.mark_second_step(request.app.state.signin_redis, principal.session_id)
 
 
 @dataclass(frozen=True)

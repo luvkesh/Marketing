@@ -6,6 +6,7 @@ import { SignInPanel } from "@/components/sign-in";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { readPending } from "@/lib/own-sign-in";
+import { methods } from "@/lib/second-step";
 import { safeReturnTo } from "@/lib/session";
 
 import type { OwnSignInState } from "./own-actions";
@@ -33,7 +34,12 @@ export default async function SignIn({
   let ownInitial: OwnSignInState | undefined;
   if (cfg.ownSignIn) {
     const pending = await readPending();
-    if (pending) {
+    if (pending?.pending.kind === "second_step") {
+      // Back from Google, Apple, Microsoft or a company: the app's own second step is next.
+      returnTo = pending.returnTo;
+      const found = await methods(pending.pending.session.accessToken).catch(() => null);
+      if (found) ownInitial = { step: "second_choose", email: pending.pending.email, ...found };
+    } else if (pending) {
       returnTo = pending.returnTo;
       const step = pending.pending.kind === "verify_email" ? "verify" : pending.pending.kind === "enrol" ? "enrol" : "app_code";
       ownInitial = { step, email: pending.pending.email };

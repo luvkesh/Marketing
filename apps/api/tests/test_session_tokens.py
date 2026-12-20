@@ -180,3 +180,49 @@ async def test_a_second_step_is_remembered_per_session() -> None:
     await sessions.mark_second_step(redis, sid)
     assert await sessions.second_step_done(redis, sid) is True
     await redis.aclose()
+
+
+@pytest.fixture
+async def own_step_client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    hosted, session = verifiers()
+    settings = Settings(
+        environment="ci",
+        second_step="own",
+        auth_session_client_id=CLIENT,
+        workos_api_key=SecretStr("sk_test"),
+    )
+    async for c in make_client(
+        test_db, settings=settings, verifier=EitherVerifier(hosted, session, IS_SESSION)
+    ):
+        yield c
+
+
+async def test_with_the_own_second_step_a_session_waits_for_its_code(
+    own_step_client: AsyncClient,
+) -> None:
+    sub = f"user_{uuid4().hex}"
+    sid = f"session_{uuid4().hex}"
+    headers = {"Authorization": f"Bearer {session_token(sub, sid=sid)}"}
+    # Before the code: only the second-step routes answer.
+    waiting = await own_step_client.get("/api/v1/me", headers=headers)
+    assert (waiting.status_code, waiting.json()["code"]) == (401, "second_step_required")
+    methods = await own_step_client.get("/api/v1/sign-in/second-step", headers=headers)
+    assert methods.status_code == 200, methods.text
+    # The verify routes mark the session once the code is right (app.state.second_step_done).
+    redis = Redis.from_url(str(Settings(environment="ci").redis_url))
+    await sessions.mark_second_step(redis, sid)
+    await redis.aclose()
+    assert (await own_step_client.get("/api/v1/me", headers=headers)).status_code == 200
+    # Another sign-in of the same person starts without it.
+    other = {"Authorization": f"Bearer {session_token(sub, sid=f'session_{uuid4().hex}')}"}
+    assert (await own_step_client.get("/api/v1/me", headers=other)).status_code == 401
+    # The hosted page has no own second step, so its tokens are refused.
+    hosted = await own_step_client.get(
+        "/api/v1/me", headers={"Authorization": f"Bearer {token(sub)}"}
+    )
+    assert hosted.status_code == 401
+
+
+def test_the_own_second_step_needs_the_own_sign_in_screens() -> None:
+    with pytest.raises(ValueError, match="MOS_SECOND_STEP=own"):
+        Settings(environment="ci", second_step="own")

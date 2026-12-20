@@ -90,6 +90,30 @@ def _manage(ctx: OrgContext, brand_id: UUID, kind: Kind) -> UUID:
     return who
 
 
+def can_manage_task(ctx: OrgContext, task: ScheduledTask, kind: Kind) -> bool:
+    """Whether this person may pause, resume, run or remove this task: the kind's permission
+    and the brand, and for a task someone else made, what the kind asks for that."""
+    if not can_manage(ctx, task.brand_id, kind):
+        return False
+    return (
+        kind.others is None
+        or task.created_by == (ctx.user_id or ctx.actor_id)
+        or kind.others in ctx.permissions
+    )
+
+
+def _manage_task(ctx: OrgContext, brand_id: UUID, task: ScheduledTask, kind: Kind) -> UUID:
+    who = _manage(ctx, brand_id, kind)
+    if kind.others is not None and task.created_by != who and kind.others not in ctx.permissions:
+        raise ProblemError(
+            403,
+            "not_your_task",
+            "someone else set this up: only they, or a person who may edit reports, can change it",
+            f"requires '{kind.others}'",
+        )
+    return who
+
+
 def schedule_of(task: ScheduledTask) -> cadence.Schedule:
     return cadence.Schedule(
         cadence=task.cadence,  # type: ignore[arg-type]  # the table's check constraint
@@ -158,9 +182,26 @@ async def create(
         raise not_found("brand")
     if brand.status != "active":
         raise ProblemError(409, "brand_archived", "this brand is archived")
+    if not kinds.available(found):
+        raise ProblemError(409, "kind_not_set_up", "this is not set up in this deployment yet")
     parsed = kinds.parse_params(found, params)
     if found.check is not None:
         await found.check(session, brand_id, parsed)
+    if found.one_each:
+        mine = await session.scalar(
+            select(ScheduledTask.id)
+            .where(
+                ScheduledTask.brand_id == brand_id,
+                ScheduledTask.kind == found.key,
+                ScheduledTask.created_by == who,
+                ScheduledTask.removed_at.is_(None),
+            )
+            .limit(1)
+        )
+        if mine is not None:
+            raise ProblemError(
+                409, "already_on", "you already have this one", {"task_id": str(mine)}
+            )
     zone = timezone or brand.timezone
     try:
         schedule = cadence.Schedule(
@@ -263,7 +304,7 @@ async def _managed(
     if task is None or task.brand_id != brand_id:
         raise not_found("scheduled task")
     found = kinds.kind_of(task.kind)
-    who = _manage(ctx, brand_id, found)
+    who = _manage_task(ctx, brand_id, task, found)
     if task.removed_at is not None:
         raise ProblemError(409, "task_removed", "this scheduled task was removed")
     return task, found, who
@@ -346,7 +387,7 @@ async def remove(
     task = await session.get(ScheduledTask, task_id, with_for_update=True)
     if task is None or task.brand_id != brand_id:
         raise not_found("scheduled task")
-    who = _manage(ctx, brand_id, kinds.kind_of(task.kind))
+    who = _manage_task(ctx, brand_id, task, kinds.kind_of(task.kind))
     if task.removed_at is not None:
         return task
     task.removed_at = now or datetime.now(UTC)

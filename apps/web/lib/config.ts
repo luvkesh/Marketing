@@ -33,6 +33,11 @@ export interface WebConfig {
    * sign-in page. Null: the hosted page (MOS_SIGN_IN_MODE=hosted, the default).
    */
   ownSignIn: { apiUrl: string; apiKey: string; clientId: string } | null;
+  /**
+   * Who asks for the second step: "provider" (WorkOS's own two-step) or "own" (the app's,
+   * with an authenticator app, text or WhatsApp code; the API's MOS_SECOND_STEP must match).
+   */
+  secondStep: "provider" | "own";
   /** Sign in with Google, Apple or Microsoft: the buttons shown (switched on at the provider). */
   signInProviders: SignInProvider[];
   /** How long an operator's sign-in lasts; the admin API refuses older second factors. */
@@ -80,6 +85,7 @@ export function readConfig(env: Record<string, string | undefined> = process.env
         : null,
     devAuthSecret,
     ownSignIn: ownSignIn(env, hosted),
+    secondStep: secondStep(env),
     signInProviders: parseSignInProviders(env.MOS_SIGN_IN_PROVIDERS),
     adminSessionSeconds: adminSessionSeconds(env.MOS_ADMIN_SESSION_MAX_AGE_SECONDS),
   };
@@ -97,6 +103,15 @@ function ownSignIn(env: Record<string, string | undefined>, hosted: boolean): We
   }
   if (hosted && !apiUrl.startsWith("https://")) throw new Error("MOS_WORKOS_API_URL must use https");
   return { apiUrl, apiKey, clientId };
+}
+
+function secondStep(env: Record<string, string | undefined>): WebConfig["secondStep"] {
+  const value = env.MOS_SECOND_STEP ?? "provider";
+  if (value !== "provider" && value !== "own") throw new Error("MOS_SECOND_STEP must be provider or own");
+  if (value === "own" && env.MOS_SIGN_IN_MODE !== "own") {
+    throw new Error("MOS_SECOND_STEP=own needs the own sign-in screens (MOS_SIGN_IN_MODE=own)");
+  }
+  return value;
 }
 
 /** Same bounds and default as the API's `MOS_ADMIN_SESSION_MAX_AGE_SECONDS`. */

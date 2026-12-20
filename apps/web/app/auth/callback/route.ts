@@ -5,7 +5,8 @@ import { adminExpiry, writeAdminSession } from "@/lib/admin";
 import { writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
-import { writePending, visitor } from "@/lib/own-sign-in";
+import { signedIn, visitor, writePending } from "@/lib/own-sign-in";
+import { secondStepOn } from "@/lib/second-step";
 import { LOGIN_COOKIE, type LoginTransaction, unseal } from "@/lib/session";
 import { challengeApp, signInWithProviderCode } from "@/lib/workos";
 
@@ -73,6 +74,11 @@ async function ownCallback(request: NextRequest, transaction: LoginTransaction) 
   try {
     const outcome = await signInWithProviderCode(code, transaction.codeVerifier, await visitor());
     if (outcome.ok) {
+      if (secondStepOn()) {
+        // The app's own second step is still to do, on the sign-in page.
+        await signedIn(outcome.session, "", transaction.returnTo);
+        return done(`/sign-in?${new URLSearchParams({ returnTo: transaction.returnTo }).toString()}`);
+      }
       await writeSession(outcome.session);
       return done(transaction.returnTo);
     }

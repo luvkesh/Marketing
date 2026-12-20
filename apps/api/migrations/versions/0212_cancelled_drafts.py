@@ -10,13 +10,13 @@ Going back puts the old checks on without validating existing rows, so drafts ca
 meanwhile stay as they are.
 
 Revision ID: 0212
-Revises: 0150
+Revises: 0230
 """
 
 from alembic import op
 
 revision = "0212"
-down_revision = "0150"
+down_revision = "0230"
 branch_labels = None
 depends_on = None
 

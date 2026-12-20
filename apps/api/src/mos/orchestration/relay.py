@@ -51,6 +51,8 @@ turned into Temporal calls:
 - ``leads.crm_sync.requested`` starts ``CrmSync``, which writes a person's sync of scored
   leads to the brand's CRM through the gateway and the connector worker;
 - ``reviews.reply.requested`` starts ``ReviewReply``, the same for a reply to a review;
+- ``listing.update.requested`` starts ``ListingUpdate``, the same for a change to the brand's
+  business listing (an offer or an update post, opening hours, a photo);
 - ``publishing.change.requested`` starts ``PublicationChange``, which edits or deletes a
   published post through the gateway and the connector worker (once, verified);
 - ``website.change.queued`` starts ``SiteChange``, which publishes an approved site change
@@ -143,6 +145,7 @@ from mos.orchestration.types import (
     DataExportRequest,
     EmailCampaignRequest,
     GraphRequest,
+    ListingUpdateRequest,
     MonthlyPlanRunRequest,
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
@@ -182,6 +185,7 @@ from mos.orchestration.workflows import (
     DataExportWorkflow,
     EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
+    ListingUpdateWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -253,6 +257,7 @@ class Relay:
             "community.reply.requested": self._start_reply,
             "leads.crm_sync.requested": self._start_crm_sync,
             "reviews.reply.requested": self._start_review_reply,
+            "listing.update.requested": self._start_listing_update,
             "publishing.change.requested": self._start_publication_change,
             "website.change.queued": self._start_site_change,
             "email.campaign.queued": self._start_email_campaign,
@@ -588,6 +593,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the reply is settled
             await self._client.start_workflow(
                 ReviewReplyWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_listing_update(self, event: OutboxEvent) -> None:
+        request = ListingUpdateRequest(org_id=event.organization_id, update_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the change is settled
+            await self._client.start_workflow(
+                ListingUpdateWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

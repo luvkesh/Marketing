@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import { onboard, openPage } from "./helpers";
 
 test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
+  // Adding 90 days of sample orders alone may take 30 s on CI, which left too little of the
+  // default 60 s for the rest (step-up and the key); long specs get 120 s, like broadcasts.
+  test.setTimeout(120_000);
   const page = await onboard(browser, `sales-${Date.now()}@example.test`, "Fare Finders", "Main");
   await openPage(page, "Sales");
   await expect(page.getByRole("heading", { name: "Sales", exact: true })).toBeVisible();

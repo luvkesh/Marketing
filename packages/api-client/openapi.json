@@ -20145,6 +20145,212 @@
         "title": "ImportIn",
         "type": "object"
       },
+      "InboxItemOut": {
+        "properties": {
+          "at": {
+            "description": "When the person wrote it.",
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: the brand's contact who wrote it.",
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "description": "The comment's, review's or thread's own id.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "comment (on a post), message (to the WhatsApp number), review, or thread (in a community the brand watches).",
+            "enum": [
+              "comment",
+              "message",
+              "review",
+              "thread"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "progress": {
+            "description": "draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.",
+            "enum": [
+              "none",
+              "draft",
+              "replying"
+            ],
+            "title": "Progress",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reviews: 1 to 5 stars.",
+            "title": "Rating"
+          },
+          "status": {
+            "description": "Its status in the module that owns it.",
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments: a reply the community manager (AI) suggests for a person to edit.",
+            "title": "Suggested Reply"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "urgency": {
+            "description": "Set in code: needs_person (a rule or a person sent it to a person), complaint, question, other.",
+            "enum": [
+              "needs_person",
+              "complaint",
+              "question",
+              "other"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Threads: the thread on its platform.",
+            "title": "Url"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rule and the words that sent it to a person (comments, urgent reviews).",
+            "title": "Why"
+          },
+          "window_closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: when a free-form reply stops being possible.",
+            "title": "Window Closes At"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "channel",
+          "author",
+          "title",
+          "text",
+          "at",
+          "urgency",
+          "status",
+          "progress",
+          "data_realm",
+          "why",
+          "rating",
+          "url",
+          "suggested_reply",
+          "contact_id",
+          "window_closes_at"
+        ],
+        "title": "InboxItemOut",
+        "type": "object"
+      },
+      "InboxOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Waiting items by kind and by urgency, and in all, before any filter.",
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more": {
+            "description": "More items wait than this list holds.",
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "more"
+        ],
+        "title": "InboxOut",
+        "type": "object"
+      },
       "IngestionKeyOut": {
         "properties": {
           "created_at": {
@@ -69070,6 +69276,121 @@
         "summary": "Refresh Hero Posts",
         "tags": [
           "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
+      "get": {
+        "description": "Everything that waits for the brand, most urgent first, then newest.",
+        "operationId": "get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "comment",
+                    "message",
+                    "review",
+                    "thread"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "urgency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_person",
+                    "complaint",
+                    "question",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Urgency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox",
+        "tags": [
+          "inbox"
         ]
       }
     },

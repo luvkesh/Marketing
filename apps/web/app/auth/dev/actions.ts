@@ -4,7 +4,7 @@ import { SignJWT } from "jose";
 import { redirect } from "next/navigation";
 
 import { adminExpiry, writeAdminSession } from "@/lib/admin";
-import { writeSession } from "@/lib/auth";
+import { AccountsFull, writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { ADMIN_PATH, safeReturnTo } from "@/lib/session";
 import { DEV_CODE } from "@/lib/step-up";
@@ -24,8 +24,12 @@ export async function devSignIn(formData: FormData): Promise<void> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const returnTo = safeReturnTo(String(formData.get("returnTo") ?? ""));
   const stepUp = formData.get("step_up") === "1";
+  // The typed address goes back with the error (local sign-in only), so it can be corrected.
+  const typed = email.slice(0, 254);
   const retry = (error: string) =>
-    redirect(`/auth/dev?${new URLSearchParams({ returnTo, error, ...(stepUp ? { step_up: "1" } : {}) }).toString()}`);
+    redirect(
+      `/auth/dev?${new URLSearchParams({ returnTo, error, ...(typed ? { email: typed } : {}), ...(stepUp ? { step_up: "1" } : {}) }).toString()}`,
+    );
   if (!EMAIL.test(email)) retry("email");
   if (stepUp && !DEV_CODE.test(String(formData.get("code") ?? "").trim())) retry("code");
   const now = Math.floor(Date.now() / 1000);
@@ -38,7 +42,12 @@ export async function devSignIn(formData: FormData): Promise<void> {
     .setIssuedAt(now)
     .setExpirationTime(expiresAt)
     .sign(new TextEncoder().encode(cfg.devAuthSecret));
-  await writeSession({ accessToken: token, expiresAt, email });
+  try {
+    await writeSession({ accessToken: token, expiresAt, email, subject: `dev:${email}` });
+  } catch (error) {
+    if (error instanceof AccountsFull) redirect("/o?notice=accounts_full");
+    throw error;
+  }
   redirect(returnTo);
 }
 
@@ -50,7 +59,9 @@ export async function devAdminSignIn(formData: FormData): Promise<void> {
   const cfg = config();
   if (!cfg.devAuthSecret) throw new Error("dev sign-in is disabled");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const retry = (error: string) => redirect(`/auth/dev?${new URLSearchParams({ admin: "1", error }).toString()}`);
+  const typed = email.slice(0, 254);
+  const retry = (error: string) =>
+    redirect(`/auth/dev?${new URLSearchParams({ admin: "1", error, ...(typed ? { email: typed } : {}) }).toString()}`);
   if (!EMAIL.test(email)) retry("email");
   if (!DEV_CODE.test(String(formData.get("code") ?? "").trim())) retry("code");
   const now = Math.floor(Date.now() / 1000);

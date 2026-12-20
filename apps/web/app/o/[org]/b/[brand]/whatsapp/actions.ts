@@ -75,6 +75,8 @@ function broadcastProblem(error: unknown): FormState {
 
 /** Writes a draft broadcast: an approved template and the audience. */
 export async function createBroadcast(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  // The browser's "required" lets a name of only spaces through; the API would answer in field codes.
+  if (!text(form, "name")) return { error: "Give the broadcast a name." };
   const client = await api(broadcastsRoot(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts", {
     params: { path: { org_id: org, brand_id: brand } },

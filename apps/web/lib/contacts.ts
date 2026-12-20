@@ -158,7 +158,11 @@ export function pageLine(
   shown: number,
 ): { line: string; newer: number | null; older: number | null } {
   const n = count;
-  if (total === 0 || shown === 0) return { line: "", newer: page > 1 ? page - 1 : null, older: null };
+  if (total === 0 || shown === 0) {
+    // Past the end (?page=5 of 3): the way back goes to the last page that has contacts.
+    const last = Math.max(1, Math.min(LAST_PAGE, Math.ceil(total / CONTACTS_PER_PAGE)));
+    return { line: "", newer: page > 1 ? Math.min(page - 1, last) : null, older: null };
+  }
   const from = (page - 1) * CONTACTS_PER_PAGE + 1;
   const to = from + shown - 1;
   const line = total <= CONTACTS_PER_PAGE && page === 1 ? "" : `Contacts ${n(from)} to ${n(to)} of ${n(total)}, newest first.`;

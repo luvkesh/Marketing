@@ -320,7 +320,9 @@ async def run_checks(
         Check(
             "creative_qa_passed",
             qa,
-            "the creative's newest QA passed" if qa else "the creative's newest QA has not passed",
+            "the ad content passed its latest quality check"
+            if qa
+            else "the ad content has not passed its latest quality check",
         )
     )
     ready = await groups.ad_readiness(session, c, rules_of(account))
@@ -331,12 +333,17 @@ async def run_checks(
         Check(
             "starts_ahead",
             ahead,
-            f"it starts on {c.first_day.isoformat()}"
+            f"it starts on {day_label(c.first_day)}"
             if ahead
-            else f"its first day {c.first_day.isoformat()} has passed in {c.time_zone}",
+            else f"its first day, {day_label(c.first_day)}, has already passed",
         )
     )
     return out
+
+
+def day_label(d: date) -> str:
+    """21 Dec 2026: a day as people read it in a check's message."""
+    return f"{d.day} {d:%b %Y}"
 
 
 def _store_checks(c: AdCampaign, checks: list[Check], now: datetime) -> None:

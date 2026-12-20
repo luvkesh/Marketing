@@ -49,6 +49,14 @@ describe("integrations helpers", () => {
     expect(syncSummary({ created: false, written: 0, unchanged: 0 })).toMatch(/^Already synced/);
     const comments = { created: true, written: 0, unchanged: 0, comments_new: 4 };
     expect(syncSummary(comments, "post_comments")).toBe("Synced: read 4 new comments into Community.");
+    // WhatsApp messages go to the Inbox, not the numbers: the count says what was kept.
+    expect(syncSummary({ created: true, written: 0, unchanged: 0, comments_new: 2 }, "messages")).toBe(
+      "Synced: read 2 new messages into the Inbox.",
+    );
+    expect(syncSummary({ created: true, written: 3, unchanged: 0, comments_new: 1 }, "messages")).toBe(
+      "Synced: read 1 new message into the Inbox; stored 3 new or changed numbers.",
+    );
+    expect(syncSummary({ created: true, written: 0, unchanged: 0, reviews_new: 5 }, "reviews")).toBe("Synced: read 5 new reviews.");
   });
 });
 

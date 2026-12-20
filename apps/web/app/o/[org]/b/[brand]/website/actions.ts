@@ -8,22 +8,35 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { FIELDS } from "@/lib/sites";
+import { FIELDS, plainZone } from "@/lib/sites";
 import { pagesFrom, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 
 /** Adds the brand's site: through a connected CMS account, or a person changes it (assisted). */
+/** A site's address names the site only: the app keeps its host and drops any page path. */
+function siteOnly(address: string): boolean {
+  try {
+    const url = new URL(address.includes("://") ? address : `https://${address}`);
+    return (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash;
+  } catch {
+    return true; // the API says what is wrong with an address that does not parse
+  }
+}
+
 export async function addSite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const account = optional(form, "integration_account_id");
   const baseUrl = optional(form, "base_url");
   if (!account && !baseUrl) return { error: "Choose the website editor account, or write the site's address." };
+  if (!account && baseUrl && !siteOnly(baseUrl)) {
+    return { error: "Write only the site's address, such as https://www.example.com, without a page, ? or #." };
+  }
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
     params: { path: { org_id: org, brand_id: brand } },
     body: { name: text(form, "name"), integration_account_id: account, base_url: account ? null : baseUrl },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(root(org, brand));
   redirect(`${root(org, brand)}/${result.data.id}`);
 }
@@ -35,7 +48,7 @@ export async function addZone(org: string, brand: string, site: string, _prev: F
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
     body: { kind: "path", pattern: text(form, "pattern"), reason: text(form, "reason") },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: `Protected: ${result.data.pattern}.` };
 }
@@ -52,7 +65,7 @@ export async function removeZone(
   const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones/{zone_id}", {
     params: { path: { org_id: org, brand_id: brand, site_id: site, zone_id: zone } },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: "Removed." };
 }
@@ -78,7 +91,7 @@ export async function draftChange(
       ? { fields, page_ref: pageRef }
       : { fields, page_kind: optional(form, "page_kind"), slug: optional(form, "slug") },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`);
   redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
 }
@@ -119,7 +132,7 @@ export async function changeStep(
             params: { path },
             body: key,
           });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(here);
   revalidatePath(`${root(org, brand)}/${site}`);
   if (step === "rollback" && result.data) redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
@@ -147,7 +160,7 @@ export async function decideChange(
       body: { decision, note },
     },
   );
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(here);
   return { ok: decision === "approved" ? "Approved. It can be published now." : "Rejected." };
 }
@@ -240,7 +253,7 @@ export async function setPageAccounts(
     body: { account_ids: ids },
   });
   if (result.error) {
-    const state = problemState(result.error);
+    const state = problemState(plainZone(result.error));
     const code = isProblem(result.error) ? result.error.code : "";
     return PAGE_MESSAGES[code] ? { ...state, error: PAGE_MESSAGES[code] } : state;
   }
@@ -261,7 +274,7 @@ export async function askSeo(org: string, brand: string, site: string, _prev: Fo
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
     body: {},
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`, "layout");
   redirect(`${root(org, brand)}/${site}/seo/${result.data.id}`);
 }
@@ -284,7 +297,7 @@ export async function decideSeo(
       "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/accept",
       { params },
     );
-    if (result.error) return problemState(result.error);
+    if (result.error) return problemState(plainZone(result.error));
     revalidatePath(`${root(org, brand)}/${site}`, "layout");
     redirect(`${root(org, brand)}/${site}/changes/${result.data.change.id}`);
   }
@@ -292,7 +305,7 @@ export async function decideSeo(
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/reject",
     { params, body: { note: optional(form, "note") } },
   );
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`, "layout");
   return { ok: "Rejected." };
 }
@@ -312,7 +325,7 @@ export async function draftPageFromContent(
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
     body: { adaptation_id: adaptation, page_kind: optional(form, "page_kind"), slug: optional(form, "slug") },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`/o/${org}/b/${brand}/studio/adaptations/${adaptation}`);
   revalidatePath(`${root(org, brand)}/${site}`);
   redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);

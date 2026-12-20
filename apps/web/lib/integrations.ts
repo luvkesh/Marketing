@@ -107,7 +107,7 @@ const plural = (n: number, one: string, many: string): string => `${count(n)} ${
 
 /** What a sync run did, in words. */
 export function syncSummary(
-  run: { created: boolean; written: number; unchanged: number; comments_new?: number },
+  run: { created: boolean; written: number; unchanged: number; comments_new?: number; reviews_new?: number },
   resource?: string,
 ): string {
   if (resource === "post_comments") {
@@ -115,7 +115,16 @@ export function syncSummary(
     return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
   }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
-  const parts = [`stored ${plural(run.written, "new or changed number", "new or changed numbers")}`];
+  // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
+  const kept: string[] = [];
+  if (resource === "messages" || (run.comments_new ?? 0) > 0) {
+    kept.push(`read ${plural(run.comments_new ?? 0, "new message", "new messages")} into the Inbox`);
+  }
+  if (resource === "reviews" || (run.reviews_new ?? 0) > 0) {
+    kept.push(`read ${plural(run.reviews_new ?? 0, "new review", "new reviews")}`);
+  }
+  if (kept.length && run.written === 0 && run.unchanged === 0) return `Synced: ${kept.join("; ")}.`;
+  const parts = [...kept, `stored ${plural(run.written, "new or changed number", "new or changed numbers")}`];
   if (run.unchanged > 0) parts.push(`${plural(run.unchanged, "number was", "numbers were")} unchanged`);
   const text = parts.join("; ");
   return `Synced: ${text}.`;

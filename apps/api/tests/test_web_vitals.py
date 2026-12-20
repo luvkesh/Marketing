@@ -69,13 +69,17 @@ def test_page_addresses() -> None:
     assert page_url(ORIGIN, "/flights") == f"{ORIGIN}/flights"
     assert page_url(ORIGIN, f"{ORIGIN}/") == f"{ORIGIN}/"
     assert page_url(ORIGIN, "https://DEMO-WP.wordpress.simulated.invalid/a") == f"{ORIGIN}/a"
+    # People often leave out the leading slash, or the scheme of the site's own address.
+    assert page_url(ORIGIN, "flights") == f"{ORIGIN}/flights"
+    assert page_url(ORIGIN, "demo-wp.wordpress.simulated.invalid/a") == f"{ORIGIN}/a"
     for bad, says in [
         ("https://other.example/flights", "not on"),
         ("http://demo-wp.wordpress.simulated.invalid/a", "HTTPS"),
         ("/search?q=goa", "query"),
         ("/about#team", "fragment"),
         ("/" + "a" * 200, "at most"),
-        ("not a url at all", "HTTPS"),
+        ("not a url at all", "not a web address"),
+        ("http://demo-wp.wordpress.simulated.invalid", "HTTPS"),
     ]:
         with pytest.raises(AddressError, match=says):
             page_url(ORIGIN, bad)

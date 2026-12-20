@@ -102,8 +102,11 @@ async def _change(
 ) -> TenantOut:
     async with maker() as session, session.begin():
         await platform.set_status(session, org_id, to, reason=body.reason, admin=admin.email)
+    since = usage.Month.of(datetime.now(UTC)).start
     async with maker() as session, session.begin():
-        return _out(await platform.tenant(session, org_id))
+        # The same plan, cost and last activity as the list shows, not empty fields.
+        view = await platform.overview(session, since)
+        return _out(await platform.tenant(session, org_id), view)
 
 
 @router.post("/tenants/{org_id}/suspend", response_model=TenantOut)
@@ -315,9 +318,15 @@ async def get_tenant_usage(
     now = datetime.now(UTC)
     chosen = usage.Month.parse(month) if month else usage.Month.of(now)
     async with maker() as session, session.begin():
-        await platform.open_organization(session, org_id)
+        joined = (await platform.open_organization(session, org_id)).created_at
         found = await usage.month_usage(session, _platform_ctx(org_id), chosen, now)
-    return usage_out(chosen, found)
+    out = usage_out(chosen, found)
+    if chosen.end <= joined:
+        # Missing is not zero: a month that ended before the business joined has no usage.
+        why = f"the business joined on {joined:%Y-%m-%d}, after this month"
+        gone = {"status": "unavailable", "value": None, "classification": "unavailable"}
+        out.figures = [f.model_copy(update={**gone, "reason": why}) for f in out.figures]
+    return out
 
 
 class AdminAuditEventOut(BaseModel):

@@ -4,6 +4,7 @@ import {
   approveLabel,
   attemptsLabel,
   monthLabel,
+  monthRange,
   monthStart,
   nextMonth,
   type Plan,
@@ -26,6 +27,10 @@ describe("monthly plans", () => {
     for (const bad of ["", "2027-13", "2027-00", "Feb 2027", null, undefined]) expect(monthStart(bad)).toBeNull();
     expect(nextMonth("2027-12-15")).toBe("2028-01-01");
     expect(nextMonth("2027-01-31")).toBe("2027-02-01");
+  });
+
+  it("offers months from this one to two years ahead (bug sweep)", () => {
+    expect(monthRange("2026-12-20")).toEqual({ min: "2026-12", max: "2028-12" });
   });
 
   it("says why the Action Gateway decided as it did", () => {

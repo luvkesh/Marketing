@@ -4,6 +4,8 @@
  * the platform's term, shown with `Term` beside the plain one, and in the "How it was
  * worked out" panel. A key without an entry here is shown by its registry name.
  */
+import { glossaryEntry, GLOSSARY } from "./glossary";
+
 export interface KpiWords {
   /** What the app calls the number. */
   plain: string;
@@ -175,6 +177,16 @@ export const KPI_CATEGORY: Record<string, string> = {
 /** The plain name of a registry number, or its registry name when there is none. */
 export function kpiName(key: string, registryName?: string): string {
   return KPI_WORDS[key]?.plain ?? registryName ?? key;
+}
+
+/**
+ * A number's name as Results shows it: its plain words when it has them, else its glossary
+ * name, else the registry's. Saved reports and their picker use this, so a number is called
+ * the same thing everywhere.
+ */
+export function resultsName(key: string, registryName?: string): string {
+  const own = (GLOSSARY as Record<string, { plain: string }>)[key];
+  return KPI_WORDS[key]?.plain ?? own?.plain ?? registryName ?? glossaryEntry(key)?.plain ?? key.replaceAll("_", " ");
 }
 
 export function categoryName(category: string): string {

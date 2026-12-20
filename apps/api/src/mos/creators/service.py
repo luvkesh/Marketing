@@ -47,10 +47,11 @@ COUNTRY_POINTS: Final = 20
 GOOD_ENGAGEMENT: Final = Decimal(3)
 FAIR_ENGAGEMENT: Final = Decimal(1)
 _HANDLE: Final = re.compile(r"^[a-z0-9._-]{1,100}$")
+# Plain words for the person; the platform detail (Business Discovery, Creator Marketplace
+# review, YouTube Data API key) is in docs/integrations and the connector README.
 LIVE_NEEDS: Final = (
-    "Reading creators needs the brand's Instagram professional account connected with"
-    " Business Discovery (and Creator Marketplace access after Meta's app review), or a"
-    " YouTube Data API key."
+    "To search for real creators, connect the brand's Instagram business account (or add"
+    ' YouTube) under Connected accounts. Until then, tick "Use test data" to try it out.'
 )
 Platform = Literal["instagram", "youtube"]
 
@@ -353,10 +354,13 @@ async def decide(
 
 def draft_text(brand: str, creator: Creator) -> str:
     """The outreach message, written in code (``creator-outreach@1``)."""
-    about = ", ".join(creator.topics[:3]) or "what you post about"
+    # The brand's own topics first, then the creator's profile topics; with neither, the
+    # sentence leaves the topic out rather than saying something empty.
+    topics = list(creator.topics) or list(creator.creator_topics)
+    about = f" about {', '.join(topics[:3])}" if topics else ""
     return (
-        f"Hi {creator.display_name}, I'm writing from {brand}. We like your posts about"
-        f" {about} and would like to talk about a paid collaboration. If we work together,"
+        f"Hi {creator.display_name}, I'm writing from {brand}. We like your posts{about}"
+        " and would like to talk about a paid collaboration. If we work together,"
         ' the post needs a clear label at its start, such as "Advertisement" or'
         ' "Collaboration", as India\'s ASCI guidelines ask. Would you be open to a short'
         " call this week?"

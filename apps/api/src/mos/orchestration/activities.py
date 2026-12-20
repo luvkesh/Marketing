@@ -53,6 +53,7 @@ from mos.orchestration import (
     adaptation_production,
     agent_tasks,
     assistant_turn,
+    business_draft,
     community_triage,
     content_production,
     draft_notes,
@@ -83,6 +84,7 @@ from mos.orchestration.types import (
     AuditVerifyReport,
     BrandScanReport,
     BrandScanRequest,
+    BusinessDraftRunRequest,
     CampaignPauseRound,
     ChangeState,
     ClaimedRuns,
@@ -144,7 +146,7 @@ from mos.reputation import replies as review_replies
 from mos.reputation import service as reputation
 from mos.research import brand_scan as brand_scans
 from mos.research import capture as captures
-from mos.research import query_pages, refreshes, trends
+from mos.research import query_pages, refreshes, scan_pictures, trends
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.scheduled_tasks import api as scheduled_tasks
@@ -909,6 +911,40 @@ class ProfileDraftActivities:
 
 
 @dataclass
+class BusinessDraftActivities:
+    """The business draft's database steps (business_draft.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="business_draft_prepare")
+    async def prepare(self, request: BusinessDraftRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await business_draft.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="business_draft_record")
+    async def record(self, request: BusinessDraftRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await business_draft.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="business_draft_fail")
+    async def fail(self, request: BusinessDraftRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await business_draft.fail(session, ctx, request, reason)
+
+
+@dataclass
 class GraphActivities:
     """One round of the task graph scheduler (task_graph.py), in one transaction."""
 
@@ -1113,9 +1149,10 @@ class SiteReadActivities:
 
 @dataclass
 class BrandScanActivities:
-    """Scans a finished read of the brand's own site for its profile (mos.research.brand_scan).
-    Runs on the connectors pool, the only one with a page fetcher (for the home page's style
-    sheets); parses each page in a child process."""
+    """Scans a finished read of the brand's own site for its profile (mos.research.brand_scan),
+    then copies the pictures it found (mos.research.scan_pictures). Runs on the connectors
+    pool, the only one with a page fetcher (style sheets, pictures); parses each page in a
+    child process."""
 
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
@@ -1128,6 +1165,11 @@ class BrandScanActivities:
                 made = await brand_scans.scan(
                     self.maker, self.store, self.fetcher, request.org_id, request.site_read_id
                 )
+                # Our own copies of the pictures it found, for setup to show.
+                if made is not None and made.status == "scanned" and self.fetcher is not None:
+                    await scan_pictures.copy(
+                        self.maker, self.store, self.fetcher, request.org_id, made.id
+                    )
             except ProblemError as problem:
                 raise as_application_error(problem) from None
         if made is None:

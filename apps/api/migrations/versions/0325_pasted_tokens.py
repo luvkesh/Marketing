@@ -6,13 +6,13 @@ is sealed in ``integration_credential`` like an OAuth grant, as kind ``api_token
 refresh token and no known expiry.
 
 Revision ID: 0325
-Revises: 0256
+Revises: 0315
 """
 
 from alembic import op
 
 revision = "0325"
-down_revision = "0256"
+down_revision = "0315"
 branch_labels = None
 depends_on = None
 

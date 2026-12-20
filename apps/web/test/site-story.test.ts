@@ -12,19 +12,20 @@ const API = join(ROOT, "..", "api", "src", "mos");
 const icon = (name: string) => existsSync(join(ROOT, "public", "art", "icons", `${name}.webp`));
 
 describe("landing page story: problem, then fix", () => {
-  it("draws every channel with its official logo or a 3D picture, or its initial when it is only coming", () => {
+  it("draws every channel with its official logo or a 3D picture, never a stand-in letter", () => {
     for (const c of [...EVERYWHERE, ...HUB]) {
       if (c.logo) expect(Object.keys(CHANNEL_BRANDS), c.name).toContain(c.logo);
-      else if (c.icon) expect(icon(c.icon), c.name).toBe(true);
-      else expect(HUB.find((h) => h.name === c.name)?.soon, c.name).toBe(true);
+      else expect(c.icon && icon(c.icon), c.name).toBe(true);
     }
   });
 
-  it("lists every platform the owner named, once each", () => {
+  it("lists every platform a business can connect, once each, and none that it cannot", () => {
     const names = HUB.map((h) => h.name);
     expect(new Set(names).size).toBe(names.length);
-    const asked = "X Threads YouTube Facebook Instagram Discord Pinterest LinkedIn TikTok Snapchat Reddit Quora Douyin Kuaishou Josh Bluesky Mastodon Tumblr Weibo Twitch Tieba Xiaohongshu Picsart Telegram Messenger Signal Viber LINE QQ Qzone WeChat Likee";
+    const asked = "X Threads YouTube Facebook Instagram Discord Pinterest LinkedIn TikTok Snapchat Reddit Bluesky Mastodon Tumblr Twitch Telegram Messenger Viber LINE WeChat";
     for (const name of [...asked.split(" "), "Google Business"]) expect(names, name).toContain(name);
+    const cannot = "Quora Signal Josh Likee Tieba Xiaohongshu Picsart Qzone Weibo Douyin Kuaishou QQ";
+    for (const name of cannot.split(" ")) expect(names, name).not.toContain(name);
   });
 
   it("ticks in the fix only channels the API's code reaches, and marks the rest Soon", () => {

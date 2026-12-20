@@ -44,8 +44,17 @@ export function minorToDecimal(minor: number, currency: string): string {
   return minor < 0 ? `-${decimal}` : decimal;
 }
 
-/** 129950 INR → "₹1,299.50" in Indian digit grouping. */
-export function formatMinor(minor: number, currency: string, locale = "en-IN"): string {
+/** Currencies whose countries count in lakhs and crores (1,00,000). */
+const LAKH_GROUPING = new Set(["INR", "NPR", "BDT", "PKR"]);
+
+/**
+ * The digit grouping an amount is written in follows its currency: ₹1,00,000 but $100,000.
+ * A dollar amount grouped the Indian way reads as a mistake to the people who use dollars.
+ */
+export const moneyLocale = (currency: string): string => (LAKH_GROUPING.has(currency.toUpperCase()) ? "en-IN" : "en");
+
+/** 129950 INR → "₹1,299.50", 10000000 USD → "$100,000.00": grouped the currency's way. */
+export function formatMinor(minor: number, currency: string, locale = moneyLocale(currency)): string {
   const digits = exponent(currency);
   const negative = minor < 0;
   const raw = BigInt(Math.abs(minor)).toString().padStart(digits + 1, "0");

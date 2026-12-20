@@ -107,4 +107,59 @@ def test_a_product_file_names_the_line_with_a_long_value_or_a_bad_price() -> Non
 
 def test_a_product_file_without_its_columns_names_them_in_words() -> None:
     result = parse_products_csv("price\n10\n", "INR")
-    assert result.errors == [{"line": 1, "error": "missing columns: name, sku"}]
+    assert result.errors == [
+        {
+            "line": 1,
+            "error": "the file has no name or sku column; "
+            "the first line names the columns, separated by commas",
+        }
+    ]
+
+
+def test_a_product_file_explains_its_errors_in_plain_words() -> None:
+    text = (
+        "sku,name,price,availability,currency\n"
+        "A1,Tea,abc,,INR\n"
+        "A2,Coffee,10,Sold out,INR\n"
+        "A3,Milk,10,,ZZZ\n"
+        "A3,Milk again,10,,INR\n"
+        "A4,Water,12,In Stock,INR\n"
+    )
+    result = parse_products_csv(text, "INR")
+    errors = [(e["line"], e["error"]) for e in result.errors]
+    assert errors == [
+        (2, "the price abc is not an amount like 1299.50 in INR"),
+        (
+            3,
+            "the availability is one of: In stock, Limited, Out of stock, Pre-order, "
+            "Discontinued, Not applicable",
+        ),
+        (4, "ZZZ is not a currency code, for example INR or USD"),
+        (5, "the product code A3 is in the file twice"),
+    ]
+    # The page's own words for an availability are read as its value.
+    assert [(r["sku"], r["availability"]) for r in result.rows] == [("A4", "in_stock")]
+
+
+def test_a_made_up_currency_code_is_refused_where_money_comes_in() -> None:
+    from mos.core.money import KNOWN_CURRENCIES, known_currency
+
+    assert {"INR", "USD", "EUR", "JPY", "AED"} <= KNOWN_CURRENCIES
+    assert known_currency("INR") == "INR"
+    for code in ("XYZ", "ABC", "QQQ"):
+        with pytest.raises(ValueError, match="not a currency code"):
+            known_currency(code)
+    with pytest.raises(ValidationError):
+        MarketIn(country="IN", currency="XYZ")
+    assert MarketIn(country="IN", currency="INR").currency == "INR"
+
+
+def test_a_brand_time_zone_the_zone_database_does_not_know_is_a_422() -> None:
+    from mos.core.errors import ProblemError
+    from mos.core.timezones import known_zone
+
+    assert known_zone("Asia/Kolkata").key == "Asia/Kolkata"
+    for zone in ("Mars/Phobos", "", "../etc"):
+        with pytest.raises(ProblemError) as caught:
+            known_zone(zone)
+        assert (caught.value.status, caught.value.code) == (422, "invalid_timezone")

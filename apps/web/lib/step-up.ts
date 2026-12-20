@@ -17,9 +17,22 @@ export function stepUpMaxAge(detail: unknown): number {
   return DEFAULT_MAX_AGE;
 }
 
+// Query keys pages use to say an earlier action worked ("?done=role"). Coming back from
+// the second factor with one still on would show "Role changed." for a change not yet made.
+const RESULT_KEYS = ["done", "decided", "saved", "stopped"];
+
+/** `returnTo` without the result flags of an earlier action. */
+export function withoutResult(returnTo: string): string {
+  const [path, search = ""] = returnTo.split("?", 2);
+  const query = new URLSearchParams(search);
+  for (const key of RESULT_KEYS) query.delete(key);
+  const rest = query.toString();
+  return rest ? `${path}?${rest}` : path!;
+}
+
 /** Where "Confirm it's you" leads: sign-in again, then back to `returnTo`. */
 export function stepUpHref(returnTo: string, maxAge: number): string {
-  const query = new URLSearchParams({ step_up: "1", max_age: String(maxAge), returnTo });
+  const query = new URLSearchParams({ step_up: "1", max_age: String(maxAge), returnTo: withoutResult(returnTo) });
   return `/auth/login?${query.toString()}`;
 }
 

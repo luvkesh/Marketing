@@ -37,6 +37,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
+import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
@@ -192,7 +193,7 @@ export default function CssLibrary() {
         </Section>
 
         <Section id="glass" title="Glass" intro="Liquid glass: see-through, frosted, with a bright rim and a shine on top. It needs the wallpaper behind it to show.">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             <div className="mos-liquid rounded-[22px] p-5">
               <p className="font-semibold">mos-liquid</p>
               <p className="mt-1 text-sm text-fg-muted">Cards, tiles, menus, dialogs.</p>
@@ -241,7 +242,7 @@ export default function CssLibrary() {
         </Section>
 
         <Section id="fields" title="Fields" intro="Rounded, see-through fields with a label above and help below.">
-          <Card className="grid gap-4 md:grid-cols-2">
+          <Card className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field id="lib-name" label="Company name" hint="The name your customers know you by.">
               <Input id="lib-name" placeholder="Sunrise Holidays" />
             </Field>
@@ -372,7 +373,7 @@ export default function CssLibrary() {
               <Badge tone="success">Live</Badge>
               <Badge tone="danger">Failed</Badge>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
               <InlineAlert tone="info" title="A note" />
               <InlineAlert tone="success" title="Saved" />
               <InlineAlert tone="warning" title="Needs a look" />
@@ -406,7 +407,7 @@ export default function CssLibrary() {
         </Section>
 
         <Section id="cards" title="Cards and tiles" intro="Glass cards hold a topic; tiles are big tappable cards with a 3D picture.">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             <Card>
               <p className="font-semibold">Card</p>
               <p className="mt-1 text-sm text-fg-muted">mos-liquid, 22 px corners.</p>
@@ -451,6 +452,10 @@ export default function CssLibrary() {
             <EmptyState title="Drawn flat: no box inside a box" icon={Inbox}>
               Glass inside glass (an empty state, a card or a mos-liquid panel) loses its fill, rim, shadow and shine.
             </EmptyState>
+            <p className="font-semibold">An InlineAlert inside a Card</p>
+            <InlineAlert tone="warning" title="Drawn as a line, not a box">
+              An alert inside a card keeps its colour and icon, with a line on its start side instead of a rim and fill.
+            </InlineAlert>
           </Card>
         </Section>
 
@@ -459,7 +464,7 @@ export default function CssLibrary() {
           title="Setup kit"
           intro="Playful parts for guided steps: one question per card, big 3D picture tiles that glow when chosen, chips, a slider, a progress rail, a hand-written hint and the orbit that spins while your AI team reads a website."
         >
-          <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <StepRail
               title="Example steps"
               note="About 3 minutes"
@@ -535,7 +540,7 @@ export default function CssLibrary() {
                   <Button type="button">Continue</Button>
                 </StepBar>
               </QuestionCard>
-              <Card className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+              <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit</p>
                   <p className="mb-4 text-[13px] text-fg-muted">
@@ -594,6 +599,22 @@ export default function CssLibrary() {
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
+        <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
+          <div className="flex flex-wrap items-center gap-4">
+            {["instagram", "facebook", "whatsapp", "youtube", "linkedin", "google", "x", "snapchat", "telegram"].map((c) => (
+              <ChannelLogo key={c} channel={c} size={48} tile title={c} />
+            ))}
+            <PlainTile kind="web" size={48} />
+            <PlainTile kind="mail" size={48} />
+            <PlainTile kind="ads" size={48} />
+            <PlainTile kind="more" size={48} />
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
+          </p>
+          <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />`}</Code>
+        </Section>
+
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">
           <div className="max-w-xl">
             <div className="mos-frame">
@@ -611,7 +632,7 @@ export default function CssLibrary() {
           title="Numbers"
           intro="Key numbers the Apple Card way: one big number, a quiet label, the change in a tinted pill, two bars for now against before, and an activity list for the rest. Results and Money use them."
         >
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <article className="mos-card-hero flex flex-col gap-3">
               <span className="mos-figure-label">mos-card-hero · mos-figure-label</span>
               <span className="mos-figure-value">₹12,33,114</span>

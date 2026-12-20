@@ -184,6 +184,21 @@ export function ruleValues(rule: Rule): Search {
   }
 }
 
+/** A real ISO 4217 currency, not just three letters (a typo would match every cost). */
+export function knownCurrency(code: string): boolean {
+  return Intl.supportedValuesOf("currency").includes(code);
+}
+
+/** A time zone name the clock knows, such as Asia/Kolkata. */
+export function knownTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function condition(kind: ConditionKind, search: Search): RuleIn["when"] | string {
   switch (kind) {
     case "contains_terms": {
@@ -197,6 +212,7 @@ function condition(kind: ConditionKind, search: Search): RuleIn["when"] | string
     case "cost_above": {
       const currency = one(search, "currency").toUpperCase();
       if (!/^[A-Z]{3}$/.test(currency)) return "Enter a three-letter currency code, for example INR.";
+      if (!knownCurrency(currency)) return `${currency} is not a currency. Use a code such as INR, USD or EUR.`;
       const amount = toMinor(one(search, "amount"), currency);
       if (amount === null || amount < 0) return "Enter the amount as a number, for example 5000 or 5000.50.";
       return { kind, amount_minor: amount, currency };
@@ -206,6 +222,7 @@ function condition(kind: ConditionKind, search: Search): RuleIn["when"] | string
       if (!TIME.test(start) || !TIME.test(end)) return "Enter the window as times, for example 09:00 and 18:00.";
       if (start >= end) return "The window must start before it ends, on the same day.";
       if (!timezone) return "Enter a time zone, for example Asia/Kolkata.";
+      if (!knownTimeZone(timezone)) return `${timezone} is not a time zone we know. Use a name such as Asia/Kolkata or Europe/London.`;
       const days = many(search, "days")
         .map(Number)
         .filter((d) => Number.isInteger(d) && d >= 1 && d <= 7);

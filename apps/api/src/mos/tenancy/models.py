@@ -14,11 +14,14 @@ class Organization(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint(f"status IN {ORG_STATUSES}", name="status"),
         CheckConstraint(f"data_realm IN {DATA_REALMS}", name="data_realm"),
+        CheckConstraint("country ~ '^[A-Z]{2}$'", name="country_iso"),
     )
 
     name: Mapped[str] = mapped_column(String(200))
     legal_name: Mapped[str | None] = mapped_column(String(300))
     default_currency: Mapped[str] = mapped_column(String(3), default="INR")
+    # ISO 3166-1 alpha-2: how plain numbers are grouped, and a bare phone number's country.
+    country: Mapped[str] = mapped_column(String(2), default="IN", server_default="IN")
     region: Mapped[str] = mapped_column(String(40), default="ap-south-1")
     status: Mapped[str] = mapped_column(String(20), default="active")
     data_realm: Mapped[str] = mapped_column(String(10), default="live")

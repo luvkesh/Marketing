@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { datesText } from "@/lib/festivals";
 import { RELEVANCE, TREND_KIND, count, stageOf } from "@/lib/trend-pages";
 
 import { goOn, makeOpportunity, makePage } from "./actions";
@@ -179,7 +180,7 @@ export default async function Trends({
                   <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-4">
                     <div>
                       <dt className="text-fg-muted">
-                        Impressions, {t.current_start} to {t.current_end}
+                        Impressions, {datesText(t.current_start, t.current_end)}
                       </dt>
                       <dd className="tabular-nums">{count(t.current_value)}</dd>
                     </div>

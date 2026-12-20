@@ -43,7 +43,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         title="Studio"
         description="From brief, to main version, to a version for each channel. Every version is checked, and nobody approves their own work."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link href={`${base}/photo`}>Snap a photo</Link>
             </Button>
@@ -126,7 +126,11 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   ))}
                 </Select>
               </Field>
-              <Field id="key-messages" label="Key messages (optional)" hint="One per line.">
+              <Field
+                id="key-messages"
+                label="Key messages (optional)"
+                hint="One per line. You can add them later, but a brief needs at least one before it goes for review."
+              >
                 <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
               </Field>
               <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">

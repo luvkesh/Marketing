@@ -4,12 +4,29 @@
  * the platform's term, shown with `Term` beside the plain one, and in the "How it was
  * worked out" panel. A key without an entry here is shown by its registry name.
  */
+import { glossaryEntry, GLOSSARY } from "./glossary";
+
 export interface KpiWords {
   /** What the app calls the number. */
   plain: string;
   /** One sentence for someone new to marketing. */
   explanation: string;
 }
+
+/**
+ * Numbers worked out from the brand's own orders and ad spend on the Money page, never from
+ * readings, so Results cannot check them (the API's `reports.overview.MONEY_KPIS`; a test
+ * compares the two lists).
+ */
+export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
+  "ad_spend",
+  "ai_cost",
+  "cac",
+  "contribution_after_ad_spend",
+  "first_party_revenue",
+  "first_party_roas",
+  "mer",
+]);
 
 export const KPI_WORDS: Record<string, KpiWords> = {
   avg_search_position: {
@@ -160,6 +177,16 @@ export const KPI_CATEGORY: Record<string, string> = {
 /** The plain name of a registry number, or its registry name when there is none. */
 export function kpiName(key: string, registryName?: string): string {
   return KPI_WORDS[key]?.plain ?? registryName ?? key;
+}
+
+/**
+ * A number's name as Results shows it: its plain words when it has them, else its glossary
+ * name, else the registry's. Saved reports and their picker use this, so a number is called
+ * the same thing everywhere.
+ */
+export function resultsName(key: string, registryName?: string): string {
+  const own = (GLOSSARY as Record<string, { plain: string }>)[key];
+  return KPI_WORDS[key]?.plain ?? own?.plain ?? registryName ?? glossaryEntry(key)?.plain ?? key.replaceAll("_", " ");
 }
 
 export function categoryName(category: string): string {

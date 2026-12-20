@@ -7,7 +7,6 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import {
   FAQS,
-  FEATURES,
   PRIVATE_PATHS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -21,6 +20,7 @@ import {
 } from "@/lib/site";
 import { LEVELS } from "@/lib/autonomy";
 import { TEAM } from "@/lib/site-showcase";
+import { JOURNEY } from "@/lib/site-story";
 
 describe("landing page search data", () => {
   it("uses the deploy URL and refuses anything that is not a bare origin", () => {
@@ -64,7 +64,7 @@ describe("landing page search data", () => {
   it("has an audio tour that covers every feature in short, honest steps", () => {
     const targets = TOUR.map((s) => s.target);
     expect(new Set(targets).size).toBe(targets.length);
-    for (const f of FEATURES) expect(targets).toContain(`feature-${f.art}`);
+    for (const s of JOURNEY) expect(targets).toContain(`step-${s.id}-title`);
     for (const step of TOUR) {
       expect(step.say.length).toBeLessThanOrEqual(200);
       expect(step.say).not.toMatch(/\d|guarantee|best|#1|customers love/i);

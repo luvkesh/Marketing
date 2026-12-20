@@ -76,24 +76,6 @@ export function capMinor(nanos: number): number {
   return Math.max(1, Math.ceil(nanos / 10_000_000));
 }
 
-/** A hint of each look for its tile: a plain CSS backdrop, not the finished picture. */
-export const LOOK_SWATCH: Record<string, string> = {
-  white: "linear-gradient(#ffffff, #eceef2)",
-  soft_grey: "linear-gradient(#e9ebee, #c9ced6)",
-  warm: "linear-gradient(#fbf3e4, #ead9b6)",
-  marble: "linear-gradient(125deg, #f5f5f4 0%, #e2dfdc 30%, #fafaf9 48%, #d2cecb 68%, #f5f5f4 100%)",
-  wood: "repeating-linear-gradient(90deg, #b98a5a 0 14px, #a67646 14px 16px, #c4976c 16px 30px)",
-  outdoors: "linear-gradient(#bfe3f5 0%, #dcf1d4 55%, #86bd7d 100%)",
-  festive:
-    "radial-gradient(circle at 22% 30%, #ffd98a 0 7%, transparent 8%), radial-gradient(circle at 72% 22%, #ffb86b 0 6%, transparent 7%), radial-gradient(circle at 52% 62%, #ffe9b0 0 5%, transparent 6%), linear-gradient(#4a1d3f, #1f1235)",
-  pastel: "linear-gradient(135deg, #fde2ef, #e0e7ff)",
-};
-
-/** The backdrop that hints at a look; the colour look shows the colour chosen. */
-export function lookSwatch(key: string, colour: string): string {
-  return key === "colour" ? `linear-gradient(${colour}, ${colour})` : (LOOK_SWATCH[key] ?? LOOK_SWATCH.white ?? "#fff");
-}
-
 /** Each shape as a small outline, in rem. */
 export const SHAPE_OUTLINE: Record<Shape, { width: string; height: string }> = {
   "1:1": { width: "1.75rem", height: "1.75rem" },

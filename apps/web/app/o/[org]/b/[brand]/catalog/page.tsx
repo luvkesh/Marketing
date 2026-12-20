@@ -1,12 +1,15 @@
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 
+import { MoreFields } from "@/components/more-fields";
+
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
-import { formatMinor } from "@/lib/money";
+import { formatMinor, minorToDecimal } from "@/lib/money";
 import { human } from "@/lib/objectives";
 
-import { createProduct, importProducts, setProductStatus } from "./actions";
+import { createProduct, importProducts, setProductStatus, updateProduct } from "./actions";
 
 const AVAILABILITY_TONE = {
   in_stock: "success",
@@ -20,11 +23,13 @@ const AVAILABILITY_TONE = {
 export default async function Catalog({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/catalog`);
-  const products = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/products", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [products, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/products", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canWrite = can(roleIn(me, org), "catalog.write");
   const currency = await defaultCurrency(client, org);
   const active = products.filter((p) => p.status === "active");
   const archived = products.filter((p) => p.status !== "active");
@@ -35,7 +40,8 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
         description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-6">
+        {/* min-w-0: lets the wide table scroll inside its card instead of widening the page. */}
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="overflow-x-auto p-0">
             {active.length === 0 ? (
               <div className="p-5">
@@ -86,12 +92,55 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                         </Badge>
                       </td>
                       <td className="px-4 py-2 text-right">
-                        <ActionForm
-                          action={setProductStatus.bind(null, org, brand, p.id, "archived")}
-                          submitLabel="Archive"
-                          variant="secondary"
-                          className="flex justify-end"
-                        />
+                        {canWrite ? (
+                          <div className="flex flex-col items-end gap-2">
+                            <ActionForm
+                              action={setProductStatus.bind(null, org, brand, p.id, "archived")}
+                              submitLabel="Archive"
+                              variant="secondary"
+                              className="flex justify-end"
+                            />
+                            <MoreFields label="Edit" className="w-64 text-left">
+                              <ActionForm
+                                action={updateProduct.bind(null, org, brand, p.id, p.currency)}
+                                submitLabel="Save changes"
+                                pendingLabel="Saving…"
+                              >
+                                <Field id={`name-${p.id}`} label="Name">
+                                  <Input id={`name-${p.id}`} name="name" defaultValue={p.name} required maxLength={300} />
+                                </Field>
+                                <Field id={`category-${p.id}`} label="Category (optional)">
+                                  <Input id={`category-${p.id}`} name="category" defaultValue={p.category ?? ""} maxLength={200} />
+                                </Field>
+                                <Field id={`price-${p.id}`} label={`Price (${p.currency})`}>
+                                  <Input
+                                    id={`price-${p.id}`}
+                                    name="price"
+                                    inputMode="decimal"
+                                    defaultValue={p.price_minor === null ? "" : minorToDecimal(p.price_minor, p.currency)}
+                                  />
+                                </Field>
+                                <Field id={`unit_cost-${p.id}`} label={`Your cost (${p.currency})`}>
+                                  <Input
+                                    id={`unit_cost-${p.id}`}
+                                    name="unit_cost"
+                                    inputMode="decimal"
+                                    defaultValue={p.unit_cost_minor === null ? "" : minorToDecimal(p.unit_cost_minor, p.currency)}
+                                  />
+                                </Field>
+                                <Field id={`availability-${p.id}`} label="Availability">
+                                  <Select id={`availability-${p.id}`} name="availability" defaultValue={p.availability}>
+                                    {Object.keys(AVAILABILITY_TONE).map((a) => (
+                                      <option key={a} value={a}>
+                                        {human(a)}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                </Field>
+                              </ActionForm>
+                            </MoreFields>
+                          </div>
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -108,16 +157,21 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                     <span>
                       {p.name} <span className="text-fg-muted">({p.sku})</span>
                     </span>
-                    <ActionForm action={setProductStatus.bind(null, org, brand, p.id, "active")} submitLabel="Restore" variant="secondary" className="flex" />
+                    {canWrite ? (
+                      <ActionForm action={setProductStatus.bind(null, org, brand, p.id, "active")} submitLabel="Restore" variant="secondary" className="flex" />
+                    ) : null}
                   </li>
                 ))}
               </ul>
             </Card>
           ) : null}
         </div>
+        {canWrite ? (
         <div className="flex flex-col gap-6">
-          <Card>
-            <h2 className="mb-4 font-medium">Add a product</h2>
+          <Card role="region" aria-labelledby="add-product">
+            <h2 id="add-product" className="mb-4 font-medium">
+              Add a product
+            </h2>
             <ActionForm action={createProduct.bind(null, org, brand)} submitLabel="Add product" resetOnSuccess>
               <Field id="sku" label="Product code (SKU)" hint="Your own short code for it, e.g. DEL-GOA.">
                 <Input id="sku" name="sku" required maxLength={100} />
@@ -126,7 +180,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                 <Input id="name" name="name" required maxLength={300} />
               </Field>
               <Field id="category" label="Category (optional)">
-                <Input id="category" name="category" />
+                <Input id="category" name="category" maxLength={200} />
               </Field>
               <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
                 <Field id="currency" label="Currency">
@@ -149,7 +203,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                 </Select>
               </Field>
               <Field id="description" label="Description (optional)">
-                <Textarea id="description" name="description" rows={2} />
+                <Textarea id="description" name="description" rows={2} maxLength={20000} />
               </Field>
             </ActionForm>
           </Card>
@@ -166,6 +220,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
             </ActionForm>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );

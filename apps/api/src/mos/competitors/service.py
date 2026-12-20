@@ -46,6 +46,13 @@ from mos.research import capture as captures
 from mos.research.fetch import FetchRefusedError, target
 from mos.research.models import ResearchCapture, ResearchSource
 
+# What a person reads when Instagram cannot be read yet (the developer detail, which
+# permission the brand's Meta app needs, goes in the problem's detail).
+INSTAGRAM_FIRST = (
+    "connect your Instagram professional account in Connected accounts first: other "
+    "accounts are read through it"
+)
+
 LIVE_READ_GAP = timedelta(hours=24)
 USERNAME = r"[A-Za-z0-9._]{1,30}"
 AD_LIBRARIES = {
@@ -86,7 +93,9 @@ def _target(kind: str, value: str, competitor: Competitor) -> str:
         url = _url(value)
         if not competitor.domains:
             raise ProblemError(
-                422, "no_competitor_domain", "add the competitor's website in Your business first"
+                422,
+                "no_competitor_domain",
+                "add the competitor's website first, with Change on its card",
             )
         if not _on_domains(url, list(competitor.domains)):
             raise ProblemError(
@@ -147,7 +156,7 @@ async def add(
         raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")
     competitor = await _competitor(session, brand_id, competitor_id)
     if kind == "instagram" and account_reader(realm) is None:
-        raise ProblemError(422, "no_read_connector", f"no {realm} reader: needs {INSTAGRAM_NEEDS}")
+        raise ProblemError(422, "no_read_connector", INSTAGRAM_FIRST, INSTAGRAM_NEEDS)
     watched = await session.scalar(
         select(func.count()).where(CompetitorWatch.competitor_id == competitor_id)
     )
@@ -399,7 +408,7 @@ async def check(
     if watch.kind == "instagram":
         reader = account_reader(watch.data_realm)
         if reader is None:
-            raise ProblemError(409, "no_read_connector", f"needs {INSTAGRAM_NEEDS}")
+            raise ProblemError(409, "no_read_connector", INSTAGRAM_FIRST, INSTAGRAM_NEEDS)
         reading = await reader.read(watch.target, n)
         if reading is None:
             row = CompetitorSnapshot(

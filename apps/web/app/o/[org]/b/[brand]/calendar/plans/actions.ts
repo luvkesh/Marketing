@@ -14,10 +14,14 @@ export async function askForPlan(org: string, brand: string, _prev: FormState, f
   if (!month) return { error: "Choose a month." };
   const wanted = Number(text(form, "entries_wanted") || "20");
   if (!Number.isInteger(wanted) || wanted < 1 || wanted > 60) return { error: "Ask for 1 to 60 entries." };
+  const constraints = lines(form, "constraints");
+  if (constraints.length > 30) return { error: "Give at most 30 rules, one per line." };
+  const long = constraints.findIndex((c) => c.length > 300);
+  if (long >= 0) return { error: `Rule ${long + 1} is too long: keep each rule to 300 characters.` };
   const client = await api(`${base(org, brand)}/plans`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans", {
     params: { path: path(org, brand) },
-    body: { month, entries_wanted: wanted, constraints: lines(form, "constraints") },
+    body: { month, entries_wanted: wanted, constraints },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");

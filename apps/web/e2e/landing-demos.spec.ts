@@ -2,10 +2,27 @@ import { expect, test } from "@playwright/test";
 
 import { PAUSED_LINE, VOICE_SAMPLES, examplePlan } from "../lib/landing-demos";
 
-test("landing page examples: a visitor can try the plan, voice, publishing, budget, numbers and controls", async ({
+test("landing page examples: a visitor can try setup, the plan, voice, the daily check-in, publishing, budget, numbers and controls", async ({
   page,
 }) => {
   await page.goto("/");
+
+  // Set it up once: the site is read, the answers checked, goals picked, accounts connected.
+  const setup = page.locator("#step-setup");
+  await setup.getByRole("button", { name: "Read and fill in for me" }).click();
+  await setup.getByRole("button", { name: "Looks right" }).click();
+  await setup.getByRole("checkbox", { name: "More website visitors" }).check();
+  await expect(setup.getByRole("checkbox", { name: "More website visitors" })).toBeChecked();
+  await setup.getByRole("button", { name: "Save and continue" }).click();
+  for (const a of ["Instagram", "Facebook", "Google", "WhatsApp"]) await setup.getByRole("button", { name: `Connect ${a}` }).click();
+  await expect(setup.getByText("All set. Your AI team gets to work.")).toBeVisible();
+
+  // The daily check-in: approve the post, then move it to another day; it keeps its time.
+  const daily = page.locator("#step-daily");
+  await daily.getByRole("button", { name: "Approve" }).click();
+  await expect(daily.getByText("All clear. Nothing is waiting for you.")).toBeVisible();
+  await daily.getByRole("button", { name: "Move the post to Thursday" }).click();
+  await expect(daily.getByText("Moved to Thursday. It keeps its time: 10:00.")).toBeVisible();
 
   // Plan: choosing a business and a goal redraws the month; a day shows why it is there.
   const plan = page.locator("article:has(#feature-plan)");
@@ -43,7 +60,7 @@ test("landing page examples: a visitor can try the plan, voice, publishing, budg
   await expect(results).toContainText("A missing number is never shown as zero.");
 
   // Control: each action has its own setting, replies stay with a person, pause stops all.
-  const control = page.locator("#control");
+  const control = page.locator("#step-control");
   await control.getByRole("group", { name: "Change ad budgets" }).getByRole("button", { name: "Act alone" }).click();
   await expect(control).toContainText("It moves money inside your limit");
   await expect(control.getByText("Always a person")).toBeVisible();

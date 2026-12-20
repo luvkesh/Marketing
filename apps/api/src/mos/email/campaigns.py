@@ -358,6 +358,21 @@ async def counts(session: AsyncSession, campaign_id: UUID) -> dict[str, int]:
     return {s: found.get(s, 0) for s in MESSAGE_STATUSES}
 
 
+async def counts_of(session: AsyncSession, campaign_ids: list[UUID]) -> dict[UUID, dict[str, int]]:
+    """:func:`counts` for many campaigns in one grouped query (a list page)."""
+    if not campaign_ids:
+        return {}
+    rows = await session.execute(
+        select(CampaignMessage.campaign_id, CampaignMessage.status, func.count())
+        .where(CampaignMessage.campaign_id.in_(campaign_ids))
+        .group_by(CampaignMessage.campaign_id, CampaignMessage.status)
+    )
+    found: dict[UUID, dict[str, int]] = {}
+    for campaign_id, status, n in rows:
+        found.setdefault(campaign_id, {})[status] = n
+    return {c: {s: found.get(c, {}).get(s, 0) for s in MESSAGE_STATUSES} for c in campaign_ids}
+
+
 async def audience(session: AsyncSession, row: EmailCampaign) -> list[UUID]:
     """The contacts the campaign would go to now."""
     return await contacts.reachable_ids(

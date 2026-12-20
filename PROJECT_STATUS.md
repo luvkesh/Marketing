@@ -12,6 +12,13 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Pictures from Google's Nano Banana models" (backlog 4.2.6 part 1, ADR-030, no migration). Owner 2026-12-20: "There should of course be usage of AI also for generation of media - HiggsField, Nano Banana, DeepSeek, Trippo, Etc. use topend models."
+  - `providers/gemini_media.py`: Nano Banana Pro (`gemini-3-pro-image`) first, Nano Banana 2 (`gemini-3.1-flash-image`) next, then Stability on Bedrock. On only with `MOS_MEDIA_GEMINI_API_KEY` and `MOS_MEDIA_PROVIDER=bedrock`. Media price table v4 (`media_prices.v4.yaml`): $0.134 and $0.067 a 1K picture.
+  - Terraform: optional `media_gemini_api_key` (GitHub secret `GEMINI_API_KEY`), stored in Secrets Manager and given to the API and the agents worker only when set.
+  - Verified: `tests/test_gemini_media.py` (request as the docs give it, thoughts skipped, JPEG conversion, refusals, outages, no prompt in errors, routing order); media, picture, photo-shoot and photo-post suites; the unit suite; ruff, mypy, import rules, terraform fmt. Not run against the live Gemini API (no key here).
+  - Owner steps: create a Gemini API key in Google AI Studio on a project with billing on, and add it as the GitHub secret `GEMINI_API_KEY`.
+  - Known issues: Google also bills the prompt's tokens and the model's thinking (usually under a cent a picture), not counted in the price table. DeepSeek makes no pictures or video, so it is not used.
+  - Next: Higgsfield video (part 2), Tripo 3D models (part 3, migration block 0350–0354).
 - Fix PR "Three access rules from the backend review" (owner decided 2026-12-20: "do as you recommend for these 3"; API only, no migration).
   - (1) A scheduled results report or weekly review that someone else set up is paused, resumed, run or removed only by a person with `reports.write`; its maker keeps managing their own (403 `not_your_task`; `can_manage` on each task follows it; the chat assistant's check too). Before, any reader, a viewer included, could stop anyone's.
   - (2) A person limited to some brands reads only the audit entries that name one of their brands. Entries that name no brand (members, roles, organization settings, and brand work recorded without `brand_id` in its data) are not shown to them. The member list and invitations stay visible.

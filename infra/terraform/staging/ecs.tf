@@ -196,6 +196,9 @@ locals {
     { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
   ]
   temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
+  # Nano Banana pictures (gemini_media.py), only when the key is given; the API and the agents
+  # pool build the media gateway.
+  media_secrets = local.gemini_on ? [{ name = "MOS_MEDIA_GEMINI_API_KEY", valueFrom = local.secret["media-gemini-api-key"] }] : []
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and
   # the outbox relay. Each gets only the extra database login and secrets its job needs.
@@ -225,7 +228,7 @@ locals {
       cpu     = 512
       memory  = 1024
       env     = [{ name = "MOS_MODEL_GATEWAY", value = "anthropic" }]
-      secrets = [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }]
+      secrets = concat([{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }], local.media_secrets)
     }
     relay = {
       command = ["python", "-m", "mos.cli", "outbox-relay"]
@@ -259,7 +262,7 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-    ])
+    ], local.media_secrets)
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30

@@ -15,6 +15,10 @@ decided 2026-12-18; ``providers/bedrock_media.py``), turned on with
 provider (``build_media_gateway`` returns None and callers say generation is unavailable);
 local and CI use the deterministic fake.
 
+With a Gemini API key (``MOS_MEDIA_GEMINI_API_KEY``) Google's Nano Banana Pro and Nano
+Banana 2 are tried first (ADR-030, ``providers/gemini_media.py``), and Stability is the
+backup.
+
 Image edits (``MediaGateway.edit``, task type ``media.image_edit``) start from a picture the
 brand already keeps: ``remove_background`` cuts the subject out, and ``inpaint`` repaints
 the part of the picture a mask marks from a prompt. They run on Stability AI Image Services
@@ -51,7 +55,7 @@ from mos.plans import credits
 from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v3.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v4.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -822,7 +826,8 @@ def build_media_gateway(
 ) -> MediaGateway | None:
     """The media gateway for this process, or None when no provider is set. Bedrock
     (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
-    unavailable, Luma Ray2 video when a video output location is set, and Stability AI
+    unavailable, with Google's Nano Banana Pro and Nano Banana 2 in front of both when a
+    Gemini API key is set, Luma Ray2 video when a video output location is set, and Stability AI
     Image Services for edits. The fake provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
@@ -852,9 +857,21 @@ def build_media_gateway(
             else None
         )
         provider = bedrock_media.BedrockMediaProvider(client, s3=s3, video_output_uri=video)
+        providers: dict[str, MediaProvider] = {"bedrock": provider}
+        image_routes = [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS]
+        if settings.media_gemini_api_key is not None:
+            from mos.model_gateway.providers import gemini_media
+
+            providers["gemini"] = gemini_media.GeminiMediaProvider(
+                settings.media_gemini_api_key.get_secret_value()
+            )
+            image_routes = [
+                *(MediaRoute("gemini", m) for m in gemini_media.IMAGE_MODELS),
+                *image_routes,
+            ]
         return MediaGateway(
-            {"bedrock": provider},
-            [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS],
+            providers,
+            image_routes,
             standard_media_prices(),
             quotas=quotas,
             ledger=ledger,

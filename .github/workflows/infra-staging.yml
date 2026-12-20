@@ -57,6 +57,8 @@ jobs:
       TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
       TF_VAR_temporal_api_key: ${{ secrets.TEMPORAL_API_KEY }}
       TF_VAR_anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Optional: Google's Nano Banana pictures (a paid-tier Gemini API key).
+      TF_VAR_media_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the environment's settings

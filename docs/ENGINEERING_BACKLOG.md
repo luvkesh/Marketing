@@ -887,6 +887,17 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## Snap a photo, get a post (task level, 2026-12-19)
+
+The owner chose this on 2026-12-19 (feature 2 of "Super Grow OS: new features and enhancements"): the owner uploads their own product or shop photo, and the app turns it into studio-style pictures, a caption for approval and a short vertical video. Built on the Bedrock media setup (OD-16, ADR-025) and the Studio. Docs read 2026-12-19: [Stability AI Image Services](https://docs.aws.amazon.com/bedrock/latest/userguide/stable-image-services.html) (Remove Background, Inpaint; request and answer), their model cards (US geographic profile only), [inference profile permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html), and the AWS Price List API for us-west-2 ($0.07 an output image each).
+
+| ID | Task | Size | Depends on | Acceptance |
+|---|---|---|---|---|
+| S.1 | Picture edits in the model gateway: `MediaGateway.edit` (`remove_background`, `inpaint` with a mask) on Stability AI Image Services, the fake, price table v3, task type `media.image_edit` | S | 4.2.4 | an edit is in the ledger at its price; an outage falls back, a filtered picture does not. **Built** 2026-12-19 |
+| S.2 | Studio pictures from one stored photo: the product is cut out once and placed on plain or painted backgrounds ("looks"); the product's own pixels are never redrawn; each picture is an asset version through the upload checks | M | S.1, 4.3.1 | the same photo and look cost nothing twice; a photo that is not the brand's is refused |
+| S.3 | "Snap a photo" in the Studio: take or choose a photo on the phone, pick looks, see the pictures | M | S.2 | browser test |
+| S.4 | A post from a picture: a calendar entry and brief with the picture, so the copywriter and social writer write the caption and people approve it | M | S.2, 4.1.4, 4.2.2 | nothing is published without the usual approvals |
+| S.5 | A short vertical video from the pictures (Luma Ray2, 9:16), offered on the same screen | S | S.3, OD-16 video | the video's price is shown before it is asked for |
 ## Google Business Profile upkeep (task level, 2026-12-19)
 The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
 

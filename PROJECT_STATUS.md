@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Picture edits in the media gateway" (Snap a photo, get a post, backlog S.1; the owner chose the feature 2026-12-19; no migration).
+  - `MediaGateway.edit` beside `image`: `remove_background` and `inpaint` (a prompt and a mask), on Stability AI Image Services on Bedrock (`us.stability.stable-image-remove-background-v1:0`, `us.stability.stable-image-inpaint-v1:0`, US geographic inference profile, $0.07 an output image each; ADR-026, media price table v3). Quotas, the request's spend limit, fallback and the ledger work as for a generated image (task type `media.image_edit`). The fake provider edits deterministically for local and CI. Staging Terraform allows the task role the two profiles.
+  - Verified: `tests/test_media_gateway.py`, `tests/test_bedrock_media.py` (stubbed AWS client: request bodies as the docs give them), `tests/test_generated_assets.py`.
+  - Not done: nothing calls it yet (S.2 studio pictures, S.3 the screen, S.4 caption for approval, S.5 video). Never called against live Bedrock: an account administrator must subscribe to Stability AI Image Services once.
 - PR "Calendar month view like iCloud Calendar and Asana" (owner asked 2026-12-19; web only, no migration, no API change).
   - The month is a rounded grid with today circled; each entry is a chip with its channel's official logo and brand colour (owner asked 2026-12-19: logos in `components/channel-icon.tsx` from Simple Icons, CC0; colours in `app/calendar.css`, mixed with the theme tokens so light and dark both read well). Ideas are outlined, cancelled entries struck through. A day shows up to three entries, then "N more".
   - Dragging a chip to another day moves the entry there at the same time through the existing `PATCH /calendar-entries/{id}` (reason "Moved on the calendar", so the revision and audit event are written as for any edit; the API still checks campaign dates and the version). Cancelled entries do not drag. Without a mouse, the entry's page changes the day as before.

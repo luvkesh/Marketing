@@ -69,11 +69,15 @@ export function SidebarNav({
         )}
       >
         {active ? (
+          // Shown in place with a short fade. It used to slide from the last page's item
+          // (a shared layout), but the menu and the page scroll, so it started from the
+          // wrong place and drifted for a moment, looking misaligned.
           <motion.span
-            layoutId="nav-current"
             aria-hidden="true"
             className="absolute inset-0 rounded-xl bg-fg/[0.07]"
-            transition={{ type: "spring", stiffness: 520, damping: 42 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           />
         ) : null}
         {art ? <Art name={art} size={28} small eager className="relative size-7 shrink-0" /> : null}

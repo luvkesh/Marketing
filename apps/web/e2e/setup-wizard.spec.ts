@@ -13,28 +13,38 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("button", { name: "Create organization" }).click();
   await page.waitForURL("**/setup");
   await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
-  await expect(page.getByText("6 of 6 short steps left")).toBeVisible();
+  await expect(page.getByText("7 of 7 short steps left")).toBeVisible();
 
-  // 1. The business.
+  // 1. Start here: an Instagram page only (website-scan.spec.ts covers reading a website).
+  await page.getByLabel("Your Instagram page").fill("@SetupTravels");
+  await page.getByRole("button", { name: "Read and fill in for me" }).click();
+  await page.waitForURL("**/setup?step=business");
+
+  // 2. The business: nothing read from a website, so the person answers.
+  await expect(page.getByText("Nothing read from a website yet")).toBeVisible();
   await page.getByLabel("What kind of business is it?").fill("Online travel agency");
-  await page.getByLabel("What do you sell?").fill("Flights, hotels and holiday packages.");
-  await page.getByLabel("To consumers (B2C)").check();
+  await page.getByLabel("Your products and services").fill("Flights, hotels and holiday packages.");
+  await page.getByLabel(/People/).check();
   await page.getByLabel("United Arab Emirates").check();
+  await page.getByRole("button", { name: "Add a language" }).click();
+  await page.getByLabel("Languages you speak to customers in: Add a language").fill("Hindi");
+  await page.getByLabel("Languages you speak to customers in: Add a language").press("Enter");
+  await page.getByRole("button", { name: "WhatsApp" }).click();
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.waitForURL("**/setup?step=website");
 
-  // 2. The website: none given, so it asks for one (tests/e2e_brand_scan covers a scan).
+  // 3. The look: no website given, so it asks for one (tests/e2e_brand_scan covers a scan).
   await expect(page.getByRole("button", { name: "Read my website" })).toBeVisible();
-  await page.getByRole("link", { name: "Skip for now" }).click();
+  await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=goals");
 
-  // 3. Goals.
+  // 4. Goals.
   await page.getByLabel(/More sales/).check();
   await page.getByLabel("Or write your own (optional)").fill("Fill the Goa tours");
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.waitForURL("**/setup?step=competitors");
 
-  // 4. Competitors.
+  // 5. Competitors.
   await page.getByLabel("Name", { exact: true }).fill("Rival Trips");
   await page.getByLabel("Website (optional)").fill("https://www.rival-trips.example/deals");
   await page.getByLabel("Instagram (optional)").fill("@RivalTrips");
@@ -45,8 +55,8 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=ads");
 
-  // 5. Ad accounts: IDs only, never a password.
-  await page.getByLabel("Where you advertise").selectOption("google_ads");
+  // 6. Ad accounts: IDs only, never a password.
+  await page.getByRole("group", { name: "Where you advertise" }).getByLabel(/Google/).check();
   await page.getByLabel("Ad account ID").fill("123 456 78");
   await page.getByRole("button", { name: "Add ad account" }).click();
   await expect(page.getByText("Some fields are not valid.")).toBeVisible();
@@ -58,12 +68,12 @@ test("a new business is walked through setup and its answers are saved", async (
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=accounts");
 
-  // 6. Accounts: skipped here; signing in happens on each platform's own page.
+  // 7. Accounts: skipped here; signing in happens on each platform's own page.
   await expect(page.getByText("this app never asks for your passwords")).toBeVisible();
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/setup?step=done");
   const summary = page.getByRole("region", { name: "Setup summary" });
-  await expect(summary.getByText("Done")).toHaveCount(4);
+  await expect(summary.getByText("Done")).toHaveCount(5);
   await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(2);
 
   // The answers are on the full pages too.
@@ -79,4 +89,5 @@ test("a new business is walked through setup and its answers are saved", async (
   await expect(page.getByRole("link", { name: "Fill the Goa tours" })).toBeVisible();
   await page.goto(page.url().replace(/\/objectives$/, "/company"));
   await expect(page.getByLabel("Kind of business")).toHaveValue("Online travel agency");
+  await expect(page.getByLabel("Languages")).toHaveValue(/English, Hindi/);
 });

@@ -9,7 +9,7 @@ import type { Schemas } from "@mos/api-client";
 import type { Category } from "./objectives";
 import { todayIn } from "./when";
 
-export type StepKey = "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
+export type StepKey = "start" | "business" | "website" | "goals" | "competitors" | "ads" | "accounts" | "done";
 
 export interface OnboardingStep {
   key: Exclude<StepKey, "done">;
@@ -20,15 +20,20 @@ export interface OnboardingStep {
 
 export const STEPS: readonly OnboardingStep[] = [
   {
+    key: "start",
+    label: "Start here",
+    intro: "Give us your website and Instagram. Your AI team reads them and fills in the next steps for you.",
+  },
+  {
     key: "business",
     label: "Your business",
-    intro: "Start with you. What you sell, who buys it and where. Your AI team reads this before it plans or writes a word.",
+    intro: "We filled this in from your website. Change anything that isn't quite right.",
   },
   {
     key: "website",
-    label: "Your website",
+    label: "Your look",
     intro:
-      "We read your website's public pages and pick out your name, colours, fonts, logo, photos and products. Tick what's right and we'll keep it. Nothing is saved until you do.",
+      "Your colours, fonts, logo, photos and products, as your website shows them. Tick what's right and we'll keep it. Nothing is saved until you do.",
   },
   {
     key: "goals",
@@ -56,7 +61,7 @@ export const STEPS: readonly OnboardingStep[] = [
 
 export function stepOf(value: string | undefined): StepKey {
   if (value === "done") return "done";
-  return STEPS.find((s) => s.key === value)?.key ?? "business";
+  return STEPS.find((s) => s.key === value)?.key ?? "start";
 }
 
 /** The step after `key`, or "done" after the last. */
@@ -72,6 +77,8 @@ export function previousStep(key: StepKey): StepKey | null {
 }
 
 export interface Progress {
+  /** A website or Instagram page was given. */
+  start: boolean;
   business: boolean;
   /** Something found on the website was kept. */
   website: boolean;
@@ -82,7 +89,7 @@ export interface Progress {
 }
 
 export function progressOf(input: {
-  profile: unknown;
+  profile: { content: Pick<Schemas["CompanyProfileContent"], "business_category" | "website" | "instagram"> } | null | undefined;
   objectives: readonly unknown[];
   competitors: readonly unknown[];
   adAccounts: readonly unknown[];
@@ -91,7 +98,8 @@ export function progressOf(input: {
   scan?: { applied_at: string | null } | null;
 }): Progress {
   return {
-    business: input.profile !== null && input.profile !== undefined,
+    start: Boolean(input.profile?.content.website || input.profile?.content.instagram),
+    business: Boolean(input.profile?.content.business_category),
     website: Boolean(input.scan?.applied_at),
     goals: input.objectives.length > 0,
     competitors: input.competitors.length > 0,

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { type FormState, csv, lines, optional, problemState, text } from "@/lib/form";
+import { type FormState, optional, problemState, text } from "@/lib/form";
 import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
 import {
@@ -25,18 +25,9 @@ type BusinessModel = NonNullable<Profile["business_models"]>[number];
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/setup`;
 const at = (org: string, brand: string, step: string) => `${base(org, brand)}?step=${step}`;
 
-/** The first step: the company profile, the countries it sells in and, if given, its website. */
-export async function saveBusiness(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const client = await api(at(org, brand, "business"));
-  const params = { params: { path: { org_id: org, brand_id: brand } } };
-  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
-  // Everything this step does not ask about is carried over unchanged.
-  const previous = current.data?.content;
-  const models = form
-    .getAll("business_models")
-    .map(String)
-    .filter((m): m is BusinessModel => (BUSINESS_MODELS as readonly string[]).includes(m));
-  const content: Profile = {
+/** Everything in the saved profile, so a step that asks about part of it changes only that part. */
+function carried(previous: Profile | undefined): Profile {
+  return {
     seasonality: previous?.seasonality ?? [],
     existing_marketing_assets: previous?.existing_marketing_assets ?? [],
     strengths: previous?.strengths ?? [],
@@ -44,14 +35,86 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
     legal_identity: previous?.legal_identity ?? null,
     business_objectives_summary: previous?.business_objectives_summary ?? null,
     marketing_history: previous?.marketing_history ?? null,
+    industry: previous?.industry ?? null,
+    business_category: previous?.business_category ?? null,
+    website: previous?.website ?? null,
+    instagram: previous?.instagram ?? null,
+    products_and_services_summary: previous?.products_and_services_summary ?? null,
+    business_models: previous?.business_models ?? [],
+    languages: previous?.languages ?? [],
+    sales_channels: previous?.sales_channels ?? [],
+    unique_selling_propositions: previous?.unique_selling_propositions ?? [],
+    marketing_budget_summary: previous?.marketing_budget_summary ?? null,
+  };
+}
+
+/** Each chip's value once, trimmed; free-text chips post one input per value. */
+const chips = (form: FormData, key: string): string[] => [
+  ...new Set(
+    form
+      .getAll(key)
+      .map((v) => String(v).trim())
+      .filter(Boolean),
+  ),
+];
+
+/**
+ * The first step: the website and Instagram page. Saves both on the company profile and, for
+ * the website, starts reading it (the scan follows by itself); the next screen waits for it.
+ */
+export async function startSetup(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const website = text(form, "website");
+  const instagram = text(form, "instagram");
+  if (!website && !instagram) return { error: "Give us your website or your Instagram page, or skip this step." };
+  const domain = website ? domainOf(website) : null;
+  if (website && !domain) return { error: "Write the website as an address, such as example.com." };
+  const handle = instagram ? instagramHandleOf(instagram) : null;
+  if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
+  if (domain && form.get("confirm_website") !== "on") {
+    return { error: "Tick that the website is your own so your AI team may read it." };
+  }
+  const client = await api(at(org, brand, "start"));
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  const content: Profile = { ...carried(current.data?.content), website: domain, instagram: handle };
+  const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
+  if (saved.error) return problemState(saved.error);
+  if (domain) {
+    const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
+      ...params,
+      body: { domain, confirm: true, max_pages: MAX_PAGES },
+    });
+    // A read already running is fine: the person may be coming back to this step.
+    if (read.error && !(isProblem(read.error) && read.error.code === "site_read_in_progress")) {
+      if (isProblem(read.error) && read.error.code === "forbidden") {
+        return { error: "Saved. Only the account's owner can ask us to read the website." };
+      }
+      return problemState(read.error, "Saved, but your website could not be read just now.");
+    }
+  }
+  revalidatePath(base(org, brand));
+  redirect(domain ? `${base(org, brand)}?step=start&reading=1` : at(org, brand, nextStep("start")));
+}
+
+/** The business step: the company profile and the countries it sells in, pre-filled from the scan. */
+export async function saveBusiness(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(at(org, brand, "business"));
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  const models = form
+    .getAll("business_models")
+    .map(String)
+    .filter((m): m is BusinessModel => (BUSINESS_MODELS as readonly string[]).includes(m));
+  const content: Profile = {
+    ...carried(current.data?.content),
     industry: optional(form, "industry"),
     business_category: optional(form, "business_category"),
     products_and_services_summary: optional(form, "products_and_services_summary"),
     business_models: models,
-    languages: csv(form, "languages"),
-    sales_channels: csv(form, "sales_channels"),
-    unique_selling_propositions: lines(form, "unique_selling_propositions"),
-    marketing_budget_summary: optional(form, "marketing_budget_summary"),
+    languages: chips(form, "languages"),
+    sales_channels: chips(form, "sales_channels"),
+    unique_selling_propositions: chips(form, "unique_selling_propositions"),
+    marketing_budget_summary: optional(form, "marketing_budget_summary") ?? current.data?.content.marketing_budget_summary ?? null,
   };
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
   if (saved.error) return problemState(saved.error);
@@ -65,23 +128,6 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
       body: { country: country.code, currency: country.currency, languages: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
-  }
-
-  const website = text(form, "website");
-  if (website) {
-    const domain = domainOf(website);
-    if (!domain) return { error: "Your business was saved. Write the website as an address, such as example.com." };
-    if (form.get("confirm_website") !== "on") {
-      return { error: "Your business was saved. Tick that the website is your own so the AI may read it." };
-    }
-    const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
-      ...params,
-      body: { domain, confirm: true, max_pages: MAX_PAGES },
-    });
-    // A read already running is fine: the person may be coming back to this step.
-    if (read.error && !(isProblem(read.error) && read.error.code === "site_read_in_progress")) {
-      return problemState(read.error, "Your business was saved, but the website could not be read.");
-    }
   }
   revalidatePath(base(org, brand));
   redirect(at(org, brand, nextStep("business")));

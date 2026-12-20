@@ -2,8 +2,10 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { actionLabel } from "@/lib/approvals";
+import { dateTime } from "@/lib/when";
+import { actionName } from "@/lib/names";
 import {
   adChannelLabel,
   BUDGET_OWNER_ROLES,
@@ -27,7 +29,6 @@ import { formatMinor, minorToDecimal } from "@/lib/money";
 import { changeBudget, retireBudget } from "../actions";
 import { UsedMeter } from "../used-meter";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 export default async function BudgetDetail({
   params,
@@ -37,6 +38,8 @@ export default async function BudgetDetail({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand, budget: id } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const done = budgetMessage((await searchParams).done);
   const list = `/o/${org}/b/${brand}/budgets`;
   const base = `${list}/${id}`;
@@ -267,7 +270,7 @@ export default async function BudgetDetail({
                     {r.settled_minor != null && r.status !== "released" ? (
                       <Badge tone="info">Lowered to what can still be charged</Badge>
                     ) : null}
-                    <span>{r.action_type ? actionLabel(r.action_type) : "A request in another brand"}</span>
+                    <span>{r.action_type ? actionName(r.action_type) : "A request in another brand"}</span>
                     {r.over_soft ? <Badge tone="warning">Over a soft limit</Badge> : null}
                     <span className="text-[13px] text-fg-muted">
                       {windowLabel({ start: r.window_start, end: r.window_end })}

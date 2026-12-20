@@ -6,7 +6,9 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 import { PERIODS, SOURCES, THEME_ROLES, periodDays, sourcesLine } from "@/lib/voice";
 
 import { addTheme, archiveTheme } from "./actions";
@@ -16,7 +18,6 @@ type Metric = Pick<
   "value" | "status" | "unit" | "currency" | "classification" | "reason" | "data_realm"
 >;
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 function Number({ m }: { m: Metric }) {
   return (
@@ -41,6 +42,8 @@ export default async function Voice({
   searchParams: Promise<{ days?: string | string[]; realm?: string; theme?: string }>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const search = await searchParams;
   const days = periodDays(search.days);
   const realm = search.realm === "demo" ? "demo" : "live";

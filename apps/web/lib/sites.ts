@@ -158,3 +158,16 @@ export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | 
       return "Rolled back: the page reads as it did before this change.";
   }
 }
+
+type EditorAccount = Pick<Schemas["AccountOut"], "id" | "platform" | "status">;
+type EditorConnector = Pick<Schemas["ConnectorOut"], "platform" | "actions">;
+
+/**
+ * The accounts a site can be changed through: connected, on a platform that changes
+ * website pages (a CMS). A page-speed or search-data account is also on the website
+ * channel but edits nothing, so the API refuses it (``not_a_cms``) and it is not offered.
+ */
+export function editorAccounts<A extends EditorAccount>(accounts: A[], connectors: EditorConnector[]): A[] {
+  const editors = new Set(connectors.filter((c) => c.actions.includes("website.content_update")).map((c) => c.platform));
+  return accounts.filter((a) => a.status === "connected" && editors.has(a.platform));
+}

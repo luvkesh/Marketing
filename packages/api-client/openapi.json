@@ -20145,6 +20145,212 @@
         "title": "ImportIn",
         "type": "object"
       },
+      "InboxItemOut": {
+        "properties": {
+          "at": {
+            "description": "When the person wrote it.",
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: the brand's contact who wrote it.",
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "description": "The comment's, review's or thread's own id.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "comment (on a post), message (to the WhatsApp number), review, or thread (in a community the brand watches).",
+            "enum": [
+              "comment",
+              "message",
+              "review",
+              "thread"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "progress": {
+            "description": "draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.",
+            "enum": [
+              "none",
+              "draft",
+              "replying"
+            ],
+            "title": "Progress",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reviews: 1 to 5 stars.",
+            "title": "Rating"
+          },
+          "status": {
+            "description": "Its status in the module that owns it.",
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments: a reply the community manager (AI) suggests for a person to edit.",
+            "title": "Suggested Reply"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "urgency": {
+            "description": "Set in code: needs_person (a rule or a person sent it to a person), complaint, question, other.",
+            "enum": [
+              "needs_person",
+              "complaint",
+              "question",
+              "other"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Threads: the thread on its platform.",
+            "title": "Url"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rule and the words that sent it to a person (comments, urgent reviews).",
+            "title": "Why"
+          },
+          "window_closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: when a free-form reply stops being possible.",
+            "title": "Window Closes At"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "channel",
+          "author",
+          "title",
+          "text",
+          "at",
+          "urgency",
+          "status",
+          "progress",
+          "data_realm",
+          "why",
+          "rating",
+          "url",
+          "suggested_reply",
+          "contact_id",
+          "window_closes_at"
+        ],
+        "title": "InboxItemOut",
+        "type": "object"
+      },
+      "InboxOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Waiting items by kind and by urgency, and in all, before any filter.",
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more": {
+            "description": "More items wait than this list holds.",
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "more"
+        ],
+        "title": "InboxOut",
+        "type": "object"
+      },
       "IngestionKeyOut": {
         "properties": {
           "created_at": {
@@ -20597,6 +20803,316 @@
         "type": "object"
       },
       "JsonValue": {},
+      "KitIdeaOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "included": {
+            "description": "Approving the month plan accepts this idea.",
+            "title": "Included",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "topic",
+          "description",
+          "status",
+          "included",
+          "issues",
+          "warnings",
+          "opportunity_id"
+        ],
+        "title": "KitIdeaOut",
+        "type": "object"
+      },
+      "KitIdeasOut": {
+        "properties": {
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/KitIdeaOut"
+            },
+            "title": "Ideas",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "analysing",
+              "answered",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggestion_id": {
+            "format": "uuid",
+            "title": "Suggestion Id",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "suggestion_id",
+          "status",
+          "summary",
+          "ideas"
+        ],
+        "title": "KitIdeasOut",
+        "type": "object"
+      },
+      "KitOutcomeOut": {
+        "properties": {
+          "entries_created": {
+            "title": "Entries Created",
+            "type": "integer"
+          },
+          "ideas_accepted": {
+            "title": "Ideas Accepted",
+            "type": "integer"
+          },
+          "strategy_approved": {
+            "title": "Strategy Approved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ideas_accepted",
+          "strategy_approved",
+          "entries_created"
+        ],
+        "title": "KitOutcomeOut",
+        "type": "object"
+      },
+      "KitPlanOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "drafting",
+              "escalated",
+              "proposed",
+              "applied",
+              "rejected",
+              "refused",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "reason",
+          "items"
+        ],
+        "title": "KitPlanOut",
+        "type": "object"
+      },
+      "KitStepOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the step went or why it did not run.",
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "running",
+              "done",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "note"
+        ],
+        "title": "KitStepOut",
+        "type": "object"
+      },
+      "KitStepsOut": {
+        "properties": {
+          "calendar": {
+            "$ref": "#/components/schemas/KitStepOut"
+          },
+          "ideas": {
+            "$ref": "#/components/schemas/KitStepOut"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/KitStepOut"
+          }
+        },
+        "required": [
+          "ideas",
+          "strategy",
+          "calendar"
+        ],
+        "title": "KitStepsOut",
+        "type": "object"
+      },
+      "KitStrategyOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "pillars": {
+            "items": {
+              "$ref": "#/components/schemas/PillarOut"
+            },
+            "title": "Pillars",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "status",
+          "title",
+          "summary",
+          "period_start",
+          "period_end",
+          "pillars"
+        ],
+        "title": "KitStrategyOut",
+        "type": "object"
+      },
       "KpiOut": {
         "properties": {
           "category": {
@@ -23438,6 +23954,240 @@
           "transcript"
         ],
         "title": "ModelCallOut",
+        "type": "object"
+      },
+      "MonthKitDecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "MonthKitDecisionIn",
+        "type": "object"
+      },
+      "MonthKitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "entries_wanted": {
+            "default": 12,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Entries Wanted",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Any day of the month to plan; this month or later.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "objective_id": {
+            "description": "The active goal the month leads with.",
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "objective_id"
+        ],
+        "title": "MonthKitIn",
+        "type": "object"
+      },
+      "MonthKitOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "entries_wanted": {
+            "title": "Entries Wanted",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ideas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitIdeasOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "needs_strategy_approval": {
+            "description": "Approving also approves a strategy, so it needs strategy.approve.",
+            "title": "Needs Strategy Approval",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "objective_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Name"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the decision did."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitPlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the month plan failed.",
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "working",
+              "ready",
+              "applied",
+              "rejected",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/KitStepsOut"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitStrategyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "objective_id",
+          "objective_name",
+          "entries_wanted",
+          "status",
+          "steps",
+          "ideas",
+          "strategy",
+          "plan",
+          "needs_strategy_approval",
+          "reason",
+          "requested_by",
+          "decided_by",
+          "decided_at",
+          "note",
+          "outcome",
+          "data_realm",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MonthKitOut",
         "type": "object"
       },
       "MonthlyPlanDecisionIn": {
@@ -68529,6 +69279,121 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
+      "get": {
+        "description": "Everything that waits for the brand, most urgent first, then newest.",
+        "operationId": "get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "comment",
+                    "message",
+                    "review",
+                    "thread"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "urgency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_person",
+                    "complaint",
+                    "question",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Urgency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
       "get": {
         "description": "The brand's keys, newest first, without their secrets.",
@@ -73149,6 +74014,393 @@
         "summary": "List Run Observations",
         "tags": [
           "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits": {
+      "get": {
+        "description": "The brand's one-click month plans, newest first (the latest 30).",
+        "operationId": "list_kits_api_v1_orgs__org_id__brands__brand_id__month_kits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonthKitOut"
+                  },
+                  "title": "Response List Kits Api V1 Orgs  Org Id  Brands  Brand Id  Month Kits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Kits",
+        "tags": [
+          "calendar"
+        ]
+      },
+      "post": {
+        "description": "Plan a month around one goal. The ideas, a strategy and the calendar are drafted in\nthe background; nothing is used until the month plan is approved. 409 ``kit_in_progress``\nwhile one for the month is being drafted or waits for approval, 409 ``plan_in_progress``\nwhile a monthly plan for the month is being drafted.",
+        "operationId": "request_kit_api_v1_orgs__org_id__brands__brand_id__month_kits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonthKitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}": {
+      "get": {
+        "operationId": "get_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/approve": {
+      "post": {
+        "description": "One approval in your name: the ideas become accepted ideas, the strategy is approved\nand the plan's valid entries go on the calendar, each checked again. Only for a month\nplan that is ready.",
+        "operationId": "approve_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MonthKitDecisionIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/reject": {
+      "post": {
+        "description": "Turn the whole month plan down: nothing reaches the calendar, the ideas are rejected\nand the strategy goes back to a draft.",
+        "operationId": "reject_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MonthKitDecisionIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Kit",
+        "tags": [
+          "calendar"
         ]
       }
     },

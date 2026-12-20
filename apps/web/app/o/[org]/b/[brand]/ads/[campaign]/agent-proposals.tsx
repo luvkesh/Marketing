@@ -2,7 +2,7 @@ import { Badge, Card, Field, Input } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { CONFIDENCE_LABEL, notesOf, outdated, waitingProposals, warningLine } from "@/lib/ad-proposals";
-import { type AdCampaign, type AdDecision, DECISION_KIND, expectedLine } from "@/lib/ads";
+import { type AdCampaign, type AdDecision, DECISION_KIND, expectedLine, refsLine } from "@/lib/ads";
 import { formatMinor } from "@/lib/money";
 
 import { approveProposal, rejectProposal } from "./proposal-actions";
@@ -59,7 +59,7 @@ export function AgentProposals({
                 ) : null}
               </div>
               <p className="text-sm">{d.rationale}</p>
-              <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
+              <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
               <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
               {notes.warnings.map((w) => (
                 <p key={w} className="text-[13px]">

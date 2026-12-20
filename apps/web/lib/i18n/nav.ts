@@ -44,6 +44,7 @@ export const HI_PAGES: Record<string, string> = {
   research: "रिसर्च",
   knowledge: "जानकारी",
   website: "वेबसाइट",
+  inbox: "इनबॉक्स",
   community: "कमेंट और मैसेज",
   conversations: "कम्युनिटी चर्चाएँ",
   email: "ईमेल",

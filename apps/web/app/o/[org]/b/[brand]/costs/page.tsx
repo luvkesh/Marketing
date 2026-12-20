@@ -6,7 +6,7 @@ import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
 import { formatMinor, minorToDecimal } from "@/lib/money";
-import { dateRange } from "@/lib/periods";
+import { dateRange, dayLabel } from "@/lib/periods";
 
 import { setLimit } from "./actions";
 
@@ -59,7 +59,9 @@ export default async function Costs({
         description="What the AI cost you, by team, AI team member and task. Every try is counted, so every view adds up to the same total."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-4">
+        {/* min-w-0: a grid column is as wide as its widest child unless told it may shrink,
+            and the table then pushed the whole page wider than a phone. */}
+        <div className="flex min-w-0 flex-col gap-4">
           {query.problem ? <InlineAlert tone="warning" title={query.problem} /> : null}
           {query.scope === "organization" && report.limited_to_brands ? (
             <InlineAlert tone="info" title="Only your brands">
@@ -78,7 +80,7 @@ export default async function Costs({
                 {caption}, {scopeName}
               </h2>
               <p className="px-4 pb-3 text-[13px] text-fg-muted">
-                {query.start} to {query.end} · Measured
+                {dayLabel(query.start)} to {dayLabel(query.end)} · Measured
               </p>
               <table className="w-full text-sm">
                 <thead className="border-y border-border text-left text-[13px] text-fg-muted">

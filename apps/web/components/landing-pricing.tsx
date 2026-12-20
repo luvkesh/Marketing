@@ -1,3 +1,4 @@
+import { Button } from "@mos/ui";
 import { ArrowRight } from "lucide-react";
 
 import { Icon3D } from "@/components/landing-art";
@@ -85,9 +86,18 @@ export function PricingSection() {
                 ]}
               />
             </ul>
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold">
-              Get started <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
+            {p.popular ? (
+              // The library's filled button: emerald with a gold rim (owner, 2026-12-20).
+              <Button asChild size="lg" className="mt-8 h-14 rounded-full text-base font-semibold">
+                <a href={SIGN_IN}>
+                  Get started <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </Button>
+            ) : (
+              <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold">
+                Get started <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -111,6 +121,9 @@ export function PricingSection() {
               </li>
             ))}
           </ul>
+          <a href={SIGN_IN} className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold">
+            Get started <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </div>
 
         <div className="sg-card flex flex-col p-8">

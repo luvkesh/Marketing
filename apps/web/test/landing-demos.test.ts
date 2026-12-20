@@ -81,6 +81,35 @@ describe("landing page interactive examples", () => {
     }
   });
 
+  it("sets words on pictures in several designed looks, with a joined carousel and reels", () => {
+    for (const b of BUSINESSES) {
+      for (const g of GOALS) {
+        const plan = examplePlan(b.id, g.id);
+        // At least three different looks a month, and a carousel or a reel in every month.
+        expect(new Set(plan.flatMap((p) => (p.post ? [p.post.look] : []))).size).toBeGreaterThanOrEqual(3);
+        expect(plan.some((p) => p.format !== "post")).toBe(true);
+        for (const p of plan) {
+          if (p.post?.look === "poster" || p.post?.look === "outline") expect(p.post.word ?? p.post.headline).not.toBe("");
+          if (p.format === "reel") {
+            expect(p.scenes).toHaveLength(3);
+            for (const s of p.scenes ?? []) {
+              expect(s.caption.length).toBeGreaterThan(2);
+              expect(s.caption).not.toMatch(/₹|\d|guarantee|cheapest|\bfree\b/i);
+              expect(existsSync(join(__dirname, "..", "public", s.picture.src))).toBe(true);
+            }
+          }
+        }
+      }
+      // The carousel: five slides over one wide picture; a cut word carries on into the next.
+      const carousel = examplePlan(b.id, "sales").find((p) => p.format === "carousel");
+      expect(carousel?.slides).toHaveLength(5);
+      expect(carousel?.picture?.src).toBe(`/landing/plan/${b.id}-pano.webp`);
+      const slides = carousel?.slides ?? [];
+      expect(slides.slice(1).some((w) => /^[a-z]/.test(w))).toBe(true);
+      expect(/^[A-Z]/.test(slides[0] ?? "")).toBe(true);
+    }
+  });
+
   it("has a different draft for every voice and channel, with no prices or promises", () => {
     const all = TONES.flatMap((t) => FORMATS.map((f) => VOICE_SAMPLES[t.id][f.id]));
     expect(new Set(all).size).toBe(TONES.length * FORMATS.length);

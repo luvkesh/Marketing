@@ -1,0 +1,64 @@
+"""One approval digest for one person, brand and day (backlog I.1.3)."""
+
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin, brand_fk
+
+CHANNELS = ("email",)
+# queued: the gateway allowed it and the send step has not run. sent: the provider took
+# it. failed: refused, nothing went. unknown: the answer was lost; never sent again.
+# skipped: nothing was left to decide, or the person may no longer decide, when it was due.
+STATUSES = ("queued", "sent", "failed", "unknown", "skipped")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+class ApprovalDigest(IdMixin, Base):
+    __tablename__ = "approval_digest"
+    __table_args__ = (
+        brand_fk(),
+        # One digest per person, brand, day and channel (constraint 10).
+        UniqueConstraint("brand_id", "user_id", "day", "channel"),
+        CheckConstraint(_in("channel", CHANNELS), name="channel_valid"),
+        CheckConstraint(_in("status", STATUSES), name="status_valid"),
+        CheckConstraint(
+            "jsonb_typeof(approval_ids) = 'array' AND jsonb_array_length(approval_ids) >= 1",
+            name="approval_ids_list",
+        ),
+        Index("ix_approval_digest_org_created", "organization_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The day it is for, in the time zone of the schedule that asked for it.
+    day: Mapped[date] = mapped_column(Date)
+    channel: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20))
+    # Every approval that waited for the person when it was made. The words are in the
+    # action request's payload; the person's address is stored nowhere here.
+    approval_ids: Mapped[list[Any]] = mapped_column(JSONB)
+    request_count: Mapped[int] = mapped_column(Integer)
+    action_request_id: Mapped[UUID]
+    reason: Mapped[str | None] = mapped_column(String(500))
+    provider_ref: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

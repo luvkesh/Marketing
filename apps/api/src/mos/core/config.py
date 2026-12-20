@@ -160,6 +160,17 @@ class Settings(BaseSettings):
     # and production, where the connector worker sends email; local and CI use the local
     # web app.
     unsubscribe_url: str | None = None
+    # The web app's address, which links in notices to the team open (the daily approval
+    # digest, backlog I.1.3). Required (HTTPS) in staging and production; local and CI use
+    # the local web app.
+    web_url: str | None = None
+    # Where the product's own notices to a customer's team come from (backlog I.1.3): an
+    # address at a domain verified in this deployment's Amazon SES, and its region. Unset:
+    # nothing is sent in staging and production; local and CI record notices instead.
+    notice_email_from: str | None = None
+    notice_email_region: str | None = None
+    notice_email_name: str = "Super Grow OS"
+    notice_email_configuration_set: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -219,6 +230,34 @@ class Settings(BaseSettings):
         if hosted:
             raise ValueError("MOS_CONTACT_HASH_KEY is required")
         return b"local-and-ci-only-contact-hash-key"
+
+    @property
+    def web_base(self) -> str:
+        hosted = self.environment in {"staging", "production"}
+        if self.web_url is None:
+            if hosted:
+                raise ValueError("MOS_WEB_URL is required")
+            return "http://localhost:3000"
+        if hosted and not self.web_url.startswith("https://"):
+            raise ValueError("MOS_WEB_URL must be an HTTPS address")
+        return self.web_url.rstrip("/")
+
+    @property
+    def notice_sender(self) -> tuple[str, str, str, str | None] | None:
+        """Region, address, name and configuration set of the notice sender, when set."""
+        if self.notice_email_from is None:
+            return None
+        address = self.notice_email_from.strip()
+        if address.count("@") != 1 or any(c.isspace() for c in address):
+            raise ValueError("MOS_NOTICE_EMAIL_FROM must be one email address")
+        if not self.notice_email_region:
+            raise ValueError("MOS_NOTICE_EMAIL_REGION is required with MOS_NOTICE_EMAIL_FROM")
+        return (
+            self.notice_email_region,
+            address,
+            self.notice_email_name,
+            self.notice_email_configuration_set,
+        )
 
     @property
     def unsubscribe_base(self) -> str:

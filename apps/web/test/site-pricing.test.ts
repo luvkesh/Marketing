@@ -10,7 +10,7 @@ import {
   SITE_CREDIT_COSTS,
   SITE_PACKS,
   SITE_PLANS,
-  coinStacks,
+  coinStack,
   contactEmail,
   grouped,
   gstPercent,
@@ -103,17 +103,30 @@ describe("landing page prices", () => {
     expect(JSON.stringify(ENTERPRISE)).not.toMatch(/₹|\d/);
   });
 
-  it("writes to a contact address only when a real one is set", () => {
-    expect(contactEmail({})).toBeNull();
+  it("writes to the owner's contact address unless a deploy sets another real one", () => {
+    expect(contactEmail({})).toBe("enterprise.sales@autogrowx.com");
     expect(contactEmail({ MOS_CONTACT_EMAIL: "sales@example.com" })).toBe("sales@example.com");
-    expect(contactEmail({ MOS_CONTACT_EMAIL: "x@y.com?bcc=z@w.com" })).toBeNull();
-    expect(contactEmail({ MOS_CONTACT_EMAIL: "not an address" })).toBeNull();
+    expect(contactEmail({ MOS_CONTACT_EMAIL: "x@y.com?bcc=z@w.com" })).toBe("enterprise.sales@autogrowx.com");
+    expect(contactEmail({ MOS_CONTACT_EMAIL: "not an address" })).toBe("enterprise.sales@autogrowx.com");
   });
 
-  it("piles more coins for more credits, never the same pile for two plans or two packs", () => {
-    expect(SITE_PACKS.map((k) => coinStacks(k.credits))).toEqual([1, 2, 3]);
-    expect(SITE_PLANS.map((p) => coinStacks(p.creditsMonth))).toEqual([2, 3, 4]);
-    expect(coinStacks(0)).toBe(1);
+  it("stacks a gold coin per 1,000 credits and a silver per 250, with a drawn picture for each", () => {
+    const stacks = [...SITE_PACKS.map((k) => k.credits), ...SITE_PLANS.map((p) => p.creditsMonth)].map((c) =>
+      coinStack(c),
+    );
+    expect(stacks.map((s) => [s.gold, s.silver])).toEqual([
+      [1, 0],
+      [2, 3],
+      [6, 0],
+      [2, 0],
+      [6, 2],
+      [18, 0],
+    ]);
+    expect(coinStack(1900).gold).toBe(2);
+    expect(stacks.filter((s) => !existsSync(resolve(__dirname, "../public", `.${s.src}`))).map((s) => s.src)).toEqual([]);
+    // Taller for more credits.
+    expect(coinStack(18000).height).toBeGreaterThan(coinStack(6500).height);
+    expect(coinStack(6500).height).toBeGreaterThan(coinStack(2000).height);
   });
 
   it("writes money and counts the Indian way, with no fractions invented", () => {

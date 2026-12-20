@@ -121,10 +121,16 @@ export const ENTERPRISE: { name: string; icon: string; line: string; adds: reado
   ],
 };
 
-/** The address the Enterprise button writes to, or null when none (or a malformed one) is set. */
-export function contactEmail(env: Record<string, string | undefined> = process.env): string | null {
+/** Where the Enterprise "Contact us" button writes (the owner's address, 2026-12-20). */
+export const ENTERPRISE_CONTACT = "enterprise.sales@autogrowx.com";
+
+/**
+ * The address the Enterprise button writes to: `MOS_CONTACT_EMAIL` when a deploy sets a well
+ * formed one, the owner's address otherwise.
+ */
+export function contactEmail(env: Record<string, string | undefined> = process.env): string {
   const value = (env.MOS_CONTACT_EMAIL ?? "").trim();
-  return /^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[a-z]{2,}$/i.test(value) ? value : null;
+  return /^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[a-z]{2,}$/i.test(value) ? value : ENTERPRISE_CONTACT;
 }
 
 /** "₹1,999": whole rupees in the Indian grouping; paise shown only when there are any. */
@@ -148,10 +154,26 @@ export function gstPercent(): string {
   return `${GST_BASIS_POINTS / 100}%`;
 }
 
+/** Coin geometry shared with scripts/coin-stacks.py, which draws the pictures. */
+const COIN = { width: 64, ry: 9, thickness: 7 };
+
 /**
- * How many stacks of coins stand for a number of credits: one more at each step, so a bigger
- * pack or plan shows a bigger pile (owner, 2026-12-20). 1 to 4.
+ * One stack of coins for a number of credits (owner, 2026-12-20): a gold coin for every 1,000
+ * and a silver coin for every 250, so a bigger plan or pack shows a taller stack. `src` is the
+ * picture scripts/coin-stacks.py drew; `height` is its height when shown `width` wide.
  */
-export function coinStacks(credits: number): number {
-  return 1 + [1500, 4000, 10000].filter((step) => credits >= step).length;
+export function coinStack(credits: number, width = 44): { gold: number; silver: number; src: string; height: number } {
+  let gold = Math.floor(credits / 1000);
+  let silver = Math.round((credits % 1000) / 250);
+  if (silver === 4) {
+    gold += 1;
+    silver = 0;
+  }
+  const drawn = 2 * COIN.ry + (gold + silver) * COIN.thickness + 4;
+  return {
+    gold,
+    silver,
+    src: `/art/coins/g${gold}-s${silver}.svg`,
+    height: Math.round((drawn * width) / COIN.width),
+  };
 }

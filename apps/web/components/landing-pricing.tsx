@@ -1,5 +1,6 @@
 import { Button } from "@mos/ui";
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 import { Icon3D } from "@/components/landing-art";
 import {
@@ -9,7 +10,7 @@ import {
   SITE_PACKS,
   SITE_PLANS,
   type SiteLine,
-  coinStacks,
+  coinStack,
   contactEmail,
   grouped,
   gstPercent,
@@ -31,14 +32,20 @@ function Lines({ lines }: { lines: readonly SiteLine[] }) {
   );
 }
 
-/** More credits, a bigger pile: one more stack of coins at each step (lib/site-pricing.ts). */
-function CoinPile({ credits, size }: { credits: number; size: number }) {
+/** One stack of coins, as tall as the credits: gold for thousands, silver for quarters of one. */
+function CoinStack({ credits, width }: { credits: number; width: number }) {
+  const stack = coinStack(credits, width);
   return (
-    <span className="flex shrink-0 items-end -space-x-3" aria-hidden="true">
-      {Array.from({ length: coinStacks(credits) }, (_, i) => (
-        <Icon3D key={i} name="sm/coins" size={size} />
-      ))}
-    </span>
+    <Image
+      src={stack.src}
+      alt=""
+      width={width}
+      height={stack.height}
+      unoptimized
+      loading="lazy"
+      className="sg-3d shrink-0"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -78,14 +85,14 @@ export function PricingSection() {
               {p.name}
             </h3>
             <p className="sg-muted mt-3 min-h-12 text-[15px] leading-snug">{p.line}</p>
-            <p className="mt-6">
-              <span className="sg-title text-5xl font-semibold">{rupees(p.priceMonthMinor)}</span>
-              <span className="sg-muted text-base"> a month</span>
-            </p>
-            <p className="mt-4 flex items-center gap-2 text-[15px] font-semibold">
-              <CoinPile credits={p.creditsMonth} size={30} />
-              {grouped(p.creditsMonth)} credits every month
-            </p>
+            <div className="mt-4 flex min-h-28 items-end justify-between gap-4">
+              <div>
+                <p className="sg-title whitespace-nowrap text-5xl font-semibold">{rupees(p.priceMonthMinor)}</p>
+                <p className="sg-muted mt-1 text-base">a month</p>
+                <p className="mt-3 text-[15px] font-semibold">{grouped(p.creditsMonth)} credits every month</p>
+              </div>
+              <CoinStack credits={p.creditsMonth} width={48} />
+            </div>
             <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
               <Lines
                 lines={[
@@ -126,8 +133,8 @@ export function PricingSection() {
           </p>
           <ul className="mt-6 grid flex-1 grid-cols-3 gap-3">
             {SITE_PACKS.map((k) => (
-              <li key={k.key} className="flex flex-col items-center justify-center px-2 py-5 text-center">
-                <CoinPile credits={k.credits} size={36} />
+              <li key={k.key} className="flex flex-col items-center justify-end px-2 py-5 text-center">
+                <CoinStack credits={k.credits} width={48} />
                 <p className="sg-title mt-2 text-2xl font-semibold">{rupees(k.priceMinor)}</p>
                 <p className="sg-muted mt-1 text-sm">{grouped(k.credits)} credits</p>
               </li>
@@ -147,14 +154,12 @@ export function PricingSection() {
           <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
             <Lines lines={ENTERPRISE.adds} />
           </ul>
-          {contact ? (
-            <a
-              href={`mailto:${contact}?subject=${encodeURIComponent("Enterprise plan")}`}
-              className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold"
-            >
-              Contact us <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
-          ) : null}
+          <a
+            href={`mailto:${contact}?subject=${encodeURIComponent("Enterprise plan")}`}
+            className="sg-btn sg-btn-primary mt-8 h-14 px-6 text-base font-semibold"
+          >
+            Contact us <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
 

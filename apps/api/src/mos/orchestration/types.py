@@ -829,6 +829,26 @@ class ReviewReplyRequest(BaseModel):
         return f"review-reply:{self.reply_id}"
 
 
+LISTING_UPDATE_CHANGED = "listing_update_changed"
+
+
+class ListingUpdateRequest(BaseModel):
+    """Send one change to the brand's business listing (``ListingUpdate``: an offer or an
+    update post, opening hours, a photo). Started by the outbox relay when a person asks
+    for the change."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    update_id: UUID
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"listing-update:{self.update_id}"
+
+
 class PublicationChangeRequest(BaseModel):
     """Send one change to a published post (``PublicationChange``, backlog 5.3.3). Started
     by the outbox relay when a person asks to edit or delete a post."""

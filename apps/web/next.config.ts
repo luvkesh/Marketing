@@ -11,7 +11,15 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // The service worker is always fetched fresh (Next.js PWA guide), so a fix reaches every phone.
   async headers() {
+    // Pictures in public/ were revalidated on every visit (max-age=0). Icons rarely change;
+    // landing pictures and videos may be replaced under the same name, so they stay fresher.
+    const cached = (source: string, seconds: number, stale: number) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: `public, max-age=${seconds}, stale-while-revalidate=${stale}` }],
+    });
     return [
+      cached("/art/:path*", 86_400, 604_800),
+      cached("/landing/:path*", 3_600, 86_400),
       {
         source: "/sw.js",
         headers: [

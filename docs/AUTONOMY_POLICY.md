@@ -22,6 +22,9 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | content.publish | ✔ | | QA passed, uses only approved claims, scheduled within planned calendar, not sensitive topic |
 | content.edit_published | ✔ | | typo/format fixes only |
 | content.delete | ✔ | | own post, within 24h, flagged error |
+| content.listing_post | ✔ | | never routine as built (`listing_routine@1`): an offer is a price promise and an update post is new public text; asked as the person who wants it on the brand's Google Business Profile |
+| content.listing_hours | ✔ | | one special day's hours (a festival, a holiday) are routine; the week's regular hours never are |
+| content.listing_photo | ✔ | | a JPEG or PNG from the brand's library whose licence is valid, at least 250 pixels on the short edge and 10,240 bytes (cover and profile photos excepted) |
 | community.reply | ✔ | | intent ∈ {FAQ, thanks, routing}, sentiment not negative-high, no legal/medical/financial terms |
 | community.external_reply | ✔ | | a reply in a community beyond the brand's own accounts (backlog 6.8.4): the community is marked "brand replies welcome", the draft passed QA (disclosure, no link where none allowed, approved claims, not near-identical to another reply), fewer than the source's daily cap today, and the thread not answered. Runs alone only when routine, at L5 too. Refused at every level where the community allows no AI-written replies |
 | community.hide_comment | ✔ | | spam/abuse classifier ≥ threshold |
@@ -105,6 +108,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 |---|---|---|
 | content.publish, content.edit_published, content.delete | organic_social, website_seo | actions.execute |
 | community.reply, community.hide_comment, community.external_reply | community | actions.execute |
+| content.listing_post, content.listing_hours, content.listing_photo (Google Business Profile upkeep; asked as the person who wants the change, one request per attempt `listing-update:<id>:<n>`) | organic_social | actions.execute |
 | community.review_reply (asked as the person who wrote the reply; growth backlog G.2.4) | community | actions.execute |
 | email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |

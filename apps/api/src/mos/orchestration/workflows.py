@@ -43,6 +43,8 @@ with workflow.unsafe.imports_passed_through():
         EmailCampaignCheckActivities,
         ExportActivities,
         GraphActivities,
+        ListingUpdateActivities,
+        ListingUpdateCheckActivities,
         MonthKitActivities,
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
@@ -80,6 +82,7 @@ with workflow.unsafe.imports_passed_through():
         DELETION_CHANGED,
         EMAIL_CAMPAIGN_CHANGED,
         GRAPH_CHANGED,
+        LISTING_UPDATE_CHANGED,
         PUBLICATION_CHANGED,
         REPLY_CHANGED,
         REVIEW_REPLY_CHANGED,
@@ -130,6 +133,7 @@ with workflow.unsafe.imports_passed_through():
         GraphReport,
         GraphRequest,
         GraphStep,
+        ListingUpdateRequest,
         MonthKitReport,
         MonthKitRunRequest,
         MonthKitStep,
@@ -1655,6 +1659,54 @@ class ReviewReplyWorkflow:
             state = await workflow.execute_activity_method(
                 ReviewReplyActivities.attempt,
                 args=[request.org_id, request.reply_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="ListingUpdate")
+class ListingUpdateWorkflow:
+    """Sends one change to the brand's business listing: an offer or an update post, opening
+    hours or a photo. The outbox relay starts it under ``request.workflow_id`` when a person
+    asks for the change; Postgres holds the state and the engine checks it again under a row
+    lock before each attempt (``mos.listing.service``). It ends when the change is live,
+    failed, or unknown after the last attempt."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=LISTING_UPDATE_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: ListingUpdateRequest) -> ReplyReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ReplyState = await workflow.execute_activity_method(
+                ListingUpdateCheckActivities.check,
+                args=[request.org_id, request.update_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                ListingUpdateActivities.attempt,
+                args=[request.org_id, request.update_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,
                 retry_policy=PUBLISH_RETRY,

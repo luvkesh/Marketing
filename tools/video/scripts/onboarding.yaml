@@ -1,0 +1,281 @@
+# The onboarding explainer: signing up, setting up the business, connecting accounts.
+# Recorded on the own sign-in screens (MOS_SIGN_IN_MODE=own) against the WorkOS twin, where
+# every emailed or app code is 123456, then the guided setup on a brand-new business.
+format: 1
+id: onboarding
+kind: explainer
+title:
+  en: Get started with AutoGrow X
+  hi: AutoGrow X के साथ शुरुआत करें
+summary:
+  en: Sign up, tell your AI team about your business, and connect your accounts.
+  hi: साइन अप करें, अपनी AI टीम को अपने व्यवसाय के बारे में बताएँ, और अपने खाते जोड़ें।
+languages: [en, hi]
+fixture: none
+music: calm
+icon: rocket
+
+chapters:
+  - id: welcome
+    title: { en: Welcome, hi: स्वागत है }
+    scenes:
+      - id: three-parts
+        type: card
+        card:
+          title: { en: Get started in three parts, hi: तीन हिस्सों में शुरुआत }
+          points:
+            - { en: Sign up, hi: साइन अप करें }
+            - { en: Tell us about your business, hi: अपने व्यवसाय के बारे में बताएँ }
+            - { en: Connect your accounts, hi: अपने खाते जोड़ें }
+          icon: rocket
+        say:
+          - en: Welcome to AutoGrow X! Let's get your business set up together. It only takes a few minutes.
+            hi: AutoGrow X में आपका स्वागत है! आइए, मिलकर आपका व्यवसाय सेट अप करें। इसमें बस कुछ ही मिनट लगते हैं।
+            speak:
+              hi: ऑटोग्रो एक्स में आपका स्वागत है! आइए, मिलकर आपका व्यवसाय सेट अप करें। इसमें बस कुछ ही मिनट लगते हैं।
+          - en: There are three parts. First, you sign up. Then you tell your AI team about your business. And last, you connect your accounts.
+            hi: इसके तीन हिस्से हैं। पहले, आप साइन अप करते हैं। फिर, आप अपनी एआई टीम को अपने व्यवसाय के बारे में बताते हैं। और आख़िर में, आप अपने खाते जोड़ते हैं।
+
+  - id: sign-up
+    title: { en: Sign up, hi: साइन अप }
+    scenes:
+      - id: home-page
+        type: app
+        route: //
+        caption: { en: Start on the home page, hi: होम पेज से शुरू करें }
+        say:
+          - en: "Part one: signing up. On our home page, click Get started."
+            hi: "पहला हिस्सा: साइन अप। हमारे होम पेज पर, गेट स्टार्टेड पर क्लिक करें।"
+        steps:
+          - { do: click, target: { role: link, name: Get started }, line: 0 }
+          - { do: wait, target: { role: dialog, name: Welcome to AutoGrow X } }
+
+      - id: ways-to-sign-in
+        type: app
+        caption: { en: Pick how you sign in, hi: साइन इन का तरीका चुनें }
+        say:
+          - en: You can continue with Google, Apple or Microsoft.
+            speak:
+              en: You can continue with Google, Apple or [Microsoft](/mˈIkɹəsˌɔft/).
+            hi: आप गूगल, ऐपल या माइक्रोसॉफ़्ट से आगे बढ़ सकते हैं।
+          - en: Or just type your email, and continue with email.
+            hi: या बस अपना ईमेल लिखें, और ईमेल से आगे बढ़ें।
+        steps:
+          - { do: zoom, target: { role: dialog, name: Welcome to AutoGrow X }, scale: 1.4, line: 0 }
+          - { do: ring, target: { role: link, name: Continue with Google } }
+          - { do: type, target: { label: Email, exact: true }, text: asha@sunriseholidays.example, line: 1 }
+          - { do: click, target: { role: button, name: Continue with email } }
+
+      - id: password
+        type: app
+        caption: { en: "New here? Create an account", hi: "नए हैं? खाता बनाएँ" }
+        say:
+          - en: If you'd rather not have a password, we can email you a code each time instead.
+            hi: अगर आप पासवर्ड नहीं रखना चाहते, तो हम हर बार आपको ईमेल पर एक कोड भेज सकते हैं।
+          - en: New here? Create an account, and choose a password.
+            hi: नए हैं? एक खाता बनाएँ, और एक पासवर्ड चुनें।
+        steps:
+          - { do: ring, target: { role: button, name: Email me a code instead }, line: 0 }
+          - { do: click, target: { role: button, name: "New here? Create an account" }, line: 1 }
+          - { do: type, target: { label: Choose a password }, text: a long secret 1 }
+          - { do: click, target: { role: button, name: Create account } }
+
+      - id: check-email
+        type: app
+        caption: { en: Check your email, hi: अपना ईमेल जाँचें }
+        say:
+          - en: We email you a code, to check that the address is really yours. Type it in, and confirm.
+            hi: हम आपको ईमेल पर एक कोड भेजते हैं, यह जाँचने के लिए कि पता सच में आपका है। उसे लिखें, और पक्का करें।
+        steps:
+          - { do: ring, target: { text: We emailed a code }, line: 0 }
+          - { do: type, target: { label: Code from the email }, text: "123456" }
+          - { do: click, target: { role: button, name: Confirm my email } }
+
+      - id: two-step
+        type: app
+        caption: { en: Two-step sign-in, hi: दो-चरण साइन इन }
+        say:
+          - en: Next, two-step sign-in. Every account has it, so nobody else can sign in as you.
+            hi: इसके बाद, दो-चरण साइन इन। हर खाते में यह होता है, ताकि आपके नाम से कोई और साइन इन न कर सके।
+          - en: Scan the code with an authenticator app on your phone. Then type the six digits it shows.
+            hi: अपने फ़ोन के ऑथेंटिकेटर ऐप से यह कोड स्कैन करें। फिर उसमें दिखने वाले छह अंक लिखें।
+        steps:
+          - { do: ring, target: { role: img, name: QR code to add AutoGrow X to your authenticator app }, line: 1 }
+          - { do: type, target: { label: Code from your authenticator app }, text: "123456" }
+          - { do: click, target: { role: button, name: Turn on two-step and sign in } }
+          - { do: wait, target: { label: Company name } }
+
+      - id: company
+        type: app
+        caption: { en: Name your company, hi: अपनी कंपनी का नाम दें }
+        say:
+          - en: Now, give your company a name, and your first brand. Often, they're the same.
+            hi: अब, अपनी कंपनी का नाम दें, और अपने पहले ब्रांड का भी। अक्सर, दोनों एक ही होते हैं।
+          - en: You can add more brands later, each with its own setup.
+            hi: बाद में आप और ब्रांड जोड़ सकते हैं, हर एक का अपना सेट अप होता है।
+        steps:
+          - { do: type, target: { label: Company name }, text: Sunrise Holidays, line: 0 }
+          - { do: type, target: { label: First brand }, text: Sunrise Holidays }
+          - { do: click, target: { role: button, name: Create organization }, line: 1 }
+          - { do: wait, target: { role: heading, name: "Where can we find you online?" } }
+
+  - id: your-business
+    title: { en: Your business, hi: आपका व्यवसाय }
+    scenes:
+      - id: start-here
+        type: app
+        caption: { en: Your website and Instagram, hi: आपकी वेबसाइट और इंस्टाग्राम }
+        say:
+          - en: "Part two: your business. Your AI team starts with your website, and your Instagram page."
+            hi: "दूसरा हिस्सा: आपका व्यवसाय। आपकी एआई टीम आपकी वेबसाइट, और आपके इंस्टाग्राम पेज से शुरू करती है।"
+          - en: Tick the box to say it's your own site. Then click Read and fill in for me.
+            hi: यह बताने के लिए बॉक्स पर टिक करें कि साइट आपकी अपनी है। फिर रीड एंड फ़िल इन फ़ॉर मी पर क्लिक करें।
+        steps:
+          - { do: ring, target: { role: link, name: Start here }, line: 0 }
+          - { do: type, target: { label: Your website }, text: sunriseholidays.example }
+          - { do: type, target: { label: Your Instagram page }, text: sunriseholidays.demo }
+          - { do: click, target: { label: "This is our own website, and the AI may read it" }, line: 1 }
+          - { do: click, target: { role: button, name: Read and fill in for me } }
+
+      - id: reading
+        type: app
+        caption: { en: Your AI team reads your site, hi: आपकी एआई टीम आपकी साइट पढ़ती है }
+        say:
+          - en: Your AI team reads your site while you wait. What you sell, where you sell it, and how you sound.
+            hi: आपके इंतज़ार करते-करते आपकी एआई टीम आपकी साइट पढ़ लेती है। आप क्या बेचते हैं, कहाँ बेचते हैं, और आपकी बात करने का अंदाज़।
+          - en: It picks out your name, your colours, your logo and your products.
+            hi: यह आपका नाम, आपके रंग, आपका लोगो और आपके प्रोडक्ट चुन लेती है।
+          - en: The page moves on by itself. Or, if you'd rather not wait, just carry on.
+            hi: यह पेज ख़ुद ही आगे बढ़ जाता है। या, अगर आप इंतज़ार नहीं करना चाहते, तो बस आगे बढ़ें।
+        steps:
+          - { do: ring, target: { role: heading, name: Reading sunriseholidays.example }, line: 0 }
+          - { do: py, script: tests/e2e_demo_site.py, args: ["{org}", "{brand}", sunriseholidays.example, read] }
+          - { do: zoom, target: { role: list, name: What your AI team is doing }, scale: 1.5 }
+          - { do: py, script: tests/e2e_demo_site.py, args: ["{org}", "{brand}", sunriseholidays.example, scan], line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: click, target: { role: link, name: "Don't wait, carry on" } }
+          - { do: wait, target: { role: heading, name: "What kind of business are you?" } }
+
+      - id: check-answers
+        type: app
+        caption: { en: Check the answers, hi: जवाब जाँचें }
+        say:
+          - en: Your business. The answers are already filled in from your website.
+            hi: आपका व्यवसाय। जवाब आपकी वेबसाइट से पहले ही भर दिए गए हैं।
+          - en: Just check them, and change anything that isn't quite right. Then save, and carry on.
+            hi: बस उन्हें जाँचें, और जो ठीक न लगे उसे बदल दें। फिर सेव करें, और आगे बढ़ें।
+        steps:
+          - { do: ring, target: { text: From your website, nth: 0 }, line: 0 }
+          - { do: scroll, target: { role: heading, name: "Who buys from you?" } }
+          - { do: click, target: { css: "label:has(input):has-text('Time and expertise')" }, line: 1 }
+          - { do: scroll, target: { role: button, name: Save and continue } }
+          - { do: click, target: { role: button, name: Save and continue } }
+          - { do: wait, target: { role: heading, name: Your look } }
+
+      - id: your-look
+        type: app
+        caption: { en: Your look, hi: आपका लुक }
+        say:
+          - en: Your look. Here are the colours, fonts, logo and photos from your site.
+            hi: आपका लुक। ये हैं आपकी साइट के रंग, फ़ॉन्ट, लोगो और फ़ोटो।
+          - en: Tick what's right, and we'll keep it. Nothing is saved until you do.
+            hi: जो सही है उस पर टिक करें, और हम उसे रख लेंगे। आपके ऐसा करने तक कुछ भी सेव नहीं होता।
+        steps:
+          - { do: ring, target: { label: Main colour, exact: false }, line: 0 }
+          - { do: scroll, target: { label: "These pictures are our own, and we may use them in our marketing" } }
+          - { do: click, target: { label: "These pictures are our own, and we may use them in our marketing" }, line: 1 }
+          - { do: click, target: { role: button, name: "Keep what's ticked" } }
+          - { do: click, target: { role: link, name: Continue } }
+          - { do: wait, target: { role: heading, name: "What would make this a great year?" } }
+
+      - id: goals
+        type: app
+        caption: { en: Your goals, hi: आपके लक्ष्य }
+        say:
+          - en: Your goals. What would make this a great year? A few are suggested for you. Just tap to add more.
+            hi: आपके लक्ष्य। इस साल को क्या शानदार बनाएगा? कुछ लक्ष्य आपके लिए पहले से सुझाए गए हैं। और जोड़ने के लिए बस टैप करें।
+          - en: Exact targets can wait. Your AI team plans its work around these.
+            hi: सटीक आँकड़े बाद में तय हो सकते हैं। आपकी एआई टीम अपना काम इन्हीं के आसपास तय करती है।
+        steps:
+          - { do: click, target: { label: More website visitors, exact: false }, line: 0 }
+          - { do: click, target: { label: Show up in Google search, exact: false } }
+          - { do: ring, target: { role: heading, name: "What would make this a great year?" }, line: 1 }
+          - { do: click, target: { role: button, name: Save and continue } }
+          - { do: wait, target: { role: heading, name: "Who else do your customers look at?" } }
+
+      - id: competitors
+        type: app
+        caption: { en: Your competitors, hi: आपके प्रतियोगी }
+        say:
+          - en: Your competitors. Name two or three that your customers also look at.
+            hi: आपके प्रतियोगी। ऐसे दो या तीन नाम बताएँ, जिन्हें आपके ग्राहक भी देखते हैं।
+          - en: Your AI team watches them, and finds where you can win.
+            hi: आपकी एआई टीम उन पर नज़र रखती है, और पता लगाती है कि आप कहाँ आगे निकल सकते हैं।
+        steps:
+          - { do: type, target: { label: Name }, text: Blue Lagoon Trips, line: 0 }
+          - { do: type, target: { label: Website (optional) }, text: bluelagoontrips.example }
+          - { do: click, target: { role: button, name: Add competitor }, line: 1 }
+          - { do: click, target: { role: link, name: Continue } }
+          - { do: wait, target: { role: heading, name: "Do you run ads?" } }
+
+      - id: ads
+        type: app
+        caption: { en: Your ads, hi: आपके विज्ञापन }
+        say:
+          - en: Your ads. If you advertise on Facebook, Instagram or Google, add your ad account numbers.
+            hi: आपके विज्ञापन। अगर आप फ़ेसबुक, इंस्टाग्राम या गूगल पर विज्ञापन देते हैं, तो अपने विज्ञापन खाते के नंबर जोड़ें।
+          - en: Only the numbers, never a password. And nothing is spent until you connect the account and set a budget.
+            hi: सिर्फ़ नंबर, पासवर्ड कभी नहीं। और जब तक आप खाता नहीं जोड़ते और बजट तय नहीं करते, तब तक कुछ भी ख़र्च नहीं होता।
+        steps:
+          - { do: ring, target: { role: heading, name: "Do you run ads?" }, line: 0 }
+          - { do: zoom, target: { label: Ad account ID }, scale: 1.4 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: click, target: { role: link, name: Continue } }
+          - { do: wait, target: { role: heading, name: Connect your accounts } }
+
+  - id: accounts
+    title: { en: Connect your accounts, hi: अपने खाते जोड़ें }
+    scenes:
+      - id: connect
+        type: app
+        caption: { en: Connect your accounts, hi: अपने खाते जोड़ें }
+        say:
+          - en: "Part three: connect your accounts. Your AI team reads your numbers from them, and only posts with your permission."
+            hi: "तीसरा हिस्सा: अपने खाते जोड़ें। आपकी एआई टीम इनसे आपके आँकड़े पढ़ती है, और सिर्फ़ आपकी इजाज़त से पोस्ट करती है।"
+          - en: Click Connect, and you sign in on the platform's own page. AutoGrow X never sees your passwords.
+            hi: कनेक्ट पर क्लिक करें, और आप उसी प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं। AutoGrow X आपके पासवर्ड कभी नहीं देखता।
+            speak:
+              hi: कनेक्ट पर क्लिक करें, और आप उसी प्लेटफ़ॉर्म के अपने पेज पर साइन इन करते हैं। ऑटोग्रो एक्स आपके पासवर्ड कभी नहीं देखता।
+          - en: Skip any you don't use. You can connect more whenever you like, from the Connected accounts page.
+            hi: जो इस्तेमाल नहीं करते, उन्हें छोड़ दें। आप जब चाहें, कनेक्टेड अकाउंट्स पेज से और खाते जोड़ सकते हैं।
+        steps:
+          - { do: ring, target: { role: heading, name: Connect your accounts }, line: 0 }
+          - { do: hover, target: { role: button, name: Connect, nth: 0 }, line: 1 }
+          - { do: ring, target: { role: button, name: Connect, nth: 0 } }
+          - { do: ring, target: { role: link, name: Connected accounts }, line: 2 }
+          - { do: click, target: { role: link, name: Continue } }
+
+  - id: done
+    title: { en: All set, hi: सब तैयार }
+    scenes:
+      - id: nearly-there
+        type: app
+        caption: { en: Your setup at a glance, hi: एक नज़र में आपका सेट अप }
+        say:
+          - en: And that's it! You can come back to any step, any time. Each one saves as you go.
+            hi: बस इतना ही! आप कभी भी किसी भी स्टेप पर लौट सकते हैं। हर स्टेप साथ-साथ सेव होता है।
+        steps:
+          - { do: ring, target: { role: navigation, name: Setup steps }, line: 0 }
+
+      - id: home
+        type: app
+        route: /home
+        caption: { en: Your Home page, hi: आपका होम पेज }
+        say:
+          - en: Your Home page shows what your AI team is doing, and anything that's waiting for you.
+            hi: आपका होम पेज दिखाता है कि आपकी एआई टीम क्या कर रही है, और क्या आपका इंतज़ार कर रहा है।
+          - en: Next up, creating your first posts. See you there!
+            hi: अगला कदम, अपनी पहली पोस्ट बनाना। वहीं मिलते हैं!
+        steps:
+          - { do: ring, target: { role: heading, name: What the AI did lately }, line: 0 }
+          - { do: ring, target: { role: link, name: Approvals }, line: 1 }

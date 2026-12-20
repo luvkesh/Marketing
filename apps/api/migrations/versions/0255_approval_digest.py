@@ -6,7 +6,7 @@ The unique key makes a second digest for the same person and day impossible. Exp
 a new table, dropped on downgrade.
 
 Revision ID: 0255
-Revises: 0305
+Revises: 0271
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0255"
-down_revision = "0305"
+down_revision = "0271"
 branch_labels = None
 depends_on = None
 

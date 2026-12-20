@@ -1,0 +1,136 @@
+"""One inbox (Reach idea 6): comments, reviews and community threads that wait for the brand
+come back in one queue, most urgent first, with counts over everything waiting. Items leave
+it once someone decides about them in their own module; another organization sees nothing."""
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+from itertools import pairwise
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from httpx import AsyncClient
+
+from mos.connectors.simulated.publishing import POST_COMMENTS
+from mos.core.storage import S3ObjectStore
+from mos.inbox.service import URGENCIES
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client
+from tests.test_calendar import Team, team
+from tests.test_community import published
+from tests.test_community_external import found
+from tests.test_reviews import synced
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db, store=s3_store):
+        yield c
+
+
+@pytest.fixture
+async def t(client: AsyncClient, test_db: DbHandles) -> Team:
+    return await team(client, test_db)
+
+
+async def inbox(t: Team, query: str = "") -> dict[str, Any]:
+    return await t.made("viewer", "GET", f"/inbox{query}", None)
+
+
+async def everything(t: Team, test_db: DbHandles, store: S3ObjectStore) -> None:
+    """Comments on a post, Google Play reviews and threads in a watched community."""
+    pub, _ = await published(t, test_db, store)
+    today = datetime.now(UTC).date()
+    window = {
+        "resource": POST_COMMENTS,
+        "window_start": str(today - timedelta(days=10)),
+        "window_end": str(today),
+    }
+    await t.made("owner", "POST", f"/integrations/{pub['integration_account_id']}/sync", window)
+    await synced(t, "simulated_google_play", f"com.example.{uuid4().hex[:6]}")
+    await found(t)
+
+
+async def test_comments_reviews_and_threads_wait_in_one_queue(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    empty = await inbox(t)
+    assert empty["items"] == []
+    assert empty["counts"]["all"] == 0
+    assert empty["more"] is False
+
+    await everything(t, test_db, s3_store)
+    out = await inbox(t)
+    items = out["items"]
+    kinds = {i["kind"] for i in items}
+    assert {"comment", "review", "thread"} <= kinds
+    comments = (await t.call("viewer", "GET", "/comments?status=new")).json()
+    escalated = (await t.call("viewer", "GET", "/comments?status=escalated")).json()
+    assert out["counts"]["comment"] == len(comments) + len(escalated)
+    assert out["counts"]["all"] == len(items)
+    assert sum(out["counts"][u] for u in URGENCIES) == len(items)
+    # Most urgent first, then newest within one urgency.
+    ranks = [URGENCIES.index(i["urgency"]) for i in items]
+    assert ranks == sorted(ranks)
+    for a, b in pairwise(items):
+        if a["urgency"] == b["urgency"]:
+            assert a["at"] >= b["at"]
+    for i in items:
+        assert i["data_realm"] == "demo"
+        if i["kind"] == "review":
+            assert 1 <= i["rating"] <= 5
+        if i["kind"] == "thread":
+            assert i["url"].startswith("https://")
+        if i["urgency"] == "needs_person" and i["kind"] == "comment":
+            assert i["why"]
+
+    # A filter narrows the list but not the counts.
+    reviews = await inbox(t, "?kind=review")
+    assert {i["kind"] for i in reviews["items"]} == {"review"}
+    assert len(reviews["items"]) == out["counts"]["review"]
+    assert reviews["counts"] == out["counts"]
+    first = await inbox(t, "?limit=1")
+    assert len(first["items"]) == 1
+    assert first["more"] is True
+    r = await t.call("viewer", "GET", "/inbox?kind=email")
+    assert r.status_code == 422
+
+
+async def test_an_item_leaves_once_someone_decides_about_it(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    await everything(t, test_db, s3_store)
+    before = await inbox(t)
+    by_kind = {i["kind"]: i for i in reversed(before["items"])}
+    review, thread, comment = by_kind["review"], by_kind["thread"], by_kind["comment"]
+    body = {"status": "dismissed"}
+    await t.made("marketer", "POST", f"/reviews/{review['id']}/decision", body)
+    await t.made("marketer", "POST", f"/community-threads/{thread['id']}/status", body)
+    await t.made("marketer", "POST", f"/comments/{comment['id']}/decision", body)
+    after = await inbox(t)
+    left = {i["id"] for i in after["items"]}
+    assert not {review["id"], thread["id"], comment["id"]} & left
+    assert after["counts"]["all"] == before["counts"]["all"] - 3
+
+    # A reply on its way shows on the item while it stays in the queue.
+    waiting = next(i for i in after["items"] if i["kind"] == "review")
+    ask = {"text": "Thank you for writing to us.", "idempotency_key": f"rr-{uuid4()}"}
+    await t.made("marketer", "POST", f"/reviews/{waiting['id']}/replies", ask)
+    again = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert again[waiting["id"]]["progress"] == "replying"
+
+
+async def test_another_organization_sees_nothing(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore, t: Team
+) -> None:
+    await everything(t, test_db, s3_store)
+    assert (await inbox(t))["counts"]["all"] > 0
+    other = await team(client, test_db)
+    out = await inbox(other)
+    assert out["items"] == []
+    assert out["counts"]["all"] == 0
+    # Someone of the other organization asking for this brand's inbox gets nothing.
+    r = await t.client.get(f"{t.base}/inbox", headers=auth(other.subs["owner"]))
+    assert r.status_code in (403, 404)

@@ -3901,6 +3901,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox
+         * @description Everything that waits for the brand, most urgent first, then newest.
+         */
+        get: operations["get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
         parameters: {
             query?: never;
@@ -16995,6 +17015,101 @@ export interface components {
              * @description Added to every contact in the file.
              */
             tags?: string[];
+        };
+        /** InboxItemOut */
+        InboxItemOut: {
+            /**
+             * At
+             * Format: date-time
+             * @description When the person wrote it.
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Contact Id
+             * @description WhatsApp: the brand's contact who wrote it.
+             */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The comment's, review's or thread's own id.
+             */
+            id: string;
+            /**
+             * Kind
+             * @description comment (on a post), message (to the WhatsApp number), review, or thread (in a community the brand watches).
+             * @enum {string}
+             */
+            kind: "comment" | "message" | "review" | "thread";
+            /**
+             * Progress
+             * @description draft: a reply draft waits for approval (threads). replying: a reply is on its way and not confirmed yet.
+             * @enum {string}
+             */
+            progress: "none" | "draft" | "replying";
+            /**
+             * Rating
+             * @description Reviews: 1 to 5 stars.
+             */
+            rating: number | null;
+            /**
+             * Status
+             * @description Its status in the module that owns it.
+             */
+            status: string;
+            /**
+             * Suggested Reply
+             * @description Comments: a reply the community manager (AI) suggests for a person to edit.
+             */
+            suggested_reply: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string | null;
+            /**
+             * Urgency
+             * @description Set in code: needs_person (a rule or a person sent it to a person), complaint, question, other.
+             * @enum {string}
+             */
+            urgency: "needs_person" | "complaint" | "question" | "other";
+            /**
+             * Url
+             * @description Threads: the thread on its platform.
+             */
+            url: string | null;
+            /**
+             * Why
+             * @description The rule and the words that sent it to a person.
+             */
+            why: string | null;
+            /**
+             * Window Closes At
+             * @description WhatsApp: when a free-form reply stops being possible.
+             */
+            window_closes_at: string | null;
+        };
+        /** InboxOut */
+        InboxOut: {
+            /**
+             * Counts
+             * @description Waiting items by kind and by urgency, and in all, before any filter.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["InboxItemOut"][];
+            /**
+             * More
+             * @description More items wait than this list holds.
+             */
+            more: boolean;
         };
         /** IngestionKeyOut */
         IngestionKeyOut: {
@@ -36778,6 +36893,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get: {
+        parameters: {
+            query?: {
+                kind?: ("comment" | "message" | "review" | "thread") | null;
+                urgency?: ("needs_person" | "complaint" | "question" | "other") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxOut"];
                 };
             };
             /** @description Validation Error */

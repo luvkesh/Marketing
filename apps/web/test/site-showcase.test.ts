@@ -34,7 +34,7 @@ const POWER_PAGE: Record<string, string> = {
   "Page tests": "page-tests",
   Money: "money",
   Leads: "leads",
-  "One inbox": "community",
+  "One inbox": "inbox",
   "What customers say": "voice",
   Creators: "creators",
   "Scheduled tasks": "schedules",

@@ -1,0 +1,81 @@
+"""One inbox (Reach idea 6): comments, WhatsApp messages, reviews and community threads that
+wait for the brand, most urgent first. Reading needs ``brand.read``. The inbox only reads:
+replies, decisions and dismissals use each item's own routes (comments, reviews, community
+threads), so they still go through the Action Gateway as before."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
+
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.core.db import tenant_session
+from mos.inbox import service as inbox
+from mos.inbox.service import KINDS, URGENCIES
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["inbox"])
+Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+Kind = Literal[KINDS]  # type: ignore[valid-type]
+Urgency = Literal[URGENCIES]  # type: ignore[valid-type]
+
+
+class InboxItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    kind: Kind = Field(
+        description="comment (on a post), message (to the WhatsApp number), review, or "
+        "thread (in a community the brand watches)."
+    )
+    id: UUID = Field(description="The comment's, review's or thread's own id.")
+    channel: str
+    author: str
+    title: str | None
+    text: str
+    at: datetime = Field(description="When the person wrote it.")
+    urgency: Urgency = Field(
+        description="Set in code: needs_person (a rule or a person sent it to a person), "
+        "complaint, question, other."
+    )
+    status: str = Field(description="Its status in the module that owns it.")
+    progress: Literal["none", "draft", "replying"] = Field(
+        description="draft: a reply draft waits for approval (threads). replying: a reply is "
+        "on its way and not confirmed yet."
+    )
+    data_realm: str
+    why: str | None = Field(description="The rule and the words that sent it to a person.")
+    rating: int | None = Field(description="Reviews: 1 to 5 stars.")
+    url: str | None = Field(description="Threads: the thread on its platform.")
+    suggested_reply: str | None = Field(
+        description="Comments: a reply the community manager (AI) suggests for a person to edit."
+    )
+    contact_id: UUID | None = Field(description="WhatsApp: the brand's contact who wrote it.")
+    window_closes_at: datetime | None = Field(
+        description="WhatsApp: when a free-form reply stops being possible."
+    )
+
+
+class InboxOut(BaseModel):
+    items: list[InboxItemOut]
+    counts: dict[str, int] = Field(
+        description="Waiting items by kind and by urgency, and in all, before any filter."
+    )
+    more: bool = Field(description="More items wait than this list holds.")
+
+
+@router.get("/inbox", response_model=InboxOut)
+async def get_inbox(
+    s: Read,
+    maker: Maker,
+    kind: Kind | None = None,
+    urgency: Urgency | None = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> Any:
+    """Everything that waits for the brand, most urgent first, then newest."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await inbox.queue(session, s.brand_id, kind=kind, urgency=urgency, limit=limit)
+    return InboxOut(
+        items=[InboxItemOut.model_validate(i) for i in found.items],
+        counts=found.counts,
+        more=found.more,
+    )

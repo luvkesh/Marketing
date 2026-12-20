@@ -42,6 +42,7 @@ from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import SecurityHeadersMiddleware
+from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -198,6 +199,7 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(review_router)
+    app.include_router(inbox_router)
     app.include_router(listing_router)
     app.include_router(competitor_router)
     app.include_router(voc_router)

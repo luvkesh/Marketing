@@ -4,7 +4,7 @@
 become a new version in its run's name.
 
 Revision ID: 0261
-Revises: 0244
+Revises: 0216
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0261"
-down_revision = "0244"
+down_revision = "0216"
 branch_labels = None
 depends_on = None
 

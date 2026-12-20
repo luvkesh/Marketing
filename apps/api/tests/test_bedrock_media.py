@@ -15,10 +15,19 @@ from botocore.response import StreamingBody
 from botocore.stub import Stubber
 from PIL import Image
 
-from mos.model_gateway.media import ImageRequest, Keyframe, MediaRoute, VideoRequest
+from mos.model_gateway.media import (
+    EditRequest,
+    ImageRequest,
+    Keyframe,
+    MediaRoute,
+    SourceImage,
+    VideoRequest,
+)
 from mos.model_gateway.providers.bedrock_media import (
     IMAGE_CORE,
+    INPAINT,
     RAY2,
+    REMOVE_BACKGROUND,
     SD35_LARGE,
     BedrockMediaProvider,
 )
@@ -189,6 +198,84 @@ async def test_other_models_are_refused_before_calling(
         await provider.image(
             MediaRoute("bedrock", "stability.stable-image-ultra-v1:1"), ImageRequest("A")
         )
+
+
+# --- edits: Stability AI Image Services ----------------------------------------------------
+
+
+async def test_a_background_is_removed_as_the_docs_say(
+    stubbed: tuple[BedrockMediaProvider, Stubber],
+) -> None:
+    provider, stub = stubbed
+    photo = png(800, 600)
+    out = io.BytesIO()
+    Image.new("RGBA", (800, 600), (0, 0, 0, 0)).save(out, "PNG")
+    stub.add_response(
+        "invoke_model",
+        answer(
+            {
+                "seeds": [1],
+                "finish_reasons": [None],
+                "images": [base64.b64encode(out.getvalue()).decode()],
+            }
+        ),
+        {
+            "modelId": REMOVE_BACKGROUND,
+            "body": json.dumps({"image": base64.b64encode(photo).decode(), "output_format": "png"}),
+            "contentType": "application/json",
+            "accept": "application/json",
+        },
+    )
+    made = await provider.edit(
+        MediaRoute("bedrock", REMOVE_BACKGROUND),
+        EditRequest("remove_background", SourceImage(photo, "image/png", 800, 600)),
+    )
+    assert (made.content, made.mime, made.width, made.height) == (
+        out.getvalue(),
+        "image/png",
+        800,
+        600,
+    )
+
+
+async def test_a_masked_part_is_repainted_as_the_docs_say(
+    stubbed: tuple[BedrockMediaProvider, Stubber],
+) -> None:
+    provider, stub = stubbed
+    photo, mask, painted = png(800, 600), png(800, 600), png(800, 600)
+    stub.add_response(
+        "invoke_model",
+        answer({"finish_reasons": [None], "images": [base64.b64encode(painted).decode()]}),
+        {
+            "modelId": INPAINT,
+            "body": json.dumps(
+                {
+                    "image": base64.b64encode(photo).decode(),
+                    "output_format": "png",
+                    "prompt": PRIVATE_PROMPT,
+                    "mask": base64.b64encode(mask).decode(),
+                    "seed": 9,
+                    "negative_prompt": "text",
+                }
+            ),
+            "contentType": "application/json",
+            "accept": "application/json",
+        },
+    )
+    source = SourceImage(photo, "image/png", 800, 600)
+    request = EditRequest(
+        "inpaint", source, prompt=PRIVATE_PROMPT, mask=mask, negative_prompt="text", seed=9
+    )
+    made = await provider.edit(MediaRoute("bedrock", INPAINT), request)
+    assert (made.mime, made.width, made.height) == ("image/png", 800, 600)
+
+    # A filtered picture is a refusal; an edit on another operation's model is not sent.
+    stub.add_response("invoke_model", answer({"finish_reasons": ["Filter reason: input image"]}))
+    with pytest.raises(ProviderRejectedError) as raised:
+        await provider.edit(MediaRoute("bedrock", INPAINT), request)
+    assert raised.value.kind == "content_filtered"
+    with pytest.raises(ProviderRejectedError, match="unsupported_model"):
+        await provider.edit(MediaRoute("bedrock", REMOVE_BACKGROUND), request)
 
 
 # --- video: Luma Ray2 ----------------------------------------------------------------------

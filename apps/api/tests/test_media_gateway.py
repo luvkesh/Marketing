@@ -18,12 +18,14 @@ from mos.core.config import Settings
 from mos.core.db import tenant_session
 from mos.model_gateway import quota
 from mos.model_gateway.media import (
+    EditRequest,
     GeneratedImage,
     ImageGeneration,
     ImageRequest,
     MediaGateway,
     MediaPrices,
     MediaRoute,
+    SourceImage,
     build_media_gateway,
     parse_prices,
     standard_media_prices,
@@ -130,7 +132,7 @@ def test_requests_are_checked(fields: dict[str, Any], message: str) -> None:
 
 def test_prices_are_exact_and_every_route_is_priced() -> None:
     standard = standard_media_prices()
-    assert (standard.version, standard.currency, standard.price(FAKE)) == (2, "USD", 40_000_000)
+    assert (standard.version, standard.currency, standard.price(FAKE)) == (3, "USD", 40_000_000)
     assert standard.price(MediaRoute("bedrock", "stability.sd3-5-large-v1:0")) == 80_000_000
     assert standard.price(MediaRoute("bedrock", "stability.stable-image-core-v1:1")) == 40_000_000
     ray2 = MediaRoute("bedrock", "luma.ray-v2:0")
@@ -273,3 +275,213 @@ async def test_spend_limits_and_quotas_stop_it_before_any_call(
             text("SELECT count(*) FROM model_usage WHERE status = 'succeeded'")
         )
     assert count == 0
+
+
+# --- edits of a picture ---------------------------------------------------------------------
+
+CUTOUT = MediaRoute("fake", "fake-cutout-1")
+INPAINT = MediaRoute("fake", "fake-inpaint-1")
+EDIT_PRICES = MediaPrices(
+    3,
+    "USD",
+    {
+        ("fake", "fake-image-1"): 40_000_000,
+        ("fake", "fake-cutout-1"): 70_000_000,
+        ("fake", "fake-inpaint-1"): 70_000_000,
+        ("backup", "backup-image-1"): 60_000_000,
+    },
+)
+
+
+def picture(
+    width: int = 640, height: int = 480, colour: tuple[int, int, int] = (200, 30, 30)
+) -> SourceImage:
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), colour).save(out, "PNG")
+    return SourceImage(out.getvalue(), "image/png", width, height)
+
+
+def mask_of(width: int = 640, height: int = 480) -> bytes:
+    """White (repaint) on the left half, black (keep) on the right."""
+    mask = Image.new("L", (width, height), 0)
+    mask.paste(255, (0, 0, width // 2, height))
+    out = io.BytesIO()
+    mask.save(out, "PNG")
+    return out.getvalue()
+
+
+def editing(primary: Any, backup: Any | None = None) -> MediaGateway:
+    providers = {"fake": primary} if backup is None else {"fake": primary, "backup": backup}
+    return MediaGateway(
+        providers,
+        [FAKE],
+        EDIT_PRICES,
+        edit_routes={
+            "remove_background": [CUTOUT] if backup is None else [CUTOUT, BACKUP],
+            "inpaint": [INPAINT],
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({"mime": "image/gif"}, "JPEG, PNG or WebP"),
+        ({"width": 63}, "64 pixels a side"),
+        ({"width": 4000, "height": 3000}, "at most 9437184 pixels"),
+        ({"width": 2501, "height": 1000}, "2.5 times"),
+    ],
+)
+def test_the_picture_to_edit_is_checked(fields: dict[str, Any], message: str) -> None:
+    values = {"content": b"x", "mime": "image/jpeg", "width": 1000, "height": 1000, **fields}
+    with pytest.raises(ValueError, match=message):
+        SourceImage(**values)
+
+
+def test_edit_requests_are_checked() -> None:
+    source = picture()
+    EditRequest("remove_background", source)
+    EditRequest("inpaint", source, prompt="A marble table", mask=mask_of())
+    for fields, message in (
+        ({"operation": "upscale"}, "an edit is one of"),
+        ({"operation": "remove_background", "prompt": "x"}, "the picture alone"),
+        ({"operation": "remove_background", "output_format": "jpeg"}, "is a PNG"),
+        ({"operation": "inpaint", "mask": mask_of()}, "the prompt needs"),
+        ({"operation": "inpaint", "prompt": "A table"}, "needs a mask"),
+        ({"operation": "inpaint", "prompt": "A table", "mask": b"m", "seed": -1}, "the seed is"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            EditRequest(image=source, **fields)
+
+
+async def test_the_fake_cuts_out_and_repaints_the_same_way_each_time() -> None:
+    fake = FakeMediaProvider()
+    source = picture()
+    cut = await fake.edit(CUTOUT, EditRequest("remove_background", source))
+    assert cut == await fake.edit(CUTOUT, EditRequest("remove_background", source))
+    assert (cut.mime, cut.width, cut.height) == ("image/png", 640, 480)
+    with Image.open(io.BytesIO(cut.content)) as decoded:
+        assert decoded.mode == "RGBA"
+        # The middle is kept as it was; the corner is transparent.
+        assert decoded.getpixel((320, 240)) == (200, 30, 30, 255)
+        assert decoded.getpixel((2, 2))[3] == 0  # type: ignore[index]
+
+    request = EditRequest("inpaint", source, prompt="A marble table", mask=mask_of(), seed=4)
+    painted = await fake.edit(INPAINT, request)
+    assert painted == await fake.edit(INPAINT, request)
+    other = await fake.edit(
+        INPAINT, EditRequest("inpaint", source, prompt="A marble table", mask=mask_of(), seed=5)
+    )
+    assert painted.content != other.content
+    with Image.open(io.BytesIO(painted.content)) as decoded:
+        # The black half of the mask is the picture, untouched.
+        assert decoded.convert("RGB").getpixel((600, 240)) == (200, 30, 30)
+    with pytest.raises(ProviderRejectedError, match="not the picture's size"):
+        await fake.edit(
+            INPAINT, EditRequest("inpaint", source, prompt="A table", mask=mask_of(64, 64))
+        )
+    with pytest.raises(ProviderUnavailableError):
+        await fake.edit(
+            INPAINT, EditRequest("inpaint", source, prompt="[unavailable]", mask=mask_of())
+        )
+
+
+def test_edit_routes_need_a_price_and_a_provider() -> None:
+    assert editing(FakeMediaProvider()).edit_routes("inpaint") == (INPAINT,)
+    assert gateway(FakeMediaProvider()).edit_routes("inpaint") == ()
+    with pytest.raises(ValueError, match="without a price: fake/fake-cutout-1"):
+        MediaGateway(
+            {"fake": FakeMediaProvider()},
+            [FAKE],
+            PRICES,
+            edit_routes={"remove_background": [CUTOUT]},
+        )
+    built = build_media_gateway(Settings(environment="ci"))
+    assert built is not None
+    assert built.edit_routes("remove_background") == (CUTOUT,)
+    assert built.edit_routes("inpaint") == (INPAINT,)
+    standard = standard_media_prices()
+    for model in (
+        "us.stability.stable-image-remove-background-v1:0",
+        "us.stability.stable-image-inpaint-v1:0",
+    ):
+        assert standard.price(MediaRoute("bedrock", model)) == 70_000_000
+
+
+@pytest.mark.integration
+async def test_an_edit_is_costed_in_the_ledger_and_audited(test_db: DbHandles, org: Org) -> None:
+    ctx = org.ctx()
+    g = editing(FakeMediaProvider())
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        cut = await g.edit(
+            session, ctx, EditRequest("remove_background", picture()), brand_id=org.brand_id
+        )
+    assert (cut.status, cut.route, cut.cost_nanos) == ("succeeded", CUTOUT, 70_000_000)
+    (row,) = await ledger(test_db, org)
+    assert (row.task_type, row.status, row.model, row.cost_nanos, row.price_version) == (
+        "media.image_edit",
+        "succeeded",
+        "fake-cutout-1",
+        70_000_000,
+        3,
+    )
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        event = await session.scalar(
+            select(AuditEvent).where(AuditEvent.entity_id == cut.generation_id)
+        )
+    assert event is not None
+    assert (event.action, event.data["task_type"], event.data["operation"]) == (
+        "media.generation",
+        "media.image_edit",
+        "remove_background",
+    )
+
+    # An outage moves to the next route for the operation; a limit below the price and a
+    # used-up quota stop it before any call; a gateway without the operation refuses.
+    backup = Editor()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        made = await editing(down_editor := Editor(down=True), backup).edit(
+            session, ctx, EditRequest("remove_background", picture()), brand_id=org.brand_id
+        )
+        assert (made.status, made.route, down_editor.calls, backup.calls) == (
+            "succeeded",
+            BACKUP,
+            1,
+            1,
+        )
+        limited = await g.edit(
+            session,
+            ctx,
+            EditRequest("remove_background", picture()),
+            brand_id=org.brand_id,
+            max_cost_nanos=69_999_999,
+        )
+        assert (limited.status, limited.attempts) == ("over_budget", ())
+        with pytest.raises(ValueError, match="does not inpaint"):
+            await gateway(FakeMediaProvider()).edit(
+                session, ctx, EditRequest("inpaint", picture(), prompt="A table", mask=mask_of())
+            )
+        await quota.set_quota(session, ctx, "day", 0, "USD", "images off")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        with pytest.raises(quota.QuotaExceededError):
+            await g.edit(session, ctx, EditRequest("remove_background", picture()))
+
+
+class Editor:
+    """An editing provider that counts its calls and can be down."""
+
+    name = "backup"
+    terms = "Backup terms."
+
+    def __init__(self, *, down: bool = False) -> None:
+        self.down = down
+        self.calls = 0
+
+    async def image(self, route: MediaRoute, request: ImageRequest) -> GeneratedImage:
+        raise AssertionError("not an image request")
+
+    async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage:
+        self.calls += 1
+        if self.down:
+            raise ProviderUnavailableError("overloaded", "busy")
+        return await FakeMediaProvider().edit(MediaRoute("fake", "fake-cutout-1"), request)

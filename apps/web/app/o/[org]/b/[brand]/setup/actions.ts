@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { type FormState, csv, lines, optional, problemState, text } from "@/lib/form";
 import { CATEGORIES, oneOf } from "@/lib/objectives";
 import { MAX_PAGES } from "@/lib/website";
@@ -102,7 +103,7 @@ export async function saveGoals(org: string, brand: string, _prev: FormState, fo
   if (fresh.length === 0 && have.size === 0) {
     return { error: "Pick at least one goal, or skip this step for now." };
   }
-  const year = nextTwelveMonths(new Date());
+  const year = nextTwelveMonths(new Date(), await brandTimeZone(org, brand));
   for (const [i, goal] of fresh.entries()) {
     const created = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
       ...params,

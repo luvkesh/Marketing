@@ -15,6 +15,13 @@
 # model card and boto3 start_async_invoke reference, read 2026-12-18). The agents worker
 # copies each video into the uploads bucket and deletes it here; a lifecycle rule removes
 # anything left after 7 days.
+#
+# Edits of a picture the brand keeps (Stability AI Image Services: remove background and
+# inpaint, read 2026-12-19): offered only through the US geographic inference profile
+# (us.stability.…), called from us-west-2 and served in us-east-1, us-east-2 or us-west-2.
+# A profile needs InvokeModel on the profile and on the model in each of its Regions (AWS
+# docs, "Prerequisites for inference profiles", read 2026-12-19). Subscribing to one Image
+# Service enrols the account in all thirteen; as above, an administrator does that once.
 
 locals {
   media_region = "us-west-2"
@@ -23,6 +30,12 @@ locals {
     "stability.stable-image-core-v1:1",
   ]
   media_video_models = ["luma.ray-v2:0"]
+  media_edit_models = [
+    "stability.stable-image-remove-background-v1:0",
+    "stability.stable-image-inpaint-v1:0",
+  ]
+  media_edit_regions  = ["us-east-1", "us-east-2", "us-west-2"]
+  media_edit_profiles = [for m in local.media_edit_models : "arn:aws:bedrock:${local.media_region}:${data.aws_caller_identity.current.account_id}:inference-profile/us.${m}"]
 }
 
 provider "aws" {
@@ -77,6 +90,23 @@ data "aws_iam_policy_document" "media" {
     effect    = "Allow"
     actions   = ["bedrock:InvokeModel"]
     resources = [for m in local.media_image_models : "arn:aws:bedrock:${local.media_region}::foundation-model/${m}"]
+  }
+  statement {
+    sid       = "StabilityEditProfiles"
+    effect    = "Allow"
+    actions   = ["bedrock:InvokeModel"]
+    resources = local.media_edit_profiles
+  }
+  statement {
+    sid       = "StabilityEditModels"
+    effect    = "Allow"
+    actions   = ["bedrock:InvokeModel"]
+    resources = flatten([for m in local.media_edit_models : [for r in local.media_edit_regions : "arn:aws:bedrock:${r}::foundation-model/${m}"]])
+    condition {
+      test     = "StringLike"
+      variable = "bedrock:InferenceProfileArn"
+      values   = local.media_edit_profiles
+    }
   }
   statement {
     sid       = "LumaVideo"

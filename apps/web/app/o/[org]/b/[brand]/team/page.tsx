@@ -50,7 +50,7 @@ export default async function Team({
       <PageHeader title="Team" description="Who can use this account, and what each person may do." />
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
-        <Card className="overflow-x-auto p-0" role="region" aria-label="Members">
+        <Card className="overflow-x-auto p-0" role="region" aria-label="Members" tabIndex={0}>
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-[13px] text-fg-muted">
               <tr>

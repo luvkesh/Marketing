@@ -306,7 +306,7 @@ export default async function Setup({
                   </Field>
                 </div>
                 <p className="text-[13px] text-fg-muted">
-                  Goals run for this calendar year. The number that shows each one is working, and which matters most, are
+                  Goals run for the next 12 months. The number that shows each one is working, and which matters most, are
                   set on the{" "}
                   <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
                     Goals

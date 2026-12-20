@@ -57,3 +57,11 @@
     transform: translateY(-6px) rotate(-2deg);
   }
 }
+
+/* A link inside a sentence is underlined, so it does not rely on colour alone to be found
+   (WCAG 1.4.1). Outside the layer so it wins over the link's own utilities. */
+main :is(p, li) > a.text-accent {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

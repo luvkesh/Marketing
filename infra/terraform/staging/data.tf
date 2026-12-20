@@ -226,7 +226,8 @@ locals {
     "execution-token-secret" = random_password.execution_token.result
     "contact-hash-key"       = random_password.contact_hash.result
     "sign-in-subject-key"    = random_password.sign_in_subject.result
-    }, local.gemini_on ? { "media-gemini-api-key" = var.media_gemini_api_key } : {}
+    }, local.gemini_on ? { "media-gemini-api-key" = var.media_gemini_api_key } : {},
+    local.higgsfield_on ? { "media-higgsfield-api-key" = var.media_higgsfield_api_key } : {}
   )
 }
 
@@ -238,9 +239,11 @@ locals {
     "anthropic-api-key"],
     flatten([for r in ["relay", "purge", "platform", "auditor"] : ["${r}-db-password", "${r}-database-url"]]),
     local.gemini_on ? ["media-gemini-api-key"] : [],
+    local.higgsfield_on ? ["media-higgsfield-api-key"] : [],
   ))
   # Whether a key is set is not itself secret; for_each and count need it in the clear.
-  gemini_on = nonsensitive(var.media_gemini_api_key != "")
+  gemini_on     = nonsensitive(var.media_gemini_api_key != "")
+  higgsfield_on = nonsensitive(var.media_higgsfield_api_key != "")
 }
 
 resource "aws_secretsmanager_secret" "app" {

@@ -196,9 +196,13 @@ locals {
     { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
   ]
   temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
-  # Nano Banana pictures (gemini_media.py), only when the key is given; the API and the agents
+  # Nano Banana pictures and Kling video (gemini_media.py, higgsfield_media.py), each only
+  # when its key is given; the API and the agents
   # pool build the media gateway.
-  media_secrets = local.gemini_on ? [{ name = "MOS_MEDIA_GEMINI_API_KEY", valueFrom = local.secret["media-gemini-api-key"] }] : []
+  media_secrets = concat(
+    local.gemini_on ? [{ name = "MOS_MEDIA_GEMINI_API_KEY", valueFrom = local.secret["media-gemini-api-key"] }] : [],
+    local.higgsfield_on ? [{ name = "MOS_MEDIA_HIGGSFIELD_API_KEY", valueFrom = local.secret["media-higgsfield-api-key"] }] : [],
+  )
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and
   # the outbox relay. Each gets only the extra database login and secrets its job needs.

@@ -17,7 +17,8 @@ local and CI use the deterministic fake.
 
 With a Gemini API key (``MOS_MEDIA_GEMINI_API_KEY``) Google's Nano Banana Pro and Nano
 Banana 2 are tried first (ADR-030, ``providers/gemini_media.py``), and Stability is the
-backup.
+backup. With a Higgsfield key (``MOS_MEDIA_HIGGSFIELD_API_KEY``) videos try Kling 3.0
+first (``providers/higgsfield_media.py``), and Luma Ray2 is the backup.
 
 Image edits (``MediaGateway.edit``, task type ``media.image_edit``) start from a picture the
 brand already keeps: ``remove_background`` cuts the subject out, and ``inpaint`` repaints
@@ -55,7 +56,7 @@ from mos.plans import credits
 from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v4.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v5.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -827,7 +828,8 @@ def build_media_gateway(
     """The media gateway for this process, or None when no provider is set. Bedrock
     (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
     unavailable, with Google's Nano Banana Pro and Nano Banana 2 in front of both when a
-    Gemini API key is set, Luma Ray2 video when a video output location is set, and Stability AI
+    Gemini API key is set, Kling 3.0 through Higgsfield in front of Luma Ray2 when a
+    Higgsfield key is set, Luma Ray2 video when a video output location is set, and Stability AI
     Image Services for edits. The fake provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
@@ -869,15 +871,26 @@ def build_media_gateway(
                 *(MediaRoute("gemini", m) for m in gemini_media.IMAGE_MODELS),
                 *image_routes,
             ]
+        video_routes = (
+            [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
+        )
+        if settings.media_higgsfield_api_key is not None:
+            from mos.model_gateway.providers import higgsfield_media
+
+            providers["higgsfield"] = higgsfield_media.HiggsfieldMediaProvider(
+                settings.media_higgsfield_api_key.get_secret_value()
+            )
+            video_routes = [
+                *(MediaRoute("higgsfield", m) for m in higgsfield_media.VIDEO_MODELS),
+                *video_routes,
+            ]
         return MediaGateway(
             providers,
             image_routes,
             standard_media_prices(),
             quotas=quotas,
             ledger=ledger,
-            video_routes=(
-                [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
-            ),
+            video_routes=video_routes,
             edit_routes={
                 op: [MediaRoute("bedrock", m)] for op, m in bedrock_media.EDIT_MODELS.items()
             },

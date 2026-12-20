@@ -237,6 +237,9 @@ class Settings(BaseSettings):
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
+    # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
+    # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
+    media_higgsfield_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

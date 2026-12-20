@@ -281,7 +281,7 @@ async def test_a_video_is_made_checked_billed_once_and_licensed(
     )
     usage = await video_usage(test_db.app_maker, t)
     assert [(u.status, u.cost_nanos, u.price_version) for u in usage] == [
-        ("succeeded", 500_000_000, 4)
+        ("succeeded", 500_000_000, 5)
     ]
     # The same request now returns the version, at no cost, and makes nothing.
     again = (await ask(t, aspect_ratio="9:16")).json()

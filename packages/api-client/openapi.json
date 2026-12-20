@@ -23238,6 +23238,75 @@
         "title": "MyMembership",
         "type": "object"
       },
+      "NoticeChannelsOut": {
+        "properties": {
+          "email_available": {
+            "description": "Whether this deployment can send email notices.",
+            "title": "Email Available",
+            "type": "boolean"
+          },
+          "whatsapp_available": {
+            "description": "Whether this deployment has its own WhatsApp number for notices.",
+            "title": "Whatsapp Available",
+            "type": "boolean"
+          },
+          "whatsapp_consented_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Consented At"
+          },
+          "whatsapp_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's own number, masked; null when they gave none.",
+            "title": "Whatsapp Number"
+          }
+        },
+        "required": [
+          "email_available",
+          "whatsapp_available",
+          "whatsapp_number",
+          "whatsapp_consented_at"
+        ],
+        "title": "NoticeChannelsOut",
+        "type": "object"
+      },
+      "NoticePhoneIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "description": "The person's yes to WhatsApp messages on this number.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "phone": {
+            "description": "With its country code.",
+            "maxLength": 30,
+            "minLength": 8,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "consent"
+        ],
+        "title": "NoticePhoneIn",
+        "type": "object"
+      },
       "NumberAbove-Input": {
         "additionalProperties": false,
         "description": "A number in the payload (``path`` is dotted, e.g. ``budget.change_percent``) is above\na value. A missing or non-numeric value matches.",
@@ -72468,6 +72537,182 @@
         "summary": "Reject Plan",
         "tags": [
           "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels": {
+      "get": {
+        "operationId": "my_channels_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeChannelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Channels",
+        "tags": [
+          "notices"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels/whatsapp": {
+      "delete": {
+        "description": "Removes the caller's number; their WhatsApp digests stop (each run is skipped).",
+        "operationId": "remove_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove My Number",
+        "tags": [
+          "notices"
+        ]
+      },
+      "put": {
+        "operationId": "set_my_number_api_v1_orgs__org_id__brands__brand_id__my_notice_channels_whatsapp_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticePhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeChannelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Number",
+        "tags": [
+          "notices"
         ]
       }
     },

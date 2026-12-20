@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
@@ -24,7 +25,7 @@ import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { dateTime } from "@/lib/when";
 
-import { approveTogether, decideApproval, emailMeDaily } from "./actions";
+import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
 const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
 
@@ -59,15 +60,21 @@ export default async function Approvals({
   // The daily email is a person's own schedule: offered to those who may decide, and only
   // where this site can send it.
   const path = { org_id: org, brand_id: brand };
-  const [kinds, tasks] = canDecide
+  const [kinds, tasks, channels] = canDecide
     ? await Promise.all([
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then((r) => data(r)),
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then((r) => data(r)),
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/my-notice-channels", { params: { path } }).then((r) => data(r)),
       ])
-    : [[], []];
+    : [[], [], null];
   const digestKind = kinds.find((k) => k.key === "approval_digest");
   const digest = myDigest(tasks, me.id);
-  const offerDigest = status === "pending" && Boolean(digestKind?.can_manage && digestKind.available);
+  const mayDigest = status === "pending" && Boolean(digestKind?.can_manage);
+  const offerDigest = mayDigest && Boolean(channels?.email_available);
+  // The same list on WhatsApp, from the product's own number, where this site has one.
+  const offerWhatsApp = mayDigest && Boolean(channels?.whatsapp_available);
+  const whatsappDigest = myDigest(tasks, me.id, "whatsapp");
+  const myNumber = channels?.whatsapp_number ?? null;
 
   return (
     <>
@@ -141,6 +148,62 @@ export default async function Approvals({
                 <Field id="digest-time" label="At what time">
                   <Input id="digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
                 </Field>
+              </ActionForm>
+            )}
+          </Card>
+        ) : null}
+        {offerWhatsApp ? (
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
+              <div>
+                <h2 className="font-medium">Get this list on WhatsApp</h2>
+                <p className="text-[13px] text-fg-muted">
+                  {whatsappDigest && myNumber
+                    ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
+                    : myNumber
+                      ? `Your number ${myNumber} is saved. Choose a time, and one message comes on each day that something waits for your yes.`
+                      : "One WhatsApp message on each day that something waits for your yes, with a button that opens this list after you sign in. It says how many requests wait, never what they are."}
+                </p>
+              </div>
+            </div>
+            {myNumber ? (
+              <>
+                {whatsappDigest ? (
+                  <Link href={`/o/${org}/b/${brand}/schedules`} className="text-sm font-medium text-accent hover:underline">
+                    Change the time or turn it off
+                  </Link>
+                ) : (
+                  <ActionForm
+                    action={whatsappMeDaily.bind(null, org, brand)}
+                    submitLabel="Message me every day"
+                    className="flex flex-wrap items-end gap-3"
+                  >
+                    <Field id="whatsapp-digest-time" label="At what time">
+                      <Input id="whatsapp-digest-time" type="time" name="time_of_day" defaultValue={DEFAULT_TIME} required className="w-32" />
+                    </Field>
+                  </ActionForm>
+                )}
+                <ActionForm
+                  action={removeMyNumber.bind(null, org, brand)}
+                  submitLabel="Remove my number"
+                  variant="secondary"
+                  className="flex flex-col gap-2"
+                />
+              </>
+            ) : (
+              <ActionForm
+                action={saveMyNumber.bind(null, org, brand)}
+                submitLabel="Save my number"
+                className="flex flex-col gap-3"
+              >
+                <Field id="whatsapp-number" label="Your WhatsApp number" hint="With the country code, such as +91 98765 43210.">
+                  <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
+                </Field>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4" />
+                  Yes, send me this daily message on WhatsApp at this number. I can remove my number here at any time.
+                </label>
               </ActionForm>
             )}
           </Card>

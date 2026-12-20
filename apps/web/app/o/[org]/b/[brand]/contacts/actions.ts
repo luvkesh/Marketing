@@ -116,9 +116,12 @@ export async function recordConsent(
  * the list's search and filters cover (the page sends those along as hidden fields).
  */
 export async function retagContacts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const add = tagsOf(text(form, "add"));
-  const remove = tagsOf(text(form, "remove"));
-  if (!add.length && !remove.length) return { error: "Type a tag to add or a tag to remove." };
+  // One box and Add or Remove; separate add and remove boxes work too.
+  const named = tagsOf(text(form, "tags"));
+  const removing = text(form, "op") === "remove";
+  const add = [...tagsOf(text(form, "add")), ...(removing ? [] : named)];
+  const remove = [...tagsOf(text(form, "remove")), ...(removing ? named : [])];
+  if (!add.length && !remove.length) return { error: "Type a tag name first." };
   const everyone = text(form, "scope") === "all";
   const ids = form.getAll("ids").filter((v): v is string => typeof v === "string" && v.length > 0);
   if (!everyone && !ids.length) return { error: "Tick the contacts to change, or choose everyone who matches." };

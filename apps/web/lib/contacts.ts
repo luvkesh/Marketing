@@ -97,10 +97,10 @@ const LAST_PAGE = 1000;
 /** Who the list shows, by whether a channel can reach them now. */
 export const REACH_CHOICES = [
   { value: "", label: "Everyone" },
-  { value: "email", label: "Can be emailed" },
-  { value: "whatsapp", label: "Can get WhatsApp messages" },
-  { value: "no-email", label: "Cannot be emailed" },
-  { value: "no-whatsapp", label: "Cannot get WhatsApp messages" },
+  { value: "email", label: "Emailable" },
+  { value: "whatsapp", label: "On WhatsApp" },
+  { value: "no-email", label: "Not emailable" },
+  { value: "no-whatsapp", label: "Not on WhatsApp" },
 ] as const;
 
 export type ContactFilter = { q: string; tag: string; reach: string; page: number };
@@ -194,19 +194,6 @@ export function timelineTone(item: TimelineItem): Tone {
   if (item.status === "skipped" || item.status === "unknown") return "warning";
   return "neutral";
 }
-
-/** A short word for what kind of thing it was, shown on the item's badge. */
-export const TIMELINE_KIND: Record<TimelineItem["kind"], string> = {
-  contact_added: "Contact",
-  consent: "Consent",
-  email: "Email",
-  email_event: "Email",
-  whatsapp_broadcast: "WhatsApp",
-  whatsapp_message: "WhatsApp",
-  whatsapp_reply: "WhatsApp",
-  checkout: "Booking",
-  order: "Order",
-};
 
 /** Where a timeline item's record is shown in the app, when it has a page. */
 export function timelineHref(base: string, item: TimelineItem): string | null {

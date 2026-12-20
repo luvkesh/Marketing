@@ -349,6 +349,24 @@ export default function CssLibrary() {
             </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
+          <Card className="mt-4 flex flex-col gap-3">
+            <p className="font-semibold">mos-timeline</p>
+            <ol className="mos-timeline text-sm">
+              <li data-tone="success">
+                <span className="font-medium">Placed an order · ₹4,500.00</span>
+                <span className="block text-[13px] text-fg-muted">12 Dec, 7:10 pm</span>
+              </li>
+              <li data-tone="info">
+                <span className="font-medium">Email delivered</span>
+                <span className="block text-[13px] text-fg-muted">Monsoon newsletter · 10 Dec, 9:00 am</span>
+              </li>
+              <li>
+                <span className="font-medium">Became a contact</span>
+                <span className="block text-[13px] text-fg-muted">Imported from a file · 1 Dec</span>
+              </li>
+            </ol>
+            <Code>{`<ol className="mos-timeline">\n  <li data-tone="success">…</li>\n</ol>`}</Code>
+          </Card>
         </Section>
 
         <Section id="cards" title="Cards and tiles" intro="Glass cards hold a topic; tiles are big tappable cards with a 3D picture.">

@@ -1,4 +1,19 @@
-import { Badge, Card, Field, Input, PageHeader, Select } from "@mos/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Disclosure,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,7 +27,6 @@ import {
   ORDER_STATUS,
   reach,
   sourceLabel,
-  TIMELINE_KIND,
   timelineHref,
   timelineTone,
   type Channel,
@@ -44,151 +58,169 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
   ]);
   const when = (iso: string) => dateTime(iso, zone);
   const channels: Channel[] = ["email", "whatsapp"];
+  const name = found.name || found.email || found.phone || "Contact";
+  const reachLine = [found.name ? found.email : null, found.phone].filter(Boolean).join(" · ");
+
   return (
     <>
-      <PageHeader
-        title={found.name || found.email || found.phone || "Contact"}
-        description="Agreements are added, never edited: the newest one for a channel decides. A request to stop is kept for good."
-      />
-      <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
-        All contacts
+      <Link className="mb-3 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
+        ← All contacts
       </Link>
-      <Card className="mb-4">
-        <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
-          <dt className="text-fg-muted">Email</dt>
-          <dd>{found.email ?? "None"}</dd>
-          <dt className="text-fg-muted">Phone</dt>
-          <dd>{found.phone ?? "None"}</dd>
-          <dt className="text-fg-muted">Tags</dt>
-          <dd>{found.tags.length ? found.tags.join(", ") : "None"}</dd>
-          <dt className="text-fg-muted">Added</dt>
-          <dd>
-            {when(found.created_at)} ({sourceLabel(found.source)}){found.data_realm === "demo" ? " · sample contact" : ""}
-          </dd>
-          {channels.map((ch) => {
-            const r = reach(found.channels[ch]);
-            return [
-              <dt key={`${ch}-t`} className="text-fg-muted">
-                {CHANNEL_LABEL[ch]}
-              </dt>,
-              <dd key={`${ch}-d`} data-testid={`reach-${ch}`}>
-                <Badge tone={r.tone}>{r.label}</Badge>
-              </dd>,
-            ];
-          })}
-        </dl>
-      </Card>
+      <PageHeader
+        title={name}
+        description={reachLine || undefined}
+        actions={
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="secondary">Record consent</Button>
+            </SheetTrigger>
+            <SheetContent aria-describedby="consent-about">
+              <SheetHeader>
+                <SheetTitle>Record consent</SheetTitle>
+                <SheetDescription id="consent-about">
+                  Added, never edited: the newest one for a channel decides. A stop is kept for good.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="px-5 pb-6">
+                <ActionForm action={recordConsent.bind(null, org, brand, contact)} submitLabel="Record" resetOnSuccess>
+                  <Field id="channel" label="Channel">
+                    <Select id="channel" name="channel" defaultValue="email">
+                      <option value="email">Email</option>
+                      <option value="whatsapp">WhatsApp</option>
+                    </Select>
+                  </Field>
+                  <Field id="status" label="They">
+                    <Select id="status" name="status" defaultValue="opted_out">
+                      <option value="opted_out">Asked to stop (opt-out)</option>
+                      <option value="opted_in">Agreed (opt-in)</option>
+                    </Select>
+                  </Field>
+                  <Field id="method" label="How">
+                    <Select id="method" name="method" defaultValue="manual">
+                      <option value="manual">Told us (recorded by a person)</option>
+                      <option value="form">Sign-up form</option>
+                      <option value="double_opt_in">Confirmed by email</option>
+                    </Select>
+                  </Field>
+                  <Field id="evidence" label="How we know">
+                    <Input id="evidence" name="evidence" required maxLength={300} placeholder="Asked by phone on 14 Dec" />
+                  </Field>
+                  <Field id="notice_version" label="Notice they saw (for an opt-in)">
+                    <Input id="notice_version" name="notice_version" maxLength={60} />
+                  </Field>
+                </ActionForm>
+              </div>
+            </SheetContent>
+          </Sheet>
+        }
+      />
 
-      <Card role="region" aria-labelledby="timeline" className="mb-4 flex flex-col gap-3">
+      <div role="region" aria-label="At a glance" className="mb-4 flex flex-wrap gap-3">
+        {channels.map((ch) => {
+          const r = reach(found.channels[ch]);
+          return (
+            <div key={ch} className="mos-glass-stat">
+              <p className="glass-stat-label">{CHANNEL_LABEL[ch]}</p>
+              <p className="mt-1.5" data-testid={`reach-${ch}`}>
+                <Badge tone={r.tone}>{r.label}</Badge>
+              </p>
+            </div>
+          );
+        })}
+        {timeline.orders.map((o) => (
+          <div key={o.currency} className="mos-glass-stat" data-testid="contact-orders">
+            <p className="glass-stat-label">
+              {o.orders} {o.orders === 1 ? "order" : "orders"}
+            </p>
+            <p className="glass-stat-value">{formatMinor(o.net_minor, o.currency)}</p>
+          </div>
+        ))}
+        {timeline.orders.length === 0 ? (
+          <div className="mos-glass-stat" data-testid="contact-orders">
+            <p className="glass-stat-label">Orders</p>
+            <p className="glass-stat-value">None</p>
+          </div>
+        ) : null}
+        <div className="mos-glass-stat">
+          <p className="glass-stat-label">Added</p>
+          <p className="mt-1 text-sm font-medium">{dateOnly(found.created_at, zone)}</p>
+          <p className="text-[12px] text-fg-muted">{sourceLabel(found.source)}</p>
+        </div>
+      </div>
+
+      {found.tags.length || found.data_realm === "demo" ? (
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {found.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+          {found.tags.map((t) => (
+            <Link key={t} href={`${base}/contacts?tag=${encodeURIComponent(t)}`}>
+              <Badge>#{t}</Badge>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      <Card role="region" aria-labelledby="timeline" className="mb-4 flex flex-col gap-2">
         <h2 id="timeline" className="font-medium">
           Timeline
         </h2>
-        {timeline.orders.length ? (
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm" data-testid="contact-orders">
-            {timeline.orders.map((o) => (
-              <li key={o.currency}>
-                <span className="font-medium">
-                  {o.orders} {o.orders === 1 ? "order" : "orders"}, {formatMinor(o.net_minor, o.currency)}
-                </span>
-                <span className="text-fg-muted">
-                  {o.refunded_minor ? ` after ${formatMinor(o.refunded_minor, o.currency)} refunded` : ""} · first{" "}
-                  {dateOnly(o.first_at, zone)}, last {dateOnly(o.last_at, zone)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[13px] text-fg-muted" data-testid="contact-orders">
-            No orders found for this contact. {timeline.orders_note}
-          </p>
-        )}
-        <ol className="divide-y divide-border text-sm" data-testid="contact-timeline">
+        <ol className="mos-timeline" data-testid="contact-timeline">
           {timeline.items.map((item, i) => {
             const href = timelineHref(base, item);
+            const tone = timelineTone(item);
+            const money = item.value_minor !== null && item.currency ? formatMinor(item.value_minor, item.currency) : null;
+            const note = item.kind === "order" && item.status && item.status !== "paid" ? ORDER_STATUS[item.status] : null;
             return (
-              <li key={`${item.kind}-${item.ref_id ?? ""}-${item.at}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
-                <span className="w-40 shrink-0 text-[13px] text-fg-muted">{when(item.at)}</span>
-                <Badge tone={timelineTone(item)}>{TIMELINE_KIND[item.kind]}</Badge>
-                <span className="min-w-0 flex-1">
-                  {href ? (
-                    <Link className="text-accent hover:underline" href={href}>
-                      {item.title}
-                    </Link>
-                  ) : (
-                    item.title
-                  )}
-                  {item.value_minor !== null && item.currency ? (
-                    <span className="font-medium"> · {formatMinor(item.value_minor, item.currency)}</span>
-                  ) : null}
-                  {item.kind === "order" && item.status && item.status !== "paid" ? (
-                    <span className="text-fg-muted"> · {ORDER_STATUS[item.status] ?? item.status}</span>
-                  ) : null}
-                  {item.detail ? <span className="block break-words text-[13px] text-fg-muted">{item.detail}</span> : null}
-                </span>
+              <li key={`${item.kind}-${item.ref_id ?? ""}-${item.at}-${i}`} data-tone={tone === "neutral" ? undefined : tone}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-sm font-medium">
+                    {href ? (
+                      <Link className="hover:underline" href={href}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
+                    {money ? <span className="text-accent"> · {money}</span> : null}
+                    {note ? <span className="font-normal text-fg-muted"> · {note}</span> : null}
+                  </span>
+                  <time className="text-[12px] text-fg-muted" dateTime={item.at}>
+                    {when(item.at)}
+                  </time>
+                </div>
+                {item.detail ? <p className="break-words text-[13px] text-fg-muted">{item.detail}</p> : null}
               </li>
             );
           })}
         </ol>
-        {timeline.orders.length ? <p className="text-[13px] text-fg-muted">{timeline.orders_note}</p> : null}
+        <p className="text-[12px] text-fg-muted">{timeline.orders_note}</p>
       </Card>
 
-      <Card role="region" aria-labelledby="consent-history" className="mb-4 flex flex-col gap-3">
+      <Card role="region" aria-labelledby="consent-history" className="flex flex-col gap-2">
         <h2 id="consent-history" className="font-medium">
-          Consent history
+          Consent
         </h2>
         {found.history.length === 0 ? (
-          <p className="text-sm">No agreement recorded: this contact cannot be emailed or messaged.</p>
+          <p className="text-sm text-fg-muted">No agreement yet, so they cannot be emailed or messaged.</p>
         ) : (
-          <ul className="divide-y divide-border text-sm" data-testid="consent-history">
-            {found.history.map((h) => (
-              <li key={h.id} className="flex flex-col gap-0.5 py-2">
-                <span>
-                  <Badge tone={h.status === "opted_in" ? "success" : "danger"}>
-                    {h.status === "opted_in" ? "Agreed" : "Asked to stop"}
-                  </Badge>{" "}
-                  {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
-                </span>
-                <span className="text-[13px] text-fg-muted">
-                  {h.evidence}
-                  {h.notice_version ? ` · notice ${h.notice_version}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Disclosure label={`Show all ${found.history.length}`} openLabel="Hide">
+            <ul className="divide-y divide-border pt-2 text-sm" data-testid="consent-history">
+              {found.history.map((h) => (
+                <li key={h.id} className="flex flex-col gap-0.5 py-2">
+                  <span>
+                    <Badge tone={h.status === "opted_in" ? "success" : "danger"}>
+                      {h.status === "opted_in" ? "Agreed" : "Asked to stop"}
+                    </Badge>{" "}
+                    {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
+                  </span>
+                  <span className="text-[13px] text-fg-muted">
+                    {h.evidence}
+                    {h.notice_version ? ` · notice ${h.notice_version}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
         )}
-      </Card>
-
-      <Card role="region" aria-labelledby="record-consent" className="flex flex-col gap-3">
-        <h2 id="record-consent" className="font-medium">
-          Record consent
-        </h2>
-        <ActionForm action={recordConsent.bind(null, org, brand, contact)} submitLabel="Record" resetOnSuccess>
-          <Field id="channel" label="Channel">
-            <Select id="channel" name="channel" defaultValue="email">
-              <option value="email">Email</option>
-              <option value="whatsapp">WhatsApp</option>
-            </Select>
-          </Field>
-          <Field id="status" label="They">
-            <Select id="status" name="status" defaultValue="opted_out">
-              <option value="opted_out">Asked to stop (opt-out)</option>
-              <option value="opted_in">Agreed (opt-in)</option>
-            </Select>
-          </Field>
-          <Field id="method" label="How">
-            <Select id="method" name="method" defaultValue="manual">
-              <option value="manual">Told us (recorded by a person)</option>
-              <option value="form">Sign-up form</option>
-              <option value="double_opt_in">Confirmed by email</option>
-            </Select>
-          </Field>
-          <Field id="evidence" label="How we know" hint="For example: asked by phone on 14 Dec 2026.">
-            <Input id="evidence" name="evidence" required maxLength={300} />
-          </Field>
-          <Field id="notice_version" label="Notice they saw (for an opt-in)">
-            <Input id="notice_version" name="notice_version" maxLength={60} />
-          </Field>
-        </ActionForm>
       </Card>
     </>
   );

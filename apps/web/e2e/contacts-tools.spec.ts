@@ -20,8 +20,10 @@ test("contacts: search, tag several at once, download the list, and see one pers
   const owner = await onboard(browser, `people-${stamp}@example.test`, "People Co", "Main");
 
   await openPage(owner, "Contacts");
-  const file = owner.getByRole("region", { name: "Import a CSV file" });
-  await hydrated(file.getByRole("button", { name: "Import" }));
+  await owner.waitForURL(/\/contacts$/);
+  await hydrated(owner.getByRole("button", { name: "Import a file" }));
+  await owner.getByRole("button", { name: "Import a file" }).click();
+  const file = owner.getByRole("dialog", { name: "Import a CSV file" });
   await file.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: "contacts.csv",
     mimeType: "text/csv",
@@ -36,7 +38,7 @@ test("contacts: search, tag several at once, download the list, and see one pers
   const search = owner.getByRole("search");
   await hydrated(search.getByLabel("Search"));
   await search.getByLabel("Search").fill("rao");
-  await search.getByRole("button", { name: "Show" }).click();
+  await search.getByRole("button", { name: "Search" }).click();
   await expect(owner.getByTestId("contacts-matched")).toHaveText("1 contact match");
   await expect(owner.getByTestId("contacts")).toContainText("Asha Rao");
   await owner.goto(`${new URL(owner.url()).pathname}?q=98765`);
@@ -47,17 +49,18 @@ test("contacts: search, tag several at once, download the list, and see one pers
   await expect(owner.getByTestId("contacts")).toContainText("Zoya Khan");
 
   // Everyone who cannot be emailed yet gets a tag, without ticking them one by one.
-  await hydrated(owner.getByLabel("Add tags"));
-  await owner.getByLabel("All 2 contacts that match").check();
-  await owner.getByLabel("Add tags").fill("Needs consent");
-  await owner.getByRole("button", { name: "Change tags" }).click();
+  await hydrated(owner.getByLabel("Tag names"));
+  await owner.getByLabel("On", { exact: true }).selectOption({ label: "All 2 that match" });
+  await owner.getByLabel("Tag names").fill("Needs consent");
+  await owner.getByRole("button", { name: "Apply" }).click();
   await expect(owner.getByText("Tags changed on 2 contacts.")).toBeVisible();
   // Then one ticked contact loses a tag.
   await owner.goto(`${new URL(owner.url()).pathname}?tag=goa`);
   await hydrated(owner.getByLabel("Choose Kabir Singh"));
   await owner.getByLabel("Choose Kabir Singh").check();
-  await owner.getByLabel("Remove tags").fill("goa");
-  await owner.getByRole("button", { name: "Change tags" }).click();
+  await owner.getByLabel("Change", { exact: true }).selectOption("remove");
+  await owner.getByLabel("Tag names").fill("goa");
+  await owner.getByRole("button", { name: "Apply" }).click();
   await expect(owner.getByText("Tags changed on 1 contact.")).toBeVisible();
   await owner.goto(`${new URL(owner.url()).pathname}?tag=needs+consent`);
   await expect(owner.getByTestId("contacts-matched")).toHaveText("2 contacts match");
@@ -90,7 +93,8 @@ test("contacts: search, tag several at once, download the list, and see one pers
   await openPage(owner, "Contacts");
   await owner.getByRole("link", { name: "Asha Rao" }).click();
   await owner.waitForURL(/\/contacts\/[0-9a-f-]+$/);
-  await expect(owner.getByTestId("contact-orders")).toContainText("2 orders, ₹5,700.00");
+  await expect(owner.getByTestId("contact-orders")).toContainText("2 orders");
+  await expect(owner.getByTestId("contact-orders")).toContainText("₹5,700.00");
   const timeline = owner.getByTestId("contact-timeline");
   await expect(timeline).toContainText("Placed an order");
   await expect(timeline).toContainText("Agreed to marketing on email");

@@ -5,6 +5,8 @@
  */
 import type { Tone } from "@mos/ui";
 
+import { todayIn } from "./when";
+
 export interface SetupStep {
   key: string;
   label: string;
@@ -104,9 +106,9 @@ export const DECISION: Record<string, { label: string; tone: Tone }> = {
 export const decisionOf = (decision: string): { label: string; tone: Tone } =>
   DECISION[decision] ?? { label: decision.replaceAll("_", " "), tone: "neutral" };
 
-/** The calendar month holding `today` in India time: its first and last day. */
-export function monthOf(today: Date): { start: string; end: string; label: string } {
-  const day = today.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+/** The calendar month holding `today` on the brand's clock: its first and last day. */
+export function monthOf(today: Date, timeZone: string): { start: string; end: string; label: string } {
+  const day = todayIn(timeZone, today);
   const [y, m] = day.split("-").map(Number) as [number, number];
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const mm = String(m).padStart(2, "0");

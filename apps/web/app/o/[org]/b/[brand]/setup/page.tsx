@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { GOAL_ART, STEP_ART } from "@/lib/art";
 import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
@@ -252,7 +253,7 @@ export default async function Setup({
           ) : null}
 
           {step === "website" ? (
-            <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={reads[0] ?? null} scan={scan} />
+            <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={reads[0] ?? null} scan={scan} timeZone={await brandTimeZone(org, brand)} />
           ) : null}
 
           {step === "goals" ? (

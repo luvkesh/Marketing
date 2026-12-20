@@ -1,6 +1,6 @@
 import type { Schemas } from "@mos/api-client";
 import { Badge, Card, Field, Select, Textarea } from "@mos/ui";
-import { CircleCheck, CircleX, Languages } from "lucide-react";
+import { CircleCheck, CircleX, Languages, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -9,10 +9,11 @@ import { editable, fieldLabel } from "@/lib/adaptation";
 import { countryName } from "@/lib/countries";
 import { CHECK_WORDS, isRtl, languageLabel, marketName } from "@/lib/languages";
 
-import { decideTranslation, writeTranslation } from "./actions";
+import { askTranslationDraft, decideTranslation, writeTranslation } from "./actions";
 
 type Translation = Schemas["TranslationOut"];
 type Market = Schemas["MarketOut"];
+type Drafts = Schemas["TranslationRunsOut"];
 
 const STATUS = {
   draft: { label: "Waiting for review", tone: "warning" },
@@ -27,6 +28,8 @@ const nameOf = (c: string) => countryName(c, "en-IN");
  * Other languages and markets of approved content (backlog H.6.4, L.3): each language or
  * market's newest version with its checks, a form to write one, and approve or send back
  * for reviewers. The API refuses a version the checks failed and a reviewer who wrote it.
+ * When the AI translator is on (backlog L.4), a writer can ask it for a first draft: it
+ * arrives as a version like any other, with what the AI asks the reviewer to check.
  */
 export function TranslationsPanel({
   org,
@@ -36,6 +39,7 @@ export function TranslationsPanel({
   languages,
   mainLanguage,
   markets,
+  aiDrafts,
   canWrite,
   canApprove,
 }: {
@@ -46,6 +50,7 @@ export function TranslationsPanel({
   languages: string[];
   mainLanguage: string | null;
   markets: Market[];
+  aiDrafts: Drafts;
   canWrite: boolean;
   canApprove: boolean;
 }) {
@@ -57,6 +62,14 @@ export function TranslationsPanel({
     const key = `${t.language}|${t.market_id ?? ""}`;
     if (!newest.has(key)) newest.set(key, t);
   }
+  // What the AI said about each version it drafted, and the asks still running or failed.
+  const aiNotes = new Map(aiDrafts.runs.filter((r) => r.result_translation_id).map((r) => [r.result_translation_id, r.notes]));
+  const working = aiDrafts.runs.filter((r) => r.status === "requested" || r.status === "working");
+  const failed = aiDrafts.runs.filter((r) => r.status === "failed").slice(0, 1);
+  const targetName = (language: string, market: string | null) => {
+    const m = market ? marketOf[market] : undefined;
+    return m ? `${marketName(m, nameOf)}, ${languageLabel(language)}` : languageLabel(language);
+  };
   const targets = [
     ...languages.filter((l) => l !== mainLanguage).map((l) => ({ value: `${l}|`, label: languageLabel(l) })),
     ...markets
@@ -93,6 +106,12 @@ export function TranslationsPanel({
               </h3>
               <Badge tone={STATUS[t.status as keyof typeof STATUS]?.tone ?? "neutral"}>{STATUS[t.status as keyof typeof STATUS]?.label ?? t.status}</Badge>
               {market ? <Badge tone="neutral">{market.currency}</Badge> : null}
+              {t.author_execution_id ? (
+                <Badge tone="info">
+                  <Sparkles aria-hidden="true" className="size-3.5" />
+                  Drafted by AI
+                </Badge>
+              ) : null}
               <span className="text-[12px] text-fg-muted">Version {t.version}</span>
             </div>
             <dl className="flex flex-col gap-1 text-[13px]" dir={isRtl(t.language) ? "rtl" : undefined} lang={t.language}>
@@ -118,6 +137,7 @@ export function TranslationsPanel({
                 </li>
               ))}
             </ul>
+            {aiNotes.get(t.id) ? <p className="text-[13px] text-fg-muted">The AI asks you to check: {aiNotes.get(t.id)}</p> : null}
             {t.decision_note ? <p className="text-[13px] text-fg-muted">Note: {t.decision_note}</p> : null}
             {canApprove && t.status === "draft" ? (
               <div className="flex flex-wrap items-start gap-2">
@@ -141,6 +161,34 @@ export function TranslationsPanel({
           </section>
         );
       })}
+      {working.map((r) => (
+        <p key={r.id} className="flex items-center gap-1.5 text-[13px] text-fg-muted" role="status">
+          <Sparkles aria-hidden="true" className="size-4" />
+          The AI is drafting {targetName(r.language, r.market_id)}. Refresh in a minute.
+        </p>
+      ))}
+      {failed.map((r) => (
+        <p key={r.id} className="text-[13px] text-fg-muted">
+          The last AI draft ({targetName(r.language, r.market_id)}) did not arrive: {r.reason}
+        </p>
+      ))}
+      {canWrite && aiDrafts.ai_can_draft && targets.length ? (
+        <ActionForm
+          action={askTranslationDraft.bind(null, org, brand, adaptation.id)}
+          submitLabel="Draft with AI"
+          className="flex flex-wrap items-end gap-2"
+        >
+          <Field id="ai-target" label="AI draft for">
+            <Select id="ai-target" name="target" defaultValue={targets[0]?.value}>
+              {targets.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </ActionForm>
+      ) : null}
       {canWrite && targets.length ? (
         <MoreFields label="Write a version">
           <ActionForm

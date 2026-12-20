@@ -678,6 +678,58 @@ class NoteAnswers(_Contract):
     confidence: Confidence
 
 
+# --- d4.translator (backlog L.4) -----------------------------------------------------------
+
+
+class GlossaryTerm(_Contract):
+    """A word kept exactly as written in every language (a brand or product name)."""
+
+    term: str = Field(min_length=1, max_length=100)
+    note: str | None = Field(default=None, max_length=200)
+
+
+class TranslationMarket(_Contract):
+    """The market a version is for: where it sells and in which currency."""
+
+    name: str = Field(max_length=200)
+    # ISO 3166-1 alpha-2, e.g. AE.
+    country: str = Field(min_length=2, max_length=2)
+    # ISO 4217, e.g. AED. Every price of the version is written in it.
+    currency: str = Field(min_length=3, max_length=3)
+    # Its places by name ("Tamil Nadu", "Pune, Maharashtra"); none: the whole country.
+    places: list[Annotated[str, Field(max_length=120)]] = Field(default_factory=list, max_length=50)
+
+
+class TranslationRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47 codes: the original's language and the version's.
+    source_language: str = Field(max_length=20)
+    language: str = Field(max_length=20)
+    market: TranslationMarket | None = None
+    # What the copy is: the channel format, e.g. "instagram feed_post".
+    content: str = Field(max_length=80)
+    # The approved original by field; list items as ``posts[1]``.
+    fields: list[NoteField] = Field(min_length=1, max_length=60)
+    glossary: list[GlossaryTerm] = Field(default_factory=list, max_length=200)
+    # The only source of figures, prices and promises besides the original itself.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+
+
+class TranslatedField(_Contract):
+    name: str = Field(max_length=60)
+    text: str = Field(min_length=1, max_length=20_000)
+
+
+class TranslationDraft(_Contract):
+    """The version's text for every field of the original; a person reviews it."""
+
+    fields: list[TranslatedField] = Field(min_length=1, max_length=60)
+    # What a reviewer should look at: a price it could not write in the market's currency,
+    # an idiom it changed, a word it kept in English.
+    notes: str | None = Field(default=None, max_length=2_000)
+    confidence: Confidence
+
+
 # --- d9.community_manager (backlog 5.6.1 part 2, 5.6.2 part 2) ----------------------------
 
 CommentCategory = Literal["question", "praise", "complaint", "spam", "escalate"]
@@ -1029,6 +1081,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "creative.adaptations@1": Adaptations,
     "creative.notes_request@1": NotesRequest,
     "creative.note_answers@1": NoteAnswers,
+    "creative.translation_request@1": TranslationRequest,
+    "creative.translation_draft@1": TranslationDraft,
     "community.triage_request@1": TriageRequest,
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,

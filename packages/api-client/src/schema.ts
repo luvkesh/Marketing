@@ -1039,6 +1039,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Translation Drafts
+         * @description The asks on an adaptation, newest first.
+         */
+        get: operations["list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get"];
+        put?: never;
+        /**
+         * Ask Translation Draft
+         * @description Asks the AI to draft a version in one language, or for a market. Its text becomes a
+         *     version checked like any other, and a person approves it. 409 ``translator_unavailable``,
+         *     ``draft_in_progress`` and the errors of writing a version.
+         */
+        post: operations["ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
         parameters: {
             query?: never;
@@ -17543,6 +17569,16 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** DraftAskIn */
+        DraftAskIn: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
+            /** Market Id */
+            market_id?: string | null;
+        };
         /** DraftNoteIn */
         DraftNoteIn: {
             /**
@@ -29355,11 +29391,10 @@ export interface components {
              * Format: uuid
              */
             adaptation_id: string;
-            /**
-             * Author User Id
-             * Format: uuid
-             */
-            author_user_id: string;
+            /** Author Execution Id */
+            author_execution_id: string | null;
+            /** Author User Id */
+            author_user_id: string | null;
             /** Checks */
             checks: {
                 [key: string]: unknown;
@@ -29394,6 +29429,50 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /** TranslationRunOut */
+        TranslationRunOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Market Id */
+            market_id: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Result Translation Id */
+            result_translation_id: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TranslationRunsOut */
+        TranslationRunsOut: {
+            /** Ai Can Draft */
+            ai_can_draft: boolean;
+            /** Runs */
+            runs: components["schemas"]["TranslationRunOut"][];
         };
         /** TrendOpportunityIn */
         TrendOpportunityIn: {
@@ -34214,6 +34293,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdaptationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunOut"];
                 };
             };
             /** @description Validation Error */

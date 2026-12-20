@@ -8,9 +8,10 @@ import { actionName, departmentName } from "@/lib/names";
 import { problemState } from "@/lib/form";
 
 import { saveLevel } from "./actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateOnly } from "@/lib/when";
 
 const MANAGERS = ["owner", "admin"];
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
 
 /** A level in plain words, with its number and policy name one hover away. */
 function Level({ level }: { level: number }) {
@@ -42,6 +43,8 @@ export default async function Autonomy({
   searchParams: Promise<Search>;
 }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateOnly(iso, zone);
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/autonomy`;
   const client = await api(base);

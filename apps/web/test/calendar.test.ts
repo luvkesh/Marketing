@@ -6,6 +6,10 @@ import {
   anchorDay,
   bar,
   byDay,
+  channelColour,
+  channelsOf,
+  onDay,
+  shownInCell,
   calendarView,
   type Entry,
   ENTRY_MOVES,
@@ -174,5 +178,18 @@ describe("calendar", () => {
     expect(actorLabel(rev({}))).toBe("a person");
     expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting the AI's suggestion");
     expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("the AI, on its own");
+  });
+
+  it("gives each channel a colour, fits a day into its cell and moves an entry to another day", () => {
+    expect(channelColour("instagram")).toBe("instagram");
+    expect(channelColour("pinterest")).toBe("other");
+    expect(channelsOf([{ channel: "youtube" }, { channel: "email" }, { channel: "youtube" }, { channel: "x" }])).toEqual([
+      "email",
+      "x",
+      "youtube",
+    ]);
+    // Three fit; a fourth leaves room for the "2 more" line.
+    expect([0, 1, 3, 4, 9].map((n) => shownInCell(n))).toEqual([0, 1, 3, 2, 2]);
+    expect(onDay({ planned_local: "2027-01-05T18:30:00" }, "2027-01-08")).toBe("2027-01-08T18:30:00");
   });
 });

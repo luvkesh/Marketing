@@ -17,11 +17,9 @@ import {
   scanState,
   wasKept,
 } from "@/lib/website-scan";
+import { dateTime } from "@/lib/when";
 
 import { draftVoice, keepFromScan, readWebsite } from "../app/o/[org]/b/[brand]/setup/actions";
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 function Pick({ name, value, kept, children }: { name: string; value: string; kept: boolean; children: React.ReactNode }) {
   return (
@@ -74,12 +72,15 @@ export function WebsiteScanReview({
   back,
   read,
   scan,
+  timeZone,
 }: {
   org: string;
   brand: string;
   back: string;
   read: SiteRead | null;
   scan: BrandScan | null;
+  /** The brand's time zone, for when the site was last read. */
+  timeZone: string;
 }) {
   const brandBase = `/o/${org}/b/${brand}`;
   const state = scanState(read, scan);
@@ -137,7 +138,7 @@ export function WebsiteScanReview({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">
           Read {scan.pages_scanned} {scan.pages_scanned === 1 ? "page" : "pages"} of <span className="font-medium text-fg">{domain}</span> on{" "}
-          {when(scan.created_at)}.
+          {dateTime(scan.created_at, timeZone)}.
         </p>
         <RefreshWebsite org={org} brand={brand} back={back} domain={domain} />
       </div>

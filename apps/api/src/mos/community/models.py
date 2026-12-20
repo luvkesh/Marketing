@@ -251,6 +251,9 @@ class CommunityReply(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # Set when the WhatsApp sales assistant asked for it (``<agent>@<version>``): the gateway
+    # is asked in the agent's name, and ``requested_by`` is the person who had it on.
+    requested_by_agent: Mapped[str | None] = mapped_column(String(80))
 
 
 SOURCE_PLATFORMS = ("reddit", "discord", "stackexchange", "hackernews", "web")

@@ -223,3 +223,21 @@ export function editorAccounts<A extends EditorAccount>(accounts: A[], connector
   const editors = new Set(connectors.filter((c) => c.actions.includes("website.content_update")).map((c) => c.platform));
   return accounts.filter((a) => a.status === "connected" && editors.has(a.platform));
 }
+
+/**
+ * A `protected_zone` refusal with its zone said in words ("every page under /checkout (always
+ * protected)") in place of the pattern, before the form shows it as a detail.
+ */
+export function plainZone<E>(error: E): E {
+  if (!error || typeof error !== "object") return error;
+  const problem = error as { code?: unknown; detail?: unknown };
+  if (problem.code !== "protected_zone" || !problem.detail || typeof problem.detail !== "object") return error;
+  const detail = problem.detail as { zone?: unknown };
+  const zone = detail.zone as Partial<Pick<Zone, "kind" | "pattern" | "source">> | undefined;
+  if (!zone || typeof zone.pattern !== "string") return error;
+  const words =
+    zone.kind && zone.source && zone.source in SOURCE_LABEL
+      ? zoneText(zone as Pick<Zone, "kind" | "pattern" | "source">)
+      : patternWords(zone.pattern);
+  return { ...problem, detail: { ...detail, zone: { ...zone, pattern: words } } } as E;
+}

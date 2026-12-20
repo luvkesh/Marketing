@@ -258,9 +258,20 @@ export function HintBubble({ children, className }: { children: ReactNode; class
 }
 
 /** The glass bar under a step: Back on the left; skip, a hint and the main button on the right. */
-export function StepBar({ start, children, className }: { start?: ReactNode; children: ReactNode; className?: string }) {
+export function StepBar({
+  start,
+  children,
+  className,
+  flat = false,
+}: {
+  start?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  /** For a short step: the bar sits at the end of the card, flat in it, not as a floating glass pill. */
+  flat?: boolean;
+}) {
   return (
-    <div className={cn("mos-step-bar mos-bar", className)}>
+    <div className={cn("mos-step-bar", !flat && "mos-bar", className)} data-flat={flat ? "" : undefined}>
       <div className="flex items-center gap-3">{start}</div>
       <div className="flex flex-wrap items-center justify-end gap-3">{children}</div>
     </div>

@@ -378,6 +378,11 @@ export default function CssLibrary() {
               <InlineAlert tone="warning" title="Needs a look" />
               <InlineAlert tone="danger" title="Something went wrong" />
             </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
+              <Button variant="secondary">Check now</Button>
+              <InlineAlert compact tone="success" title="2 changes found." />
+              <span className="text-[13px] text-fg-muted">InlineAlert compact: one line beside a button, no box.</span>
+            </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
           <Card className="mt-4 flex flex-col gap-3">
@@ -441,6 +446,12 @@ export default function CssLibrary() {
               </span>
             </div>
           </div>
+          <Card className="mt-4 flex flex-col gap-4" data-testid="css-lib-nested">
+            <p className="font-semibold">An EmptyState inside a Card</p>
+            <EmptyState title="Drawn flat: no box inside a box" icon={Inbox}>
+              Glass inside glass (an empty state, a card or a mos-liquid panel) loses its fill, rim, shadow and shine.
+            </EmptyState>
+          </Card>
         </Section>
 
         <Section

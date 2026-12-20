@@ -55,6 +55,9 @@ export function ActionForm({
     if (resetOnSuccess && state.ok) ref.current?.reset();
     if (state.ok) succeeded.current?.(state);
   }, [state, resetOnSuccess]);
+  // A form that is only a button (Pause, Check now) sits in a row with other things: its result
+  // goes beside the button as one short line, so the row keeps its shape.
+  const lone = !children && !bar && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;
   return (
     <form
       id={id}
@@ -64,43 +67,55 @@ export function ActionForm({
         const data = new FormData(event.currentTarget);
         startTransition(() => formAction(data));
       }}
-      className={className ?? "flex flex-col gap-4"}
+      className={className ?? (lone ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-4")}
     >
-      {state.stepUp ? (
-        <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
-          <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
-            Confirm it&apos;s you
-          </a>
-        </InlineAlert>
-      ) : state.error ? (
-        <InlineAlert tone="danger" title={state.error}>
-          {state.details?.length ? (
-            <ul className="list-disc pl-5">
-              {state.details.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          ) : null}
-        </InlineAlert>
-      ) : null}
-      {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
-      {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
-      {children}
-      {(() => {
-        const button = (
+      {lone ? (
+        <>
           <Button type="submit" variant={variant} disabled={pending}>
             {pending ? pendingLabel : submitLabel}
           </Button>
-        );
-        return bar ? (
-          <StepBar start={bar.start}>
-            {bar.end}
-            {button}
-          </StepBar>
-        ) : (
-          <div>{button}</div>
-        );
-      })()}
+          {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
+          {state.ok ? <InlineAlert compact tone="success" title={state.ok} /> : null}
+        </>
+      ) : (
+        <>
+          {state.stepUp ? (
+            <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
+              <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
+                Confirm it&apos;s you
+              </a>
+            </InlineAlert>
+          ) : state.error ? (
+            <InlineAlert tone="danger" title={state.error}>
+              {state.details?.length ? (
+                <ul className="list-disc pl-5">
+                  {state.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </InlineAlert>
+          ) : null}
+          {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
+          {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
+          {children}
+          {(() => {
+            const button = (
+              <Button type="submit" variant={variant} disabled={pending}>
+                {pending ? pendingLabel : submitLabel}
+              </Button>
+            );
+            return bar ? (
+              <StepBar start={bar.start}>
+                {bar.end}
+                {button}
+              </StepBar>
+            ) : (
+              <div>{button}</div>
+            );
+          })()}
+        </>
+      )}
     </form>
   );
 }

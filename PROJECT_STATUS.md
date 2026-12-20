@@ -1980,6 +1980,13 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
   - Demo orders: the first one always carries a part refund, so no brand's demo shows a refund-free shop (`commerce/demo.py`; this also ends a rare CI failure in `test_commerce_import.py`).
   - Verified: CI green on the merged head (API, web, browser specs). Not done: the gaps card has unit tests but no browser spec; previews do not show attached pictures.
 
+- **Bug sweep, 23 testers (2026-12-20, branch claude/project-thread-c1l8j2).** 23 test agents covered the whole app against a local stack and found 296 problems, grouped by cause in the project files (`bug-sweep/bug-list.md`). Fixed in three PRs, one after another:
+  - Batch 1 (PR #435): crashes from odd input (budget pacing overflow, unknown time zone, huge numbers, overlong text, bad versions), money commas, error reasons kept in plain words, forms that lost data behind "More options", audit log newest first and readable, your own approvals no longer offer Approve.
+  - Batch 2: pages hide changes a role may not make (`lib/roles.ts` mirrors the API matrix, tested against it); only real ISO 4217 currencies; brand time zone on more pages; repeating a far-ahead campaign asks for a start day; Results no longer offers money numbers it cannot work out; contact tags split on commas; export download, step-up return and plain words fixes.
+  - Batch 3: tabs and long titles fit a phone, an alert inside a card is a line not a box, photo shoot and listing use theme tokens, /css-lib fits a phone.
+  - Not done (need a migration or overlap other open PRs): one-day strategy (DB check), Sales vs Money windows and ₹/$ mixing (#427), email draft cancel (#405), broadcast counts, bordered list items inside cards, landing page overflow at 768 px.
+  - Verified: unit 1801 and integration 1713 passed locally (one local-only bootstrap test needs the base database); web 107 files / 594 tests, eslint, tsc; phone width checked at 390 px on 14 pages and /css-lib.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

@@ -13,7 +13,7 @@ the Action Gateway for it:
   (``marketing_review.make``, as ``POST .../weekly-reviews``); once per brand and week.
 - ``approval_digest``: the person's own daily email of what waits for their approval
   (``notices.digest.queue``, backlog I.1.3): made only when something waits, once a day, and
-  sent only if the gateway allows ``notify.approval_digest``; the connector worker sends it.
+  sent only if the gateway allows ``email.approval_digest``; the connector worker sends it.
 
 Each kind names the permission that its manual route needs; creating, changing or running a
 task of that kind needs it, and the person it runs as must still have it when it runs. It

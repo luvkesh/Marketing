@@ -50,7 +50,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | integration.connect | | | never (always human, §4) |
 | integration.revoke | | | never (always human, §4) |
 | integration.crm_sync | | | creates or updates at most 100 scored leads in the brand's HubSpot or Zoho CRM, matched by email, only contacts with a current email opt-in and not suppressed (growth EG.5); no customer sees it; asked as the person who sent it |
-| notify.approval_digest | | | the daily approval digest to one member of the team (backlog I.1.3): asked only by that person's own schedule, never by an agent (always-human in the catalogue); it lists what waits for them (never what they asked for themselves) with links that decide nothing; sent by the platform's own sender, so it needs no integration of the brand; a pause or a policy rule holds it like any action |
+| email.approval_digest | | | the daily approval digest to one member of the team (backlog I.1.3): asked only by that person's own schedule, never by an agent (always-human in the catalogue); it lists what waits for them (never what they asked for themselves) with links that decide nothing; sent by the platform's own sender, so it needs no integration of the brand; a pause or a policy rule holds it like any action |
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
@@ -124,7 +124,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | calendar.plan_month | executive_strategy | planning.write |
 | integration.connect, integration.revoke | governance | integrations.manage |
 | integration.crm_sync (asked as the person who sent the leads; growth EG.5) | analytics | contacts.manage |
-| notify.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.3) | governance | approvals.decide |
+| email.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.3) | governance | approvals.decide |
 
 Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.
 

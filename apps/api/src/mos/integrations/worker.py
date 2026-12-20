@@ -342,7 +342,7 @@ async def send_notice(
     *,
     recipient: str,
 ) -> BatchSent:
-    """Sends one allowed notice to a member of the team (``notify.approval_digest``,
+    """Sends one allowed notice to a member of the team (``email.approval_digest``,
     backlog I.1.3) through the platform's own sender, once. The person's address is given
     for this call only: it is not in the request, the stored answer or the audit log."""
     request_id = _request_id(token)

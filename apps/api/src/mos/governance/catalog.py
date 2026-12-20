@@ -211,7 +211,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         # account. Seen by no customer; it holds what waits for that person and links that
         # decide nothing by themselves.
         ActionType(
-            "notify.approval_digest",
+            "email.approval_digest",
             frozenset({"governance"}),
             "approvals.decide",
             needs_integration=False,

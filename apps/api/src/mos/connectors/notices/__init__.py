@@ -8,7 +8,7 @@ deployment, set by the operator (``MOS_NOTICE_EMAIL_FROM`` and its region), and 
 credential in the vault (Amazon SES is called with the process's own AWS role).
 
 It is reached only through the Action Gateway: the connector worker (``send_notice``)
-redeems an execution token for an allowed ``notify.approval_digest`` and gives the notice
+redeems an execution token for an allowed ``email.approval_digest`` and gives the notice
 here once. The words come from the approved action's own payload, so what goes out is what
 the gateway decided on. The person's address is given for the one call and is never part of
 the request or the audit log.
@@ -35,7 +35,7 @@ from botocore.exceptions import (
 from mos.connectors.amazon_ses import AwsClients, Clients
 from mos.connectors.sdk import ApprovedAction, MessageResult, PermanentError, RateLimitedError
 
-ACTION: Final = "notify.approval_digest"
+ACTION: Final = "email.approval_digest"
 MAX_SUBJECT: Final = 200
 MAX_TEXT: Final = 20_000
 # SES refusals that say "later", not "never".

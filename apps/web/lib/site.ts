@@ -156,8 +156,11 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * "should be replaced by a video that explain a lot more"; of the first, silent cut: "too
  * slow and has no audio. Add background music and commentary"; of the first voice: "toooooo
  * robotic. It needs to be warm and natural"; of the second: "the voice is good... But add
- * more expressions and excitement to it. It's marketing!"; and of the picture: "a bit -
- * low-res"). It was recorded from the app itself on the demo business Sunrise Holidays. A
+ * more expressions and excitement to it. It's marketing!"; of the picture: "a bit -
+ * low-res"; and once the app had its new look: "use the revised interface as per actual. We
+ * have a better calendar interface!"). It was recorded from the app itself on the demo
+ * business Sunrise Holidays, the last time on the day in `recorded`: record the picture
+ * again after any visible change to the screens it shows. A
  * warm, lively voice talks over quiet music, and each part's short words are written on the
  * picture, so it also works with the sound off, which is how it starts. `mp4` is the sharp
  * file, `width` by `height`, for wide screens; `small` is a lighter copy for phones, which
@@ -179,7 +182,7 @@ export const VIDEO_TOUR = {
   width: 1920,
   height: 1200,
   seconds: 36,
-  recorded: "2026-12-19",
+  recorded: "2026-12-20",
   parts: [
     {
       start: 0,

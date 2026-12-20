@@ -73,6 +73,9 @@ export function decidedMessage(value: string | string[] | undefined): string | n
   if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
   if (v === "rejected") return "Rejected. It will not go ahead.";
   if (v === "digest-on") return "Done. You will get an email on each day that something waits for you.";
+  if (v === "whatsapp-on") return "Done. You will get a WhatsApp message on each day that something waits for you.";
+  if (v === "number-saved") return "Your WhatsApp number is saved. Choose a time to turn the daily message on.";
+  if (v === "number-removed") return "Your WhatsApp number is removed. No more messages will go to it.";
   const together = /^together-(\d{1,2})$/.exec(v ?? "");
   if (together) {
     const n = Number(together[1]);

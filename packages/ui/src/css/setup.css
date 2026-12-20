@@ -125,15 +125,10 @@
     padding: 2rem 2.25rem;
   }
 }
-.mos-question[data-stacked]::after {
-  content: "";
-  position: absolute;
-  inset: 0 18px -14px;
-  z-index: -2;
-  border-radius: 30px;
-  background: color-mix(in srgb, var(--mos-surface-raised) 55%, transparent);
-  border: 1px solid var(--mos-liquid-rim);
-  box-shadow: var(--mos-shadow-sm);
+/* A main question card: a little more lift than the cards below it. (A second sheet drawn
+   behind it read as a doubled, offset border on glass, so there is none.) */
+.mos-question[data-stacked] {
+  box-shadow: var(--mos-shadow-sm), 0 24px 48px -28px rgb(4 60 42 / 0.28);
 }
 .mos-question + .mos-question {
   animation-delay: 80ms;
@@ -382,6 +377,38 @@
   font-size: 16px;
   line-height: 1;
 }
+/* A tick box inside a chip, for a yes/no chip ("This is our own website"): an empty box until the
+   chip's checkbox is ticked, then an emerald box with a white tick. Never a picture of a tick. */
+.mos-chip-box {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 0.35rem;
+  border: 1.5px solid color-mix(in srgb, var(--mos-text) 40%, transparent);
+  background: var(--mos-surface);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.mos-chip-box::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.6rem;
+  margin-top: -0.12rem;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 150ms ease;
+}
+.mos-chip:has(:checked) .mos-chip-box {
+  border-color: #07704d;
+  background: #07704d;
+}
+.mos-chip:has(:checked) .mos-chip-box::after {
+  transform: rotate(45deg) scale(1);
+}
 /* The ghost chip that opens "add your own". */
 .mos-chip[data-add] {
   border-style: dashed;
@@ -409,51 +436,15 @@
 
 /* --- Slider -------------------------------------------------------------------------------- */
 
+/* The setup kit's slider: the liquid glass mos-range look (styles.css), set by --at (0 to 1). */
 .mos-stops {
-  --fill: 50%;
+  --at: 0.5;
   width: 100%;
   height: 2.5rem;
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
   cursor: pointer;
-}
-.mos-stops::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
-}
-.mos-stops::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0a7d56, #2fb985 calc(var(--fill) * 0.8), #d4a73a var(--fill), var(--mos-border) var(--fill));
-}
-.mos-stops::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 34px;
-  height: 34px;
-  margin-top: -14px;
-  border-radius: 999px;
-  border: 0;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1.5px #d4a73a,
-    0 4px 14px rgb(0 0 0 / 0.22);
-}
-.mos-stops::-moz-range-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 0;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1.5px #d4a73a,
-    0 4px 14px rgb(0 0 0 / 0.22);
-}
-.mos-stops:focus-visible {
-  outline: 3px solid var(--mos-focus);
-  outline-offset: 4px;
-  border-radius: 12px;
 }
 /* The value, in a small bubble above the thumb. */
 .mos-stops-value {
@@ -516,8 +507,10 @@
 .mos-step-bar.mos-bar {
   background: color-mix(in srgb, var(--mos-surface-raised) 82%, transparent);
 }
+/* On a phone the bar sits at the end of the step: floating, it covered the fields above it. */
 @media (max-width: 639px) {
   .mos-step-bar {
+    position: static;
     border-radius: 24px;
   }
 }
@@ -553,12 +546,15 @@
 }
 
 /* Pictures circling a centre piece on dashed rings, like a solar system. */
+/* The pictures sit on the outer ring, half outside it: the margin keeps them inside the card. */
 .mos-orbit {
-  --size: 20rem;
+  --size: clamp(13rem, 24vw, 18rem);
+  --item: 52px;
   position: relative;
+  flex: none;
   width: var(--size);
   height: var(--size);
-  margin-inline: auto;
+  margin: calc(var(--item) / 2 + 4px) auto;
 }
 .mos-orbit::before,
 .mos-orbit::after {
@@ -604,9 +600,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
+  width: var(--item);
+  height: var(--item);
+  margin: calc(var(--item) / -2) 0 0 calc(var(--item) / -2);
   transform: rotate(var(--angle)) translateY(calc(var(--size) / -2)) rotate(calc(var(--angle) * -1));
 }
 .mos-orbit-item > * {
@@ -620,12 +616,8 @@
 }
 @media (max-width: 639px) {
   .mos-orbit {
-    --size: 14rem;
-  }
-  .mos-orbit-item {
-    width: 40px;
-    height: 40px;
-    margin: -20px 0 0 -20px;
+    --size: 13rem;
+    --item: 40px;
   }
 }
 
@@ -725,4 +717,23 @@
   .mos-chip {
     transition: none;
   }
+}
+
+/* Stands in for a picture from another site that the browser could not load (SitePicture). */
+.mos-picture-missing {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 4.5rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--color-fg-muted) 45%, transparent);
+  background: color-mix(in srgb, var(--color-fg-muted) 8%, transparent);
+  color: var(--color-fg-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
 }

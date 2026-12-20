@@ -18,8 +18,9 @@ once, with the same robots.txt rules and limits as any page), and records what i
 Every item names the page it came from. A scan is compared with the brand's previous one
 (``changes``: what was added or removed, and the texts that changed), so a person sees what
 changed on the site since. Nothing found here is brand knowledge: it is shown for a person
-to pick what to keep (``keep``). Reading public pages changes nothing outside, so this is not an
-Action Gateway action. Every scan is audited.
+to pick what to keep (``keep``). During setup a finished scan also asks the business profiler
+for setup answers (``mos.research.business_drafts``). Reading public pages changes nothing
+outside, so this is not an Action Gateway action. Every scan is audited.
 """
 
 import colorsys
@@ -44,7 +45,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.money import to_minor
 from mos.core.storage import ObjectStore
 from mos.outbox import service as outbox
-from mos.research import brand_facts
+from mos.research import brand_facts, business_drafts
 from mos.research import service as svc
 from mos.research.brand_facts import BrandFacts, FactsError
 from mos.research.fetch import MAX_BYTES, FetchRefusedError, FetchUnavailableError, PageFetcher
@@ -398,6 +399,8 @@ async def scan(
                 "changed": sorted(row.changes or {}),
             },
         )
+        # During setup, the AI team writes the setup answers from the same pages.
+        await business_drafts.after_scan(session, ctx, row)
         return row
 
 

@@ -33,7 +33,7 @@ export {
   StepBar,
   StepRail,
 } from "./setup";
-export { ChipInput, RangeChoice } from "./setup-client";
+export { ChipInput, RangeChoice, SitePicture } from "./setup-client";
 export { Skeleton } from "./skeleton";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Term } from "./term";

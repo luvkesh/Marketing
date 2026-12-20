@@ -1,0 +1,348 @@
+/*
+ * "How it works": the eight-step journey from setup to results, and each channel's row of
+ * step dots (apps/web/components/flow-map.tsx, used on the How it works page and on Home).
+ * Pictures first, few words. A dot always carries its state in words too (title and a
+ * visually hidden label), never by colour alone. Brand colours come from [data-channel]
+ * in calendar.css (--cal-c).
+ */
+
+/* The journey: 3D pictures on a dotted road. */
+.mos-flow-road {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.mos-flow-road::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(var(--flow-art, 88px) / 2);
+  border-top: 3px dotted color-mix(in srgb, var(--mos-accent) 45%, transparent);
+}
+.mos-flow-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mos-flow-stop img {
+  width: var(--flow-art, 88px);
+  height: var(--flow-art, 88px);
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.16));
+}
+.mos-flow-stop-label {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.mos-flow-stop-hint {
+  font-size: 12px;
+  color: var(--mos-text-muted);
+}
+.mos-flow-road[data-size="small"] {
+  --flow-art: 44px;
+}
+.mos-flow-road[data-size="small"] .mos-flow-stop-label {
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .mos-flow-road:not([data-size="small"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 1rem;
+    --flow-art: 64px;
+  }
+  .mos-flow-road:not([data-size="small"])::before {
+    display: none;
+  }
+  .mos-flow-road[data-size="small"] {
+    --flow-art: 30px;
+  }
+  .mos-flow-road[data-size="small"] .mos-flow-stop-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mos-flow-road:not([data-size="small"]) .mos-flow-stop img {
+    animation: mos-flow-bob 4s ease-in-out infinite;
+  }
+  .mos-flow-road:not([data-size="small"]) .mos-flow-stop:nth-child(2n) img {
+    animation-delay: -2s;
+  }
+}
+@keyframes mos-flow-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* A step's state. */
+.mos-flow-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mos-flow-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mos-flow-dot {
+  --dot: 26px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 999px;
+}
+.mos-flow-dot svg {
+  width: 55%;
+  height: 55%;
+}
+.mos-flow-dot[data-state="live"] {
+  background: var(--mos-success);
+  color: var(--mos-surface);
+}
+.mos-flow-dot[data-state="practice"] {
+  border: 3px solid var(--mos-info);
+  color: var(--mos-info);
+}
+.mos-flow-dot[data-state="you"] {
+  background: var(--mos-warning);
+  color: var(--mos-surface);
+}
+.mos-flow-dot[data-state="none"] {
+  border: 3px dashed color-mix(in srgb, var(--mos-text-muted) 55%, transparent);
+}
+.mos-flow-dot[data-state="todo"] {
+  background: color-mix(in srgb, var(--mos-text-muted) 14%, transparent);
+  border: 2px solid color-mix(in srgb, var(--mos-text-muted) 60%, transparent);
+  color: var(--mos-text-muted);
+}
+
+/* The map: one row per channel; a row opens to its journey. */
+.mos-flow-map {
+  border-radius: 22px;
+  overflow: hidden;
+}
+.mos-flow-head,
+.mos-flow-row > summary {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1.7fr) repeat(8, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  padding: 0.7rem 1rem;
+}
+.mos-flow-head {
+  border-bottom: 1px solid var(--mos-border);
+}
+.mos-flow-head img {
+  width: 32px;
+  height: 32px;
+}
+.mos-flow-row {
+  border-bottom: 1px solid var(--mos-border);
+}
+.mos-flow-row:last-child {
+  border-bottom: 0;
+}
+.mos-flow-row > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 60px;
+}
+.mos-flow-row > summary::-webkit-details-marker {
+  display: none;
+}
+.mos-flow-row > summary:hover,
+.mos-flow-row[open] > summary {
+  background: var(--mos-accent-soft);
+}
+.mos-flow-row > summary:focus-visible {
+  outline: 3px solid var(--mos-focus);
+  outline-offset: -3px;
+}
+.mos-flow-channel {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.mos-flow-channel-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.mos-flow-channel-name small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mos-text-muted);
+}
+.mos-flow-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #ffffff;
+  background: var(--cal-c, var(--mos-surface-muted));
+}
+.mos-flow-logo svg {
+  width: 21px;
+  height: 21px;
+}
+.mos-flow-logo[data-channel="reddit"] {
+  --cal-c: #ff4500;
+}
+.mos-flow-logo[data-channel="x"] {
+  color: var(--mos-surface);
+}
+.mos-flow-logo[data-art] {
+  background: none;
+}
+.mos-flow-logo[data-art] img {
+  width: 38px;
+  height: 38px;
+}
+@media (max-width: 700px) {
+  .mos-flow-head,
+  .mos-flow-row > summary {
+    grid-template-columns: minmax(0, 1fr) repeat(8, 22px);
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
+  }
+  .mos-flow-head img,
+  .mos-flow-row .mos-flow-dot {
+    --dot: 20px;
+    width: 20px;
+    height: 20px;
+  }
+  .mos-flow-row .mos-flow-dot[data-state="practice"],
+  .mos-flow-row .mos-flow-dot[data-state="none"] {
+    border-width: 2px;
+  }
+  .mos-flow-logo,
+  .mos-flow-logo[data-art] img {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .mos-flow-logo svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mos-flow-channel-name small {
+    display: none;
+  }
+}
+
+/* An open row: the channel's journey as picture cards. */
+.mos-flow-detail {
+  padding: 1.25rem 1rem 1.5rem;
+  background: var(--mos-accent-soft);
+}
+.mos-flow-cards {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 1000px) {
+  .mos-flow-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  .mos-flow-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mos-flow-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  padding: 0.9rem 0.6rem;
+  border-radius: 18px;
+  border: 2px solid var(--mos-border);
+  background: var(--mos-surface-raised);
+}
+.mos-flow-card img {
+  width: 52px;
+  height: 52px;
+}
+.mos-flow-card .mos-flow-dot {
+  --dot: 22px;
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+}
+.mos-flow-card-label {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.mos-flow-card-words {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--mos-text-muted);
+}
+.mos-flow-card[data-state="live"] {
+  border-color: var(--mos-success);
+}
+.mos-flow-card[data-state="practice"] {
+  border-color: var(--mos-info);
+}
+.mos-flow-card[data-state="you"] {
+  border-color: var(--mos-warning);
+}
+.mos-flow-card[data-state="none"],
+.mos-flow-card[data-state="todo"] {
+  border-style: dashed;
+}
+.mos-flow-card[data-state="none"] img {
+  opacity: 0.45;
+}
+.mos-flow-golive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mos-flow-golive img {
+  width: 36px;
+  height: 36px;
+}
+
+/* Channels with no flow yet. */
+.mos-flow-later {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.mos-flow-later > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px dashed var(--mos-border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mos-text-muted);
+}

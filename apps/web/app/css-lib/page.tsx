@@ -24,6 +24,8 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandMark } from "@/components/brand-mark";
+import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Design library" };
@@ -453,6 +455,32 @@ export default function CssLibrary() {
                 <span>data-tone=&quot;danger&quot;</span>
               </span>
             </article>
+          </div>
+        </Section>
+        <Section
+          id="flow"
+          title="How it works"
+          intro="The journey from setup to results: 3D pictures on a dotted road, a dot for each step's state, and a row per channel that opens to its journey. The How it works page and Home use them."
+        >
+          <div className="flex flex-col gap-6">
+            <FlowRoad />
+            <FlowRoad small />
+            <FlowKey />
+            <FlowMap
+              rows={flowRows([
+                { channel: "instagram", data_realm: "live", status: "connected" },
+                { channel: "whatsapp", data_realm: "demo", status: "connected" },
+              ]).slice(0, 7)}
+              base="#flow"
+              open="instagram"
+            />
+            <FlowLater />
+            <code className="font-mono text-[12px] text-fg-muted">
+              mos-flow-road (data-size=small) · mos-flow-stop · mos-flow-stop-label · mos-flow-stop-hint · mos-flow-key ·
+              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-head · mos-flow-row ·
+              mos-flow-channel · mos-flow-channel-name · mos-flow-logo (data-channel, data-art) · mos-flow-detail ·
+              mos-flow-cards · mos-flow-card · mos-flow-card-label · mos-flow-card-words · mos-flow-golive · mos-flow-later
+            </code>
           </div>
         </Section>
       </main>

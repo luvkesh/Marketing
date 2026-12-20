@@ -8,6 +8,7 @@
 @import "./css/calendar.css";
 @import "./css/figures.css";
 @import "./css/best-time.css";
+@import "./css/flow.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */

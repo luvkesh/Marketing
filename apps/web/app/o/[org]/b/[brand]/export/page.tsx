@@ -29,7 +29,7 @@ export default async function DataExportPage({
   const header = (
     <PageHeader
       title="Export and deletion"
-      description="Download everything this organization holds in Super Grow OS, or delete the organization and its data."
+      description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
     />
   );
   if (!EXPORT_ROLES.includes(role)) {

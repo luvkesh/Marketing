@@ -443,7 +443,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Audit */
+        /**
+         * List Audit
+         * @description Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
+         *     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
+         *     the history wants on its first page.
+         */
         get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
         put?: never;
         post?: never;
@@ -12640,6 +12645,8 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Next After Seq */
             next_after_seq: number | null;
+            /** Next Before Seq */
+            next_before_seq?: number | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -32887,6 +32894,8 @@ export interface operations {
             query?: {
                 after_seq?: number;
                 limit?: number;
+                newest_first?: boolean;
+                before_seq?: number | null;
             };
             header?: never;
             path: {

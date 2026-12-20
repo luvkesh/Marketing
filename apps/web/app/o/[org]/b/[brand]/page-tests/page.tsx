@@ -169,7 +169,7 @@ function NewTest({
             <Input id="pt-effect" name="effect" inputMode="decimal" defaultValue="1" required />
           </Field>
         </div>
-        <Disclosure label="More options" openLabel="Fewer options">
+        <Disclosure keepMounted label="More options" openLabel="Fewer options">
           <div className="flex flex-wrap gap-3 pt-2">
             <Field id="pt-days" label="Longest run (days)">
               <Input id="pt-days" name="max_days" type="number" min={7} max={90} defaultValue={28} />

@@ -181,7 +181,7 @@ class Settings(BaseSettings):
     # nothing is sent in staging and production; local and CI record notices instead.
     notice_email_from: str | None = None
     notice_email_region: str | None = None
-    notice_email_name: str = "Super Grow OS"
+    notice_email_name: str = "AutoGrow X"
     notice_email_configuration_set: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.

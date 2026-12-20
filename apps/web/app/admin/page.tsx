@@ -59,7 +59,7 @@ export default async function PlatformAdmin({
     <main className="mx-auto max-w-6xl px-4 py-8" data-page-art="" style={pageArtStyle("building")}>
       <PageHeader
         title="Businesses"
-        description="Every business on Super Grow OS. Open one to see its people, plan, usage, costs and audit trail, or to suspend it. Every change you make is recorded in that business's own audit log with your reason."
+        description="Every business on AutoGrow X. Open one to see its people, plan, usage, costs and audit trail, or to suspend it. Every change you make is recorded in that business's own audit log with your reason."
       />
       <section aria-label="At a glance" className="mb-6 flex flex-wrap gap-3">
         {(

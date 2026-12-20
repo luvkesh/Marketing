@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <div className="flex items-center gap-3">
             <Link href="/admin" className="inline-flex items-center gap-2 font-semibold">
               <Art name="shield-check" size={28} small eager />
-              Super Grow OS admin
+              AutoGrow X admin
             </Link>
             <Badge tone="warning">Operator only</Badge>
           </div>

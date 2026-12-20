@@ -19,7 +19,7 @@ const SIDES = {
     "inset-y-0 right-0 h-full w-[min(100vw,28rem)] border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
   left: "inset-y-0 left-0 h-full w-[min(100vw,20rem)] border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85vh] rounded-t-xl border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+    "inset-x-0 bottom-0 max-h-[85vh] rounded-t-[28px] border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
 } as const;
 
 export function SheetContent({
@@ -41,7 +41,7 @@ export function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-y-auto border-border bg-surface-raised text-fg shadow-lg",
+          "mos-liquid fixed z-50 flex flex-col gap-4 overflow-y-auto text-fg shadow-lg",
           "ease-soft data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-250",
           SIDES[side],
           className,
@@ -50,7 +50,7 @@ export function SheetContent({
       >
         {children}
         <SheetPrimitive.Close
-          className="absolute top-3.5 right-3.5 inline-flex size-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-muted hover:text-fg"
+          className="absolute top-3.5 right-3.5 inline-flex size-8 items-center justify-center rounded-full text-fg-muted transition-colors duration-150 hover:bg-surface-muted hover:text-fg"
           aria-label={closeLabel}
         >
           <XIcon aria-hidden="true" className="size-4" />

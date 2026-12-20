@@ -106,14 +106,14 @@ export function AppShell({
   const org = `/o/${base.split("/")[2] ?? ""}`;
   const others = brands.filter((b) => b.id !== brand.id);
   const waitingText = waitingLabel(waiting);
-  // The page's 3D picture, shown beside its title and in its empty states (globals.css).
+  // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
 
   const brandBlock = (narrow: boolean) => (
     <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-semibold text-accent-fg shadow-xs"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#10a36f] via-[#07704d] to-[#c9962b] text-[15px] font-semibold text-white shadow-sm"
       >
         {brand.name.slice(0, 1).toUpperCase()}
       </span>
@@ -156,7 +156,7 @@ export function AppShell({
       >
         <aside
           aria-label="Menu"
-          className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border bg-surface px-3 py-4 lg:flex"
+          className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border/60 px-3 py-4 lg:flex"
         >
           {brandBlock(compact)}
           {demo ? (
@@ -188,7 +188,7 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-muted px-4 sm:px-6 lg:px-8">
+          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-8">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <Button
                 type="button"
@@ -234,7 +234,7 @@ export function AppShell({
                 >
                   <Inbox aria-hidden="true" />
                   {waitingText ? (
-                    <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-fg">
+                    <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
                       {waitingText}
                     </span>
                   ) : null}

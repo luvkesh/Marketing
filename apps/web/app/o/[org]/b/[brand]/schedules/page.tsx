@@ -17,6 +17,7 @@ import {
   RUN_STATUS,
   type Run,
   runSentence,
+  scheduleInWords,
   type Task,
   TASK_STATUS,
   taskSettings,
@@ -170,7 +171,7 @@ function TaskCard({
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {t.data_realm === "test" ? <Badge tone="warning">Test data</Badge> : null}
         </div>
-        <p className="text-[13px]">Runs {t.schedule}</p>
+        <p className="text-[13px]">Runs {scheduleInWords(t.schedule, t.timezone)}</p>
         {t.status === "active" ? (
           <p className="text-[13px] text-fg-muted">Next run {when(t.next_run_at, t.timezone)}</p>
         ) : null}

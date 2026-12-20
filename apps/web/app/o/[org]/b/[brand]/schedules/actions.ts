@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { DEFAULT_PAUSE_REASON, runSentence, taskPayload } from "@/lib/scheduled-tasks";
+import { DEFAULT_PAUSE_REASON, runSentence, scheduleInWords, taskPayload } from "@/lib/scheduled-tasks";
 
 const brandBase = (org: string, brand: string) => `/o/${org}/b/${brand}`;
 const page = (org: string, brand: string) => `${brandBase(org, brand)}/schedules`;
@@ -24,7 +24,7 @@ export async function createTask(org: string, brand: string, _prev: FormState, f
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  return { ok: `Scheduled: “${result.data.title}” runs ${result.data.schedule}.` };
+  return { ok: `Scheduled: “${result.data.title}” runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
 }
 
 export async function pauseTask(
@@ -51,7 +51,7 @@ export async function resumeTask(org: string, brand: string, task: string): Prom
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  return { ok: `Resumed. It runs ${result.data.schedule}.` };
+  return { ok: `Resumed. It runs ${scheduleInWords(result.data.schedule, result.data.timezone)}.` };
 }
 
 export async function runTask(org: string, brand: string, task: string): Promise<FormState> {

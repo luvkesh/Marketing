@@ -39,3 +39,8 @@ line-length = 110
 [tool.mypy]
 strict = true
 ignore_missing_imports = true
+
+[tool.uv]
+# misaki pulls in this spaCy add-on; it is not needed and breaks loading with current torch
+# (voice/README.md in the project files).
+override-dependencies = ["spacy-curated-transformers; sys_platform == 'never'", "curated-transformers; sys_platform == 'never'"]

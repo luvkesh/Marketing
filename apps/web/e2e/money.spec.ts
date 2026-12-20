@@ -74,9 +74,9 @@ test("money: on sample data every number names its model and window, and real nu
   // Profit by campaign: the sample spend is on the account's own campaign, in no campaign of ours.
   const byCampaign = page.getByRole("region", { name: "Profit by campaign" });
   await expect(byCampaign.getByText("Demo data").first()).toBeVisible();
-  await expect(byCampaign.getByRole("rowheader", { name: /^Ads not in a campaign/ })).toBeVisible();
+  await expect(byCampaign.getByText("Ads not in a campaign", { exact: true })).toBeVisible();
   await expect(byCampaign.getByTestId("campaign-line").first()).toContainText(/₹[\d,]+\.\d\d/);
-  await expect(byCampaign.getByTestId("campaign-profit").first()).toContainText("These ads belong to no campaign");
+  await expect(byCampaign.getByTestId("campaign-line").first()).toContainText("These ads belong to no campaign");
   await byCampaign.getByRole("link", { name: "First visit" }).click();
   await page.waitForURL(/model=first_touch/);
   await expect(page.getByRole("region", { name: "Profit by campaign" }).getByText("First visit", { exact: true })).toHaveAttribute(

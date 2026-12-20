@@ -186,3 +186,19 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
   }
   return `${out.join("\r\n")}\r\n`;
 }
+
+/**
+ * How long to draw "now" and "before" as bars (percent of the larger): only for two numbers
+ * that are both there and not negative. A drawing aid, not a number shown.
+ */
+export function shares(
+  now: { status: string; value?: string | null },
+  before: { status: string; value?: string | null },
+): { now: number; before: number } | null {
+  if (now.status !== "ok" || before.status !== "ok" || now.value == null || before.value == null) return null;
+  const a = Number(now.value);
+  const b = Number(before.value);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b < 0 || Math.max(a, b) === 0) return null;
+  const top = Math.max(a, b);
+  return { now: Math.round((a / top) * 100), before: Math.round((b / top) * 100) };
+}

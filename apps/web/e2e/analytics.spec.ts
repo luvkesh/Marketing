@@ -144,13 +144,13 @@ test("analytics: Results opens on key numbers against the days before, real and 
   // Sample numbers: each tile has a value, what it was, and the change in words.
   await openPage(page, "Results");
   await expect(overview.getByText("No numbers to compare yet")).toBeVisible();
-  await overview.getByRole("link", { name: "Show sample numbers" }).click();
+  await overview.getByRole("link", { name: "Sample", exact: true }).click();
   await page.waitForURL(/sample=1/);
   const tiles = page.getByTestId("overview");
   await expect(overview.getByText("Demo data").first()).toBeVisible();
   const impressions = page.getByTestId("overview-impressions");
   await expect(impressions).toBeVisible();
-  await expect(impressions.getByText(/^was [\d,]+$/)).toBeVisible();
+  await expect(impressions.getByText(/^from [\d,]+ the 30 days before$/)).toBeVisible();
   await expect(impressions.getByTestId("change")).toContainText(/^[↑↓→] (Up [\d.]+%|Down [\d.]+%|No change)/);
   expect(await tiles.getByRole("listitem").count()).toBeGreaterThan(1);
 

@@ -51,8 +51,13 @@ from mos.model_gateway.media import (
     MediaGateway,
     MediaRoute,
     SourceImage,
+    VideoRequest,
 )
 
+# The short video offered from a picture (backlog S.5): upright, the shortest clip.
+VIDEO_SECONDS: Final = 5
+VIDEO_RESOLUTION: Final = "720p"
+VIDEO_SHAPE: Final = "9:16"
 RENDERER: Final = "photoshoot@1"
 CUTOUT_TAG: Final = "cut-out"
 PICTURE_TAG: Final = "studio-picture"
@@ -597,6 +602,17 @@ async def picture(
     licensor = served or MediaRoute(str(made_from.get("provider")), str(made_from.get("model")))
     await _license(session, ctx, gateway, licensor, asset, photo_asset, shown)
     return Made(asset, version, False, cost, gateway.currency)
+
+
+def video_price(media: MediaGateway | None) -> int | None:
+    """What a short video from a picture costs (nanos, ``VIDEO_SECONDS`` at
+    ``VIDEO_RESOLUTION``, the first video route); None where video is not turned on."""
+    if media is None or not media.video_routes:
+        return None
+    return media.video_cost(
+        media.video_routes[0],
+        VideoRequest(prompt="-", seconds=VIDEO_SECONDS, resolution=VIDEO_RESOLUTION),
+    )
 
 
 def price_of(media: MediaGateway | None, look: Look) -> tuple[int, int] | None:

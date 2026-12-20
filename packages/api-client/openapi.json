@@ -14115,6 +14115,170 @@
         "title": "CreatorOut",
         "type": "object"
       },
+      "CreditEntryOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "grant",
+              "spend"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "kind",
+          "credits",
+          "source",
+          "action",
+          "created_at"
+        ],
+        "title": "CreditEntryOut",
+        "type": "object"
+      },
+      "CreditGrantIn": {
+        "properties": {
+          "credits": {
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: they do not end.",
+            "title": "Expires At"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]+$",
+            "title": "Key",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "pack",
+              "trial",
+              "adjustment"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credits",
+          "source",
+          "key",
+          "note"
+        ],
+        "title": "CreditGrantIn",
+        "type": "object"
+      },
+      "CreditGrantOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "credits",
+          "source",
+          "key",
+          "expires_at",
+          "created_by",
+          "created_at"
+        ],
+        "title": "CreditGrantOut",
+        "type": "object"
+      },
       "CreditOut": {
         "properties": {
           "credited_minor": {
@@ -14150,6 +14314,70 @@
           "orders"
         ],
         "title": "CreditOut",
+        "type": "object"
+      },
+      "CreditsOut": {
+        "properties": {
+          "balance": {
+            "description": "Credits left over all grants that have not ended.",
+            "title": "Balance",
+            "type": "integer"
+          },
+          "grants": {
+            "description": "Soonest to end first; spent in this order.",
+            "items": {
+              "$ref": "#/components/schemas/GrantOut"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "metered": {
+            "description": "False: the organization's plan is not from the price list, so it has no credits and nothing is counted.",
+            "title": "Metered",
+            "type": "boolean"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The price list's plan (starter, growth, ...).",
+            "title": "Plan"
+          },
+          "price_list_version": {
+            "title": "Price List Version",
+            "type": "integer"
+          },
+          "prices": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Credits one action costs, by action.",
+            "title": "Prices",
+            "type": "object"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/CreditEntryOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metered",
+          "plan",
+          "balance",
+          "grants",
+          "prices",
+          "price_list_version",
+          "recent"
+        ],
+        "title": "CreditsOut",
         "type": "object"
       },
       "CriterionOut": {
@@ -18819,6 +19047,49 @@
           "message"
         ],
         "title": "GatewayReasonOut",
+        "type": "object"
+      },
+      "GrantOut": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: these credits do not end.",
+            "title": "Expires At"
+          },
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "plan",
+              "pack",
+              "trial",
+              "adjustment"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "credits",
+          "left",
+          "expires_at"
+        ],
+        "title": "GrantOut",
         "type": "object"
       },
       "GuidelineIn": {
@@ -48967,6 +49238,65 @@
           }
         ],
         "summary": "List Tenants",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/tenants/{org_id}/credits": {
+      "post": {
+        "description": "Add credits to an organization (a pack, the trial or an adjustment), recorded in its\naudit log as the platform. The same key again returns the first grant unchanged.",
+        "operationId": "grant_credits_admin_v1_tenants__org_id__credits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditGrantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditGrantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grant Credits",
         "tags": [
           "platform admin"
         ]
@@ -91202,6 +91532,55 @@
         "summary": "Cost Report",
         "tags": [
           "models"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/credits": {
+      "get": {
+        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries. For a metered organization the month's plan\ncredits are granted on the first read or spend of the month.",
+        "operationId": "get_credits_api_v1_orgs__org_id__credits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Credits",
+        "tags": [
+          "plan"
         ]
       }
     },

@@ -42,6 +42,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/tenants/{org_id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant Credits
+         * @description Add credits to an organization (a pack, the trial or an adjustment), recorded in its
+         *     audit log as the platform. The same key again returns the first grant unchanged.
+         */
+        post: operations["grant_credits_admin_v1_tenants__org_id__credits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/tenants/{org_id}/plan": {
         parameters: {
             query?: never;
@@ -8875,6 +8896,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Credits
+         * @description The organization's credits: the balance, each grant with what is left of it, the
+         *     price of each action and the latest entries. For a metered organization the month's plan
+         *     credits are granted on the first read or spend of the month.
+         */
+        get: operations["get_credits_api_v1_orgs__org_id__credits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/deletion": {
         parameters: {
             query?: never;
@@ -15151,6 +15194,72 @@ export interface components {
             /** Topics */
             topics: string[];
         };
+        /** CreditEntryOut */
+        CreditEntryOut: {
+            /** Action */
+            action: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Credits */
+            credits: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "grant" | "spend";
+            /** Source */
+            source: string | null;
+        };
+        /** CreditGrantIn */
+        CreditGrantIn: {
+            /** Credits */
+            credits: number;
+            /**
+             * Expires At
+             * @description None: they do not end.
+             */
+            expires_at?: string | null;
+            /** Key */
+            key: string;
+            /** Note */
+            note: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "pack" | "trial" | "adjustment";
+        };
+        /** CreditGrantOut */
+        CreditGrantOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Credits */
+            credits: number;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Source */
+            source: string;
+        };
         /** CreditOut */
         CreditOut: {
             /** Credited Minor */
@@ -15167,6 +15276,40 @@ export interface components {
              * @description Orders this channel or campaign had a share of.
              */
             orders: number;
+        };
+        /** CreditsOut */
+        CreditsOut: {
+            /**
+             * Balance
+             * @description Credits left over all grants that have not ended.
+             */
+            balance: number;
+            /**
+             * Grants
+             * @description Soonest to end first; spent in this order.
+             */
+            grants: components["schemas"]["GrantOut"][];
+            /**
+             * Metered
+             * @description False: the organization's plan is not from the price list, so it has no credits and nothing is counted.
+             */
+            metered: boolean;
+            /**
+             * Plan
+             * @description The price list's plan (starter, growth, ...).
+             */
+            plan: string | null;
+            /** Price List Version */
+            price_list_version: number;
+            /**
+             * Prices
+             * @description Credits one action costs, by action.
+             */
+            prices: {
+                [key: string]: number;
+            };
+            /** Recent */
+            recent: components["schemas"]["CreditEntryOut"][];
         };
         /** CriterionOut */
         CriterionOut: {
@@ -17002,6 +17145,23 @@ export interface components {
             message: string;
             /** Step */
             step: string;
+        };
+        /** GrantOut */
+        GrantOut: {
+            /** Credits */
+            credits: number;
+            /**
+             * Expires At
+             * @description None: these credits do not end.
+             */
+            expires_at: string | null;
+            /** Left */
+            left: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "plan" | "pack" | "trial" | "adjustment";
         };
         /** GuidelineIn */
         GuidelineIn: {
@@ -28977,6 +29137,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"][];
+                };
+            };
+        };
+    };
+    grant_credits_admin_v1_tenants__org_id__credits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditGrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditGrantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -48284,6 +48479,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_credits_api_v1_orgs__org_id__credits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditsOut"];
                 };
             };
             /** @description Validation Error */

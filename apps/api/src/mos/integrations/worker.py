@@ -350,7 +350,7 @@ async def send_notice(
     if request is None:
         await execution.redeem(session, ctx, tokens.key, token)
         raise ProblemError(403, "token_invalid", "execution token is not valid")
-    if request.action_type != notices.ACTION:
+    if request.action_type not in notices.ACTIONS:
         raise ProblemError(409, "not_a_notice", f"{request.action_type} is not sent as a notice")
     redeemed = await execution.redeem(session, ctx, tokens.key, token)
     action = replace(redeemed.action, recipient=recipient)

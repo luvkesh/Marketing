@@ -384,3 +384,25 @@ async def test_the_database_keeps_budgets_and_their_revisions(
                 await session.execute(text(statement), {"id": b["id"]})
         message = str(refused.value)
         assert "permission denied" in message or "violates check constraint" in message
+
+
+@pytest.mark.integration
+async def test_a_budget_says_how_fast_it_is_being_used(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    o = await org(client, test_db)
+    b = await o.owner("POST", "/budgets", MONTHLY)
+    pace = b["pace"]
+    # Nothing is held or spent yet: no forecast is made from nothing.
+    assert pace["classification"] == "forecast"
+    assert pace["status"] in ("nothing_used", "not_started")
+    assert (pace["used_percent"], pace["threshold"]) == (0, None)
+    assert pace["runs_out_on"] is None
+    assert pace["projected_used_minor"] is None
+    assert pace["days_total"] >= 28
+    # Another organization sees neither the budget nor its pace.
+    other = await org(client, test_db)
+    assert (await other.call("owner", "GET", f"/budgets/{b['id']}")).status_code == 404
+
+    retired = await o.owner("POST", f"/budgets/{b['id']}/retire", {"version": 1, "note": "done"})
+    assert (retired["current"], retired["pace"]) == (None, None)

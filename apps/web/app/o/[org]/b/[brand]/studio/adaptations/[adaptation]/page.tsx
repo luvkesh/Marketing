@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
 import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
@@ -176,6 +177,13 @@ export default async function AdaptationPage({
               </p>
             ) : null}
           </Card>
+          <PostPreview
+            brandName={brandRow.name}
+            channel={adaptation.channel}
+            format={adaptation.format}
+            copy={adaptation.copy as Record<string, string | string[]>}
+            media={adaptation.asset_version_ids.map((id) => `/o/${org}/b/${brand}/assets/versions/${id}/file`)}
+          />
           {adaptation.asset_version_ids.length ? (
             <Card className="flex flex-col gap-3">
               <h2 className="font-medium">Pictures and videos, in order</h2>

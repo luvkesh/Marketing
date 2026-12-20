@@ -12,6 +12,7 @@ import { formatMinor, toMinor } from "./money";
 
 export type Budget = components["schemas"]["BudgetOut"];
 export type BudgetWindow = components["schemas"]["WindowOut"];
+export type Pace = components["schemas"]["PaceOut"];
 export type Reservation = components["schemas"]["ReservationOut"];
 export type CampaignSpend = components["schemas"]["CampaignSpendOut"];
 export type Revision = components["schemas"]["RevisionOut"];
@@ -19,6 +20,31 @@ export type BudgetBody = components["schemas"]["BudgetIn"];
 export type BudgetChangeBody = components["schemas"]["BudgetChangeIn"];
 export type BudgetStop = components["schemas"]["BudgetStopOut"];
 export type Period = BudgetBody["period"];
+
+/**
+ * How fast the budget is going, in words: the day it runs out at this rate, or what is left
+ * on its last day. A forecast from the days so far, said as one; nothing when there is
+ * nothing to forecast from.
+ */
+export function paceLine(pace: Pace | null | undefined, w: Pick<BudgetWindow, "end" | "limit_minor">, currency: string): string | null {
+  if (!pace) return null;
+  if (pace.status === "spent") return "The limit is reached.";
+  if (pace.status === "runs_out_early" && pace.runs_out_on && pace.daily_rate_minor !== null) {
+    return `At this rate (about ${formatMinor(pace.daily_rate_minor, currency)} a day) the budget is spent by ${formatDay(pace.runs_out_on)}, before its last day, ${formatDay(dayBefore(w.end))}.`;
+  }
+  if (pace.status === "on_track" && pace.projected_used_minor !== null && pace.daily_rate_minor !== null) {
+    const left = w.limit_minor - pace.projected_used_minor;
+    return `At this rate (about ${formatMinor(pace.daily_rate_minor, currency)} a day) about ${formatMinor(Math.max(left, 0), currency)} is left on ${formatDay(dayBefore(w.end))}.`;
+  }
+  return null;
+}
+
+/** "80% used" once half, four fifths or all of the limit is used; the tone warns as it nears. */
+export function paceBadge(pace: Pace | null | undefined): { label: string; tone: Tone } | null {
+  if (!pace?.threshold) return null;
+  if (pace.threshold >= 100) return { label: "Limit reached", tone: "danger" };
+  return { label: `${pace.threshold}% used`, tone: pace.threshold >= 80 ? "warning" : "info" };
+}
 
 /** `governance.manage`: lower a limit, make a budget hard or protected, rename it. */
 export const GOVERNING_ROLES: readonly string[] = ["owner", "admin"];

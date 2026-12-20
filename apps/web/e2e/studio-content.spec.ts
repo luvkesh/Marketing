@@ -77,6 +77,11 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
   await expect(writer.getByRole("heading", { name: "LinkedIn post, version 1" })).toBeVisible();
+  // The version is also drawn as the post it will be, under the brand's name.
+  const preview = writer.getByRole("region", { name: "Preview" });
+  await expect(preview).toContainText("Roughly how it will read on LinkedIn.");
+  await expect(preview).toContainText("hill stations are a short flight away");
+  await expect(preview.getByText("#monsoon")).toBeVisible();
   await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
 

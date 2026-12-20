@@ -6,8 +6,9 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   const page = await onboard(browser, `autonomy-${Date.now()}@example.test`, "Trusting Co", "Main");
   await openPage(page, "AI permissions");
   const now = page.getByRole("region", { name: "Right now" });
-  await expect(now).toContainText("Right now for Main (the starting setting)");
+  await expect(now).toContainText("Right now for Main");
   await expect(now).toContainText("Suggest only");
+  await expect(now.getByRole("list", { name: "Always asks you first" })).toContainText("Connect an account");
   await expect(page.getByRole("region", { name: "Current levels" })).toHaveCount(0);
 
   // Every level is a tile with its own picture; the finer choices wait behind one click.
@@ -21,12 +22,12 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByRole("button", { name: "See what changes" }).click();
 
   const preview = page.getByRole("region", { name: "Preview" });
-  const publish = preview.getByRole("listitem").filter({ hasText: "Publish content" });
-  await expect(publish).toContainText("All brands · Social posts");
+  await expect(preview).toContainText("All brands · Social posts");
+  const publish = preview.getByTestId("change-group").filter({ hasText: "Publish content" });
   await expect(publish).toContainText("Suggest only");
   await expect(publish).toContainText("Do it after approval");
   await expect(publish.getByText("More freedom")).toBeVisible();
-  await expect(preview.getByRole("listitem").filter({ hasText: "Send a WhatsApp broadcast" })).toBeVisible();
+  await expect(preview.getByText("Send a WhatsApp broadcast")).toBeVisible();
 
   // The box must be ticked; then MFA step-up before anything is saved.
   await preview.getByLabel("Why the change?").fill("Pilot with approvals");
@@ -37,7 +38,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByLabel("Authentication code").fill("246810");
   await page.getByRole("button", { name: "Confirm" }).click();
   // Back on the same preview.
-  await expect(preview.getByRole("listitem").filter({ hasText: "Publish content" })).toBeVisible();
+  await expect(preview.getByText("Publish content")).toBeVisible();
   await preview.getByLabel("Why the change?").fill("Pilot with approvals");
   await preview.getByRole("checkbox").check();
   await preview.getByRole("button", { name: "Save: Ask first" }).click();
@@ -53,7 +54,7 @@ test("autonomy: raising a level shows what it unlocks and needs a second factor"
   await page.getByLabel("Kind of work", { exact: true }).selectOption({ label: "Social posts" });
   await page.getByLabel("Channel", { exact: true }).fill("instagram");
   await page.getByRole("button", { name: "See what changes" }).click();
-  await expect(preview.getByRole("listitem").filter({ hasText: "Publish content" })).toContainText("Prepare for a person");
+  await expect(preview.getByTestId("change-group").filter({ hasText: "Publish content" })).toContainText("Prepare for a person");
   await expect(preview.getByRole("checkbox")).toHaveCount(0);
   await preview.getByLabel("Why the change?").fill("Instagram needs a person");
   await preview.getByRole("button", { name: "Save: Prepare for you" }).click();

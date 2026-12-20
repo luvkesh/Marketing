@@ -98,6 +98,24 @@ export function generalLevel(
   return { level: fallback, from: "default" };
 }
 
+/**
+ * A preview's changes put together: one group per place and before/after, each with the
+ * actions it covers, so a change that moves nine actions the same way reads as one line.
+ */
+export function groupChanges<
+  C extends { action_type: string; before_behaviour: Behaviour; after_behaviour: Behaviour; unlocks: boolean },
+>(changes: readonly C[], where: (c: C) => string): { where: string; before: Behaviour; after: Behaviour; unlocks: boolean; actions: string[] }[] {
+  const groups = new Map<string, { where: string; before: Behaviour; after: Behaviour; unlocks: boolean; actions: string[] }>();
+  for (const c of changes) {
+    const place = where(c);
+    const key = `${place}|${c.before_behaviour}|${c.after_behaviour}|${c.unlocks}`;
+    const group = groups.get(key) ?? { where: place, before: c.before_behaviour, after: c.after_behaviour, unlocks: c.unlocks, actions: [] };
+    if (!group.actions.includes(c.action_type)) group.actions.push(c.action_type);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 /** Channels to suggest in the channel box (any other channel key may still be typed). */
 export const CHANNEL_SUGGESTIONS = [
   "instagram",

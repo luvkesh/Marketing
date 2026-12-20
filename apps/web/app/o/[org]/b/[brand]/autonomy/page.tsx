@@ -4,12 +4,13 @@ import { ArrowRight } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
-import { LEVEL_ART } from "@/lib/art";
+import { LEVEL_ART, actionArt } from "@/lib/art";
 import {
   BEHAVIOUR_LABEL,
   CHANNEL_SUGGESTIONS,
   LEVELS,
   generalLevel,
+  groupChanges,
   levelLabel,
   readProposal,
   scopeLabel,
@@ -25,6 +26,16 @@ import { saveLevel } from "./actions";
 
 const MANAGERS = ["owner", "admin"];
 const LEVEL_NUMBERS = [1, 2, 3, 4, 5] as const;
+
+/** An action with its own picture. */
+function ActionChip({ action }: { action: string }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm">
+      <Art name={actionArt(action)} size={24} className="shrink-0" />
+      <span>{actionName(action)}</span>
+    </span>
+  );
+}
 
 /** The level's picture, name and one line, side by side. */
 function LevelLine({ level, size = 40 }: { level: number; size?: number }) {
@@ -91,7 +102,7 @@ export default async function Autonomy({
     (s) => s.department !== null || s.channel !== null || s.action_type !== null || (s.brand_id !== null && s.brand_id !== brand),
   );
   const broadOther = overview.settings.filter((s) => !finer.includes(s));
-  const always = actionTypes.filter((a) => a.always_human).map((a) => actionName(a.key));
+  const always = actionTypes.filter((a) => a.always_human).map((a) => a.key);
   const fine = Boolean(scope?.department || scope?.channel || scope?.action_type);
   const chosenLevel = scope?.level ?? general.level;
   const preview = scope
@@ -104,7 +115,7 @@ export default async function Autonomy({
     <>
       <PageHeader
         title="AI permissions"
-        description="Choose how much your AI team does on its own. Anything public or about money always follows the most careful choice that applies."
+        description="How much your AI team does on its own."
       />
       {search.saved ? (
         <div className="mb-4">
@@ -119,56 +130,67 @@ export default async function Autonomy({
         </div>
       ) : null}
       <div className="flex max-w-4xl flex-col gap-6">
-        <Card role="region" aria-label="Right now" className="flex flex-col gap-3">
-          <h2 className="text-[13px] font-medium text-fg-muted">
-            Right now for {brandName(brand) ?? "this brand"}
-            {general.from === "organization" ? " (set for all brands)" : general.from === "default" ? " (the starting setting)" : ""}
-          </h2>
+        <Card role="region" aria-label="Right now" className="flex flex-col gap-4">
+          <h2 className="text-[13px] font-medium text-fg-muted">Right now for {brandName(brand) ?? "this brand"}</h2>
           <LevelLine level={general.level} size={56} />
-          {finer.length ? (
-            <p className="text-[13px] text-fg-muted">
-              Some work has its own choice: see &ldquo;Your choices so far&rdquo; below.
-            </p>
-          ) : null}
-          <p className="text-[13px] text-fg-muted">
-            Always waits for a person, whatever you pick: {always.length ? `${always.join(", ")}, and ` : ""}changing these
-            permissions.
-          </p>
+          {finer.length ? <p className="text-[13px] text-fg-muted">Some work has its own choice, listed below.</p> : null}
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[13px] font-medium text-fg-muted">Always asks you first</h3>
+            <ul aria-label="Always asks you first" className="flex flex-wrap gap-x-5 gap-y-2">
+              {always.map((key) => (
+                <li key={key}>
+                  <ActionChip action={key} />
+                </li>
+              ))}
+              <li>
+                <span className="inline-flex items-center gap-2 text-sm">
+                  <Art name="shield-check" size={24} className="shrink-0" />
+                  <span>Change these permissions</span>
+                </span>
+              </li>
+            </ul>
+          </div>
         </Card>
 
         {preview ? (
           <Card role="region" aria-label="Preview" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-medium">Check before you save: {scope ? levelLabel(scope.level) : ""}</h2>
-              <p className="text-[13px] text-fg-muted">
-                {scope ? scopeLabel(scope, brandName) : ""}. Nothing changes until you save below.
-              </p>
+            <div className="flex items-center gap-3">
+              {scope ? <Art name={LEVEL_ART[scope.level] ?? "bot"} size={40} className="shrink-0" /> : null}
+              <div className="flex min-w-0 flex-col">
+                <h2 className="font-medium">Check, then save: {scope ? levelLabel(scope.level) : ""}</h2>
+                <p className="text-[13px] text-fg-muted">{scope ? scopeLabel(scope, brandName) : ""}</p>
+              </div>
             </div>
             {"problem" in preview ? (
               <InlineAlert tone="danger" title={problemState(preview.problem).error ?? "This change cannot be checked."} />
             ) : (
               <>
                 {preview.found.changes.length === 0 ? (
-                  <InlineAlert tone="info" title="Nothing would change.">
-                    Other choices already decide this work, so your AI team would work exactly as it does now.
-                  </InlineAlert>
+                  <InlineAlert tone="info" title="Nothing would change." />
                 ) : (
                   <ul aria-label="What changes" className="flex flex-col divide-y divide-border/60">
-                    {preview.found.changes.map((c) => (
+                    {groupChanges(preview.found.changes, (c) => whereLabel(c, brandName, overview.settings)).map((g) => (
                       <li
-                        key={`${c.brand_id}-${c.department}-${c.channel}-${c.action_type}`}
-                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
+                        key={`${g.where}-${g.before}-${g.after}`}
+                        data-testid="change-group"
+                        className="flex flex-col gap-3 py-3 first:pt-0"
                       >
-                        <span className="flex min-w-0 flex-col">
-                          <span className="font-medium">{actionName(c.action_type)}</span>
-                          <span className="text-[13px] text-fg-muted">{whereLabel(c, brandName, overview.settings)}</span>
-                        </span>
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-fg-muted">{BEHAVIOUR_LABEL[c.before_behaviour]}</span>
+                        <span className="flex flex-wrap items-center gap-2 text-sm">
+                          <span className="text-fg-muted">{BEHAVIOUR_LABEL[g.before]}</span>
                           <ArrowRight aria-label="becomes" className="size-4 text-fg-muted" />
-                          <span className="font-medium">{BEHAVIOUR_LABEL[c.after_behaviour]}</span>
-                          {c.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
+                          <span className="font-medium">{BEHAVIOUR_LABEL[g.after]}</span>
+                          {g.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
+                          {g.where !== (scope ? scopeLabel(scope, brandName) : "") ? (
+                            <span className="text-[13px] text-fg-muted">· {g.where}</span>
+                          ) : null}
                         </span>
+                        <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {g.actions.map((a) => (
+                            <li key={a}>
+                              <ActionChip action={a} />
+                            </li>
+                          ))}
+                        </ul>
                       </li>
                     ))}
                   </ul>
@@ -185,15 +207,14 @@ export default async function Autonomy({
                     <input type="hidden" name="action_type" value={scope.action_type ?? ""} />
                     <input type="hidden" name="preview_hash" value={preview.found.preview_hash} />
                     <input type="hidden" name="raises" value={preview.found.raises ? "1" : "0"} />
-                    <Field id="reason" label="Why the change?" hint="Kept with it, so your team knows.">
+                    <Field id="reason" label="Why the change?">
                       <Input id="reason" name="reason" required minLength={3} maxLength={500} />
                     </Field>
                     {preview.found.raises ? (
                       <label className="flex items-start gap-2 text-sm">
                         <input type="checkbox" name="acknowledge" className="mt-1" required />
                         <span>
-                          I understand: your AI team will do this work with less checking by a person. Saving also asks for
-                          my sign-in code.
+                          I understand: less checking by a person. I&apos;ll confirm with my sign-in code.
                         </span>
                       </label>
                     ) : null}

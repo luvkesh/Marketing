@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LEVELS, generalLevel, levelLabel, readProposal, scopeLabel, whereLabel, words } from "@/lib/autonomy";
+import { LEVELS, generalLevel, groupChanges, levelLabel, readProposal, scopeLabel, whereLabel, words } from "@/lib/autonomy";
 
 const names = (id: string) => ({ "b-1": "Main" })[id];
 const none = { brand_id: null, department: null, channel: null, action_type: null };
@@ -57,5 +57,22 @@ describe("autonomy helpers", () => {
     expect(readProposal({ preview: "1", level: "2", channel: "google business" })).toMatchObject({ channel: "google_business" });
     expect(readProposal({ preview: "1", level: "2", channel: "insta-gram" })).toHaveProperty("problem");
     expect(readProposal({ preview: "1", level: "2", department: "<script>" })).toHaveProperty("problem");
+  });
+
+  it("puts a preview's changes that move the same way in one group", () => {
+    const change = (action_type: string, after_behaviour: "approval" | "prepare", unlocks: boolean) => ({
+      action_type,
+      before_behaviour: "advisory" as const,
+      after_behaviour,
+      unlocks,
+    });
+    const groups = groupChanges(
+      [change("content.publish", "approval", true), change("whatsapp.reply", "approval", true), change("email.send", "prepare", true)],
+      () => "All brands · Social posts",
+    );
+    expect(groups).toEqual([
+      { where: "All brands · Social posts", before: "advisory", after: "approval", unlocks: true, actions: ["content.publish", "whatsapp.reply"] },
+      { where: "All brands · Social posts", before: "advisory", after: "prepare", unlocks: true, actions: ["email.send"] },
+    ]);
   });
 });

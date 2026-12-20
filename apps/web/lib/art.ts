@@ -193,6 +193,46 @@ export const LEVEL_ART: Record<number, ArtName> = {
   5: "rocket",
 };
 
+/** The picture beside each action the AI may ask for (AI permissions), by its key. */
+export const ACTION_ART: Record<string, ArtName> = {
+  "content.publish": "megaphone",
+  "content.edit_published": "notebook-pen",
+  "content.delete": "archive",
+  "content.listing_post": "building",
+  "content.listing_hours": "alarm-clock",
+  "content.listing_photo": "images",
+  "community.reply": "message-circle",
+  "community.hide_comment": "shield-check",
+  "community.review_reply": "star",
+  "community.external_reply": "messages-square",
+  "email.send": "mail",
+  "email.test_send": "mail",
+  "email.approval_digest": "inbox",
+  "whatsapp.broadcast": "smartphone",
+  "whatsapp.template_submit": "badge-check",
+  "whatsapp.reply": "message-quote",
+  "website.content_update": "paintbrush",
+  "website.publish_new_page": "globe",
+  "website.sitemap_submit": "search",
+  "website.indexnow_notify": "bell",
+  "ads.create_campaign": "rocket",
+  "ads.pause": "circle-pause",
+  "ads.resume": "trending-up",
+  "ads.budget_change": "coins",
+  "ads.creative_swap": "palette",
+  "ads.audience_change": "users",
+  "experiment.start": "flask-conical",
+  "strategy.revise": "compass",
+  "calendar.revise_future": "calendar",
+  "calendar.plan_month": "calendar",
+  "integration.connect": "plug",
+  "integration.revoke": "key",
+  "integration.crm_sync": "contact",
+};
+
+/** An action's picture; an action added later shows sparkles. */
+export const actionArt = (key: string): ArtName => ACTION_ART[key] ?? "sparkles";
+
 /** The picture on each quality check of a draft or a site change, by the check's key. */
 export const CHECK_ART: Record<string, ArtName> = {
   prohibited_terms: "shield-check",

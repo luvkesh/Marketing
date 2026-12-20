@@ -112,7 +112,7 @@ def compare_summaries(now: commercial.Summary, before: commercial.Summary) -> li
     for key in keys:
         kind, currency, sample = a.get(key) or b[key]
         empty = {
-            "spend": "No ad spend was recorded in these days.",
+            "spend": "No ad spend was recorded for these days.",
             "sales": "No orders from your own shop in these days.",
             "orders": "No orders from your own shop in these days.",
             "ai": "No AI use was recorded for this brand in these days.",

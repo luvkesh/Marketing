@@ -5,7 +5,9 @@ Which numbers: the KPIs the brand's active objectives target come first and are 
 shown (an unavailable one says why); then ``DEFAULT_KPIS`` in order, only those with a value
 in either period, up to ``MAX_KPIS`` in all. Money numbers that come from the brand's own
 orders (``MONEY_KPIS``) and KPIs that need a context (an attribution model) are left to the
-Money page, which works them out from orders and spend.
+Money page, which works them out from orders and spend. Common KPIs that are never added
+across channels (reach, engagement per impression) are left out too: the overview is over
+every channel.
 
 Every value comes from ``measurement.kpi_total``, read-only (nothing is stored or audited),
 in one data realm; the change is ``measurement.comparison.change``. Days are the brand's:
@@ -34,9 +36,7 @@ WINDOWS: Final = (7, 30, 90)
 MAX_KPIS: Final = 8
 DEFAULT_KPIS: Final = (
     "impressions",
-    "unique_reach",
     "ctr",
-    "er_impressions",
     "sessions",
     "engaged_sessions",
     "conversion_rate",
@@ -125,7 +125,13 @@ async def overview(
     targeted = await _targeted(session, brand_id)
     on_money = [k for k in targeted if k in MONEY_KPIS]
     wanted: list[tuple[str, bool]] = [(k, True) for k in targeted if _usable(k)]
-    wanted += [(k, False) for k in DEFAULT_KPIS if k not in targeted and _usable(k)]
+    # The overview is over every channel: a common KPI that is never added across channels
+    # would only say so, so it is left out (an objective's is kept, with that reason).
+    wanted += [
+        (k, False)
+        for k in DEFAULT_KPIS
+        if k not in targeted and (kpi := _usable(k)) is not None and kpi.cross_channel_sum_allowed
+    ]
 
     items: list[Item] = []
     for key, is_target in wanted:

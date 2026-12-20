@@ -13,6 +13,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import text
 
+from mos.ads import money as campaign_money
 from mos.core.storage import S3ObjectStore
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, user_id_of
@@ -74,7 +75,7 @@ async def test_each_figure_is_compared_with_the_window_before(
     # No spend in the window before: unavailable there, never zero, and no change.
     spent = by["spend:INR"]
     assert (spent["now"]["value"], spent["before"]["status"]) == ("200.00", "unavailable")
-    assert spent["before"]["reason"] == "No ad spend was recorded in these days."
+    assert spent["before"]["reason"] == "No ad spend was recorded for these days."
     assert (spent["change"]["status"], spent["better"]) == ("unavailable", None)
     assert by["mer"]["now"]["value"] == "5.00"
     assert by["mer"]["before"]["status"] == "unavailable"
@@ -178,13 +179,11 @@ async def test_money_per_campaign_has_spend_credited_sales_and_profit(
         "-180.00",
     )
     assert ours["spend"]["period"] == ["2026-12-06", LAST]
-    # Ads that belong to no campaign: credited nothing, so their return is 0, not missing.
-    assert (loose["campaign_id"], loose["spend"]["value"], loose["sales"]["value"]) == (
-        None,
-        "50.00",
-        "0.00",
-    )
-    assert (loose["roas"]["value"], loose["profit"]["value"]) == ("0.00", "-50.00")
+    # Ads that belong to no campaign: their spend, but no sale can be credited to them here
+    # (that needs a campaign's tag), so the rest is unavailable with why, never zero.
+    assert (loose["campaign_id"], loose["spend"]["value"]) == (None, "50.00")
+    for v in (loose["sales"], loose["roas"], loose["profit"]):
+        assert (v["status"], v["reason"]) == ("unavailable", campaign_money.NOT_IN_A_CAMPAIGN)
 
     # First touch credits the same single touch: the same answer.
     first = await s.get(f"/commercial/campaigns?days=7&last_day={LAST}&model=first_touch")

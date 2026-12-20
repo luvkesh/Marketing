@@ -36,6 +36,10 @@ from mos.measurement.values import MetricValue
 from mos.planning.models import Campaign
 
 METHOD: Final = "campaign_money@1"
+NOT_IN_A_CAMPAIGN: Final = (
+    "These ads belong to no campaign, so no sale is credited to them here; their sales are "
+    "in the return on ad spend by channel."
+)
 NOTE: Final = (
     "Profit after ad spend is the share of your orders' margin credited to the campaign, "
     "less what its ads spent; AI, people, tools and message fees are not counted."
@@ -160,10 +164,14 @@ async def by_campaign(
             v_spend = calculate(
                 _kpi("ad_spend"), [InputRow({"ad_spend": paid_minor}, currency=currency)], context
             )
-        if report.status != "ok":
+        blocked: str | None = None
+        if cid is None:
+            blocked = NOT_IN_A_CAMPAIGN
+        elif report.status != "ok":
             why = (report.reason or "No sales can be credited in these days.").rstrip(".")
-            why = why[:1].upper() + why[1:] + "."
-            v_sales = unavailable(_kpi("first_party_attributed_revenue"), why, [], context)
+            blocked = why[:1].upper() + why[1:] + "."
+        if blocked is not None:
+            v_sales = unavailable(_kpi("first_party_attributed_revenue"), blocked, [], context)
         else:
             v_sales = calculate(
                 _kpi("first_party_attributed_revenue"),
@@ -175,8 +183,8 @@ async def by_campaign(
                 ],
                 context,
             )
-        if report.status != "ok":
-            v_roas = unavailable(_kpi("first_party_roas"), v_sales.reason or "", [], context)
+        if blocked is not None:
+            v_roas = unavailable(_kpi("first_party_roas"), blocked, [], context)
         elif not paid_minor:
             v_roas = unavailable(
                 _kpi("first_party_roas"),
@@ -198,10 +206,8 @@ async def by_campaign(
                 ],
                 context,
             )
-        if report.status != "ok":
-            v_profit = unavailable(
-                _kpi("contribution_after_ad_spend"), v_sales.reason or "", [], context
-            )
+        if blocked is not None:
+            v_profit = unavailable(_kpi("contribution_after_ad_spend"), blocked, [], context)
         elif got is not None and got.orders_without_margin:
             v_profit = unavailable(
                 _kpi("contribution_after_ad_spend"),

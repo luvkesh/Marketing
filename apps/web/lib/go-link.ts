@@ -24,6 +24,25 @@ export async function followLink(token: string): Promise<string | null> {
   throw new Error(`The link could not be followed (${result.response.status})`);
 }
 
+export type ShortAddress = Schemas["ShortOut"];
+
+const SHORT_CODE = /^[A-Za-z0-9]{8}$/;
+
+/**
+ * What a short address stands for; null when the code is not ours or its link is archived.
+ * For a tracked link this counts one click.
+ */
+export async function followShortAddress(code: string): Promise<ShortAddress | null> {
+  if (!SHORT_CODE.test(code)) return null;
+  const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/pay/short/{code}", {
+    params: { path: { code } },
+    cache: "no-store",
+  });
+  if (result.data) return result.data;
+  if (result.response.status === 404 || result.response.status === 422) return null;
+  throw new Error(`The short address could not be followed (${result.response.status})`);
+}
+
 /** What the brand's link page shows; null when the address is not ours. Changes nothing. */
 export async function readLinkPage(token: string): Promise<LinkPage | null> {
   if (!isPayToken(token)) return null;

@@ -43,7 +43,7 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
   // The image is fetched after the page shows, so wait for it to finish loading.
   await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   const link = await share.getByLabel("Link to share").inputValue();
-  expect(link).toMatch(/\/pay\/[A-Za-z0-9_-]{64}$/);
+  expect(link).toMatch(/\/l\/[A-Z2-9]{8}$/);
 
   // A customer opens the page: who is paid, how much, and a button for their UPI app.
   const visitor = await (await browser.newContext()).newPage();

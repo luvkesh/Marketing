@@ -22,7 +22,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
-from mos.paylinks import payments, provider, qr, service, tokens
+from mos.paylinks import payments, provider, qr, service, short, tokens
 from mos.paylinks.models import (
     PaymentLink,
     PaymentLinkPayment,
@@ -111,7 +111,11 @@ def _payee_out(row: PaymentPayee) -> PayeeOut:
     )
 
 
-def _page_url(settings: Settings, row: PaymentLink) -> str:
+def _page_url(settings: Settings, row: PaymentLink, short_code: str | None = None) -> str:
+    """The short address when the link has one (links made before short addresses do
+    not), else the long one. Both lead to the same page for good."""
+    if short_code is not None:
+        return f"{settings.short_link_base}/{short_code}"
     token = tokens.token(settings.payment_link_token_key, row.organization_id, row.id)
     return f"{settings.payment_page_base}/{token}"
 
@@ -141,6 +145,7 @@ def _link_out(
     to: PaymentPayee,
     opens: int,
     total: payments.Total | None = None,
+    short_code: str | None = None,
 ) -> LinkOut:
     return LinkOut(
         id=row.id,
@@ -152,7 +157,7 @@ def _link_out(
         note=row.note,
         campaign_id=row.campaign_id,
         status=row.status,
-        page_url=_page_url(settings, row),
+        page_url=_page_url(settings, row, short_code),
         upi_uri=service.upi_uri(row, to),
         payee_current=to.updated_at <= row.created_at,
         opens=opens,
@@ -176,7 +181,8 @@ async def _one(session: Any, settings: Settings, row: PaymentLink) -> LinkOut:
     opens = await service.opens(session, row.brand_id, [row.id])
     totals = await payments.totals(session, row.brand_id, [row.id])
     to = await _payee(session, row.brand_id)
-    return _link_out(settings, row, to, opens.get(row.id, 0), totals.get(row.id))
+    codes = await short.codes(session, "pay", [row.id])
+    return _link_out(settings, row, to, opens.get(row.id, 0), totals.get(row.id), codes.get(row.id))
 
 
 @router.get("/payment-payee", response_model=PayeeOut | None)
@@ -206,7 +212,9 @@ async def create_link(body: service.LinkIn, s: Write, request: Request, maker: M
     ``unknown_campaign``."""
     async with tenant_session(s.ctx, maker) as session:
         row = await service.create(session, s.ctx, s.brand_id, body)
-        return _link_out(_settings(request), row, await _payee(session, s.brand_id), 0)
+        code = await short.ensure(session, s.ctx, s.brand_id, "pay", row.id)
+        to = await _payee(session, s.brand_id)
+        return _link_out(_settings(request), row, to, 0, short_code=code)
 
 
 @router.get("/payment-links", response_model=list[LinkOut])
@@ -227,8 +235,12 @@ async def list_links(
         ids = [r.id for r in rows]
         opens = await service.opens(session, s.brand_id, ids)
         totals = await payments.totals(session, s.brand_id, ids)
+        codes = await short.codes(session, "pay", ids)
         return [
-            _link_out(_settings(request), r, to, opens.get(r.id, 0), totals.get(r.id)) for r in rows
+            _link_out(
+                _settings(request), r, to, opens.get(r.id, 0), totals.get(r.id), codes.get(r.id)
+            )
+            for r in rows
         ]
 
 
@@ -273,7 +285,11 @@ async def link_qr(
         if row.status != "active":
             raise ProblemError(409, "link_archived", "an archived link has no QR code")
         to = await _payee(session, s.brand_id)
-        text = service.upi_uri(row, to) if holds == "upi" else _page_url(_settings(request), row)
+        if holds == "upi":
+            text = service.upi_uri(row, to)
+        else:
+            codes = await short.codes(session, "pay", [row.id])
+            text = _page_url(_settings(request), row, codes.get(row.id))
     return Response(
         qr.image(text, format),
         media_type=qr.MEDIA_TYPES[format],

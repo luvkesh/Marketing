@@ -39141,6 +39141,50 @@
         "title": "ShareOut",
         "type": "object"
       },
+      "ShortOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "go",
+              "bio",
+              "pay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bio and pay: the token of the long address of the same page. Else null.",
+            "title": "Token"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "go: where the visitor is sent (the click is counted). Else null.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "token"
+        ],
+        "title": "ShortOut",
+        "type": "object"
+      },
       "SignInAccountOut": {
         "properties": {
           "account_ref": {
@@ -70727,7 +70771,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/link-page": {
       "get": {
-        "description": "The brand's link page: its address and what it shows now.",
+        "description": "The brand's link page: its address and what it shows now. The page's short address\nis made the first time this is read, so it is the same from then on.",
         "operationId": "get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get",
         "parameters": [
           {
@@ -96858,6 +96902,52 @@
           }
         },
         "summary": "Read Link Page",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/short/{code}": {
+      "post": {
+        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick and gives the address to send the visitor to; a link page or a payment link's\npage gives the token of its long address. Capital and small letters are the same.\n404 for a code that is not ours or a tracked link that is archived.",
+        "operationId": "follow_short_address_api_v1_pay_short__code__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9]+$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Short Address",
         "tags": [
           "tracked links"
         ]

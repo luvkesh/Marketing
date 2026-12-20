@@ -77,8 +77,11 @@ address that was shared cannot be pointed somewhere else later. The brand's link
 (`<pay page>/links/<token>`) shows up to 12 active links the team chose, oldest first, for
 an Instagram bio. Clicks count every request for the address, link previews included, and
 the screens say so: it is a ceiling, not a count of people. Nothing about a visitor is
-stored. Addresses are long because the signed token names the organization: a short
-address needs a directory shared by all organizations, which is not decided.
+stored.
+
+`short.py` (ADR-028): every new tracked link, link page and payment link also gets a
+short address `<site>/l/<code>`, which is what the app shows and what a page QR code
+holds. The long signed addresses keep working for good.
 
 ## Rules
 

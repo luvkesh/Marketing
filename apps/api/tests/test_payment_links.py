@@ -36,6 +36,11 @@ def link(**fields: Any) -> dict[str, Any]:
     return {"name": "Diwali poster, shop window", "placement": "poster", **fields}
 
 
+def page_token(t: Team, made: dict[str, Any]) -> str:
+    """The token of the link's long page address (the short address stands for it)."""
+    return tokens.token(get_settings().payment_link_token_key, UUID(t.org), UUID(made["id"]))
+
+
 async def listed(t: Team, who: str = "viewer", query: str = "") -> list[dict[str, Any]]:
     r = await t.call(who, "GET", f"/payment-links{query}")
     assert r.status_code == 200, r.text
@@ -194,9 +199,15 @@ async def test_a_link_needs_a_payee_and_gets_a_code_a_page_and_an_address(
         f"upi://pay?pa=hillstays@okaxis&pn=Hill%20Stays&tn={code}%20Diwali%20offer&am=499.00&cu=INR"
     )
     key = get_settings().payment_link_token_key
-    base, token = made["page_url"].rsplit("/", 1)
-    assert base == "http://localhost:3000/pay"
-    assert tokens.read(key, token) == (UUID(t.org), UUID(made["id"]))
+    # The address to share is short; it stands for the page's long, signed address.
+    base, short_code = made["page_url"].rsplit("/", 1)
+    assert base == "http://localhost:3000/l"
+    assert len(short_code) == 8
+    assert set(short_code) <= set(service.ALPHABET)
+    behind = await client.post(f"/api/v1/pay/short/{short_code.lower()}")
+    assert behind.status_code == 200, behind.text
+    assert (behind.json()["kind"], behind.json()["url"]) == ("pay", None)
+    assert tokens.read(key, behind.json()["token"]) == (UUID(t.org), UUID(made["id"]))
 
     campaign = await t.made(
         "marketer",
@@ -245,7 +256,7 @@ async def test_the_public_page_shows_the_link_and_counts_opens_until_archived(
 ) -> None:
     t = await with_payee(client, test_db)
     made = await t.made("marketer", "POST", "/payment-links", link(amount_minor=10_000))
-    token = made["page_url"].rsplit("/", 1)[1]
+    token = page_token(t, made)
 
     page = await client.get(f"/api/v1/pay/{token}")
     assert page.status_code == 200, page.text
@@ -296,7 +307,7 @@ async def test_a_changed_upi_id_reaches_every_page_and_marks_older_links(
 ) -> None:
     t = await with_payee(client, test_db)
     made = await t.made("marketer", "POST", "/payment-links", link())
-    token = made["page_url"].rsplit("/", 1)[1]
+    token = page_token(t, made)
     await set_payee(t, {**PAYEE, "upi_id": "new@ybl", "merchant": True})
     shown = (await client.get(f"/api/v1/pay/{token}")).json()
     assert shown["upi_id"] == "new@ybl"

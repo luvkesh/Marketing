@@ -2,6 +2,7 @@ import hmac
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -242,6 +243,13 @@ class Settings(BaseSettings):
         if hosted and not self.payment_page_url.startswith("https://"):
             raise ValueError("MOS_PAYMENT_PAGE_URL must be an HTTPS address")
         return self.payment_page_url.rstrip("/")
+
+    @property
+    def short_link_base(self) -> str:
+        """Where short addresses live: ``/l`` at the root of the site that serves the pay
+        pages (``<site>/l/<code>``)."""
+        parts = urlsplit(self.payment_page_base)
+        return f"{parts.scheme}://{parts.netloc}/l"
 
     @property
     def payment_link_token_key(self) -> bytes:

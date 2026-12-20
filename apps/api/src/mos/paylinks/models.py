@@ -291,3 +291,27 @@ class TrackedLinkClickDay(Base):
     link_id: Mapped[UUID] = mapped_column(primary_key=True)
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     clicks: Mapped[int] = mapped_column(Integer)
+
+
+class ShortAddress(IdMixin, TimestampMixin, Base):
+    """A short code that stands for one public address of one organization: a tracked link
+    (``go``), a brand's link page (``bio``) or a payment link's page (``pay``). The code is
+    unique across all organizations. Rows are never changed. The public lookup goes through
+    the database function ``mos_short_address``, which answers for one code at a time, so no
+    tenant can list another's codes."""
+
+    __tablename__ = "short_address"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("code"),
+        UniqueConstraint("organization_id", "kind", "target_id"),
+        CheckConstraint("kind IN ('go', 'bio', 'pay')", name="kind_valid"),
+        CheckConstraint("code ~ '^[A-Z2-9]+$'", name="code_format"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    code: Mapped[str] = mapped_column(String(CODE_LENGTH))
+    kind: Mapped[str] = mapped_column(String(3))
+    # The tracked link, the brand (its link page) or the payment link.
+    target_id: Mapped[UUID]

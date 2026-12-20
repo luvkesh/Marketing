@@ -2,12 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { HI_PAGES } from "@/lib/i18n/nav";
 import { NAV } from "@/lib/nav";
+import { PRIVATE_PATHS } from "@/lib/site";
 import { cleanAddress, shortAddress } from "@/lib/tracked-links";
 
 describe("tracked links", () => {
   it("is in Reach customers, with a Hindi label", () => {
     expect(NAV.find((n) => n.segment === "tracked-links")?.group).toBe("reach");
     expect(HI_PAGES["tracked-links"]).toBeTruthy();
+  });
+
+  it("keeps short addresses out of search engines", () => {
+    expect(PRIVATE_PATHS).toContain("/l/");
   });
 
   it("accepts an address typed without https and keeps its own values", () => {

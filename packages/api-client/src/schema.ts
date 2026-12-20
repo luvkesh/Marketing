@@ -4440,7 +4440,8 @@ export interface paths {
         };
         /**
          * Get Link Page
-         * @description The brand's link page: its address and what it shows now.
+         * @description The brand's link page: its address and what it shows now. The page's short address
+         *     is made the first time this is read, so it is the same from then on.
          */
         get: operations["get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get"];
         put?: never;
@@ -9989,6 +9990,29 @@ export interface paths {
         get: operations["read_link_page_api_v1_pay_links__token__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/short/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Short Address
+         * @description What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
+         *     click and gives the address to send the visitor to; a link page or a payment link's
+         *     page gives the token of its long address. Capital and small letters are the same.
+         *     404 for a code that is not ours or a tracked link that is archived.
+         */
+        post: operations["follow_short_address_api_v1_pay_short__code__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25488,6 +25512,24 @@ export interface components {
              * @description 0 to 1; 0.25 is 25%.
              */
             value: string;
+        };
+        /** ShortOut */
+        ShortOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "go" | "bio" | "pay";
+            /**
+             * Token
+             * @description bio and pay: the token of the long address of the same page. Else null.
+             */
+            token: string | null;
+            /**
+             * Url
+             * @description go: where the visitor is sent (the click is counted). Else null.
+             */
+            url: string | null;
         };
         /** SignInAccountOut */
         SignInAccountOut: {
@@ -51674,6 +51716,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicBioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_short_address_api_v1_pay_short__code__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShortOut"];
                 };
             };
             /** @description Validation Error */

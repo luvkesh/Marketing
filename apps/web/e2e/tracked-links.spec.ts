@@ -26,7 +26,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   await expect(row).toContainText("Leads to hillstays.example/book");
   await expect(row.getByTestId("tracked-link-clicks")).toHaveText("0");
   const address = await row.getByLabel("Address to share for Book a stay").inputValue();
-  expect(address).toMatch(/\/pay\/go\/[A-Za-z0-9_-]{64}$/);
+  expect(address).toMatch(/\/l\/[A-Z2-9]{8}$/);
 
   // A visitor is sent on to the business's page, with values that name this link.
   const followed = await request.get(new URL(address).pathname, { maxRedirects: 0 });
@@ -44,7 +44,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
 
   // The link page needs no sign-in and shows the chosen link as a button.
   const pageAddress = await page.getByLabel("Link page address").inputValue();
-  expect(pageAddress).toMatch(/\/pay\/links\/[A-Za-z0-9_-]{64}$/);
+  expect(pageAddress).toMatch(/\/l\/[A-Z2-9]{8}$/);
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(new URL(pageAddress).pathname);
   await expect(visitor.getByRole("heading", { name: "Main" })).toBeVisible();
@@ -59,5 +59,6 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   await expect(visitor.getByText("Nothing here yet")).toBeVisible();
   await visitor.close();
   // A changed address is not found.
+  expect((await request.get("/l/AAAAAAAA", { maxRedirects: 0 })).status()).toBe(404);
   expect((await request.get(`/pay/go/${"A".repeat(64)}`, { maxRedirects: 0 })).status()).toBe(404);
 });

@@ -37,7 +37,9 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await page.waitForURL(/\/sales/);
   await page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" }).click();
   const region = page.getByRole("region", { name: "Send orders from your systems" });
-  await expect(region.getByText("Key made.")).toBeVisible();
+  // On a busy CI runner the button was still "Saving…" after the default 15 s (PR 447 notes);
+  // six copies at once on four cores take about 2 s here. A key that is never made still fails.
+  await expect(region.getByText("Key made.")).toBeVisible({ timeout: 60_000 });
   await expect(region.getByText("Copy it now: it is not shown again.", { exact: false })).toBeVisible();
   await expect(region.getByTestId("ingestion-keys").getByText("In use")).toBeVisible();
   await page.reload();

@@ -32,7 +32,7 @@ from mos.scheduled_tasks import api as schedules
 from mos.scheduled_tasks import cadence
 from mos.scheduled_tasks.models import ScheduledTask
 from tests.conftest import DbHandles
-from tests.helpers import auth, make_client, user_id_of
+from tests.helpers import add_member, auth, make_client, user_id_of
 from tests.test_assistant import Scripted, services
 from tests.test_assistant_actions import audited, confirm, confirmed, conversations, set_role
 from tests.test_calendar import Team, problem, team
@@ -149,7 +149,10 @@ def test_each_scheduling_request_needs_what_its_kind_needs() -> None:
             assert action.permission == schedules.kind_of(action.schedules).permission
         assert (action.permission is None) == (action.on_task is not None)
     made = {a.schedules for a in actions.ACTIONS.values() if a.schedules}
-    assert made == {k.key for k in schedules.catalogue()}
+    # Every kind the chat may set up has its action; a kind turned on only from its own
+    # page (the approval digest) has none.
+    assert made == {k.key for k in schedules.catalogue() if k.by_chat}
+    assert [k.key for k in schedules.catalogue() if not k.by_chat] == ["approval_digest"]
     # Offered by role: what each may manage in the app.
     for role in ("owner", "marketer"):
         assert {a.key for a in actions.offered(permissions_for(role))} >= {
@@ -633,11 +636,25 @@ async def test_a_task_the_assistant_read_is_paused_resumed_and_removed(
     assert elsewhere["dropped"] == [
         {"kind": "proposal", "key": "schedule.remove", "reason": "unknown_task"}
     ]
-    # The task's kind decides who may: an approver manages results reports, not research.
-    mixed = await replied(
+    # The task's kind decides who may. An approver reads results but may not edit reports,
+    # so the owner's report is not theirs to pause, and research never was.
+    neither = await replied(
         t,
         test_db,
         "approver",
+        [("schedule.pause", [("task_id", rid)]), ("schedule.pause", [("task_id", qid)])],
+        said=said,
+    )
+    assert neither["proposals"] == []
+    assert [d["reason"] for d in neither["dropped"]] == ["permission_missing"] * 2
+    # An analyst may edit reports (reports.write) and has no part in research.
+    t.subs["analyst"], _ = await add_member(
+        test_db, UUID(t.org), await user_id_of(client, t.subs["owner"]), "analyst"
+    )
+    mixed = await replied(
+        t,
+        test_db,
+        "analyst",
         [("schedule.pause", [("task_id", rid)]), ("schedule.pause", [("task_id", qid)])],
         said=said,
     )
@@ -646,15 +663,15 @@ async def test_a_task_the_assistant_read_is_paused_resumed_and_removed(
     assert mixed["dropped"] == [
         {"kind": "proposal", "key": "schedule.pause", "reason": "permission_missing"}
     ]
-    assert (await confirmed(t, "approver", mixed["id"]))["result_text"] == (
+    assert (await confirmed(t, "analyst", mixed["id"]))["result_text"] == (
         "Paused \u201cWeekly results report\u201d. It does not run until you resume it."
     )
     shown = await t.made("viewer", "GET", f"/scheduled-tasks/{rid}", None)
-    approver = str(await user_id_of(client, t.subs["approver"]))
+    analyst = str(await user_id_of(client, t.subs["analyst"]))
     assert (shown["status"], shown["paused_reason"], shown["paused_by"]) == (
         "paused",
         executors.PAUSED_FROM_CHAT,
-        approver,
+        analyst,
     )
 
     # Pausing what is paused, resuming what runs: dropped in code.

@@ -48,6 +48,10 @@ class SecondFactors(Protocol):
 
     async def remove_all(self, subject: str) -> int: ...
 
+    async def challenge(self, factor_id: str) -> str: ...
+
+    async def verify(self, challenge_id: str, code: str) -> bool: ...
+
 
 def unavailable() -> ProblemError:
     return ProblemError(
@@ -69,9 +73,11 @@ class WorkOSSecondFactors:
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self._base = base_url.rstrip("/")
 
-    async def _call(self, method: str, path: str) -> Any:
+    async def _call(self, method: str, path: str, body: dict[str, str] | None = None) -> Any:
         try:
-            resp = await self._http.request(method, self._base + path, headers=self._headers)
+            resp = await self._http.request(
+                method, self._base + path, headers=self._headers, json=body
+            )
         except httpx.HTTPError as exc:
             log.warning("workos %s failed: %s", method, type(exc).__name__)
             raise unavailable() from exc
@@ -99,6 +105,19 @@ class WorkOSSecondFactors:
             await self._call("DELETE", f"/auth/factors/{quote(factor.id, safe='')}")
         return len(found)
 
+    async def challenge(self, factor_id: str) -> str:
+        """POST /auth/factors/{id}/challenge (docs: /docs/reference/mfa/challenge)."""
+        body = await self._call("POST", f"/auth/factors/{quote(factor_id, safe='')}/challenge", {})
+        if not isinstance(body, dict) or not isinstance(body.get("id"), str):
+            raise unavailable()
+        return str(body["id"])
+
+    async def verify(self, challenge_id: str, code: str) -> bool:
+        """POST /auth/challenges/{id}/verify answers {"valid": bool}."""
+        path = f"/auth/challenges/{quote(challenge_id, safe='')}/verify"
+        body = await self._call("POST", path, {"code": code})
+        return isinstance(body, dict) and body.get("valid") is True
+
 
 @dataclass
 class LocalSecondFactors:
@@ -118,6 +137,15 @@ class LocalSecondFactors:
 
     async def remove_all(self, subject: str) -> int:
         return len(self._factors.pop(subject, []))
+
+    # Local app codes: the right code is always "123456" (tests stand in for the app).
+    LOCAL_APP_CODE = "123456"
+
+    async def challenge(self, factor_id: str) -> str:
+        return f"local_challenge_{factor_id}"
+
+    async def verify(self, challenge_id: str, code: str) -> bool:
+        return challenge_id.startswith("local_challenge_") and code == self.LOCAL_APP_CODE
 
 
 def build_second_factors(settings: Settings) -> SecondFactors | None:

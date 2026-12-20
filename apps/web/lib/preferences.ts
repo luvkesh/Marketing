@@ -15,6 +15,10 @@ import { cookieValue, writeCookie } from "./nav-state";
 export const THEME_COOKIE = "mos.theme";
 export const LOCALE_COOKIE = "mos.locale";
 
+/** A code just sent to a new number for sign-in codes, waiting to be typed back in
+ * Preferences: `channel:challenge id:masked number`, for the code's ten minutes. */
+export const PENDING_CODE_COOKIE = "mos.second_step.pending";
+
 export const THEMES = ["auto", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 

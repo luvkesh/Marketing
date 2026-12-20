@@ -1,7 +1,8 @@
-import { Check } from "lucide-react";
+import { Check, CirclePlus, Globe } from "lucide-react";
+
+import { BrandGlyph } from "@/components/brand-mark";
 
 import { ChannelLogo } from "@/components/channel-logo";
-import { Icon3D } from "@/components/landing-art";
 import { SITE_NAME } from "@/lib/site";
 import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
 
@@ -11,9 +12,23 @@ import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@
  * packages/ui/src/css/landing-story.css; scroll motion in packages/ui/src/css/landing-motion.css (the design library). Drawn on the server.
  */
 
+/**
+ * One mark per channel, all flat and drawn at the same size, so they read as one set (owner,
+ * 2026-12-20: "the logos should be higher resolution and similar"). Official logos where the
+ * brand has one; a flat globe for your website and a plus for "and more".
+ */
 function Mark({ c, size }: { c: StoryChannel; size: number }) {
-  if (c.logo) return <ChannelLogo channel={c.logo} size={size} />;
-  return <Icon3D name={c.icon ?? "globe"} size={size + 8} />;
+  if (c.logo) return <ChannelLogo channel={c.logo} size={size} className="sgs-mark" />;
+  if (c.icon === "globe") return <Globe size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-web" aria-hidden="true" />;
+  if (!c.icon) {
+    // No logo of its own here: the name's first letter on a plain disc, never a made-up logo.
+    return (
+      <span className="sgs-mark sgs-mark-initial" style={{ width: size, height: size }} aria-hidden="true">
+        {c.name.charAt(0)}
+      </span>
+    );
+  }
+  return <CirclePlus size={size} strokeWidth={1.7} className="sgs-mark sgs-mark-more" aria-hidden="true" />;
 }
 
 /** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
@@ -43,7 +58,7 @@ export function EverywhereSection() {
           ))}
         </p>
         <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
-          Keeping up is <span className="sg-gradient">a full-time job.</span>
+          And when the month ends, <span className="sg-gradient">what actually worked?</span>
         </p>
       </div>
     </section>
@@ -108,40 +123,32 @@ export function HubSection() {
   return (
     <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-4xl text-center">
-        <p className="sg-eyebrow">The fix</p>
+        <p className="sg-eyebrow">There&apos;s a calmer way</p>
         <h2 id="hub-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
           Meet <span className="sg-gradient">{SITE_NAME}.</span>
         </h2>
         <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">
-          Your entire marketing department. Working as one.
+          An AI marketing team that does the daily work for you.
         </p>
         <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
-          One goal. One budget. One AI-powered team that plans, creates, publishes, advertises and measures.
+          Your entire marketing department, working as one. One goal. One budget. One AI-powered team that plans,
+          creates, publishes, advertises and measures.
         </p>
       </div>
-      <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-4xl">
+      <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-5xl">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sgs-hub-lines" aria-hidden="true">
-          {HUB.map((h, i) => {
-            const [x, y] = hubPoint(i, HUB.length);
-            return (
-              <line
-                key={h.name}
-                x1="50"
-                y1="50"
-                x2={x}
-                y2={y}
-                className={h.soon ? "sgs-hub-line sgs-hub-line-soon" : "sgs-hub-line"}
-              />
-            );
+          {LIVE.map((h, i) => {
+            const [x, y] = hubLineEnd(i, LIVE.length);
+            return <line key={h.name} x1="50" y1="50" x2={x} y2={y} className="sgs-hub-line" />;
           })}
         </svg>
         <div className="sgs-hub-core">
-          <Icon3D name="rocket" size={72} />
+          <BrandGlyph id="sgs-hub-glyph" size={64} />
           <span>{SITE_NAME}</span>
         </div>
-        <ul aria-label="Where it works">
-          {HUB.map((h, i) => {
-            const [x, y] = hubPoint(i, HUB.length);
+        <ul aria-label="Works today" className="sgs-hub-live">
+          {LIVE.map((h, i) => {
+            const [x, y] = hubPoint(i, LIVE.length, INNER);
             return (
               <li
                 key={h.name}
@@ -149,22 +156,41 @@ export function HubSection() {
                 style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
               >
                 <span className="sgs-hub-mark">
-                  <Mark c={h} size={60} />
-                  {h.soon ? null : (
-                    <span className="sgs-hub-check" aria-hidden="true">
-                      <Check className="size-3" strokeWidth={3.5} />
-                    </span>
-                  )}
+                  <Mark c={h} size={48} />
+                  <span className="sgs-hub-check" aria-hidden="true">
+                    <Check className="size-3" strokeWidth={3.5} />
+                  </span>
                 </span>
-                <span className="sgs-hub-name">
-                  {h.name}
-                  {h.soon ? <span className="sgs-soon">Soon</span> : null}
+                <span className="sgs-hub-name">{h.name}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="sgs-hub-soon-title">Coming soon</p>
+        <ul aria-label="Coming soon" className="sgs-hub-soon">
+          {SOON.map((h, i) => {
+            const [x, y] = hubPoint(i, SOON.length, OUTER);
+            return (
+              <li
+                key={h.name}
+                className="sgs-hub-node sgs-hub-node-soon sgm-hub-soon"
+                style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
+              >
+                <span className="sgs-hub-mark">
+                  <Mark c={h} size={30} />
                 </span>
+                <span className="sgs-hub-name">{h.name}</span>
               </li>
             );
           })}
         </ul>
       </div>
+      <p className="sgs-hub-key sg-muted mx-auto mt-6 text-center">
+        <span className="sgs-hub-check sgs-hub-check-key" aria-hidden="true">
+          <Check className="size-3" strokeWidth={3.5} />
+        </span>
+        Works today. The outer ring is coming soon.
+      </p>
       <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
         You run the business.
         <br />
@@ -174,8 +200,29 @@ export function HubSection() {
   );
 }
 
+const LIVE = HUB.filter((h) => !h.soon);
+const SOON = HUB.filter((h) => h.soon);
+
+/** The two rings, as radii in percent of the stage: channels that work today, then the rest. */
+const INNER: [number, number] = [27, 27];
+const OUTER: [number, number] = [46, 45];
+
+/**
+ * Where a line to channel `i` stops: short of the logo, so the line meets its edge and does not
+ * run through it. The stage is 16 by 12 (landing-story.css); the logo's half-width plus a small
+ * gap is about 4.5% of the stage's width.
+ */
+function hubLineEnd(i: number, n: number): [number, number] {
+  const [x, y] = hubPoint(i, n, INNER);
+  const dx = (x - 50) * 16;
+  const dy = (y - 50) * 12;
+  const length = Math.hypot(dx, dy);
+  const keep = Math.max(0, (length - 4.5 * 16) / length);
+  return [Math.round((50 + (x - 50) * keep) * 10) / 10, Math.round((50 + (y - 50) * keep) * 10) / 10];
+}
+
 /** Points on an ellipse around the centre, starting at the top, in percent of the stage. */
-function hubPoint(i: number, n: number): [number, number] {
+function hubPoint(i: number, n: number, [rx, ry]: [number, number]): [number, number] {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-  return [Math.round((50 + 40 * Math.cos(a)) * 10) / 10, Math.round((50 + 38 * Math.sin(a)) * 10) / 10];
+  return [Math.round((50 + rx * Math.cos(a)) * 10) / 10, Math.round((50 + ry * Math.sin(a)) * 10) / 10];
 }

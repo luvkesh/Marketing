@@ -6,8 +6,9 @@ import { api, data } from "@/lib/api";
 import { platformLabel, providerLabel, signInMessage, signInOpen } from "@/lib/integrations";
 
 import { connectFromSignIn } from "../../actions";
+import { brandTimeZone } from "@/lib/brand-time";
+import { dateTime } from "@/lib/when";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 /** After a platform sign-in: the accounts it can read, each connected on its own. */
 export default async function SignIn({
@@ -18,6 +19,8 @@ export default async function SignIn({
   searchParams: Promise<{ problem?: string }>;
 }) {
   const { org, brand, signIn } = await params;
+  const zone = await brandTimeZone(org, brand);
+  const when = (iso: string) => dateTime(iso, zone);
   const { problem } = await searchParams;
   const integrations = `/o/${org}/b/${brand}/integrations`;
   const here = `${integrations}/sign-ins/${signIn}`;

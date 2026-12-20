@@ -17183,7 +17183,7 @@ export interface components {
             url: string | null;
             /**
              * Why
-             * @description The rule and the words that sent it to a person.
+             * @description The rule and the words that sent it to a person (comments, urgent reviews).
              */
             why: string | null;
             /**

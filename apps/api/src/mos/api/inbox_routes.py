@@ -43,7 +43,9 @@ class InboxItemOut(BaseModel):
         "on its way and not confirmed yet."
     )
     data_realm: str
-    why: str | None = Field(description="The rule and the words that sent it to a person.")
+    why: str | None = Field(
+        description="The rule and the words that sent it to a person (comments, urgent reviews)."
+    )
     rating: int | None = Field(description="Reviews: 1 to 5 stars.")
     url: str | None = Field(description="Threads: the thread on its platform.")
     suggested_reply: str | None = Field(

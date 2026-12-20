@@ -22,6 +22,7 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.community import whatsapp
+from mos.community.escalation import escalation
 from mos.community.models import (
     CommunityComment,
     CommunityDraft,
@@ -90,6 +91,12 @@ def _review_urgency(r: Review) -> Urgency:
     if "?" in r.text:
         return "question"
     return "other"
+
+
+def _review_why(r: Review) -> str | None:
+    """For an urgent review, the topic and words that make it one (as for comments)."""
+    found = escalation(r.text) if "urgent" in r.flags else None
+    return found.because() if found is not None else None
 
 
 def _thread_urgency(t: CommunityThread) -> Urgency:
@@ -176,6 +183,7 @@ async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], b
             status=r.status,
             progress="replying" if r.id in replying else "none",
             data_realm=r.data_realm,
+            why=_review_why(r),
             rating=r.rating,
         )
         for r in rows

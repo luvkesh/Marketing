@@ -19477,7 +19477,7 @@
                 "type": "null"
               }
             ],
-            "description": "The rule and the words that sent it to a person.",
+            "description": "The rule and the words that sent it to a person (comments, urgent reviews).",
             "title": "Why"
           },
           "window_closes_at": {

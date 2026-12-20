@@ -83,7 +83,7 @@ async def test_comments_reviews_and_threads_wait_in_one_queue(
             assert 1 <= i["rating"] <= 5
         if i["kind"] == "thread":
             assert i["url"].startswith("https://")
-        if i["urgency"] == "needs_person" and i["kind"] == "comment":
+        if i["urgency"] == "needs_person" and i["kind"] in ("comment", "review"):
             assert i["why"]
 
     # A filter narrows the list but not the counts.

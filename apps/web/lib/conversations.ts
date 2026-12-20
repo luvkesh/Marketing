@@ -1,3 +1,4 @@
+import { count } from "@/lib/numbers";
 /**
  * Plain words for community threads (growth backlog 6.8): why a thread was found and what
  * its platform counts, without the product's own short codes.
@@ -32,7 +33,7 @@ export function engagementLine(engagement: Record<string, unknown>): string {
   return Object.entries(engagement)
     .map(([key, value]) => {
       const words = COUNT_WORDS[key];
-      const n = typeof value === "number" ? value.toLocaleString("en-IN") : String(value);
+      const n = typeof value === "number" ? count(value) : String(value);
       return `${n} ${words ? (value === 1 ? words[0] : words[1]) : key.replaceAll("_", " ")}`;
     })
     .join(" · ");

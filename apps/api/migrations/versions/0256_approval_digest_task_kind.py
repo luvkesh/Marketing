@@ -5,13 +5,13 @@ email of what waits for their approval. The kind check is widened; going back pu
 check on again as NOT VALID, so tasks of the new kind stay as they are (no data loss).
 
 Revision ID: 0256
-Revises: 0295
+Revises: 0275
 """
 
 from alembic import op
 
 revision = "0256"
-down_revision = "0295"
+down_revision = "0275"
 branch_labels = None
 depends_on = None
 

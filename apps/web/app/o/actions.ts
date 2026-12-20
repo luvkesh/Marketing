@@ -14,7 +14,7 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   if (!name || !brandName) return { error: "Both names are required." };
   const client = await api("/o");
   const result = await client.POST("/api/v1/orgs", {
-    body: { name, brand_name: brandName, default_currency: "INR", timezone: "Asia/Kolkata" },
+    body: { name, brand_name: brandName, default_currency: "INR", country: "IN", timezone: "Asia/Kolkata" },
   });
   if (!result.data) {
     return { error: "The organization could not be created. Check the names and try again." };

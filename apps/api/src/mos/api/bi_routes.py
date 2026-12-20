@@ -3,7 +3,7 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, status
+from fastapi import APIRouter, Body, Depends, Path, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -53,6 +53,9 @@ WriteGuidelines = Annotated[BrandScope, Depends(brand_scope("guidelines.write"))
 ApproveClaims = Annotated[BrandScope, Depends(brand_scope("claims.approve"))]
 WriteCatalog = Annotated[BrandScope, Depends(brand_scope("catalog.write"))]
 WriteAudience = Annotated[BrandScope, Depends(brand_scope("audience.write"))]
+# Version numbers are INTEGER columns: a larger number was a server error in the query.
+ProfileVersion = Annotated[int, Query(ge=1, le=2_147_483_647)]
+VersionPath = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 
 async def _brand_exists(session: AsyncSession, brand_id: UUID) -> Brand:
@@ -87,7 +90,9 @@ async def list_profile_versions(s: Read, maker: Maker) -> Any:
 
 
 @router.get("/profile/diff", response_model=ProfileDiffOut, tags=["company"])
-async def diff_profile(s: Read, maker: Maker, from_version: int, to_version: int) -> ProfileDiffOut:
+async def diff_profile(
+    s: Read, maker: Maker, from_version: ProfileVersion, to_version: ProfileVersion
+) -> ProfileDiffOut:
     async with tenant_session(s.ctx, maker) as session:
         a = await brand_svc.profile_version(session, s.brand_id, from_version)
         b = await brand_svc.profile_version(session, s.brand_id, to_version)
@@ -101,7 +106,7 @@ async def diff_profile(s: Read, maker: Maker, from_version: int, to_version: int
 @router.post(
     "/profile/versions/{version}/restore", response_model=ProfileVersionOut, tags=["company"]
 )
-async def restore_profile(version: int, s: WriteCompany, maker: Maker) -> Any:
+async def restore_profile(version: VersionPath, s: WriteCompany, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         old = await brand_svc.profile_version(session, s.brand_id, version)
         return await brand_svc.save_profile(session, s.ctx, s.brand_id, dict(old.content))

@@ -253,6 +253,17 @@ async def test_audit_pagination_and_verify(client: AsyncClient) -> None:
     page2 = (await client.get(f"{base}/audit?after_seq=4", headers=auth(owner))).json()
     assert [e["action"] for e in page2["items"]] == ["organization.updated"] * 2
     assert page2["next_after_seq"] is None
+    # Newest first, as a person reads the history: the latest page, then the older ones.
+    latest = (
+        await client.get(f"{base}/audit?newest_first=true&limit=4", headers=auth(owner))
+    ).json()
+    assert [e["seq"] for e in latest["items"]] == [6, 5, 4, 3]
+    assert (latest["next_after_seq"], latest["next_before_seq"]) == (None, 3)
+    older = (
+        await client.get(f"{base}/audit?newest_first=true&before_seq=3", headers=auth(owner))
+    ).json()
+    assert [e["seq"] for e in older["items"]] == [2, 1]
+    assert older["next_before_seq"] is None
     report = (await client.get(f"{base}/audit/verify", headers=auth(owner))).json()
     assert report == {"ok": True, "events_checked": 6, "first_broken_seq": None}
 
@@ -261,3 +272,54 @@ async def test_validation_errors_are_problem_json(client: AsyncClient) -> None:
     resp = await client.post("/api/v1/orgs", json={"name": ""}, headers=auth(_sub()))
     assert resp.status_code == 422
     assert resp.json()["code"] == "validation_failed"
+
+
+async def test_an_unknown_time_zone_or_a_blank_name_never_makes_a_brand(
+    client: AsyncClient,
+) -> None:
+    # A brand in "Mars/Phobos" used to be made, and then every dated page of it was a 500.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    for body in (
+        {"name": "Mars", "timezone": "Mars/Phobos"},
+        {"name": "Long", "timezone": "x" * 65},
+        {"name": "   "},
+    ):
+        resp = await client.post(brands, json=body, headers=auth(owner))
+        assert resp.status_code == 422, body
+        assert resp.json()["code"] == "validation_failed"
+    made = await client.post(
+        brands, json={"name": "  Europe  ", "timezone": "Europe/London"}, headers=auth(owner)
+    )
+    assert made.status_code == 201
+    assert made.json()["name"] == "Europe"
+    blanked = await client.patch(
+        f"/api/v1/orgs/{org['id']}", json={"name": None}, headers=auth(owner)
+    )
+    assert blanked.status_code == 422
+
+
+async def test_a_second_brand_with_the_same_name_is_a_conflict(client: AsyncClient) -> None:
+    # Regression: the unique index answered with a server error.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    assert (
+        await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    ).status_code == 201
+    again = await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    assert (again.status_code, again.json()["code"]) == (409, "brand_name_taken")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert sorted(b["name"] for b in listed) == ["Main", "Second"]
+
+
+async def test_a_nul_character_in_text_is_refused_not_a_server_error(client: AsyncClient) -> None:
+    # Regression: Postgres stores no NUL in text, so any text field answered 500.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    made = await client.post(brands, json={"name": "Sec\x00ond"}, headers=auth(owner))
+    assert (made.status_code, made.json()["code"]) == (422, "invalid_text")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert [b["name"] for b in listed] == ["Main"]

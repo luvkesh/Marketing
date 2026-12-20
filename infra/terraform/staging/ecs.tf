@@ -178,6 +178,7 @@ locals {
     { name = "MOS_UNSUBSCRIBE_URL", value = "https://${var.domain_name}/unsubscribe" },
     # Links in the product's own notices to a team (the daily approval digest) open here.
     { name = "MOS_WEB_URL", value = "https://${var.domain_name}" },
+    { name = "MOS_PAYMENT_PAGE_URL", value = "https://${var.domain_name}/pay" },
     # Temporal Cloud (OD-09): TLS with the namespace's API key.
     { name = "MOS_TEMPORAL_ADDRESS", value = var.temporal_address },
     { name = "MOS_TEMPORAL_NAMESPACE", value = var.temporal_namespace },
@@ -421,7 +422,7 @@ resource "aws_ecs_service" "api" {
   name            = "api"
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.api.arn
-  desired_count   = 1
+  desired_count   = var.api_desired_count
   launch_type     = "FARGATE"
   deployment_circuit_breaker {
     enable   = true

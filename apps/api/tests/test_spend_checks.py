@@ -194,6 +194,12 @@ async def test_the_organization_s_threshold_keeps_small_overspend_quiet(
         ("INR", 1_000_000, 50)
     ]
     assert await counted(test_db, t, AuditEvent, spend_checks.THRESHOLD_SET) == 1
+    # Regression: changing a threshold that was already set answered 500 (the answer read
+    # ``updated_at``, which the UPDATE had left unloaded) and the change was rolled back.
+    r = await org_call(t, "owner", "PUT", "/spend-alert-thresholds/INR", {**body, "percent": 60})
+    assert (r.status_code, r.json()["percent"]) == (200, 60)
+    r = await org_call(t, "owner", "PUT", "/spend-alert-thresholds/INR", body)
+    assert (r.status_code, r.json()["percent"]) == (200, 50)
 
     account, c, ref = await running(t, test_db, s3_store)
     first = date.fromisoformat(c["first_day"])

@@ -64,20 +64,23 @@ class InvitationView:
     invited_by_email: str | None
 
 
-async def _check_brands(
+async def check_brands(
     session: AsyncSession, ctx: OrgContext, brand_ids: list[UUID] | None
 ) -> list[UUID] | None:
+    """The brands a person may be given: all of them (None) or some of this organization's.
+    Nobody gives access to a brand they do not work on themselves, so a member limited to
+    some brands gives those at most, and never all brands."""
     if brand_ids is None:
         if ctx.brand_ids is not None:
             raise ProblemError(
-                403, "forbidden", "you can only invite people to the brands you work on"
+                403, "forbidden", "you can only give access to the brands you work on"
             )
         return None
     unique = sorted(set(brand_ids))
     if not unique:
         raise ProblemError(422, "validation_failed", "choose at least one brand, or all brands")
     if ctx.brand_ids is not None and not set(unique) <= ctx.brand_ids:
-        raise ProblemError(403, "forbidden", "you can only invite people to the brands you work on")
+        raise ProblemError(403, "forbidden", "you can only give access to the brands you work on")
     found = set(
         await session.scalars(
             select(Brand.id).where(Brand.organization_id == ctx.org_id, Brand.id.in_(unique))
@@ -122,7 +125,7 @@ async def create_invitation(
         raise ProblemError(
             403, "exceeds_own_permissions", "you cannot grant permissions you do not hold"
         )
-    brands = await _check_brands(session, ctx, brand_ids)
+    brands = await check_brands(session, ctx, brand_ids)
     if await _is_member(session, ctx.org_id, address):
         raise ProblemError(409, "already_member", "this person is already a member")
     # A seat is taken by each active member and each open invitation to someone else.

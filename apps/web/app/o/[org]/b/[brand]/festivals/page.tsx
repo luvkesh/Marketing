@@ -164,10 +164,12 @@ function EventFields({ id, e }: { id: string; e?: SeasonEvent }) {
           <Input id={`${id}-starts`} name="starts_on" type="date" required defaultValue={e?.starts_on} />
         </Field>
         <Field id={`${id}-ends`} label="Last day (optional)">
-          <Input id={`${id}-ends`} name="ends_on" type="date" defaultValue={e?.ends_on} />
+          <Input id={`${id}-ends`} name="ends_on" type="date" defaultValue={e && e.ends_on !== e.starts_on ? e.ends_on : undefined} />
         </Field>
       </div>
-      <Disclosure label="More options" openLabel="Fewer options">
+      {/* Kept in the page when closed: an edit sends every field, so closed fields must not
+          fall back to their defaults and wipe the saved regions and note. */}
+      <Disclosure keepMounted label="More options" openLabel="Fewer options">
         <div className="flex flex-col gap-3 pt-2">
           <Field id={`${id}-lead`} label="Days ahead to plan">
             <Input id={`${id}-lead`} name="lead_days" type="number" min={0} max={180} defaultValue={e?.lead_days ?? 30} />

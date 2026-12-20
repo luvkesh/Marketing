@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type DraftNote, applicable, noteFieldLabel, noteFields, noteStatus, segments } from "@/lib/draft-notes";
+import { type DraftNote, type NoteRun, applicable, noteFieldLabel, noteFields, noteStatus, runMessage, segments } from "@/lib/draft-notes";
 
 const note = (over: Partial<DraftNote>): DraftNote =>
   ({ id: "n1", kind: "suggestion", status: "open", quote: "Five", replacement: "Six", fits: true, ...over }) as DraftNote;
@@ -40,5 +40,30 @@ describe("draft notes", () => {
     expect(noteStatus(note({ status: "dismissed" }), {}).label).toBe("Set aside");
     const list = [note({}), note({ id: "n2", fits: false }), note({ id: "n3", kind: "comment", fits: null })];
     expect(applicable(list).map((n) => n.id)).toEqual(["n1"]);
+  });
+
+  it("says what the AI writer did with the notes the last time it was asked", () => {
+    const run = (over: Partial<NoteRun>): NoteRun => ({
+      id: "r1",
+      subject_type: "master_content",
+      version_id: "v1",
+      note_ids: ["n1", "n2", "n3"],
+      status: "done",
+      result_version_id: "v2",
+      outcome: { n1: "applied", n2: "answered", n3: "left: the words to change were no longer in the text exactly once" },
+      reason: null,
+      agent_execution_id: "e1",
+      requested_by: "u1",
+      created_at: "2026-12-19T10:00:00Z",
+      finished_at: "2026-12-19T10:01:00Z",
+      ...over,
+    });
+    expect(runMessage(undefined, {})).toBeNull();
+    expect(runMessage(run({}), { v2: 2 })?.text).toBe(
+      "The AI writer made 1 change, answered 1 note, left 1 for you. Its changes are in version 2, which went for checks.",
+    );
+    expect(runMessage(run({ outcome: { n2: "answered" }, result_version_id: null }), {})?.text).toBe("The AI writer answered 1 note.");
+    expect(runMessage(run({ status: "working" }), {})?.working).toBe(true);
+    expect(runMessage(run({ status: "failed", reason: "no_output" }), {})?.tone).toBe("warning");
   });
 });

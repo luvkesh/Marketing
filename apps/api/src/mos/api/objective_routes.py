@@ -54,15 +54,19 @@ class ObjectiveIn(BaseModel):
         return fields
 
 
+# The columns are NUMERIC(20, 6): a larger value (1e30) was a server error when stored.
+Amount = Annotated[Decimal, Field(max_digits=20, decimal_places=6, allow_inf_nan=False)]
+
+
 class TargetIn(BaseModel):
     kpi_key: str
     is_primary: bool = False
-    baseline_value: Decimal | None = None
+    baseline_value: Amount | None = None
     baseline_period_start: date | None = None
     baseline_period_end: date | None = None
     baseline_unavailable_reason: str | None = Field(default=None, max_length=300)
-    target_value: Decimal
-    floor_value: Decimal | None = None
+    target_value: Amount
+    floor_value: Amount | None = None
     currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
 
 

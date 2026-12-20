@@ -17,8 +17,14 @@ const EXPONENTS: Record<string, number> = {
 export const exponent = (currency: string): number => EXPONENTS[currency.toUpperCase()] ?? 2;
 
 /** "1,299.50" INR → 129950. Returns null for anything that is not an exact amount. */
+// Commas only as digit grouping, Indian (1,00,000) or Western (100,000), as mos.core.money.
+const GROUPED = /^[+-]?\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d*)?$|^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
+
 export function toMinor(amount: string, currency: string): number | null {
-  const cleaned = amount.replaceAll(",", "").trim();
+  const trimmed = amount.trim();
+  // "1,0" or "1,2,3" is a typo, not ten or a hundred and twenty-three.
+  if (trimmed.includes(",") && !GROUPED.test(trimmed)) return null;
+  const cleaned = trimmed.replaceAll(",", "");
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(cleaned);
   if (!match) return null;
   const [, sign, whole, fraction = ""] = match;
@@ -38,8 +44,17 @@ export function minorToDecimal(minor: number, currency: string): string {
   return minor < 0 ? `-${decimal}` : decimal;
 }
 
-/** 129950 INR → "₹1,299.50" in Indian digit grouping. */
-export function formatMinor(minor: number, currency: string, locale = "en-IN"): string {
+/** Currencies whose countries count in lakhs and crores (1,00,000). */
+const LAKH_GROUPING = new Set(["INR", "NPR", "BDT", "PKR"]);
+
+/**
+ * The digit grouping an amount is written in follows its currency: ₹1,00,000 but $100,000.
+ * A dollar amount grouped the Indian way reads as a mistake to the people who use dollars.
+ */
+export const moneyLocale = (currency: string): string => (LAKH_GROUPING.has(currency.toUpperCase()) ? "en-IN" : "en");
+
+/** 129950 INR → "₹1,299.50", 10000000 USD → "$100,000.00": grouped the currency's way. */
+export function formatMinor(minor: number, currency: string, locale = moneyLocale(currency)): string {
   const digits = exponent(currency);
   const negative = minor < 0;
   const raw = BigInt(Math.abs(minor)).toString().padStart(digits + 1, "0");

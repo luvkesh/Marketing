@@ -32,7 +32,17 @@ export async function openPage(page: Page, label: string): Promise<void> {
     const toggle = menu.getByRole("button", { name: group.label, exact: true });
     if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   }
-  await menu.getByRole("link", { name: label, exact: true }).click();
+  const link = menu.getByRole("link", { name: label, exact: true });
+  await expect(link).toBeVisible();
+  // A group opens with a short height animation. Until it ends, the page's link is partly
+  // clipped while the groups below it still move, so a click then can land on a neighbour
+  // (CI once ended on Results after asking for Budgets). Wait for the menu to settle first.
+  await link.evaluate(async (el) => {
+    const group = el.closest("[data-state]");
+    await Promise.all((group?.getAnimations({ subtree: true }) ?? []).map((a) => a.finished));
+  });
+  await link.click();
+  await page.waitForURL((url) => url.pathname.endsWith(`/${item.segment}`));
 }
 
 /**

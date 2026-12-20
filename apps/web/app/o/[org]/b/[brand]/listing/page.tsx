@@ -48,7 +48,7 @@ type Asset = components["schemas"]["AssetOut"];
 const TILE =
   "group relative flex flex-col items-center gap-2 rounded-3xl border border-border bg-surface p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent";
 const BUTTON =
-  "inline-flex items-center rounded-full bg-accent px-4 py-2 text-[14px] font-medium text-accent-fg hover:opacity-90";
+  "inline-flex items-center rounded-full bg-accent-fill px-4 py-2 text-[14px] font-medium text-white hover:bg-accent-fill-hover";
 
 /** Google Business Profile upkeep (backlog L.3). One thing to do next, five tiles (offer,
  * update, hours, special day, photo) that each show what is set and open their form, and
@@ -107,7 +107,7 @@ export default async function Listing({
         <Card>
           <EmptyState title="No Google listing connected yet">
             Connect your Google Business Profile under{" "}
-            <Link className="underline" href={`${base}/integrations`}>
+            <Link className="text-accent hover:underline" href={`${base}/integrations`}>
               Connected accounts
             </Link>
             . Then post offers, set your hours and add photos from here.
@@ -515,7 +515,7 @@ function Account({
               {pictures.length === 0 ? (
                 <p className="pt-2 text-[13px] text-fg-muted">
                   No picture is ready. Upload one in your{" "}
-                  <Link className="underline" href={`${base}/assets`}>
+                  <Link className="text-accent hover:underline" href={`${base}/assets`}>
                     Media library
                   </Link>{" "}
                   and say you may use it.

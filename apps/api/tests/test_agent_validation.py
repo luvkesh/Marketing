@@ -17,6 +17,8 @@ from mos.agents.contracts import (
     MonthlyPlan,
     MonthlyPlanRequest,
     PlanningRequest,
+    StrategyDraft,
+    StrategyRequest,
     TaskGraphProposal,
 )
 from mos.agents.models import AgentExecution
@@ -327,3 +329,58 @@ def test_monthly_plan_items_need_unique_keys() -> None:
     ]
     with pytest.raises(ValueError, match="pattern"):
         MonthlyPlan.model_validate({"summary": "Bad", "items": [{**item("goa"), "time": "25:00"}]})
+
+
+def test_a_strategy_draft_must_fit_what_planning_keeps() -> None:
+    """Pillar keys are unique, the mix adds up to 100%, objectives come from those given,
+    and a draft that leaves out the chosen goal is flagged (backlog 3.4.4)."""
+    goal = UUID("0b6f0c3e-0000-4000-8000-000000000001")
+    other = UUID("0b6f0c3e-0000-4000-8000-000000000002")
+    request = StrategyRequest.model_validate(
+        {
+            "brand_name": "Demo Travel",
+            "period_start": "2027-02-01",
+            "period_end": "2027-02-28",
+            "goal_id": str(goal),
+            "objectives": [
+                {"id": str(goal), "name": "Bookings"},
+                {"id": str(other), "name": "Awareness"},
+            ],
+        }
+    )
+
+    def draft(pillars: list[tuple[str, int]], objectives: list[UUID]) -> StrategyDraft:
+        return StrategyDraft.model_validate(
+            {
+                "title": "February 2027",
+                "summary": "Speak to families planning short trips, and make booking easy.",
+                "pillars": [
+                    {
+                        "key": k,
+                        "name": k.title(),
+                        "description": "What goes here.",
+                        "mix_target_pct": p,
+                    }
+                    for k, p in pillars
+                ],
+                "objective_ids": [str(o) for o in objectives],
+                "confidence": "medium",
+            }
+        )
+
+    def found(output: StrategyDraft) -> list[tuple[str, str]]:
+        return [(i.code, i.severity) for i in validate("cmo.strategy_draft@1", output, request)]
+
+    assert found(draft([("trips", 60), ("tips", 40)], [goal])) == []
+    assert found(draft([("trips", 60), ("trips", 30)], [goal])) == [
+        ("duplicate_pillar", "block"),
+        ("pillar_mix_total", "block"),
+    ]
+    stranger = UUID("99999999-9999-4999-8999-999999999999")
+    assert found(draft([("trips", 50), ("tips", 50)], [other, other, stranger])) == [
+        ("duplicate_objective", "block"),
+        ("unknown_objective", "block"),
+        ("goal_not_pursued", "flag"),
+    ]
+    with pytest.raises(ValueError, match="pattern"):
+        draft([("Trips", 50), ("tips", 50)], [goal])

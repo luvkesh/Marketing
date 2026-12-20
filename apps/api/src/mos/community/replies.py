@@ -23,13 +23,14 @@ the message; delivery is reported later (status webhooks, 6.6.4).
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.community import whatsapp
 from mos.community.models import (
@@ -48,6 +49,7 @@ from mos.core.storage import ObjectStore
 from mos.core.text_length import length
 from mos.governance import approvals, execution
 from mos.governance import service as gateway
+from mos.governance.gateway import Requester
 from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam import service as iam
 from mos.integrations import service as integrations
@@ -71,6 +73,12 @@ REPLY_LIMITS: dict[str, int] = {
     "youtube": 10000,
     "whatsapp": parse.MAX_TEXT,
 }
+
+
+# Replies an agent may send for a brand on one channel in 24 hours without a person
+# (AUTONOMY_POLICY.md section 5: public replies auto-limit). Past it a reply is not routine.
+MAX_AGENT_REPLIES_PER_DAY = 50
+BY_ASSISTANT = "Answered by the sales assistant."
 
 
 def action_for(channel: str) -> str:
@@ -212,6 +220,94 @@ async def request(
     return Requested(row, created=True)
 
 
+async def request_as_agent(
+    session: AsyncSession,
+    ctx: OrgContext,
+    comment: CommunityComment,
+    *,
+    text: str,
+    agent_ref: str,
+    starter: UUID,
+    idempotency_key: str,
+) -> Requested:
+    """Queue the WhatsApp sales assistant's answer to a customer's message, to be asked of
+    the gateway in the agent's name (``mos.community.sales_assistant``): the brand's
+    autonomy level, pauses and policy rules decide whether it goes out, waits for a person's
+    approval or is refused. ``starter`` (the person who had the assistant on) is kept as
+    ``requested_by``. Never for a message a rule or an agent sent to a person."""
+    existing = await session.scalar(
+        select(CommunityReply).where(CommunityReply.idempotency_key == idempotency_key)
+    )
+    if existing is not None:
+        return Requested(existing, created=False)
+    cleaned = text.strip()
+    if comment.channel != whatsapp.CHANNEL:
+        raise ProblemError(422, "reply_not_supported", "the assistant answers WhatsApp only")
+    if comment.status != "new":
+        raise ProblemError(409, "not_new", f"the message is {comment.status}")
+    if not cleaned or reply_length(comment.channel, cleaned) > reply_limit(comment.channel):
+        raise ProblemError(422, "reply_too_long", "the answer does not fit a WhatsApp message")
+    account = await session.get(IntegrationAccount, comment.integration_account_id)
+    assert account is not None  # noqa: S101 (composite FK)
+    if account.status != "connected":
+        raise ProblemError(
+            409, "integration_not_connected", f"the {account.display_name} account is not connected"
+        )
+    await _whatsapp_ready(session, comment)
+    row = CommunityReply(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=comment.brand_id,
+        comment_id=comment.id,
+        integration_account_id=account.id,
+        channel=comment.channel,
+        text=cleaned,
+        on_escalated=False,
+        status="queued",
+        idempotency_key=idempotency_key,
+        attempts=0,
+        data_realm=account.data_realm,
+        requested_by=starter,
+        requested_by_agent=agent_ref,
+    )
+    session.add(row)
+    await session.flush()
+    await _event(
+        session,
+        ctx,
+        row,
+        "community.reply.requested",
+        integration_account_id=str(account.id),
+        on_escalated=False,
+        agent=agent_ref,
+    )
+    return Requested(row, created=True)
+
+
+async def routine(session: AsyncSession, row: CommunityReply, comment: CommunityComment) -> bool:
+    """The routine rule for an agent's reply (AUTONOMY_POLICY.md sections 3 and 5), in code:
+    the message is still new (no rule, agent or person sent it to a person), and the brand's
+    agents have asked for fewer than ``MAX_AGENT_REPLIES_PER_DAY`` other replies on the
+    channel in the last 24 hours that were sent or may still be. The answer itself was
+    checked before the reply was made (``sales_assistant.decide`` and the output checks)."""
+    if row.requested_by_agent is None or comment.status != "new":
+        return False
+    since = datetime.now(UTC) - timedelta(hours=24)
+    others = await session.scalar(
+        select(func.count())
+        .select_from(CommunityReply)
+        .where(
+            CommunityReply.brand_id == row.brand_id,
+            CommunityReply.channel == row.channel,
+            CommunityReply.requested_by_agent.is_not(None),
+            CommunityReply.id != row.id,
+            CommunityReply.created_at >= since,
+            CommunityReply.status != "failed",
+        )
+    )
+    return (others or 0) < MAX_AGENT_REPLIES_PER_DAY
+
+
 async def _recipient(session: AsyncSession, comment: CommunityComment) -> str | ProblemError:
     contact = await whatsapp.author_contact(session, comment)
     if contact is None or contact.phone is None:
@@ -305,13 +401,18 @@ async def _gateway_request(
         )
         if current is not None and used is None:
             return current
-    try:
-        person = await iam.context_for(session, row.organization_id, row.requested_by)
-    except ProblemError:
-        return ProblemError(409, "requester_gone", "the person who wrote it is no longer a member")
+    agent = row.requested_by_agent
+    asker = OrgContext(row.organization_id, "system", None)
+    if agent is None:
+        try:
+            asker = await iam.context_for(session, row.organization_id, row.requested_by)
+        except ProblemError:
+            return ProblemError(
+                409, "requester_gone", "the person who wrote it is no longer a member"
+            )
     submitted = await gateway.submit(
         session,
-        person,
+        asker,
         gateway.ActionRequestIn(
             brand_id=row.brand_id,
             action_type=action_for(row.channel),
@@ -330,8 +431,10 @@ async def _gateway_request(
                 "platform": account.platform,
             },
         ),
-        gateway.user_requester(person),
+        Requester("agent", agent) if agent else gateway.user_requester(asker),
         integrations=integrations.AccountIntegrations(),
+        delegations=agent_registry() if agent else None,
+        routine=agent is not None and await routine(session, row, comment),
     )
     row.action_request_id = submitted.request.id
     return submitted.request
@@ -340,15 +443,21 @@ async def _gateway_request(
 async def _handled(
     session: AsyncSession, ctx: OrgContext, row: CommunityReply, comment: CommunityComment
 ) -> None:
-    """A sent reply answers the comment: it is handled by the person who wrote it."""
+    """A sent reply answers the comment: it is handled by the person who wrote it, or, for
+    the sales assistant's answer, by no person, with a note saying so."""
     if comment.status not in ("new", "escalated"):
         return
     before = comment.status
     comment.status = "handled"
-    comment.decided_by = row.requested_by
+    if row.requested_by_agent is None:
+        comment.decided_by = row.requested_by
+    else:
+        comment.note = BY_ASSISTANT
     comment.decided_at = datetime.now(UTC)
     await session.flush()
     data = {"before": {"status": before}, "status": "handled", "reply_id": str(row.id)}
+    if row.requested_by_agent is not None:
+        data["agent"] = row.requested_by_agent
     await audit.record(
         session, ctx, "community.comment.decided", "community_comment", comment.id, data
     )

@@ -10,6 +10,7 @@ import {
 } from "@mos/ui";
 import Link from "next/link";
 
+import { BudgetPace } from "@/components/budget-pace";
 import { ActionForm } from "@/components/action-form";
 import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
@@ -127,6 +128,7 @@ export default async function Budgets({
                         {usedLine(b.current, b.currency)}.{" "}
                         {leftLine(b.current, b.currency)}.
                       </span>
+<BudgetPace budget={b} />
                     </div>
                   ) : (
                     <p className="text-[13px] text-fg-muted">

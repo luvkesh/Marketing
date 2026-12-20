@@ -630,6 +630,52 @@ export default function CssLibrary() {
             </article>
           </div>
         </Section>
+
+        <Section
+          id="campaigns"
+          title="Campaign tiles"
+          intro="A campaign as one glass tile: its 3D picture, how far along it is, what it is for as chips, and pill actions. The Campaigns page uses them."
+        >
+          <div className="camp-stats">
+            <div className="camp-stat">
+              <Art name="rocket" size={40} />
+              <div>
+                <div className="camp-stat-number">3</div>
+                <div className="camp-stat-label">camp-stats · camp-stat</div>
+              </div>
+            </div>
+          </div>
+          <article className="camp-tile mt-4" aria-label="Example campaign">
+            <div className="camp-art">
+              <Art name="megaphone" size={56} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="camp-name">Monsoon escapes</h3>
+              <p className="camp-meta">camp-tile · camp-art · camp-name · camp-meta</p>
+            </div>
+            <div className="camp-body">
+              <div className="camp-time">
+                <span className="camp-bar" aria-hidden="true">
+                  <span style={{ width: "40%" }} />
+                </span>
+                <span>Day 12 of 30 (camp-time · camp-bar)</span>
+              </div>
+              <dl className="camp-chips">
+                <dt className="sr-only">Goals</dt>
+                <dd className="camp-chip">camp-chips · camp-chip</dd>
+              </dl>
+              <div className="camp-actions">
+                <button type="button" className="camp-pill">
+                  camp-actions · camp-pill
+                </button>
+              </div>
+              <div className="camp-panel">
+                <p className="camp-panel-title">camp-panel · camp-panel-title</p>
+              </div>
+            </div>
+          </article>
+          <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+        </Section>
       </main>
     </div>
   );

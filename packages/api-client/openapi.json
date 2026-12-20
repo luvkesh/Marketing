@@ -7570,6 +7570,17 @@
             "title": "Name",
             "type": "string"
           },
+          "pace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How fast the current window is being used, as of today in the budget's time zone; none without a current window."
+          },
           "period": {
             "title": "Period",
             "type": "string"
@@ -9513,6 +9524,19 @@
             ],
             "title": "Parent Id"
           },
+          "repeated_from_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign it was made again from.",
+            "title": "Repeated From Id"
+          },
           "start_date": {
             "format": "date",
             "title": "Start Date",
@@ -9571,6 +9595,7 @@
           "objective_ids",
           "kpi_keys",
           "strategy_id",
+          "repeated_from_id",
           "data_realm",
           "created_by_type",
           "created_by_id",
@@ -9712,6 +9737,58 @@
           }
         },
         "title": "CampaignPatch",
+        "type": "object"
+      },
+      "CampaignRepeatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The new first day, from tomorrow (the brand's time zone). Left out: the old dates moved forward by whole years until they start after today.",
+            "title": "Start Date"
+          },
+          "with_posts": {
+            "default": true,
+            "description": "Plan its calendar entries again, moved by the same days.",
+            "title": "With Posts",
+            "type": "boolean"
+          }
+        },
+        "title": "CampaignRepeatIn",
+        "type": "object"
+      },
+      "CampaignRepeatOut": {
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/CampaignOut"
+          },
+          "left_out": {
+            "description": "What of the old campaign could not come along, each with why.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "posts_planned": {
+            "title": "Posts Planned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campaign",
+          "posts_planned",
+          "left_out"
+        ],
+        "title": "CampaignRepeatOut",
         "type": "object"
       },
       "CampaignSpendOut": {
@@ -20141,6 +20218,17 @@
             ],
             "title": "Published At"
           },
+          "reuse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReuseOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A new post made from this one that is still planned ahead, if any."
+          },
           "robust_z": {
             "anyOf": [
               {
@@ -20191,7 +20279,8 @@
           "performance",
           "percentile",
           "robust_z",
-          "computed_at"
+          "computed_at",
+          "reuse"
         ],
         "title": "HeroPostOut",
         "type": "object"
@@ -27783,6 +27872,104 @@
           "notes"
         ],
         "title": "OverviewOut",
+        "type": "object"
+      },
+      "PaceOut": {
+        "description": "A straight-line forecast from what is used so far: never a measured number.",
+        "properties": {
+          "classification": {
+            "const": "forecast",
+            "default": "forecast",
+            "title": "Classification",
+            "type": "string"
+          },
+          "daily_rate_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Used so far for each day gone.",
+            "title": "Daily Rate Minor"
+          },
+          "days_elapsed": {
+            "description": "Days of the window gone, today included.",
+            "title": "Days Elapsed",
+            "type": "integer"
+          },
+          "days_total": {
+            "title": "Days Total",
+            "type": "integer"
+          },
+          "projected_used_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is used by the window's last day at this rate.",
+            "title": "Projected Used Minor"
+          },
+          "runs_out_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the limit is reached at this rate, when before the last day.",
+            "title": "Runs Out On"
+          },
+          "status": {
+            "description": "not_started and nothing_used carry no forecast; runs_out_early names the day; spent means the limit is reached.",
+            "enum": [
+              "not_started",
+              "nothing_used",
+              "on_track",
+              "runs_out_early",
+              "spent"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The highest of 50, 80 and 100 reached.",
+            "title": "Threshold"
+          },
+          "used_percent": {
+            "description": "Whole percent of the limit used, rounded down.",
+            "title": "Used Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "days_total",
+          "days_elapsed",
+          "used_percent",
+          "threshold",
+          "daily_rate_minor",
+          "runs_out_on",
+          "projected_used_minor"
+        ],
+        "title": "PaceOut",
         "type": "object"
       },
       "PageAccountOut": {
@@ -36032,6 +36219,79 @@
           "version"
         ],
         "title": "RetireIn",
+        "type": "object"
+      },
+      "ReuseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "planned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The new post's day in the brand's time zone, from tomorrow; a week from today when left out. The time of day is the old post's.",
+            "title": "Planned On"
+          }
+        },
+        "title": "ReuseIn",
+        "type": "object"
+      },
+      "ReuseOut": {
+        "description": "The calendar entry and draft brief made from a post that went out.",
+        "properties": {
+          "brief_id": {
+            "format": "uuid",
+            "title": "Brief Id",
+            "type": "string"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "What of the old plan and brief could not come along, each with why.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "calendar_entry_id",
+          "brief_id",
+          "planned_at",
+          "timezone",
+          "left_out",
+          "created_at"
+        ],
+        "title": "ReuseOut",
         "type": "object"
       },
       "RevenueLineOut": {
@@ -61474,6 +61734,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/repeat": {
+      "post": {
+        "description": "A new planned campaign like this one on new dates, with its posts planned again as\ncalendar entries. Nothing is published and no content is copied.",
+        "operationId": "repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignRepeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRepeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Repeat Campaign",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/status": {
       "post": {
         "operationId": "move_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__status_post",
@@ -81128,6 +81467,85 @@
           }
         ],
         "summary": "Reschedule Publication",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reuse": {
+      "post": {
+        "description": "Plans a new post like one that went out and drafts its brief from the old one\n(``mos.publishing.reuse``). Nothing is published: the draft goes through review, checks\nand approval like any other.",
+        "operationId": "reuse_post_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReuseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReuseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reuse Post",
         "tags": [
           "publishing"
         ]

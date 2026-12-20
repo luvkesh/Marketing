@@ -11175,6 +11175,8 @@ export interface components {
              * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
              */
             low_risk: boolean;
+            /** @description For an approved request: what became of it. Null otherwise. */
+            outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -11185,6 +11187,25 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /**
+         * ApprovalOutcomeOut
+         * @description What became of an approved request. ``done`` means the platform confirmed it;
+         *     ``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has
+         *     not been carried out yet.
+         */
+        ApprovalOutcomeOut: {
+            /** Detail */
+            detail: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Platform Ref */
+            platform_ref: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {

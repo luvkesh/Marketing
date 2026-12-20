@@ -6,7 +6,7 @@ the platform role inserts grants for an organization (packs and adjustments by a
 until payments exist). Tenant RLS; the purge role may delete.
 
 Revision ID: 0245
-Revises: 0150
+Revises: 0230
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0245"
-down_revision = "0150"
+down_revision = "0230"
 branch_labels = None
 depends_on = None
 

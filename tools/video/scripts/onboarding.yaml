@@ -238,7 +238,7 @@ chapters:
     scenes:
       - id: connect
         type: app
-        caption: { en: Connect your accounts, hi: अपने खाते जोड़ें }
+        caption: { en: "Sign in on each platform's own page", hi: हर प्लेटफ़ॉर्म के अपने पेज पर साइन इन करें }
         say:
           - en: "Part three: connect your accounts. Your AI team reads your numbers from them, and only posts with your permission."
             hi: "तीसरा हिस्सा: अपने खाते जोड़ें। आपकी एआई टीम इनसे आपके आँकड़े पढ़ती है, और सिर्फ़ आपकी इजाज़त से पोस्ट करती है।"

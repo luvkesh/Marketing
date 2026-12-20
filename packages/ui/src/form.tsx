@@ -10,7 +10,7 @@ import type {
 import { cn } from "./cn";
 
 const control = [
-  "w-full rounded-md border border-border bg-surface px-3 text-sm text-fg shadow-xs placeholder:text-fg-muted",
+  "w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg shadow-xs placeholder:text-fg-muted",
   "transition-[border-color,box-shadow] duration-150 ease-soft",
   "hover:border-fg-muted/40 focus-visible:border-focus focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/25",
   "disabled:cursor-not-allowed disabled:opacity-60",

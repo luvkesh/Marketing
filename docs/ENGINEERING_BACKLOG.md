@@ -913,6 +913,23 @@ The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post
 | L.4 | Live connector `google_business_profile` (posts, hours, photos, and reviews with it): Google sign-in with `business.manage`; finds a post or photo it made before sending again (Google takes no idempotency key); merges special hours with the days already set | L | L.1 | conformance kit; needs the owner's Google Business Profile API access |
 
 **What the owner supplies before it goes live:** Google Business Profile API access (an application to Google; the profile verified for 60 days) and a Google OAuth client with the `business.manage` scope.
+## WhatsApp AI sales assistant (feature 1 of the 2026-12-19 top five)
+
+Asked by the owner on 2026-12-19 ("add all 5"; the list is in the features doc of that day). The assistant answers customers who write to the brand's WhatsApp number, day and night, from the product catalog, and hands the chat to a person when it is not sure. Built on the WhatsApp inbox (6.6.3), the simulated twin and the Action Gateway; nothing new is sent any other way.
+
+Ground rules:
+- the agent (`d9.sales_assistant`, department community) has one read tool (`guidelines.read`), sees the message, the chat so far and the catalog's products, never a phone number, and is active only with an evaluation of at least 80%;
+- every answer is checked in code before anything else: a price or percentage only from a product it cites, any other number only from a cited product or the customer's own words, no link, within WhatsApp's length (`sales.answer@1` in `mos.agents.validation`);
+- code, never the model alone, decides when a person answers (`mos.community.sales_assistant.decide`): the assistant asked for one, an order, booking or complaint, less than full confidence, an always-human topic in the answer, or an answer about products that cites none. The model's own intent and confidence can only send a message to a person;
+- a message the escalation rule sent to a person, a STOP, and a chat where a person is already needed are never given to it;
+- an answer that passes is a `whatsapp.reply` asked of the Action Gateway in the agent's name, so the brand's autonomy level decides: L1 keeps it as a draft for a person, L2 and L3 wait for an approval, L4 and L5 send a routine answer (constraints 2 and 3). It is off for every brand until a person turns it on.
+
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| S.1.1 | **Built (2026-12-19, migration 0220):** the agent definition (draft), contracts `sales.answer_request@1` / `sales.answer@1`, the answer checks, the eval set (10 cases), `sales_assistant_setting` and `sales_assistant_answer`, `GET`/`PUT /whatsapp-assistant` and `GET /whatsapp-assistant/answers`, and `consider`: with it on, each customer's newest new message is given to it once | M | 6.6.3 | a draft agent cannot be turned on; an invented price blocks the answer; another organization sees nothing |
+| S.1.2 | The `SalesAssistant` workflow: run the agent, apply `decide`, hand off (the message is escalated with the reason and the assistant's draft kept) or ask the gateway for the reply as the agent with the routine rule (at most 50 a day per brand at L4) | M | S.1.1 | at L4 a routine answer is sent and verified on the twin; at L1 it waits as a draft; a hand-off sends nothing |
+| S.1.3 | Conversations page: the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
+| S.1.4 | Live eval of `d9.sales_assistant@1` and activation | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

@@ -37,6 +37,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
+import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
@@ -596,6 +597,22 @@ export default function CssLibrary() {
             mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
           </p>
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
+        </Section>
+
+        <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
+          <div className="flex flex-wrap items-center gap-4">
+            {["instagram", "facebook", "whatsapp", "youtube", "linkedin", "google", "x", "snapchat", "telegram"].map((c) => (
+              <ChannelLogo key={c} channel={c} size={48} tile title={c} />
+            ))}
+            <PlainTile kind="web" size={48} />
+            <PlainTile kind="mail" size={48} />
+            <PlainTile kind="ads" size={48} />
+            <PlainTile kind="more" size={48} />
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
+          </p>
+          <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />`}</Code>
         </Section>
 
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">

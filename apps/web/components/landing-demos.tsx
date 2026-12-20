@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CirclePause, Play, RotateCcw } from "lucide-react";
+import { AiBadge, Button, Field, HintBubble, Input, Orbit, PictureChoice, QuestionCard, ScanChecklist, StepBar, StepRail } from "@mos/ui";
+import { ArrowLeft, ArrowRight, AtSign, Check, CirclePause, Globe, Play, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 
-import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { ChannelLogo, PlainTile, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
 import {
   BUDGET_DAYS,
@@ -34,6 +35,9 @@ import {
   VOICE_SAMPLES,
   exampleSpend,
   examplePlan,
+  type PlanItem,
+  type PlanPicture,
+  type PlanPost,
   mayIncrease,
   publishStage,
   rupees,
@@ -75,14 +79,7 @@ const OPTION_ICON: Record<string, string> = {
   alone: "rocket",
 };
 
-const CHANNEL_ICON: Record<string, string> = {
-  Instagram: "images",
-  Facebook: "users",
-  Website: "globe",
-  Email: "mail",
-  WhatsApp: "message-circle",
-  Ads: "megaphone",
-};
+const PLAIN_TILE: Record<string, "web" | "mail" | "ads"> = { Website: "web", Email: "mail", Ads: "ads" };
 
 const PROOF_ICON: Record<string, string> = { visits: "trending-up", cost: "coins", sales: "shopping-bag" };
 
@@ -93,10 +90,11 @@ function OptionIcon({ id, size = 24 }: { id: string; size?: number }) {
   return name ? <Icon3D name={name} size={size} className="sgd-art" /> : null;
 }
 
+/** A channel as an app-style tile (library part mos-brand-tile), the same everywhere on the page. */
 function ChannelIcon({ name, size = 26 }: { name: string; size?: number }) {
-  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 4} className="sgd-logo" />;
-  const art = CHANNEL_ICON[name];
-  return art ? <Icon3D name={art} size={size} className="sgd-art" /> : null;
+  if (hasChannelLogo(name)) return <ChannelLogo channel={name} size={size - 2} tile className="sgd-logo" />;
+  const plain = PLAIN_TILE[name];
+  return plain ? <PlainTile kind={plain} size={size - 2} className="sgd-logo" /> : null;
 }
 
 function Choice<T extends string>({
@@ -215,16 +213,8 @@ function PlanDemo() {
             })}
           </div>
           <div className="sgd-plan-item" aria-live="polite">
-            {item.picture ? (
-              <Image
-                key={item.picture.src}
-                src={item.picture.src}
-                alt={item.picture.alt}
-                width={640}
-                height={640}
-                sizes="(min-width: 700px) 300px, 90vw"
-                className="sgd-plan-pic"
-              />
+            {item.picture && item.post ? (
+              <PlanPostPreview key={`${business}-${goal}-${item.day}`} item={item} picture={item.picture} post={item.post} />
             ) : null}
             <p className="sgd-plan-when">
               <ChannelIcon name={item.channel} />
@@ -234,11 +224,69 @@ function PlanDemo() {
             <p className="sgd-plan-why">
               <b>Why:</b> {item.why}
             </p>
-            <p className="sgd-hint">Tap any planned day. Example pictures.</p>
+            <p className="sgd-hint">Tap any planned day to see its post. An example business.</p>
           </div>
         </div>
       </Window>
     </div>
+  );
+}
+
+/**
+ * A planned post as its channel shows it: an Instagram or Facebook post, an ad, an email, a
+ * WhatsApp message or a website page, with the business's name, the picture, the words on it and
+ * its button. All of it is the example business's, never a customer's.
+ */
+function PlanPostPreview({ item, picture, post }: { item: PlanItem; picture: PlanPicture; post: PlanPost }) {
+  const kind =
+    item.channel === "Email"
+      ? "email"
+      : item.channel === "WhatsApp"
+        ? "chat"
+        : item.channel === "Website"
+          ? "web"
+          : item.channel === "Ads"
+            ? "ad"
+            : "social";
+  const art = (
+    <div className="sgd-post-art">
+      <Image src={picture.src} alt={picture.alt} width={560} height={560} sizes="(min-width: 700px) 300px, 90vw" />
+      <div className="sgd-post-words">
+        <p className="sgd-post-headline">{post.headline}</p>
+        <p className="sgd-post-line">{post.line}</p>
+      </div>
+    </div>
+  );
+  return (
+    <figure className={`sgd-post sgd-post-${kind}`} aria-label={`Example ${item.channel} post: ${post.headline}`}>
+      {kind === "web" ? (
+        <div className="sgd-post-bar" aria-hidden="true">
+          <span className="sgd-post-dots" />
+          <span className="sgd-post-url">{item.handle}.example</span>
+        </div>
+      ) : kind === "email" ? (
+        <div className="sgd-post-head">
+          <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
+          <span>
+            <b>{item.brand}</b>
+            <small>{post.headline}</small>
+          </span>
+        </div>
+      ) : kind === "chat" ? null : (
+        <div className="sgd-post-head">
+          <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
+          <span>
+            <b>{item.handle}</b>
+            <small>{kind === "ad" ? "Sponsored" : item.brand}</small>
+          </span>
+        </div>
+      )}
+      {art}
+      <p className="sgd-post-cta">
+        <span>{post.cta}</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </p>
+    </figure>
   );
 }
 
@@ -602,11 +650,10 @@ function reduced(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** The setup wizard in four short parts: website, answers, goals, accounts. */
+/** The setup wizard in four short parts, drawn with the app's own setup parts (@mos/ui setup kit). */
 export function SetupDemo() {
   const [stage, setStage] = useState(0);
   const [read, setRead] = useState(-1);
-  const [goals, setGoals] = useState<string[]>(() => SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id));
   const [connected, setConnected] = useState<string[]>([]);
   const reading = read >= 0 && read < SETUP_READING.length;
   useEffect(() => {
@@ -618,7 +665,7 @@ export function SetupDemo() {
           setStage(1);
         } else setRead(read + 1);
       },
-      reduced() ? 0 : 650,
+      reduced() ? 0 : 750,
     );
     return () => window.clearTimeout(timer);
   }, [read, reading]);
@@ -627,118 +674,130 @@ export function SetupDemo() {
     setStage(0);
     setRead(-1);
     setConnected([]);
-    setGoals(SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id));
   };
+  const steps = SETUP_STAGES.map((label, i) => ({
+    key: label,
+    label,
+    href: "#step-setup",
+    state: i < stage || (i === 3 && done) ? ("done" as const) : ("todo" as const),
+    current: i === stage,
+    art: <Icon3D name={SETUP_ART[i]!} size={20} />,
+  }));
   return (
-    <div className="sgd">
-      <Window title="Set up your business">
-        <ol className="sgd-setup-steps" aria-label="Setup steps">
-          {SETUP_STAGES.map((label, i) => (
-            <li key={label} aria-current={i === stage ? "step" : undefined} className={i < stage ? "sgd-setup-done" : ""}>
-              <span className="sgd-setup-n" aria-hidden="true">
-                {i < stage ? <Check className="size-3" strokeWidth={3.5} /> : i + 1}
-              </span>
-              {label}
-            </li>
-          ))}
-        </ol>
-        <div className="sgd-setup-body" aria-live="polite">
-          {stage === 0 ? (
-            <div className="sgd-setup-site">
-              <label className="sgd-setup-field">
-                <span>Your website</span>
+    <div className="sgd sgd-setup">
+      <p className="sgd-setup-head">
+        <span>Set up your business</span>
+        <span className="sgd-setup-tag">Example</span>
+      </p>
+      <div className="sgd-setup-grid">
+        <StepRail title="Setup steps" note="About 3 minutes" steps={steps} />
+        <div aria-live="polite">
+          {stage === 0 && !reading ? (
+            <QuestionCard
+              title="Where can we find you online?"
+              hint="Give us your website and Instagram page. Your AI team reads them and fills in every next step. You just check and edit."
+              art={<Icon3D name="sparkles" size={64} />}
+              headingLevel={3}
+            >
+              <label className="mos-hero-input flex items-center gap-3">
+                <Globe className="size-5 text-fg-muted" aria-hidden="true" />
+                <span className="sr-only">Your website</span>
                 <input readOnly value="sunriseholidays.example" />
               </label>
-              <label className="sgd-setup-field">
-                <span>Your Instagram page</span>
-                <input readOnly value="@sunriseholidays" />
+              <label className="mos-hero-input flex items-center gap-3">
+                <AtSign className="size-5 text-fg-muted" aria-hidden="true" />
+                <span className="sr-only">Your Instagram page</span>
+                <input readOnly value="sunriseholidays" />
               </label>
-              {read < 0 ? (
-                <div className="sgd-actions">
-                  <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setRead(0)}>
-                    <Icon3D name="sparkles" size={20} className="sgd-art" /> Read and fill in for me
-                  </button>
-                </div>
-              ) : (
-                <ul className="sgd-setup-reading">
-                  {SETUP_READING.map((line, i) => (
-                    <li key={line} className={i < read ? "sgd-read-done" : i === read ? "sgd-read-now" : ""}>
-                      <span className="sgd-read-dot" aria-hidden="true">
-                        {i < read ? <Check className="size-3" strokeWidth={3.5} /> : null}
-                      </span>
-                      {line}
-                    </li>
+              <StepBar>
+                <Button type="button" onClick={() => setRead(0)}>
+                  Read and fill in for me
+                </Button>
+              </StepBar>
+            </QuestionCard>
+          ) : null}
+          {stage === 0 && reading ? (
+            <QuestionCard title="Reading your website" hint="This takes about a minute in the app." headingLevel={3}>
+              <div className="sgd-setup-scan">
+                <ScanChecklist
+                  label="Reading your website"
+                  items={SETUP_READING.map((line, i) => ({
+                    label: line,
+                    state: i < read ? ("done" as const) : i === read ? ("working" as const) : ("waiting" as const),
+                  }))}
+                />
+                <Orbit
+                  busy
+                  centre={<Icon3D name="globe" size={96} />}
+                  items={SETUP_ORBIT.map((n) => (
+                    <Icon3D key={n} name={n} size={40} />
                   ))}
-                </ul>
-              )}
-            </div>
+                />
+              </div>
+            </QuestionCard>
           ) : null}
           {stage === 1 ? (
-            <div className="sgd-setup-answers">
-              {SETUP_ANSWERS.map((a) => (
-                <label key={a.id} className="sgd-setup-field">
-                  <span>
-                    {a.label} <em className="sgd-setup-from">From your website</em>
-                  </span>
-                  <input defaultValue={a.value} />
-                </label>
-              ))}
-              <div className="sgd-actions">
-                <button type="button" className="sg-btn sg-btn-primary sgd-btn" onClick={() => setStage(2)}>
-                  Looks right <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
-                <p className="sgd-hint">Change anything that&apos;s off. It&apos;s all yours to edit.</p>
+            <QuestionCard
+              title="Is this you?"
+              hint="We filled these in from your website. Change anything that's off."
+              art={<Icon3D name="building" size={64} />}
+              badge={<AiBadge />}
+              headingLevel={3}
+            >
+              <div className="sgd-setup-answers">
+                {SETUP_ANSWERS.map((a) => (
+                  <Field key={a.id} id={`sgd-${a.id}`} label={a.label}>
+                    <Input id={`sgd-${a.id}`} defaultValue={a.value} />
+                  </Field>
+                ))}
               </div>
-            </div>
+              <StepBar>
+                <HintBubble>Just fix what&apos;s off.</HintBubble>
+                <Button type="button" onClick={() => setStage(2)}>
+                  Looks right
+                </Button>
+              </StepBar>
+            </QuestionCard>
           ) : null}
           {stage === 2 ? (
-            <div>
-              <p className="sgd-setup-ask">
-                What would make this a great year? <span className="sg-badge">Suggested for you</span>
-              </p>
-              <div className="sgd-setup-goals" role="group" aria-label="Your goals">
-                {SETUP_GOALS.map((g) => {
-                  const on = goals.includes(g.id);
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      aria-pressed={on}
-                      className="sgd-goal"
-                      onClick={() => setGoals((all) => (on ? all.filter((x) => x !== g.id) : [...all, g.id]))}
-                    >
-                      <Icon3D name={g.icon} size={44} className="sgd-art" />
-                      {g.label}
-                      {on ? (
-                        <span className="sgd-goal-tick" aria-hidden="true">
-                          <Check className="size-3" strokeWidth={3.5} />
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="sgd-actions">
-                <button
-                  type="button"
-                  className="sg-btn sg-btn-primary sgd-btn"
-                  disabled={goals.length === 0}
-                  onClick={() => setStage(3)}
-                >
-                  Save and continue <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+            <QuestionCard
+              title="What would make this a great year?"
+              hint="We picked a few from what your website shows. Change them freely."
+              art={<Icon3D name="target" size={64} />}
+              badge={<AiBadge>Suggested for you</AiBadge>}
+              headingLevel={3}
+            >
+              <PictureChoice
+                name="sgd_goals"
+                legend="Your goals"
+                hideLegend
+                multiple
+                round
+                defaultValue={SETUP_GOALS.filter((g) => g.suggested).map((g) => g.id)}
+                options={SETUP_GOALS.map((g) => ({ value: g.id, label: g.label, icon: <Icon3D name={g.icon} size={56} /> }))}
+              />
+              <StepBar>
+                <HintBubble>Pick two or three. Dream big.</HintBubble>
+                <Button type="button" onClick={() => setStage(3)}>
+                  Save and continue
+                </Button>
+              </StepBar>
+            </QuestionCard>
           ) : null}
           {stage === 3 ? (
-            <div>
+            <QuestionCard
+              title={done ? "All set. Your AI team gets to work." : "Connect your accounts"}
+              hint={done ? "Your first month's plan is next." : "You sign in on each platform's own page. We never see a password."}
+              art={<Icon3D name={done ? "rocket" : "plug"} size={64} />}
+              headingLevel={3}
+            >
               <ul className="sgd-setup-accounts">
                 {SETUP_ACCOUNTS.map((a) => {
                   const on = connected.includes(a);
                   return (
                     <li key={a}>
                       <span className="sgd-publish-name">
-                        <ChannelIcon name={a} />
+                        <ChannelIcon name={a} size={34} />
                         {a}
                       </span>
                       {on ? (
@@ -746,39 +805,32 @@ export function SetupDemo() {
                           <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> Connected
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          className="sg-btn sg-btn-ghost sgd-btn sgd-btn-small"
-                          onClick={() => setConnected((all) => [...all, a])}
-                        >
-                          Connect {a}
-                        </button>
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setConnected((all) => [...all, a])}>
+                          Connect
+                          <span className="sr-only"> {a}</span>
+                        </Button>
                       )}
                     </li>
                   );
                 })}
               </ul>
-              <div className="sgd-actions">
-                {done ? (
-                  <>
-                    <p className="sgd-setup-finish">
-                      <Icon3D name="rocket" size={28} className="sgd-art" /> All set. Your AI team gets to work.
-                    </p>
-                    <button type="button" className="sg-btn sg-btn-ghost sgd-btn" onClick={restart}>
-                      <RotateCcw className="size-4" aria-hidden="true" /> Start again
-                    </button>
-                  </>
-                ) : (
-                  <p className="sgd-hint">You sign in on their own pages. It never sees a password.</p>
-                )}
-              </div>
-            </div>
+              {done ? (
+                <StepBar>
+                  <Button type="button" variant="secondary" onClick={restart}>
+                    <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                  </Button>
+                </StepBar>
+              ) : null}
+            </QuestionCard>
           ) : null}
         </div>
-      </Window>
+      </div>
     </div>
   );
 }
+
+const SETUP_ART = ["sparkles", "building", "target", "plug"] as const;
+const SETUP_ORBIT = ["palette", "images", "package", "users", "target", "star"] as const;
 
 /* ---------- Your daily check-in ---------- */
 

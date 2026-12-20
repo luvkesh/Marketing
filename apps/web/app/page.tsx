@@ -211,8 +211,11 @@ export default async function Landing({
                   style={{ "--i": i } as React.CSSProperties}
                 >
                   <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
-                  <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
-                    {p.pain}
+                  {/* The inner span stays inline, so the strike-through follows each line of the text. */}
+                  <span>
+                    <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
+                      {p.pain}
+                    </span>
                   </span>
                 </li>
               ))}

@@ -298,3 +298,28 @@ async def test_an_unknown_time_zone_or_a_blank_name_never_makes_a_brand(
         f"/api/v1/orgs/{org['id']}", json={"name": None}, headers=auth(owner)
     )
     assert blanked.status_code == 422
+
+
+async def test_a_second_brand_with_the_same_name_is_a_conflict(client: AsyncClient) -> None:
+    # Regression: the unique index answered with a server error.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    assert (
+        await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    ).status_code == 201
+    again = await client.post(brands, json={"name": "Second"}, headers=auth(owner))
+    assert (again.status_code, again.json()["code"]) == (409, "brand_name_taken")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert sorted(b["name"] for b in listed) == ["Main", "Second"]
+
+
+async def test_a_nul_character_in_text_is_refused_not_a_server_error(client: AsyncClient) -> None:
+    # Regression: Postgres stores no NUL in text, so any text field answered 500.
+    owner = _sub()
+    org = await new_org(client, owner)
+    brands = f"/api/v1/orgs/{org['id']}/brands"
+    made = await client.post(brands, json={"name": "Sec\x00ond"}, headers=auth(owner))
+    assert (made.status_code, made.json()["code"]) == (422, "invalid_text")
+    listed = (await client.get(brands, headers=auth(owner))).json()
+    assert [b["name"] for b in listed] == ["Main"]

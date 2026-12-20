@@ -5401,6 +5401,42 @@
         "title": "BestTimeOut",
         "type": "object"
       },
+      "BioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "on_bio": {
+            "title": "On Bio",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on_bio"
+        ],
+        "title": "BioIn",
+        "type": "object"
+      },
+      "BioPageOut": {
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/TrackedLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "url": {
+            "description": "The brand's link page, for an Instagram bio.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "links"
+        ],
+        "title": "BioPageOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -9318,6 +9354,22 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "enum": [
+                  "a",
+                  "b"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which subject line it carries, when two.",
+            "title": "Variant"
           }
         },
         "required": [
@@ -9330,7 +9382,8 @@
           "provider_ref",
           "error",
           "skip_reason",
-          "sent_at"
+          "sent_at",
+          "variant"
         ],
         "title": "CampaignMessageOut",
         "type": "object"
@@ -16627,6 +16680,59 @@
         "title": "DeletionIn",
         "type": "object"
       },
+      "DeliveryOut": {
+        "properties": {
+          "lag_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long the oldest undelivered event has waited; null when none waits.",
+            "title": "Lag Seconds"
+          },
+          "oldest_pending_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Pending At"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "set_aside": {
+            "description": "Newest first, at most 200.",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideOut"
+            },
+            "title": "Set Aside",
+            "type": "array"
+          },
+          "set_aside_total": {
+            "title": "Set Aside Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "oldest_pending_at",
+          "lag_seconds",
+          "set_aside_total",
+          "set_aside"
+        ],
+        "title": "DeliveryOut",
+        "type": "object"
+      },
       "DemotionChangeOut": {
         "properties": {
           "action_type": {
@@ -17569,6 +17675,19 @@
               }
             ],
             "title": "Reply To"
+          },
+          "subject_b": {
+            "anyOf": [
+              {
+                "maxLength": 998,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A second subject line to test: half the recipients, at random, get it.",
+            "title": "Subject B"
           }
         },
         "required": [
@@ -17730,6 +17849,19 @@
             ],
             "title": "Requested By"
           },
+          "send_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The set time for the first batch, if any.",
+            "title": "Send At"
+          },
           "status": {
             "enum": [
               "draft",
@@ -17742,6 +17874,18 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "subject_b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The second subject line it tests, if any.",
+            "title": "Subject B"
           }
         },
         "required": [
@@ -17755,6 +17899,8 @@
           "reply_to",
           "audience_tags",
           "content_hash",
+          "subject_b",
+          "send_at",
           "status",
           "reason",
           "created_by",
@@ -17894,6 +18040,19 @@
             "pattern": "^[A-Za-z0-9._:-]+$",
             "title": "Idempotency Key",
             "type": "string"
+          },
+          "send_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first batch goes, 10 minutes to 60 days ahead; now if empty.",
+            "title": "Send At"
           }
         },
         "required": [
@@ -17958,6 +18117,179 @@
           "problem"
         ],
         "title": "EmailSenderOut",
+        "type": "object"
+      },
+      "EmailTestIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "variant": {
+            "default": "a",
+            "description": "b: the second subject line.",
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "EmailTestIn",
+        "type": "object"
+      },
+      "EmailTestOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "campaign_id": {
+            "format": "uuid",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "sending",
+              "sent",
+              "failed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campaign_id",
+          "variant",
+          "requested_by",
+          "status",
+          "reason",
+          "action_request_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "EmailTestOut",
+        "type": "object"
+      },
+      "EmailVariantOut": {
+        "description": "One subject line's half of a campaign that tests two: counts, not rates. Opens are\nnot measured, so there is no winner.",
+        "properties": {
+          "bounced": {
+            "title": "Bounced",
+            "type": "integer"
+          },
+          "complained": {
+            "description": "Marked as spam.",
+            "title": "Complained",
+            "type": "integer"
+          },
+          "delivered": {
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "integer"
+          },
+          "sent": {
+            "description": "Taken by the provider, or sent without an answer.",
+            "title": "Sent",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "unsubscribed": {
+            "title": "Unsubscribed",
+            "type": "integer"
+          },
+          "variant": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "subject",
+          "recipients",
+          "sent",
+          "delivered",
+          "bounced",
+          "complained",
+          "unsubscribed"
+        ],
+        "title": "EmailVariantOut",
         "type": "object"
       },
       "EndIn": {
@@ -19959,6 +20291,19 @@
         "title": "FloorOut",
         "type": "object"
       },
+      "FollowOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "FollowOut",
+        "type": "object"
+      },
       "FollowUpOut": {
         "properties": {
           "action_request_id": {
@@ -20817,6 +21162,31 @@
           "reason"
         ],
         "title": "HoldIn",
+        "type": "object"
+      },
+      "HookOut": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "counted",
+              "already_counted",
+              "unmatched",
+              "ignored",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "repeated": {
+            "title": "Repeated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "repeated"
+        ],
+        "title": "HookOut",
         "type": "object"
       },
       "HoursIn": {
@@ -22938,6 +23308,177 @@
         "title": "LinkDraftOut",
         "type": "object"
       },
+      "LinkOut": {
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paise; null when the payer types the amount.",
+            "title": "Amount Minor"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "code": {
+            "description": "Written into each payment's note; what payments are matched by.",
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "opens": {
+            "description": "Times the page was opened in a browser.",
+            "title": "Opens",
+            "type": "integer"
+          },
+          "page_url": {
+            "description": "The link to share: a page with the QR code and a button.",
+            "title": "Page Url",
+            "type": "string"
+          },
+          "payee_current": {
+            "description": "False when the brand's UPI ID changed after the link was made: a UPI QR code printed before the change still pays the old UPI ID.",
+            "title": "Payee Current",
+            "type": "boolean"
+          },
+          "payments": {
+            "description": "Counted payments (undone ones left out).",
+            "title": "Payments",
+            "type": "integer"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "razorpay_qr_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's Razorpay QR code whose payments are counted on this link.",
+            "title": "Razorpay Qr Id"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Money received; unavailable with no payment."
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "upi_uri": {
+            "description": "The UPI address a UPI app opens; what the UPI QR holds.",
+            "title": "Upi Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "placement",
+          "amount_minor",
+          "currency",
+          "note",
+          "campaign_id",
+          "status",
+          "page_url",
+          "upi_uri",
+          "payee_current",
+          "opens",
+          "payments",
+          "received",
+          "razorpay_qr_id",
+          "created_by",
+          "created_at",
+          "archived_at"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
       "LinkProposalOut": {
         "properties": {
           "anchor_text": {
@@ -23109,6 +23650,66 @@
           "version"
         ],
         "title": "LinkSourceOut",
+        "type": "object"
+      },
+      "LinkTotalOut": {
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "link_id",
+          "code",
+          "name",
+          "placement",
+          "campaign_id",
+          "payments",
+          "received"
+        ],
+        "title": "LinkTotalOut",
         "type": "object"
       },
       "ListingUpdateIn": {
@@ -24349,6 +24950,7 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "maxItems": 200,
                 "type": "array"
               },
               {
@@ -29421,6 +30023,222 @@
         "title": "PausesOut",
         "type": "object"
       },
+      "PayeeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "merchant": {
+            "default": false,
+            "description": "True for a business UPI ID from a bank or payment provider.",
+            "title": "Merchant",
+            "type": "boolean"
+          },
+          "payee_name": {
+            "description": "The name payers see.",
+            "maxLength": 99,
+            "minLength": 1,
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "upi_id": {
+            "description": "name@bank",
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Upi Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upi_id",
+          "payee_name"
+        ],
+        "title": "PayeeIn",
+        "type": "object"
+      },
+      "PayeeOut": {
+        "properties": {
+          "merchant": {
+            "title": "Merchant",
+            "type": "boolean"
+          },
+          "payee_name": {
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "upi_id": {
+            "title": "Upi Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upi_id",
+          "payee_name",
+          "merchant",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "PayeeOut",
+        "type": "object"
+      },
+      "PaymentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "description": "Paise.",
+            "maximum": 100000000000.0,
+            "minimum": 100.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "paid_at": {
+            "description": "When it was paid, with a time zone.",
+            "format": "date-time",
+            "title": "Paid At",
+            "type": "string"
+          },
+          "reference": {
+            "description": "The bank's reference number for the payment (UTR), letters and digits.",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "paid_at",
+          "reference"
+        ],
+        "title": "PaymentIn",
+        "type": "object"
+      },
+      "PaymentOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "order_id": {
+            "description": "The first-party order Sales and the Money page count.",
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "title": "Paid At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "source": {
+            "description": "manual: a person recorded it; razorpay: the Razorpay account reported it.",
+            "enum": [
+              "manual",
+              "razorpay"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "counted",
+              "undone"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          },
+          "undone_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone Reason"
+          }
+        },
+        "required": [
+          "id",
+          "link_id",
+          "amount_minor",
+          "currency",
+          "paid_at",
+          "reference",
+          "source",
+          "status",
+          "order_id",
+          "recorded_by",
+          "created_at",
+          "undone_at",
+          "undone_reason"
+        ],
+        "title": "PaymentOut",
+        "type": "object"
+      },
       "Period": {
         "additionalProperties": false,
         "properties": {
@@ -31883,6 +32701,257 @@
         "title": "ProtectionOut",
         "type": "object"
       },
+      "ProviderEventOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "counted",
+              "already_counted",
+              "unmatched",
+              "ignored",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "outcome",
+          "detail",
+          "received_at"
+        ],
+        "title": "ProviderEventOut",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "events": {
+            "description": "The events to tick for the webhook in Razorpay.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "last_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderEventOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last event Razorpay sent with a good signature, and what we did."
+          },
+          "provider": {
+            "const": "razorpay",
+            "title": "Provider",
+            "type": "string"
+          },
+          "secret_made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the current webhook secret was made; null: none yet.",
+            "title": "Secret Made At"
+          },
+          "webhook_url": {
+            "description": "The address to enter as the webhook in Razorpay.",
+            "title": "Webhook Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "webhook_url",
+          "events",
+          "secret_made_at",
+          "last_event"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
+      "ProviderSecretOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "previous_works_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The secret this one replaces still works until then.",
+            "title": "Previous Works Until"
+          },
+          "secret": {
+            "description": "Shown once: enter it as the webhook's secret in Razorpay.",
+            "title": "Secret",
+            "type": "string"
+          },
+          "webhook_url": {
+            "title": "Webhook Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "webhook_url",
+          "events",
+          "previous_works_until"
+        ],
+        "title": "ProviderSecretOut",
+        "type": "object"
+      },
+      "PublicBioLinkOut": {
+        "properties": {
+          "go_url": {
+            "title": "Go Url",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "go_url"
+        ],
+        "title": "PublicBioLinkOut",
+        "type": "object"
+      },
+      "PublicBioOut": {
+        "properties": {
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/PublicBioLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brand",
+          "links"
+        ],
+        "title": "PublicBioOut",
+        "type": "object"
+      },
+      "PublicLinkOut": {
+        "properties": {
+          "active": {
+            "description": "False once archived: the page offers no payment.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payee_name": {
+            "title": "Payee Name",
+            "type": "string"
+          },
+          "upi_id": {
+            "title": "Upi Id",
+            "type": "string"
+          },
+          "upi_uri": {
+            "title": "Upi Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "name",
+          "active",
+          "payee_name",
+          "upi_id",
+          "amount_minor",
+          "currency",
+          "note",
+          "code",
+          "upi_uri"
+        ],
+        "title": "PublicLinkOut",
+        "type": "object"
+      },
       "PublicationChangeOut": {
         "properties": {
           "action_request_id": {
@@ -33164,6 +34233,28 @@
           "reason"
         ],
         "title": "QuotaOut",
+        "type": "object"
+      },
+      "RazorpayQrIn": {
+        "properties": {
+          "qr_id": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The QR code's id in Razorpay (qr_...); null forgets it.",
+            "title": "Qr Id"
+          }
+        },
+        "required": [
+          "qr_id"
+        ],
+        "title": "RazorpayQrIn",
         "type": "object"
       },
       "ReadAllOut": {
@@ -41159,6 +42250,72 @@
         "title": "SeriesPointOut",
         "type": "object"
       },
+      "SetAsideOut": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "entity_id": {
+            "format": "uuid",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "relay_error": {
+            "title": "Relay Error",
+            "type": "string"
+          },
+          "set_aside_at": {
+            "format": "date-time",
+            "title": "Set Aside At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "brand_id",
+          "event_type",
+          "entity_type",
+          "entity_id",
+          "occurred_at",
+          "set_aside_at",
+          "relay_error"
+        ],
+        "title": "SetAsideOut",
+        "type": "object"
+      },
       "SettleIn": {
         "additionalProperties": false,
         "properties": {
@@ -41201,6 +42358,50 @@
           "methodology"
         ],
         "title": "ShareOut",
+        "type": "object"
+      },
+      "ShortOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "go",
+              "bio",
+              "pay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bio and pay: the token of the long address of the same page. Else null.",
+            "title": "Token"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "go: where the visitor is sent (the click is counted). Else null.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "token"
+        ],
+        "title": "ShortOut",
         "type": "object"
       },
       "SignInAccountOut": {
@@ -43617,37 +44818,6 @@
         "title": "StrategyPatch",
         "type": "object"
       },
-      "SummaryOut": {
-        "properties": {
-          "reachable": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "Contacts each channel can reach now.",
-            "title": "Reachable",
-            "type": "object"
-          },
-          "tags": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "The 100 most used tags and their contacts.",
-            "title": "Tags",
-            "type": "object"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total",
-          "reachable",
-          "tags"
-        ],
-        "title": "SummaryOut",
-        "type": "object"
-      },
       "SuppressIn": {
         "properties": {
           "address": {
@@ -45138,6 +46308,128 @@
         "title": "TrackIn",
         "type": "object"
       },
+      "TrackedLinkOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "code": {
+            "description": "Sent on as utm_content, so orders can be traced to it.",
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "destination": {
+            "description": "Where a visitor is sent: the address with our UTM values.",
+            "title": "Destination",
+            "type": "string"
+          },
+          "go_url": {
+            "description": "The address to share: it counts the click and sends on.",
+            "title": "Go Url",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_bio": {
+            "title": "On Bio",
+            "type": "boolean"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it leads, as entered.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "placement",
+          "url",
+          "destination",
+          "go_url",
+          "campaign_id",
+          "on_bio",
+          "status",
+          "clicks",
+          "created_by",
+          "created_at",
+          "archived_at"
+        ],
+        "title": "TrackedLinkOut",
+        "type": "object"
+      },
       "TranscriptMessageOut": {
         "properties": {
           "role": {
@@ -46190,6 +47482,22 @@
           "note"
         ],
         "title": "TriageResultOut",
+        "type": "object"
+      },
+      "UndoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "UndoIn",
         "type": "object"
       },
       "UnsubscribeIn": {
@@ -50244,6 +51552,37 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "mos__api__contacts_routes__SummaryOut": {
+        "properties": {
+          "reachable": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Contacts each channel can reach now.",
+            "title": "Reachable",
+            "type": "object"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The 100 most used tags and their contacts.",
+            "title": "Tags",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "reachable",
+          "tags"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
       "mos__api__creator_routes__DecisionIn": {
         "properties": {
           "note": {
@@ -51334,6 +52673,59 @@
         "title": "SourceComparisonOut",
         "type": "object"
       },
+      "mos__api__payment_link_routes__SummaryOut": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "links": {
+            "description": "Links with a payment, most money first.",
+            "items": {
+              "$ref": "#/components/schemas/LinkTotalOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "received": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "All links together; unavailable when no payment was recorded."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "payments",
+          "received",
+          "links"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
       "mos__api__plan_routes__PlanOut": {
         "properties": {
           "ai_currency": {
@@ -52006,6 +53398,131 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__paylinks__links__LinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "name": {
+            "description": "Shown on the link page.",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "on_bio": {
+            "default": false,
+            "description": "Show it on the brand's link page.",
+            "title": "On Bio",
+            "type": "boolean"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "url": {
+            "description": "An HTTPS address.",
+            "maxLength": 2000,
+            "minLength": 12,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "placement",
+          "url"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "mos__paylinks__service__LinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "maximum": 100000000000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paise; leave out to let the payer type the amount.",
+            "title": "Amount Minor"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "placement"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
       "mos__video__service__PlanIn": {
         "additionalProperties": false,
         "properties": {
@@ -52042,6 +53559,92 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/v1/events": {
+      "get": {
+        "description": "How far behind event delivery is (approvals, publishing, sends and syncs all start\nfrom events), and the events the relay set aside because they could never be delivered.\nDelivery state only: never an event's data.",
+        "operationId": "event_delivery_admin_v1_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Event Delivery",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
+    "/admin/v1/events/{event_id}/redeliver": {
+      "post": {
+        "description": "Send a set-aside event again once its cause is fixed. If it still cannot be\ndelivered, the relay sets it aside again.",
+        "operationId": "redeliver_event_admin_v1_events__event_id__redeliver_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Redeliver Event",
+        "tags": [
+          "platform admin"
+        ]
+      }
+    },
     "/admin/v1/plans": {
       "get": {
         "operationId": "list_plans_admin_v1_plans_get",
@@ -66504,7 +68107,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SummaryOut"
+                  "$ref": "#/components/schemas/mos__api__contacts_routes__SummaryOut"
                 }
               }
             },
@@ -69093,7 +70696,7 @@
         ]
       },
       "post": {
-        "description": "Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422\n``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``.",
+        "description": "Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422\n``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``,\n``same_subject`` (the second subject line is the email's own).",
         "operationId": "create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post",
         "parameters": [
           {
@@ -69558,7 +71161,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/send": {
       "post": {
-        "description": "Chooses the recipients (contacts who agreed to email, not suppressed) and asks the\nAction Gateway once, as this person, with the recipient count: ``queued`` (allowed),\n``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign\nworkflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,\n``content_changed``; 422 ``no_recipients``. The same key returns it again (200).",
+        "description": "Chooses the recipients (contacts who agreed to email, not suppressed) and asks the\nAction Gateway once, as this person, with the recipient count: ``queued`` (allowed),\n``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign\nworkflow then sends it in batches, the first at ``send_at`` when set. 409\n``domain_not_ready``, ``already_sent``, ``content_changed``; 422 ``no_recipients``,\n``send_time_too_soon``, ``send_time_too_late``, ``send_time_invalid``. The same key\nreturns it again (200).",
         "operationId": "send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post",
         "parameters": [
           {
@@ -69630,6 +71233,229 @@
           }
         ],
         "summary": "Send Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects": {
+      "get": {
+        "description": "For a campaign that tests two subject lines, what happened to each half; empty\notherwise.",
+        "operationId": "email_campaign_subjects_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__subjects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailVariantOut"
+                  },
+                  "title": "Response Email Campaign Subjects Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns  Campaign Id  Subjects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Email Campaign Subjects",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends": {
+      "get": {
+        "description": "Its newest 20 test sends, newest first.",
+        "operationId": "list_email_tests_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailTestOut"
+                  },
+                  "title": "Response List Email Tests Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns  Campaign Id  Test Sends Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Email Tests",
+        "tags": [
+          "email"
+        ]
+      },
+      "post": {
+        "description": "Sends one copy to the person asking, at their own sign-in address, subject starting\n\"[Test]\": one ``email.test_send`` request to the Action Gateway as this person, sent by\nthe EmailTestSend workflow. 409 ``not_testable`` (already sent), ``domain_not_ready``,\n``content_changed``; 422 ``no_second_subject``; 429 ``too_many_tests`` (5 a day per\nperson per campaign). The same key returns it again (200).",
+        "operationId": "send_email_test_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__test_sends_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Email Test",
         "tags": [
           "email"
         ]
@@ -74321,6 +76147,65 @@
         "summary": "Reject Learning",
         "tags": [
           "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/link-page": {
+      "get": {
+        "description": "The brand's link page: its address and what it shows now. The page's short address\nis made the first time this is read, so it is the same from then on.",
+        "operationId": "get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BioPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Link Page",
+        "tags": [
+          "tracked links"
         ]
       }
     },
@@ -80692,6 +82577,1140 @@
         "summary": "Add Page Test Variant",
         "tags": [
           "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_links_api_v1_orgs__org_id__brands__brand_id__payment_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkOut"
+                  },
+                  "title": "Response List Links Api V1 Orgs  Org Id  Brands  Brand Id  Payment Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Links",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "post": {
+        "description": "Make a link. 409 ``payee_required`` until an owner sets the UPI ID; 422\n``unknown_campaign``.",
+        "operationId": "create_link_api_v1_orgs__org_id__brands__brand_id__payment_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__paylinks__service__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary": {
+      "get": {
+        "description": "Money received per link from payments paid in the window (all time without one).\nThese payments are also first-party orders, so they are already inside Sales and the\nMoney page's totals: never add this to those.",
+        "operationId": "payment_links_summary_api_v1_orgs__org_id__brands__brand_id__payment_links_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; paid at or after.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; paid at or after.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive.",
+              "title": "End"
+            }
+          },
+          {
+            "description": "With last_day, instead of start and end: full days in the brand's zone.",
+            "in": "query",
+            "name": "first_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With last_day, instead of start and end: full days in the brand's zone.",
+              "title": "First Day"
+            }
+          },
+          {
+            "description": "Included.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Included.",
+              "title": "Last Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__payment_link_routes__SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payment Links Summary",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}": {
+      "get": {
+        "operationId": "get_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/archive": {
+      "post": {
+        "description": "The link's page stops offering payment; again changes nothing. A UPI QR code already\nprinted still opens the payer's UPI app.",
+        "operationId": "archive_link_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Link",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments": {
+      "get": {
+        "description": "Newest first, undone ones included.",
+        "operationId": "list_payments_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentOut"
+                  },
+                  "title": "Response List Payments Api V1 Orgs  Org Id  Brands  Brand Id  Payment Links  Link Id  Payments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payments",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "post": {
+        "description": "Count a payment that came by this link: it becomes a first-party order. 409\n``reference_taken`` (the payment is already recorded); 422 ``invalid_reference``,\n``amount_mismatch`` (a fixed-amount link), ``invalid_time`` (no time zone, or in the\nfuture).",
+        "operationId": "record_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Payment",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/payments/{payment_id}/undo": {
+      "post": {
+        "description": "Take a payment recorded by mistake out of the totals (its order is refunded in\nfull, never deleted); again changes nothing.",
+        "operationId": "undo_payment_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__payments__payment_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Payment",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/qr": {
+      "get": {
+        "description": "The link's QR code as an image. 409 ``link_archived``.",
+        "operationId": "link_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "upi: the UPI address, for a poster scanned with a UPI app. page: the link's page, for a phone camera.",
+            "in": "query",
+            "name": "holds",
+            "required": false,
+            "schema": {
+              "default": "upi",
+              "description": "upi: the UPI address, for a poster scanned with a UPI app. page: the link's page, for a phone camera.",
+              "enum": [
+                "upi",
+                "page"
+              ],
+              "title": "Holds",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "svg",
+              "enum": [
+                "svg",
+                "png"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {},
+              "image/svg+xml": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Qr",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links/{link_id}/razorpay-qr": {
+      "put": {
+        "description": "Name the QR code the brand made for this link in its Razorpay account: payments\nRazorpay reports on it are counted here (owners). 409 ``qr_taken``; 422\n``invalid_qr_id``.",
+        "operationId": "set_razorpay_qr_api_v1_orgs__org_id__brands__brand_id__payment_links__link_id__razorpay_qr_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RazorpayQrIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Razorpay Qr",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee": {
+      "get": {
+        "description": "Where the brand's UPI payments go; null until an owner sets it.",
+        "operationId": "get_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PayeeOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Payee Api V1 Orgs  Org Id  Brands  Brand Id  Payment Payee Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Payee",
+        "tags": [
+          "payment links"
+        ]
+      },
+      "put": {
+        "description": "Set or change the UPI ID and the name payers see (owners, with a second factor used\nin the last minutes: a changed UPI ID redirects money). Every link's page pays the new\nUPI ID from then on; UPI QR codes printed before still pay the old one. 422\n``invalid_upi_id``, ``invalid_payee_name``.",
+        "operationId": "set_payee_api_v1_orgs__org_id__brands__brand_id__payment_payee_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayeeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayeeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Payee",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider": {
+      "get": {
+        "description": "How the brand's own Razorpay account reports payments to us, and whether it has.",
+        "operationId": "get_payment_provider_api_v1_orgs__org_id__brands__brand_id__payment_provider_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Payment Provider",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider/secret": {
+      "post": {
+        "description": "A new webhook secret, shown once (owners, with a second factor used in the last\nminutes: whoever holds it can report payments). It replaces the current one, which\nkeeps working for a day.",
+        "operationId": "make_payment_provider_secret_api_v1_orgs__org_id__brands__brand_id__payment_provider_secret_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderSecretOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Payment Provider Secret",
+        "tags": [
+          "payment links"
         ]
       }
     },
@@ -92288,6 +95307,395 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrackedLinkOut"
+                  },
+                  "title": "Response List Tracked Links Api V1 Orgs  Org Id  Brands  Brand Id  Tracked Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tracked Links",
+        "tags": [
+          "tracked links"
+        ]
+      },
+      "post": {
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__paylinks__links__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}": {
+      "get": {
+        "operationId": "get_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/archive": {
+      "post": {
+        "description": "The link sends nobody on any more; again changes nothing.",
+        "operationId": "archive_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/bio": {
+      "put": {
+        "description": "Show the link on the brand's link page, or take it off. 409 ``link_archived``,\n``bio_full``.",
+        "operationId": "set_tracked_link_bio_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__bio_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Tracked Link Bio",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}": {
       "get": {
         "operationId": "get_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__get",
@@ -99365,6 +102773,317 @@
         "summary": "Close Month",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/api/v1/pay/go/{token}": {
+      "post": {
+        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). 404 for a link that is not ours or is archived.",
+        "operationId": "follow_tracked_link_api_v1_pay_go__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/hooks/razorpay/{token}": {
+      "post": {
+        "description": "Where a brand's Razorpay account sends its events. The signature\n(``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook\nsecret before anything is read: 401 without a good one. A repeated event changes\nnothing. 404 for an address that is not ours.",
+        "operationId": "razorpay_webhook_api_v1_pay_hooks_razorpay__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Razorpay Webhook",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/links/{token}": {
+      "get": {
+        "description": "What a brand's link page shows. Changes nothing. 404 for a page that is not ours.",
+        "operationId": "read_link_page_api_v1_pay_links__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Link Page",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/short/{code}": {
+      "post": {
+        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick and gives the address to send the visitor to; a link page or a payment link's\npage gives the token of its long address. Capital and small letters are the same.\n404 for a code that is not ours or a tracked link that is archived.",
+        "operationId": "follow_short_address_api_v1_pay_short__code__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9]+$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Short Address",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}": {
+      "get": {
+        "description": "What a link's page shows: who is paid, how much and the UPI address. Changes\nnothing. 404 for a link that is not ours.",
+        "operationId": "read_payment_page_api_v1_pay__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Payment Page",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}/opened": {
+      "post": {
+        "description": "Counts one open of the page (the page calls it from the browser, so link previews\nand scanners that do not run scripts are not counted). 404 for a link that is not ours\nor is archived.",
+        "operationId": "count_payment_page_open_api_v1_pay__token__opened_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Count Payment Page Open",
+        "tags": [
+          "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/{token}/qr": {
+      "get": {
+        "description": "The UPI QR code the page shows (SVG), for scanning from another screen. 404 for a\nlink that is not ours or is archived.",
+        "operationId": "payment_page_qr_api_v1_pay__token__qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/svg+xml": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment Page Qr",
+        "tags": [
+          "payment links"
         ]
       }
     },

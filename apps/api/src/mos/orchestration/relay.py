@@ -62,6 +62,8 @@ turned into Temporal calls:
 - ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
   through the gateway and the email connector (one message per contact), and
   ``email.campaign.cancelled`` signals it to read the campaign again;
+- ``email.test.queued`` starts ``EmailTestSend``, which sends one test of a campaign's
+  email to the person who asked, through the gateway and the email connector;
 - ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
   approval digest through the gateway and the platform's notice sender (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
@@ -152,6 +154,7 @@ from mos.orchestration.types import (
     CrmSyncRequest,
     DataExportRequest,
     EmailCampaignRequest,
+    EmailTestSendRequest,
     GraphRequest,
     ListingUpdateRequest,
     MonthKitRunRequest,
@@ -194,6 +197,7 @@ from mos.orchestration.workflows import (
     CrmSyncWorkflow,
     DataExportWorkflow,
     EmailCampaignWorkflow,
+    EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
     MonthKitWorkflow,
@@ -220,7 +224,7 @@ from mos.orchestration.workflows import (
 )
 from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
-from mos.outbox.relay import relay_batch
+from mos.outbox.relay import UndeliverableError, relay_batch
 from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
@@ -276,6 +280,7 @@ class Relay:
             "website.change.queued": self._start_site_change,
             "email.campaign.queued": self._start_email_campaign,
             "email.campaign.cancelled": self._signal_email_campaign,
+            "email.test.queued": self._start_email_test,
             "community.triage_requested": self._start_community_triage,
             "whatsapp.assistant_requested": self._start_sales_assistant,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
@@ -294,8 +299,20 @@ class Relay:
     async def deliver(self, event: OutboxEvent) -> None:
         await stream.publish(self._redis, event, self._maxlen)
         handler = self._handlers.get(event.event_type)
-        if handler is not None:
+        if handler is None:
+            return
+        try:
             await handler(event)
+        except (KeyError, TypeError, ValueError) as exc:
+            # The event's own content does not make a request (a missing brand or field, a
+            # value that is not an id or a date): the same every time it is tried.
+            raise UndeliverableError(f"{type(exc).__name__}: {exc}") from exc
+        except RPCError as exc:
+            # Temporal refused the call itself as malformed; an outage or a timeout is
+            # another status and is tried again with the batch.
+            if exc.status != RPCStatusCode.INVALID_ARGUMENT:
+                raise
+            raise UndeliverableError(f"Temporal refused the request: {exc.message}") from exc
 
     async def _start_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
@@ -680,6 +697,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the campaign is settled
             await self._client.start_workflow(
                 EmailCampaignWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_email_test(self, event: OutboxEvent) -> None:
+        request = EmailTestSendRequest(org_id=event.organization_id, test_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the test is settled
+            await self._client.start_workflow(
+                EmailTestSendWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

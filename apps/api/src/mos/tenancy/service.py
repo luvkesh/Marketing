@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext, get_sessionmaker, set_tenant
+from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
 from mos.iam.models import Membership
 from mos.plans import service as plans
@@ -92,6 +93,12 @@ async def create_brand(
         .where(Brand.organization_id == ctx.org_id, Brand.status == "active")
     )
     await plans.check(session, ctx.org_id, "brands", int(active or 0))
+    # The organization's lock above makes this read safe against a second request.
+    taken = await session.scalar(
+        select(Brand.id).where(Brand.organization_id == ctx.org_id, Brand.name == name)
+    )
+    if taken is not None:
+        raise ProblemError(409, "brand_name_taken", "a brand with this name already exists")
     brand = Brand(
         organization_id=ctx.org_id,
         name=name,

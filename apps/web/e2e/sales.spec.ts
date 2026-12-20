@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 import { onboard, openPage } from "./helpers";
 
 test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
-  // Adding 90 days of sample orders alone may take 30 s on CI, which left too little of the
-  // default 60 s for the rest (step-up and the key); long specs get 120 s, like broadcasts.
+  // A long spec: setup, 90 days of sample orders, four page loads and a second-factor round
+  // trip. It takes about 13 s alone and 35 s on a busy machine, and on a loaded CI runner it
+  // ran out of the default 60 s at whichever step it had reached (four branches, 2026-12-20).
   test.setTimeout(120_000);
   const page = await onboard(browser, `sales-${Date.now()}@example.test`, "Fare Finders", "Main");
   await openPage(page, "Sales");

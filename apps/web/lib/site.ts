@@ -49,79 +49,62 @@ export const PRIVATE_PATHS = [
   "/invitations/",
   "/integrations/",
   "/unsubscribe",
+  "/pay/",
+  "/l/",
 ];
 
 export type Pain = { pain: string; icon: string };
 
-/** Common marketing pains for owners and CMOs. A few words each: people skim. */
+/** What a full-time marketer does every day (the owner's words, 2026-12-20). */
 export const PAINS: Pain[] = [
-  { pain: "No time to post", icon: "hourglass" },
-  { pain: "Ad money that vanishes", icon: "banknote-arrow-up" },
-  { pain: "Reports nobody trusts", icon: "search" },
-  { pain: "A team you can't afford", icon: "wallet" },
+  { pain: "Post at the right time", icon: "alarm-clock" },
+  { pain: "Keep an eye on advertising money", icon: "banknote-arrow-up" },
+  { pain: "Stay ahead of festivals, trends and launches", icon: "party-popper" },
+  { pain: "Respond to customers", icon: "messages-square" },
+  { pain: "Track performance and prepare reports", icon: "chart-column" },
 ];
 
 export type Art = "plan" | "create" | "publish" | "ads" | "results";
 
-export type Feature = {
-  eyebrow: string;
-  title: string;
-  body: string;
-  icon: string;
-  art: Art;
-  chips: string[];
-};
+/** `title` is the job's one line, in the owner's words (2026-12-20). */
+export type Feature = { eyebrow: string; title: string; art: Art };
 
-/** The five things the app does, one panel each, image and words alternating sides. */
+/** The five jobs, one chapter each, each with a working example of the app's own screen. */
 export const FEATURES: Feature[] = [
   {
     eyebrow: "Plan",
-    title: "It plans your month.",
-    body: "Studies your market, spots what's rising and fills your calendar. Every post serves a goal.",
-    icon: "calendar",
+    title: "Set your goals. Your AI team researches, finds opportunities and plans your month.",
     art: "plan",
-    chips: ["Market research", "Fresh ideas", "Full calendar"],
   },
   {
     eyebrow: "Create",
-    title: "It writes like you.",
-    body: "Posts, emails, pages and ads in your brand's voice. Every claim checked before it goes out.",
-    icon: "notebook-pen",
+    title: "It writes content, creates campaigns and adapts everything to your brand and each channel.",
     art: "create",
-    chips: ["Your voice", "Brand checks", "Approved claims"],
   },
   {
     eyebrow: "Publish",
-    title: "It ships on time.",
-    body: "Social, website, email and WhatsApp. Scheduled, sent and confirmed live by each platform.",
-    icon: "rocket",
+    title: "Your content goes live on schedule, across your connected channels.",
     art: "publish",
-    chips: ["Social", "Website", "Email", "WhatsApp"],
   },
   {
     eyebrow: "Advertise",
-    title: "It spends with discipline.",
-    body: "Tunes your ads around the clock. Never spends past the limit you set.",
-    icon: "megaphone",
+    title: "Your AI team manages campaigns, monitors performance and works within your budget.",
     art: "ads",
-    chips: ["Hard budget limits", "Always tuning", "Every change logged"],
   },
   {
     eyebrow: "Measure",
-    title: "It shows the truth.",
-    body: "Real numbers from your own accounts. Every figure shows where it came from.",
-    icon: "trending-up",
+    title: "See what's working, where your money goes and what results you're getting.",
     art: "results",
-    chips: ["Your own data", "Source on every number", "No guesswork"],
   },
 ];
 
 export type Guardrail = { title: string; icon: string };
 
 export const GUARDRAILS: Guardrail[] = [
-  { title: "You choose what needs your yes", icon: "shield-check" },
-  { title: "One tap pauses everything", icon: "circle-pause" },
-  { title: "Your passwords stay with you", icon: "key" },
+  { title: "Your budgets.", icon: "wallet" },
+  { title: "Your rules.", icon: "shield-check" },
+  { title: "Your decisions.", icon: "badge-check" },
+  { title: "One tap pauses everything.", icon: "circle-pause" },
 ];
 
 export type Faq = { question: string; answer: string };
@@ -415,14 +398,38 @@ export const TOUR: TourStep[] = [
   {
     target: "hero-title",
     label: "Welcome",
-    say: "Welcome to Super Grow OS, your very own AI marketing team! You set a goal and a budget, and it runs your marketing for you, day and night. Let's take a quick tour.",
+    say: "Welcome to Super Grow OS, your entire marketing department, on autopilot! You set the goals and the budgets, and your AI team takes care of everything else.",
     audio: "/landing/tour/welcome.mp3",
+  },
+  {
+    target: "everywhere-title",
+    label: "Everywhere",
+    say: "Here's the thing. Your customers are everywhere: Instagram, Facebook, YouTube, LinkedIn, Google, WhatsApp and your website. And every channel wants different content and attention!",
+    audio: "/landing/tour/everywhere.mp3",
+  },
+  {
+    target: "proof-title",
+    label: "The research",
+    say: "And it's not just you. Even big marketing teams can't keep up! Research from Adobe and Gartner says demand for content keeps growing, while budgets fall short.",
+    audio: "/landing/tour/research.mp3",
   },
   {
     target: "pain-title",
     label: "The problem",
-    say: "Let's be honest. Marketing is a full-time job. There's never time to post, ad money disappears, and the reports are hard to trust. Well, now you can hand all of it over!",
+    say: "Let's be honest. Marketing is a full-time job. Posting on time, watching ad money, festivals, replies to customers and reports. And it never stops!",
     audio: "/landing/tour/problem.mp3",
+  },
+  {
+    target: "hub-title",
+    label: "The fix",
+    say: "So meet Super Grow OS! Your entire marketing department, working as one. One goal, one budget, and one AI team that plans, creates, publishes, advertises and measures.",
+    audio: "/landing/tour/fix.mp3",
+  },
+  {
+    target: "team-title",
+    label: "AI team",
+    say: "Don't hire a marketing team. Switch one on! A strategist, researchers, writers, a brand guardian, a data analyst and more. Each has a job, and they work together around the clock.",
+    audio: "/landing/tour/team.mp3",
   },
   {
     target: "feature-plan",
@@ -455,15 +462,33 @@ export const TOUR: TourStep[] = [
     audio: "/landing/tour/measure.mp3",
   },
   {
+    target: "more-title",
+    label: "More",
+    say: "And that's just scratching the surface! There are dozens more tools inside, from search and competitor watch to reviews, leads, customer conversations and trends.",
+    audio: "/landing/tour/more.mp3",
+  },
+  {
+    target: "versus-title",
+    label: "Old way",
+    say: "The old way is over. No more juggling agencies, freelancers and endless logins. Just one connected AI team, working around the clock, with you always in control.",
+    audio: "/landing/tour/versus.mp3",
+  },
+  {
     target: "control-title",
     label: "Control",
-    say: "And you? You stay in charge! You choose what needs your yes, one tap pauses everything, and it never asks for your passwords.",
+    say: "And you? You're always the boss! Choose what the AI does on its own, what needs your approval, and what never happens without you. One tap pauses everything.",
     audio: "/landing/tour/control.mp3",
+  },
+  {
+    target: "start-title",
+    label: "Getting started",
+    say: "Getting started is simple! Connect your website, set your goals and budgets, and switch on your AI team. It reads your site and fills in the setup for you.",
+    audio: "/landing/tour/steps.mp3",
   },
   {
     target: "cta-title",
     label: "Get started",
-    say: "That's Super Grow OS. A few short steps to set up, and then it just runs. So go on, press Start growing, and let's grow!",
+    say: "That's Super Grow OS. You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",
     audio: "/landing/tour/start.mp3",
   },
 ];

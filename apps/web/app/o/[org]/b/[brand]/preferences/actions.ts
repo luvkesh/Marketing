@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { callingCode, countryName } from "@/lib/countries";
 import { type FormState, problemState, text } from "@/lib/form";
 import { asLocale, translator } from "@/lib/i18n";
-import { LOCALE_COOKIE } from "@/lib/preferences";
+import { LOCALE_COOKIE, PENDING_CODE_COOKIE } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/preferences`;
@@ -51,6 +51,19 @@ export async function setCurrency(org: string, brand: string, _prev: FormState, 
 
 
 /**
+ * Moving to a new phone: removes the person's authenticator app at the sign-in service (the
+ * API asks for a fresh sign-in with it first), so the next sign-in sets up the new one.
+ */
+export async function resetTwoStep(org: string, brand: string, _prev: FormState): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/me/two-step/reset");
+  if (!result.response.ok) return problemState(result.error as unknown);
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.two_step.reset_done") };
+}
+
+/**
  * The country the organization works from (PATCH /orgs/{id}, `org.update`, recorded in the
  * activity history). Only countries whose calling code we know are offered. Saved phone
  * numbers are not changed: the country applies to numbers written from now on.
@@ -68,4 +81,69 @@ export async function setCountry(org: string, brand: string, _prev: FormState, f
   if (result.error) return problemState(result.error);
   revalidatePath(`/o/${org}`, "layout");
   return { ok: t("prefs.country.saved", { country: countryName(result.data.country, locale) }) };
+}
+
+type CodeChannel = "sms" | "whatsapp";
+
+/**
+ * Sends a code to a new number for text or WhatsApp codes (the API keeps the number only
+ * once the code comes back, and asks for a fresh sign-in when another way is set up).
+ */
+export async function sendPhoneCode(
+  org: string,
+  brand: string,
+  channel: CodeChannel,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/me/second-step/phone", {
+    body: { number: text(form, "number"), channel },
+  });
+  if (!result.data) return problemState(result.error as unknown);
+  (await cookies()).set(PENDING_CODE_COOKIE, `${channel}:${result.data.challenge_id}:${result.data.sent_to ?? ""}`, {
+    path: path(org, brand),
+    maxAge: result.data.expires_in,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.second_step.sent", { to: result.data.sent_to ?? "" }) };
+}
+
+/** The code typed back: the number is now a way to get sign-in codes. */
+export async function confirmPhoneCode(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const jar = await cookies();
+  const [, challenge] = (jar.get(PENDING_CODE_COOKIE)?.value ?? "").split(":");
+  if (!challenge) return { error: t("prefs.second_step.expired") };
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/me/second-step/phone/verify", {
+    body: { challenge_id: challenge, code: text(form, "code") },
+  });
+  if (!result.response.ok) return problemState(result.error as unknown);
+  jar.delete({ name: PENDING_CODE_COOKIE, path: path(org, brand) });
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.second_step.added") };
+}
+
+/** Forgets a code sent to a mistyped number, so another number can be entered. */
+export async function cancelPhoneCode(org: string, brand: string, _prev: FormState): Promise<FormState> {
+  (await cookies()).delete({ name: PENDING_CODE_COOKIE, path: path(org, brand) });
+  revalidatePath(path(org, brand));
+  return {};
+}
+
+/** Stops codes by text or WhatsApp (after a fresh sign-in; never the last way in). */
+export async function removePhone(org: string, brand: string, channel: CodeChannel, _prev: FormState): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.DELETE("/api/v1/me/second-step/phone/{channel}", {
+    params: { path: { channel } },
+  });
+  if (!result.response.ok) return problemState(result.error as unknown);
+  revalidatePath(path(org, brand));
+  return { ok: t("prefs.second_step.removed") };
 }

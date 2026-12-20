@@ -4431,6 +4431,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/link-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Link Page
+         * @description The brand's link page: its address and what it shows now.
+         */
+        get: operations["get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates": {
         parameters: {
             query?: never;
@@ -8246,6 +8266,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tracked Links
+         * @description Newest first.
+         */
+        get: operations["list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get"];
+        put?: never;
+        /**
+         * Create Tracked Link
+         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409
+         *     ``bio_full``.
+         */
+        post: operations["create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tracked Link */
+        get: operations["get_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Tracked Link
+         * @description The link sends nobody on any more; again changes nothing.
+         */
+        post: operations["archive_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/bio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Tracked Link Bio
+         * @description Show the link on the brand's link page, or take it off. 409 ``link_archived``,
+         *     ``bio_full``.
+         */
+        put: operations["set_tracked_link_bio_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__bio_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}": {
         parameters: {
             query?: never;
@@ -9828,6 +9931,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pay/go/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Tracked Link
+         * @description Counts one click and says where the link leads (the web app then sends the visitor
+         *     there). 404 for a link that is not ours or is archived.
+         */
+        post: operations["follow_tracked_link_api_v1_pay_go__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pay/hooks/razorpay/{token}": {
         parameters: {
             query?: never;
@@ -9845,6 +9969,26 @@ export interface paths {
          *     nothing. 404 for an address that is not ours.
          */
         post: operations["razorpay_webhook_api_v1_pay_hooks_razorpay__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/links/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Link Page
+         * @description What a brand's link page shows. Changes nothing. 404 for a page that is not ours.
+         */
+        get: operations["read_link_page_api_v1_pay_links__token__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11963,6 +12107,21 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** BioIn */
+        BioIn: {
+            /** On Bio */
+            on_bio: boolean;
+        };
+        /** BioPageOut */
+        BioPageOut: {
+            /** Links */
+            links: components["schemas"]["TrackedLinkOut"][];
+            /**
+             * Url
+             * @description The brand's link page, for an Instagram bio.
+             */
+            url: string;
         };
         /** BrandCreate */
         BrandCreate: {
@@ -17173,6 +17332,11 @@ export interface components {
              */
             status: "kept" | "breached" | "not_applicable" | "not_checked";
         };
+        /** FollowOut */
+        FollowOut: {
+            /** Url */
+            url: string;
+        };
         /** FollowUpOut */
         FollowUpOut: {
             /** Action Request Id */
@@ -18124,25 +18288,6 @@ export interface components {
         LinkDraftOut: {
             change: components["schemas"]["SiteChangeOut"];
             proposal: components["schemas"]["LinkProposalOut"];
-        };
-        /** LinkIn */
-        LinkIn: {
-            /**
-             * Amount Minor
-             * @description Paise; leave out to let the payer type the amount.
-             */
-            amount_minor?: number | null;
-            /** Campaign Id */
-            campaign_id?: string | null;
-            /** Name */
-            name: string;
-            /** Note */
-            note?: string | null;
-            /**
-             * Placement
-             * @enum {string}
-             */
-            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
         };
         /** LinkOut */
         LinkOut: {
@@ -21555,6 +21700,20 @@ export interface components {
             secret: string;
             /** Webhook Url */
             webhook_url: string;
+        };
+        /** PublicBioLinkOut */
+        PublicBioLinkOut: {
+            /** Go Url */
+            go_url: string;
+            /** Name */
+            name: string;
+        };
+        /** PublicBioOut */
+        PublicBioOut: {
+            /** Brand */
+            brand: string;
+            /** Links */
+            links: components["schemas"]["PublicBioLinkOut"][];
         };
         /** PublicLinkOut */
         PublicLinkOut: {
@@ -26777,6 +26936,64 @@ export interface components {
              */
             urls: string[];
         };
+        /** TrackedLinkOut */
+        TrackedLinkOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Campaign Id */
+            campaign_id: string | null;
+            /**
+             * Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            clicks: number;
+            /**
+             * Code
+             * @description Sent on as utm_content, so orders can be traced to it.
+             */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Destination
+             * @description Where a visitor is sent: the address with our UTM values.
+             */
+            destination: string;
+            /**
+             * Go Url
+             * @description The address to share: it counts the click and sends on.
+             */
+            go_url: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** On Bio */
+            on_bio: boolean;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Url
+             * @description Where it leads, as entered.
+             */
+            url: string;
+        };
         /** TranscriptMessageOut */
         TranscriptMessageOut: {
             /** Role */
@@ -29564,6 +29781,51 @@ export interface components {
             decision: "approve" | "reject";
             /** Note */
             note?: string | null;
+        };
+        /** LinkIn */
+        mos__paylinks__links__LinkIn: {
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /**
+             * Name
+             * @description Shown on the link page.
+             */
+            name: string;
+            /**
+             * On Bio
+             * @description Show it on the brand's link page.
+             * @default false
+             */
+            on_bio: boolean;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
+            /**
+             * Url
+             * @description An HTTPS address.
+             */
+            url: string;
+        };
+        /** LinkIn */
+        mos__paylinks__service__LinkIn: {
+            /**
+             * Amount Minor
+             * @description Paise; leave out to let the payer type the amount.
+             */
+            amount_minor?: number | null;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "whatsapp" | "instagram" | "facebook" | "email" | "website" | "poster" | "other";
         };
         /** PlanIn */
         mos__video__service__PlanIn: {
@@ -39141,6 +39403,38 @@ export interface operations {
             };
         };
     };
+    get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BioPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_listing_updates_api_v1_orgs__org_id__brands__brand_id__listing_updates_get: {
         parameters: {
             query?: {
@@ -41930,7 +42224,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LinkIn"];
+                "application/json": components["schemas"]["mos__paylinks__service__LinkIn"];
             };
         };
         responses: {
@@ -47596,6 +47890,181 @@ export interface operations {
             };
         };
     };
+    list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "archived") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__paylinks__links__LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_tracked_link_bio_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__bio_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__get: {
         parameters: {
             query?: never;
@@ -51125,6 +51594,37 @@ export interface operations {
             };
         };
     };
+    follow_tracked_link_api_v1_pay_go__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     razorpay_webhook_api_v1_pay_hooks_razorpay__token__post: {
         parameters: {
             query?: never;
@@ -51143,6 +51643,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_link_page_api_v1_pay_links__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBioOut"];
                 };
             };
             /** @description Validation Error */

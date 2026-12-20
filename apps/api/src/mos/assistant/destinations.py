@@ -276,6 +276,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "money each one brought in.",
         ),
         _d(
+            "tracked-links",
+            "Links and bio page: a tracked link to your website for each post or poster, the "
+            "clicks each one got, and one page of links for an Instagram bio.",
+        ),
+        _d(
             "voice",
             "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
         ),

@@ -106,6 +106,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   knowledge: "library",
 
   website: "globe",
+  "tracked-links": "compass",
   "page-tests": "flask-conical",
   community: "messages-square",
   conversations: "message-circle",

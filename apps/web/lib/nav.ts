@@ -84,6 +84,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
+  {
+    segment: "tracked-links",
+    label: "Links & bio page",
+    group: "reach",
+    aliases: ["short link", "tracked link", "link in bio", "bio link", "instagram bio", "utm", "clicks"],
+  },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {
     segment: "community",

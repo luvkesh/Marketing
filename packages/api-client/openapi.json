@@ -4994,6 +4994,42 @@
         "title": "BestTimeOut",
         "type": "object"
       },
+      "BioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "on_bio": {
+            "title": "On Bio",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on_bio"
+        ],
+        "title": "BioIn",
+        "type": "object"
+      },
+      "BioPageOut": {
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/TrackedLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "url": {
+            "description": "The brand's link page, for an Instagram bio.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "links"
+        ],
+        "title": "BioPageOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -18439,6 +18475,19 @@
         "title": "FloorOut",
         "type": "object"
       },
+      "FollowOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "FollowOut",
+        "type": "object"
+      },
       "FollowUpOut": {
         "properties": {
           "action_request_id": {
@@ -20870,74 +20919,6 @@
           "change"
         ],
         "title": "LinkDraftOut",
-        "type": "object"
-      },
-      "LinkIn": {
-        "additionalProperties": false,
-        "properties": {
-          "amount_minor": {
-            "anyOf": [
-              {
-                "maximum": 100000000000.0,
-                "minimum": 100.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Paise; leave out to let the payer type the amount.",
-            "title": "Amount Minor"
-          },
-          "campaign_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Campaign Id"
-          },
-          "name": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "placement": {
-            "enum": [
-              "whatsapp",
-              "instagram",
-              "facebook",
-              "email",
-              "website",
-              "poster",
-              "other"
-            ],
-            "title": "Placement",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "placement"
-        ],
-        "title": "LinkIn",
         "type": "object"
       },
       "LinkOut": {
@@ -29860,6 +29841,45 @@
           "previous_works_until"
         ],
         "title": "ProviderSecretOut",
+        "type": "object"
+      },
+      "PublicBioLinkOut": {
+        "properties": {
+          "go_url": {
+            "title": "Go Url",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "go_url"
+        ],
+        "title": "PublicBioLinkOut",
+        "type": "object"
+      },
+      "PublicBioOut": {
+        "properties": {
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/PublicBioLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brand",
+          "links"
+        ],
+        "title": "PublicBioOut",
         "type": "object"
       },
       "PublicLinkOut": {
@@ -42756,6 +42776,128 @@
         "title": "TrackIn",
         "type": "object"
       },
+      "TrackedLinkOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "code": {
+            "description": "Sent on as utm_content, so orders can be traced to it.",
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "destination": {
+            "description": "Where a visitor is sent: the address with our UTM values.",
+            "title": "Destination",
+            "type": "string"
+          },
+          "go_url": {
+            "description": "The address to share: it counts the click and sends on.",
+            "title": "Go Url",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_bio": {
+            "title": "On Bio",
+            "type": "boolean"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it leads, as entered.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "placement",
+          "url",
+          "destination",
+          "go_url",
+          "campaign_id",
+          "on_bio",
+          "status",
+          "clicks",
+          "created_by",
+          "created_at",
+          "archived_at"
+        ],
+        "title": "TrackedLinkOut",
+        "type": "object"
+      },
       "TranscriptMessageOut": {
         "properties": {
           "role": {
@@ -49672,6 +49814,131 @@
           "decision"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__paylinks__links__LinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "name": {
+            "description": "Shown on the link page.",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "on_bio": {
+            "default": false,
+            "description": "Show it on the brand's link page.",
+            "title": "On Bio",
+            "type": "boolean"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "url": {
+            "description": "An HTTPS address.",
+            "maxLength": 2000,
+            "minLength": 12,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "placement",
+          "url"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "mos__paylinks__service__LinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "maximum": 100000000000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paise; leave out to let the payer type the amount.",
+            "title": "Amount Minor"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "placement": {
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "facebook",
+              "email",
+              "website",
+              "poster",
+              "other"
+            ],
+            "title": "Placement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "placement"
+        ],
+        "title": "LinkIn",
         "type": "object"
       },
       "mos__video__service__PlanIn": {
@@ -70458,6 +70725,65 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/link-page": {
+      "get": {
+        "description": "The brand's link page: its address and what it shows now.",
+        "operationId": "get_link_page_api_v1_orgs__org_id__brands__brand_id__link_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BioPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Link Page",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/listing-updates": {
       "get": {
         "operationId": "list_listing_updates_api_v1_orgs__org_id__brands__brand_id__listing_updates_get",
@@ -76471,7 +76797,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LinkIn"
+                "$ref": "#/components/schemas/mos__paylinks__service__LinkIn"
               }
             }
           },
@@ -88979,6 +89305,395 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrackedLinkOut"
+                  },
+                  "title": "Response List Tracked Links Api V1 Orgs  Org Id  Brands  Brand Id  Tracked Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tracked Links",
+        "tags": [
+          "tracked links"
+        ]
+      },
+      "post": {
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__paylinks__links__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}": {
+      "get": {
+        "operationId": "get_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/archive": {
+      "post": {
+        "description": "The link sends nobody on any more; again changes nothing.",
+        "operationId": "archive_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/{link_id}/bio": {
+      "put": {
+        "description": "Show the link on the brand's link page, or take it off. 409 ``link_archived``,\n``bio_full``.",
+        "operationId": "set_tracked_link_bio_api_v1_orgs__org_id__brands__brand_id__tracked_links__link_id__bio_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Tracked Link Bio",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}": {
       "get": {
         "operationId": "get_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__get",
@@ -96010,6 +96725,52 @@
         ]
       }
     },
+    "/api/v1/pay/go/{token}": {
+      "post": {
+        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). 404 for a link that is not ours or is archived.",
+        "operationId": "follow_tracked_link_api_v1_pay_go__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
     "/api/v1/pay/hooks/razorpay/{token}": {
       "post": {
         "description": "Where a brand's Razorpay account sends its events. The signature\n(``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook\nsecret before anything is read: 401 without a good one. A repeated event changes\nnothing. 404 for an address that is not ours.",
@@ -96053,6 +96814,52 @@
         "summary": "Razorpay Webhook",
         "tags": [
           "payment links"
+        ]
+      }
+    },
+    "/api/v1/pay/links/{token}": {
+      "get": {
+        "description": "What a brand's link page shows. Changes nothing. 404 for a page that is not ours.",
+        "operationId": "read_link_page_api_v1_pay_links__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Link Page",
+        "tags": [
+          "tracked links"
         ]
       }
     },

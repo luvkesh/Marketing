@@ -144,6 +144,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "referral-programmes/": "referral_programme",
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
+    "tracked-links/": "tracked_link",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -256,6 +257,8 @@ UNSCOPED = {
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",
     "POST /api/v1/pay/hooks/razorpay/{token}",
+    "POST /api/v1/pay/go/{token}",
+    "GET /api/v1/pay/links/{token}",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -708,6 +711,8 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     )
     paid = {"amount_minor": 50_000, "paid_at": "2026-12-01T10:00:00Z", "reference": "TENANTB000001"}
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
+    tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
+    await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 

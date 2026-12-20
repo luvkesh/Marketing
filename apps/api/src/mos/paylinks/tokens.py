@@ -19,15 +19,20 @@ LENGTH: Final = 64
 
 
 HOOK_PURPOSE: Final = b"mos-payment-hook-v1"
+GO_PURPOSE: Final = b"mos-tracked-link-v1"
+BIO_PURPOSE: Final = b"mos-bio-page-v1"
 
 
 def _sign(key: bytes, body: bytes, purpose: bytes = PURPOSE) -> bytes:
     return hmac.new(key, purpose + body, hashlib.sha256).digest()[:SIGNATURE_BYTES]
 
 
-def token(key: bytes, org_id: UUID, link_id: UUID) -> str:
+def token(key: bytes, org_id: UUID, link_id: UUID, purpose: bytes = PURPOSE) -> str:
+    """A token naming an organization and one thing in it (a payment link by default; a
+    tracked link with ``GO_PURPOSE``; a brand's link page with ``BIO_PURPOSE``). A token
+    made for one purpose is not read for another."""
     body = org_id.bytes + link_id.bytes
-    return base64.urlsafe_b64encode(body + _sign(key, body)).decode()
+    return base64.urlsafe_b64encode(body + _sign(key, body, purpose)).decode()
 
 
 def hook_token(key: bytes, org_id: UUID, brand_id: UUID) -> str:

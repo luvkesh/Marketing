@@ -231,3 +231,63 @@ class PaymentProviderEvent(IdMixin, Base):
     detail: Mapped[str | None] = mapped_column(String(200))
     payment_id: Mapped[UUID | None]
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+MAX_URL = 2000
+
+
+class TrackedLink(IdMixin, TimestampMixin, Base):
+    """A link to the brand's own page that we tag and count (backlog P.1.5): its public
+    address counts the click and sends the visitor on with UTM values naming this link."""
+
+    __tablename__ = "tracked_link"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
+        ),
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("organization_id", "code"),
+        Index("ix_tracked_link_brand", "brand_id", "status", "created_at"),
+        CheckConstraint(_in("placement", PLACEMENTS), name="placement_valid"),
+        CheckConstraint(_in("status", STATUSES), name="status_valid"),
+        CheckConstraint("code ~ '^[A-Z2-9]+$'", name="code_format"),
+        CheckConstraint("url LIKE 'https://%'", name="url_https"),
+        CheckConstraint("length(name) > 0", name="name_given"),
+        CheckConstraint("(status = 'archived') = (archived_at IS NOT NULL)", name="archived_when"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    code: Mapped[str] = mapped_column(String(CODE_LENGTH))
+    # What visitors read on the bio page, and what the team calls it.
+    name: Mapped[str] = mapped_column(String(MAX_NAME))
+    placement: Mapped[str] = mapped_column(String(12))
+    url: Mapped[str] = mapped_column(String(MAX_URL))
+    campaign_id: Mapped[UUID | None]
+    # Shown on the brand's link page (for an Instagram bio), in this order.
+    on_bio: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    created_by: Mapped[UUID | None]
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_by: Mapped[UUID | None]
+
+
+class TrackedLinkClickDay(Base):
+    __tablename__ = "tracked_link_click_day"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "link_id"],
+            ["tracked_link.organization_id", "tracked_link.brand_id", "tracked_link.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("clicks >= 1", name="clicks_counted"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    link_id: Mapped[UUID] = mapped_column(primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    clicks: Mapped[int] = mapped_column(Integer)

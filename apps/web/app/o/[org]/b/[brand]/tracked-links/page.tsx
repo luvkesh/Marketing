@@ -1,0 +1,148 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { CopyField } from "@/components/copy-field";
+import { api, data } from "@/lib/api";
+import { LINK_ROLES, PLACEMENTS, placementLabel } from "@/lib/payment-links";
+import { MAX_ON_LINK_PAGE, shortAddress } from "@/lib/tracked-links";
+
+import { archiveTrackedLink, makeTrackedLink, showOnLinkPage } from "./actions";
+
+/** Tracked links and the brand's link page for an Instagram bio (P.1.5). */
+export default async function TrackedLinks({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}/tracked-links`;
+  const client = await api(base);
+  const path = { org_id: org, brand_id: brand };
+  const [role, links, page, campaigns] = await Promise.all([
+    client
+      .GET("/api/v1/me")
+      .then((r) => data(r, base))
+      .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer"),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links", { params: { path } }).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/link-page", { params: { path } }).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, base)),
+  ]);
+  const canMake = LINK_ROLES.includes(role);
+  const campaignName = new Map(campaigns.map((c) => [c.id, c.name]));
+  const pageFull = page.links.length >= MAX_ON_LINK_PAGE;
+  return (
+    <>
+      <PageHeader
+        title="Links & bio page"
+        description="Give each post, message or poster its own link to your website, and see how many clicks each one got. Put the best ones on one page for your Instagram bio."
+      />
+
+      <Card role="region" aria-labelledby="link-page" className="mb-4 flex flex-col gap-3">
+        <h2 id="link-page" className="font-medium">
+          Your link page
+        </h2>
+        <p className="text-sm">
+          One address that shows a button for each link you choose. Paste it into your Instagram bio, or anywhere that
+          allows only one link.
+        </p>
+        <CopyField label="Link page address" value={page.url} />
+        <p className="text-sm" data-testid="link-page-state">
+          {page.links.length === 0
+            ? "Nothing is on it yet. Choose links from the list below."
+            : `On it now, in this order: ${page.links.map((l) => l.name).join(", ")}.`}
+        </p>
+        <p className="text-[13px] text-fg-muted">It holds up to {MAX_ON_LINK_PAGE} links, oldest first.</p>
+      </Card>
+
+      {canMake ? (
+        <Card role="region" aria-labelledby="new-link" className="mb-4 flex flex-col gap-3">
+          <h2 id="new-link" className="font-medium">
+            Make a link
+          </h2>
+          <ActionForm action={makeTrackedLink.bind(null, org, brand)} submitLabel="Make link" pendingLabel="Making…" resetOnSuccess className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="name" label="Name" hint="Visitors see this on your link page. For example: Book a stay.">
+                <Input id="name" name="name" required maxLength={120} />
+              </Field>
+              <Field id="url" label="Where should it lead?" hint="A page on your website, starting with https://">
+                <Input id="url" name="url" required maxLength={2000} inputMode="url" placeholder="https://yourshop.in/offers" autoComplete="off" />
+              </Field>
+              <Field id="placement" label="Where will you use it?">
+                <Select id="placement" name="placement" defaultValue="instagram">
+                  {PLACEMENTS.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="campaign_id" label="Campaign (optional)">
+                <Select id="campaign_id" name="campaign_id" defaultValue="">
+                  <option value="">No campaign</option>
+                  {campaigns.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="on_bio" disabled={pageFull} />
+              Show it on my link page
+            </label>
+            <p className="text-[13px] text-fg-muted">
+              A link cannot be edited later, so an address you already shared keeps leading to the same place. Archive it and
+              make a new one.
+            </p>
+          </ActionForm>
+        </Card>
+      ) : null}
+
+      <Card role="region" aria-labelledby="links" className="flex flex-col gap-3">
+        <h2 id="links" className="font-medium">
+          Your links
+        </h2>
+        {links.length === 0 ? (
+          <EmptyState title="No links yet">{canMake ? "Make one above, then share its address." : "Links your team makes appear here."}</EmptyState>
+        ) : (
+          <ul className="flex flex-col divide-y divide-border" data-testid="tracked-links">
+            {links.map((l) => (
+              <li key={l.id} className="flex flex-col gap-2 py-3" data-testid="tracked-link">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{l.name}</span>
+                  <span className="text-[13px] text-fg-muted">{l.code}</span>
+                  {l.status === "archived" ? <Badge tone="neutral">archived</Badge> : null}
+                  {l.on_bio ? <Badge tone="success">on link page</Badge> : null}
+                </div>
+                <p className="text-sm text-fg-muted">
+                  {placementLabel(l.placement)}
+                  {l.campaign_id ? `, ${campaignName.get(l.campaign_id) ?? "a campaign"}` : ""}. Leads to {shortAddress(l.url)}.
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium tabular-nums" data-testid="tracked-link-clicks">
+                    {l.clicks.toLocaleString("en-IN")}
+                  </span>{" "}
+                  {l.clicks === 1 ? "click" : "clicks"}
+                </p>
+                {l.status === "active" ? <CopyField label={`Address to share for ${l.name}`} value={l.go_url} /> : null}
+                {canMake && l.status === "active" ? (
+                  <div className="flex flex-wrap gap-2">
+                    {l.on_bio || !pageFull ? (
+                      <ActionForm
+                        action={showOnLinkPage.bind(null, org, brand, l.id, !l.on_bio)}
+                        submitLabel={l.on_bio ? "Take off link page" : "Show on link page"}
+                        variant="secondary"
+                      />
+                    ) : null}
+                    <ActionForm action={archiveTrackedLink.bind(null, org, brand, l.id)} submitLabel="Archive" variant="secondary" />
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-[13px] text-fg-muted">
+          Clicks count every time a link&apos;s address is opened. Apps such as WhatsApp open it once to show a preview, so
+          the real number of people is a little lower.
+        </p>
+      </Card>
+    </>
+  );
+}

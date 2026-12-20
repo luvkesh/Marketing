@@ -84,6 +84,8 @@ from mos.api.search_routes import router as search_router
 from mos.api.season_routes import router as season_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.tracked_link_routes import public_router as tracked_link_page_router
+from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
@@ -239,6 +241,8 @@ def create_app(
     app.include_router(referral_router)
     app.include_router(payment_link_router)
     app.include_router(payment_page_router)
+    app.include_router(tracked_link_router)
+    app.include_router(tracked_link_page_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(budget_planner_router)

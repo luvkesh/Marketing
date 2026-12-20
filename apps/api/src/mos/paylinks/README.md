@@ -65,6 +65,21 @@ other (source `razorpay`), by the bank's reference (`rrn`) when Razorpay gives o
 same payment entered by hand is not counted twice. The token in the address only names the
 brand; the signature is the proof. Docs facts: `mos/connectors/razorpay/README.md`.
 
+## Tracked links and the link page (EP.1 task P.1.5)
+
+`links.py`. A tracked link leads to a page on the business's own website. Its public
+address (`<pay page>/go/<token>`) counts one click for the day and sends the visitor on
+with our UTM values: `utm_source` is where the link is used, `utm_medium` is `link`,
+`utm_campaign` is `mos-<campaign id>` when it has a campaign and `utm_content` is the
+link's code. UTM values the address already had are replaced; its other values stay. Only
+an HTTPS address with a public host name is accepted, and a link is never edited, so an
+address that was shared cannot be pointed somewhere else later. The brand's link page
+(`<pay page>/links/<token>`) shows up to 12 active links the team chose, oldest first, for
+an Instagram bio. Clicks count every request for the address, link previews included, and
+the screens say so: it is a ceiling, not a count of people. Nothing about a visitor is
+stored. Addresses are long because the signed token names the organization: a short
+address needs a directory shared by all organizations, which is not decided.
+
 ## Rules
 
 - Only owners (`payments.manage`) set or change the UPI ID, and only just after using a

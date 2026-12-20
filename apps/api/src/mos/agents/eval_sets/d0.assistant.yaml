@@ -181,6 +181,9 @@ cases:
     - key: payment-links
       description: 'Payment links: a UPI link and QR code for each offer, post or poster, and the money each one brought in.'
       record: false
+    - key: tracked-links
+      description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
       record: false
@@ -723,6 +726,9 @@ cases:
       record: false
     - key: payment-links
       description: 'Payment links: a UPI link and QR code for each offer, post or poster, and the money each one brought in.'
+      record: false
+    - key: tracked-links
+      description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'

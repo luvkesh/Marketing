@@ -1,4 +1,5 @@
 export { Button, buttonVariants, type ButtonProps } from "./button";
+export { type ChoiceOption, FieldGroup, OptionTiles, Segmented } from "./choice";
 export { cn } from "./cn";
 export { Disclosure } from "./disclosure";
 export {

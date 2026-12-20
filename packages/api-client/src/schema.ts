@@ -1076,6 +1076,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/approve-together": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Together
+         * @description Approves several low-risk requests at once, all or none: one that moves money, that
+         *     a policy rule or a budget holds, that expired or that the caller asked for refuses the
+         *     whole call and is named in ``detail.approval_id``.
+         */
+        post: operations["approve_together_api_v1_orgs__org_id__brands__brand_id__approvals_approve_together_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Approval */
+        get: operations["get_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
         parameters: {
             query?: never;
@@ -8930,7 +8969,7 @@ export interface paths {
          * Promotion Suggestions
          * @description For each department and channel where the brand's agents asked for something or
          *     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
-         *     level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+         *     level higher is suggested (AUTONOMY_POLICY.md §9). Readable by whoever can read the
          *     autonomy settings. Never applied and nothing is written: a person raises a level with
          *     the preview.
          */
@@ -10652,6 +10691,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Low Risk
+             * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
+             */
+            low_risk: boolean;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -10662,6 +10706,14 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /** ApproveTogetherIn */
+        ApproveTogetherIn: {
+            /**
+             * Approval Ids
+             * @description Waiting low-risk approvals of this brand, each once.
+             */
+            approval_ids: string[];
         };
         /**
          * ApprovedActionOut
@@ -14917,7 +14969,7 @@ export interface components {
             status: "met" | "not_met" | "unavailable";
             /**
              * Threshold
-             * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
+             * @description AUTONOMY_POLICY.md §9, e.g. '< 5%'.
              */
             threshold: string;
         };
@@ -21382,6 +21434,11 @@ export interface components {
              * Format: uuid
              */
             requested_by: string;
+            /**
+             * Requested By Agent
+             * @description Set when the WhatsApp sales assistant asked for it; requested_by is then the person who had the assistant on.
+             */
+            requested_by_agent?: string | null;
             /**
              * Status
              * @enum {string}
@@ -30729,6 +30786,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_together_api_v1_orgs__org_id__brands__brand_id__approvals_approve_together_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveTogetherIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approval_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"];
                 };
             };
             /** @description Validation Error */

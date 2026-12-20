@@ -10,7 +10,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
 import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
 
 import { moveMaster } from "../../actions";
 
@@ -76,12 +76,20 @@ export default async function MasterContentPage({
     moveMaster.bind(null, org, brand, master.id, status);
   const revise = `${base}/briefs/${master.brief_id}/write?from=${master.id}`;
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  const standing = qaStanding(reviews);
+  const badge = versionBadge(master.status, standing);
+  const failed = master.status === "in_qa" && standing === "failed";
+  // Writing actions for those who write (`creative.write`), deciding for those who approve
+  // (`content.approve`); a viewer reads only (the API refuses the rest anyway).
+  const actsHere =
+    ((master.status === "draft" || ((master.status === "approved" || master.status === "rejected") && !open)) && canWrite) ||
+    (master.status === "in_qa" && (canWrite || canApprove));
   return (
     <>
       <PageHeader
         title={master.headline}
         description={`Main version ${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the AI writer" : "a person"}`}
-        actions={<Badge tone={CONTENT_TONE[master.status] ?? "neutral"}>{STATUS_LABEL[master.status] ?? master.status}</Badge>}
+        actions={<Badge tone={badge.tone}>{badge.label}</Badge>}
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
@@ -149,7 +157,7 @@ export default async function MasterContentPage({
                 <h2 className="font-medium">
                   <GlossaryTerm id="adaptation">Channel versions</GlossaryTerm>
                 </h2>
-                {master.status === "approved" ? (
+                {master.status === "approved" && canWrite ? (
                   <Button asChild size="sm">
                     <Link href={`${base}/content/${master.id}/adapt`}>Make a channel version</Link>
                   </Button>
@@ -175,7 +183,10 @@ export default async function MasterContentPage({
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
-            {master.status === "draft" ? (
+            {!actsHere && (master.status === "draft" || master.status === "in_qa") ? (
+              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+            ) : null}
+            {master.status === "draft" && canWrite ? (
               <>
                 <ActionForm action={move("in_qa")} submitLabel="Send for checks">
                   <p className="text-[13px] text-fg-muted">
@@ -187,18 +198,28 @@ export default async function MasterContentPage({
                 </Button>
               </>
             ) : null}
-            {master.status === "in_qa" ? (
+            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed && canWrite ? (
+              <Button asChild variant="secondary">
+                <Link href={revise}>Edit as a new version</Link>
+              </Button>
+            ) : null}
+            {master.status === "in_qa" && (canWrite || canApprove) ? (
               <>
-                <ActionForm action={move("approved")} submitLabel="Approve content">
-                  <Field id="approve-note" label="Note (optional)">
-                    <Input id="approve-note" name="note" maxLength={2000} />
-                  </Field>
-                </ActionForm>
-                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
-                  <Field id="reject-note" label="Why">
-                    <Input id="reject-note" name="note" maxLength={2000} required />
-                  </Field>
-                </ActionForm>
+                {canApprove && !failed ? (
+                  <ActionForm action={move("approved")} submitLabel="Approve content">
+                    <Field id="approve-note" label="Note (optional)">
+                      <Input id="approve-note" name="note" maxLength={2000} />
+                    </Field>
+                  </ActionForm>
+                ) : null}
+                {canApprove ? (
+                  <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                    <Field id="reject-note" label="Why">
+                      <Input id="reject-note" name="note" maxLength={2000} required />
+                    </Field>
+                  </ActionForm>
+                ) : null}
                 <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
                   <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
                     <Input
@@ -214,7 +235,7 @@ export default async function MasterContentPage({
             {master.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">Approved. Channel versions can be made now.</p>
             ) : null}
-            {(master.status === "approved" || master.status === "rejected") && !open ? (
+            {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (
               <Button asChild variant="secondary">
                 <Link href={revise}>Start a new version</Link>
               </Button>

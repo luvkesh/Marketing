@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request, { params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
-  const session = await readSession();
+  const session = await readSession(org);
   if (!session) return new Response(null, { status: 401 });
   const run = new URL(request.url).searchParams.get("run");
   const lastEventId = request.headers.get("last-event-id");

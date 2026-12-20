@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
+import { limitClash } from "@/lib/cost-limits";
 import { formatMinor, toMinor } from "@/lib/money";
 
 const NAME = { day: "Daily", month: "Monthly" } as const;
@@ -22,6 +23,11 @@ export async function setLimit(
   if (reason.length < 3) return { error: "Say why the limit changes." };
   const path = `/o/${org}/b/${brand}/costs`;
   const client = await api(path);
+  // A monthly limit below the daily one leaves the daily limit unreachable (0 still turns the AI off).
+  const quotas = await client.GET("/api/v1/orgs/{org_id}/model-quotas", { params: { path: { org_id: org } } });
+  const other = quotas.data?.find((q) => q.period !== period);
+  const clash = limitClash(period, limit, other?.limit_minor);
+  if (clash) return { error: clash };
   const result = await client.PUT("/api/v1/orgs/{org_id}/model-quotas/{period}", {
     params: { path: { org_id: org, period } },
     body: { limit_minor: limit, currency: "USD", reason },

@@ -2,11 +2,11 @@ import { Badge, Button, Card, EmptyState, InlineAlert, PageHeader } from "@mos/u
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
-import { auditActionLabel } from "@/lib/audit-log";
+import { auditActionLabel, auditPerson } from "@/lib/audit-log";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
-const ACTOR_LABEL: Record<string, string> = { user: "Person", agent: "AI", system: "The app", platform: "Platform team" };
+const ACTOR_LABEL: Record<string, string> = { agent: "AI", system: "The app", platform: "Platform team" };
 
 export default async function AuditLog({
   params,
@@ -35,8 +35,10 @@ export default async function AuditLog({
       </>
     );
   }
-  const [page, report] = await Promise.all([
+  const [page, members, report] = await Promise.all([
     Promise.resolve(data(listed)),
+    // Every role can read the member list; it turns a person's id into their name.
+    client.GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } }).then((r) => (r.data ? r.data : [])),
     verify
       ? client.GET("/api/v1/orgs/{org_id}/audit/verify", { params: { path: { org_id: org } } }).then((r) => data(r))
       : null,
@@ -86,9 +88,13 @@ export default async function AuditLog({
                     {auditActionLabel(e.action)}
                   </td>
                   <td className="px-4 py-2">
-                    <Badge tone={e.actor_type === "user" ? "neutral" : "info"}>{ACTOR_LABEL[e.actor_type] ?? e.actor_type}</Badge>
+                    {e.actor_type === "user" ? (
+                      auditPerson(e.actor_id, members)
+                    ) : (
+                      <Badge tone="info">{ACTOR_LABEL[e.actor_type] ?? "The app"}</Badge>
+                    )}
                   </td>
-                  <td className="px-4 py-2 text-fg-muted">{e.entity_type.replaceAll("_", " ")}</td>
+                  <td className="px-4 py-2 text-fg-muted">{auditActionLabel(e.entity_type)}</td>
                 </tr>
               ))}
             </tbody>

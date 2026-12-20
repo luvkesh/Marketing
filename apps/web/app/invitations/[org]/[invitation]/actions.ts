@@ -3,11 +3,11 @@
 import { isProblem } from "@mos/api-client";
 import { redirect } from "next/navigation";
 
-import { api } from "@/lib/api";
+import { rememberOrg } from "@/lib/auth";
 import { type FormState, problemState } from "@/lib/form";
 import { invitationProblem } from "@/lib/team";
 
-import { invitationPath } from "./path";
+import { invitationAccount } from "./account";
 
 export async function acceptInvitation(
   org: string,
@@ -16,7 +16,7 @@ export async function acceptInvitation(
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
-  const client = await api(invitationPath(org, invitation, token));
+  const { session, client } = await invitationAccount(org, invitation, token);
   const result = await client.POST("/api/v1/invitations/accept", {
     body: { organization_id: org, invitation_id: invitation, token },
   });
@@ -26,5 +26,6 @@ export async function acceptInvitation(
     if (result.response.status === 404 || result.response.status === 409) return { error: invitationProblem(code) };
     return problemState(result.error);
   }
+  await rememberOrg(session, result.data.organization_id);
   redirect(`/o/${result.data.organization_id}`);
 }

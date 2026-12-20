@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
-import { FIELD_LABEL, FIELDS, type FieldName, zoneText } from "@/lib/sites";
+import { roleIn } from "@/lib/roles";
+import { FIELD_LABEL, FIELDS, type FieldName, WRITER_ROLES, zoneText } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -29,10 +30,20 @@ export default async function DraftChange({
   const back = `/o/${org}/b/${brand}/website/${siteId}`;
   const client = await api(`${back}/draft`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const site = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } })
-    .then(data);
-  const page = ref
+  const [site, me] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
+    client.GET("/api/v1/me").then(data),
+  ]);
+  // Why no draft can be saved here, as the site page decides (no editor account, archived, role).
+  const blocked =
+    site.mode !== "cms"
+      ? "This site has no website editor account connected: a person changes its pages, so there is nothing to draft here."
+      : site.status !== "active"
+        ? "This site is archived, so its pages are not changed here."
+        : !WRITER_ROLES.includes(roleIn(me, org))
+          ? "Only owners, admins and marketers can draft page changes."
+          : null;
+  const page = ref && !blocked
     ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}", {
         params: { path: { ...path, ref } },
       })
@@ -51,7 +62,9 @@ export default async function DraftChange({
           Back to {site.name}
         </Link>
       </p>
-      {page?.error ? (
+      {blocked ? (
+        <InlineAlert tone="info" title={blocked} />
+      ) : page?.error ? (
         <InlineAlert tone="danger" title={problemState(page.error).error ?? "The page could not be read."} />
       ) : page?.data?.protected && page.data.zone ? (
         <InlineAlert tone="warning" title="This page is protected and never changed here.">

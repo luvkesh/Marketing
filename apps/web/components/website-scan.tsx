@@ -1,4 +1,4 @@
-import { Badge, Field, InlineAlert, Input } from "@mos/ui";
+import { Badge, Field, InlineAlert, Input, SitePicture } from "@mos/ui";
 import { Check } from "lucide-react";
 import Link from "next/link";
 
@@ -11,6 +11,7 @@ import {
   SOCIAL_LABEL,
   changeLines,
   pageLabel,
+  pictureSrc,
   pictureState,
   priceShown,
   readFailure,
@@ -204,8 +205,7 @@ export function WebsiteScanReview({
               <div className="mos-chips">
                 {found.logos.map((l, i) => (
                   <Pick key={l.url} name="logos" value={l.url} kept={wasKept(scan, "logos", l.url)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
-                    <img src={l.url} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" loading="lazy" />
+                    <SitePicture src={pictureSrc(scan, l.url)} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" />
                     <span className="text-fg-muted">{LOGO_KIND[l.kind]}</span>
                     {pictureBadge(l.url)}
                   </Pick>
@@ -236,12 +236,11 @@ export function WebsiteScanReview({
                   return (
                     <li key={img.url}>
                       <label className="mos-picture h-full p-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- the site's own file, shown as it is */}
-                        <img
-                          src={img.url}
+                        <SitePicture
+                          src={pictureSrc(scan, img.url)}
                           alt={img.alt ?? `Photo ${i + 1} from your website`}
                           className="aspect-square w-full rounded-[18px] object-cover"
-                          loading="lazy"
+                          missingClassName="aspect-square w-full rounded-[18px]"
                         />
                         <span className="mos-picture-tick" aria-hidden="true">
                           <Check className="size-3" strokeWidth={3.5} />

@@ -76,11 +76,20 @@ async def tenant(session: AsyncSession, org_id: UUID) -> Tenant:
     return found
 
 
+def given_reason(reason: str) -> str:
+    """The reason an operator gave, trimmed; spaces alone are not a reason."""
+    trimmed = reason.strip()
+    if len(trimmed) < 3:
+        raise ProblemError(422, "validation_failed", "give a reason of at least 3 characters")
+    return trimmed
+
+
 async def set_status(
     session: AsyncSession, org_id: UUID, status: Status, *, reason: str, admin: str
 ) -> None:
     """Suspends (members lose access and the Action Gateway refuses every action) or
     resumes an organization, recorded in that organization's audit log as the platform."""
+    reason = given_reason(reason)
     org = await session.get(Organization, org_id)
     if org is None:
         raise not_found("organization")

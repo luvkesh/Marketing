@@ -1,6 +1,6 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
@@ -17,13 +17,18 @@ import {
   actorArt,
   actorText,
   agoText,
+  auditPrefix,
   detailText,
+  isTenantId,
   monthLabel,
+  monthOf,
   nextChange,
   parseView,
   recentMonths,
+  regionName,
   roleText,
   spendText,
+  tenantName,
   usageRows,
   usageValue,
 } from "@/lib/tenants";
@@ -71,9 +76,12 @@ export default async function TenantPage({
   const { id } = await params;
   const search = await searchParams;
   const view = parseView(search.view);
+  // A malformed or unknown business ID in the link is a plain "not found" page.
+  if (!isTenantId(id)) notFound();
   const client = await adminApi();
   const { data: detail, error, response } = await getDetail(client, id);
   if (response.status === 401) redirect(ADMIN_SIGN_IN);
+  if (response.status === 404) notFound();
   if (detail === undefined) return <AdminRefused error={error} />;
   const t = detail.tenant;
   const change = nextChange(t.status);
@@ -89,7 +97,7 @@ export default async function TenantPage({
         </Link>
       </p>
       <PageHeader
-        title={t.name}
+        title={tenantName(t.name)}
         description={`Customer since ${day(t.created_at)} · last active ${agoText(t.last_activity_at).toLowerCase()} · ${detail.plan.name} plan`}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -119,7 +127,7 @@ export default async function TenantPage({
       </nav>
       {view === "overview" ? <Overview detail={detail} client={client} change={change} /> : null}
       {view === "people" ? <People detail={detail} /> : null}
-      {view === "usage" ? <Usage id={id} month={search.month} client={client} /> : null}
+      {view === "usage" ? <Usage id={id} month={search.month} since={t.created_at} client={client} /> : null}
       {view === "audit" ? <Audit id={id} before={search.before} action={search.action} client={client} /> : null}
     </main>
   );
@@ -139,9 +147,8 @@ function Section({
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="tile-art size-14 shrink-0 rounded-[18px]">
-          <Art name={art} size={40} />
-        </span>
+        {/* The picture stands on the card itself: no tile behind it (no box inside a box). */}
+        <Art name={art} size={44} />
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
           {hint ? <p className="text-[13px] text-fg-muted">{hint}</p> : null}
@@ -184,7 +191,7 @@ async function Overview({
             ["Business ID", <span key="id" className="font-mono text-[13px]">{t.id}</span>],
             ["Legal name", detail.legal_name ?? "Not given"],
             ["Currency", detail.default_currency],
-            ["Data region", detail.region],
+            ["Data region", regionName(detail.region)],
             ["Brands", detail.brands.length.toLocaleString("en-IN")],
             ["Members", t.members.toLocaleString("en-IN")],
             ["AI cost this month", spendText(t.ai_cost_month ?? [])],
@@ -212,7 +219,7 @@ async function Overview({
             variant={change === "suspend" ? "danger" : "secondary"}
             className="flex flex-col gap-3"
           >
-            <Field id="status-reason" label={`Reason to ${change} ${t.name}`} hint="Kept in its audit log.">
+            <Field id="status-reason" label={`Reason to ${change} ${tenantName(t.name)}`} hint="Kept in its audit log.">
               <Input id="status-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>
           </ActionForm>
@@ -385,12 +392,27 @@ function People({ detail }: { detail: TenantDetail }) {
   );
 }
 
-async function Usage({ id, month, client }: { id: string; month: string | undefined; client: Client }) {
-  const months = recentMonths();
-  const chosen = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : months[0];
-  const { data, error } = await client.GET("/admin/v1/tenants/{org_id}/usage", {
-    params: { path: { org_id: id }, query: { month: chosen } },
-  });
+async function Usage({
+  id,
+  month,
+  since,
+  client,
+}: {
+  id: string;
+  month: string | undefined;
+  since: string;
+  client: Client;
+}) {
+  const months = recentMonths(new Date(), 6, since);
+  const chosen = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : (months[0] ?? monthOf(since));
+  // Before it joined there is nothing to count: say so rather than show noughts.
+  const joined = monthOf(since);
+  const before = chosen < joined;
+  const { data, error } = before
+    ? { data: undefined, error: undefined }
+    : await client.GET("/admin/v1/tenants/{org_id}/usage", {
+        params: { path: { org_id: id }, query: { month: chosen } },
+      });
   return (
     <div className="flex flex-col gap-4">
       <nav aria-label="Month" className="mos-segmented">
@@ -406,8 +428,13 @@ async function Usage({ id, month, client }: { id: string; month: string | undefi
           ),
         )}
       </nav>
-      {data === undefined ? (
-        <AdminRefused error={error} />
+      {before ? (
+        <InlineAlert
+          tone="info"
+          title={`Not a customer yet in ${monthLabel(chosen)}. It joined in ${monthLabel(joined)}.`}
+        />
+      ) : data === undefined ? (
+        <AdminRefused error={error} inline />
       ) : (
         <Section
           title={`Usage in ${monthLabel(data.month)}`}
@@ -422,7 +449,7 @@ async function Usage({ id, month, client }: { id: string; month: string | undefi
         >
           <UsageTable figures={usageRows(data.figures)} />
           <p className="text-[13px] text-fg-muted">
-            Counted from the records themselves ({data.meter}). Costs are what the AI providers charge, before any
+            Counted from the records themselves. Costs are what the AI providers charge, before any
             price to the business. Demo and test data are left out.
           </p>
         </Section>
@@ -472,23 +499,34 @@ async function Audit({
   client: Client;
 }) {
   const beforeSeq = before && /^\d+$/.test(before) ? Number(before) : undefined;
-  const prefix = action && /^[a-z0-9_.]+$/.test(action) ? action : undefined;
+  const { prefix, invalid } = auditPrefix(action);
   const { data, error } = await client.GET("/admin/v1/tenants/{org_id}/audit", {
     params: { path: { org_id: id }, query: { before_seq: beforeSeq, action: prefix, limit: 50 } },
   });
-  if (data === undefined) return <AdminRefused error={error} />;
+  if (data === undefined) return <AdminRefused error={error} inline />;
   const base = `/admin/tenants/${id}?view=audit${prefix ? `&action=${prefix}` : ""}`;
   return (
     <div className="flex flex-col gap-4">
       <form method="get" className="flex flex-wrap items-end gap-3" role="search" aria-label="Filter the audit trail">
         <input type="hidden" name="view" value="audit" />
         <Field id="action" label="Action starts with" hint="For example org., publication. or membership.">
-          <Input id="action" name="action" defaultValue={prefix ?? ""} pattern="[a-z0-9_.]+" />
+          <Input id="action" name="action" defaultValue={prefix ?? ""} pattern="[A-Za-z0-9_.]+" />
         </Field>
-        <button type="submit" className="sr-only">
+        <Button type="submit" variant="secondary">
           Filter
-        </button>
+        </Button>
+        {prefix || invalid ? (
+          <Button asChild variant="secondary">
+            <Link href={`/admin/tenants/${id}?view=audit`}>Clear</Link>
+          </Button>
+        ) : null}
       </form>
+      {invalid ? (
+        <InlineAlert
+          tone="warning"
+          title="That filter could not be used: use letters, digits, dots and underscores, such as org. Showing every event."
+        />
+      ) : null}
       <Card className="overflow-x-auto p-0" role="region" aria-label="Audit trail" tabIndex={0}>
         {data.events.length === 0 ? (
           <div className="p-4">

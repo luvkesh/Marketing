@@ -139,6 +139,9 @@ describe("budgets", () => {
     [{ currency: "rupees" }, "Enter a three-letter currency code, for example INR."],
     [{ limit: "0" }, "Enter the limit in INR, for example 50000.00."],
     [{ limit: "10.005" }, "Enter the limit in INR, for example 50000.00."],
+    [{ currency: "XYZ" }, "XYZ is not a currency code. Use one such as INR or USD."],
+    [{ currency: "JPY", limit: "5000.5" }, "Enter the limit in JPY, for example 50000."],
+    [{ limit: "10000000000001" }, "The most a budget can be is ₹1,00,00,00,00,00,000.00."],
     [{ channel: "Meta Ads" }, "Write the channel as the platform is named in integrations, for example meta_ads."],
     [{ where: "org", campaign_id: "c" }, "A campaign's budget belongs to this brand."],
   ])("refuses %o", (change, error) => {

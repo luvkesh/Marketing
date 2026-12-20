@@ -29,6 +29,8 @@ class FactOut(BaseModel):
 class LeadOut(BaseModel):
     contact_id: UUID
     name: str | None
+    email: str | None = Field(default=None, description="For telling apart a lead with no name.")
+    phone: str | None = None
     data_realm: str
     score: MetricValue
     band: Literal["hot", "warm", "cool"] | None
@@ -71,6 +73,8 @@ def lead_out(lead: service.Lead) -> LeadOut:
     return LeadOut(
         contact_id=lead.contact.id,
         name=lead.contact.name,
+        email=lead.contact.email,
+        phone=lead.contact.phone,
         data_realm=lead.contact.data_realm,
         score=_score(lead),
         band=lead.score.band,

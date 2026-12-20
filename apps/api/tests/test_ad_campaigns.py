@@ -15,6 +15,7 @@ from httpx import AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from mos.ads import campaigns
 from mos.ads.models import CAMPAIGN_STATUSES, AdDecision
 from mos.api.ads_routes import CampaignStatus
 from mos.audit.models import AuditEvent
@@ -314,7 +315,8 @@ async def test_an_ad_needs_a_destination_and_stored_images(t: Team, test_db: DbH
     r = await draft(t, body(account, adaptation, objective="OUTCOME_SALES", destination_url=None))
     [ready_check] = [x for x in r.json()["campaign"]["checks"] if x["code"] == "ad_ready"]
     assert ready_check["passed"] is True
-    assert "not built for this objective" in ready_check["message"]
+    assert "not built for this aim yet" in ready_check["message"]
+    assert "OUTCOME_SALES" not in ready_check["message"]
     assert problem(await draft(t, body(account, adaptation, destination_url="http://x.in"))) == (
         422,
         "validation_failed",
@@ -343,7 +345,7 @@ async def test_checks_say_what_is_missing_and_run_again_on_changes(
     failing = {x["code"]: x["message"] for x in c["checks"] if not x["passed"]}
     assert failing == {
         "creative_approved": "the creative is not approved",
-        "starts_ahead": f"its first day {yesterday.isoformat()} has passed in {ZONE}",
+        "starts_ahead": f"its first day, {campaigns.day_label(yesterday)}, has already passed",
     }
     assert c["checks_passed"] is False
     # Content never reviewed has no passing QA either.

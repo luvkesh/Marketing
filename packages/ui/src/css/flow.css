@@ -176,14 +176,20 @@
   gap: 0.75rem;
   min-width: 0;
 }
+/* On a phone the name column is narrow: a long name ends in "…" instead of running under the dots. */
 .mos-flow-channel-name {
-  display: flex;
-  flex-direction: column;
+  display: block;
   min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-weight: 600;
   line-height: 1.2;
 }
 .mos-flow-channel-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 500;
   color: var(--mos-text-muted);

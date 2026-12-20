@@ -152,3 +152,14 @@ def test_a_made_up_currency_code_is_refused_where_money_comes_in() -> None:
     with pytest.raises(ValidationError):
         MarketIn(country="IN", currency="XYZ")
     assert MarketIn(country="IN", currency="INR").currency == "INR"
+
+
+def test_a_brand_time_zone_the_zone_database_does_not_know_is_a_422() -> None:
+    from mos.core.errors import ProblemError
+    from mos.core.timezones import known_zone
+
+    assert known_zone("Asia/Kolkata").key == "Asia/Kolkata"
+    for zone in ("Mars/Phobos", "", "../etc"):
+        with pytest.raises(ProblemError) as caught:
+            known_zone(zone)
+        assert (caught.value.status, caught.value.code) == (422, "invalid_timezone")

@@ -90,7 +90,7 @@ export default async function Campaigns({
         title="Campaigns"
         description="Your campaigns, from a year-long programme to a short burst inside it. Each names its goals and the numbers that prove it works."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="camp-stats" aria-label="Campaigns at a glance">
             {STATS.map((st) => (
@@ -136,7 +136,7 @@ export default async function Campaigns({
           ))}
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <section className="camp-new" aria-labelledby="new-campaign">
             <div className="camp-new-head">
               <Art name="sparkles" size={44} />

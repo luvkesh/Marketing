@@ -178,3 +178,17 @@ main :is(p, li) > a.text-accent {
     0 6px 10px -4px rgb(0 0 0 / 0.45),
     0 0 0 1px rgb(0 0 0 / 0.1);
 }
+
+/*
+ * A glass stat inside a glass or liquid surface (a page's glass header, a card) is not a second
+ * box: no rim, fill or frost, only its label and value (owner rule: no box inside a box). It may
+ * shrink to the space it is in, so a phone does not scroll sideways. Unlayered, like the stat.
+ */
+:is(.mos-glass, .mos-liquid) .mos-glass-stat {
+  min-width: 0;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

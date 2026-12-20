@@ -14,6 +14,7 @@ import {
   sizeLine,
   spendText,
   statusCounts,
+  tenantName,
 } from "@/lib/tenants";
 
 import { AdminRefused } from "./refused";
@@ -122,15 +123,13 @@ export default async function PlatformAdmin({
             </thead>
             <tbody className="divide-y divide-border">
               {shown.map((t) => (
-                <tr key={t.id} aria-label={t.name} className="align-top">
+                <tr key={t.id} aria-label={tenantName(t.name)} className="align-top">
                   <td className="px-4 py-3">
                     <div className="flex items-start gap-3">
-                      <span className="tile-art tile-art-quiet size-11 shrink-0 rounded-[14px]">
-                        <Art name={t.status === "suspended" ? "circle-pause" : "shopping-bag"} size={30} small />
-                      </span>
+                      <Art name={t.status === "suspended" ? "circle-pause" : "shopping-bag"} size={34} small />
                       <div>
                         <Link href={`/admin/tenants/${t.id}`} className="font-medium text-accent hover:underline">
-                          {t.name}
+                          {tenantName(t.name)}
                         </Link>
                         <p className="text-[13px] text-fg-muted">Since {when(t.created_at)}</p>
                         {t.data_realm === "demo" ? <Badge tone="info">Demo data</Badge> : null}

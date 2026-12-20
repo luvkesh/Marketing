@@ -45,6 +45,11 @@ class PhotoLooksOut(BaseModel):
     )
     shapes: list[photoshoots.Shape]
     looks: list[PhotoLookOut]
+    video_cost_nanos: int | None = Field(
+        description="What a short upright video from a picture costs, charged once it is "
+        "made; null where video is not turned on."
+    )
+    video_seconds: int
 
 
 class PhotoShootIn(BaseModel):
@@ -104,6 +109,8 @@ async def list_looks(s: Read, media: Media) -> PhotoLooksOut:
         cutout_cost_nanos=cutout,
         shapes=list(photoshoots.SIZES),
         looks=looks,
+        video_cost_nanos=photoshoots.video_price(media),
+        video_seconds=photoshoots.VIDEO_SECONDS,
     )
 
 

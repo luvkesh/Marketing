@@ -166,6 +166,8 @@ async def test_the_looks_say_what_each_costs(t: Team) -> None:
     assert (by_key["white"]["kind"], by_key["white"]["cost_nanos"]) == ("plain", 0)
     assert (by_key["marble"]["kind"], by_key["marble"]["cost_nanos"]) == ("scene", PAINT)
     assert [k for k, look in by_key.items() if look["needs_colour"]] == ["colour"]
+    # A short video from a picture: 5 seconds at the fake's 720p price.
+    assert (out["video_cost_nanos"], out["video_seconds"]) == (500_000_000, 5)
 
 
 @pytest.mark.integration
@@ -338,5 +340,6 @@ async def test_studio_pictures_are_off_without_a_media_provider(
             None,
         )
         assert {look["cost_nanos"] for look in looks["looks"]} == {None}
+        assert looks["video_cost_nanos"] is None
         source = await stored(t, test_db, s3_store, photo(), licence=OWNED)
         assert problem(await shoot(t, source)) == (503, "no_photo_editing")

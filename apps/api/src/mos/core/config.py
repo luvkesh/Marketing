@@ -108,6 +108,9 @@ class Settings(BaseSettings):
     s3_bucket: str = "mos-local"
     s3_region: str = "ap-south-1"
     s3_endpoint_url: str | None = "http://localhost:9000"
+    # The explainer and Academy videos (tools/video, mos.academy): a bucket of their own,
+    # written by the Videos workflow. Unset: the Academy shows its lessons without videos.
+    guide_videos_bucket: str | None = None
     s3_access_key_id: str | None = "mos"
     s3_secret_access_key: SecretStr | None = SecretStr("mos-local-only")
     upload_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)

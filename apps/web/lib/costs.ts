@@ -4,6 +4,7 @@
  * strings, so no amount passes through a float.
  */
 
+import { moneyLocale } from "./money";
 import { departmentName } from "./names";
 import { agentName } from "./workforce";
 
@@ -87,7 +88,7 @@ export function nanosToDecimal(nanos: number): string {
  * Model costs are often fractions of a cent, so they show up to four decimals:
  * 12_345_678 USD nanos → "$0.0123". A cost too small to show reads "< $0.0001", never "$0.00".
  */
-export function formatNanos(nanos: number, currency: string, locale = "en-IN"): string {
+export function formatNanos(nanos: number, currency: string, locale = moneyLocale(currency)): string {
   const format = (value: string) =>
     new Intl.NumberFormat(locale, {
       style: "currency",

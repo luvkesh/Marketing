@@ -109,9 +109,9 @@ export default async function Voice({
               Add a theme below, such as &quot;Refunds&quot; with the words refund, money back.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-border">
               {voice.themes.map((t) => (
-                <li key={t.key} aria-label={t.name} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                <li key={t.key} aria-label={t.name} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">{t.name}</span>
                     <Link className="text-[13px] underline" href={here({ theme: t.key })}>

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 /**
  * Agents do not submit actions through the product until publishing (P4/P5), so an agent's
@@ -114,4 +114,22 @@ test("approvals: one request opens on its own page on a phone and is approved th
   await expect(small.getByText("This request is approved. There is nothing left to decide.")).toBeVisible();
   await expect(small.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await phone.close();
+});
+
+test("approvals: a person turns on the daily email of what waits for them", async ({ browser }) => {
+  const email = `appr-mail-${Date.now()}@example.test`;
+  const page = await onboard(browser, email, "Digest Co", "Main");
+  await openPage(page, "Approvals");
+  const card = page.getByRole("region", { name: "This list by email" });
+  await expect(card.getByText(`sent to ${email}`)).toBeVisible();
+  await hydrated(card.getByLabel("At what time"));
+  await card.getByLabel("At what time").fill("08:30");
+  await card.getByRole("button", { name: "Email me every day" }).click();
+  await expect(page.getByText("Done. You will get an email on each day that something waits for you.")).toBeVisible();
+  await expect(card.getByText(/You get an email at 08:30/)).toBeVisible();
+  await expect(card.getByRole("button", { name: "Email me every day" })).toHaveCount(0);
+
+  // It is the person's own schedule: listed with the others, where it is changed or removed.
+  await card.getByRole("link", { name: "Change the time or turn it off" }).click();
+  await expect(page.getByText("Approval digest by email").first()).toBeVisible();
 });

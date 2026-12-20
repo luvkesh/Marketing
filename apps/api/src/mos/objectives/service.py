@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.core.money import exponent
 from mos.measurement.registry import registry
 from mos.objectives.models import BusinessObjective, KpiTarget, ObjectiveWeight, ObjectiveWeightSet
 from mos.objectives.weights import WeightError, display_percentages, normalize
@@ -49,8 +50,30 @@ def validate_target(fields: dict[str, Any]) -> None:
         raise ProblemError(
             422, "floor_beyond_target", "the floor must not be better than the target"
         )
-    if spec.unit == "currency" and not fields.get("currency"):
+    currency = fields.get("currency")
+    if spec.unit == "currency" and not currency:
         raise ProblemError(422, "currency_required", f"{spec.key} is a currency KPI")
+    if spec.unit != "currency" and currency:
+        raise ProblemError(
+            422, "currency_not_money", "only a number that is money takes a currency"
+        )
+    if currency:
+        # Money is whole minor units (CLAUDE.md rule 11): no fraction of a paisa or cent.
+        places = exponent(currency)
+        for value in (baseline, target, floor):
+            if value is not None and _places(value) > places:
+                limit = (
+                    "are whole numbers"
+                    if places == 0
+                    else f"have at most {places} decimal{'' if places == 1 else 's'}"
+                )
+                raise ProblemError(422, "too_many_decimals", f"{currency} amounts {limit}")
+
+
+def _places(value: Decimal | int | float | str) -> int:
+    """How many decimals a value carries (trailing zeros do not count)."""
+    exp = Decimal(str(value)).normalize().as_tuple().exponent
+    return -exp if isinstance(exp, int) and exp < 0 else 0
 
 
 def completeness(objective: BusinessObjective, targets: list[KpiTarget]) -> list[str]:

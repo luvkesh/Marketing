@@ -32,6 +32,7 @@ export default async function KnowledgeSearch({
           }),
         )
       : null;
+  const wordsOnly = result?.embedding_model.startsWith("local:") ?? false;
   return (
     <>
       <PageHeader title="Knowledge" description="Search your documents by words or by meaning." />
@@ -47,11 +48,12 @@ export default async function KnowledgeSearch({
         </Select>
         <Button type="submit">Search</Button>
       </form>
+      {query.length === 1 ? <p className="text-[13px] text-fg-muted">Type at least 2 letters to search.</p> : null}
       {result ? (
         <>
           <p className="mb-3 text-[13px] text-fg-muted">
-            {result.results.length} results
-            {result.embedding_model.startsWith("local:") ? " · searched by words only (local setup)" : ""}
+            {result.results.length} result{result.results.length === 1 ? "" : "s"}
+            {wordsOnly ? " · searched by words only (local setup)" : ""}
           </p>
           {result.results.length === 0 ? (
             <EmptyState title="Nothing found">Try other words, or upload more documents.</EmptyState>
@@ -68,7 +70,8 @@ export default async function KnowledgeSearch({
                           {r.page_end && r.page_end !== r.page_start ? `–${r.page_end}` : ""}
                         </span>
                       ) : null}
-                      {r.matched.map((m) => (
+                      {/* A words-only setup has no real meaning match: its "meaning" score is a stand-in. */}
+                      {r.matched.filter((m) => !(wordsOnly && m === "semantic")).map((m) => (
                         <Badge key={m} tone="info">
                           {m === "keyword" ? "Same words" : m === "semantic" ? "Same meaning" : m}
                         </Badge>

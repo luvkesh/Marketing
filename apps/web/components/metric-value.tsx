@@ -1,5 +1,6 @@
 import { Badge, cn, Term } from "@mos/ui";
 
+import { plainReason } from "@/lib/comparisons";
 import { GLOSSARY } from "@/lib/glossary";
 import { formatMetric, treatment } from "@/lib/metrics";
 
@@ -46,12 +47,13 @@ export function MetricValue({
 }: MetricValueProps) {
   const unavailable = status !== "ok" || value === null;
   const t = treatment(unavailable ? "unavailable" : classification);
+  const why = reason ? plainReason(reason) : null;
   return (
     <span className="group inline-flex flex-wrap items-baseline gap-2">
       {unavailable ? (
-        <span className={cn("text-fg-muted", size === "lg" ? "text-3xl font-semibold" : "")} title={reason ?? "Unavailable"}>
+        <span className={cn("text-fg-muted", size === "lg" ? "text-3xl font-semibold" : "")} title={why ?? "Unavailable"}>
           <span aria-hidden="true">—</span>
-          <span className="sr-only">Unavailable{reason ? `: ${reason}` : ""}</span>
+          <span className="sr-only">Unavailable{why ? `: ${why}` : ""}</span>
         </span>
       ) : (
         <span

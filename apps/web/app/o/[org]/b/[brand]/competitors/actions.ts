@@ -103,6 +103,22 @@ export async function decideChange(
   return { ok: status === "kept" ? "Kept." : "Dismissed." };
 }
 
+/** The competitor as typed: its name and websites (each as its domain), or why not. */
+function competitorFrom(form: FormData): { name: string; domains: string[] } | { error: string } {
+  const name = text(form, "name");
+  if (!name) return { error: "Enter the competitor's name." };
+  if (name.length > 200) return { error: "Keep the name to 200 characters." };
+  const domains = csv(form, "domains").map((d) =>
+    d.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase(),
+  );
+  const bad = domains.find((d) => !DOMAIN.test(d));
+  if (bad) return { error: `“${bad}” is not a website. Write it as a domain, such as example.com.` };
+  return { name, domains };
+}
+
+/** A domain as people type it: labels of letters, digits and hyphens, with a dot. */
+const DOMAIN = /^(?!-)[a-z0-9-]{1,63}(\.(?!-)[a-z0-9-]{1,63})+$/;
+
 /** Adds a competitor with its websites (only pages on them can be watched). */
 export async function addCompetitor(
   org: string,
@@ -110,11 +126,9 @@ export async function addCompetitor(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const name = text(form, "name");
-  if (!name) return { error: "Enter the competitor's name." };
-  const domains = csv(form, "domains").map((d) =>
-    d.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase(),
-  );
+  const typed = competitorFrom(form);
+  if ("error" in typed) return typed;
+  const { name, domains } = typed;
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
     params: { path: path(org, brand) },
@@ -123,4 +137,42 @@ export async function addCompetitor(
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
   return { ok: "Competitor added." };
+}
+
+/** Changes a competitor's name and websites (its watches stay). */
+export async function changeCompetitor(
+  org: string,
+  brand: string,
+  competitor: string,
+  keep: { social_handles: Record<string, string>; notes: string | null },
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const typed = competitorFrom(form);
+  if ("error" in typed) return typed;
+  const client = await api(root(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}", {
+    params: { path: { ...path(org, brand), competitor_id: competitor } },
+    body: { ...typed, ...keep },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: "Saved." };
+}
+
+/** Removes a competitor. */
+export async function removeCompetitor(
+  org: string,
+  brand: string,
+  competitor: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}", {
+    params: { path: { ...path(org, brand), competitor_id: competitor } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: "Removed." };
 }

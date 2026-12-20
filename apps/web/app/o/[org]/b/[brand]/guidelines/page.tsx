@@ -1,6 +1,7 @@
 import { Badge, Card, PageHeader, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { human } from "@/lib/objectives";
 
@@ -17,11 +18,13 @@ export default async function Guidelines({
 }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/guidelines`);
-  const overview = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", {
-      params: { path: { org_id: org, brand_id: brand } },
-    }),
-  );
+  const [overview, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canWrite = can(roleIn(me, org), "guidelines.write");
   const confirmed = new Map(overview.confirmed.map((g) => [g.section, g]));
   const sections = [...overview.confirmed.map((g) => g.section), ...overview.missing_sections].sort();
   const proposals = new Map<string, typeof overview.pending_proposals>();
@@ -54,20 +57,30 @@ export default async function Guidelines({
                       <p className="mb-1 text-[13px] font-medium text-warning">AI suggestion (not confirmed yet)</p>
                       <pre className="whitespace-pre-wrap text-sm">{body(p.content)}</pre>
                       {p.rationale ? <p className="mt-2 text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                      {canWrite ? (
                       <div className="mt-3 flex gap-2">
                         <ActionForm action={decideProposal.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
                         <ActionForm action={decideProposal.bind(null, org, brand, p.id, false)} submitLabel="Reject" variant="secondary" className="flex" />
                       </div>
+                      ) : null}
                     </div>
                   ))}
-                  <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section">
-                    <Textarea
-                      aria-label={`${human(section)} guideline`}
-                      name="text"
-                      defaultValue={current ? body(current.content) : ""}
-                      className="min-h-32"
-                    />
-                  </ActionForm>
+                  {canWrite ? (
+                    <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section">
+                      {current ? <input type="hidden" name="current" value={body(current.content)} /> : null}
+                      <Textarea
+                        aria-label={`${human(section)} guideline`}
+                        name="text"
+                        defaultValue={current ? body(current.content) : ""}
+                        className="min-h-32"
+                        maxLength={20000}
+                      />
+                    </ActionForm>
+                  ) : current ? (
+                    <p className="whitespace-pre-wrap text-sm">{body(current.content)}</p>
+                  ) : (
+                    <p className="text-[13px] text-fg-muted">Not written yet.</p>
+                  )}
                 </div>
               </details>
             </Card>

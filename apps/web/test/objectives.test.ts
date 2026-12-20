@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { scanLabel, versionLabel } from "@/lib/assets";
-import { byName, defaultTimeframe, targetValue } from "@/lib/objectives";
+import { byName, defaultTimeframe, goalDateBounds, targetValue } from "@/lib/objectives";
 
 describe("goal targets as people read them", () => {
   it("drops stored padding without rounding", () => {
@@ -40,5 +40,11 @@ describe("file checks in plain words", () => {
     expect(versionLabel("something_new")).toBe("Something new");
     expect(scanLabel("not_scanned")).toBe("Virus scan not run");
     expect(scanLabel("clean")).toBe("Virus scan: clean");
+  });
+});
+
+describe("goalDateBounds (bug sweep)", () => {
+  it("offers goal dates within ten years of today", () => {
+    expect(goalDateBounds("2026-12-20")).toEqual({ min: "2016-01-01", max: "2036-12-31" });
   });
 });

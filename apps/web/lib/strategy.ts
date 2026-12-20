@@ -15,7 +15,21 @@ export const STRATEGY_STATUS: Record<StrategyStatus, { label: string; tone: Tone
 /** Most pillars a strategy may have (mos.planning.strategy.MAX_PILLARS). */
 export const MAX_PILLARS = 8;
 
-/** A pillar key from its name: lower_snake_case, starting with a letter, at most 40 characters. */
+/** A short, stable tag for a name (FNV-1a in base 36), so names in any script get a key. */
+function nameTag(name: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of name) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+
+/**
+ * A pillar key from its name: lower_snake_case, starting with a letter, at most 40 characters.
+ * A name with no Latin letters or digits (Hindi, say) gets a tag made from the whole name, so
+ * two such names do not share a key.
+ */
 export function pillarKey(name: string): string {
   const key = name
     .normalize("NFKD")
@@ -23,9 +37,13 @@ export function pillarKey(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
+  if (!key) return `p_${nameTag(name.trim())}`;
   const lettered = /^[a-z]/.test(key) ? key : `p_${key}`;
   return lettered.slice(0, 40).replace(/_+$/g, "");
 }
+
+/** Most characters in a theme's name (the API's PillarIn.name). */
+const MAX_PILLAR_NAME = 100;
 
 /**
  * Pillars typed one per line as "Name | share | description": the share (a whole percent)
@@ -39,9 +57,19 @@ export function pillarsFrom(value: string): { pillars: Pillar[] } | { error: str
     if (!name) return { error: `Line ${i + 1}: give the theme a name.` };
     const pct = share.replace(/%$/, "").trim();
     if (pct && !/^\d{1,3}$/.test(pct)) return { error: `Line ${i + 1}: the share is a whole percent, for example 40.` };
+    if (pct && Number(pct) > 100) return { error: `Line ${i + 1}: the share is at most 100%.` };
+    if (name.length > MAX_PILLAR_NAME) {
+      return { error: `Line ${i + 1}: a theme's name can be at most ${MAX_PILLAR_NAME} characters long.` };
+    }
     const description = rest.join(" | ").trim();
+    if (description.length > 1000) return { error: `Line ${i + 1}: a theme's description can be at most 1000 characters long.` };
+    // Two names that differ only in punctuation ("Trips!" and "Trips?") would share a key:
+    // the later one gets a number, so the key stays unique as the API needs.
+    let key = pillarKey(name);
+    const base = key;
+    for (let n = 2; pillars.some((p) => p.key === key); n += 1) key = `${base.slice(0, 36)}_${n}`;
     pillars.push({
-      key: pillarKey(name),
+      key,
       name,
       mix_target_pct: pct ? Number(pct) : null,
       description: description || null,

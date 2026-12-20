@@ -76,13 +76,11 @@ export default async function TemplatePage({
             </>
           ) : null}
           <dt className="text-fg-muted">Meta&apos;s status</dt>
-          <dd>{t.platform_status ?? "Not with Meta yet"}</dd>
-          {t.platform_ref ? (
-            <>
-              <dt className="text-fg-muted">Meta&apos;s reference</dt>
-              <dd className="font-mono text-[13px]">{t.platform_ref}</dd>
-            </>
-          ) : null}
+          <dd>
+            {t.platform_status
+              ? t.platform_status.charAt(0) + t.platform_status.slice(1).toLowerCase().replaceAll("_", " ")
+              : "Not with Meta yet"}
+          </dd>
           <dt className="text-fg-muted">Last checked</dt>
           <dd>{t.read_at ? when(t.read_at) : "Not checked with WhatsApp yet"}</dd>
         </dl>
@@ -91,15 +89,15 @@ export default async function TemplatePage({
         <h2 id="template-preview" className="font-medium">
           What a recipient sees
         </h2>
-        <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-muted p-3 text-sm" data-testid="template-preview">
+        <div className="flex flex-col gap-1 text-sm" data-testid="template-preview">
           {preview.header ? <p className="font-semibold">{preview.header}</p> : null}
           <p className="whitespace-pre-wrap">{preview.body}</p>
           {preview.footer ? <p className="text-[12px] text-fg-muted">{preview.footer}</p> : null}
         </div>
         {preview.buttons.length ? (
-          <ul className="flex flex-wrap gap-2 text-[13px]" aria-label="Quick replies">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-2 text-[13px]" aria-label="Quick replies">
             {preview.buttons.map((b) => (
-              <li key={b} className="rounded-md border border-border px-2 py-1 text-accent">
+              <li key={b} className="text-accent">
                 {b}
               </li>
             ))}

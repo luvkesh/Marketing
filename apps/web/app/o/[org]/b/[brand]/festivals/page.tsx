@@ -4,6 +4,8 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
+import { todayIn } from "@/lib/when";
 import { behindLabel, datesText, dayText, EVENT_KINDS, kindLabel } from "@/lib/festivals";
 
 import { planEntry } from "../calendar/actions";
@@ -24,13 +26,16 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
   const here = `${base}/festivals`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand };
-  const [me, upcoming, events, starters, { choices }] = await Promise.all([
+  const [me, upcoming, events, starters, { choices }, timeZone] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/upcoming", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter-lists", { params: { path } }).then(data),
     loadChoices(client, org, brand, here),
+    brandTimeZone(org, brand),
   ]);
+  // A post for a date that is late cannot go out on a day already past: today at the earliest.
+  const today = todayIn(timeZone);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canWrite = WRITE_ROLES.includes(role);
   return (
@@ -50,9 +55,9 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
       {canWrite && starters.length ? (
         <Card className="mb-4 flex flex-col gap-2">
           <h2 className="font-medium">Start with a list</h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex min-w-0 flex-wrap gap-3">
             {starters.map((s) => (
-              <ActionForm key={s.key} action={addStarter.bind(null, org, brand, s.key)} submitLabel={`Add ${s.label} (${s.events})`} variant="secondary" />
+              <ActionForm key={s.key} action={addStarter.bind(null, org, brand, s.key)} submitLabel={`Add ${s.label} (${s.events})`} variant="secondary" wrapLabel />
             ))}
           </div>
         </Card>
@@ -82,7 +87,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                   {canWrite ? (
                     <Disclosure label="Add a post for it to the calendar" openLabel="Hide the post form">
                       <ActionForm action={planEntry.bind(null, org, brand)} submitLabel="Add to calendar" resetOnSuccess className="pt-2">
-                        <EntryFields idPrefix={`fest-${event.id}`} choices={choices} start={{ topic: event.name, date: plan.publish_by }} />
+                        <EntryFields idPrefix={`fest-${event.id}`} choices={choices} start={{ topic: event.name, date: plan.publish_by < today ? today : plan.publish_by }} />
                         <input type="hidden" name="status" value="idea" />
                         <input
                           type="hidden"

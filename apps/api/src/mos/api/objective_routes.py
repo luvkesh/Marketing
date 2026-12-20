@@ -1,18 +1,19 @@
 """Objectives, KPI targets and weights (backlog E1.6)."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from mos.api import crud
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
+from mos.core.money import CurrencyCode
 from mos.measurement.registry import registry
 from mos.objectives import service as svc
 from mos.objectives.models import CATEGORIES, BusinessObjective
@@ -31,6 +32,10 @@ class Constraint(BaseModel):
     description: str = Field(min_length=3, max_length=1000)
 
 
+# How far from today a goal's dates may reach, either way.
+GOAL_YEARS = 10
+
+
 class ObjectiveIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     category: Category
@@ -41,11 +46,21 @@ class ObjectiveIn(BaseModel):
     constraints: list[Constraint] = []
     status: Literal["active", "paused", "achieved", "archived"] = "active"
 
-    @model_validator(mode="after")
-    def _timeframe(self) -> "ObjectiveIn":
+    def check_timeframe(self, today: date | None = None) -> None:
+        """The goal's period: it ends after it starts (422 ``invalid_period``, which has a
+        plain message for people) and lies within ten years of today either way (422
+        ``period_out_of_range``), so a typo such as the year 1 or 9999 is caught."""
         if self.timeframe_end <= self.timeframe_start:
-            raise ValueError("timeframe_end must be after timeframe_start")
-        return self
+            raise ProblemError(422, "invalid_period", "the end date must come after the start date")
+        now = today or datetime.now(UTC).date()
+        if self.timeframe_start.year < now.year - GOAL_YEARS or (
+            self.timeframe_end.year > now.year + GOAL_YEARS
+        ):
+            raise ProblemError(
+                422,
+                "period_out_of_range",
+                f"a goal's dates must be within {GOAL_YEARS} years of today",
+            )
 
     def to_fields(self) -> dict[str, Any]:
         """Column values: dates stay dates, constraints become plain JSON."""
@@ -67,11 +82,13 @@ class TargetIn(BaseModel):
     baseline_unavailable_reason: str | None = Field(default=None, max_length=300)
     target_value: Amount
     floor_value: Amount | None = None
-    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    currency: CurrencyCode | None = None
 
 
 class TargetOut(TargetIn):
     model_config = ConfigDict(from_attributes=True)
+    # What is stored is shown as it is, even a code saved before codes were checked.
+    currency: str | None = None
     id: UUID
     kpi_version: int
 
@@ -168,6 +185,7 @@ async def list_objectives(s: Read, maker: Maker) -> list[ObjectiveOut]:
 
 @router.post("/objectives", response_model=ObjectiveOut, status_code=201)
 async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> ObjectiveOut:
+    body.check_timeframe()
     async with tenant_session(s.ctx, maker) as session:
         if await session.get(Brand, s.brand_id) is None:
             raise not_found("brand")
@@ -179,6 +197,7 @@ async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> Objecti
 async def put_objective(
     objective_id: UUID, body: ObjectiveIn, s: Write, maker: Maker
 ) -> ObjectiveOut:
+    body.check_timeframe()
     async with tenant_session(s.ctx, maker) as session:
         obj = await crud.update_row(
             session, s.ctx, BusinessObjective, s.brand_id, objective_id, body.to_fields()

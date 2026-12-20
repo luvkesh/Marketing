@@ -82,7 +82,7 @@ export function PostFromPicture({
   }
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl bg-surface-muted/60 p-3"
+      className="flex flex-col gap-3 border-t border-border pt-3"
       data-testid="post-from-picture"
       onSubmit={(e) => {
         e.preventDefault();

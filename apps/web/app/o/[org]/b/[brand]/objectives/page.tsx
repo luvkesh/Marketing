@@ -3,11 +3,12 @@ import { Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, human } from "@/lib/objectives";
+import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, goalDateBounds, human } from "@/lib/objectives";
 import { dateRange } from "@/lib/periods";
 import { todayIn } from "@/lib/when";
 
@@ -29,14 +30,17 @@ export default async function Objectives({
   const base = `/o/${org}/b/${brand}/objectives`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [timeZone, objectives, weights] = await Promise.all([
+  const [timeZone, objectives, weights, me] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  const canWrite = can(roleIn(me, org), "objectives.write");
   const active = objectives.filter((o) => o.status === "active");
   const savedRaw = new Map(weights.items.map((i) => [i.objective_id, i.raw_weight]));
   const timeframe = defaultTimeframe(todayIn(timeZone));
+  const bounds = goalDateBounds(todayIn(timeZone));
 
   return (
     <>
@@ -88,7 +92,9 @@ export default async function Objectives({
             <p className="mb-4 text-[13px] text-fg-muted">
               Slide each goal to say how much it matters. The AI uses the split to choose what to work on first.
             </p>
-            {active.length === 0 ? (
+            {!canWrite ? (
+              <p className="text-sm text-fg-muted">Owners, admins and marketers set how much each goal matters.</p>
+            ) : active.length === 0 ? (
               <p className="text-sm text-fg-muted">Add a goal to set how much it matters.</p>
             ) : (
               <WeightAllocator
@@ -100,6 +106,7 @@ export default async function Objectives({
             )}
           </Card>
         </div>
+        {canWrite ? (
         <Card>
           <h2 className="mb-4 font-medium">Add a goal</h2>
           <ActionForm action={createObjective.bind(null, org, brand)} submitLabel="Add goal" resetOnSuccess>
@@ -117,10 +124,10 @@ export default async function Objectives({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="timeframe_start" label="From">
-                <Input id="timeframe_start" name="timeframe_start" type="date" required defaultValue={timeframe.start} />
+                <Input id="timeframe_start" name="timeframe_start" type="date" required min={bounds.min} max={bounds.max} defaultValue={timeframe.start} />
               </Field>
               <Field id="timeframe_end" label="To">
-                <Input id="timeframe_end" name="timeframe_end" type="date" required defaultValue={timeframe.end} />
+                <Input id="timeframe_end" name="timeframe_end" type="date" required min={bounds.min} max={bounds.max} defaultValue={timeframe.end} />
               </Field>
             </div>
             <Disclosure keepMounted label="More options" openLabel="Fewer options">
@@ -154,6 +161,7 @@ export default async function Objectives({
             </Disclosure>
           </ActionForm>
         </Card>
+        ) : null}
       </div>
     </>
   );

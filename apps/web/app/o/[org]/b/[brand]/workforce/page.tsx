@@ -1,4 +1,4 @@
-import { Term } from "@mos/ui";
+import { InlineAlert, Term } from "@mos/ui";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
@@ -15,6 +15,7 @@ import {
   VERSION_STATUS,
 } from "@/lib/workforce";
 import { brandTimeZone } from "@/lib/brand-time";
+import { pauseStatus } from "@/lib/pauses";
 import { dateTime } from "@/lib/when";
 
 /** One AI helper as a tile: its picture, what it does, and what it did lately. */
@@ -24,6 +25,7 @@ function AgentTile({
   team,
   when,
   lead = false,
+  stopped = false,
 }: {
   agent: AgentSummary;
   href: string;
@@ -31,9 +33,11 @@ function AgentTile({
   when: (iso: string) => string;
   team: React.ReactNode;
   lead?: boolean;
+  /** The brand or organization is paused: nobody acts, whatever their own status. */
+  stopped?: boolean;
 }) {
   const name = agentName(agent.id);
-  const on = agent.status === "active";
+  const on = agent.status === "active" && !stopped;
   return (
     <li aria-label={name} className={`tile tile-link group ${lead ? "tile-lead" : ""}`}>
       <div className="flex items-start justify-between gap-3">
@@ -42,7 +46,7 @@ function AgentTile({
         </span>
         <span className="tile-status">
           <span className={`tile-dot ${on ? "tile-dot-on" : ""}`} aria-hidden="true" />
-          {VERSION_STATUS[agent.status].label}
+          {stopped && agent.status === "active" ? "Paused" : VERSION_STATUS[agent.status].label}
         </span>
       </div>
       <p className="mt-4 text-[12px] font-medium uppercase tracking-wider text-fg-muted">{team}</p>
@@ -69,12 +73,17 @@ export default async function Workforce({
   const when = (iso: string) => dateTime(iso, zone);
   const base = `/o/${org}/b/${brand}/workforce`;
   const client = await api(base);
-  const view = data(
-    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", {
-      params: { path: { org_id: org, brand_id: brand }, query: { days: 30 } },
-    }),
-    base,
-  );
+  const [view, pauses] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", {
+        params: { path: { org_id: org, brand_id: brand }, query: { days: 30 } },
+      })
+      .then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } }).then((r) => data(r, base)),
+  ]);
+  // A pause over the brand stops every helper: the tiles must not say they are at work.
+  const paused = pauseStatus(pauses, brand);
+  const stopped = paused.tone === "danger";
   const all = [...view.cmo, ...view.departments.flatMap((d) => d.agents)];
   const active = all.filter((a) => a.status === "active").length;
   const runs = all.reduce((n, a) => n + a.activity.executions, 0);
@@ -99,28 +108,38 @@ export default async function Workforce({
     <div className="flex flex-col gap-8">
       <header className="mos-glass flex flex-wrap items-center gap-7 p-6 sm:p-8">
         <Art name="ai-team" size={112} eager className="art-float shrink-0" />
-        <div className="min-w-0 flex-1">
+        {/* basis-64: on a phone the words go under the picture instead of squeezing beside it. */}
+        <div className="min-w-0 flex-1 basis-64">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI team</h1>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
             Your marketing department, switched on. They read, plan and draft. Nothing goes out until it passes your
             pauses, AI permissions and rules.
           </p>
-          <div role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-3">
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">AI helpers in use</p>
-              <p className="glass-stat-value">{active}</p>
+          {/* Plain figures, not boxes inside the header's glass (owner rule: no box in a box). */}
+          <dl role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <div className="min-w-0">
+              <dt className="glass-stat-label">AI helpers in use</dt>
+              <dd className="glass-stat-value">{active}</dd>
             </div>
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">Runs, last {view.days} days</p>
-              <p className="glass-stat-value">{runs}</p>
+            <div className="min-w-0">
+              <dt className="glass-stat-label">Runs, last {view.days} days</dt>
+              <dd className="glass-stat-value">{runs}</dd>
             </div>
-            <div className="mos-glass-stat">
-              <p className="glass-stat-label">AI cost, last {view.days} days</p>
-              <p className="glass-stat-value">{spendLabel(spend)}</p>
+            <div className="min-w-0">
+              <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
+              <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </header>
+
+      {stopped ? (
+        <InlineAlert tone="warning" title={`${paused.label}. Your AI helpers do nothing new until the pause is lifted.`}>
+          <Link className="font-medium underline" href={`/o/${org}/b/${brand}/pauses`}>
+            Open Pause
+          </Link>
+        </InlineAlert>
+      ) : null}
 
       {/* One grid of tiles. Each department stays a named region for screen readers, but
           lays its tiles straight into the grid (display: contents). */}
@@ -132,7 +151,7 @@ export default async function Workforce({
           ) : (
             <ul className="contents">
               {view.cmo.map((a) => (
-                <AgentTile when={when}
+                <AgentTile when={when} stopped={stopped}
                   key={a.id}
                   agent={a}
                   href={href(a.id)}
@@ -155,7 +174,7 @@ export default async function Workforce({
             <h2 className="sr-only">{departmentName(d.key)}</h2>
             <ul className="contents">
               {d.agents.map((a) => (
-                <AgentTile when={when} key={a.id} agent={a} href={href(a.id)} team={team(d.key, d.code)} />
+                <AgentTile when={when} stopped={stopped} key={a.id} agent={a} href={href(a.id)} team={team(d.key, d.code)} />
               ))}
             </ul>
           </section>

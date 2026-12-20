@@ -4,7 +4,7 @@ import { Globe, Mail, Megaphone } from "lucide-react";
  * The logos of the products the calendar posts to, as single-colour marks from Simple Icons
  * (CC0 1.0, https://simpleicons.org; LinkedIn from its release 11, the last to carry it). The
  * logos are trademarks of their owners and are shown only to name the channel an entry goes to.
- * Their colours are the brands' own, set per channel in app/calendar.css.
+ * Their colours are the brands' own, set per channel in the design library (packages/ui/src/css/calendar.css).
  */
 const BRAND: Record<string, string> = {
   instagram:

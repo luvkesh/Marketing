@@ -253,6 +253,95 @@
   display: block;
 }
 
+/* The product tour: the first picture is an image and the video is laid over it once it plays. */
+.sg-video {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26.5px;
+}
+.sg-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 300ms;
+}
+.sg-video-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: rgb(8 12 30 / 0.82);
+  box-shadow: 0 14px 40px -10px rgb(8 12 30 / 0.6), 0 0 0 6px rgb(255 255 255 / 0.35);
+  transform: translate(-50%, -50%);
+  /* Only the colour is animated. The button changes place when the video starts or stops, and
+     one that is still sliding or growing just after that is hard to press. */
+  transition: background 150ms;
+}
+.sg-video-btn:hover {
+  background: #000000;
+}
+.sg-video-btn:focus-visible {
+  outline: 3px solid var(--sg-blue);
+  outline-offset: 3px;
+}
+/* While it plays the button moves out of the way, to the corner. */
+.sg-video-btn-small {
+  left: auto;
+  right: 14px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  background: rgb(8 12 30 / 0.55);
+  box-shadow: none;
+  transform: none;
+}
+/* The sound switch: always on the picture, with its words, so nobody has to guess the icon.
+   It keeps one size for both labels and does not grow under the pointer: a control that
+   moves just after it is pressed is hard to press again. */
+.sg-video-sound {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 152px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgb(8 12 30 / 0.82);
+  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.28);
+  transition: background 150ms;
+}
+.sg-video-sound:hover {
+  background: #000000;
+}
+.sg-video-sound:focus-visible {
+  outline: 3px solid var(--sg-blue);
+  outline-offset: 3px;
+}
+.sg-video-sound[aria-pressed="true"] {
+  color: #0b1020;
+  background: #ffffff;
+  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(8 12 30 / 0.18);
+}
+.sg-video-now {
+  color: var(--sg-fg);
+}
+
 .sg-card {
   position: relative;
   border-radius: 28px;

@@ -148,16 +148,20 @@ def test_a_large_catalog_is_cut_to_the_products_the_chat_is_about() -> None:
     assert [p.sku for p in sales_assistant.chosen(products[:3], "x")] == ["P000", "P001", "P002"]
 
 
-def test_the_agent_is_a_draft_with_an_eval_set_and_no_delegation_until_active() -> None:
+def test_the_agent_is_active_on_a_recorded_evaluation_and_only_asks_for_replies() -> None:
     agents = registry.registry()
-    draft = agents.get(sales_assistant.AGENT, 1)
-    assert draft is not None
-    assert (draft.status, draft.department) == ("draft", "community")
-    assert draft.actions_requested == ("whatsapp.reply",)
-    assert draft.tools_allowed == ("guidelines.read",)
+    agent = agents.get(sales_assistant.AGENT, 1)
+    assert agent is not None
+    assert (agent.status, agent.department) == ("active", "community")
+    assert agent.actions_requested == ("whatsapp.reply",)
+    assert agent.tools_allowed == ("guidelines.read",)
+    assert agents.delegated(agent.ref) == frozenset({"whatsapp.reply"})
+    assert sales_assistant.active_agent() == agent
+    record = evaluation.results()[agent.ref]
+    assert record.score >= evaluation.PASS_THRESHOLD
     # A draft is delegated nothing, so the gateway would refuse a request in its name.
-    assert agents.delegated(draft.ref) == frozenset()
-    assert sales_assistant.active_agent() is None
+    drafts = registry.Registry(assistants(active=False))
+    assert drafts.delegated(agent.ref) == frozenset()
     cases = evaluation.eval_sets()[sales_assistant.AGENT].cases
     assert len(cases) >= 8
     for case in cases:
@@ -218,7 +222,16 @@ async def answers(t: Team) -> list[dict[str, Any]]:
     return list(r.json())
 
 
+@pytest.fixture
+def draft_assistant(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real definitions, with the sales assistant still a draft."""
+    real = [d for d in registry.registry().versions() if d.id != sales_assistant.AGENT]
+    agents = registry.Registry(real + assistants(active=False))
+    monkeypatch.setattr(sales_assistant, "agent_registry", lambda: agents)
+
+
 @pytest.mark.integration
+@pytest.mark.usefixtures("draft_assistant")
 async def test_it_cannot_be_turned_on_before_its_evaluation(t: Team) -> None:
     await product(t)
     state = (await t.call("viewer", "GET", "/whatsapp-assistant")).json()

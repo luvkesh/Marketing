@@ -281,7 +281,7 @@ export default async function Budgets({
             <ul className="flex flex-col gap-1 text-sm">
               {retired.map((b) => (
                 <li key={b.id}>
-                  <Link className="underline" href={`${base}/${b.id}`}>
+                  <Link className="text-accent hover:underline" href={`${base}/${b.id}`}>
                     {b.name}
                   </Link>{" "}
                   <span className="text-fg-muted">

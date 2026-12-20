@@ -110,6 +110,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await send.getByLabel(/Send at/).fill(tomorrowAtTen());
   await send.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Scheduled");
+  await expect(writer.getByText(/^Scheduled for \d+ recipients?\.$/)).toBeVisible();
   await expect(writer.getByTestId("campaign-send-at")).toContainText("10:00");
   // Its time is ahead: nothing goes yet.
   expect(sendQueued(writer)).toEqual({});

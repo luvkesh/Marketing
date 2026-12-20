@@ -86,6 +86,8 @@ from mos.agents.contracts import (
     BrandProfileProposals,
     BrandProfileRequest,
     BrandReview,
+    BusinessProfileProposal,
+    BusinessProfileRequest,
     CalculationSummary,
     CommunityTriage,
     CopyRequest,
@@ -518,6 +520,49 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
         for token in numbers(_LIST_MARKER.sub(" ", proposal.text)):
             if token.rstrip("%") not in quoted:
                 issues.append(Issue("unsupported_number", "flag", f"{at}.text", token))
+    return issues
+
+
+def _business_profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Citations name only pages of the site that the agent read in this execution, each
+    passage once; countries are only those setup offers. Answers about the business with no
+    citation, and figures that no quote contains, are flagged for the person to check."""
+    assert isinstance(output, BusinessProfileProposal)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, BusinessProfileRequest)  # noqa: S101
+    pages = {p.source_id for p in given.pages}
+    offered = set(given.offered_countries)
+    issues: list[Issue] = []
+    cited: set[tuple[UUID, str]] = set()
+    for j, citation in enumerate(output.citations):
+        path, source = f"citations[{j}].source_id", str(citation.source_id)
+        passage = (citation.source_id, " ".join(citation.quote.split()).casefold())
+        if passage in cited:
+            issues.append(Issue("duplicate_source", "block", path, source))
+        elif citation.source_id not in pages:
+            issues.append(Issue("unknown_source", "block", path, source))
+        elif f"source:{source}" not in read:
+            issues.append(Issue("source_not_read", "block", path, source))
+        cited.add(passage)
+    for i, country in enumerate(output.countries):
+        if country not in offered:
+            issues.append(Issue("unknown_country", "block", f"countries[{i}]", country))
+    answered = (
+        output.business_category
+        or output.products_and_services_summary
+        or output.unique_selling_propositions
+    )
+    if answered and not output.citations:
+        issues.append(Issue("uncited", "flag", "citations", "no passage given"))
+    quoted = " ".join(c.quote for c in output.citations)
+    texts = [("products_and_services_summary", output.products_and_services_summary or "")]
+    texts += [
+        (f"unique_selling_propositions[{i}]", u)
+        for i, u in enumerate(output.unique_selling_propositions)
+    ]
+    for field, text in texts:
+        for token in numbers(text):
+            if token.rstrip("%") not in quoted:
+                issues.append(Issue("unsupported_number", "flag", field, token))
     return issues
 
 
@@ -1019,6 +1064,7 @@ CHECKS: Final[dict[str, Check]] = {
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
     "brand_profile.proposals@1": _profile,
+    "business_profile.proposal@1": _business_profile,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
     "creative.note_answers@1": _note_answers,

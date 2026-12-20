@@ -36,6 +36,11 @@ test("website: setup shows what the scan found, keeps what is ticked, and Home s
   await expect(step.getByLabel(/Poppins/)).toBeChecked();
   await expect(step.getByLabel(/Goa trip/)).toBeChecked();
   await expect(step.getByText("₹24,999.00")).toBeVisible();
+  // The logo is shown from our own copy of it, and loads.
+  const logo = step.getByRole("img", { name: "Logo 1 from your website" });
+  await logo.scrollIntoViewIfNeeded();
+  await expect(logo).toHaveAttribute("src", /\/research\/brand-scans\/.+\/pictures\//);
+  await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await step.getByLabel(/Poppins/).uncheck();
   await step.getByRole("button", { name: "Keep what's ticked" }).click();
   await expect(step.getByText("Saved to your brand guidelines and Products.")).toBeVisible();

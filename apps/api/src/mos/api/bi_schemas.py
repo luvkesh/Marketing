@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mos.brand.schemas import CompanyProfileContent
+from mos.core.money import CurrencyCode
 
 Iso2 = Field(pattern=r"^[A-Z]{2}$")
 Iso3 = Field(pattern=r"^[A-Z]{3}$")
@@ -152,7 +153,7 @@ class ProductIn(BaseModel):
     name: str = Field(min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=20_000)
-    currency: str = Iso3
+    currency: CurrencyCode
     price_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
     unit_cost_minor: int | None = Field(default=None, ge=0, le=MAX_PRICE_MINOR)
     availability: Availability = "not_applicable"
@@ -203,11 +204,13 @@ class MarketIn(BaseModel):
     languages: list[Annotated[str, Field(min_length=2, max_length=16)]] = Field(
         default=[], max_length=50
     )
-    currency: str = Iso3
+    currency: CurrencyCode
     status: Literal["active", "planned", "paused", "exited"] = "active"
 
 
 class MarketOut(Orm, MarketIn):
+    # What is stored is shown as it is, even a code saved before codes were checked.
+    currency: str
     id: UUID
 
 

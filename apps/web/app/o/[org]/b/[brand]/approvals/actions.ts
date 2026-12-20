@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { tickedApprovals, TOGETHER_MAX } from "@/lib/approvals";
 import { type FormState, optional, problemState } from "@/lib/form";
+import { digestPayload } from "@/lib/scheduled-tasks";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/approvals`;
 
@@ -41,4 +42,18 @@ export async function approveTogether(org: string, brand: string, _prev: FormSta
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
   redirect(`${base(org, brand)}?decided=together-${ids.length}`);
+}
+
+/** Turns on the signed-in person's own daily email of what waits for them. */
+export async function emailMeDaily(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const made = digestPayload(form);
+  if ("error" in made) return { error: made.error };
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: made.body,
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  redirect(`${base(org, brand)}?decided=digest-on`);
 }

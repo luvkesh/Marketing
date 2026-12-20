@@ -551,6 +551,18 @@ em.mos-premium {
 :is(.mos-liquid, .mos-glass) [data-slot="empty-state"] {
   padding-block: 1.5rem;
 }
+/*
+ * An alert inside a card is not a second box either: no rim and no fill, only its coloured
+ * icon and words, with a thin coloured line on the start side so it still stands out.
+ */
+:is(.mos-liquid, .mos-glass) [data-slot="alert"]:not([data-compact]) {
+  border-color: transparent;
+  border-inline-start: 3px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  padding-block: 0.25rem;
+  padding-inline-end: 0;
+}
 
 /* Tables read like Apple's lists: quiet headers, hairline rows, a soft hover. */
 main table thead {

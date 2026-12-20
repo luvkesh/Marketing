@@ -43,7 +43,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         title="Studio"
         description="From brief, to main version, to a version for each channel. Every version is checked, and nobody approves their own work."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link href={`${base}/photo`}>Snap a photo</Link>
             </Button>

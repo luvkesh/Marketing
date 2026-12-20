@@ -219,6 +219,16 @@ async def repeat(
         raise ProblemError(404, "not_found", "brand not found")
     today = now.astimezone(calendar.zone(brand)).date()
     start = start_date or next_start(old.start_date, today)
+    if start_date is None and start > today + timedelta(days=MAX_DAYS_AHEAD):
+        # The same dates a year on are past the limit (the campaign itself is far ahead):
+        # say so, instead of asking for a day the person never chose.
+        raise ProblemError(
+            422,
+            "repeat_start_needed",
+            "this campaign starts far ahead, so the same dates next year are more than two "
+            "years away; choose the new start day",
+            {"today": today.isoformat()},
+        )
     if start <= today or start > today + timedelta(days=MAX_DAYS_AHEAD):
         raise ProblemError(
             422,

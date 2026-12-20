@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
 import {
@@ -59,7 +60,7 @@ export default async function AssetLibrary({
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const [assets, jobs] = await Promise.all([
+  const [assets, jobs, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
         params: {
@@ -73,7 +74,10 @@ export default async function AssetLibrary({
         params: { path: { org_id: org, brand_id: brand }, query: { limit: 20 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Uploading and making pictures is for roles that write content.
+  const canWrite = can(roleIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
   const frames = assets.filter(
@@ -234,6 +238,8 @@ export default async function AssetLibrary({
               </ul>
             </Card>
           ) : null}
+          {canWrite ? (
+          <>
           <Card>
             <h2 className="mb-4 font-medium">Upload an image or logo</h2>
             <AssetUpload
@@ -376,6 +382,10 @@ export default async function AssetLibrary({
               </Field>
             </ActionForm>
           </Card>
+          </>
+          ) : (
+            <p className="text-[13px] text-fg-muted">Owners, admins and marketers add pictures and videos.</p>
+          )}
         </div>
       </div>
     </>

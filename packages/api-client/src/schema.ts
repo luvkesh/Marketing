@@ -31536,7 +31536,7 @@ export interface components {
             languages?: string[];
             /**
              * Locations
-             * @description ISO 3166-1 alpha-2.
+             * @description Places: a country (IN), a state (IN-MH, ISO 3166-2) or a city (IN-MH/Pune).
              */
             locations: string[];
         };

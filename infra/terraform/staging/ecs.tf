@@ -185,11 +185,15 @@ locals {
     { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
     { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
   ]
-  # The API says which assistants are connected; the connectors worker asks them.
-  ai_search_secrets = [for k in local.ai_search_key_names : {
-    name      = "MOS_${upper(replace(k, "-", "_"))}"
-    valueFrom = local.secret[k]
-  }]
+  # The API says which assistants are connected; the connectors worker asks them. Claude is
+  # asked with the Claude API key the agents worker already has.
+  ai_search_secrets = concat(
+    [for k in local.ai_search_key_names : {
+      name      = "MOS_${upper(replace(k, "-", "_"))}"
+      valueFrom = local.secret[k]
+    }],
+    [{ name = "MOS_ANTHROPIC_API_KEY", valueFrom = local.secret["anthropic-api-key"] }],
+  )
   temporal_secret = [{ name = "MOS_TEMPORAL_API_KEY", valueFrom = local.secret["temporal-api-key"] }]
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and

@@ -10592,7 +10592,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "chatgpt" | "gemini" | "perplexity";
+            provider: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
             /** Question */
             question: string;
             /**
@@ -10790,7 +10790,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "chatgpt" | "gemini" | "perplexity";
+            key: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
             /** Name */
             name: string;
             /**
@@ -10893,7 +10893,7 @@ export interface components {
              * Missing
              * @description Assistants whose sampled answer did not name the business.
              */
-            missing: ("chatgpt" | "gemini" | "perplexity")[];
+            missing: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek")[];
             /** Page Url */
             page_url: string | null;
             /** Question */
@@ -10923,7 +10923,7 @@ export interface components {
              * Provider
              * @description Null: every assistant together.
              */
-            provider: ("chatgpt" | "gemini" | "perplexity") | null;
+            provider: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek") | null;
         };
         /** AiSearchTopSourceOut */
         AiSearchTopSourceOut: {

@@ -3,6 +3,7 @@ import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type Lucid
 
 import "@/app/ai-search.css";
 import { ActionForm } from "@/components/action-form";
+import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { SUGGESTION_TITLE, counts, heard, outsideLink, topSources } from "@/lib/ai-search";
@@ -16,16 +17,11 @@ const FIX_ICON: Record<keyof typeof SUGGESTION_TITLE, LucideIcon> = {
   fix_cited_page: FileSearch,
 };
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+/** One thing at a time: the page opens on the summary, the rest is a tab away. */
+const VIEWS = ["overview", "fixes", "answers", "questions", "settings"] as const;
+type View = (typeof VIEWS)[number];
 
-/** A coloured tile with the assistant's first letter; its name is always written beside it. */
-function Avatar({ provider, name, size }: { provider: string; name: string; size?: "sm" }) {
-  return (
-    <span className="ais-avatar" data-provider={provider} data-size={size} aria-hidden="true">
-      {name.charAt(0)}
-    </span>
-  );
-}
+const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 /** A share as a bar. The words beside it carry the value. */
 function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "muted" }) {
@@ -42,8 +38,16 @@ function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "mut
  * asked the questions its customers ask, what to fix, and each sampled answer with its
  * sources. Every count is a count of sampled answers, never of what all customers see.
  */
-export default async function AiSearch({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function AiSearch({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { org, brand } = await params;
+  const { view } = await searchParams;
+  const tab: View = VIEWS.includes(view as View) ? (view as View) : "overview";
   const client = await api(`/o/${org}/b/${brand}/ai-search`);
   const path = { org_id: org, brand_id: brand };
   const base = "/api/v1/orgs/{org_id}/brands/{brand_id}" as const;
@@ -79,6 +83,9 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
   const sources = detail ? topSources(detail.answers.filter((a) => a.status === "answered")) : [];
   const rivals = latest ? latest.competitors.filter((c) => c.answers > 0) : [];
   const answeredTotal = total?.answered ?? 0;
+  const here = `/o/${org}/b/${brand}/ai-search`;
+  const top = advice?.suggestions[0] ?? null;
+  const TopIcon = top ? FIX_ICON[top.kind] : Megaphone;
 
   return (
     <>
@@ -88,7 +95,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
       />
       {latest?.status === "running" ? <PollRefresh seconds={5} /> : null}
 
-      <section aria-label="Latest check" className="mb-10">
+      <section aria-label="Latest check" className="mb-6">
         <div className="ais-hero">
           <div className="ais-score">
             {latest === null ? (
@@ -117,6 +124,9 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                 <p className="font-medium" data-testid="ai-search-tally">
                   {all ? heard(all) : "No answers yet"}
                 </p>
+                {total ? (
+                  <p className="-mt-2 text-[13px] text-fg-muted">Your site was a source in {total.cited}.</p>
+                ) : null}
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <span className="ais-pill">Latest check, {day(latest.checked_on)}</span>
                   {demo ? <Badge tone="warning">demo</Badge> : null}
@@ -134,7 +144,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                 return (
                   <div key={a.key} className="ais-glass" data-testid={tally ? "ai-search-tally" : undefined}>
                     <div className="flex items-center gap-2.5">
-                      <Avatar provider={a.key} name={a.name} />
+                      <AssistantLogo provider={a.key} name={a.name} />
                       <div className="min-w-0">
                         <h3 className="truncate text-[15px] font-semibold">{a.name}</h3>
                         <span className="flex items-center gap-1.5 text-[12px] text-fg-muted">
@@ -151,8 +161,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                       <Meter part={n?.named ?? 0} whole={n?.answered ?? 0} />
                     </div>
                     <p className="mt-2 text-[12px] text-fg-muted">
-                      {tally ? heard(tally) : "Not asked yet"}
-                      {n ? `. Your site was a source in ${n.cited}.` : ""}
+                      {n ? "sampled answers named you" : tally ? "No answer this time" : "Not asked yet"}
                     </p>
                   </div>
                 );
@@ -187,16 +196,58 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                   .filter((a) => !a.available)
                   .map((a) => a.name)
                   .join(", ")}
-                . Until they are, a check with test data shows how this page works. Test answers are made up.
+                . Test data shows how this works; its answers are made up.
               </p>
             ) : null}
           </div>
         </div>
       </section>
 
-      {latest && (history.length > 1 || sources.length > 0 || rivals.length > 0) ? (
+      <nav aria-label="AI search views" className="ais-tabs mb-6">
+        {(
+          [
+            ["overview", "Overview", null],
+            ["fixes", "What to fix", advice?.suggestions.length ?? 0],
+            ["answers", "Answers", detail?.answers.filter((a) => a.status === "answered").length ?? 0],
+            ["questions", "Your questions", active.length],
+            ["settings", "Settings", null],
+          ] as const
+        ).map(([key, label, count]) => (
+          <a
+            key={key}
+            href={key === "overview" ? here : `${here}?view=${key}`}
+            aria-current={tab === key ? "page" : undefined}
+            className="ais-tab"
+          >
+            {label}
+            {count ? <span className="ais-tab-count">{count}</span> : null}
+          </a>
+        ))}
+      </nav>
+
+      {tab === "overview" && top ? (
+        <section aria-label="Do this first" className="mb-6">
+          <div className="ais-panel ais-fix">
+            <span className="ais-fix-icon">
+              <TopIcon className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
+              <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
+              <p className="mt-1 text-[14px] leading-relaxed">{top.text}</p>
+            </div>
+            {advice && advice.suggestions.length > 1 ? (
+              <a className="ais-pill self-center whitespace-nowrap" href={`${here}?view=fixes`}>
+                See all {advice.suggestions.length}
+              </a>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {tab === "overview" && latest && (history.length > 1 || sources.length > 0 || rivals.length > 0) ? (
         <section aria-label="At a glance" className="mb-10 grid gap-4 lg:grid-cols-3">
-          <div className="ais-panel">
+          <div className="ais-panel" hidden={history.length < 2}>
             <h2 className="font-semibold">Over time</h2>
             <p className="mb-3 text-[12px] text-fg-muted">Sampled answers that named you, check by check.</p>
             <div className="ais-bars">
@@ -238,7 +289,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
               </div>
             )}
           </div>
-          <div className="ais-panel">
+          <div className="ais-panel" hidden={rivals.length === 0}>
             <h2 className="font-semibold">Who else is named</h2>
             <p className="mb-3 text-[12px] text-fg-muted">Competitors on your list that the sampled answers named.</p>
             {rivals.length === 0 ? (
@@ -265,7 +316,12 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
         </section>
       ) : null}
 
-      {advice && advice.suggestions.length > 0 ? (
+      {tab === "fixes" && (!advice || advice.suggestions.length === 0) ? (
+        <div className="ais-panel">
+          <EmptyState title="Nothing to fix yet">Fixes show here after a check finds an answer that left you out.</EmptyState>
+        </div>
+      ) : null}
+      {tab === "fixes" && advice && advice.suggestions.length > 0 ? (
         <section aria-label="What to fix" className="mb-10">
           <h2 className="mb-1 text-lg font-semibold tracking-tight">What to fix</h2>
           <p className="mb-3 text-[13px] text-fg-muted">
@@ -291,7 +347,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                         Left you out:
                         {s.missing.map((m) => (
                           <span key={m} className="inline-flex items-center gap-1.5">
-                            <Avatar provider={m} name={nameOf.get(m) ?? m} size="sm" />
+                            <AssistantLogo provider={m} name={nameOf.get(m) ?? m} size="sm" />
                             {nameOf.get(m) ?? m}
                           </span>
                         ))}
@@ -310,7 +366,12 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
         </section>
       ) : null}
 
-      {detail && asked.length > 0 ? (
+      {tab === "answers" && asked.length === 0 ? (
+        <div className="ais-panel">
+          <EmptyState title="No answers yet">Run a check to see what each assistant says.</EmptyState>
+        </div>
+      ) : null}
+      {tab === "answers" && detail && asked.length > 0 ? (
         <section aria-label="Answers" className="mb-10">
           <h2 className="mb-1 text-lg font-semibold tracking-tight">Answers</h2>
           <p className="mb-3 text-[13px] text-fg-muted">What each assistant said, with the sites it used.</p>
@@ -324,7 +385,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
                     .map((a) => (
                       <li key={a.id} className="text-[13px]" data-testid="ai-search-answer">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Avatar provider={a.provider} name={nameOf.get(a.provider) ?? a.provider} size="sm" />
+                          <AssistantLogo provider={a.provider} name={nameOf.get(a.provider) ?? a.provider} size="sm" />
                           <span className="w-20 font-medium">{nameOf.get(a.provider) ?? a.provider}</span>
                           {a.status === "answered" ? (
                             <>
@@ -396,8 +457,8 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
         </section>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="Your questions" className="ais-panel">
+      <div className="max-w-3xl">
+        <section aria-label="Your questions" className="ais-panel" hidden={tab !== "questions"}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-semibold tracking-tight">Your questions</h2>
             <span className="ais-pill">{active.length} of 20 in use</span>
@@ -438,7 +499,7 @@ export default async function AiSearch({ params }: { params: Promise<{ org: stri
           </ActionForm>
         </section>
 
-        <section aria-label="What counts as you" className="ais-panel">
+        <section aria-label="What counts as you" className="ais-panel" hidden={tab !== "settings"}>
           <h2 className="text-lg font-semibold tracking-tight">What counts as you</h2>
           <p className="mt-1 text-[13px] text-fg-muted">An answer names you when it has one of these names as whole words.</p>
           <div className="mt-3 flex flex-wrap gap-2">

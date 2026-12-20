@@ -161,6 +161,10 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     perplexity_api_key: SecretStr | None = None
+    # Claude is asked with the Claude API key above (``anthropic_api_key``).
+    deepseek_api_key: SecretStr | None = None
+    ai_search_claude_model: str = "claude-opus-5-5"
+    ai_search_deepseek_model: str = "deepseek-flash"
     ai_search_openai_model: str = "gpt-6.3-astra"
     ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
     ai_search_perplexity_effort: Literal["fast", "low", "medium", "high", "xhigh"] = "fast"

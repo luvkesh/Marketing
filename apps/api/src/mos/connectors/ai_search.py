@@ -13,6 +13,17 @@ What each provider's API gives (official docs read 2026-12-19, links in the back
   and ``searchEntryPoint.renderedContent``, which must be shown with the answer;
 - Perplexity Agent API (``POST /v1/agent``; Sonar chat completions ended 2026-09-27):
   ``output`` holds a ``search_results`` item (``title``, ``url``) and a ``message``.
+- Claude Messages API, ``web_search_20260318`` server tool
+  (https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool): ``content``
+  holds ``web_search_tool_result`` blocks (a list of ``web_search_result`` with ``url`` and
+  ``title``, or one error object) and ``text`` blocks whose ``citations`` are
+  ``web_search_result_location`` (``url``, ``title``). ``user_location`` takes a country. A
+  long turn can stop with ``pause_turn`` and is sent back unchanged to go on. Citations must
+  be shown with the answer. Searches cost extra ($10 per 1,000) on top of tokens;
+- DeepSeek (https://api-docs.deepseek.com/guides/web_tools): its Messages endpoint
+  (``POST https://api.deepseek.com/anthropic/v1/messages``, ``x-api-key``) with the
+  ``deepseek_web_search`` tool answers in the same block shapes as Claude's. ``user_location``
+  is not supported, so the country is not sent. Searches are not billed, only tokens.
 An API answer is a sample: the apps people use add memory, location and newer models, so the
 product never presents these as what every customer sees.
 
@@ -25,15 +36,24 @@ a key.
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import Any, Final, Protocol
+from typing import Any, Final, Protocol, cast
 from urllib.parse import urlsplit
 
+import anthropic
 import httpx
 from pydantic import SecretStr
 
-PROVIDERS: Final = ("chatgpt", "gemini", "perplexity")
-NAMES: Final = {"chatgpt": "ChatGPT", "gemini": "Gemini", "perplexity": "Perplexity"}
+PROVIDERS: Final = ("chatgpt", "gemini", "perplexity", "claude", "deepseek")
+NAMES: Final = {
+    "chatgpt": "ChatGPT",
+    "gemini": "Gemini",
+    "perplexity": "Perplexity",
+    "claude": "Claude",
+    "deepseek": "DeepSeek",
+}
 NEEDS: Final = {
+    "claude": "a Claude API key with web search on for the organization",
+    "deepseek": "a DeepSeek API key (web search tool)",
     "chatgpt": "an OpenAI API key with the Responses API web search tool",
     "gemini": "a Gemini API key on a paid tier (Grounding with Google Search)",
     "perplexity": "a Perplexity API key (Agent API)",
@@ -146,14 +166,22 @@ class Keys:
     openai: SecretStr | None = None
     gemini: SecretStr | None = None
     perplexity: SecretStr | None = None
+    claude: SecretStr | None = None
+    deepseek: SecretStr | None = None
+    claude_model: str = "claude-opus-5-5"
+    deepseek_model: str = "deepseek-flash"
     openai_model: str = "gpt-6.3-astra"
     gemini_model: str = "gemini-3.8-flash"
     perplexity_effort: str = "fast"
 
     def has(self, provider: str) -> bool:
-        return {"chatgpt": self.openai, "gemini": self.gemini, "perplexity": self.perplexity}[
-            provider
-        ] is not None
+        return {
+            "chatgpt": self.openai,
+            "gemini": self.gemini,
+            "perplexity": self.perplexity,
+            "claude": self.claude,
+            "deepseek": self.deepseek,
+        }[provider] is not None
 
 
 TIMEOUT: Final = httpx.Timeout(120.0, connect=10.0)
@@ -338,6 +366,131 @@ class PerplexityAssistant:
         return parse_perplexity(got, self.effort)
 
 
+def parse_messages(name: str, body: dict[str, Any], model: str) -> Reading:
+    """An answer in the Messages API's block shapes (Claude, and DeepSeek's endpoint of the
+    same shape). The pages cited in the text come first, then the other pages found."""
+    texts: list[str] = []
+    cited: list[Source] = []
+    found: list[Source] = []
+    for block in _dicts(body.get("content")):
+        kind = block.get("type")
+        if kind == "text":
+            texts.append(str(block.get("text") or ""))
+            for c in _dicts(block.get("citations")):
+                if c.get("url"):
+                    url = str(c["url"])
+                    cited.append(Source(url, str(c.get("title") or ""), _host(url)))
+        elif kind == "web_search_tool_result":
+            # A failed search is one error object here, not a list: it has no pages.
+            for r in _dicts(block.get("content")):
+                if r.get("url"):
+                    url = str(r["url"])
+                    found.append(Source(url, str(r.get("title") or ""), _host(url)))
+    if body.get("stop_reason") == "refusal":
+        raise ReadFailedError("refused", f"{name} declined to answer")
+    seen: dict[str, Source] = {}
+    for source in [*cited, *found]:
+        seen.setdefault(source.url, source)
+    return Reading(
+        text=_answer(name, "".join(texts)),
+        sources=list(seen.values())[:MAX_SOURCES],
+        model=str(body.get("model") or model),
+    )
+
+
+class ClaudeAssistant:
+    """Claude with its web search tool, through the official SDK. The search is called
+    directly (no code-run filtering), so every page found is in the response. No fallback
+    model is set: an answer must be the named model's own, and a refusal counts as no answer.
+    """
+
+    provider = "claude"
+    simulated = False
+    MAX_SEARCHES: Final = 3
+    MAX_RESUMES: Final = 2
+
+    def __init__(
+        self, key: SecretStr, model: str, client: anthropic.AsyncAnthropic | None = None
+    ) -> None:
+        self.model = model
+        self._client = client or anthropic.AsyncAnthropic(
+            api_key=key.get_secret_value(), max_retries=0, timeout=TIMEOUT.read
+        )
+
+    async def ask(self, question: str, country: str) -> Reading:
+        tool: dict[str, Any] = {
+            "type": "web_search_20260318",
+            "name": "web_search",
+            "max_uses": self.MAX_SEARCHES,
+            "allowed_callers": ["direct"],
+            "user_location": {"type": "approximate", "country": country},
+        }
+        messages: list[dict[str, Any]] = [{"role": "user", "content": question}]
+        blocks: list[dict[str, Any]] = []
+        body: dict[str, Any] = {}
+        for _ in range(self.MAX_RESUMES + 1):
+            try:
+                message = await self._client.messages.create(
+                    model=self.model,
+                    max_tokens=4096,
+                    output_config={"effort": "low"},
+                    messages=cast(Any, messages),
+                    tools=cast(Any, [tool]),
+                )
+            except anthropic.AuthenticationError:
+                raise ReadFailedError("key_refused", "Claude refused the platform's key") from None
+            except anthropic.PermissionDeniedError:
+                raise ReadFailedError("key_refused", "Claude refused the platform's key") from None
+            except anthropic.RateLimitError:
+                raise ReadFailedError(
+                    "rate_limited", "Claude is over its rate limit", retry=True
+                ) from None
+            except anthropic.APIStatusError as err:
+                if err.status_code >= 500:
+                    raise ReadFailedError(
+                        "provider_down", f"Claude is unavailable ({err.status_code})", retry=True
+                    ) from None
+                raise ReadFailedError(
+                    "provider_error", f"Claude refused the question ({err.status_code})"
+                ) from None
+            except anthropic.APIConnectionError as err:
+                raise ReadFailedError(
+                    "not_reached", f"Claude could not be reached ({type(err).__name__})", retry=True
+                ) from None
+            body = message.model_dump(mode="json")
+            blocks += _dicts(body.get("content"))
+            if body.get("stop_reason") != "pause_turn":
+                break
+            # A paused turn goes back unchanged and the server carries on from there.
+            messages.append({"role": "assistant", "content": body.get("content")})
+        else:
+            raise ReadFailedError("no_answer", "Claude did not finish its answer", retry=True)
+        return parse_messages("Claude", {**body, "content": blocks}, self.model)
+
+
+class DeepSeekAssistant:
+    """DeepSeek's Messages endpoint with its web search tool. The documented tool takes no
+    location, so the country is not sent."""
+
+    provider = "deepseek"
+    simulated = False
+    URL: Final = "https://api.deepseek.com/anthropic/v1/messages"
+
+    def __init__(self, key: SecretStr, model: str, http: httpx.AsyncClient) -> None:
+        self._key, self.model, self._http = key, model, http
+
+    async def ask(self, question: str, country: str) -> Reading:
+        headers = {"x-api-key": self._key.get_secret_value()}
+        body = {
+            "model": self.model,
+            "max_tokens": 4096,
+            "messages": [{"role": "user", "content": question}],
+            "tools": [{"type": "deepseek_web_search", "name": "deepseek_web_search"}],
+        }
+        got = await _post(self._http, "DeepSeek", self.URL, headers, body)
+        return parse_messages("DeepSeek", got, self.model)
+
+
 def live_reader(provider: str, keys: Keys, http: httpx.AsyncClient) -> Reader | None:
     """The live reader of one assistant, or none without the platform's key for it."""
     if provider == "chatgpt" and keys.openai:
@@ -346,6 +499,10 @@ def live_reader(provider: str, keys: Keys, http: httpx.AsyncClient) -> Reader | 
         return GeminiAssistant(keys.gemini, keys.gemini_model, http)
     if provider == "perplexity" and keys.perplexity:
         return PerplexityAssistant(keys.perplexity, keys.perplexity_effort, http)
+    if provider == "claude" and keys.claude:
+        return ClaudeAssistant(keys.claude, keys.claude_model)
+    if provider == "deepseek" and keys.deepseek:
+        return DeepSeekAssistant(keys.deepseek, keys.deepseek_model, http)
     return None
 
 

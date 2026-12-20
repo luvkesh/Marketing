@@ -113,6 +113,13 @@ variable "perplexity_api_key" {
   default     = ""
 }
 
+variable "deepseek_api_key" {
+  description = "DeepSeek API key for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "worker_desired_count" {
   description = "Tasks per worker pool and for the outbox relay."
   type        = number

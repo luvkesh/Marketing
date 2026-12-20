@@ -5,12 +5,14 @@ and an assistant that did not answer is unavailable, not zero."""
 import asyncio
 import json
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
+import anthropic
 import httpx
+import httpx2
 import pytest
 from httpx import AsyncClient
 from pydantic import SecretStr
@@ -51,6 +53,16 @@ async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
 @pytest.fixture
 async def t(client: AsyncClient, test_db: DbHandles) -> Team:
     return await team(client, test_db)
+
+
+@pytest.fixture(autouse=True)
+def no_claude_key(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Claude is asked with the platform's Claude API key. A developer's machine may have
+    one set; these tests say which keys exist, so the environment's is taken away."""
+    monkeypatch.delenv("MOS_ANTHROPIC_API_KEY", raising=False)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 def test_names_are_matched_as_whole_words() -> None:
@@ -108,9 +120,9 @@ async def test_twins_repeat_and_move() -> None:
         seen.add("Hillside Travels" in got.text)
     assert seen == {True, False}
     assert assistants.reader("chatgpt", "live", world) is None
-    assert [p.available for p in service.providers("live")] == [False, False, False]
+    assert [p.available for p in service.providers("live")] == [False] * 5
     assert all(p.needs for p in service.providers("live"))
-    assert [p.simulated for p in service.providers("demo")] == [True, True, True]
+    assert [p.simulated for p in service.providers("demo")] == [True] * 5
 
 
 @pytest.mark.integration
@@ -158,7 +170,7 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
 
     r = await t.call("marketer", "POST", "/ai-search-checks", {"realm": "live"})
     assert (r.status_code, r.json()["code"]) == (409, "no_assistant_reachable")
-    assert set(r.json()["detail"]) == {"chatgpt", "gemini", "perplexity"}
+    assert set(r.json()["detail"]) == set(assistants.PROVIDERS)
     assert (
         await t.call("viewer", "POST", "/ai-search-checks", {"realm": "demo"})
     ).status_code == 403
@@ -168,12 +180,12 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
     assert check["data_realm"] == "demo"
     assert check["domains"] == ["hillside.example"]
     answers = check["answers"]
-    assert len(answers) == 9
+    assert len(answers) == 15
     failed = [a for a in answers if a["status"] == "failed"]
-    assert len(failed) == 3
+    assert len(failed) == 5
     assert all(a["named"] is None and a["reason"] for a in failed)
     got = [a for a in answers if a["status"] == "answered"]
-    assert len(got) == 6
+    assert len(got) == 10
     for a in got:
         assert a["named"] == (check["names"][0] in a["answer"])
         assert a["cited"] == any(s["own"] for s in a["sources"])
@@ -182,23 +194,23 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
 
     every, *each = check["tallies"]
     assert every["provider"] is None
-    assert every["asked"] == 9
-    assert every["answered"]["value"] == "6"  # the three that failed are not "not named"
+    assert every["asked"] == 15
+    assert every["answered"]["value"] == "10"  # the five that failed are not "not named"
     named = sum(1 for a in got if a["named"])
     assert every["named"]["value"] == str(named)
-    assert every["named_share"]["value"] == f"{100 * named / 6:.1f}"
+    assert every["named_share"]["value"] == f"{100 * named / 10:.1f}"
     assert every["named_share"]["classification"] == "estimated"
     assert every["named_share"]["notes"][0].startswith("Sampled")
     assert every["named"]["data_realm"] == "demo"
-    assert [t_["provider"] for t_ in each] == ["chatgpt", "gemini", "perplexity"]
+    assert [t_["provider"] for t_ in each] == list(assistants.PROVIDERS)
     assert all(t_["asked"] == 3 and t_["answered"]["value"] == "2" for t_ in each)
-    assert check["competitors"][0]["answers"] == 6
+    assert check["competitors"][0]["answers"] == 10
 
     r = await t.call("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
     assert (r.status_code, r.json()["code"]) == (409, "checked_today")
     one = (await t.call("viewer", "GET", f"/ai-search-checks/{check['id']}")).json()
     assert one["tallies"] == check["tallies"]
-    assert len(one["answers"]) == 9
+    assert len(one["answers"]) == 15
     listed = (await t.call("viewer", "GET", "/ai-search-checks?realm=demo")).json()
     assert [c["id"] for c in listed] == [check["id"]]
     assert "answers" not in listed[0]
@@ -229,7 +241,7 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
         "ai_search.check.started",
     ]
     out = tally_out(empty, "demo")
-    assert (out.asked, out.named.status, out.named.value) == (3, "unavailable", None)
+    assert (out.asked, out.named.status, out.named.value) == (5, "unavailable", None)
     assert out.named_share.reason == "no assistant answered in this check"
 
 
@@ -339,7 +351,7 @@ async def test_live_readers_send_the_question_only() -> None:
 
     keys = assistants.Keys(openai=SECRET, gemini=SECRET, perplexity=SECRET)
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-        for provider in assistants.PROVIDERS:
+        for provider in ("chatgpt", "gemini", "perplexity"):
             reader = assistants.live_reader(provider, keys, http)
             assert reader is not None
             assert not reader.simulated
@@ -365,6 +377,161 @@ async def test_live_readers_send_the_question_only() -> None:
     }
     assert seen[2].url == "https://api.perplexity.ai/v1/agent"
     assert pplx == {"effort": "fast", "input": "best travel agent in Delhi"}
+
+
+MESSAGES_ANSWER: dict[str, Any] = {
+    # The documented Messages API shape with the web search tool (Claude; DeepSeek's
+    # endpoint answers in the same blocks).
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "content": [
+        {"type": "text", "text": "I'll look that up. "},
+        {"type": "server_tool_use", "id": "srvtoolu_1", "name": "web_search", "input": {}},
+        {
+            "type": "web_search_tool_result",
+            "tool_use_id": "srvtoolu_1",
+            "content": [
+                {
+                    "type": "web_search_result",
+                    "url": "https://citymag.example/best",
+                    "title": "Best",
+                },
+                {
+                    "type": "web_search_result",
+                    "url": "https://www.hillside.example/",
+                    "title": "Hillside",
+                },
+            ],
+        },
+        {
+            "type": "web_search_tool_result",
+            "tool_use_id": "srvtoolu_2",
+            "content": {"type": "web_search_tool_result_error", "error_code": "unavailable"},
+        },
+        {
+            "type": "text",
+            "text": "Hillside Travel is a common pick.",
+            "citations": [
+                {
+                    "type": "web_search_result_location",
+                    "url": "https://www.hillside.example/",
+                    "title": "Hillside",
+                    "cited_text": "Hillside Travel plans trips",
+                }
+            ],
+        },
+    ],
+}
+
+
+def test_a_messages_answer_is_parsed() -> None:
+    got = assistants.parse_messages("Claude", MESSAGES_ANSWER, "asked-model")
+    assert got.text == "I'll look that up. Hillside Travel is a common pick."
+    # The cited page first, each page once; a failed search has no pages.
+    assert [(s.url, s.domain) for s in got.sources] == [
+        ("https://www.hillside.example/", "hillside.example"),
+        ("https://citymag.example/best", "citymag.example"),
+    ]
+    assert got.model == "claude-opus-5-5"
+    with pytest.raises(assistants.ReadFailedError) as refused:
+        assistants.parse_messages("Claude", {"stop_reason": "refusal", "content": []}, "m")
+    assert refused.value.code == "refused"
+    with pytest.raises(assistants.ReadFailedError) as empty:
+        assistants.parse_messages("DeepSeek", {"content": []}, "m")
+    assert empty.value.code == "no_answer"
+
+
+async def test_deepseek_is_sent_the_question_only() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={**MESSAGES_ANSWER, "model": "deepseek-flash"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        reader = assistants.live_reader("deepseek", assistants.Keys(deepseek=SECRET), http)
+        assert reader is not None
+        got = await reader.ask("best travel agent in Delhi", "IN")
+    assert seen[0].url == "https://api.deepseek.com/anthropic/v1/messages"
+    assert seen[0].headers["x-api-key"] == "test-key-not-real"
+    assert json.loads(seen[0].content) == {
+        "model": "deepseek-flash",
+        "max_tokens": 4096,
+        "messages": [{"role": "user", "content": "best travel agent in Delhi"}],
+        "tools": [{"type": "deepseek_web_search", "name": "deepseek_web_search"}],
+    }
+    assert got.model == "deepseek-flash"
+
+
+class FakeMessage:
+    def __init__(self, body: dict[str, Any]) -> None:
+        self.body = body
+
+    def model_dump(self, mode: str = "python") -> dict[str, Any]:
+        return self.body
+
+
+class FakeMessages:
+    def __init__(self, script: list[Any]) -> None:
+        self.script, self.calls = script, list[dict[str, Any]]()
+
+    async def create(self, **kwargs: Any) -> FakeMessage:
+        self.calls.append(json.loads(json.dumps(kwargs)))
+        step = self.script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return FakeMessage(step)
+
+
+class FakeClaude:
+    def __init__(self, script: list[Any]) -> None:
+        self.messages = FakeMessages(script)
+
+
+async def test_claude_is_sent_the_question_and_a_paused_turn_goes_on() -> None:
+    paused = {
+        "stop_reason": "pause_turn",
+        "content": [
+            {"type": "server_tool_use", "id": "srvtoolu_1", "name": "web_search", "input": {}}
+        ],
+    }
+    client = FakeClaude([paused, MESSAGES_ANSWER])
+    reader = assistants.ClaudeAssistant(SECRET, "claude-opus-5-5", cast(Any, client))
+    got = await reader.ask("best travel agent in Delhi", "IN")
+    first, second = client.messages.calls
+    assert first == {
+        "model": "claude-opus-5-5",
+        "max_tokens": 4096,
+        "output_config": {"effort": "low"},
+        "messages": [{"role": "user", "content": "best travel agent in Delhi"}],
+        "tools": [
+            {
+                "type": "web_search_20260318",
+                "name": "web_search",
+                "max_uses": 3,
+                "allowed_callers": ["direct"],
+                "user_location": {"type": "approximate", "country": "IN"},
+            }
+        ],
+    }
+    # The paused turn is sent back unchanged, with no extra user message.
+    assert second["messages"][1:] == [{"role": "assistant", "content": paused["content"]}]
+    assert got.text.endswith("Hillside Travel is a common pick.")
+    assert got.sources[0].domain == "hillside.example"
+
+
+async def test_a_claude_refusal_never_shows_the_key() -> None:
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    error = anthropic.AuthenticationError(
+        "invalid x-api-key test-key-not-real",
+        response=httpx2.Response(401, request=request),
+        body=None,
+    )
+    reader = assistants.ClaudeAssistant(SECRET, "m", cast(Any, FakeClaude([error])))
+    with pytest.raises(assistants.ReadFailedError) as failed:
+        await reader.ask("best travel agent in Delhi", "IN")
+    assert (failed.value.code, failed.value.retry) == ("key_refused", False)
+    assert "test-key-not-real" not in str(failed.value)
 
 
 @pytest.mark.parametrize(
@@ -422,6 +589,8 @@ async def test_a_live_check_waits_for_the_worker(keyed: AsyncClient, test_db: Db
         ("chatgpt", True, False),
         ("gemini", False, False),
         ("perplexity", False, False),
+        ("claude", False, False),
+        ("deepseek", False, False),
     ]
     assert reach[0]["needs"] is None
     assert "Gemini API key" in reach[1]["needs"]
@@ -485,7 +654,7 @@ async def test_a_live_check_waits_for_the_worker(keyed: AsyncClient, test_db: Db
     assert done["finished_at"] is not None
     every, only = done["tallies"][0], done["tallies"][1]
     assert (only["provider"], only["asked"]) == ("chatgpt", 3)
-    assert (every["asked"], every["answered"]["value"], every["named"]["value"]) == (9, "1", "1")
+    assert (every["asked"], every["answered"]["value"], every["named"]["value"]) == (15, "1", "1")
     reasons = sorted(a["reason"] for a in done["answers"] if a["status"] == "failed")
     assert reasons == ["key_refused: refused", "rate_limited: busy"]
     async with tenant_session(ctx, test_db.app_maker) as session:

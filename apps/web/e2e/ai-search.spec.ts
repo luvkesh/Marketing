@@ -16,6 +16,8 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await page.getByRole("button", { name: "Check now" }).click();
   await expect(page.getByText("Add a question first.")).toBeVisible();
 
+  const views = page.getByRole("navigation", { name: "AI search views" });
+  await views.getByRole("link", { name: "Your questions" }).click();
   const questions = page.getByRole("region", { name: "Your questions" });
   for (const text of ["best travel agent for europe trips", "who plans group tours from delhi"]) {
     await questions.getByLabel("A question customers ask").fill(text);
@@ -25,16 +27,20 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await page.getByRole("button", { name: "Check now" }).click();
   await expect(page.getByText("No AI assistant is connected yet.")).toBeVisible();
 
+  await views.getByRole("link", { name: "Overview" }).click();
   await page.getByRole("button", { name: "Try with test data" }).click();
   const latest = page.getByRole("region", { name: "Latest check" });
-  await expect(latest.getByTestId("ai-search-tally")).toHaveCount(4);
+  await expect(latest.getByTestId("ai-search-tally")).toHaveCount(6);
   await expect(latest.getByText("demo", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "At a glance" })).toContainText("Where the answers come from");
-  // Counts are of sampled answers: two questions, three assistants.
-  await expect(latest.getByTestId("ai-search-tally").first()).toContainText(/Named you in \d of 6 sampled answers/);
+  // Counts are of sampled answers: two questions, five assistants.
+  await expect(latest.getByTestId("ai-search-tally").first()).toContainText(/Named you in \d of 10 sampled answers/);
 
+  // The summary names the first thing to do; the rest is a tab away.
+  await expect(page.getByRole("region", { name: "Do this first" })).toBeVisible();
+  await views.getByRole("link", { name: /^Answers/ }).click();
   const answers = page.getByRole("region", { name: "Answers" });
-  await expect(answers.getByTestId("ai-search-answer")).toHaveCount(6);
+  await expect(answers.getByTestId("ai-search-answer")).toHaveCount(10);
   const first = answers.getByTestId("ai-search-answer").first();
   await first.getByRole("button", { name: "Read the answer" }).click();
   // Sources open as links, as the assistants' terms ask.
@@ -45,6 +51,7 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await expect(page.getByText("Today's check is done.")).toBeVisible();
 
   // A paused question stays listed and can be asked again.
+  await views.getByRole("link", { name: /^Your questions/ }).click();
   const row = questions.getByTestId("ai-search-question").first();
   await row.getByRole("button", { name: "Pause" }).click();
   await expect(row.getByText("paused", { exact: true })).toBeVisible();

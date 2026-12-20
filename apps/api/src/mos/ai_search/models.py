@@ -37,7 +37,7 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 QUESTION_STATUSES: Final = ("active", "paused")
 CHECK_STATUSES: Final = ("running", "done")
 ANSWER_STATUSES: Final = ("waiting", "answered", "failed", "unavailable")
-PROVIDER_KEYS: Final = ("chatgpt", "gemini", "perplexity")
+PROVIDER_KEYS: Final = ("chatgpt", "gemini", "perplexity", "claude", "deepseek")
 MAX_ACTIVE_QUESTIONS: Final = 20
 MAX_NAMES: Final = 10
 MAX_DOMAINS: Final = 10

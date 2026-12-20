@@ -4,6 +4,49 @@
  */
 
 export interface paths {
+    "/admin/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event Delivery
+         * @description How far behind event delivery is (approvals, publishing, sends and syncs all start
+         *     from events), and the events the relay set aside because they could never be delivered.
+         *     Delivery state only: never an event's data.
+         */
+        get: operations["event_delivery_admin_v1_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/events/{event_id}/redeliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeliver Event
+         * @description Send a set-aside event again once its cause is fixed. If it still cannot be
+         *     delivered, the relay sets it aside again.
+         */
+        post: operations["redeliver_event_admin_v1_events__event_id__redeliver_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/plans": {
         parameters: {
             query?: never;
@@ -17268,6 +17311,25 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DeliveryOut */
+        DeliveryOut: {
+            /**
+             * Lag Seconds
+             * @description How long the oldest undelivered event has waited; null when none waits.
+             */
+            lag_seconds: number | null;
+            /** Oldest Pending At */
+            oldest_pending_at: string | null;
+            /** Pending */
+            pending: number;
+            /**
+             * Set Aside
+             * @description Newest first, at most 200.
+             */
+            set_aside: components["schemas"]["SetAsideOut"][];
+            /** Set Aside Total */
+            set_aside_total: number;
+        };
         /** DemotionChangeOut */
         DemotionChangeOut: {
             /** Action Type */
@@ -27375,6 +27437,42 @@ export interface components {
             period_start: string;
             value: components["schemas"]["MetricValue"];
         };
+        /** SetAsideOut */
+        SetAsideOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /** Event Type */
+            event_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Relay Error */
+            relay_error: string;
+            /**
+             * Set Aside At
+             * Format: date-time
+             */
+            set_aside_at: string;
+        };
         /** SettleIn */
         SettleIn: {
             /**
@@ -31898,6 +31996,61 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    event_delivery_admin_v1_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+        };
+    };
+    redeliver_event_admin_v1_events__event_id__redeliver_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plans_admin_v1_plans_get: {
         parameters: {
             query?: never;

@@ -86,7 +86,7 @@ class MemberUpdate(BaseModel):
     role: RoleName | None = None
     custom_role_id: UUID | None = None
     status: Literal["active", "revoked"] | None = None
-    brand_ids: list[UUID] | None = None
+    brand_ids: list[UUID] | None = Field(default=None, max_length=200)
 
 
 class InvitationCreate(BaseModel):

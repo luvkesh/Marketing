@@ -311,3 +311,49 @@ async def test_a_removed_member_can_be_invited_back(
         )
     r = await accept(client, former, link(org["id"], other))
     assert (r.status_code, r.json()["code"]) == (409, "already_member")
+
+
+async def test_a_member_limited_to_brands_cannot_widen_anyones_brands(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brands = f"/api/v1/orgs/{org_id}/brands"
+    main = (await client.get(brands, headers=auth(owner))).json()[0]["id"]
+    second = (await client.post(brands, json={"name": "Second"}, headers=auth(owner))).json()["id"]
+    elsewhere = await new_org(client, _sub())
+    limited, own = await add_member(test_db, org_id, owner_id, "admin", [UUID(main)])
+    _, same = await add_member(test_db, org_id, owner_id, "marketer", [UUID(main)])
+    _, other = await add_member(test_db, org_id, owner_id, "marketer", [UUID(second)])
+    _, everywhere = await add_member(test_db, org_id, owner_id, "marketer")
+
+    async def change(by: str, membership: UUID, **body: Any) -> tuple[int, str]:
+        r = await client.patch(
+            f"/api/v1/orgs/{org_id}/members/{membership}", json=body, headers=auth(by, mfa=True)
+        )
+        return r.status_code, r.json().get("code", "")
+
+    # Not themselves, and nobody else, to all brands or to a brand they do not work on.
+    for membership in (own, same):
+        assert await change(limited, membership, brand_ids=None) == (403, "forbidden")
+        assert await change(limited, membership, brand_ids=[main, second]) == (403, "forbidden")
+    # Nor any change to a member who works on brands they do not.
+    for membership in (other, everywhere):
+        assert await change(limited, membership, brand_ids=[main]) == (403, "exceeds_own_brands")
+        assert await change(limited, membership, status="revoked") == (403, "exceeds_own_brands")
+    # Within their own brands they manage as before.
+    assert await change(limited, same, brand_ids=[main, main]) == (200, "")
+    assert await change(limited, same, role="analyst") == (200, "")
+
+    # An owner gives any of the organization's brands, or all; never another's, never none.
+    assert await change(owner, same, brand_ids=[elsewhere["id"]]) == (422, "unknown_brand")
+    assert await change(owner, same, brand_ids=[]) == (422, "validation_failed")
+    assert await change(owner, same, brand_ids=[second]) == (200, "")
+    assert await change(owner, same, brand_ids=None) == (200, "")
+    members = (await client.get(f"/api/v1/orgs/{org_id}/members", headers=auth(owner))).json()
+    by_id = {m["id"]: m["brand_ids"] for m in members}
+    assert by_id[str(own)] == [main]
+    assert by_id[str(same)] is None
+    assert by_id[str(other)] == [second]

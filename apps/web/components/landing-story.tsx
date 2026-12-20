@@ -28,7 +28,7 @@ export function EverywhereSection() {
         <ul className="sgs-cloud mx-auto mt-12 max-w-4xl" aria-label="Places your customers are">
           {EVERYWHERE.map((c, i) => (
             <li key={c.name} className="sgs-chip sgm-p2-chip" style={{ "--i": i } as React.CSSProperties}>
-              <Mark c={c} size={36} />
+              <Mark c={c} size={52} />
               <span>{c.name}</span>
             </li>
           ))}
@@ -149,7 +149,7 @@ export function HubSection() {
                 style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
               >
                 <span className="sgs-hub-mark">
-                  <Mark c={h} size={46} />
+                  <Mark c={h} size={60} />
                   {h.soon ? null : (
                     <span className="sgs-hub-check" aria-hidden="true">
                       <Check className="size-3" strokeWidth={3.5} />

@@ -229,6 +229,16 @@
       animation-range: entry 24% entry 79%;
     }
 
+    /* Getting started: the line down the steps fills as you read on. */
+    .sgm-flow {
+      view-timeline: --sgm-flow block;
+    }
+    .sgm-flow::after {
+      animation: sgm-grow-down linear both;
+      animation-timeline: --sgm-flow;
+      animation-range: entry 40% exit 20%;
+    }
+
     /* The old way slides in from the left, the new way from the right. */
     .sgm-from-left {
       animation: sgm-from-left linear both;
@@ -643,6 +653,14 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes sgm-grow-down {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 @keyframes sgm-tick {

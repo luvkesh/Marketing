@@ -164,7 +164,9 @@ export function VersusSection() {
   );
 }
 
-/** Three steps to start, each with a picture of the app's own screen for it. */
+/** Getting started as one flow down the page: each step leads into the next. */
+const STEP_WORDS = ["First", "Then", "And you're live"];
+
 export function StepsSection() {
   return (
     <section id="start" aria-labelledby="start-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
@@ -173,15 +175,24 @@ export function StepsSection() {
           Getting started is <span className="sg-gradient">simple.</span>
         </h2>
       </div>
-      <ol className="sgm-stagger mt-14 grid gap-4 md:grid-cols-3 md:gap-6">
+      <ol className="sg-flow sgm-flow mt-16 md:mt-20">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="sg-step sg-step-shot sg-rise">
-            <span className="sg-step-n" aria-hidden="true">
-              {i + 1}
-            </span>
-            <Image src={s.shot} alt={s.alt} width={600} height={300} unoptimized loading="lazy" className="sg-step-img" />
-            <h3 className="mt-6 text-xl font-semibold tracking-tight">{s.title}</h3>
-            <p className="sg-muted mt-2 text-[15px] leading-relaxed">{s.body}</p>
+          <li key={s.title} className="sg-flow-step">
+            <span className="sg-flow-dot" aria-hidden="true" />
+            <div className="sg-flow-words sgm-head">
+              <p className="sg-eyebrow">{STEP_WORDS[i] ?? ""}</p>
+              <h3 className="sg-title mt-3 text-3xl font-semibold md:text-4xl">{s.title}</h3>
+              <p className="sg-muted mt-3 text-lg leading-relaxed">{s.body}</p>
+            </div>
+            <Image
+              src={s.shot}
+              alt={s.alt}
+              width={1200}
+              height={600}
+              unoptimized
+              loading="lazy"
+              className="sg-flow-shot sgm-tilt"
+            />
           </li>
         ))}
       </ol>

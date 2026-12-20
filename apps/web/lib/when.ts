@@ -1,0 +1,35 @@
+/**
+ * Moments in a brand's own time zone. A business in Dubai or London reads "approved at
+ * 9:30 am" on its own clock, not India's: pages pass the brand's zone (lib/brand-time.ts)
+ * instead of naming one.
+ */
+
+const FALLBACK = "UTC";
+
+function formatter(timeZone: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  try {
+    return new Intl.DateTimeFormat("en-IN", { ...options, timeZone });
+  } catch {
+    // An unknown zone name must not break a page; UTC is shown instead.
+    return new Intl.DateTimeFormat("en-IN", { ...options, timeZone: FALLBACK });
+  }
+}
+
+/** "19 Dec 2026, 10:11 pm" in the zone. */
+export function dateTime(iso: string, timeZone: string): string {
+  return formatter(timeZone, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+}
+
+/** "19 Dec 2026" in the zone. */
+export function dateOnly(iso: string, timeZone: string): string {
+  return formatter(timeZone, { dateStyle: "medium" }).format(new Date(iso));
+}
+
+/** Today's date in the zone, as YYYY-MM-DD (for date fields and comparisons). */
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}

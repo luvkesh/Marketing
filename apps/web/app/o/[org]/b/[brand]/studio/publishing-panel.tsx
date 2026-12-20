@@ -331,7 +331,7 @@ export function PublishingPanel({
         <ActionForm
           action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone)}
           submitLabel="Schedule"
-          className="border-t border-border pt-3"
+          className="flex flex-col gap-4 border-t border-border pt-3"
         >
           <Field id="destination" label="Where">
             <Select id="destination" name="integration_account_id" defaultValue={choices[0]?.value ?? ""}>

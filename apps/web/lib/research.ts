@@ -33,6 +33,9 @@ export const KIND_LABEL: Record<string, string> = {
   metric_calculation: "Calculated result",
   web_page: "Web page",
   search_query_report: "Search queries",
+  query_page_signal: "Search queries by page",
+  trend_signal: "Rising search",
+  page_refresh_signal: "Page that needs a refresh",
 };
 
 /** The API's limit on sources per finding. */

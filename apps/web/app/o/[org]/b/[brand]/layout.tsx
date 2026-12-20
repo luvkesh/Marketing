@@ -1,4 +1,6 @@
 import { InlineAlert } from "@mos/ui";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,12 +10,24 @@ import { api, data } from "@/lib/api";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
-import { NAV_GROUPS, visibleNav } from "@/lib/nav";
+import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
+import { PATH_HEADER, pageTitle } from "@/lib/page-title";
 import { pauseStatus } from "@/lib/pauses";
 import { navCookies, preferences } from "@/lib/preferences-server";
 
 /** Approvals counted for the top bar; more reads "99+". */
 const WAITING_LIMIT = 100;
+
+/**
+ * Each page's own name in the browser tab ("Calendar · Super Grow OS"), in the person's
+ * language. Signed-in pages are never for search engines.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await preferences();
+  const { items } = localizeNav(NAV, NAV_GROUPS, locale);
+  const title = pageTitle((await headers()).get(PATH_HEADER) ?? "", items);
+  return { ...(title ? { title } : {}), robots: { index: false, follow: false } };
+}
 
 export default async function BrandShell({
   children,

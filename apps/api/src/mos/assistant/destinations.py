@@ -198,6 +198,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Reviews: what customers say on Google and the app stores, and your replies.",
         ),
         _d(
+            "listing",
+            "Google listing: offers, opening hours and photos on your Google Business Profile.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),

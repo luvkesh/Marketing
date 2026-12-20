@@ -887,6 +887,21 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 
 **Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
+## Google Business Profile upkeep (task level, 2026-12-19)
+The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
+
+**Docs read 2026-12-19** (links in `apps/api/src/mos/connectors/simulated/README.md`): posts are `accounts.locations.localPosts` (My Business v4; an OFFER needs an event with a title and a schedule, a button is ignored on an offer, pictures only by URL); hours are `locations.patch` of `regularHours` or `specialHours` (Business Information v1; Google may hold an edit as pending); photos are `accounts.locations.media` (v4; other than cover and profile at least 250 px on the short edge and 10,240 bytes).
+
+**Not offered: answering questions on the listing.** Google ended support for the My Business Q&A API on 2025-09-15 and closed it on 2025-11-03 with no replacement, and has replaced public questions on Maps with its own AI answers. The owner decided on 2026-12-19 to leave it out. Nothing here scrapes or automates Google's pages (constraint 14).
+
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| L.1 | `listing_update` and its engine (`mos.listing`): a person asks for an offer or an update post, the week's hours, one special day's hours or a photo from the library; checked in code; sent as `content.listing_post`, `content.listing_hours` or `content.listing_photo` through the gateway as that person, once per request, live only when verified; the twin takes and refuses what Google's API does | M | EG.2, 2.4.x | a pause stops it; a refusal says why; another organization sees nothing |
+| L.2 | Upkeep checks in code: no offer or post running, a festival or holiday from the season planner (EG.6) coming with no special hours, no new photo for a while; each with the one change that fixes it | S | L.1, EG.6 | each check names its rule; a brand with no listing connected gets none |
+| L.3 | Page "Google listing" (Reach customers): what is live, what needs attention, forms for an offer, hours and a photo | M | L.1, L.2 | browser test on the twin |
+| L.4 | Live connector `google_business_profile` (posts, hours, photos, and reviews with it): Google sign-in with `business.manage`; finds a post or photo it made before sending again (Google takes no idempotency key); merges special hours with the days already set | L | L.1 | conformance kit; needs the owner's Google Business Profile API access |
+
+**What the owner supplies before it goes live:** Google Business Profile API access (an application to Google; the profile verified for 60 days) and a Google OAuth client with the `business.manage` scope.
 ## WhatsApp AI sales assistant (feature 1 of the 2026-12-19 top five)
 
 Asked by the owner on 2026-12-19 ("add all 5"; the list is in the features doc of that day). The assistant answers customers who write to the brand's WhatsApp number, day and night, from the product catalog, and hands the chat to a person when it is not sure. Built on the WhatsApp inbox (6.6.3), the simulated twin and the Action Gateway; nothing new is sent any other way.

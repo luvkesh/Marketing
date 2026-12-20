@@ -10,7 +10,7 @@ only versions, scopes and expiry.
 import json
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import SecretStr
@@ -24,6 +24,8 @@ from mos.vault.keys import Opener, Sealed, Sealer, VaultError
 from mos.vault.models import IntegrationCredential
 
 PURPOSE = "integration_credential"
+# An OAuth grant, or a token a person pasted (mos.integrations.token_sign_in).
+CredentialKind = Literal["oauth2", "api_token"]
 FORMAT = 1
 MAX_SECRET_BYTES = 16_384
 
@@ -110,7 +112,7 @@ async def _seal_into(
     plaintext: bytes,
 ) -> CredentialStatus:
     sealed = await sealer.seal(plaintext, context(ctx.org_id, row.id), _aad(row.id, row.version))
-    row.kind = "oauth2"
+    row.kind = row.kind or "oauth2"
     row.key_provider = sealed.provider
     row.key_id = sealed.key_id
     row.wrapped_key = sealed.wrapped_key
@@ -149,8 +151,10 @@ async def store(
     brand_id: UUID,
     provider: str,
     subject_hash: str | None = None,
+    kind: CredentialKind = "oauth2",
 ) -> CredentialStatus:
-    """Seal a new sign-in for the brand. The database checks the brand is the caller's."""
+    """Seal a new sign-in for the brand. The database checks the brand is the caller's.
+    ``kind`` is "api_token" for a token the person pasted (no refresh, no expiry known)."""
     plaintext = _plaintext(tokens)
     row = IntegrationCredential(
         id=uuid7(),
@@ -159,6 +163,7 @@ async def store(
         provider=provider,
         version=1,
         subject_hash=subject_hash,
+        kind=kind,
     )
     session.add(row)
     return await _seal_into(session, ctx, sealer, row, tokens, plaintext)

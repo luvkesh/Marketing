@@ -4,10 +4,17 @@ import { Plug } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
-import { directlyConnectable, platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
+import {
+  directlyConnectable,
+  platformLabel,
+  providerLabel,
+  statusLabel,
+  statusTone,
+  tokenConnectable,
+} from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
-import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
+import { connectAccount, connectWithToken, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
@@ -28,7 +35,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
   const withSignIn = connectors.filter((c) => c.sign_in);
-  const others = connectors.filter((c) => !c.sign_in);
+  const withToken = tokenConnectable(connectors);
+  const others = connectors.filter((c) => !c.sign_in && !c.token_sign_in);
 
   return (
     <>
@@ -190,6 +198,61 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     ) : null}
                   </li>
                 ))}
+              </ul>
+            </Card>
+          ) : null}
+          {withToken.length ? (
+            <Card role="region" aria-label="Paste a token to connect">
+              <h2 className="mb-1 font-medium">Paste a token to connect</h2>
+              <p className="mb-3 text-[13px] text-fg-muted">
+                You make the token in the platform&apos;s own settings. It is checked with the platform, then locked
+                away: nobody can see it again, and your AI team never gets it.
+              </p>
+              <ul className="flex flex-col gap-4 text-sm">
+                {withToken.map((c) => {
+                  const spec = c.token_sign_in!;
+                  return (
+                    <li key={c.platform} className="flex flex-col gap-1">
+                      <span className="font-medium">{platformLabel(c.platform)}</span>
+                      <a
+                        href={spec.how_to}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[13px] text-accent underline-offset-2 hover:underline"
+                      >
+                        How to make it, on {platformLabel(c.platform)}&apos;s help pages
+                      </a>
+                      <ActionForm
+                        action={connectWithToken.bind(
+                          null,
+                          org,
+                          brand,
+                          c.platform,
+                          spec.fields.map((f) => f.key),
+                        )}
+                        submitLabel={`Connect ${platformLabel(c.platform)}`}
+                        pendingLabel="Checking with the platform…"
+                        variant="secondary"
+                        resetOnSuccess
+                        className="mt-1 flex flex-col gap-2"
+                      >
+                        {spec.fields.map((f) => (
+                          <Field key={f.key} id={`${c.platform}-${f.key}`} label={f.label} hint={f.help}>
+                            <Input
+                              id={`${c.platform}-${f.key}`}
+                              name={f.key}
+                              type={f.secret ? "password" : "text"}
+                              autoComplete="off"
+                              spellCheck={false}
+                              required
+                              maxLength={2000}
+                            />
+                          </Field>
+                        ))}
+                      </ActionForm>
+                    </li>
+                  );
+                })}
               </ul>
             </Card>
           ) : null}

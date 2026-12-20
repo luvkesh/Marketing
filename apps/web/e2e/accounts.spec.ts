@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { onboard } from "./helpers";
 
@@ -7,6 +7,13 @@ import { onboard } from "./helpers";
  * business opened with the account that belongs to it, two tabs on two accounts at once.
  */
 test.setTimeout(150_000);
+
+// The browser is shared by every spec that runs after these: close what these tests open, so
+// their pages (live updates, animations) do not keep running and slow the later specs.
+const opened: BrowserContext[] = [];
+test.afterEach(async () => {
+  await Promise.all(opened.splice(0).map((context) => context.close().catch(() => undefined)));
+});
 
 async function openAccountMenu(page: Page) {
   await page.getByRole("button", { name: "Your account" }).click();
@@ -23,6 +30,7 @@ test("two accounts, two businesses, one browser", async ({ browser }) => {
   const first = `first-${stamp}@accounts.test`;
   const second = `second-${stamp}@accounts.test`;
   const alpha = await onboard(browser, first, `Alpha ${stamp}`, "Alpha brand");
+  opened.push(alpha.context());
   const alphaHome = alpha.url();
 
   // Add a second account from the account menu; the page it was on stays open as the first.
@@ -71,7 +79,9 @@ test("two accounts, two businesses, one browser", async ({ browser }) => {
 
 test("at most five accounts at once", async ({ browser }) => {
   const stamp = Date.now();
-  const page = await (await browser.newContext()).newPage();
+  const context = await browser.newContext();
+  opened.push(context);
+  const page = await context.newPage();
   for (let n = 0; n < 5; n++) {
     await page.goto(n === 0 ? "/auth/login?returnTo=/o" : "/auth/login?add=1&returnTo=/o");
     await page.getByLabel("Email").fill(`five-${n}-${stamp}@accounts.test`);
@@ -103,6 +113,7 @@ test("the switcher works on a phone", async ({ browser }) => {
   const stamp = Date.now();
   const desk = await onboard(browser, `phone-${stamp}@accounts.test`, `Phone Co ${stamp}`, "Phone brand");
   const context = desk.context();
+  opened.push(context);
   const home = desk.url();
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });

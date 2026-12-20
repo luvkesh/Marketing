@@ -20,6 +20,7 @@ from mos.budget import pacing, service, usage
 from mos.budget.models import MAX_LIMIT_MINOR, PERIODS, Budget, BudgetRevision
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import forbidden
+from mos.core.money import CurrencyCode
 from mos.governance.models import ActionRequest
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["budgets"])
@@ -47,7 +48,7 @@ class BudgetIn(BaseModel):
     ends_on: date | None = Field(default=None, description="Included. Needed for total.")
     time_zone: str = Field(default="Asia/Kolkata", min_length=1, max_length=64)
     limit_minor: Limit
-    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    currency: CurrencyCode
     hard: bool = Field(default=True, description="Nothing reserves past a hard limit.")
     protected: bool = Field(default=False, description="Its money is not moved elsewhere.")
     note: Note

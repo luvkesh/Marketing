@@ -4,8 +4,10 @@ import {
   cadenceSentence,
   calendarDay,
   chosenKpis,
+  digestPayload,
   isTimeZone,
   kpiLabel,
+  myDigest,
   periodLabel,
   reportCounts,
   resultHref,
@@ -189,5 +191,33 @@ describe("reports and runs", () => {
     expect(taskSettings({ kind: "weekly_review", cadence: "weekly", params: {} }, names)).toEqual([
       ["Covers", "The last whole week, Monday to Sunday"],
     ]);
+  });
+});
+
+describe("the daily approval digest", () => {
+  const form = (time?: string) => {
+    const f = new FormData();
+    if (time !== undefined) f.set("time_of_day", time);
+    return f;
+  };
+
+  it("is a daily schedule at the chosen time, 09:00 when none is given", () => {
+    expect(digestPayload(form("08:30"))).toEqual({
+      body: { kind: "approval_digest", cadence: "daily", time_of_day: "08:30", timezone: null, params: {} },
+    });
+    expect(digestPayload(form())).toMatchObject({ body: { time_of_day: "09:00" } });
+    expect(digestPayload(form("25:00"))).toEqual({ error: "Choose a time of day, such as 09:00." });
+  });
+
+  it("finds only the person's own digest", () => {
+    const tasks = [
+      { kind: "approval_digest", created_by: "other" },
+      { kind: "results_report", created_by: "me" },
+    ];
+    expect(myDigest(tasks, "me")).toBeNull();
+    expect(myDigest([...tasks, { kind: "approval_digest", created_by: "me" }], "me")).toEqual({
+      kind: "approval_digest",
+      created_by: "me",
+    });
   });
 });

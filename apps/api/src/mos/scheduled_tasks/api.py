@@ -16,6 +16,7 @@ here in code, not by the caller:
 
 from typing import Any
 
+from mos.scheduled_tasks import kinds
 from mos.scheduled_tasks.cadence import CADENCES, Schedule, describe, next_run
 from mos.scheduled_tasks.kinds import CATALOGUE, Kind, kind_of
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
@@ -44,6 +45,12 @@ from mos.scheduled_tasks.service import (
 
 def catalogue() -> list[Kind]:
     return [CATALOGUE[k] for k in sorted(CATALOGUE)]
+
+
+def kind_available(kind: Kind) -> bool:
+    """Whether this deployment can do this kind at all (the approval digest needs the
+    deployment's notice sender)."""
+    return kinds.available(kind)
 
 
 def params_schema(kind: Kind) -> dict[str, Any]:
@@ -75,6 +82,7 @@ __all__ = [
     "fail",
     "get",
     "get_report",
+    "kind_available",
     "kind_of",
     "list_reports",
     "list_tasks",

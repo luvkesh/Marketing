@@ -24387,7 +24387,6 @@
             "type": "string"
           },
           "currency": {
-            "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "type": "string"
           },
@@ -28596,6 +28595,12 @@
             "title": "Brand Name",
             "type": "string"
           },
+          "country": {
+            "default": "IN",
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
           "default_currency": {
             "default": "INR",
             "pattern": "^[A-Z]{3}$",
@@ -28625,6 +28630,10 @@
       },
       "OrganizationOut": {
         "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
           "data_realm": {
             "title": "Data Realm",
             "type": "string"
@@ -28667,6 +28676,7 @@
           "name",
           "legal_name",
           "default_currency",
+          "country",
           "region",
           "status",
           "data_realm"
@@ -28676,6 +28686,18 @@
       },
       "OrganizationUpdate": {
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "default_currency": {
             "anyOf": [
               {
@@ -40127,7 +40149,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40317,7 +40340,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -40402,6 +40426,11 @@
       },
       "ScheduledTaskKindOut": {
         "properties": {
+          "available": {
+            "description": "Whether this deployment can do it at all.",
+            "title": "Available",
+            "type": "boolean"
+          },
           "can_manage": {
             "description": "Whether the caller may set one up for this brand.",
             "title": "Can Manage",
@@ -40421,7 +40450,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Key",
             "type": "string"
@@ -40429,6 +40459,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "one_each": {
+            "description": "One per person and brand.",
+            "title": "One Each",
+            "type": "boolean"
           },
           "params_schema": {
             "additionalProperties": true,
@@ -40448,7 +40483,9 @@
           "permission",
           "department",
           "params_schema",
-          "can_manage"
+          "can_manage",
+          "available",
+          "one_each"
         ],
         "title": "ScheduledTaskKindOut",
         "type": "object"
@@ -40505,7 +40542,8 @@
               "results_report",
               "trend_check",
               "research_question",
-              "weekly_review"
+              "weekly_review",
+              "approval_digest"
             ],
             "title": "Kind",
             "type": "string"
@@ -52480,7 +52518,6 @@
           "currency": {
             "anyOf": [
               {
-                "pattern": "^[A-Z]{3}$",
                 "type": "string"
               },
               {

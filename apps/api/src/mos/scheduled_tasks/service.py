@@ -182,9 +182,26 @@ async def create(
         raise not_found("brand")
     if brand.status != "active":
         raise ProblemError(409, "brand_archived", "this brand is archived")
+    if not kinds.available(found):
+        raise ProblemError(409, "kind_not_set_up", "this is not set up in this deployment yet")
     parsed = kinds.parse_params(found, params)
     if found.check is not None:
         await found.check(session, brand_id, parsed)
+    if found.one_each:
+        mine = await session.scalar(
+            select(ScheduledTask.id)
+            .where(
+                ScheduledTask.brand_id == brand_id,
+                ScheduledTask.kind == found.key,
+                ScheduledTask.created_by == who,
+                ScheduledTask.removed_at.is_(None),
+            )
+            .limit(1)
+        )
+        if mine is not None:
+            raise ProblemError(
+                409, "already_on", "you already have this one", {"task_id": str(mine)}
+            )
     zone = timezone or brand.timezone
     try:
         schedule = cadence.Schedule(

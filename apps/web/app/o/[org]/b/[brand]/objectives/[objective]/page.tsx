@@ -13,6 +13,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
@@ -55,10 +56,12 @@ export default async function ObjectiveDetail({
   // Where each tracked number stands: measurement's value for the last whole month, in the
   // organization's realm (demo numbers never stand in for live ones). A number that cannot
   // be worked out shows as unavailable with its reason, never as zero.
-  const [timeZone, organization] = await Promise.all([
+  const [timeZone, organization, me] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  const canWrite = can(roleIn(me, org), "objectives.write");
   const month = lastFullMonth(todayIn(timeZone));
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const latest = new Map(
@@ -253,6 +256,7 @@ export default async function ObjectiveDetail({
             </>
           ) : null}
         </Card>
+        {canWrite ? (
         <div className="flex flex-col gap-6">
           <Card>
             <h2 className="mb-4 font-medium">Set a target</h2>
@@ -457,6 +461,7 @@ export default async function ObjectiveDetail({
             </Disclosure>
           </Card>
         </div>
+        ) : null}
       </div>
     </>
   );

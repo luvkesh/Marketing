@@ -15,7 +15,7 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
-import { categoryName, kpiName } from "@/lib/kpi-names";
+import { MONEY_PAGE_KPIS, categoryName, kpiName } from "@/lib/kpi-names";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { problemState } from "@/lib/form";
 import { dayLabel, defaultWindow } from "@/lib/periods";
@@ -102,7 +102,9 @@ export default async function Analytics({
   const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
   const plainName = (key: string) => kpiName(key, kpiByKey.get(key)?.name);
   const sourceById = new Map(sources.map((s) => [s.id, s]));
-  const categories = [...new Set(kpis.map((k) => k.category))].sort();
+  // Money numbers are worked out on the Money page, so they are not offered here.
+  const checkable = kpis.filter((k) => !MONEY_PAGE_KPIS.has(k.key));
+  const categories = [...new Set(checkable.map((k) => k.category))].sort();
   const calc = explained?.calculation;
   const kpi = calc ? kpiByKey.get(calc.kpi_key) : undefined;
   const scope = calc ? Object.entries(calc.scope).filter(([, v]) => v !== null && v !== "") : [];
@@ -205,7 +207,7 @@ export default async function Analytics({
           </h2>
           <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
             <Field id="kpi" label="Number">
-              <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={kpis} categories={categories} />
+              <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="period_start" label="From">
@@ -249,7 +251,7 @@ export default async function Analytics({
         trend={trend}
         series={series}
         window={window}
-        kpis={kpis}
+        kpis={checkable}
         categories={categories}
         sources={sources}
       />

@@ -20,6 +20,7 @@ describe("approvals helpers", () => {
     expect(decidedMessage("together-3")).toBe("3 requests approved. Each can now go ahead exactly as shown.");
     expect(decidedMessage("together-1")).toBe("Approved. It can now go ahead exactly as shown.");
     expect(decidedMessage("together-x")).toBeNull();
+    expect(decidedMessage("digest-on")).toMatch(/email on each day/);
   });
 
   it("shows what is waiting unless another known status is asked for", () => {

@@ -1,3 +1,4 @@
+import { count } from "@/lib/numbers";
 import { Badge, Card, EmptyState, Field, Input, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -80,11 +81,11 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
           </div>
           <div className="flex flex-col gap-1" data-testid="link-payments">
             <span className="text-sm text-fg-muted">Payments</span>
-            <span className="text-3xl font-semibold tabular-nums">{link.payments.toLocaleString("en-IN")}</span>
+            <span className="text-3xl font-semibold tabular-nums">{count(link.payments)}</span>
           </div>
           <div className="flex flex-col gap-1" data-testid="link-opens">
             <span className="text-sm text-fg-muted">Page opens</span>
-            <span className="text-3xl font-semibold tabular-nums">{link.opens.toLocaleString("en-IN")}</span>
+            <span className="text-3xl font-semibold tabular-nums">{count(link.opens)}</span>
             <span className="text-[13px] text-fg-muted">People who scan the printed QR with a UPI app are not counted here.</span>
           </div>
         </div>

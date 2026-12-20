@@ -3,6 +3,7 @@ import type { Tone } from "@mos/ui";
 
 import { problemState } from "./form";
 import { NAV } from "./nav";
+import { count } from "@/lib/numbers";
 
 /**
  * The chat assistant (`/assistant` routes, mos.assistant): one person's conversations about
@@ -227,7 +228,7 @@ const PROBLEMS: Record<string, string> = {
   turn_in_progress: "Wait for the answer to your last message, then send the next one.",
   conversation_full: "This conversation is full. Start a new conversation.",
   daily_limit: "You have reached today's message limit. You can ask again tomorrow.",
-  validation_failed: `Write a message of up to ${MAX_TEXT.toLocaleString("en-IN")} characters.`,
+  validation_failed: `Write a message of up to ${count(MAX_TEXT)} characters.`,
   proposal_used: "This request was already confirmed.",
   proposal_expired: "This request expired. Ask again if you still want it.",
   proposal_not_runnable: "This request cannot be done from the chat any more. Ask again.",

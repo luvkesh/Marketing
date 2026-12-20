@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, 
 import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import { directlyConnectable, platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
@@ -18,11 +19,16 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const when = (iso: string) => dateTime(iso, zone);
   const client = await api(`/o/${org}/b/${brand}/integrations`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [connectors, accounts, sources] = await Promise.all([
+  const [connectors, accounts, sources, me] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources", path).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Connecting and syncing are for the roles that may: others read the page only.
+  const role = roleIn(me, org);
+  const canManage = can(role, "integrations.manage");
+  const canSync = can(role, "data.manage");
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
@@ -98,7 +104,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                 {a.status === "connected" && signedIn ? (
                   <p className="text-[13px] text-fg-muted">Numbers are read automatically every few hours.</p>
                 ) : null}
-                {a.status === "connected" && !signedIn && resources.length > 0 && a.data_source_id ? (
+                {canSync && a.status === "connected" && !signedIn && resources.length > 0 && a.data_source_id ? (
                   <details>
                     <summary className="cursor-pointer text-[13px] font-medium text-accent">Sync numbers</summary>
                     <p className="mt-2 text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
@@ -125,6 +131,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     </div>
                   </details>
                 ) : null}
+                {canManage ? (
                 <div className="flex flex-wrap gap-3">
                   {a.status !== "connected" && platform?.sign_in && platform.connectable ? (
                     <ActionForm
@@ -156,12 +163,16 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     />
                   ) : null}
                 </div>
+                ) : null}
               </Card>
             );
           })}
         </div>
         <div className="flex flex-col gap-6">
-          {withSignIn.length ? (
+          {!canManage ? (
+            <p className="text-[13px] text-fg-muted">Owners and admins connect and disconnect accounts.</p>
+          ) : null}
+          {canManage && withSignIn.length ? (
             <Card role="region" aria-label="Sign in to connect">
               <h2 className="mb-1 font-medium">Sign in to connect</h2>
               <p className="mb-3 text-[13px] text-fg-muted">
@@ -193,6 +204,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               </ul>
             </Card>
           ) : null}
+          {canManage ? (
           <Card>
             <h2 className="mb-1 font-medium">Connect an account by its ID</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
@@ -231,6 +243,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
               </ActionForm>
             )}
           </Card>
+          ) : null}
           {others.length ? (
             <Card>
               <Disclosure label="What each platform reads" openLabel="Hide the platform list">

@@ -90,6 +90,7 @@ async def create_org(
         name=body.name,
         brand_name=body.brand_name,
         default_currency=body.default_currency,
+        country=body.country,
         timezone=body.timezone,
         maker=maker,
     )

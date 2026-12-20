@@ -149,7 +149,10 @@ def test_each_scheduling_request_needs_what_its_kind_needs() -> None:
             assert action.permission == schedules.kind_of(action.schedules).permission
         assert (action.permission is None) == (action.on_task is not None)
     made = {a.schedules for a in actions.ACTIONS.values() if a.schedules}
-    assert made == {k.key for k in schedules.catalogue()}
+    # Every kind the chat may set up has its action; a kind turned on only from its own
+    # page (the approval digest) has none.
+    assert made == {k.key for k in schedules.catalogue() if k.by_chat}
+    assert [k.key for k in schedules.catalogue() if not k.by_chat] == ["approval_digest"]
     # Offered by role: what each may manage in the app.
     for role in ("owner", "marketer"):
         assert {a.key for a in actions.offered(permissions_for(role))} >= {

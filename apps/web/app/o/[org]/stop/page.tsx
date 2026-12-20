@@ -4,12 +4,12 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { dateTime } from "@/lib/when";
 
 import { stopEverything } from "./actions";
 
 export const metadata: Metadata = { title: "Emergency stop" };
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
 /**
  * Break-glass (SECURITY_AND_GOVERNANCE.md §2): one page any member can bookmark, outside the
@@ -27,10 +27,14 @@ export default async function EmergencyStop({
   const path = `/o/${org}/stop`;
   const client = await api(path);
   const orgPath = { params: { path: { org_id: org } } };
-  const [organization, view] = await Promise.all([
+  const [organization, view, brands] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, path)),
+    client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, path)),
   ]);
+  // The organization has no time zone of its own: its first brand's, as on the Pause page.
+  const zone = brands[0]?.timezone ?? "Asia/Kolkata";
+  const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
 
   return (

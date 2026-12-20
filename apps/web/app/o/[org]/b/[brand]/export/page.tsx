@@ -2,12 +2,14 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
 import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
+import { count } from "@/lib/numbers";
 
 
 export default async function DataExportPage({
@@ -104,7 +106,7 @@ export default async function DataExportPage({
                       {e.size_bytes !== null ? (
                         <>
                           <p>
-                            {fileSize(e.size_bytes)} · {rowCount(e.tables).toLocaleString("en-IN")} records
+                            {fileSize(e.size_bytes)} · {count(rowCount(e.tables))} records
                           </p>
                           {e.sha256 ? (
                             <p className="break-all text-[12px]" title="SHA-256 of the file, to check the download">
@@ -117,12 +119,7 @@ export default async function DataExportPage({
                     <td className="px-4 py-2">
                       {e.status === "ready" ? (
                         <>
-                          <ActionForm
-                            action={downloadExport.bind(null, org, brand, e.id)}
-                            submitLabel="Download"
-                            pendingLabel="Preparing…"
-                            variant="secondary"
-                          />
+                          <DownloadButton getLink={downloadExport.bind(null, org, brand, e.id)} />
                           {e.expires_at ? (
                             <p className="mt-1 text-[13px] text-fg-muted">Until {when(e.expires_at)}</p>
                           ) : null}

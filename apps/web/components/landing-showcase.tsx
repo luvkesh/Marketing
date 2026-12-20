@@ -53,7 +53,7 @@ export function TeamBand() {
       </div>
 
       {/* A left/right carousel from the design library: one 3D superhero per specialist. */}
-      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="-mx-5 mt-10 md:mt-14">
+      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="mos-carousel-on-dark -mx-5 mt-10 md:mt-14">
         {TEAM.map((t) => (
           <li key={t.role} className="mos-carousel-slide">
             <div className="mos-hero-card">

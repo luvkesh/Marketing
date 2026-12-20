@@ -367,7 +367,7 @@ export default function CssLibrary() {
         </Section>
         <Section id="carousel" title="Carousel" intro="A row of cards that moves left and right: swipe, scroll or use the two glass buttons. The middle card is full size.">
           <div className="overflow-hidden rounded-[28px] bg-[#0c0f1d] py-4">
-            <Carousel label="Example carousel" previousLabel="Previous card" nextLabel="Next card">
+            <Carousel className="mos-carousel-on-dark" label="Example carousel" previousLabel="Previous card" nextLabel="Next card">
               {["strategist", "copywriter", "data"].map((hero) => (
                 <li key={hero} className="mos-carousel-slide">
                   <div className="mos-hero-card">
@@ -380,7 +380,7 @@ export default function CssLibrary() {
             </Carousel>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn
+            Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
           </p>
         </Section>
       </main>

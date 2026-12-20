@@ -645,8 +645,27 @@ input[type="radio"] {
 }
 
 /*
- * A team member's card for a dark band: a large 3D character with a glow behind it, the role and
- * the one job it does.
+ * On a dark band (pair with mos-carousel): dark glass buttons with gold arrows instead of the
+ * light glass ones.
+ */
+.mos-carousel-on-dark .mos-carousel-btn {
+  color: #f0c05a;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 1px rgb(240 192 90 / 0.35),
+    0 10px 24px -12px rgb(0 0 0 / 0.8);
+}
+.mos-carousel-on-dark .mos-carousel-btn:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(240 192 90 / 0.7),
+    0 12px 30px -10px rgb(240 192 90 / 0.35);
+}
+
+/*
+ * A team member for a dark band: the 3D character stands straight on the background (no card),
+ * on a soft shadow, with the role and the one job it does underneath.
  */
 .mos-hero-card {
   position: relative;
@@ -654,24 +673,19 @@ input[type="radio"] {
   flex-direction: column;
   align-items: center;
   height: 100%;
-  padding: 18px 22px 26px;
-  border-radius: 30px;
-  overflow: hidden;
+  padding: 0 8px 8px;
   text-align: center;
   color: #ffffff;
-  background: linear-gradient(170deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.03));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    0 30px 60px -32px rgb(0 0 0 / 0.7);
 }
 .mos-hero-card::before {
   content: "";
   position: absolute;
-  inset: 0 0 35% 0;
-  background:
-    radial-gradient(55% 55% at 50% 55%, rgb(240 192 90 / 0.32), transparent 70%),
-    radial-gradient(70% 60% at 50% 70%, rgb(37 184 136 / 0.22), transparent 75%);
+  top: calc(var(--mos-carousel-slide, 300px) - 28px);
+  left: 18%;
+  right: 18%;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
   pointer-events: none;
 }
 .mos-hero-card-art {
@@ -680,12 +694,11 @@ input[type="radio"] {
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
-  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.45));
 }
 .mos-hero-card-name {
   position: relative;
-  margin-top: 8px;
-  font-size: 20px;
+  margin-top: 14px;
+  font-size: 21px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }

@@ -1,0 +1,83 @@
+# The Academy: a crash course in digital marketing, channel by channel (owner, 2026-12-20).
+# Each lesson's video is the script tools/video/scripts/academy-<lesson id>.yaml (kind
+# academy); the pipeline builds it and the app plays it from the guide videos manifest.
+# "try" is the app page (a segment of apps/web/lib/nav.ts) where the lesson is put to work.
+modules:
+  - id: basics
+    title: Marketing basics
+    summary: Goals, customers and a voice of your own, before any channel.
+    icon: compass
+    lessons:
+      - { id: goals-and-funnel, title: Set goals that lead to sales, summary: "How people go from never having heard of you to buying, and the one goal to set for each step.", try: objectives }
+      - { id: know-your-customer, title: Know who you are talking to, summary: "Write down who buys, why they buy and what stops them, so every post speaks to someone.", try: audiences }
+      - { id: brand-voice, title: Sound like yourself everywhere, summary: "Pick a few words for how you sound, and the words you never use.", try: guidelines }
+  - id: content
+    title: Content that works
+    summary: What to say, how to say it, and how often.
+    icon: notebook-pen
+    lessons:
+      - { id: content-pillars, title: Plan around a few big themes, summary: "Three to five themes keep your posts varied and still recognisably you.", try: strategy }
+      - { id: hooks-and-formats, title: Hooks, formats and the first three seconds, summary: "Why the opening line decides everything, and which format suits which message.", try: studio }
+      - { id: posting-rhythm, title: Post on a steady rhythm, summary: "A rhythm you can keep beats bursts of effort. How to plan a month.", try: calendar }
+  - id: social
+    title: Instagram and Facebook
+    summary: The two places most customers in India already spend their day.
+    icon: messages-square
+    lessons:
+      - { id: instagram, title: Grow on Instagram, summary: "Reels, carousels, stories and the profile that turns visitors into followers.", try: studio }
+      - { id: facebook, title: Make Facebook work for a business, summary: "Pages, groups and posts for an audience that is often older and ready to buy.", try: calendar }
+      - { id: community, title: Reply, engage and build a community, summary: "Answer fast, answer kindly, and turn comments into conversations.", try: inbox }
+  - id: video
+    title: YouTube and short video
+    summary: Video is how most people now discover what to buy.
+    icon: clapperboard
+    lessons:
+      - { id: short-video, title: Reels and Shorts that get watched, summary: "Hook, story, payoff in under a minute, with captions for people watching on mute.", try: assets }
+      - { id: youtube, title: "YouTube: be found and keep viewers", summary: "Titles, thumbnails and the first thirty seconds that keep people watching.", try: studio }
+      - { id: creators, title: Work with creators, summary: "Pick creators whose followers are your customers, and agree on everything in writing.", try: creators }
+  - id: linkedin
+    title: LinkedIn
+    summary: Where businesses, hiring and trust in your team meet.
+    icon: handshake
+    lessons:
+      - { id: linkedin-page, title: A LinkedIn page people follow, summary: "What to post as a company, and why posts from people often reach further.", try: studio }
+      - { id: linkedin-people, title: Your team as your voice, summary: "Helping founders and staff share what they know, without sounding like ads.", try: team }
+  - id: search
+    title: Search, maps and AI answers
+    summary: Being found when people are already looking.
+    icon: search
+    lessons:
+      - { id: seo-basics, title: How search engines choose pages, summary: "Search engines reward pages that answer a question well, load fast and are trusted.", try: website }
+      - { id: pages-that-answer, title: Pages that answer what people search, summary: "Find the questions your customers type, and give each one a clear page.", try: website }
+      - { id: local-and-reviews, title: Show up on Google Maps, summary: "A complete Google Business Profile and steady, honest reviews win local searches.", try: reviews }
+      - { id: ai-search, title: Be the answer in AI search, summary: "ChatGPT, Gemini and Perplexity quote clear, factual pages. How to be one of them.", try: website }
+  - id: email
+    title: Email
+    summary: The channel you own, that no platform can take away.
+    icon: mail
+    lessons:
+      - { id: email-list, title: Build a list people want to be on, summary: "Ask for consent, offer something worth signing up for, and keep the list clean.", try: contacts }
+      - { id: emails-that-get-read, title: Emails that get opened and read, summary: "Subject lines, one clear message and one button per email.", try: email }
+  - id: whatsapp
+    title: WhatsApp
+    summary: Where your customers already talk to the people they trust.
+    icon: message-circle
+    lessons:
+      - { id: whatsapp-rules, title: "WhatsApp done right: consent and templates", summary: "Who you may message, what Meta approves, and the 24-hour window.", try: whatsapp }
+      - { id: whatsapp-sales, title: Turn chats into sales, summary: "Fast, personal replies, clear prices and an easy way to pay.", try: inbox }
+  - id: ads
+    title: Paid ads
+    summary: Buying attention, carefully, and only where it pays back.
+    icon: megaphone
+    lessons:
+      - { id: ads-basics, title: "How ads work: budget, audience, bid", summary: "What you pay for, what you control and how to cap the risk.", try: budgets }
+      - { id: google-ads, title: "Google Ads: meet people who are searching", summary: "Keywords, ads that match the search and a page that keeps the promise.", try: ads }
+      - { id: meta-ads, title: "Meta ads: reach people while they scroll", summary: "Audiences, creative that stops the thumb, and when to stop an ad.", try: ads }
+  - id: results
+    title: Measure what matters
+    summary: Knowing what works, so you do more of it.
+    icon: chart-column
+    lessons:
+      - { id: numbers-that-matter, title: The numbers that matter, summary: "Reach, clicks, leads and sales, and why likes alone mislead.", try: analytics }
+      - { id: which-channel-sold, title: Which channel made the sale, summary: "Tracked links, first and last touch, and what attribution can and cannot tell you.", try: sales }
+      - { id: test-and-learn, title: Test, learn and do more of what works, summary: "Change one thing at a time, give it long enough, and keep the winner.", try: page-tests }

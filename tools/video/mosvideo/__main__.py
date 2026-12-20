@@ -16,6 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("check", help="check scripts against FORMAT.md without recording")
     c.add_argument("paths", nargs="*", type=Path)
+    r = sub.add_parser("record", help="only record the app for one script (checks its steps)")
+    r.add_argument("id")
+    r.add_argument("--web", default="http://localhost:3000")
     b = sub.add_parser("build", help="record, voice, mix and encode")
     b.add_argument("ids", nargs="*")
     b.add_argument("--out", type=Path, default=ROOT / "out")
@@ -33,6 +36,11 @@ def main(argv: list[str] | None = None) -> int:
             print(p, file=sys.stderr)
         print(f"{len(paths)} scripts, {len(problems)} problems")
         return 1 if problems else 0
+
+    if args.command == "record":
+        from mosvideo.build import record_only
+
+        return record_only(args.id, args.web)
 
     from mosvideo.build import build
 

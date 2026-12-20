@@ -16,8 +16,8 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.research import business_drafts, profile_drafts, questions
 from mos.research import capture as captures
-from mos.research import profile_drafts, questions
 from mos.research import service as svc
 from mos.research import site as sites
 from mos.research.models import (
@@ -584,6 +584,76 @@ async def list_profile_drafts(
 async def get_profile_draft(draft_id: UUID, s: Read, maker: Maker) -> ResearchProfileDraftOut:
     async with tenant_session(s.ctx, maker) as session:
         return _profile_draft_out(await profile_drafts.get(session, s.brand_id, draft_id))
+
+
+# --- setup answers from the business profiler -------------------------------------------
+
+
+class BusinessCitationOut(BaseModel):
+    source_id: UUID
+    quote: str
+    title: str | None
+    url: str | None
+
+
+class BusinessCompetitorOut(BaseModel):
+    name: str
+    domain: str | None
+    why: str
+
+
+class BusinessAnswersOut(BaseModel):
+    """The business profiler's setup answers, for setup to show filled in. Competitors are
+    ideas from what the agent knows of the market, not from the pages."""
+
+    summary: str
+    business_category: str | None
+    industry: str | None
+    products_and_services_summary: str | None
+    business_models: list[str]
+    countries: list[str]
+    languages: list[str]
+    sales_channels: list[str]
+    unique_selling_propositions: list[str]
+    goals: list[str]
+    competitors: list[BusinessCompetitorOut]
+    citations: list[BusinessCitationOut]
+    gaps: list[str]
+    confidence: Literal["low", "medium", "high"]
+    warnings: list[str] = Field(description="What a person should check before saving them.")
+
+
+class BusinessDraftOut(BaseModel):
+    """A run of the business profiler after setup's read of the site. ``reason`` says why it
+    failed; setup then keeps the answers code read."""
+
+    id: UUID
+    site_read_id: UUID
+    status: Literal["requested", "drafting", "proposed", "failed"]
+    reason: str | None
+    answers: BusinessAnswersOut | None
+    created_at: datetime
+    finished_at: datetime | None
+
+
+@router.get("/business-drafts/latest", response_model=BusinessDraftOut | None)
+async def latest_business_draft(s: Read, maker: Maker) -> BusinessDraftOut | None:
+    """The newest setup answers the AI team wrote for this brand, or null."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await business_drafts.latest(session, s.brand_id)
+        if row is None:
+            return None
+        return BusinessDraftOut.model_validate(
+            {
+                "id": row.id,
+                "site_read_id": row.site_read_id,
+                "status": row.status,
+                "reason": row.reason,
+                "answers": row.proposal,
+                "created_at": row.created_at,
+                "finished_at": row.finished_at,
+            }
+        )
 
 
 # --- questions for the research agent (backlog 3.1.5) --------------------------------------

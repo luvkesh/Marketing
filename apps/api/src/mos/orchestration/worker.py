@@ -45,6 +45,7 @@ from mos.orchestration.activities import (
     AuditActivities,
     BrandScanActivities,
     BudgetStopActivities,
+    BusinessDraftActivities,
     CampaignPauseActivities,
     CaptureActivities,
     ChangeActivities,
@@ -106,6 +107,7 @@ from mos.orchestration.workflows import (
     AuditRetentionWorkflow,
     BrandScanWorkflow,
     BudgetStopWorkflow,
+    BusinessDraftWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
@@ -197,6 +199,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
+        business = BusinessDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -241,6 +244,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
+            BusinessDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -325,6 +329,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.prepare,
             drafts.record,
             drafts.fail,
+            business.prepare,
+            business.record,
+            business.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,

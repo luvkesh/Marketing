@@ -52,6 +52,7 @@ from mos.orchestration import (
     adaptation_production,
     agent_tasks,
     assistant_turn,
+    business_draft,
     community_triage,
     content_production,
     month_kit,
@@ -81,6 +82,7 @@ from mos.orchestration.types import (
     AuditVerifyReport,
     BrandScanReport,
     BrandScanRequest,
+    BusinessDraftRunRequest,
     CampaignPauseRound,
     ChangeState,
     ClaimedRuns,
@@ -867,6 +869,40 @@ class ProfileDraftActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await profile_draft.fail(session, ctx, request, reason)
+
+
+@dataclass
+class BusinessDraftActivities:
+    """The business draft's database steps (business_draft.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="business_draft_prepare")
+    async def prepare(self, request: BusinessDraftRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await business_draft.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="business_draft_record")
+    async def record(self, request: BusinessDraftRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await business_draft.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="business_draft_fail")
+    async def fail(self, request: BusinessDraftRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await business_draft.fail(session, ctx, request, reason)
 
 
 @dataclass

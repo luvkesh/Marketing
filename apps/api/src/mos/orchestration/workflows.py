@@ -30,6 +30,7 @@ with workflow.unsafe.imports_passed_through():
         AuditActivities,
         BrandScanActivities,
         BudgetStopActivities,
+        BusinessDraftActivities,
         CampaignPauseActivities,
         CaptureActivities,
         ChangeActivities,
@@ -113,6 +114,7 @@ with workflow.unsafe.imports_passed_through():
         BrandScanReport,
         BrandScanRequest,
         BudgetStopRequest,
+        BusinessDraftRunRequest,
         CampaignPauseReport,
         CampaignPauseRequest,
         CampaignPauseRound,
@@ -1291,6 +1293,43 @@ class ProfileDraftWorkflow:
             step = await workflow.execute_activity_method(
                 ProfileDraftActivities.fail,
                 args=[request, PROFILE_DRAFT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
+
+
+BUSINESS_DRAFT_FAILED = "The setup answers workflow failed; setup keeps what code read."
+
+
+@workflow.defn(name="BusinessDraft")
+class BusinessDraftWorkflow:
+    """Writes a new business's setup answers from a read of its own site (business_draft.py),
+    started by the outbox relay under ``request.workflow_id``: the business profiler reads the
+    pages and setup shows its answers for the person to edit. A step that fails fails the
+    request; setup then keeps the answers code read."""
+
+    @workflow.run
+    async def run(self, request: BusinessDraftRunRequest) -> ProfileDraftReport:
+        try:
+            step: ProfileDraftStep = await workflow.execute_activity_method(
+                BusinessDraftActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "draft" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    BusinessDraftActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                BusinessDraftActivities.fail,
+                args=[request, BUSINESS_DRAFT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
                 retry_policy=DB_RETRY,
             )

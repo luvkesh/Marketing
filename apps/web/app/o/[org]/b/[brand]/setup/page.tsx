@@ -50,8 +50,12 @@ import {
 import {
   CHANNEL_PICKS,
   LANGUAGE_PICKS,
+  type Filled,
   MODEL_PICTURE,
+  aiDrafting,
   businessPrefill,
+  competitorIdeas,
+  filledBy,
   flagOf,
   instagramPrefill,
   spendStops,
@@ -139,7 +143,7 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -151,12 +155,16 @@ export default async function Setup({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", { params: { ...path.params, query: { limit: 1 } } })
       .then((r) => r.data ?? []),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
   ]);
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
-  // The first step waits on the scan it started, then moves on to the answers it filled in.
+  // The AI team writing the answers from this read (never waited on for more than a few minutes).
+  const aiWriting = aiDrafting(aiDraft, read?.id ?? null, new Date());
+  const ai = aiDraft?.status === "proposed" ? (aiDraft.answers ?? null) : null;
+  // The first step waits on the scan it started and the AI team's answers, then moves on to them.
   const waiting = step === "start" && query.reading === "1";
-  if (waiting && state === "ready") redirect(`${base}?step=business`);
+  if (waiting && state === "ready" && !aiWriting) redirect(`${base}?step=business`);
   const found = scan && scan.status === "scanned" ? scan.found : null;
 
   const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts, scan });
@@ -179,9 +187,12 @@ export default async function Setup({
     />
   );
 
-  const prefill = businessPrefill(profile?.content, found, markets.map((m) => m.country));
+  const prefill = businessPrefill(profile?.content, found, markets.map((m) => m.country), ai);
   const instagram = instagramPrefill(profile?.content, found);
-  const fromSite = (yes: boolean) => (yes ? <AiBadge /> : null);
+  const badge = (...fills: Filled<unknown>[]) => {
+    const by = filledBy(...fills);
+    return by === "ai" ? <AiBadge>Written by your AI team</AiBadge> : by === "site" ? <AiBadge /> : null;
+  };
   // The main market's currency: the first of the business's countries in the step's own order.
   const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
   const stops = spendStops(currency);
@@ -226,7 +237,7 @@ export default async function Setup({
                 { label: "Found your website", state: "done" },
                 { label: read ? readProgress(read) : "Looking for your pages", state: reading ? "working" : "done" },
                 { label: "Picking out your name, colours, logo and products", state: scanning ? "working" : reading ? "waiting" : "done" },
-                { label: "Filling in your answers", state: "waiting" },
+                { label: "Filling in your answers", state: aiWriting && state === "ready" ? "working" : "waiting" },
               ]}
             />
             <OrbitArt busy centre="globe" />
@@ -317,7 +328,7 @@ export default async function Setup({
         <QuestionCard
           title="What kind of business are you?"
           art={<Art name="building" size={72} eager />}
-          badge={fromSite(prefill.business_category.fromSite || prefill.industry.fromSite)}
+          badge={badge(prefill.business_category, prefill.industry)}
           stacked
         >
           <div className="grid gap-4 md:grid-cols-2">
@@ -334,7 +345,7 @@ export default async function Setup({
           title="What do you sell?"
           hint={found?.products.length ? `We found ${found.products.length} ${found.products.length === 1 ? "product" : "products"} on your site. You can keep them on the next step.` : "A sentence or two is enough."}
           art={<Art name="package" size={72} />}
-          badge={fromSite(prefill.products_and_services_summary.fromSite)}
+          badge={badge(prefill.products_and_services_summary, prefill.unique_selling_propositions)}
         >
           <Field id="products_and_services_summary" label="Your products and services">
             <Textarea
@@ -357,7 +368,7 @@ export default async function Setup({
           ) : null}
         </QuestionCard>
 
-        <QuestionCard title="Who buys from you?" hint="Pick all that fit." art={<Art name="users" size={72} />} badge={fromSite(models.fromSite)}>
+        <QuestionCard title="Who buys from you?" hint="Pick all that fit." art={<Art name="users" size={72} />} badge={badge(models)}>
           <PictureChoice
             name="business_models"
             legend="Who do you sell to?"
@@ -378,7 +389,7 @@ export default async function Setup({
           title="Where are your customers?"
           hint="Other countries, and removing one, are on the Products page."
           art={<Art name="globe" size={72} />}
-          badge={fromSite(prefill.countries.fromSite)}
+          badge={badge(prefill.countries)}
         >
           <ChipChoice
             name="countries"
@@ -397,7 +408,7 @@ export default async function Setup({
         <QuestionCard
           title="How do customers reach you?"
           art={<Art name="messages-square" size={72} />}
-          badge={fromSite(prefill.languages.fromSite || prefill.sales_channels.fromSite)}
+          badge={badge(prefill.languages, prefill.sales_channels)}
         >
           <ChipInput
             name="sales_channels"
@@ -443,7 +454,7 @@ export default async function Setup({
       </QuestionCard>
     );
   } else if (step === "goals") {
-    const suggested = objectives.length ? [] : suggestedGoals(found, prefill.business_models.value);
+    const suggested = objectives.length ? [] : suggestedGoals(found, prefill.business_models.value, ai);
     body = (
       <ActionForm
         action={saveGoals.bind(null, org, brand)}
@@ -461,9 +472,15 @@ export default async function Setup({
       >
         <QuestionCard
           title="What would make this a great year?"
-          hint={suggested.length ? "We picked a few from what your website shows. Change them freely." : info?.intro}
+          hint={
+            suggested.length
+              ? ai?.goals.length
+                ? "Your AI team picked these from what your website shows. Change them freely."
+                : "We picked a few from what your website shows. Change them freely."
+              : info?.intro
+          }
           art={<Art name="target" size={72} eager />}
-          badge={suggested.length && found ? <AiBadge>Suggested for you</AiBadge> : null}
+          badge={suggested.length && (found || ai) ? <AiBadge>{ai?.goals.length ? "Picked by your AI team" : "Suggested for you"}</AiBadge> : null}
           stacked
         >
           <PictureChoice
@@ -507,9 +524,43 @@ export default async function Setup({
       </ActionForm>
     );
   } else if (step === "competitors") {
+    const ideas = competitorIdeas(
+      ai,
+      competitors.map((c) => ({ name: c.name, website: c.domains[0] ?? null })),
+    );
     body = (
       <div className="flex flex-col gap-6">
         <QuestionCard title="Who else do your customers look at?" hint={info?.intro} art={<Art name="binoculars" size={72} eager />} stacked>
+          {ideas.length ? (
+            <section aria-label="Ideas from your AI team" className="flex flex-col gap-3">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+                <AiBadge>Ideas from your AI team</AiBadge>
+                From what it knows of your market. Add the ones that are right.
+              </p>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {ideas.map((idea) => (
+                  <li key={idea.name} className="flex items-center gap-3 rounded-[20px] border border-dashed border-accent/40 bg-surface-raised p-3 shadow-xs">
+                    <Art name="sparkles" size={40} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{idea.name}</p>
+                      <p className="line-clamp-2 text-[13px] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <ActionForm
+                      action={addCompetitor.bind(null, org, brand)}
+                      submitLabel="Add"
+                      pendingLabel="Adding…"
+                      variant="secondary"
+                      className="flex items-center gap-2"
+                    >
+                      <input type="hidden" name="name" value={idea.name} />
+                      <input type="hidden" name="website" value={idea.domain ?? ""} />
+                      <input type="hidden" name="notes" value={`Suggested by your AI team: ${idea.why}`} />
+                    </ActionForm>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {competitors.length ? (
             <ul className="grid gap-3 sm:grid-cols-2" aria-label="Your competitors">
               {competitors.map((c) => (

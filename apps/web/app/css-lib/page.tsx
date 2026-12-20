@@ -517,6 +517,8 @@ export default function CssLibrary() {
             </div>
           </div>
           <Code>{`<QuestionCard title="…" art={<Art …/>} badge={<AiBadge />} stacked>\n  <PictureChoice name="…" legend="…" multiple options={[…]} />\n</QuestionCard>`}</Code>
+        </Section>
+
         <Section id="carousel" title="Carousel" intro="A row of cards that moves left and right: swipe, scroll or use the two glass buttons. The middle card is full size.">
           <div className="overflow-hidden rounded-[28px] bg-[#0c0f1d] py-4">
             <Carousel className="mos-carousel-on-dark" label="Example carousel" previousLabel="Previous card" nextLabel="Next card">

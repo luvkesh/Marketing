@@ -15,11 +15,17 @@ the page links, Google Fonts families named in link addresses, logo candidates (
 ``logo``, an ``<img>`` whose address, alt text, class or id says "logo", touch icons and
 icons), images (``og:image``, ``twitter:image`` and ``<img>`` elements), products from
 JSON-LD ``Product`` items (also inside ``@graph`` and ``ItemList``) and from product
-Open Graph tags, and links to the brand's social profiles. From a style sheet (mode
+Open Graph tags, links to the brand's social profiles, WhatsApp and app store pages, the
+languages the page declares (``<html lang>``, ``hreflang``), the schema.org types of the
+business (JSON-LD ``@type``, minus types that only describe the page) and the countries its
+JSON-LD address or ``areaServed`` names as two-letter codes. From a style sheet (mode
 ``css``) it reads the colours and font families only.
 
 Sources: schema.org Product, Offer and Organization (read 2026-12-19,
-https://schema.org/Product, https://schema.org/Offer, https://schema.org/Organization);
+https://schema.org/Product, https://schema.org/Offer, https://schema.org/Organization,
+https://schema.org/addressCountry, https://schema.org/areaServed); HTML ``lang`` and
+``hreflang`` (https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes,
+https://developers.google.com/search/docs/specialty/international/localized-versions);
 Open Graph protocol (https://ogp.me/); Google Fonts CSS API addresses
 (https://developers.google.com/fonts/docs/css2, ``family=Name:wght@...``).
 """
@@ -57,7 +63,26 @@ SOCIAL_HOSTS = {
     "tiktok.com": "tiktok",
     "pinterest.com": "pinterest",
     "threads.net": "threads",
+    "wa.me": "whatsapp",
+    "api.whatsapp.com": "whatsapp",
+    "apps.apple.com": "app_store",
+    "play.google.com": "google_play",
 }
+# JSON-LD types that say how a page is built, not what kind of business runs the site.
+STRUCTURAL_TYPES = frozenset(
+    {
+        "website", "webpage", "webpageelement", "breadcrumblist", "listitem", "itemlist",
+        "imageobject", "searchaction", "entrypoint", "offer", "aggregateoffer", "product",
+        "aggregaterating", "rating", "review", "person", "postaladdress", "contactpoint",
+        "thing", "sitenavigationelement", "collectionpage", "faqpage", "question", "answer",
+        "article", "blogposting", "newsarticle", "videoobject", "propertyvalue", "brand",
+        "geocoordinates", "openinghoursspecification", "readaction", "potentialaction",
+        "quantitativevalue", "monetaryamount", "pricespecification", "howto", "event",
+    }
+)  # fmt: skip
+_LANGUAGE = re.compile(r"^([a-zA-Z]{2,3})(?:[-_][a-zA-Z0-9]{1,8})*$")
+_COUNTRY = re.compile(r"^[A-Za-z]{2}$")
+_TYPE = re.compile(r"^[A-Za-z]{2,60}$")
 # Not the brand's own fonts.
 GENERIC_FONTS = frozenset(
     {
@@ -120,6 +145,12 @@ class BrandFacts:
     images: list[Image] = field(default_factory=list)
     products: list[Product] = field(default_factory=list)
     socials: dict[str, str] = field(default_factory=dict)
+    # Primary language subtags the page declares (``<html lang>``, ``hreflang``), e.g. "en".
+    languages: list[str] = field(default_factory=list)
+    # schema.org types of the business behind the site (JSON-LD ``@type``), e.g. "TravelAgency".
+    kinds: list[str] = field(default_factory=list)
+    # ISO 3166-1 alpha-2 codes from JSON-LD ``addressCountry`` and ``areaServed``, upper case.
+    countries: list[str] = field(default_factory=list)
 
 
 class FactsError(Exception):
@@ -211,6 +242,9 @@ def _from_json(raw: dict[str, Any]) -> BrandFacts:
             for k, v in dict(raw.get("socials") or {}).items()
             if str(k) in SOCIAL_HOSTS.values()
         },
+        languages=[x.lower() for x in _texts(raw.get("languages"), size=3) if x.isalpha()],
+        kinds=[x for x in _texts(raw.get("kinds"), size=60) if _TYPE.match(x)],
+        countries=[x.upper() for x in _texts(raw.get("countries"), size=2) if _COUNTRY.match(x)],
     )
 
 
@@ -355,6 +389,23 @@ class _Facts(HTMLParser):
         self.products: dict[str, dict[str, Any]] = {}
         self.socials: dict[str, str] = {}
         self.og: dict[str, str] = {}
+        self.languages: list[str] = []
+        self.kinds: list[str] = []
+        self.countries: list[str] = []
+
+    def _language(self, value: str) -> None:
+        match = _LANGUAGE.match(value.strip())
+        code = match.group(1).lower() if match else None
+        if code and code not in self.languages and len(self.languages) < MAX_EACH:
+            self.languages.append(code)
+
+    def _country(self, value: Any) -> None:
+        if isinstance(value, dict):
+            value = value.get("addressCountry") or value.get("identifier") or value.get("name")
+        if isinstance(value, str) and _COUNTRY.match(value.strip()):
+            code = value.strip().upper()
+            if code not in self.countries and len(self.countries) < MAX_EACH:
+                self.countries.append(code)
 
     def _resolve(self, href: str) -> str | None:
         href = href.strip()
@@ -387,6 +438,8 @@ class _Facts(HTMLParser):
         if values.get("style"):
             self.colors.update(css_colors(values["style"]))
             self.fonts.update(css_fonts(values["style"]))
+        if tag == "html" and values.get("lang"):
+            self._language(values["lang"])
         if tag == "svg":
             self.svg_depth += 1
         elif self.svg_depth:
@@ -438,6 +491,8 @@ class _Facts(HTMLParser):
         href = values.get("href", "")
         if not href:
             return
+        if "alternate" in rels and values.get("hreflang"):
+            self._language(values["hreflang"])
         if "stylesheet" in rels:
             url = self._resolve(href)
             if url:
@@ -511,6 +566,22 @@ class _Facts(HTMLParser):
         types = {str(k).lower() for k in (kinds if isinstance(kinds, list) else [kinds])}
         if "@graph" in node:
             self._jsonld(node["@graph"], depth + 1)
+        for kind in kinds if isinstance(kinds, list) else [kinds]:
+            if (
+                isinstance(kind, str)
+                and _TYPE.match(kind)
+                and kind.lower() not in STRUCTURAL_TYPES
+                and kind not in self.kinds
+                and len(self.kinds) < MAX_EACH
+            ):
+                self.kinds.append(kind)
+        if not types & STRUCTURAL_TYPES or types & {"organization", "localbusiness"}:
+            address = node.get("address")
+            for place in address if isinstance(address, list) else [address]:
+                self._country(place)
+            served = node.get("areaServed")
+            for place in served if isinstance(served, list) else [served]:
+                self._country(place)
         if types & {"organization", "corporation", "localbusiness", "travelagency", "store"}:
             if isinstance(node.get("name"), str):
                 self._add(self.site_names, node["name"])
@@ -596,6 +667,9 @@ class _Facts(HTMLParser):
             "images": [{"url": u, "alt": a, "kind": k} for u, (a, k) in self.images.items()],
             "products": list(self.products.values()),
             "socials": self.socials,
+            "languages": self.languages,
+            "kinds": self.kinds,
+            "countries": self.countries,
         }
 
 

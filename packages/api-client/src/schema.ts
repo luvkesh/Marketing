@@ -12259,6 +12259,12 @@ export interface components {
              * @default []
              */
             colors: components["schemas"]["BrandScanColorOut"][];
+            /**
+             * Countries
+             * @description Two-letter country codes from the site's address or area served.
+             * @default []
+             */
+            countries: string[];
             description?: components["schemas"]["BrandScanTextOut"] | null;
             /**
              * Fonts
@@ -12270,6 +12276,18 @@ export interface components {
              * @default []
              */
             images: components["schemas"]["BrandScanImageOut"][];
+            /**
+             * Kinds
+             * @description schema.org types of the business, such as TravelAgency.
+             * @default []
+             */
+            kinds: string[];
+            /**
+             * Languages
+             * @description Language codes the pages declare, such as en or hi.
+             * @default []
+             */
+            languages: string[];
             /**
              * Logos
              * @default []
@@ -14942,6 +14960,8 @@ export interface components {
             existing_marketing_assets: string[];
             /** Industry */
             industry?: string | null;
+            /** Instagram */
+            instagram?: string | null;
             /**
              * Languages
              * @default []
@@ -14983,6 +15003,8 @@ export interface components {
              * @default []
              */
             weaknesses: string[];
+            /** Website */
+            website?: string | null;
         };
         /** CompareRowOut */
         CompareRowOut: {

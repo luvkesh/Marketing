@@ -19,6 +19,21 @@ export { Kbd } from "./kbd";
 export { FadeIn, MotionProvider } from "./motion";
 export { DURATION, EASE_SOFT } from "./motion-tokens";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
+export {
+  AiBadge,
+  ChipChoice,
+  type ChipOption,
+  HintBubble,
+  Orbit,
+  PictureChoice,
+  type PictureOption,
+  QuestionCard,
+  type RailStep,
+  ScanChecklist,
+  StepBar,
+  StepRail,
+} from "./setup";
+export { ChipInput, RangeChoice } from "./setup-client";
 export { Skeleton } from "./skeleton";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Term } from "./term";

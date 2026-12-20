@@ -184,6 +184,44 @@ export const CONDITION_ART: Record<string, ArtName> = {
   number_above: "chart-column",
 };
 
+/** The picture on each AI permission level's tile (AI controls, AI permissions). */
+export const LEVEL_ART: Record<number, ArtName> = {
+  1: "lightbulb",
+  2: "notebook-pen",
+  3: "handshake",
+  4: "bot",
+  5: "rocket",
+};
+
+/** The picture on each quality check of a draft or a site change, by the check's key. */
+export const CHECK_ART: Record<string, ArtName> = {
+  prohibited_terms: "shield-check",
+  claims_usable: "badge-check",
+  figures_from_claims: "chart-column",
+  format_limits: "clipboard-list",
+  assets_usable: "images",
+  disclosures_present: "scroll-text",
+  licences_valid: "key",
+  text_contrast: "palette",
+  logo_present: "star",
+  adaptation_mode: "messages-square",
+  html_allowed: "notebook-pen",
+  links_safe: "plug",
+  one_h1: "list-checks",
+  images_alt: "images",
+  canonical_same_site: "globe",
+  meta_lengths: "search",
+  not_near_duplicate: "library",
+  not_cannibalizing: "target",
+  trend_quota: "flame",
+};
+
+/** A check's picture: the AI review shows sparkles; an unknown check shows a tick list. */
+export function checkArt(check: { check: string; verdict?: string | null }): ArtName {
+  if (check.verdict) return "sparkles";
+  return CHECK_ART[check.check] ?? "list-checks";
+}
+
 /** The picture on each "how often" pill of a scheduled task. */
 export const CADENCE_ART: Record<string, ArtName> = {
   daily: "alarm-clock",

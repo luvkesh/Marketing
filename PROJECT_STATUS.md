@@ -12,6 +12,10 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Simpler AI permissions page and an icon on every check" (owner's film notes 7 and 12, 2026-12-20; web only, no API change, no migration).
+  - AI permissions (`/autonomy`): a "Right now" card shows this brand's level with its 3D picture and the always-a-person list; the five levels are picture tiles (`OptionTiles`, `LEVEL_ART`) with one plain line each; "For" is a pill switch; kind of work, channel (with suggestions) and one action fold behind "Only for some work (optional)". The preview and "Your choices so far" are lists in words ("Suggest only → Do it after approval", "More freedom"), with no tables, level numbers or "every department · every channel" strings. Preview hash, acknowledgement and second-factor step are unchanged.
+  - Quality checks card (Studio) and site change checks: every check has its own 3D icon (`CHECK_ART`, `checkArt`; the AI review shows sparkles, an unknown check a tick list); badges say Passed / Failed.
+  - Verified: web vitest 667/667, tsc, eslint; e2e autonomy, studio-content, p4-exit, draft-notes, trends pass locally.
 - Fix PR "Three access rules from the backend review" (owner decided 2026-12-20: "do as you recommend for these 3"; API only, no migration).
   - (1) A scheduled results report or weekly review that someone else set up is paused, resumed, run or removed only by a person with `reports.write`; its maker keeps managing their own (403 `not_your_task`; `can_manage` on each task follows it; the chat assistant's check too). Before, any reader, a viewer included, could stop anyone's.
   - (2) A person limited to some brands reads only the audit entries that name one of their brands. Entries that name no brand (members, roles, organization settings, and brand work recorded without `brand_id` in its data) are not shown to them. The member list and invitations stay visible.

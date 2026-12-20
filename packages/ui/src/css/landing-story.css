@@ -115,7 +115,7 @@
 /* One post out to every channel: a centre, lines, and each channel's own logo with a tick. */
 .sgs-hub {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 12;
 }
 .sgs-hub-lines {
   position: absolute;
@@ -217,8 +217,8 @@
     width: 52px;
     height: 52px;
   }
-  .sgs-hub-mark svg,
-  .sgs-hub-mark img {
+  .sgs-hub-mark > svg,
+  .sgs-hub-mark > img {
     width: 32px;
     height: 32px;
   }
@@ -231,26 +231,78 @@
   }
 }
 
-/* A channel the app does not reach yet: a fainter line and a "Soon" tag under its name. */
-.sgs-hub-line-soon {
-  opacity: 0.3;
-}
+/* Every other platform (owner, 2026-12-20): a smaller outer ring with no line, as none of them
+   is reached yet; the key under the hub says so in words. */
 .sgs-hub-name {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
-.sgs-soon {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.sgs-hub-node-soon {
+  gap: 4px;
+}
+.sgs-hub-node-soon .sgs-hub-mark {
+  width: 40px;
+  height: 40px;
+}
+.sgs-hub-node-soon .sgs-hub-name {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--sg-muted);
+}
+.sgs-hub-soon-title {
+  display: none;
+}
+.sgs-mark-initial {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sg-fg);
   background: var(--sg-soft);
   border: 1px solid var(--sg-line);
+}
+.sgs-hub-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.sgs-hub-key .sgs-hub-check-key {
+  position: static;
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .sgs-hub-soon-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sg-muted);
+  }
+  .sgs-hub ul.sgs-hub-soon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .sgs-hub-node-soon .sgs-hub-mark > svg,
+  .sgs-hub-node-soon .sgs-hub-mark > .sgs-mark-initial {
+    width: 26px;
+    height: 26px;
+  }
+  .sgs-hub-node-soon .sgs-hub-name {
+    font-size: 11px;
+  }
 }
 
 /* "Scratching the surface": a moving montage of tool tiles on the landing marquee. */

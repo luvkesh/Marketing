@@ -394,7 +394,16 @@
       animation-timeline: --sgm-hub;
       animation-range: entry calc(10% + var(--i) * 4%) cover calc(22% + var(--i) * 1.5%);
     }
+    .sgm-hub-soon {
+      animation: sgm-node linear both;
+      animation-timeline: --sgm-hub;
+      animation-range: entry calc(20% + var(--i) * 1%) cover calc(26% + var(--i) * 0.5%);
+    }
     @media (max-width: 639px) {
+      .sgm-hub-soon {
+        animation-name: sgm-node-grid;
+        animation-range: cover calc(10% + var(--i) * 0.8%) cover calc(20% + var(--i) * 0.8%);
+      }
       .sgm-hub-node {
         animation-name: sgm-node-grid;
         animation-range: entry calc(10% + var(--i) * 3%) cover calc(15% + var(--i) * 2%);

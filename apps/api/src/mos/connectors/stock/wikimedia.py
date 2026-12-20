@@ -11,6 +11,7 @@ way to reach its operator.
 
 import html
 import re
+from collections.abc import Mapping
 from typing import Final
 
 import httpx
@@ -47,7 +48,7 @@ _TAGS = re.compile(r"<[^>]*>")
 META: Final = "LicenseShortName|License|LicenseUrl|Artist|NonFree|ObjectName|ImageDescription"
 
 
-def licence_of(meta: dict[str, object]) -> Licence | None:
+def licence_of(meta: Mapping[str, object]) -> Licence | None:
     def value(key: str) -> str:
         entry = meta.get(key)
         got = entry.get("value") if isinstance(entry, dict) else None

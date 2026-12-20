@@ -14,6 +14,15 @@ export interface FormState {
 }
 
 const MESSAGES: Record<string, string> = {
+  library_off: "That free library is not turned on here.",
+  library_busy: "That library is busy right now. Try again in a minute.",
+  library_unavailable: "That library did not answer. Try again soon.",
+  stock_item_not_found: "That file is no longer offered for free use.",
+  file_host_refused: "That file is not served by the library itself, so it was not saved.",
+  file_unavailable: "The library's file could not be fetched. Try again soon.",
+  stock_file_unusable: "The library's file is not a picture, video or sound we can keep.",
+  kind_not_offered: "That library does not have this kind of file.",
+  query_required: "Write what to look for.",
   validation_failed: "Some fields are not valid.",
   unknown_kpi: "That number is not one the app can track.",
   baseline_required: "Enter a starting point, or say why it is not known.",

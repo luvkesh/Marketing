@@ -20,6 +20,7 @@ import {
   VIDEO_SECONDS,
   VIEWABLE,
   dimensions,
+  isAudio,
   isVideo,
   provenance,
 } from "@/lib/assets";
@@ -87,7 +88,7 @@ export default async function AssetLibrary({
     <>
       <PageHeader
         title="Media library"
-        description="Your pictures, videos, logos and templates. Every file is virus-checked, and needs a recorded right to use before content can show it."
+        description="Your pictures, videos, sounds, logos and templates. Every file is virus-checked, and needs a recorded right to use before content can show it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">
@@ -98,7 +99,7 @@ export default async function AssetLibrary({
             <option value="">Any</option>
             {KINDS.map((k) => (
               <option key={k} value={k}>
-                {k.charAt(0).toUpperCase() + k.slice(1)}
+                {KIND_LABEL[k] ?? k}
               </option>
             ))}
           </Select>
@@ -145,7 +146,17 @@ export default async function AssetLibrary({
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
                       <div className="relative aspect-[4/3] bg-surface-muted">
-                        {shown && isVideo(v) ? (
+                        {shown && isAudio(v) ? (
+                          <div className="grid h-full place-items-center px-4">
+                            <audio
+                              src={`${base}/versions/${v.id}/file`}
+                              controls
+                              preload="none"
+                              aria-label={a.title}
+                              className="w-full"
+                            />
+                          </div>
+                        ) : shown && isVideo(v) ? (
                           <video
                             src={`${base}/versions/${v.id}/file`}
                             controls
@@ -234,6 +245,16 @@ export default async function AssetLibrary({
                 refresh: refreshAssets.bind(null, org, brand),
               }}
             />
+          </Card>
+          <Card>
+            <h2 className="mb-1 font-medium">Free photos, videos and sounds</h2>
+            <p className="mb-3 text-[13px] text-fg-muted">
+              Search free libraries such as Pexels, Unsplash and Wikimedia Commons. Only files you may use in ads and
+              change are shown, and the credit is saved with each one.
+            </p>
+            <Button asChild variant="secondary">
+              <Link href={`${base}/stock`}>Search free libraries</Link>
+            </Button>
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Studio pictures from your photo</h2>

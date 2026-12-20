@@ -21,7 +21,7 @@ from mos.connectors.stock.wikimedia import licence_of as commons_licence
 from mos.core.errors import ProblemError
 from mos.creative import audio_inspect, stock
 from mos.creative.inspect import InspectError
-from tests.stock_world import MP3, StockWorld, wav
+from mos.creative.stock_twin import MP3, StockWorld, wav
 
 KEYS = stock.StockKeys(
     pexels="pexels-key",
@@ -66,7 +66,8 @@ async def test_pexels_photos_and_videos_with_credit_and_full_hd_file() -> None:
         "pexels",
         False,
     )
-    assert first.file.url.startswith("https://images.pexels.com/") and photos.has_more
+    assert first.file.url.startswith("https://images.pexels.com/")
+    assert photos.has_more
     clip = videos.items[0]
     # The smallest MP4 at least Full HD wide does not exist here, so the widest one.
     assert (clip.file.width, clip.file.mime, clip.duration_ms) == (1080, "video/mp4", 22_000)
@@ -85,8 +86,10 @@ async def test_unsplash_hotlinks_previews_credits_with_utm_and_reports_downloads
     assert world.seen[0].headers["Authorization"] == "Client-ID unsplash-key"
     assert world.seen[0].headers["Accept-Version"] == "v1"
     assert item.preview_url == "https://images.unsplash.com/photo-LBI7cgq3pbM?ixid=abc&w=400"
-    assert "ixid=abc" in item.file.url and "w=2400" in item.file.url
-    assert item.credit == "Photo by Gilbert Kane on Unsplash" and item.credit_required
+    assert "ixid=abc" in item.file.url
+    assert "w=2400" in item.file.url
+    assert item.credit == "Photo by Gilbert Kane on Unsplash"
+    assert item.credit_required
     assert item.creator_url == (
         "https://unsplash.com/@poorkane?utm_source=autogrowx&utm_medium=referral"
     )
@@ -114,7 +117,8 @@ async def test_pixabay_coverr_openverse_wikimedia_and_freesound_answers() -> Non
     )
     coverr_call = next(r for r in world.seen if r.url.host == "api.coverr.co")
     assert coverr_call.headers["x-api-key"] == "coverr-key"
-    assert coverr_call.url.params["page"] == "0" and coverr_call.url.params["urls"] == "true"
+    assert coverr_call.url.params["page"] == "0"
+    assert coverr_call.url.params["urls"] == "true"
     # Openverse is asked only for accepted licences; a share-alike answer is still dropped.
     ov_call = next(r for r in world.seen if r.url.host == "api.openverse.org")
     assert ov_call.url.params["license"] == "cc0,pdm,by"
@@ -125,7 +129,8 @@ async def test_pixabay_coverr_openverse_wikimedia_and_freesound_answers() -> Non
     # Commons: share-alike left out, search order kept, author HTML made plain.
     assert [i.id for i in wm.items] == ["11", "13"]
     assert [i.licence for i in wm.items] == ["cc-by", "pdm"]
-    assert wm.items[0].creator == "Ravi & Co" and wm.has_more
+    assert wm.items[0].creator == "Ravi & Co"
+    assert wm.has_more
     commons_call = next(r for r in world.seen if r.url.host == "commons.wikimedia.org")
     assert commons_call.url.params["gsroffset"] == "20"
     assert commons_call.url.params["gsrsearch"] == "fort filetype:bitmap"

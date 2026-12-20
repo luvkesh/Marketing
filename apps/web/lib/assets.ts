@@ -23,7 +23,7 @@ export function imageType(file: { name: string; type: string }): ImageType | nul
 }
 
 export const ASPECT_RATIOS = ["1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21"] as const;
-export const KINDS = ["image", "logo", "template", "video"] as const;
+export const KINDS = ["image", "logo", "template", "video", "audio"] as const;
 
 export type VideoJob = components["schemas"]["VideoJobOut"];
 /** What Luma Ray2 makes (OD-16): shapes, lengths and sizes. */
@@ -52,6 +52,11 @@ export const JOB_TONE: Record<string, Tone> = {
 
 export function isVideo(v: AssetVersion): boolean {
   return (v.detected_type ?? v.declared_type) === "video/mp4";
+}
+
+/** Sounds kept from a free library (MP3, Ogg, WAV, FLAC). */
+export function isAudio(v: AssetVersion): boolean {
+  return (v.detected_type ?? v.declared_type).startsWith("audio/");
 }
 export const LICENCE_STATES = ["valid", "expiring", "expired", "not_started", "missing"] as const;
 export const LICENCE_BASES = ["owned", "licensed", "generated", "public_domain"] as const;
@@ -104,8 +109,15 @@ export const ORIGIN_LABEL: Record<string, string> = {
   uploaded: "Uploaded",
   generated: "Made with AI",
   rendered: "Made from a template",
+  stock: "From a free library",
 };
-export const KIND_LABEL: Record<string, string> = { image: "Image", logo: "Logo", video: "Video", template: "Template" };
+export const KIND_LABEL: Record<string, string> = {
+  image: "Image",
+  logo: "Logo",
+  video: "Video",
+  template: "Template",
+  audio: "Sound",
+};
 const words = (value: string) => {
   const spaced = value.replaceAll("_", " ");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
@@ -153,5 +165,6 @@ export function provenance(v: AssetVersion): string {
     const logo = g.logo ? "" : ", no logo";
     return `Rendered from template version ${String(g.template_version)}${logo}${contrast}`;
   }
+  if (v.origin === "stock") return "From a free library";
   return "Uploaded";
 }

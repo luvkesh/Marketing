@@ -7,18 +7,18 @@ from collections.abc import AsyncIterator
 from typing import Any
 from uuid import UUID
 
-import pytest
 import httpx
+import pytest
 from httpx import AsyncClient
 from sqlalchemy import text
 
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.creative import stock
+from mos.creative.stock_twin import StockWorld
 from tests.conftest import DbHandles
 from tests.doubles import ScriptedScanner
 from tests.helpers import auth, first_brand, make_client, new_org, new_sub
-from tests.stock_world import StockWorld
 from tests.test_calendar import Team, problem, team
 
 pytestmark = pytest.mark.integration

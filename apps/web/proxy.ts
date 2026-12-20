@@ -14,6 +14,9 @@ export function proxy(request: NextRequest) {
   // The setup page shows the logos and photos found on the business's own website
   // (backlog 1.4.7), wherever that site keeps them: images only, and only on that page.
   const siteImages = /^\/o\/[^/]+\/b\/[^/]+\/setup$/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The free libraries page shows each result from the library's own address (Unsplash's
+  // guidelines require it), and plays sound previews from it: only on that page.
+  const stockPage = /^\/o\/[^/]+\/b\/[^/]+\/assets\/stock$/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.
@@ -21,8 +24,8 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     // Pictures in the media library and on ads are short-lived links to object storage;
     // setup also shows the pictures found on the business's own website.
-    `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}`,
-    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}${stockPage}`,
+    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     "frame-ancestors 'none'",

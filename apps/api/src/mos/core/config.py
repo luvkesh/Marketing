@@ -224,6 +224,8 @@ class Settings(BaseSettings):
     stock_openverse_token: SecretStr | None = None
     stock_wikimedia: bool = True
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
+    # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
+    stock_twin: bool = False
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.
@@ -357,6 +359,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _research_fetches_public_pages_only(self) -> "Settings":
+        if self.stock_twin and self.environment in {"staging", "production"}:
+            raise ValueError("MOS_STOCK_TWIN is for local and CI only")
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
         return self

@@ -1,5 +1,9 @@
 """A stand-in for the free stock libraries' APIs and file hosts, shaped after their
-documentation (see mos/connectors/stock/README.md), served through httpx.MockTransport."""
+documentation (see mos/connectors/stock/README.md), served through httpx.MockTransport.
+
+Tests use it, and local and CI runs turn it on with ``MOS_STOCK_TWIN`` (refused in
+staging and production) so the Free libraries page works without reaching any library.
+Its answers name the libraries' real hosts, so previews in a browser do not load."""
 
 import io
 import json
@@ -10,6 +14,7 @@ from typing import Any
 import httpx
 from PIL import Image
 
+from mos.creative.stock import StockKeys
 from mos.model_gateway.providers.fake_media import tiny_mp4
 
 
@@ -352,3 +357,13 @@ def _json(body: object) -> httpx.Response:
     return httpx.Response(
         200, content=json.dumps(body), headers={"content-type": "application/json"}
     )
+
+
+# Keys the twin accepts (it refuses others, as the libraries would).
+TWIN_KEYS = StockKeys(
+    pexels="pexels-key",
+    unsplash="unsplash-key",
+    pixabay="pixabay-key",
+    coverr="coverr-key",
+    freesound="freesound-key",
+)

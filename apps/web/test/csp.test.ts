@@ -23,6 +23,19 @@ describe("content security policy", () => {
     expect(directive("img-src")).toBe("img-src 'self' data: blob:");
   });
 
+  it("shows free library previews from their own addresses only on that page", () => {
+    const on = (path: string, name: string) =>
+      (proxy(new NextRequest(`http://localhost:3000${path}`)).headers.get("Content-Security-Policy") ?? "")
+        .split("; ")
+        .find((d) => d.startsWith(`${name} `)) ?? "";
+    for (const name of ["img-src", "media-src"]) {
+      expect(on("/o/1/b/2/assets/stock", name)).toContain(" https:");
+      expect(on("/o/1/b/2/assets", name)).not.toContain(" https:");
+      expect(on("/o/1/b/2/assets/stock/x", name)).not.toContain(" https:");
+    }
+    expect(on("/o/1/b/2/assets/stock", "connect-src")).toBe("connect-src 'self'");
+  });
+
   it("asks browsers to stay on HTTPS only where the site is served over HTTPS", () => {
     const hsts = () => proxy(new NextRequest("http://localhost:3000/")).headers.get("Strict-Transport-Security");
     vi.stubEnv("MOS_WEB_URL", "http://localhost:3000");

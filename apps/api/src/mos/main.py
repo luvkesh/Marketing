@@ -203,6 +203,10 @@ def create_app(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )
     # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
+    if settings.stock_twin and stock_libraries is None and stock_http is None:
+        from mos.creative.stock_twin import TWIN_KEYS, StockWorld
+
+        stock_libraries, stock_http = libraries(TWIN_KEYS), StockWorld().client()
     app.state.stock_libraries = (
         stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
     )

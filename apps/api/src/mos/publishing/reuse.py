@@ -37,6 +37,7 @@ from mos.objectives.models import BusinessObjective
 from mos.planning import calendar
 from mos.planning import strategy as strategies
 from mos.planning.models import CalendarEntry, Campaign
+from mos.publishing.capabilities import NAMES as CHANNEL_NAMES
 from mos.publishing.models import PostReuse, Publication
 from mos.tenancy.models import Brand
 
@@ -82,7 +83,8 @@ async def _campaign(
     if campaign is None:
         return None
     if campaign.status in ("completed", "cancelled"):
-        left_out.append(f"The campaign “{campaign.name}”: it is {campaign.status}.")
+        state = "finished" if campaign.status == "completed" else "cancelled"
+        left_out.append(f"The campaign “{campaign.name}”: it is {state}.")
         return None
     if day < campaign.start_date or (campaign.end_date is not None and day > campaign.end_date):
         left_out.append(f"The campaign “{campaign.name}”: its dates do not include the new day.")
@@ -114,10 +116,16 @@ async def _segment(
     return segment.id
 
 
+def _kind(pub: Publication) -> str:
+    """ "LinkedIn post", "Instagram reel": the channel's name and the format in words."""
+    name = CHANNEL_NAMES.get(pub.channel, pub.channel.replace("_", " ").title())
+    return f"{name} {pub.format.replace('_', ' ')}"
+
+
 def _notes(pub: Publication, went_out: date, old: str | None) -> str:
     line = (
-        f"A new post like the {pub.channel} {pub.format} that went out on "
-        f"{went_out.isoformat()}. Change what should be different this time."
+        f"A new post like the {_kind(pub)} that went out on "
+        f"{went_out.day} {went_out:%b %Y}. Change what should be different this time."
     )
     return f"{line}\n\n{old}" if old else line
 

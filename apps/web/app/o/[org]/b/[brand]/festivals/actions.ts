@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { eventProblem } from "@/lib/festivals";
 import { type FormState, problemState, text } from "@/lib/form";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/festivals`;
 type Kind = "festival" | "holiday" | "travel_season" | "sale";
+
 
 function eventBody(form: FormData) {
   const starts = text(form, "starts_on");
@@ -36,10 +38,13 @@ export async function addStarter(org: string, brand: string, list: string, _prev
 }
 
 export async function addEvent(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const body = eventBody(form);
+  const problem = eventProblem(body);
+  if (problem) return { error: problem };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: eventBody(form),
+    body,
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
@@ -47,10 +52,13 @@ export async function addEvent(org: string, brand: string, _prev: FormState, for
 }
 
 export async function changeEvent(org: string, brand: string, id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const body = eventBody(form);
+  const problem = eventProblem(body);
+  if (problem) return { error: problem };
   const client = await api(root(org, brand));
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}", {
     params: { path: { org_id: org, brand_id: brand, event_id: id } },
-    body: eventBody(form),
+    body,
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));

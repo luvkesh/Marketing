@@ -31,3 +31,14 @@ export function datesText(starts: string, ends: string): string {
 }
 
 export { day as dayText };
+
+/** A place code the API takes (SeasonEventIn.regions): "IN" or "IN-KL". */
+const REGION = /^[A-Za-z]{2}(-[A-Za-z0-9]{1,3})?$/;
+
+/** Why a date cannot be saved, in plain words, before the API is asked; null when it can. */
+export function eventProblem(body: { name: string; regions: string[] }): string | null {
+  if (!body.name.trim()) return "Give the date a name.";
+  const bad = body.regions.find((r) => !REGION.test(r));
+  if (bad) return `“${bad}” is not a place code. Use 2-letter country codes, or a country and state, for example IN or IN-KL.`;
+  return null;
+}

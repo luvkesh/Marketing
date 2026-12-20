@@ -44,6 +44,16 @@ export function monthStart(value: string | null | undefined): string | null {
   return month >= 1 && month <= 12 ? `${match[1]}-${match[2]}-01` : null;
 }
 
+/** How many months ahead a plan may be asked for (mos.planning.monthly.MONTHS_AHEAD). */
+export const MONTHS_AHEAD = 24;
+
+/** The months a month input offers ("YYYY-MM"): this month to MONTHS_AHEAD months ahead. */
+export function monthRange(today: string): { min: string; max: string } {
+  const d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + MONTHS_AHEAD);
+  return { min: today.slice(0, 7), max: d.toISOString().slice(0, 7) };
+}
+
 /** The first day of the month after the given day ("2027-12-15" → "2028-01-01"). */
 export function nextMonth(day: string): string {
   const d = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);

@@ -111,7 +111,7 @@ export function PostPreview({
     );
   } else if (kind === "email") {
     frame = (
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden rounded-lg">
         <div className="border-b border-border px-4 py-3">
           <p className="text-[12px] text-fg-muted">From {brandName}</p>
           <p className="font-medium">{parts.title || "No subject yet"}</p>
@@ -122,7 +122,7 @@ export function PostPreview({
     );
   } else if (kind === "page" || kind === "video") {
     frame = (
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden rounded-lg">
         {kind === "video" && media.length === 0 ? (
           <div className="flex aspect-video items-center justify-center bg-surface-muted text-[13px] text-fg-muted">Video</div>
         ) : (
@@ -138,9 +138,9 @@ export function PostPreview({
   } else if (kind === "thread") {
     const posts = parts.posts.length ? parts.posts : [parts.body];
     frame = (
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col divide-y divide-border">
         {posts.map((post, i) => (
-          <li key={i} className="overflow-hidden rounded-lg border border-border bg-surface pb-3">
+          <li key={i} className="py-3 first:pt-0">
             <Author name={brandName} channel={channel} />
             <p className="whitespace-pre-line break-words px-3 pt-2 text-sm">
               <Marked text={post} />
@@ -154,7 +154,7 @@ export function PostPreview({
     );
   } else {
     frame = (
-      <div className="overflow-hidden rounded-lg border border-border bg-surface pb-3">
+      <div className="overflow-hidden rounded-lg pb-3">
         <Author name={brandName} channel={channel} />
         {kind === "media_first" ? (
           <>

@@ -274,6 +274,17 @@ async def test_markets_competitors_audiences(
         f"{base}/competitors/{comp.json()['id']}", json={"name": "Rivaltrips"}, headers=h
     )
     assert kept.status_code == 200
+    # Websites are kept as domains, and something that is not one is refused (bug sweep).
+    tidy = await client.post(
+        f"{base}/competitors",
+        json={"name": "Rival One", "domains": ["https://www.Rival.com/path", "rival.com"]},
+        headers=h,
+    )
+    assert (tidy.status_code, tidy.json()["domains"]) == (201, ["rival.com"])
+    bad = await client.post(
+        f"{base}/competitors", json={"name": "Odd", "domains": ["not a domain!!"]}, headers=h
+    )
+    assert (bad.status_code, bad.json()["code"]) == (422, "invalid_domain")
     blocked = await client.post(
         f"{base}/audiences",
         json={"name": "Pilgrims", "definition": {"interests": ["Hindu temples"]}},

@@ -33,6 +33,7 @@ NAMES = {
     "discord": "Discord",
     "bluesky": "Bluesky",
     "telegram": "Telegram",
+    "viber": "Viber",
 }
 
 

@@ -275,6 +275,11 @@ _TELEGRAM_SEND = FormatSource(
     "https://core.telegram.org/bots/api#sendmessage",
     date(2026, 12, 20),
 )
+_VIBER_CHANNELS = FormatSource(
+    "Viber: Channels Post API (text message, max 7000 characters)",
+    "https://developers.viber.com/docs/tools/channels-post-api/",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -692,6 +697,19 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "person.",
             ),
             sources=(_TELEGRAM_SEND,),
+        ),
+        FormatLimits(
+            "viber",
+            "post",
+            texts=(TextLimit("text", 7_000),),
+            max_media=0,
+            notes=(
+                "A channel text post is up to 7,000 characters; it can't be edited or deleted "
+                "by API.",
+                "Posts made here carry text only for now; pictures (JPEG only) are added by a "
+                "person.",
+            ),
+            sources=(_VIBER_CHANNELS,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

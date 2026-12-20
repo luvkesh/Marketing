@@ -23,6 +23,7 @@ from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
 from mos.connectors.simulated.whatsapp import SimulatedWhatsApp
 from mos.connectors.telegram import TelegramConnector
+from mos.connectors.viber import ViberConnector
 
 
 @cache
@@ -38,6 +39,7 @@ def connectors() -> dict[str, Connector]:
         DiscordWebhookConnector(),
         BlueskyConnector(),
         TelegramConnector(),
+        ViberConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

@@ -51,6 +51,7 @@ CHANNEL_FORMATS: dict[str, tuple[str, ...]] = {
     "discord": ("post",),
     "bluesky": ("post",),
     "telegram": ("post",),
+    "viber": ("post",),
 }
 TRANSITIONS: dict[str, frozenset[str]] = {
     "idea": frozenset({"planned", "cancelled"}),

@@ -26963,6 +26963,22 @@
             },
             "title": "Shapes",
             "type": "array"
+          },
+          "video_cost_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a short upright video from a picture costs, charged once it is made; null where video is not turned on.",
+            "title": "Video Cost Nanos"
+          },
+          "video_seconds": {
+            "title": "Video Seconds",
+            "type": "integer"
           }
         },
         "required": [
@@ -26970,9 +26986,311 @@
           "currency",
           "cutout_cost_nanos",
           "shapes",
-          "looks"
+          "looks",
+          "video_cost_nanos",
+          "video_seconds"
         ],
         "title": "PhotoLooksOut",
+        "type": "object"
+      },
+      "PhotoPostIn": {
+        "properties": {
+          "about": {
+            "description": "What the picture shows.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "About",
+            "type": "string"
+          },
+          "asset_version_id": {
+            "description": "A stored picture of the brand.",
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "channel": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Format",
+            "type": "string"
+          },
+          "kpi_key": {
+            "default": "er_impressions",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "planned_local": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wall-clock time in the brand's time zone. Default: the next full hour.",
+            "title": "Planned Local"
+          },
+          "say": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owner wants said (an offer, an occasion), if anything.",
+            "title": "Say"
+          }
+        },
+        "required": [
+          "asset_version_id",
+          "about",
+          "channel",
+          "format",
+          "objective_id"
+        ],
+        "title": "PhotoPostIn",
+        "type": "object"
+      },
+      "PhotoPostOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Id"
+          },
+          "adaptation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Status"
+          },
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "brief_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Status"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "master_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Status"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What going on does now; null while it waits.",
+            "title": "Next Step"
+          },
+          "post_production_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Production Id"
+          },
+          "production_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Production Id"
+          },
+          "stage": {
+            "enum": [
+              "brief_draft",
+              "brief_review",
+              "brief_rejected",
+              "content_to_write",
+              "content_writing",
+              "content_review",
+              "post_to_write",
+              "post_writing",
+              "post_review",
+              "ready",
+              "cancelled"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "started_by": {
+            "format": "uuid",
+            "title": "Started By",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it waits for, in words.",
+            "title": "Waiting"
+          }
+        },
+        "required": [
+          "id",
+          "asset_version_id",
+          "calendar_entry_id",
+          "topic",
+          "channel",
+          "format",
+          "started_by",
+          "started_at",
+          "stage",
+          "next_step",
+          "waiting",
+          "brief_id",
+          "brief_status",
+          "production_id",
+          "master_content_id",
+          "master_status",
+          "post_production_id",
+          "adaptation_id",
+          "adaptation_status",
+          "data_realm"
+        ],
+        "title": "PhotoPostOut",
         "type": "object"
       },
       "PhotoShootIn": {
@@ -75225,6 +75543,290 @@
         "summary": "Add Page Test Variant",
         "tags": [
           "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts": {
+      "get": {
+        "description": "Newest first, each with its stage; optionally the posts of one picture.",
+        "operationId": "list_photo_posts_api_v1_orgs__org_id__brands__brand_id__photo_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_version_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PhotoPostOut"
+                  },
+                  "title": "Response List Photo Posts Api V1 Orgs  Org Id  Brands  Brand Id  Photo Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Photo Posts",
+        "tags": [
+          "creative"
+        ]
+      },
+      "post": {
+        "description": "Plans a post for a stored picture that fits the format and has a usable licence\n(422 ``picture_unfit`` names what does not fit), drafts its brief from what the picture\nshows and sends the brief for review. Nothing is published.",
+        "operationId": "start_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoPostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Photo Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts/{photo_post_id}": {
+      "get": {
+        "operationId": "get_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Photo Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts/{photo_post_id}/proceed": {
+      "post": {
+        "description": "Does the next step that needs no decision, as the person asking (409 ``waiting``\nwhile a person has to decide or a writer is at work).",
+        "operationId": "proceed_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__proceed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Proceed Photo Post",
+        "tags": [
+          "creative"
         ]
       }
     },

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /** Runs the queued campaigns (or, with `tests`, test sends) as the workflows would. */
@@ -44,7 +44,10 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await expect(owner.getByText(/"Newsletter" connected\./)).toBeVisible();
 
   await openPage(owner, "Contacts");
-  const file = owner.getByRole("region", { name: "Import a CSV file" });
+  await owner.waitForURL(/\/contacts$/);
+  await hydrated(owner.getByRole("button", { name: "Import a file" }));
+  await owner.getByRole("button", { name: "Import a file" }).click();
+  const file = owner.getByRole("dialog", { name: "Import a CSV file" });
   const rows = ["asha", "ravi", "meera", "kabir"].map((n) => `${n}@example.test,2026-12-01,Fares page box,2026-12`);
   await file.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: "contacts.csv",
@@ -54,6 +57,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await file.getByLabel("Sample contacts, for trying the simulated email provider").check();
   await file.getByRole("button", { name: "Import" }).click();
   await expect(file.getByText("Imported 4 rows.")).toBeVisible();
+  await owner.reload();
 
   await planEntry(owner, "Monsoon newsletter", "Email newsletter", dayFromNow(30));
   const writerEmail = `writer-${stamp}@example.test`;

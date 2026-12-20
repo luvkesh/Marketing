@@ -22,7 +22,7 @@ import { Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Art } from "@/components/art";
 import { BrandMark } from "@/components/brand-mark";
@@ -91,6 +91,7 @@ const SECTIONS = [
   ["choices", "Choices"],
   ["status", "Status"],
   ["cards", "Cards and tiles"],
+  ["numbers", "Numbers"],
 ] as const;
 
 /**
@@ -412,6 +413,67 @@ export default function CssLibrary() {
           <p className="mt-3 text-[13px] text-fg-muted">
             Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark
           </p>
+        </Section>
+
+        <Section
+          id="numbers"
+          title="Numbers"
+          intro="Key numbers the Apple Card way: one big number, a quiet label, the change in a tinted pill, two bars for now against before, and an activity list for the rest. Results and Money use them."
+        >
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <article className="mos-card-hero flex flex-col gap-3">
+              <span className="mos-figure-label">mos-card-hero · mos-figure-label</span>
+              <span className="mos-figure-value">₹12,33,114</span>
+              <span className="mos-figure-foot">
+                <span className="mos-delta" data-tone="success">
+                  ↑ Up 9.6%
+                </span>
+                <span>mos-figure-foot · mos-delta data-tone=&quot;success&quot;</span>
+              </span>
+              <div className="mos-pair" role="img" aria-label="Now against before">
+                <span className="mos-pair-now" style={{ "--share": "100%" } as CSSProperties} />
+                <span className="mos-pair-before" style={{ "--share": "91%" } as CSSProperties} />
+              </div>
+              <code className="font-mono text-[12px] text-fg-muted">mos-pair · mos-pair-now · mos-pair-before (--share)</code>
+            </article>
+            <ul className="mos-ledger">
+              {(
+                [
+                  ["1", "₹", "Ad spend", "mos-ledger-row · mos-ledger-mark data-hue=1", "₹51,795", "neutral", "No comparison"],
+                  ["2", "☺", "Cost to win a new customer", "mos-ledger-name · mos-ledger-note", "₹312", "danger", "↑ Up 4.0%"],
+                  ["3", "#", "Orders", "mos-ledger-amount", "213", "success", "↑ Up 9.2%"],
+                ] as const
+              ).map(([hue, mark, name, note, amount, tone, delta]) => (
+                <li key={name} className="mos-ledger-row">
+                  <span className="mos-ledger-mark" data-hue={hue} aria-hidden="true">
+                    {mark}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="mos-ledger-name">{name}</span>
+                    <span className="mos-ledger-note">{note}</span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="mos-ledger-amount">{amount}</span>
+                    <span className="mos-delta" data-tone={tone}>
+                      {delta}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <article className="mos-figure">
+              <span className="mos-figure-label">mos-figure</span>
+              <span className="mos-figure-value">6,25,570</span>
+              <span className="mos-figure-foot">
+                <span className="mos-delta" data-tone="danger">
+                  ↓ Down 3.1%
+                </span>
+                <span>data-tone=&quot;danger&quot;</span>
+              </span>
+            </article>
+          </div>
         </Section>
       </main>
     </div>

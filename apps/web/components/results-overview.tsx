@@ -1,0 +1,127 @@
+import { Badge, EmptyState } from "@mos/ui";
+import Link from "next/link";
+
+import { FigureValue, KindNote, PairBars, WasLine } from "@/components/figure";
+import { KpiName } from "@/components/kpi-name";
+import { api, data } from "@/lib/api";
+import { formatDay } from "@/lib/budgets";
+import { WINDOWS, windowOf } from "@/lib/commercial";
+import { plainReason } from "@/lib/comparisons";
+import { kpiName } from "@/lib/kpi-names";
+import { realmOf } from "@/lib/sales";
+
+/**
+ * The Results page opens on the brand's key numbers, the Apple Card way: the first one large on
+ * the headline card, the rest as big-number tiles, each against the same number of days before.
+ * The numbers its goals track come first. Each one links to its trend below.
+ */
+export async function ResultsOverview({
+  org,
+  brand,
+  query,
+}: {
+  org: string;
+  brand: string;
+  query: Record<string, string | undefined>;
+}) {
+  const days = windowOf(query.days);
+  const realm = realmOf(query.sample === "1" ? "demo" : "live");
+  const base = `/o/${org}/b/${brand}/analytics`;
+  const client = await api(base);
+  const found = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview", {
+      params: { path: { org_id: org, brand_id: brand }, query: { days, realm } },
+    })
+    .then((r) => data(r, base));
+  const here = (over: { days?: number; demo?: boolean }) => {
+    const q = new URLSearchParams();
+    q.set("days", String(over.days ?? days));
+    if (over.demo ?? realm === "demo") q.set("sample", "1");
+    return `${base}?${q.toString()}`;
+  };
+  const trendOf = (kpi: string) =>
+    `${base}?${new URLSearchParams({ trend: kpi, by: days > 31 ? "week" : "day", from: found.first_day, to: found.last_day, data: realm }).toString()}#trend-heading`;
+  const [first, ...rest] = found.items;
+  return (
+    <section aria-labelledby="overview-heading" className="mb-10 flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-3">
+            <h2 id="overview-heading" className="text-2xl font-semibold tracking-tight">
+              Your key numbers
+            </h2>
+            {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+          </div>
+          <p className="text-[13px] text-fg-muted">
+            {formatDay(found.first_day)} to {formatDay(found.last_day)}, against {formatDay(found.before_first_day)} to{" "}
+            {formatDay(found.before_last_day)}. Full days only.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Period" className="mos-segmented">
+            {WINDOWS.map((d) =>
+              d === days ? (
+                <span key={d} aria-current="page">
+                  {d} days
+                </span>
+              ) : (
+                <Link key={d} href={here({ days: d })}>
+                  {d} days
+                </Link>
+              ),
+            )}
+          </nav>
+          <nav aria-label="Numbers" className="mos-segmented">
+            {realm === "demo" ? <Link href={here({ demo: false })}>Real</Link> : <span aria-current="page">Real</span>}
+            {realm === "demo" ? <span aria-current="page">Sample</span> : <Link href={here({ demo: true })}>Sample</Link>}
+          </nav>
+        </div>
+      </div>
+      {!first ? (
+        <div className="mos-figure">
+          <EmptyState title="No numbers to compare yet">
+            Connect an account or upload readings, and your key numbers show here. Set a goal to choose which numbers
+            come first.
+          </EmptyState>
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="overview">
+          {[first, ...rest].map((i, n) => (
+            <li key={i.kpi} className={n === 0 ? "min-w-0 sm:col-span-2" : "min-w-0"}>
+              <article
+                className={n === 0 ? "mos-card-hero flex h-full flex-col gap-3" : "mos-figure h-full"}
+                data-testid={`overview-${i.kpi}`}
+                aria-label={kpiName(i.kpi, i.name)}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="mos-figure-label">
+                    <KpiName id={i.kpi} registryName={i.name} />
+                  </h3>
+                  {i.targeted ? <Badge tone="accent">Your goal</Badge> : null}
+                </div>
+                <FigureValue v={i.now} />
+                {i.now.status !== "ok" ? <span className="text-[13px] text-fg-muted">{plainReason(i.now.reason)}</span> : null}
+                <WasLine c={i} days={days} />
+                <PairBars now={i.now} before={i.before} label={`Last ${days} days against the ${days} days before`} />
+                <KindNote v={i.now} />
+                <Link className="mt-auto pt-1 text-[13px] font-medium text-accent hover:underline" href={trendOf(i.kpi)}>
+                  See it over time <span aria-hidden="true">›</span>
+                </Link>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+      {found.on_money_page.length ? (
+        <p className="text-[13px] text-fg-muted">
+          Your goals also track money numbers ({found.on_money_page.map((k) => kpiName(k)).join(", ")}). They are
+          worked out from your orders on the{" "}
+          <Link className="text-accent" href={`/o/${org}/b/${brand}/money?days=${days}`}>
+            Money page
+          </Link>
+          .
+        </p>
+      ) : null}
+    </section>
+  );
+}

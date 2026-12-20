@@ -601,13 +601,16 @@ export default function CssLibrary() {
                     ]}
                   />
                 </div>
-                <Orbit
-                  busy
-                  centre={<Art name="globe" size={128} />}
-                  items={(["palette", "images", "package", "users", "target", "star"] as const).map((n) => (
-                    <Art key={n} name={n} size={52} />
-                  ))}
-                />
+                {/* The orbit's items stand half outside its ring: keep room for them inside the card. */}
+                <div className="md:px-8">
+                  <Orbit
+                    busy
+                    centre={<Art name="globe" size={128} />}
+                    items={(["palette", "images", "package", "users", "target", "star"] as const).map((n) => (
+                      <Art key={n} name={n} size={52} />
+                    ))}
+                  />
+                </div>
               </Card>
             </div>
           </div>

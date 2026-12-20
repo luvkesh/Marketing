@@ -136,7 +136,7 @@ export const COUNTRIES: readonly { code: string; name: string; currency: string 
 
 // --- the goals step -----------------------------------------------------------------------------
 
-/** Common goals a business can tick; each becomes a goal with this year as its timeframe. */
+/** Common goals a business can tick; each becomes a goal for the next twelve months. */
 export const QUICK_GOALS: readonly { name: string; category: Category; hint: string }[] = [
   { name: "More sales", category: "sales", hint: "More orders or bookings" },
   { name: "More enquiries", category: "lead_generation", hint: "More people asking for a quote or a call" },
@@ -147,10 +147,16 @@ export const QUICK_GOALS: readonly { name: string; category: Category; hint: str
   { name: "Launch something new", category: "product_launch", hint: "A new product or service" },
 ];
 
-/** The calendar year holding `today`, in India time, as goal dates. */
-export function thisYear(today: Date): { start: string; end: string } {
-  const year = today.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 4);
-  return { start: `${year}-01-01`, end: `${year}-12-31` };
+/**
+ * The twelve months starting `today` (India time), as goal dates. Not the calendar year: a
+ * business that signs up in December would get goals that end within days.
+ */
+export function nextTwelveMonths(today: Date): { start: string; end: string } {
+  const start = today.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const [y, m, d] = start.split("-").map(Number) as [number, number, number];
+  // The day before the same date next year (29 Feb rolls to 1 Mar, so its year ends 28 Feb).
+  const end = new Date(Date.UTC(y + 1, m - 1, d) - 86_400_000).toISOString().slice(0, 10);
+  return { start, end };
 }
 
 // --- the competitors step -----------------------------------------------------------------------

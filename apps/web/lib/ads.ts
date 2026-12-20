@@ -12,6 +12,7 @@ import type { Tone } from "@mos/ui";
 import { text } from "./form";
 import { kpiName } from "./kpi-names";
 import { formatMinor, toMinor } from "./money";
+import { placeLabel, placesProblem } from "./places";
 
 export type AdCampaign = Schemas["AdCampaignOut"];
 export type AdDecision = Schemas["AdDecisionOut"];
@@ -212,7 +213,6 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
   }
   if (kind === "audience_change") {
     const audience = audienceOf(form, "aud_");
-    if (audience.locations.length === 0) return { error: "Name at least one country, such as IN." };
     const wrong = audienceProblem(audience);
     if (wrong) return { error: wrong };
     body.audience = audience;
@@ -222,14 +222,10 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
 
 /** The most a campaign's budget, or a budget, may hold (mos.ads.models.MAX_BUDGET_MINOR). */
 export const MAX_BUDGET_MINOR = 10 ** 15;
-const COUNTRY_CODE = /^[A-Za-z]{2}$/;
-
 /** What is wrong with an audience, in plain words, before the API answers in field codes. */
 export function audienceProblem(a: AudienceIn): string | null {
   if (a.age_min > a.age_max) return "The youngest age must be at most the oldest.";
-  const bad = a.locations.find((l) => !COUNTRY_CODE.test(l));
-  if (bad !== undefined) return `"${bad}" is not a country code. Use two-letter codes such as IN or AE.`;
-  return null;
+  return placesProblem(a.locations, placeName);
 }
 
 /** Days from the first to the last, both counted; null when either is not a day. */
@@ -406,7 +402,8 @@ const named = (kind: "region" | "language") => {
     }
   };
 };
-/** A country's name from its two-letter code ("India" for "IN"); the code when unknown. */
+/** A country's name from its two-letter code ("India" for "IN"); the code when unknown
+ * (states and cities read through `placeLabel`). */
 export const placeName = named("region");
 const languageName = named("language");
 
@@ -416,7 +413,7 @@ const languageName = named("language");
  */
 export function audienceLine(raw: Audience | Record<string, unknown> | null | undefined): string {
   const a = (raw ?? {}) as Audience;
-  const places = (a.locations ?? []).map(placeName).join(", ");
+  const places = (a.locations ?? []).map((c) => placeLabel(c, placeName)).join(", ");
   const parts = [places ? `In ${places}` : "No places"];
   const top = a.age_max === 65 || a.age_max === undefined ? "65+" : String(a.age_max);
   parts.push(`ages ${a.age_min ?? 18} to ${top}`);
@@ -453,7 +450,7 @@ export function audienceOf(form: FormData, prefix = ""): AudienceIn {
     age_min: Number(text(form, `${prefix}age_min`) || 18),
     age_max: Number(text(form, `${prefix}age_max`) || 65),
     genders: gender === "female" || gender === "male" ? [gender] : [],
-    languages: refsOf(text(form, `${prefix}languages`)),
+    languages: [...new Set(form.getAll(`${prefix}languages`).flatMap((v) => (typeof v === "string" ? refsOf(v) : [])))],
     ...(interests.length ? { interests } : {}),
   };
 }

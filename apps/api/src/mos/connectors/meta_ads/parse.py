@@ -29,8 +29,12 @@ from mos.connectors.sdk import (
     SpendDay,
     TransientError,
 )
+from mos.core import places
 
 VERSION: Final = "v26.0"
+# geo_locations limits (Basic Targeting, read 2026-12-20).
+MAX_REGIONS: Final = 200
+MAX_CITIES: Final = 250
 ACCOUNT_FIELDS: Final = "id,name,currency,timezone_name,account_status,amount_spent,spend_cap"
 CAMPAIGN_FIELDS: Final = (
     "id,name,objective,status,effective_status,daily_budget,lifetime_budget,spend_cap,"
@@ -229,12 +233,35 @@ def insights(raw: bytes, currency: str) -> tuple[SpendDay, ...]:
 # Ad sets, ads and their creative (backlog 7.4.2 part 2).
 
 
-def targeting(audience: ads.Audience, locales: Mapping[str, int]) -> dict[str, Any]:
+def targeting(
+    audience: ads.Audience, locales: Mapping[str, int], keys: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     """The product's audience as a Meta targeting spec. ``locales`` maps a language code to
-    Meta's locale id (Targeting Search, ``type=adlocale``); a language without one is
-    refused, never dropped."""
+    Meta's locale id (Targeting Search, ``type=adlocale``) and ``keys`` a state or city
+    (``mos.core.places``) to Meta's location key (Targeting Search, ``type=adgeolocation``,
+    ``location_types`` region or city: "key is a fixed number unique per category"); a
+    language or place without one is refused, never dropped. Countries go in
+    ``geo_locations.countries``, states in ``regions`` (at most 200) and cities in
+    ``cities`` (at most 250), each as ``{"key": …}``, so the city's own area is used."""
+    keys = keys or {}
+    geo: dict[str, Any] = {}
+    kinds = {code: places.parse(code).kind for code in audience.locations}
+    missing = [c for c, k in kinds.items() if k != "country" and c not in keys]
+    if missing:
+        raise PermanentError(f"Meta found no location for {', '.join(missing)}")
+    countries = [c for c, k in kinds.items() if k == "country"]
+    regions = [{"key": keys[c]} for c, k in kinds.items() if k == "region"]
+    cities = [{"key": keys[c]} for c, k in kinds.items() if k == "city"]
+    if len(regions) > MAX_REGIONS or len(cities) > MAX_CITIES:
+        raise PermanentError(f"Meta takes at most {MAX_REGIONS} states and {MAX_CITIES} cities")
+    if countries:
+        geo["countries"] = countries
+    if regions:
+        geo["regions"] = regions
+    if cities:
+        geo["cities"] = cities
     spec: dict[str, Any] = {
-        "geo_locations": {"countries": list(audience.locations)},
+        "geo_locations": geo,
         "age_min": audience.age_min,
         "age_max": audience.age_max,
     }
@@ -250,22 +277,32 @@ def targeting(audience: ads.Audience, locales: Mapping[str, int]) -> dict[str, A
     return spec
 
 
-def audience_of(spec: Mapping[str, Any], locales: Mapping[str, int]) -> ads.Audience:
+def audience_of(
+    spec: Mapping[str, Any], locales: Mapping[str, int], keys: Mapping[str, str] | None = None
+) -> ads.Audience:
     """A targeting spec read back as the product's audience (what it does not know, such as
-    regions or behaviors, makes it unreadable rather than wider than it reads)."""
+    zip codes, a radius or behaviors, makes it unreadable rather than wider than it reads).
+    ``keys`` maps the product's places to Meta's location keys, as for ``targeting``."""
     known = {"geo_locations", "age_min", "age_max", "genders", "locales", "interests"}
     extra = sorted(set(spec) - known)
     if extra:
         raise PermanentError(f"the ad set targets more than the product reads: {extra}")
     geo = spec.get("geo_locations") or {}
-    if set(geo) - {"countries"}:
-        raise PermanentError("the ad set targets places other than countries")
+    if set(geo) - {"countries", "regions", "cities"}:
+        raise PermanentError("the ad set targets places other than countries, states and cities")
+    place_of = {str(v): k for k, v in (keys or {}).items()}
     codes = {v: k for k, v in GENDER_CODES.items()}
     by_id = {v: k for k, v in locales.items()}
     try:
+        located = list(geo.get("countries") or [])
+        for kind in ("regions", "cities"):
+            for item in geo.get(kind) or []:
+                if set(item) - {"key", "name", "country", "region", "region_id"}:
+                    raise PermanentError("the ad set targets a place by more than its key")
+                located.append(place_of[str(item["key"])])
         return ads.read_audience(
             {
-                "locations": list(geo.get("countries") or []),
+                "locations": located,
                 "age_min": int(spec.get("age_min", 18)),
                 "age_max": int(spec.get("age_max", 65)),
                 "genders": [codes[int(g)] for g in spec.get("genders") or []],
@@ -317,7 +354,12 @@ def _ad(item: Mapping[str, Any]) -> tuple[str, AdRead]:
     return str(item["adset_id"]), read
 
 
-def ad_sets(sets_raw: bytes, ads_raw: bytes, locales: Mapping[str, int]) -> tuple[AdGroupRead, ...]:
+def ad_sets(
+    sets_raw: bytes,
+    ads_raw: bytes,
+    locales: Mapping[str, int],
+    keys: Mapping[str, str] | None = None,
+) -> tuple[AdGroupRead, ...]:
     """``/{campaign_id}/adsets`` and ``/{campaign_id}/ads`` read together."""
     sets, listed = _json(sets_raw), _json(ads_raw)
     for body in (sets, listed):
@@ -337,7 +379,7 @@ def ad_sets(sets_raw: bytes, ads_raw: bytes, locales: Mapping[str, int]) -> tupl
                     campaign_ref=str(item["campaign_id"]),
                     name=ads.untagged(name),
                     status=AD_STATUSES.get(str(item["status"]).upper(), "paused"),
-                    audience=audience_of(item.get("targeting") or {}, locales).stored(),
+                    audience=audience_of(item.get("targeting") or {}, locales, keys).stored(),
                     ads=tuple(by_set.get(str(item["id"]), [])),
                     tag=ads.tag_of(name),
                 )

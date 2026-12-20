@@ -12,6 +12,11 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Local reach, part 1: ads reach Indian states and cities" (backlog L.1, no migration).
+  - Owner 2026-12-20 asked for multilingual, multi-currency and regional Indian content promoted in specific places. This first part: an ad's places are countries (`IN`), states (`IN-MH`, the 36 Indian states and union territories, ISO 3166-2:IN with the 2023 codes) or cities in a state (`IN-MH/Pune`), in `mos.core.places`. A place inside another chosen one is refused (422) because Meta treats overlaps as an error. Meta gets `geo_locations.regions` and `cities` by its location keys and Google gets geo target constants, each found by the connector; the twins answer with their own ids.
+  - Screens: the new-ad form and the change-who-sees-it form pick places by name (a country, a state in India, or a city in India) and languages as ticks, instead of typing codes. Audience lines read "In Pune, Maharashtra, Tamil Nadu".
+  - Verified: `tests/test_places.py`, twin round trips with a state and cities on Meta and Google (`tests/test_ads_twins.py`), the audience change test now changes to a state and a city and refuses an overlap; web `test/places.test.ts` and `test/ads.test.ts`; ruff, mypy, web typecheck.
+  - Not done: a radius around a city (the platforms take one, the product does not yet); markets, market versions with prices in other currencies and the translator agent are L.2 to L.4.
 - Fix PR "Three access rules from the backend review" (owner decided 2026-12-20: "do as you recommend for these 3"; API only, no migration).
   - (1) A scheduled results report or weekly review that someone else set up is paused, resumed, run or removed only by a person with `reports.write`; its maker keeps managing their own (403 `not_your_task`; `can_manage` on each task follows it; the chat assistant's check too). Before, any reader, a viewer included, could stop anyone's.
   - (2) A person limited to some brands reads only the audit entries that name one of their brands. Entries that name no brand (members, roles, organization settings, and brand work recorded without `brand_id` in its data) are not shown to them. The member list and invitations stay visible.

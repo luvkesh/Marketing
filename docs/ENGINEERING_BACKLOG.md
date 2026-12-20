@@ -973,6 +973,19 @@ Ground rules:
 | S.1.3 | **Built (2026-12-19; browser test `e2e/sales-assistant.spec.ts`):** on "Comments & messages": the on/off switch with what it will do at the brand's level, and on each chat "Answered by the assistant", "Needs you" with the reason, or its draft to use | M | S.1.2 | browser test |
 | S.1.4 | **Built (2026-12-19):** live eval of `d9.sales_assistant@1` scored 1.0 on its 10 cases (GitHub "Live agent evals" run 50516924189; a first unrecorded run scored 0.9) and the agent is active; browser test `e2e/sales-assistant.spec.ts` | S | S.1.1 | score at least 80% recorded in `eval_results.json` |
 
+## Local reach — languages, currencies and places (task level, 2026-12-20)
+
+Owner 2026-12-20: "Add an option to create multi lingual and multi currency content and regional Indian content and promote in specific geographic locations." A **market** ties a place, a language and a currency together (for example Tamil Nadu, Tamil, INR or Dubai, English, AED); content gets a version per market and ads reach the market's places. No exchange rates: a price in another currency is written by a person (or drafted by the translator agent and checked), never converted by the product.
+
+| ID | Task | Size | Depends on | Acceptance |
+|---|---|---|---|---|
+| L.1 | Places for ads: a place is a country (`IN`), a state (`IN-MH`, ISO 3166-2; the 36 Indian states and union territories listed in `mos.core.places`) or a city (`IN-MH/Pune`); overlapping places refused; Meta regions and cities by Targeting Search keys, Google by geo target constants; picked by name in the ads forms (and languages as ticks, not codes) | M | 7.4.2 | a state and a city round-trip through both twins; `IN` with `IN-MH` is 422. **Built** (no migration) |
+| L.2 | Markets: each brand's markets (name, places, language, currency), a "Where you sell" page | S | L.1, H.6.1 | a market's language is one of the brand's languages |
+| L.3 | Market versions: a language version may be for a market, with its prices written in the market's currency (check `prices_set@1`: every price of the original swapped for one in the market's currency, no other figure changed); Studio "Other languages" panel (H.6.4) | M | L.2, H.6.2 | a version that keeps a rupee price for a dirham market fails its checks |
+| L.4 | `d4.translator`: drafts a market version (regional idiom, the glossary kept); a person approves | M | L.3, live eval | eval at least 80% |
+| L.5 | Ads from a market: a draft for a market version starts with the market's places and language | S | L.1, L.3 | browser test |
+| L.6 | Landing page and story video show the local reach (landing and film threads) | S | L.1–L.5 merged | owner's review |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

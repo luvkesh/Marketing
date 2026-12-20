@@ -6,6 +6,7 @@ float."""
 
 import json
 from collections.abc import AsyncIterator, Callable
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -555,6 +556,40 @@ def test_meta_targeting_round_trips_and_refuses_what_it_cannot_read() -> None:
     assert meta.image_hashes(body.encode()) == ("abc123",)
 
 
+def test_places_are_countries_states_and_cities_without_overlaps() -> None:
+    read = ads.read_audience({"locations": ["in-tn", "IN-MH / pune", "ae", "IN-MH/Pune"]})
+    assert read.locations == ("AE", "IN-MH/pune", "IN-TN")
+    for bad in (["IN", "IN-TN"], ["IN-MH", "IN-MH/Pune"], ["IN-ZZ"], ["Pune"], ["IN-MH/"]):
+        with pytest.raises(PermanentError):
+            ads.read_audience({"locations": bad})
+    countries_only = replace(SimulatedGoogleAds.rules, audience_fields=frozenset({"locations"}))
+    assert ads.audience_refusals(countries_only, ads.Audience(("IN-TN",), 18, 65)) == [
+        "Simulated Google Ads ad groups take no states or cities here"
+    ]
+    assert ads.audience_refusals(countries_only, ads.Audience(("IN",), 18, 65)) == []
+
+
+def test_meta_targets_states_and_cities_by_its_location_keys() -> None:
+    audience = ads.Audience(("AE", "IN-MH/Pune", "IN-TN"), 18, 65)
+    keys = {"IN-TN": "1728", "IN-MH/Pune": "2299470"}
+    spec = meta.targeting(audience, {}, keys)
+    assert spec["geo_locations"] == {
+        "countries": ["AE"],
+        "regions": [{"key": "1728"}],
+        "cities": [{"key": "2299470"}],
+    }
+    assert meta.audience_of(spec, {}, keys) == audience
+    # Meta's read-back names its places; a radius is more than the product reads.
+    named = {"countries": ["AE"], "regions": [{"key": "1728", "name": "Tamil Nadu"}]}
+    named["cities"] = [{"key": "2299470", "name": "Pune", "region_id": 1735}]
+    assert meta.audience_of({"geo_locations": named}, {}, keys) == audience
+    radius = {"countries": ["AE"], "cities": [{"key": "2299470", "radius": 25}]}
+    with pytest.raises(PermanentError):
+        meta.audience_of({"geo_locations": radius}, {}, keys)
+    with pytest.raises(PermanentError, match="no location for IN-TN"):
+        meta.targeting(audience, {}, {"IN-MH/Pune": "2299470"})
+
+
 def test_google_ages_are_its_ranges() -> None:
     assert google.excluded_ages(25, 44) == (
         "AGE_RANGE_18_24",
@@ -568,9 +603,10 @@ def test_google_ages_are_its_ranges() -> None:
         google._ages({"AGE_RANGE_25_34"})
 
 
+@pytest.mark.parametrize("local", [False, True], ids=["countries", "states-and-cities"])
 @pytest.mark.parametrize("make", TWINS)
 async def test_ad_groups_are_made_paused_and_turned_on_with_the_campaign(
-    make: Callable[[], _SimulatedAds],
+    make: Callable[[], _SimulatedAds], local: bool
 ) -> None:
     twin, _ = twin_at(make)
     acct = account(f"ads-{uuid7()}")
@@ -581,6 +617,8 @@ async def test_ad_groups_are_made_paused_and_turned_on_with_the_campaign(
     payload = ad_campaign(twin.rules, "k1", budget, first, first + timedelta(days=9), ZONE, "INR")
     payload["objective"] = objective
     audience = {"locations": ["IN"], "age_min": 25, "age_max": 44, "genders": ["female"]}
+    if local:
+        audience["locations"] = ["AE", "IN-TN", "IN-MH/Pune", "IN-KA/Bengaluru"]
     with_groups(payload, "k1", audience, with_ad)
     made = await twin.execute(acct, approved(ads.CREATE, key="k1", **payload))
     assert made.status == "succeeded", made.error

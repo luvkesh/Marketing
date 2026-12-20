@@ -11674,6 +11674,8 @@ export interface components {
              * @description May be approved together with others: it moves no money and waits only because of the autonomy level. Decided in code (AUTONOMY_POLICY.md section 9).
              */
             low_risk: boolean;
+            /** @description For an approved request: what became of it. Null otherwise. */
+            outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
             /** Required Permission */
@@ -11684,6 +11686,25 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /**
+         * ApprovalOutcomeOut
+         * @description What became of an approved request. ``done`` means the platform confirmed it;
+         *     ``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has
+         *     not been carried out yet.
+         */
+        ApprovalOutcomeOut: {
+            /** Detail */
+            detail: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Platform Ref */
+            platform_ref: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {
@@ -13452,6 +13473,8 @@ export interface components {
             limit_minor: number;
             /** Name */
             name: string;
+            /** @description How fast the current window is being used, as of today in the budget's time zone; none without a current window. */
+            pace?: components["schemas"]["PaceOut"] | null;
             /** Period */
             period: string;
             /** Protected */
@@ -21326,6 +21349,56 @@ export interface components {
             realm: "live" | "demo" | "test";
             /** Time Zone */
             time_zone: string;
+        };
+        /**
+         * PaceOut
+         * @description A straight-line forecast from what is used so far: never a measured number.
+         */
+        PaceOut: {
+            /**
+             * Classification
+             * @default forecast
+             * @constant
+             */
+            classification: "forecast";
+            /**
+             * Daily Rate Minor
+             * @description Used so far for each day gone.
+             */
+            daily_rate_minor: number | null;
+            /**
+             * Days Elapsed
+             * @description Days of the window gone, today included.
+             */
+            days_elapsed: number;
+            /** Days Total */
+            days_total: number;
+            /**
+             * Projected Used Minor
+             * @description What is used by the window's last day at this rate.
+             */
+            projected_used_minor: number | null;
+            /**
+             * Runs Out On
+             * @description The day the limit is reached at this rate, when before the last day.
+             */
+            runs_out_on: string | null;
+            /**
+             * Status
+             * @description not_started and nothing_used carry no forecast; runs_out_early names the day; spent means the limit is reached.
+             * @enum {string}
+             */
+            status: "not_started" | "nothing_used" | "on_track" | "runs_out_early" | "spent";
+            /**
+             * Threshold
+             * @description The highest of 50, 80 and 100 reached.
+             */
+            threshold: number | null;
+            /**
+             * Used Percent
+             * @description Whole percent of the limit used, rounded down.
+             */
+            used_percent: number;
         };
         /** PageAccountOut */
         PageAccountOut: {

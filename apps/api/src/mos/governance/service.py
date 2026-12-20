@@ -20,7 +20,7 @@ from mos.budget import exposure as spend
 from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.governance import approvals, autonomy, demotion, policy, policy_store
+from mos.governance import approvals, autonomy, budget_alerts, demotion, policy, policy_store
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
@@ -621,6 +621,8 @@ async def submit(
     if plan is not None and verdict.decision != "deny":
         waits = approvals.APPROVAL_TTL if verdict.decision == "needs_approval" else timedelta(0)
         held = await ledger.hold(session, ctx, row.id, plan, datetime.now(UTC) + waits + HOLD_TTL)
+        # Half, four fifths or all of a budget now used: its managers are told once.
+        await budget_alerts.after_use(session, ctx, {h.budget_id for h in held})
     else:
         held = []
     await audit.record(

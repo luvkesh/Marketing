@@ -3008,6 +3008,17 @@
             "title": "Low Risk",
             "type": "boolean"
           },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an approved request: what became of it. Null otherwise."
+          },
           "payload_hash": {
             "title": "Payload Hash",
             "type": "string"
@@ -3043,6 +3054,65 @@
           "action_request"
         ],
         "title": "ApprovalOut",
+        "type": "object"
+      },
+      "ApprovalOutcomeOut": {
+        "description": "What became of an approved request. ``done`` means the platform confirmed it;\n``done_unverified`` means it was sent and not yet confirmed; ``waiting`` means it has\nnot been carried out yet.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Ref"
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "running",
+              "done",
+              "done_unverified",
+              "failed",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "finished_at",
+          "platform_ref",
+          "detail"
+        ],
+        "title": "ApprovalOutcomeOut",
         "type": "object"
       },
       "ApproveTogetherIn": {
@@ -7535,6 +7605,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How fast the current window is being used, as of today in the budget's time zone; none without a current window."
           },
           "period": {
             "title": "Period",
@@ -27891,6 +27972,104 @@
           "notes"
         ],
         "title": "OverviewOut",
+        "type": "object"
+      },
+      "PaceOut": {
+        "description": "A straight-line forecast from what is used so far: never a measured number.",
+        "properties": {
+          "classification": {
+            "const": "forecast",
+            "default": "forecast",
+            "title": "Classification",
+            "type": "string"
+          },
+          "daily_rate_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Used so far for each day gone.",
+            "title": "Daily Rate Minor"
+          },
+          "days_elapsed": {
+            "description": "Days of the window gone, today included.",
+            "title": "Days Elapsed",
+            "type": "integer"
+          },
+          "days_total": {
+            "title": "Days Total",
+            "type": "integer"
+          },
+          "projected_used_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is used by the window's last day at this rate.",
+            "title": "Projected Used Minor"
+          },
+          "runs_out_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the limit is reached at this rate, when before the last day.",
+            "title": "Runs Out On"
+          },
+          "status": {
+            "description": "not_started and nothing_used carry no forecast; runs_out_early names the day; spent means the limit is reached.",
+            "enum": [
+              "not_started",
+              "nothing_used",
+              "on_track",
+              "runs_out_early",
+              "spent"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The highest of 50, 80 and 100 reached.",
+            "title": "Threshold"
+          },
+          "used_percent": {
+            "description": "Whole percent of the limit used, rounded down.",
+            "title": "Used Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "days_total",
+          "days_elapsed",
+          "used_percent",
+          "threshold",
+          "daily_rate_minor",
+          "runs_out_on",
+          "projected_used_minor"
+        ],
+        "title": "PaceOut",
         "type": "object"
       },
       "PageAccountOut": {

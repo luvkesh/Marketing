@@ -1,26 +1,52 @@
-import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
-import { ShieldCheck } from "lucide-react";
+import { Badge, Button, Card, Disclosure, Field, InlineAlert, Input, OptionTiles, PageHeader, Segmented, Select } from "@mos/ui";
+import { ArrowRight } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
-import { BEHAVIOUR_LABEL, LEVELS, levelLabel, readProposal, scopeLabel, whereLabel } from "@/lib/autonomy";
-import { actionName, departmentName } from "@/lib/names";
-import { problemState } from "@/lib/form";
-
-import { saveLevel } from "./actions";
+import { LEVEL_ART, actionArt } from "@/lib/art";
+import {
+  BEHAVIOUR_LABEL,
+  CHANNEL_SUGGESTIONS,
+  LEVELS,
+  generalLevel,
+  groupChanges,
+  levelLabel,
+  readProposal,
+  scopeLabel,
+  whereLabel,
+} from "@/lib/autonomy";
 import { brandTimeZone } from "@/lib/brand-time";
+import { problemState } from "@/lib/form";
+import { channelName } from "@/lib/inbox";
+import { actionName, departmentName } from "@/lib/names";
 import { dateOnly } from "@/lib/when";
 
-const MANAGERS = ["owner", "admin"];
+import { saveLevel } from "./actions";
 
-/** A level in plain words, with its number and policy name one hover away. */
-function Level({ level }: { level: number }) {
-  const l = LEVELS[level];
-  if (!l) return <>Level {level}</>;
+const MANAGERS = ["owner", "admin"];
+const LEVEL_NUMBERS = [1, 2, 3, 4, 5] as const;
+
+/** An action with its own picture. */
+function ActionChip({ action }: { action: string }) {
   return (
-    <Term term={l.term} explanation={l.description}>
-      {l.name}
-    </Term>
+    <span className="inline-flex items-center gap-2 text-sm">
+      <Art name={actionArt(action)} size={24} className="shrink-0" />
+      <span>{actionName(action)}</span>
+    </span>
+  );
+}
+
+/** The level's picture, name and one line, side by side. */
+function LevelLine({ level, size = 40 }: { level: number; size?: number }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <Art name={LEVEL_ART[level] ?? "bot"} size={size} className="shrink-0" />
+      <span className="flex min-w-0 flex-col">
+        <span className="font-semibold text-fg">{levelLabel(level)}</span>
+        <span className="text-[13px] text-fg-muted">{LEVELS[level]?.description ?? ""}</span>
+      </span>
+    </span>
   );
 }
 
@@ -71,6 +97,14 @@ export default async function Autonomy({
           action_type: proposal.actionType,
         }
       : null;
+  const general = generalLevel(overview.settings, brand, overview.default_level);
+  const finer = overview.settings.filter(
+    (s) => s.department !== null || s.channel !== null || s.action_type !== null || (s.brand_id !== null && s.brand_id !== brand),
+  );
+  const broadOther = overview.settings.filter((s) => !finer.includes(s));
+  const always = actionTypes.filter((a) => a.always_human).map((a) => a.key);
+  const fine = Boolean(scope?.department || scope?.channel || scope?.action_type);
+  const chosenLevel = scope?.level ?? general.level;
   const preview = scope
     ? await client
         .POST("/api/v1/orgs/{org_id}/governance/autonomy/preview", { ...orgPath, body: scope })
@@ -81,7 +115,7 @@ export default async function Autonomy({
     <>
       <PageHeader
         title="AI permissions"
-        description={`How much the AI may do on its own: for a brand, a department, a channel or one kind of action. Where you set nothing, it is at ${levelLabel(overview.default_level)}. For anything public or to do with money, the most careful setting that applies wins.`}
+        description="How much your AI team does on its own."
       />
       {search.saved ? (
         <div className="mb-4">
@@ -95,210 +129,197 @@ export default async function Autonomy({
           />
         </div>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
-        <div className="flex flex-col gap-4">
-          {preview ? (
-            <Card role="region" aria-label="Preview" className="flex flex-col gap-4">
-              <h2 className="font-medium">Preview: {scope ? levelLabel(scope.level) : ""}</h2>
-              <p className="text-[13px] text-fg-muted">Nothing is saved until you confirm below.</p>
-              {"problem" in preview ? (
-                <InlineAlert tone="danger" title={problemState(preview.problem).error ?? "This change cannot be previewed."} />
-              ) : (
-                <>
-                  <p className="text-sm text-fg-muted">
-                    {scope ? scopeLabel(scope, brandName) : ""}
-                    {preview.found.current_level !== null ? ` · ${levelLabel(preview.found.current_level)} today` : ""}
-                  </p>
-                  {preview.found.changes.length === 0 ? (
-                    <InlineAlert tone="info" title="Nothing would change.">
-                      Other settings already decide these actions, so the AI would work exactly as it does now.
-                    </InlineAlert>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-                          <tr>
-                            <th className="py-2 pr-3 font-medium">Where</th>
-                            <th className="py-2 pr-3 font-medium">Action</th>
-                            <th className="py-2 pr-3 font-medium">Now</th>
-                            <th className="py-2 pr-3 font-medium">After</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {preview.found.changes.map((c) => (
-                            <tr key={`${c.brand_id}-${c.department}-${c.channel}-${c.action_type}`}>
-                              <td className="py-2 pr-3">
-                                {whereLabel(c, brandName, overview.settings)}
-                              </td>
-                              <td className="py-2 pr-3">
-                                {actionName(c.action_type)}
-                              </td>
-                              <td className="py-2 pr-3">
-                                {BEHAVIOUR_LABEL[c.before_behaviour]} (L{c.before})
-                              </td>
-                              <td className="py-2 pr-3">
-                                <span className="flex flex-wrap items-center gap-2">
-                                  {BEHAVIOUR_LABEL[c.after_behaviour]} (L{c.after})
-                                  {c.unlocks ? <Badge tone="warning">Unlocks</Badge> : null}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                  {scope ? (
-                    <ActionForm
-                      action={saveLevel.bind(null, org, brand)}
-                      submitLabel={
-                        preview.found.raises ? `Raise to ${levelLabel(scope.level)}` : `Change to ${levelLabel(scope.level)}`
-                      }
-                    >
-                      <input type="hidden" name="level" value={scope.level} />
-                      <input type="hidden" name="brand_id" value={scope.brand_id ?? ""} />
-                      <input type="hidden" name="department" value={scope.department ?? ""} />
-                      <input type="hidden" name="channel" value={scope.channel ?? ""} />
-                      <input type="hidden" name="action_type" value={scope.action_type ?? ""} />
-                      <input type="hidden" name="preview_hash" value={preview.found.preview_hash} />
-                      <input type="hidden" name="raises" value={preview.found.raises ? "1" : "0"} />
-                      <Field id="reason" label="Reason" hint="Kept with the change, so the team knows why.">
-                        <Input id="reason" name="reason" required minLength={3} maxLength={500} />
-                      </Field>
-                      {preview.found.raises ? (
-                        <label className="flex items-start gap-2 text-sm">
-                          <input type="checkbox" name="acknowledge" className="mt-1" required />
-                          <span>
-                            I have read what this unlocks: the AI will do these actions with less checking by a person.
-                            Raising also asks me to confirm it&apos;s me with my sign-in code.
-                          </span>
-                        </label>
-                      ) : null}
-                    </ActionForm>
-                  ) : null}
-                </>
-              )}
-            </Card>
-          ) : null}
-          {proposal && "problem" in proposal ? <InlineAlert tone="warning" title={proposal.problem} /> : null}
-          <Card role="region" aria-label="Current levels" className="overflow-x-auto p-0">
-            <h2 className="px-4 pt-4 font-medium">Current levels</h2>
-            {overview.settings.length === 0 ? (
-              <EmptyState
-                icon={ShieldCheck}
-                title={`Nothing set yet: the AI is at ${levelLabel(overview.default_level)} everywhere`}
-              >
-                Change a level when you are ready to let it do more.
-              </EmptyState>
+      <div className="flex max-w-4xl flex-col gap-6">
+        <Card role="region" aria-label="Right now" className="flex flex-col gap-4">
+          <h2 className="text-[13px] font-medium text-fg-muted">Right now for {brandName(brand) ?? "this brand"}</h2>
+          <LevelLine level={general.level} size={56} />
+          {finer.length ? <p className="text-[13px] text-fg-muted">Some work has its own choice, listed below.</p> : null}
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[13px] font-medium text-fg-muted">Always asks you first</h3>
+            <ul aria-label="Always asks you first" className="flex flex-wrap gap-x-5 gap-y-2">
+              {always.map((key) => (
+                <li key={key}>
+                  <ActionChip action={key} />
+                </li>
+              ))}
+              <li>
+                <span className="inline-flex items-center gap-2 text-sm">
+                  <Art name="shield-check" size={24} className="shrink-0" />
+                  <span>Change these permissions</span>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </Card>
+
+        {preview ? (
+          <Card role="region" aria-label="Preview" className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              {scope ? <Art name={LEVEL_ART[scope.level] ?? "bot"} size={40} className="shrink-0" /> : null}
+              <div className="flex min-w-0 flex-col">
+                <h2 className="font-medium">Check, then save: {scope ? levelLabel(scope.level) : ""}</h2>
+                <p className="text-[13px] text-fg-muted">{scope ? scopeLabel(scope, brandName) : ""}</p>
+              </div>
+            </div>
+            {"problem" in preview ? (
+              <InlineAlert tone="danger" title={problemState(preview.problem).error ?? "This change cannot be checked."} />
             ) : (
-              <table className="mt-3 w-full text-sm">
-                <thead className="border-y border-border text-left text-[13px] text-fg-muted">
-                  <tr>
-                    <th className="px-4 py-2 font-medium">Applies to</th>
-                    <th className="px-4 py-2 font-medium">Level</th>
-                    <th className="px-4 py-2 font-medium">Reason</th>
-                    <th className="px-4 py-2 font-medium">Since</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {overview.settings.map((s) => (
-                    <tr key={s.id}>
-                      <td className="px-4 py-2">{scopeLabel(s, brandName)}</td>
-                      <td className="px-4 py-2 whitespace-nowrap">
-                        <Level level={s.level} /> (L{s.level})
-                      </td>
-                      <td className="px-4 py-2 text-fg-muted">{s.reason ?? ""}</td>
-                      <td className="px-4 py-2 whitespace-nowrap">{when(s.created_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <>
+                {preview.found.changes.length === 0 ? (
+                  <InlineAlert tone="info" title="Nothing would change." />
+                ) : (
+                  <ul aria-label="What changes" className="flex flex-col divide-y divide-border/60">
+                    {groupChanges(preview.found.changes, (c) => whereLabel(c, brandName, overview.settings)).map((g) => (
+                      <li
+                        key={`${g.where}-${g.before}-${g.after}`}
+                        data-testid="change-group"
+                        className="flex flex-col gap-3 py-3 first:pt-0"
+                      >
+                        <span className="flex flex-wrap items-center gap-2 text-sm">
+                          <span className="text-fg-muted">{BEHAVIOUR_LABEL[g.before]}</span>
+                          <ArrowRight aria-label="becomes" className="size-4 text-fg-muted" />
+                          <span className="font-medium">{BEHAVIOUR_LABEL[g.after]}</span>
+                          {g.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
+                          {g.where !== (scope ? scopeLabel(scope, brandName) : "") ? (
+                            <span className="text-[13px] text-fg-muted">· {g.where}</span>
+                          ) : null}
+                        </span>
+                        <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {g.actions.map((a) => (
+                            <li key={a}>
+                              <ActionChip action={a} />
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {scope ? (
+                  <ActionForm
+                    action={saveLevel.bind(null, org, brand)}
+                    submitLabel={`Save: ${levelLabel(scope.level)}`}
+                  >
+                    <input type="hidden" name="level" value={scope.level} />
+                    <input type="hidden" name="brand_id" value={scope.brand_id ?? ""} />
+                    <input type="hidden" name="department" value={scope.department ?? ""} />
+                    <input type="hidden" name="channel" value={scope.channel ?? ""} />
+                    <input type="hidden" name="action_type" value={scope.action_type ?? ""} />
+                    <input type="hidden" name="preview_hash" value={preview.found.preview_hash} />
+                    <input type="hidden" name="raises" value={preview.found.raises ? "1" : "0"} />
+                    <Field id="reason" label="Why the change?">
+                      <Input id="reason" name="reason" required minLength={3} maxLength={500} />
+                    </Field>
+                    {preview.found.raises ? (
+                      <label className="flex items-start gap-2 text-sm">
+                        <input type="checkbox" name="acknowledge" className="mt-1" required />
+                        <span>
+                          I understand: less checking by a person. I&apos;ll confirm with my sign-in code.
+                        </span>
+                      </label>
+                    ) : null}
+                  </ActionForm>
+                ) : null}
+              </>
             )}
           </Card>
-        </div>
-        <div className="flex flex-col gap-4">
-          {canManage ? (
-            <Card>
-              <h2 className="mb-1 font-medium">Change a level</h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
-                You see exactly what changes before anything is saved.
-              </p>
-              <form method="get" action={base} className="flex flex-col gap-3">
-                <input type="hidden" name="preview" value="1" />
-                <Field id="scope" label="Applies to">
-                  <Select id="scope" name="scope" defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}>
-                    <option value="brand">This brand ({brandName(brand) ?? "current"})</option>
-                    <option value="organization">All brands</option>
-                  </Select>
-                </Field>
-                <Field id="department" label="Department">
-                  <Select id="department" name="department" defaultValue={scope?.department ?? ""}>
-                    <option value="">Every department</option>
-                    {departments.map((d) => (
-                      <option key={d} value={d}>
-                        {departmentName(d)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <details
-                  open={Boolean(scope?.channel || scope?.action_type)}
-                  className="group"
-                >
-                  <summary className="cursor-pointer text-sm font-medium text-accent">
-                    Only one channel or kind of action (optional)
-                  </summary>
-                  <div className="mt-3 flex flex-col gap-3">
-                    <Field id="channel" label="Channel" hint="For example instagram. Empty means every channel.">
-                      <Input id="channel" name="channel" defaultValue={scope?.channel ?? ""} />
-                    </Field>
-                    <Field id="action_type" label="Action">
-                      <Select id="action_type" name="action_type" defaultValue={scope?.action_type ?? ""}>
-                        <option value="">Every action</option>
-                        {delegable.map((a) => (
-                          <option key={a.key} value={a.key}>
-                            {actionName(a.key)}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                  </div>
-                </details>
-                <Field id="level" label="Level">
-                  <Select id="level" name="level" defaultValue={String(scope?.level ?? 2)}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <option key={n} value={n}>
-                        {levelLabel(n)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Button type="submit" variant="secondary">
-                  Preview
-                </Button>
-                <p className="text-[12px] text-fg-muted">Preview shows what changes. Nothing is saved yet.</p>
-              </form>
-            </Card>
-          ) : null}
-          <Card role="region" aria-label="Levels">
-            <h2 className="mb-3 font-medium">What each level means</h2>
-            <dl className="flex flex-col gap-2 text-sm">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <div key={n} className="flex gap-3">
-                  <dt className="w-8 shrink-0 font-mono text-[12px] leading-5 text-fg-muted">L{n}</dt>
-                  <dd>
-                    <span className="font-medium">{LEVELS[n]!.name}</span>
-                    <span className="block text-[13px] text-fg-muted">{LEVELS[n]!.description}</span>
-                  </dd>
+        ) : null}
+        {proposal && "problem" in proposal ? <InlineAlert tone="warning" title={proposal.problem} /> : null}
+
+        {canManage ? (
+          <section aria-labelledby="change-title" className="flex flex-col gap-4">
+            <div>
+              <h2 id="change-title" className="text-[17px] font-semibold tracking-tight">
+                Change it
+              </h2>
+              <p className="text-[13px] text-fg-muted">Pick one. You see what changes before anything is saved.</p>
+            </div>
+            <form method="get" action={base} className="flex flex-col gap-5">
+              <input type="hidden" name="preview" value="1" />
+              <OptionTiles
+                name="level"
+                legend="How much may your AI team do on its own?"
+                hideLegend
+                defaultValue={String(chosenLevel)}
+                options={LEVEL_NUMBERS.map((n) => ({
+                  value: String(n),
+                  label: LEVELS[n]!.name,
+                  hint: LEVELS[n]!.description,
+                  icon: <Art name={LEVEL_ART[n] ?? "bot"} size={44} />,
+                }))}
+              />
+              <Segmented
+                name="scope"
+                legend="For"
+                defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}
+                options={[
+                  { value: "brand", label: `This brand (${brandName(brand) ?? "current"})` },
+                  { value: "organization", label: "All brands" },
+                ]}
+              />
+              <Disclosure label="Only for some work (optional)" openLabel="Hide" defaultOpen={fine} keepMounted>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <Field id="department" label="Kind of work">
+                    <Select id="department" name="department" defaultValue={scope?.department ?? ""}>
+                      <option value="">All work</option>
+                      {departments.map((d) => (
+                        <option key={d} value={d}>
+                          {departmentName(d)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="channel" label="Channel">
+                    <Input id="channel" name="channel" list="channel-list" placeholder="Every channel" defaultValue={scope?.channel ?? ""} />
+                    <datalist id="channel-list">
+                      {CHANNEL_SUGGESTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {channelName(c)}
+                        </option>
+                      ))}
+                    </datalist>
+                  </Field>
+                  <Field id="action_type" label="One action">
+                    <Select id="action_type" name="action_type" defaultValue={scope?.action_type ?? ""}>
+                      <option value="">Every action</option>
+                      {delegable.map((a) => (
+                        <option key={a.key} value={a.key}>
+                          {actionName(a.key)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
                 </div>
+              </Disclosure>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit">See what changes</Button>
+                <span className="text-[12px] text-fg-muted">Nothing is saved yet.</span>
+              </div>
+            </form>
+          </section>
+        ) : null}
+
+        {overview.settings.length ? (
+          <Card role="region" aria-label="Current levels" className="flex flex-col gap-2">
+            <h2 className="font-medium">Your choices so far</h2>
+            <ul className="flex flex-col divide-y divide-border/60">
+              {[...broadOther, ...finer].map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Art name={LEVEL_ART[s.level] ?? "bot"} size={32} className="shrink-0" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-medium">{scopeLabel(s, brandName)}</span>
+                      <span className="text-[13px] text-fg-muted">
+                        {[s.reason, `since ${when(s.created_at)}`].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="font-semibold">{levelLabel(s.level)}</span>
+                </li>
               ))}
-            </dl>
-            <p className="mt-3 text-[13px] text-fg-muted">
-              Always a person, at every level: {actionTypes.filter((a) => a.always_human).map((a) => actionName(a.key)).join(", ") || "none"},
-              and changing these controls.
-            </p>
+            </ul>
           </Card>
-        </div>
+        ) : null}
       </div>
     </>
   );

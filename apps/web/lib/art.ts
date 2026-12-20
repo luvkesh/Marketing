@@ -185,6 +185,84 @@ export const CONDITION_ART: Record<string, ArtName> = {
   number_above: "chart-column",
 };
 
+/** The picture on each AI permission level's tile (AI controls, AI permissions). */
+export const LEVEL_ART: Record<number, ArtName> = {
+  1: "lightbulb",
+  2: "notebook-pen",
+  3: "handshake",
+  4: "bot",
+  5: "rocket",
+};
+
+/** The picture beside each action the AI may ask for (AI permissions), by its key. */
+export const ACTION_ART: Record<string, ArtName> = {
+  "content.publish": "megaphone",
+  "content.edit_published": "notebook-pen",
+  "content.delete": "archive",
+  "content.listing_post": "building",
+  "content.listing_hours": "alarm-clock",
+  "content.listing_photo": "images",
+  "community.reply": "message-circle",
+  "community.hide_comment": "shield-check",
+  "community.review_reply": "star",
+  "community.external_reply": "messages-square",
+  "email.send": "mail",
+  "email.test_send": "mail",
+  "email.approval_digest": "inbox",
+  "whatsapp.broadcast": "smartphone",
+  "whatsapp.template_submit": "badge-check",
+  "whatsapp.reply": "message-quote",
+  "website.content_update": "paintbrush",
+  "website.publish_new_page": "globe",
+  "website.sitemap_submit": "search",
+  "website.indexnow_notify": "bell",
+  "ads.create_campaign": "rocket",
+  "ads.pause": "circle-pause",
+  "ads.resume": "trending-up",
+  "ads.budget_change": "coins",
+  "ads.creative_swap": "palette",
+  "ads.audience_change": "users",
+  "experiment.start": "flask-conical",
+  "strategy.revise": "compass",
+  "calendar.revise_future": "calendar",
+  "calendar.plan_month": "calendar",
+  "integration.connect": "plug",
+  "integration.revoke": "key",
+  "integration.crm_sync": "contact",
+};
+
+/** An action's picture; an action added later shows sparkles. */
+export const actionArt = (key: string): ArtName => ACTION_ART[key] ?? "sparkles";
+
+/** The picture on each quality check of a draft or a site change, by the check's key. */
+export const CHECK_ART: Record<string, ArtName> = {
+  prohibited_terms: "shield-check",
+  claims_usable: "badge-check",
+  figures_from_claims: "chart-column",
+  format_limits: "clipboard-list",
+  assets_usable: "images",
+  disclosures_present: "scroll-text",
+  licences_valid: "key",
+  text_contrast: "palette",
+  logo_present: "star",
+  adaptation_mode: "messages-square",
+  html_allowed: "notebook-pen",
+  links_safe: "plug",
+  one_h1: "list-checks",
+  images_alt: "images",
+  canonical_same_site: "globe",
+  meta_lengths: "search",
+  not_near_duplicate: "library",
+  not_cannibalizing: "target",
+  trend_quota: "flame",
+};
+
+/** A check's picture: the AI review shows sparkles; an unknown check shows a tick list. */
+export function checkArt(check: { check: string; verdict?: string | null }): ArtName {
+  if (check.verdict) return "sparkles";
+  return CHECK_ART[check.check] ?? "list-checks";
+}
+
 /** The picture on each "how often" pill of a scheduled task. */
 export const CADENCE_ART: Record<string, ArtName> = {
   daily: "alarm-clock",

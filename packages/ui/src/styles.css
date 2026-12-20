@@ -4,6 +4,8 @@
  * Enter/exit animations come from tw-animate-css (MIT), as shadcn/ui uses them.
  */
 @import "tw-animate-css";
+@import "./css/app.css";
+@import "./css/calendar.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */
@@ -152,7 +154,9 @@
   --color-info: var(--mos-info);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);
-  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Sora Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat Variable", "Bradley Hand", cursive;
+  --font-premium: "Instrument Serif", "New York", Georgia, serif;
   --font-mono: ui-monospace, "JetBrains Mono", monospace;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -216,6 +220,30 @@
   h3 {
     letter-spacing: -0.018em;
   }
+}
+
+/* The three type voices. Sora is everywhere (the body default); `mos-hand`
+   is Caveat, handwriting for a word or two worth circling; `mos-premium` is
+   Instrument Serif, for titles that should feel premium. Fonts are
+   self-hosted (Fontsource, OFL) and loaded once in the app's root layout. */
+.mos-hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.6em;
+  line-height: 0.8;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background-image: linear-gradient(transparent 62%, rgb(212 167 58 / 0.32) 62%, rgb(212 167 58 / 0.32) 92%, transparent 92%);
+  padding-inline: 0.12em;
+}
+.mos-premium {
+  font-family: var(--font-premium);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.mos-premium em,
+em.mos-premium {
+  font-style: italic;
 }
 
 /* Frosted bars: the app's top bar and menu. */

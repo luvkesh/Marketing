@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <div data-slot="page-header" className="mos-glass mb-8 flex flex-wrap items-center justify-between gap-4 p-6 sm:px-8 sm:py-7">
       <div className="flex min-w-0 items-center gap-5">
-        {/* Empty unless the app gives the page a picture (--page-art); see apps/web globals.css. */}
+        {/* Empty unless the app gives the page a picture (--page-art); see css/app.css. */}
         <span data-slot="page-art" aria-hidden="true" />
         <div className="min-w-0">
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>

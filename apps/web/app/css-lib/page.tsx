@@ -132,7 +132,7 @@ export default function CssLibrary() {
           </p>
         </Card>
 
-        <Section id="font" title="Font" intro="Geist, a clean modern typeface, for everything; numbers line up in columns.">
+        <Section id="font" title="Font" intro="Three voices: Sora, a modern sans with a light touch of the future, for everything; Caveat handwriting to circle a word; Instrument Serif where it should feel premium.">
           <Card className="flex flex-col gap-3">
             {TYPE.map(([cls, label]) => (
               <div key={label} className="flex flex-wrap items-baseline justify-between gap-3">
@@ -140,7 +140,21 @@ export default function CssLibrary() {
                 <code className="font-mono text-[12px] text-fg-muted">{label}</code>
               </div>
             ))}
-            <Code>{`font-family: var(--font-sans); /* "Geist Variable", then the device's own */`}</Code>
+            <div className="mt-2 grid gap-3 border-t border-border/60 pt-4 sm:grid-cols-2">
+              <div>
+                <p className="text-lg">
+                  Your posts went out <span className="mos-hand">on time</span>, every day.
+                </p>
+                <code className="font-mono text-[12px] text-fg-muted">mos-hand · Caveat, for a word or two</code>
+              </div>
+              <div>
+                <p className="mos-premium text-[2rem] leading-tight">
+                  Marketing, <em>handled</em>.
+                </p>
+                <code className="font-mono text-[12px] text-fg-muted">mos-premium · Instrument Serif, titles only</code>
+              </div>
+            </div>
+            <Code>{`font-family: var(--font-sans);    /* Sora, then the device's own */\n<span className="mos-hand">on time</span>    /* var(--font-hand) */\n<h1 className="mos-premium">…</h1>          /* var(--font-premium) */`}</Code>
           </Card>
         </Section>
 

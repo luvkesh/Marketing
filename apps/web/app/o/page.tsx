@@ -37,12 +37,21 @@ export default async function Organizations({
       <div className={`w-full ${first ? "max-w-[34rem]" : "max-w-[44rem]"}`}>
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Art name={first ? "sprout" : "building"} size={104} eager className="art-float" />
-          <h1 className="text-[2rem] leading-tight font-semibold tracking-tight text-balance sm:text-[2.25rem]">
-            {first ? `Welcome to ${SITE_NAME}` : "Your businesses"}
+          <h1 className="mos-premium text-[2.5rem] leading-[1.1] text-balance sm:text-[2.875rem]">
+            {first ? (
+              <>
+                Welcome to <em>{SITE_NAME}</em>
+              </>
+            ) : (
+              "Your businesses"
+            )}
           </h1>
           <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
             {first
-              ? "Name your business and your AI marketing team moves in. A few short setup steps come next."
+              ? <>
+                  Name your business and your AI marketing team <span className="mos-hand">moves in</span>. A few
+                  short setup steps come next.
+                </>
               : "Open one to pick up where you left off, or add another."}
           </p>
         </div>

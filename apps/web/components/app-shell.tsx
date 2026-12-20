@@ -106,7 +106,7 @@ export function AppShell({
   const org = `/o/${base.split("/")[2] ?? ""}`;
   const others = brands.filter((b) => b.id !== brand.id);
   const waitingText = waitingLabel(waiting);
-  // The page's 3D picture, shown beside its title and in its empty states (globals.css).
+  // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
 
   const brandBlock = (narrow: boolean) => (

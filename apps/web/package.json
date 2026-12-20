@@ -12,7 +12,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@mos/api-client": "workspace:^",
     "@mos/ui": "workspace:^",
     "jose": "^6.3.1",

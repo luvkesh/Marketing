@@ -1,4 +1,7 @@
-import "@fontsource-variable/geist";
+import "@fontsource-variable/sora";
+import "@fontsource-variable/caveat";
+import "@fontsource/instrument-serif";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";

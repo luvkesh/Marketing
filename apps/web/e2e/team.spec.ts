@@ -59,12 +59,17 @@ test("team: invite someone, they accept with the link, then get their own role o
   // The Super Admin makes a role of their own with just the content rights...
   await owner.getByRole("link", { name: "Roles and rights" }).click();
   await expect(owner.getByRole("heading", { name: "Roles and rights" })).toBeVisible();
-  const matrix = owner.getByRole("region", { name: "What each role can do" });
-  await expect(matrix.getByRole("columnheader", { name: "Super Admin" })).toBeVisible();
-  await expect(matrix.getByRole("row", { name: /Delete the account/ }).getByText("Super Admin only")).toBeVisible();
+  const account = owner.getByRole("region", { name: "Account", exact: true });
+  await expect(account.getByRole("columnheader", { name: "Super Admin" })).toBeVisible();
+  await expect(account.getByRole("row", { name: /Delete the account/ }).getByText("Super Admin only")).toBeVisible();
   const make = owner.getByRole("region", { name: "Make a role" });
-  await make.getByLabel("Name").fill("Content writer");
+  // A starting point ticks its rights and names the role; the person adjusts from there.
+  await expect(make.getByLabel("Name it")).toHaveValue("Content writer");
+  await make.getByText("Start from scratch").click();
+  await expect(make.getByLabel("Name it")).toHaveValue("");
+  await make.getByLabel("Name it").fill("Content writer");
   await make.getByText("Make posts, pictures and videos").click();
+  await expect(make.getByText("Content writer can do 7 things.")).toBeVisible();
   await make.getByRole("button", { name: "Make role" }).click();
   await expect(owner.getByText("Role made. You can give it to people on the Team page.")).toBeVisible();
   const made = owner.getByRole("listitem", { name: "Content writer" });

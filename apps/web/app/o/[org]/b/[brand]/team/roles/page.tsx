@@ -1,7 +1,9 @@
-import { Badge, buttonVariants, Card, ChipChoice, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, buttonVariants, Card, Disclosure, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
+import { RoleBuilder } from "@/components/role-builder";
 import { api, data } from "@/lib/api";
 import { canGive, myRights, RIGHT_GROUPS, rightLabel, roleLabel, ROLES, teamMessage } from "@/lib/team";
 
@@ -38,21 +40,14 @@ export default async function Roles({
   const active = roleList.custom.filter((r) => r.status === "active");
   const retired = roleList.custom.filter((r) => r.status !== "active");
 
-  /** The rights tick boxes, by group. Rights you do not hold, or only Super Admins hold, are shown greyed. */
-  const rightsPicker = (chosen: readonly string[], prefix: string) =>
-    RIGHT_GROUPS.map((g) => (
-      <ChipChoice
-        key={`${prefix}-${g.title}`}
-        name="right"
-        legend={g.title}
-        defaultValue={chosen}
-        options={g.rights.map((r) => ({
-          value: r.key,
-          label: r.label,
-          disabled: !grantable.has(r.key) || !rights.has(r.key),
-        }))}
-      />
-    ));
+  // Rights this person may put in a role, and the rights that make a role need a second factor
+  // to give: held by Super Admin, admin or approver and by no other built-in role.
+  const givable = [...grantable].filter((r) => rights.has(r));
+  const privilegedRoles = new Set(["owner", "admin", "approver"]);
+  const heldBy = (inside: boolean) =>
+    new Set(roleList.built_in.filter((r) => privilegedRoles.has(r.name) === inside).flatMap((r) => r.permissions));
+  const others = heldBy(false);
+  const privileged = [...heldBy(true)].filter((r) => !others.has(r));
 
   return (
     <>
@@ -68,52 +63,56 @@ export default async function Roles({
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
 
-        <Card className="overflow-x-auto p-0" role="region" aria-label="What each role can do" tabIndex={0}>
-          <table className="w-full text-sm">
-            <caption className="px-4 pt-3 text-left font-medium">What each role can do</caption>
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-              <tr>
-                <th className="px-4 py-2 font-medium">Right</th>
-                {roleList.built_in.map((r) => (
-                  <th key={r.name} className="px-3 py-2 text-center font-medium">
-                    {roleLabel(r.name)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            {RIGHT_GROUPS.map((g) => (
-              <tbody key={g.title} className="divide-y divide-border">
-                <tr>
-                  <th colSpan={roleList.built_in.length + 1} className="px-4 pt-3 pb-1 text-left text-[13px] font-medium text-fg-muted">
-                    {g.title}
-                  </th>
-                </tr>
-                {g.rights.map((right) => (
-                  <tr key={right.key}>
-                    <td className="px-4 py-1.5">
-                      {right.label}
-                      {grantable.has(right.key) ? null : (
-                        <>
-                          {" "}
-                          <Badge tone="warning">Super Admin only</Badge>
-                        </>
-                      )}
-                    </td>
-                    {roleList.built_in.map((r) => {
-                      const has = r.permissions.includes(right.key);
-                      return (
-                        <td key={r.name} className="px-3 py-1.5 text-center">
-                          <span aria-hidden="true">{has ? "✓" : "–"}</span>
-                          <span className="sr-only">{has ? "Yes" : "No"}</span>
-                        </td>
-                      );
-                    })}
+        <section aria-label="What each role can do" className="flex flex-col gap-3">
+          <h2 className="font-medium">What each role can do</h2>
+          {RIGHT_GROUPS.map((g) => (
+            <Card key={g.title} className="overflow-x-auto p-0" role="region" aria-label={g.title} tabIndex={0}>
+              <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                <Art name={g.art} size={36} />
+                <div>
+                  <h3 className="font-semibold">{g.title}</h3>
+                  <p className="text-[13px] text-fg-muted">{g.about}</p>
+                </div>
+              </div>
+              <table className="w-full text-sm">
+                <thead className="text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="w-1/3 px-4 py-2 font-medium">Right</th>
+                    {roleList.built_in.map((r) => (
+                      <th key={r.name} className="px-3 py-2 text-center font-medium">
+                        {roleLabel(r.name)}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        </Card>
+                </thead>
+                <tbody>
+                  {g.rights.map((right) => (
+                    <tr key={right.key}>
+                      <td className="px-4 py-1.5">
+                        <span className="flex items-center gap-2">
+                          <Art name={right.art} size={24} />
+                          <span>{right.label}</span>
+                          {grantable.has(right.key) ? null : <Badge tone="warning">Super Admin only</Badge>}
+                        </span>
+                      </td>
+                      {roleList.built_in.map((r) => {
+                        const has = r.permissions.includes(right.key);
+                        return (
+                          <td key={r.name} className="px-3 py-1.5 text-center">
+                            <span aria-hidden="true" className={has ? "font-semibold text-success" : "text-fg-muted"}>
+                              {has ? "✓" : "–"}
+                            </span>
+                            <span className="sr-only">{has ? "Yes" : "No"}</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          ))}
+        </section>
         <p className="text-[13px] text-fg-muted">
           {ROLES.map((r) => `${r.label}: ${r.hint}`).join(" ")}
         </p>
@@ -145,10 +144,14 @@ export default async function Roles({
                             submitLabel="Save role"
                             className="mt-2 flex flex-col gap-3"
                           >
-                            <Field id={`name-${r.id}`} label="Name">
-                              <Input id={`name-${r.id}`} name="name" defaultValue={r.name} maxLength={80} required />
-                            </Field>
-                            {rightsPicker(r.permissions, r.id)}
+                            <RoleBuilder
+                              idPrefix={`role-${r.id}`}
+                              initialName={r.name}
+                              initialRights={r.permissions}
+                              givable={givable}
+                              privileged={privileged}
+                              starters={false}
+                            />
                           </ActionForm>
                         </Disclosure>
                         {count === 0 ? (
@@ -177,14 +180,11 @@ export default async function Roles({
           <Card role="region" aria-label="Make a role" className="flex flex-col gap-3">
             <h2 className="font-medium">Make a role</h2>
             <p className="text-[13px] text-fg-muted">
-              Tick the rights it gives. You can only give rights you have yourself, and some rights stay with the Super
-              Admin. A role that can approve or manage people asks you to confirm it&apos;s you with your second factor.
+              Pick the closest starting point, give it a name, then tap rights on or off. You can only give rights you
+              have yourself; a few stay with the Super Admin.
             </p>
-            <ActionForm action={createRole.bind(null, org, brand)} submitLabel="Make role" resetOnSuccess>
-              <Field id="role-name" label="Name">
-                <Input id="role-name" name="name" maxLength={80} required placeholder="Content writer" autoComplete="off" />
-              </Field>
-              {rightsPicker(["org.read", "brand.read", "company.read"], "new")}
+            <ActionForm action={createRole.bind(null, org, brand)} submitLabel="Make role">
+              <RoleBuilder idPrefix="new-role" givable={givable} privileged={privileged} />
             </ActionForm>
           </Card>
         ) : (

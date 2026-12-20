@@ -4,6 +4,8 @@
  */
 import type { components } from "@mos/api-client";
 
+import type { ArtName } from "@/lib/art";
+
 export type Member = components["schemas"]["MemberOut"];
 export type Invitation = components["schemas"]["InvitationOut"];
 /** A built-in role. A member may instead hold one of the business's own roles ("custom"). */
@@ -94,89 +96,110 @@ export function teamMessage(done: string | string[] | undefined): string | null 
  * Every right (API permission) in plain words, grouped as the Roles page shows them. The
  * test checks this covers mos.iam.permissions.PERMISSIONS exactly.
  */
-export const RIGHT_GROUPS: readonly { title: string; rights: readonly { key: string; label: string }[] }[] = [
+export type Right = { key: string; label: string; art: ArtName };
+export type RightGroup = { title: string; art: ArtName; about: string; rights: readonly Right[] };
+
+export const RIGHT_GROUPS: readonly RightGroup[] = [
   {
     title: "Account",
+    art: "key",
+    about: "Settings, data and the activity history.",
     rights: [
-      { key: "org.read", label: "See the account" },
-      { key: "org.update", label: "Change account settings" },
-      { key: "org.export", label: "Download all the account's data" },
-      { key: "org.delete", label: "Delete the account" },
-      { key: "audit.read", label: "See the activity history" },
+      { key: "org.read", label: "See the account", art: "house" },
+      { key: "org.update", label: "Change account settings", art: "settings" },
+      { key: "org.export", label: "Download all the account's data", art: "archive" },
+      { key: "org.delete", label: "Delete the account", art: "flame" },
+      { key: "audit.read", label: "See the activity history", art: "history" },
     ],
   },
   {
     title: "People",
+    art: "users",
+    about: "Who is on the team.",
     rights: [
-      { key: "members.read", label: "See the team" },
-      { key: "members.manage", label: "Invite people and change their rights" },
+      { key: "members.read", label: "See the team", art: "users" },
+      { key: "members.manage", label: "Invite people and change their rights", art: "handshake" },
     ],
   },
   {
     title: "Brands and business details",
+    art: "building",
+    about: "What the AI knows about the business.",
     rights: [
-      { key: "brand.read", label: "See brands" },
-      { key: "brand.manage", label: "Add and change brands" },
-      { key: "brand.site_read", label: "Confirm the brand's own website" },
-      { key: "company.read", label: "See business details" },
-      { key: "company.write", label: "Change business details" },
-      { key: "guidelines.write", label: "Change brand guidelines" },
-      { key: "catalog.write", label: "Change products and services" },
-      { key: "audience.write", label: "Change customer groups" },
-      { key: "knowledge.read", label: "See the knowledge library" },
-      { key: "knowledge.write", label: "Change the knowledge library" },
+      { key: "brand.read", label: "See brands", art: "building" },
+      { key: "brand.manage", label: "Add and change brands", art: "sprout" },
+      { key: "brand.site_read", label: "Confirm the brand's own website", art: "globe" },
+      { key: "company.read", label: "See business details", art: "clipboard-list" },
+      { key: "company.write", label: "Change business details", art: "notebook-pen" },
+      { key: "guidelines.write", label: "Change brand guidelines", art: "paintbrush" },
+      { key: "catalog.write", label: "Change products and services", art: "package" },
+      { key: "audience.write", label: "Change customer groups", art: "users" },
+      { key: "knowledge.read", label: "See the knowledge library", art: "library" },
+      { key: "knowledge.write", label: "Change the knowledge library", art: "notebook-pen" },
     ],
   },
   {
     title: "Planning and content",
+    art: "palette",
+    about: "Goals, plans, posts and publishing.",
     rights: [
-      { key: "objectives.write", label: "Set goals" },
-      { key: "planning.write", label: "Plan campaigns and the calendar" },
-      { key: "creative.write", label: "Make posts, pictures and videos" },
-      { key: "actions.execute", label: "Publish and send" },
+      { key: "objectives.write", label: "Set goals", art: "target" },
+      { key: "planning.write", label: "Plan campaigns and the calendar", art: "calendar" },
+      { key: "creative.write", label: "Make posts, pictures and videos", art: "palette" },
+      { key: "actions.execute", label: "Publish and send", art: "rocket" },
     ],
   },
   {
     title: "Approvals",
+    art: "badge-check",
+    about: "Saying yes or no before things go out.",
     rights: [
-      { key: "approvals.decide", label: "Approve or turn down requests" },
-      { key: "content.approve", label: "Approve content" },
-      { key: "strategy.approve", label: "Approve strategies" },
-      { key: "claims.approve", label: "Approve claims in content" },
-      { key: "facts.confirm", label: "Confirm facts" },
+      { key: "approvals.decide", label: "Approve or turn down requests", art: "inbox" },
+      { key: "content.approve", label: "Approve content", art: "badge-check" },
+      { key: "strategy.approve", label: "Approve strategies", art: "compass" },
+      { key: "claims.approve", label: "Approve claims in content", art: "message-quote" },
+      { key: "facts.confirm", label: "Confirm facts", art: "list-checks" },
     ],
   },
   {
     title: "Money and ads",
+    art: "coins",
+    about: "Spending, ads and payments.",
     rights: [
-      { key: "budget.manage", label: "Create and raise budgets" },
-      { key: "ads.manage", label: "Run ads" },
-      { key: "payments.manage", label: "Choose where payments go" },
-      { key: "ingestion_keys.manage", label: "Manage keys for sending orders" },
+      { key: "budget.manage", label: "Create and raise budgets", art: "coins" },
+      { key: "ads.manage", label: "Run ads", art: "megaphone" },
+      { key: "payments.manage", label: "Choose where payments go", art: "wallet" },
+      { key: "ingestion_keys.manage", label: "Manage keys for sending orders", art: "key" },
     ],
   },
   {
     title: "Customers",
+    art: "contact",
+    about: "People's names, emails and phone numbers.",
     rights: [
-      { key: "contacts.read", label: "See contacts" },
-      { key: "contacts.manage", label: "Change contacts" },
-      { key: "contacts.export", label: "Download contacts" },
+      { key: "contacts.read", label: "See contacts", art: "contact" },
+      { key: "contacts.manage", label: "Change contacts", art: "mail" },
+      { key: "contacts.export", label: "Download contacts", art: "archive" },
     ],
   },
   {
     title: "Results and data",
+    art: "trending-up",
+    about: "Numbers, reports and connected apps.",
     rights: [
-      { key: "analytics.read", label: "See results" },
-      { key: "reports.write", label: "Make and change reports" },
-      { key: "data.manage", label: "Manage data sources and uploads" },
-      { key: "integrations.manage", label: "Connect and disconnect apps" },
+      { key: "analytics.read", label: "See results", art: "trending-up" },
+      { key: "reports.write", label: "Make and change reports", art: "chart-column" },
+      { key: "data.manage", label: "Manage data sources and uploads", art: "flask-conical" },
+      { key: "integrations.manage", label: "Connect and disconnect apps", art: "plug" },
     ],
   },
   {
     title: "AI controls",
+    art: "bot",
+    about: "How far the AI may go on its own.",
     rights: [
-      { key: "governance.manage", label: "Change rules and pauses" },
-      { key: "autonomy.manage", label: "Change how much the AI does alone" },
+      { key: "governance.manage", label: "Change rules and pauses", art: "shield-check" },
+      { key: "autonomy.manage", label: "Change how much the AI does alone", art: "bot" },
     ],
   },
 ];
@@ -215,3 +238,55 @@ export function parseRoleChoice(value: string): { role: Role } | { custom_role_i
 export function canGive(rights: readonly string[], mine: ReadonlySet<string>): boolean {
   return rights.every((r) => mine.has(r));
 }
+
+/** What everyone on the team can see: the viewer role's rights. */
+const SEE: readonly string[] = ["org.read", "members.read", "brand.read", "company.read", "knowledge.read", "analytics.read"];
+
+/**
+ * Ready-made starting points for a new role. Picking one ticks its rights; the person then
+ * adds or takes away what they like. None holds a Super Admin-only right.
+ */
+export const ROLE_STARTERS: readonly { id: string; name: string; hint: string; art: ArtName; rights: readonly string[] }[] = [
+  {
+    id: "writer",
+    name: "Content writer",
+    hint: "Makes posts and plans them. Can't publish.",
+    art: "palette",
+    rights: [...SEE, "creative.write", "planning.write", "knowledge.write"],
+  },
+  {
+    id: "social",
+    name: "Social media manager",
+    hint: "Makes, plans and publishes posts.",
+    art: "megaphone",
+    rights: [...SEE, "creative.write", "planning.write", "objectives.write", "actions.execute"],
+  },
+  {
+    id: "ads",
+    name: "Ads manager",
+    hint: "Runs ads and reads the results. No budgets.",
+    art: "target",
+    rights: [...SEE, "ads.manage", "actions.execute", "reports.write"],
+  },
+  {
+    id: "reviewer",
+    name: "Reviewer",
+    hint: "Approves content before it goes out.",
+    art: "badge-check",
+    rights: [...SEE, "approvals.decide", "content.approve", "claims.approve", "facts.confirm"],
+  },
+  {
+    id: "care",
+    name: "Customer care",
+    hint: "Looks after contacts and their messages.",
+    art: "message-circle",
+    rights: [...SEE, "contacts.read", "contacts.manage"],
+  },
+  {
+    id: "blank",
+    name: "Start from scratch",
+    hint: "Only sees things. You add the rest.",
+    art: "sparkles",
+    rights: SEE,
+  },
+];

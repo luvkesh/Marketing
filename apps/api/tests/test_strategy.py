@@ -263,6 +263,14 @@ async def test_periods_and_the_strategies_covering_a_day(
         {"period_start": "2027-03-31", "period_end": "2027-01-01", "title": "x", "summary": "y"},
     )
     assert backwards.json()["code"] == "invalid_period"
+    # A single day is a period too (bug sweep: a one-day sale had no strategy).
+    one_day = await t.call(
+        "marketer",
+        "POST",
+        "/strategies",
+        {"period_start": "2027-02-14", "period_end": "2027-02-14", "title": "Day", "summary": "y"},
+    )
+    assert one_day.status_code == 201, one_day.text
     year, quarter = await t.draft(**YEAR, title="2027"), await t.draft(title="Q1")
     for s in (year, quarter):
         await t.move("marketer", s["id"], "in_review")

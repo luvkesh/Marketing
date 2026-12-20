@@ -3,55 +3,43 @@
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@mos/ui";
 import { RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
-import { guideFor, pickVoice, serverSnapshot, setVoiceGuide, subscribe, voiceSnapshot } from "@/lib/voice-guide";
-
-const noSubscribe = () => () => {};
-const canSpeak = () => "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-const cannotSpeak = () => false;
-
-function speak(text: string): void {
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const lang = document.documentElement.lang === "en" ? "en-IN" : document.documentElement.lang || "en-IN";
-  utterance.lang = lang;
-  const voice = pickVoice(synth.getVoices(), lang);
-  if (voice) utterance.voice = voice;
-  synth.speak(utterance);
-}
+import { guideAudio, guideKeyFor, serverSnapshot, setVoiceGuide, subscribe, voiceSnapshot } from "@/lib/voice-guide";
 
 /**
- * The top bar's voice guide switch (lib/voice-guide.ts). When on, the page's guide is read
- * aloud on arrival and again on request; turning it off stops speech at once. Browsers
- * without speech show the switch disabled, with the reason.
+ * The top bar's voice guide switch (lib/voice-guide.ts). When on, the page's guide recording
+ * plays on arrival and again on request; turning it off stops it at once. Nothing is fetched
+ * while the guide is off.
  */
 export function VoiceGuide({ base }: { base: string }) {
   const pathname = usePathname();
   const on = useSyncExternalStore(subscribe, voiceSnapshot, serverSnapshot) === "1";
-  const supported = useSyncExternalStore(noSubscribe, canSpeak, cannotSpeak);
+  // One element for every page, so a browser that allowed it once keeps allowing it.
+  const audio = useRef<HTMLAudioElement | null>(null);
 
-  const play = useCallback(() => speak(guideFor(pathname, base)), [pathname, base]);
+  const play = useCallback(() => {
+    const el = (audio.current ??= new Audio());
+    el.src = guideAudio(guideKeyFor(pathname, base));
+    // A browser may hold sound back until the person's first click on a freshly loaded
+    // page; "Hear this page's guide again" then plays it.
+    el.play().catch(() => undefined);
+  }, [pathname, base]);
 
-  // Speak on arrival at each page while the guide is on. Some browsers keep speech for
-  // after the person's first click or key press on a freshly loaded page.
   useEffect(() => {
-    if (!on || !supported) return;
+    if (!on) return;
     play();
-    return () => window.speechSynthesis.cancel();
-  }, [on, supported, play]);
+    return () => audio.current?.pause();
+  }, [on, play]);
 
   const toggle = () => {
-    if (on && supported) window.speechSynthesis.cancel();
+    if (on) audio.current?.pause();
     setVoiceGuide(!on);
   };
 
-  const reason = "This browser cannot speak, so the voice guide is unavailable";
-
   return (
     <div className="flex items-center">
-      {on && supported ? (
+      {on ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Hear this page's guide again" onClick={play}>
@@ -63,21 +51,18 @@ export function VoiceGuide({ base }: { base: string }) {
       ) : null}
       <Tooltip>
         <TooltipTrigger asChild>
-          <span tabIndex={supported ? undefined : 0}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={supported ? "Voice guide" : reason}
-              aria-pressed={supported ? on : undefined}
-              disabled={!supported}
-              onClick={toggle}
-            >
-              {on && supported ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-            </Button>
-          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Voice guide"
+            aria-pressed={on}
+            onClick={toggle}
+          >
+            {on ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          </Button>
         </TooltipTrigger>
-        <TooltipContent>{supported ? (on ? "Voice guide is on" : "Voice guide is off") : reason}</TooltipContent>
+        <TooltipContent>{on ? "Voice guide is on" : "Voice guide is off"}</TooltipContent>
       </Tooltip>
     </div>
   );

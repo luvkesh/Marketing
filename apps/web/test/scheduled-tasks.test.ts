@@ -209,6 +209,22 @@ describe("the daily approval digest", () => {
     expect(digestPayload(form("25:00"))).toEqual({ error: "Choose a time of day, such as 09:00." });
   });
 
+  it("asks for the WhatsApp digest by its channel and tells the two apart", () => {
+    const form = new FormData();
+    form.set("time_of_day", "07:15");
+    expect(digestPayload(form, "whatsapp")).toEqual({
+      body: { kind: "approval_digest", cadence: "daily", time_of_day: "07:15", timezone: null, params: { channel: "whatsapp" } },
+    });
+    const tasks = [
+      { kind: "approval_digest", created_by: "me", params: {} },
+      { kind: "approval_digest", created_by: "me", params: { channel: "whatsapp" } },
+      { kind: "approval_digest", created_by: "other", params: { channel: "whatsapp" } },
+    ];
+    expect(myDigest(tasks, "me")).toBe(tasks[0]);
+    expect(myDigest(tasks, "me", "whatsapp")).toBe(tasks[1]);
+    expect(myDigest(tasks.slice(0, 1), "me", "whatsapp")).toBeNull();
+  });
+
   it("finds only the person's own digest", () => {
     const tasks = [
       { kind: "approval_digest", created_by: "other" },

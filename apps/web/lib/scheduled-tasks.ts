@@ -66,7 +66,7 @@ export const KIND_LABEL: Record<KindKey, string> = {
   trend_check: "Rising searches check",
   research_question: "Research question",
   weekly_review: "Weekly marketing review",
-  approval_digest: "Approval digest by email",
+  approval_digest: "Approval digest",
 };
 
 /** The permission each kind needs, in words ("Needs permission to …"). */
@@ -309,19 +309,43 @@ export function taskSettings(
   }
   if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
   if (task.kind === "approval_digest") {
-    return [["Sends", "An email to the person it runs as, only on days when something waits for them"]];
+    return [
+      [
+        "Sends",
+        digestChannel(p) === "whatsapp"
+          ? "A WhatsApp message to the person it runs as, only on days when something waits for them"
+          : "An email to the person it runs as, only on days when something waits for them",
+      ],
+    ];
   }
   return [["Question", typeof p.question === "string" ? p.question : "—"]];
 }
 
+export type DigestChannel = "email" | "whatsapp";
+
 /** The body that turns on a person's daily approval digest at a time of day, or why not. */
-export function digestPayload(form: FormData): { body: TaskIn } | { error: string } {
+export function digestPayload(form: FormData, channel: DigestChannel = "email"): { body: TaskIn } | { error: string } {
   const time = field(form, "time_of_day") || DEFAULT_TIME;
   if (!TIME.test(time)) return { error: "Choose a time of day, such as 09:00." };
-  return { body: { kind: "approval_digest", cadence: "daily", time_of_day: time, timezone: null, params: {} } };
+  // Email is the kind's default, so its schedules keep the empty params they always had.
+  const params = channel === "whatsapp" ? { channel } : {};
+  return { body: { kind: "approval_digest", cadence: "daily", time_of_day: time, timezone: null, params } };
 }
 
-/** The signed-in person's own digest schedule among a brand's tasks, if they have one. */
-export function myDigest<T extends { kind: string; created_by: string }>(tasks: readonly T[], me: string): T | null {
-  return tasks.find((t) => t.kind === "approval_digest" && t.created_by === me) ?? null;
+/** The channel a digest schedule sends on (email when it names none). */
+export function digestChannel(params: unknown): DigestChannel {
+  return typeof params === "object" && params !== null && (params as { channel?: unknown }).channel === "whatsapp"
+    ? "whatsapp"
+    : "email";
+}
+
+/** The signed-in person's own digest schedule on a channel among a brand's tasks, if they have one. */
+export function myDigest<T extends { kind: string; created_by: string; params?: unknown }>(
+  tasks: readonly T[],
+  me: string,
+  channel: DigestChannel = "email",
+): T | null {
+  return (
+    tasks.find((t) => t.kind === "approval_digest" && t.created_by === me && digestChannel(t.params) === channel) ?? null
+  );
 }

@@ -17,6 +17,8 @@ turned into Temporal calls:
   provider (unless another sign-in of the same person uses it) and deletes the sign-in.
 - ``research.capture_requested`` starts ``WebCapture``, which reads the requested web page
   into research once (or records why it could not);
+- ``research.business_draft_requested`` starts ``BusinessDraft``, which has the business
+  profiler write a new business's setup answers from its site.
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -150,6 +152,7 @@ from mos.orchestration.types import (
     AssistantTurnRunRequest,
     BrandScanRequest,
     BudgetStopRequest,
+    BusinessDraftRunRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
     ContentProductionRunRequest,
@@ -194,6 +197,7 @@ from mos.orchestration.workflows import (
     AssistantTurnWorkflow,
     BrandScanWorkflow,
     BudgetStopWorkflow,
+    BusinessDraftWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
@@ -263,6 +267,7 @@ class Relay:
             "research.site_read_requested": self._start_site_read,
             "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
+            "research.business_draft_requested": self._start_business_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
@@ -424,6 +429,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 ProfileDraftWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_business_draft(self, event: OutboxEvent) -> None:
+        request = BusinessDraftRunRequest(org_id=event.organization_id, draft_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                BusinessDraftWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

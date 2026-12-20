@@ -21,14 +21,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
-from mos.connectors.notices import ACTION
+from mos.connectors.notices import ACTION, MAX_BRAND, WHATSAPP_ACTION
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.money import to_decimal
 from mos.governance import approvals
 from mos.governance import service as governance
 from mos.governance.models import ActionRequest, Approval
-from mos.notices.models import ApprovalDigest
+from mos.notices import phone as phones
+from mos.notices.models import CHANNELS, ApprovalDigest
 from mos.outbox import service as outbox
 from mos.tenancy.models import Brand
 
@@ -179,9 +180,15 @@ async def queue(
     *,
     day: date,
     web_url: str,
+    channel: str = "email",
     now: datetime | None = None,
 ) -> ApprovalDigest:
     """Makes the person's digest for the day and asks the gateway to send it.
+
+    By email it lists the requests. On WhatsApp (``channel="whatsapp"``, backlog I.1.4) it
+    is one template message with the count, the brand's name and a button to the list, so
+    it holds no request content; the person must have given their number first (409
+    ``no_number``).
 
     Refused (409) when nothing waits for them (``nothing_waiting``), when the day already
     has its digest (``already_made``), or when the gateway does not allow it
@@ -189,13 +196,15 @@ async def queue(
     with an outbox event; the send step (``send``) runs in the connector worker.
     """
     user_id = _person(ctx)
+    if channel not in CHANNELS:
+        raise ProblemError(422, "validation_failed", f"unknown channel {channel!r}")
     moment = now or datetime.now(UTC)
     made = await session.scalar(
         select(ApprovalDigest.id).where(
             ApprovalDigest.brand_id == brand_id,
             ApprovalDigest.user_id == user_id,
             ApprovalDigest.day == day,
-            ApprovalDigest.channel == "email",
+            ApprovalDigest.channel == channel,
         )
     )
     if made is not None:
@@ -206,24 +215,31 @@ async def queue(
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
+    if channel == "whatsapp" and await phones.mine(session, ctx) is None:
+        raise ProblemError(409, "no_number", "give your WhatsApp number first")
     words = compose(
         brand.name, items, web_url=web_url, org_id=ctx.org_id, brand_id=brand_id, now=moment
+    )
+    ids = [str(i) for i in words.approval_ids]
+    payload: dict[str, Any] = (
+        {"subject": words.subject, "text": words.text}
+        if channel == "email"
+        else {
+            "count": len(ids),
+            "brand": " ".join(brand.name.split())[:MAX_BRAND],
+            "target": f"{ctx.org_id}.{brand_id}",
+        }
     )
     submitted = await governance.submit(
         session,
         ctx,
         governance.ActionRequestIn(
             brand_id=brand_id,
-            action_type=ACTION,
+            action_type=ACTION if channel == "email" else WHATSAPP_ACTION,
             department=DEPARTMENT,
-            channel="email",
-            idempotency_key=f"approval-digest:{brand_id}:{user_id}:{day.isoformat()}:email",
-            payload={
-                "subject": words.subject,
-                "text": words.text,
-                "user_id": str(user_id),
-                "approval_ids": [str(i) for i in words.approval_ids],
-            },
+            channel=channel,
+            idempotency_key=f"approval-digest:{brand_id}:{user_id}:{day.isoformat()}:{channel}",
+            payload={**payload, "user_id": str(user_id), "approval_ids": ids},
         ),
         governance.user_requester(ctx),
         # A digest that itself waited for an approval would be absurd: held means refused.
@@ -238,7 +254,7 @@ async def queue(
         brand_id=brand_id,
         user_id=user_id,
         day=day,
-        channel="email",
+        channel=channel,
         status="queued",
         approval_ids=[str(i) for i in words.approval_ids],
         request_count=len(words.approval_ids),
@@ -250,7 +266,7 @@ async def queue(
     data = {
         "brand_id": str(brand_id),
         "day": day.isoformat(),
-        "channel": "email",
+        "channel": channel,
         "requests": row.request_count,
         "action_request_id": str(asked.id),
     }

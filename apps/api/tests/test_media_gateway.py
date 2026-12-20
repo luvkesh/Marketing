@@ -125,7 +125,9 @@ async def test_the_video_recorder_can_have_the_fake_return_sample_pictures(tmp_p
     )
     with Image.open(io.BytesIO(made.content)) as decoded:
         assert decoded.size == (896, 1120)
-        assert decoded.getpixel((448, 560))[1] > 150  # the longer name won
+        green = decoded.convert("RGB").getpixel((448, 560))
+        assert isinstance(green, tuple)
+        assert green[1] > 150  # the longer name won
     other = await fake.image(FAKE, ImageRequest("Beach at noon", aspect_ratio="4:5"))
     blocks = await FakeMediaProvider().image(
         FAKE, ImageRequest("Beach at noon", aspect_ratio="4:5")

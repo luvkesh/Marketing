@@ -1,11 +1,12 @@
 import { Badge, InlineAlert } from "@mos/ui";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Art } from "@/components/art";
 import { WelcomeFrame } from "@/components/brand-mark";
-import { api, data } from "@/lib/api";
+import { MAX_ACCOUNTS, signInAgainPath } from "@/lib/accounts";
+import { accountDirectory, requireSession, type AccountBusiness } from "@/lib/auth";
 import { initial } from "@/lib/names";
 import { SITE_NAME } from "@/lib/site";
 
@@ -19,17 +20,24 @@ export default async function Organizations({
   searchParams: Promise<{ notice?: string }>;
 }) {
   const { notice } = await searchParams;
-  const client = await api("/o");
-  const me = data(await client.GET("/api/v1/me"));
-  const first = me.memberships.length === 0;
+  const directory = await accountDirectory();
+  const live = directory.filter((a) => !a.signedOut);
+  // Nobody signed in (or every account's sign-in ended): sign in and come back.
+  if (live.length === 0) await requireSession("/o");
+  const several = directory.length > 1;
+  const first = directory.every((a) => (a.businesses ?? []).length === 0) && !several;
+  const canAdd = live.length < MAX_ACCOUNTS;
+  const addHref = `/auth/login?${new URLSearchParams({ add: "1", returnTo: "/o" }).toString()}`;
   const account = (
     <form action="/auth/logout" method="post" className="flex min-w-0 items-center gap-3 text-[13px] text-fg-muted">
-      <span className="hidden truncate sm:inline">Signed in as {me.email}</span>
+      <span className="hidden truncate sm:inline">
+        {several ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
+      </span>
       <button
         className="rounded-full px-3 py-1.5 font-medium text-fg transition-colors duration-150 hover:bg-fg/5"
         type="submit"
       >
-        Sign out
+        {several ? "Sign out of all" : "Sign out"}
       </button>
     </form>
   );
@@ -56,6 +64,13 @@ export default async function Organizations({
               : "Open one to pick up where you left off, or add another."}
           </p>
         </div>
+        {notice === "accounts_full" ? (
+          <div className="mb-6">
+            <InlineAlert tone="warning" title={`${MAX_ACCOUNTS} accounts are signed in already`}>
+              <p>Sign out of one of them below, then add the other account.</p>
+            </InlineAlert>
+          </div>
+        ) : null}
         {notice === "suspended" ? (
           <div className="mb-6">
             <InlineAlert tone="warning" title="That organization is suspended">
@@ -72,47 +87,70 @@ export default async function Organizations({
               <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
                 Open a business
               </h2>
-              <ul className="flex flex-col">
-                {me.memberships.map((m) => (
-                  <li key={m.organization_id}>
-                    {m.organization_status === "suspended" ? (
-                      <span className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-fg-muted">
-                        <span aria-hidden="true" className="welcome-initial opacity-50">
-                          {initial(m.organization_name)}
-                        </span>
-                        <span className="flex-1 truncate font-medium">{m.organization_name}</span>
-                        <Badge tone="warning">Suspended</Badge>
+              {directory.map((entry) => (
+                <div key={entry.slot} className="flex flex-col" aria-label={several ? entry.email : undefined} role={several ? "group" : undefined}>
+                  {several ? (
+                    <div className="flex items-center gap-2 px-3 pt-3 pb-1 text-[12px] text-fg-muted">
+                      <span className="min-w-0 flex-1 truncate" title={entry.email}>
+                        {entry.email}
                       </span>
-                    ) : (
-                      <Link
-                        className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-150 hover:bg-fg/5"
-                        href={`/o/${m.organization_id}`}
-                      >
-                        <span aria-hidden="true" className="welcome-initial">
-                          {initial(m.organization_name)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{m.organization_name}</span>
-                          <span className="block text-[12px] text-fg-muted">
-                            {m.role.charAt(0).toUpperCase() + m.role.slice(1)}
-                          </span>
-                        </span>
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="size-4 text-fg-muted transition-transform duration-150 group-hover:translate-x-0.5"
-                        />
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
+                      {entry.signedOut ? (
+                        <Link className="font-medium text-accent-strong hover:underline" href={signInAgainPath("/o", entry)}>
+                          Sign in again
+                        </Link>
+                      ) : null}
+                      <form action={`/auth/logout?account=${entry.slot}`} method="post">
+                        <button
+                          type="submit"
+                          className="rounded-full px-2 py-0.5 font-medium text-fg-muted hover:bg-fg/5 hover:text-fg"
+                          aria-label={`Sign out of ${entry.email}`}
+                        >
+                          Sign out
+                        </button>
+                      </form>
+                    </div>
+                  ) : null}
+                  {entry.signedOut ? (
+                    <p className="px-3 pb-2 text-[13px] text-fg-muted">Signed out. Sign in again to open its businesses.</p>
+                  ) : entry.businesses === null ? (
+                    <p className="px-3 pb-2 text-[13px] text-fg-muted">Its businesses could not be listed just now.</p>
+                  ) : entry.businesses.length === 0 ? (
+                    <p className="px-3 pb-2 text-[13px] text-fg-muted">No businesses yet.</p>
+                  ) : (
+                    <ul className="flex flex-col">
+                      {entry.businesses.map((m) => (
+                        <li key={m.id}>
+                          <BusinessRow business={m} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+              {canAdd ? (
+                <Link
+                  href={addHref}
+                  className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-medium transition-colors duration-150 hover:bg-fg/5"
+                >
+                  <span aria-hidden="true" className="welcome-initial">
+                    <UserPlus className="size-4" />
+                  </span>
+                  Add another account
+                </Link>
+              ) : (
+                <p className="px-3 py-2.5 text-[12px] text-fg-muted">
+                  {MAX_ACCOUNTS} accounts is the most at once. Sign out of one to add another.
+                </p>
+              )}
             </section>
           )}
           <section aria-labelledby="new-business" className="mos-liquid welcome-card p-6 sm:p-8">
             <h2 id="new-business" className="mb-5 text-lg font-semibold">
               {first ? "Your business" : "Add another business"}
             </h2>
-            <CreateOrganizationForm />
+            <CreateOrganizationForm
+              accounts={live.length > 1 ? live.map((a) => ({ slot: a.slot, email: a.email })) : []}
+            />
           </section>
         </div>
         <p className="mt-8 text-center text-[12px] text-fg-muted">
@@ -120,5 +158,37 @@ export default async function Organizations({
         </p>
       </div>
     </WelcomeFrame>
+  );
+}
+
+function BusinessRow({ business: m }: { business: AccountBusiness }) {
+  if (m.suspended) {
+    return (
+      <span className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-fg-muted">
+        <span aria-hidden="true" className="welcome-initial opacity-50">
+          {initial(m.name)}
+        </span>
+        <span className="flex-1 truncate font-medium">{m.name}</span>
+        <Badge tone="warning">Suspended</Badge>
+      </span>
+    );
+  }
+  return (
+    <Link
+      className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-150 hover:bg-fg/5"
+      href={`/o/${m.id}`}
+    >
+      <span aria-hidden="true" className="welcome-initial">
+        {initial(m.name)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{m.name}</span>
+        <span className="block text-[12px] text-fg-muted">{m.role.charAt(0).toUpperCase() + m.role.slice(1)}</span>
+      </span>
+      <ChevronRight
+        aria-hidden="true"
+        className="size-4 text-fg-muted transition-transform duration-150 group-hover:translate-x-0.5"
+      />
+    </Link>
   );
 }

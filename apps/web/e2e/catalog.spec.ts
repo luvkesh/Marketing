@@ -79,7 +79,7 @@ test("audiences: sensitive attributes are refused", async ({ browser }) => {
   await page.getByLabel("Notes").fill("Mostly Hindu families");
   await page.getByRole("button", { name: "Save group" }).click();
   await expect(page.getByText(/Customer groups cannot use sensitive personal details/)).toBeVisible();
-  await expect(page.getByText('definition.notes: "Hindu" (religion)')).toBeVisible();
+  await expect(page.getByText('Notes: "Hindu" is about religion. Leave it out.')).toBeVisible();
 
   await page.getByLabel("Notes").fill("Young professionals who travel on long weekends");
   await page.getByRole("button", { name: "Save group" }).click();

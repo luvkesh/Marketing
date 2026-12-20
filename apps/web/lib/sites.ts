@@ -150,8 +150,9 @@ const escape = (value: string) =>
 export function previewDocument(fields: Record<string, string>): string {
   const title = fields.title ?? "";
   const body = fields.body ?? "";
-  // A body that opens with its own main heading already shows the title.
-  const ownHeading = /^\s*<h1[\s>]/i.test(body);
+  // A body that opens with the same main heading already shows the title (not twice).
+  const opening = /^\s*<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(body)?.[1];
+  const ownHeading = opening !== undefined && opening.replace(/<[^>]*>/g, "").trim() === title.trim();
   return [
     "<!doctype html><html><head><meta charset=\"utf-8\">",
     `<title>${escape(title)}</title>`,

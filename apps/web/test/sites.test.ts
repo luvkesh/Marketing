@@ -43,6 +43,9 @@ describe("site changes", () => {
   it("shows the title once when the body opens with its own heading, in the theme's own colours", () => {
     const doc = previewDocument({ title: "About us", body: "<h1>About us</h1><p>Hi</p>" });
     expect(doc.match(/<h1>/g)).toHaveLength(1);
+    // A different opening heading is the body's own: the title still shows above it.
+    const other = previewDocument({ title: "About our team", body: "<h1>About us</h1><p>Hi</p>" });
+    expect(other.match(/<h1>/g)).toHaveLength(2);
     expect(doc).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     expect(doc).toContain("color-scheme:light dark");
   });

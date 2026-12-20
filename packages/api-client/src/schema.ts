@@ -447,7 +447,8 @@ export interface paths {
          * List Audit
          * @description Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
          *     with ``newest_first``, the latest entries before ``before_seq``: what a person reading
-         *     the history wants on its first page.
+         *     the history wants on its first page. A person limited to some brands gets only the
+         *     entries that name one of those brands (``seq`` then has gaps; the cursors still work).
          */
         get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
         put?: never;
@@ -26598,7 +26599,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At
@@ -26775,7 +26779,10 @@ export interface components {
              * @enum {string}
              */
             cadence: "daily" | "weekly" | "monthly";
-            /** Can Manage */
+            /**
+             * Can Manage
+             * @description Whether the caller may pause, resume, run or remove it: the kind's permission, and for a results report or weekly review someone else set up, `reports.write` too.
+             */
             can_manage: boolean;
             /**
              * Created At

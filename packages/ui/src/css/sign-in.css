@@ -1,0 +1,146 @@
+/*
+ * The sign-in pop-up and page (owner, 2026-12-20: "a custom well-designed sign-in login
+ * pop-up" with an SSO option). A centred glass dialog (mos-dialog, the Dialog part) holding
+ * the sign-in panel: the X icon, a welcome, "Continue with email", an "or" rule, and company
+ * sign-in with a work email. Part of the library (styles.css imports it); shown on /css-lib
+ * under "Sign-in".
+ */
+
+@layer components {
+  /* The dimmed, softly blurred page behind a dialog. */
+  .mos-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(8 20 14 / 0.42);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  /* A centred dialog: glass that stays readable over any page (more fill than mos-liquid). */
+  .mos-dialog {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 50;
+    width: min(calc(100vw - 2rem), 25rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    border-radius: 28px;
+    color: var(--color-fg);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    border: 1px solid var(--mos-liquid-rim);
+    -webkit-backdrop-filter: saturate(190%) blur(26px);
+    backdrop-filter: saturate(190%) blur(26px);
+    box-shadow:
+      var(--mos-liquid-shine),
+      0 0 0 0.5px var(--mos-liquid-edge),
+      0 24px 64px -16px rgb(0 0 0 / 0.35);
+  }
+  .mos-dialog-close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--color-fg-muted);
+    transition: background-color 150ms, color 150ms;
+  }
+  .mos-dialog-close:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-fg);
+  }
+
+  /* The sign-in panel: centred heading, then the options in one column. */
+  .mos-signin {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2rem 1.75rem 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .mos-signin {
+      padding: 2.25rem 2.25rem 2rem;
+    }
+  }
+  .mos-signin-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  /* The X icon on a soft emerald and gold halo. */
+  .mos-signin-mark {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.25rem;
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(227 170 60 / 0.28), transparent 60%),
+      radial-gradient(circle at 70% 80%, rgb(7 112 77 / 0.22), transparent 65%),
+      var(--color-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--color-border),
+      0 8px 24px -10px rgb(7 112 77 / 0.45);
+  }
+
+  /* "or" between the two ways in, on a hairline. */
+  .mos-signin-or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+  .mos-signin-or::before,
+  .mos-signin-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  /* The small print under the options: two-step sign-in and the terms. */
+  .mos-signin-note {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--color-fg-muted);
+  }
+  .mos-signin-note > svg {
+    display: inline-block;
+    margin: -0.15em 0.3rem 0 0;
+    vertical-align: middle;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mos-dialog[data-state="open"] {
+    animation: mos-dialog-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mos-dialog-backdrop[data-state="open"] {
+    animation: mos-dialog-fade 220ms ease-out;
+  }
+}
+@keyframes mos-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.97);
+  }
+}
+@keyframes mos-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}

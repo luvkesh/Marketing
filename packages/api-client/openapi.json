@@ -13321,6 +13321,36 @@
         "title": "CompanyProfileContent",
         "type": "object"
       },
+      "CompanySignInIn": {
+        "properties": {
+          "email": {
+            "description": "The person's work email.",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "CompanySignInIn",
+        "type": "object"
+      },
+      "CompanySignInOut": {
+        "properties": {
+          "organization_id": {
+            "description": "The login provider's organization to sign in at.",
+            "title": "Organization Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id"
+        ],
+        "title": "CompanySignInOut",
+        "type": "object"
+      },
       "CompareRowOut": {
         "properties": {
           "before": {
@@ -103419,6 +103449,48 @@
         "summary": "Payment Page Qr",
         "tags": [
           "payment links"
+        ]
+      }
+    },
+    "/api/v1/sign-in/company": {
+      "post": {
+        "description": "The company sign-in for this email's domain. 404 ``company_sign_in_not_set_up`` when\nthe company has none (or the address is not an email), 404\n``company_sign_in_not_offered`` when this deployment offers no company sign-in.",
+        "operationId": "find_company_sign_in_api_v1_sign_in_company_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanySignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanySignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Find Company Sign In",
+        "tags": [
+          "identity"
         ]
       }
     },

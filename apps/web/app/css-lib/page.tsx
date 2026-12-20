@@ -2,6 +2,7 @@ import {
   AiBadge,
   Badge,
   Button,
+  buttonVariants,
   ChipChoice,
   ChipInput,
   HintBubble,
@@ -38,6 +39,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Art } from "@/components/art";
 import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
 
@@ -596,6 +598,23 @@ export default function CssLibrary() {
             mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
           </p>
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
+        </Section>
+
+        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the X icon on a soft halo, a welcome, Continue with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="mos-liquid welcome-card w-full max-w-[25rem]">
+              <SignInPanel id="css-lib-signin" returnTo="/css-lib" titleAs="h3" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib">
+                Open the pop-up
+              </SignInLink>
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-mark (the icon&apos;s halo) · mos-signin-or (the or-rule) · mos-signin-note (the small print). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx
+          </p>
+          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
         </Section>
 
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">

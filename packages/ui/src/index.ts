@@ -2,6 +2,7 @@ export { Button, buttonVariants, type ButtonProps } from "./button";
 export { Carousel } from "./carousel";
 export { type ChoiceOption, FieldGroup, OptionTiles, Segmented } from "./choice";
 export { cn } from "./cn";
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog";
 export { Disclosure } from "./disclosure";
 export {
   DropdownMenu,

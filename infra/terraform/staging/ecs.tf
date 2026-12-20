@@ -164,6 +164,9 @@ locals {
     { name = "MOS_STEP_UP_PROVIDER_REQUIRES_MFA", value = tostring(var.step_up_provider_requires_mfa) },
     # Two-step sign-in card (mos.iam.two_step): shown once a WorkOS API key is given.
     { name = "MOS_TWO_STEP_PROVIDER", value = local.two_step ? "workos" : "none" },
+    # Company sign-in (SSO) in the sign-in pop-up (mos.iam.company_sign_in): the same key
+    # reads WorkOS organizations and their SSO connections.
+    { name = "MOS_COMPANY_SIGN_IN_PROVIDER", value = local.two_step ? "workos" : "none" },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
     { name = "MOS_S3_REGION", value = var.region },
     { name = "MOS_AV_SCANNER", value = "clamd" },

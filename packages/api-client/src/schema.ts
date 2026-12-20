@@ -10744,6 +10744,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sign-in/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Company Sign In
+         * @description The company sign-in for this email's domain. 404 ``company_sign_in_not_set_up`` when
+         *     the company has none (or the address is not an email), 404
+         *     ``company_sign_in_not_offered`` when this deployment offers no company sign-in.
+         */
+        post: operations["find_company_sign_in_api_v1_sign_in_company_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/unsubscribe/{token}": {
         parameters: {
             query?: never;
@@ -15995,6 +16017,22 @@ export interface components {
             weaknesses: string[];
             /** Website */
             website?: string | null;
+        };
+        /** CompanySignInIn */
+        CompanySignInIn: {
+            /**
+             * Email
+             * @description The person's work email.
+             */
+            email: string;
+        };
+        /** CompanySignInOut */
+        CompanySignInOut: {
+            /**
+             * Organization Id
+             * @description The login provider's organization to sign in at.
+             */
+            organization_id: string;
         };
         /** CompareRowOut */
         CompareRowOut: {
@@ -55242,6 +55280,39 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_company_sign_in_api_v1_sign_in_company_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanySignInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySignInOut"];
                 };
             };
             /** @description Validation Error */

@@ -28,6 +28,7 @@ from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
+from mos.api.company_sign_in_routes import router as company_sign_in_router
 from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
@@ -116,6 +117,7 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.company_sign_in import CompanyDirectory, build_company_directory
 from mos.iam.two_step import SecondFactors, build_second_factors
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
@@ -143,6 +145,7 @@ def create_app(
     oauth_http: httpx.AsyncClient | None = None,
     media: MediaGateway | None = None,
     second_factors: SecondFactors | None = None,
+    company_directory: CompanyDirectory | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -199,6 +202,8 @@ def create_app(
     )
     # Optional two-step sign-in: the person's authenticator factors (mos.iam.two_step).
     app.state.second_factors = second_factors or build_second_factors(settings)
+    # Company sign-in (SSO) for the sign-in pop-up (mos.iam.company_sign_in).
+    app.state.company_directory = company_directory or build_company_directory(settings)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -286,6 +291,7 @@ def create_app(
     app.include_router(usage_router)
     app.include_router(workflow_router)
     app.include_router(two_step_router)
+    app.include_router(company_sign_in_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
     app.include_router(plan_router)

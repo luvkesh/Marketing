@@ -105,6 +105,13 @@ class Settings(BaseSettings):
     two_step_provider: Literal["none", "workos", "local"] = "none"
     workos_api_key: SecretStr | None = None
     workos_api_url: str = "https://api.workos.com"
+    # Company sign-in (single sign-on, mos.iam.company_sign_in): which work email domains
+    # sign in through their company's own identity provider. "workos" reads WorkOS
+    # organizations and SSO connections with MOS_WORKOS_API_KEY; "local" treats the listed
+    # domains as company domains for local and CI runs and is refused elsewhere; "none"
+    # leaves only the usual sign-in.
+    company_sign_in_provider: Literal["none", "workos", "local"] = "none"
+    company_sign_in_local_domains: tuple[str, ...] = ()
     # The admin sign-in's own OAuth client(s). Providers that give every client the same
     # audience (WorkOS AuthKit: the environment's client id) tell the admin sign-in apart by
     # the token's client_id instead: when this is set, admin tokens must come from one of
@@ -351,6 +358,19 @@ class Settings(BaseSettings):
     def _research_fetches_public_pages_only(self) -> "Settings":
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
+        return self
+
+    @model_validator(mode="after")
+    def _company_sign_in_provider_is_real(self) -> "Settings":
+        if self.company_sign_in_provider == "local" and self.environment in {
+            "staging",
+            "production",
+        }:
+            raise ValueError("MOS_COMPANY_SIGN_IN_PROVIDER=local is for local and CI only")
+        if self.company_sign_in_provider == "workos" and self.workos_api_key is None:
+            raise ValueError(
+                "MOS_WORKOS_API_KEY is required with MOS_COMPANY_SIGN_IN_PROVIDER=workos"
+            )
         return self
 
     @model_validator(mode="after")

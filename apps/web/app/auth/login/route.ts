@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
+import { isOrganizationId } from "@/lib/company-sign-in";
 import { config } from "@/lib/config";
 import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
@@ -13,6 +14,9 @@ import { parseMaxAge } from "@/lib/step-up";
  * `admin=1` signs an operator in to the platform admin area: always a fresh sign-in with
  * the step-up `acr_values`, through the admin sign-in's own client or for the admin API's
  * audience.
+ * `organization=<WorkOS organization id>` signs in through that company's own sign-in (single
+ * sign-on), as found from a work email by the sign-in pop-up: AuthKit sends the person
+ * straight to their company's identity provider. Never for the admin sign-in.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -20,6 +24,8 @@ export async function GET(request: NextRequest) {
   const admin = search.get("admin") === "1";
   const returnTo = admin ? ADMIN_PATH : safeReturnTo(search.get("returnTo"));
   const stepUp = admin || search.get("step_up") === "1";
+  const rawOrganization = search.get("organization");
+  const organization = !admin && isOrganizationId(rawOrganization) ? rawOrganization : undefined;
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
       const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
@@ -49,6 +55,7 @@ export async function GET(request: NextRequest) {
   };
   const audience = admin ? cfg.oidc.adminAudience : cfg.oidc.audience;
   if (audience) params.audience = audience;
+  if (organization) params.organization_id = organization;
   if (stepUp) {
     params.prompt = "login";
     params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));

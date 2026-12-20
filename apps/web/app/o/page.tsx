@@ -1,11 +1,12 @@
-import { Badge, Card, InlineAlert } from "@mos/ui";
+import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
-import { SITE_NAME } from "@/lib/site";
 
 import { CreateOrganizationForm } from "./create-org-form";
+
+export const metadata: Metadata = { title: "Organizations" };
 
 export default async function Organizations({
   searchParams,
@@ -15,20 +16,9 @@ export default async function Organizations({
   const { notice } = await searchParams;
   const client = await api("/o");
   const me = data(await client.GET("/api/v1/me"));
-  const first = me.memberships.length === 0;
   return (
-    <main className={`mx-auto px-4 py-12 ${first ? "max-w-md" : "max-w-3xl"}`}>
-      <div className="mb-8 flex flex-col items-center gap-3 text-center">
-        <Art name={first ? "sprout" : "building"} size={88} />
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {first ? `Welcome to ${SITE_NAME}` : "Your businesses"}
-        </h1>
-        <p className="max-w-sm text-sm text-fg-muted">
-          {first
-            ? "Name your business and your AI marketing team moves in. A few short setup steps come next."
-            : "Open one to pick up where you left off."}
-        </p>
-      </div>
+    <main className="mx-auto max-w-3xl px-4 py-12">
+      <PageHeader title="Organizations" description={`Signed in as ${me.email}`} />
       {notice === "suspended" ? (
         <div className="mb-6">
           <InlineAlert tone="warning" title="That organization is suspended">
@@ -39,10 +29,12 @@ export default async function Organizations({
           </InlineAlert>
         </div>
       ) : null}
-      <div className={first ? "" : "grid gap-6 md:grid-cols-2"}>
-        {first ? null : (
-          <Card>
-            <h2 className="mb-3 font-medium">Open a business</h2>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <h2 className="mb-3 font-medium">Your organizations</h2>
+          {me.memberships.length === 0 ? (
+            <p className="text-sm text-fg-muted">You are not a member of any organization yet.</p>
+          ) : (
             <ul className="flex flex-col gap-2">
               {me.memberships.map((m) => (
                 <li key={m.organization_id} className="flex items-center justify-between gap-2">
@@ -55,26 +47,20 @@ export default async function Organizations({
                   )}
                   <span className="flex gap-2">
                     {m.organization_status === "suspended" ? <Badge tone="warning">Suspended</Badge> : null}
-                    <Badge>{m.role.charAt(0).toUpperCase() + m.role.slice(1)}</Badge>
+                    <Badge>{m.role}</Badge>
                   </span>
                 </li>
               ))}
             </ul>
-          </Card>
-        )}
+          )}
+        </Card>
         <Card>
-          <h2 className="mb-3 font-medium">{first ? "Your business" : "Add another business"}</h2>
+          <h2 className="mb-3 font-medium">Create an organization</h2>
           <CreateOrganizationForm />
         </Card>
       </div>
-      <form
-        action="/auth/logout"
-        method="post"
-        className="mt-8 flex flex-wrap items-center justify-center gap-x-2 text-sm text-fg-muted"
-      >
-        <span>Signed in as {me.email}</span>
-        <span aria-hidden="true">·</span>
-        <button className="underline" type="submit">
+      <form action="/auth/logout" method="post" className="mt-8">
+        <button className="text-sm text-fg-muted underline" type="submit">
           Sign out
         </button>
       </form>

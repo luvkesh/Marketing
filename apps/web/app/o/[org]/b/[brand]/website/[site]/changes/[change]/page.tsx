@@ -2,8 +2,10 @@ import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type To
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { checkArt } from "@/lib/art";
 import { inZone } from "@/lib/publishing";
 import {
   CHANGE_STATUS,
@@ -234,11 +236,14 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">
             <div className="flex items-center justify-between gap-2">
-              <span>{checkLabel(c.check)}</span>
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Art name={checkArt({ check: c.check })} size={28} className="shrink-0" />
+                <span>{checkLabel(c.check)}</span>
+              </span>
               <Badge tone={outcome(c.outcome).tone}>{outcome(c.outcome).label}</Badge>
             </div>
             {c.findings.length ? (
-              <ul className="flex flex-col gap-1 border-l-2 border-border pl-3">
+              <ul className="ml-[37px] flex flex-col gap-1 border-l-2 border-border pl-3">
                 {c.findings.map((f, i) => (
                   <li key={i}>
                     <span className="font-medium">{findingField(f.field)}</span>: {f.rule}

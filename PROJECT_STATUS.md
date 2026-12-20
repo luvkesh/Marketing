@@ -2035,6 +2035,8 @@ Last updated: 2026-12-19 · Current phase: **P8 Optimization (planned 2026-12-17
   - Batch 2: pages hide changes a role may not make (`lib/roles.ts` mirrors the API matrix, tested against it); only real ISO 4217 currencies; brand time zone on more pages; repeating a far-ahead campaign asks for a start day; Results no longer offers money numbers it cannot work out; contact tags split on commas; export download, step-up return and plain words fixes.
   - Batch 3: tabs and long titles fit a phone, an alert inside a card is a line not a box, photo shoot and listing use theme tokens, /css-lib fits a phone.
   - Not done (need a migration or overlap other open PRs): one-day strategy (DB check), Sales vs Money windows and ₹/$ mixing (#427), email draft cancel (#405), broadcast counts, bordered list items inside cards, landing page overflow at 768 px.
+  - Batch 2-3 merged as PR #442.
+  - Round 2 (owner 2026-12-20: "pls fix all"): six fixer agents went through every finding again (notes per group in the project files, `bug-sweep/round2/`): about 170 more fixed (plain words, box-in-box rows, phone widths, input checks, a "Change the draft" form for ad drafts, product edit, idea edit, brand creation page, last brand remembered, theme colour follows the chosen theme), the rest already fixed or in files other PRs then owned. One-day strategy follows with migration 0315.
   - Verified: unit 1801 and integration 1713 passed locally (one local-only bootstrap test needs the base database); web 107 files / 594 tests, eslint, tsc; phone width checked at 390 px on 14 pages and /css-lib.
 
 ## Outstanding

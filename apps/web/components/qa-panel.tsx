@@ -1,6 +1,8 @@
 import type { components } from "@mos/api-client";
 import { Badge, Card } from "@mos/ui";
 
+import { Art } from "@/components/art";
+import { checkArt } from "@/lib/art";
 import { checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 import { dateTime } from "@/lib/when";
 
@@ -11,13 +13,20 @@ function CheckRow({ check }: { check: Check }) {
   return (
     <li className="flex flex-col gap-1" data-testid="qa-check">
       <div className="flex items-center justify-between gap-2">
-        <span>{checkLabel(check)}</span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Art name={checkArt(check)} size={28} className="shrink-0" />
+          <span>{checkLabel(check)}</span>
+        </span>
         <Badge tone={check.outcome === "passed" ? "success" : "danger"}>
-          {check.verdict ? `${check.verdict}${check.confidence ? `, ${check.confidence} confidence` : ""}` : check.outcome}
+          {check.verdict
+            ? `${check.verdict}${check.confidence ? `, ${check.confidence} confidence` : ""}`
+            : check.outcome === "passed"
+              ? "Passed"
+              : "Failed"}
         </Badge>
       </div>
       {check.findings.length ? (
-        <ul className="flex flex-col gap-1 border-l-2 border-border pl-3 text-[13px]">
+        <ul className="ml-[37px] flex flex-col gap-1 border-l-2 border-border pl-3 text-[13px]">
           {check.findings.map((f, i) => (
             <li key={i}>
               <span className="font-medium">{checkFieldLabel(f.field)}</span>

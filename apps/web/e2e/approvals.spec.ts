@@ -26,7 +26,7 @@ test("approvals: a person rejects with a reason and approves the exact content",
   const request = page.getByRole("region", { name: "Publish content request" });
   await expect(request.getByText("Monsoon fares to Goa from ₹3,999")).toBeVisible();
   await expect(request.getByText("Channel specialist (AI, version 1)")).toBeVisible();
-  await expect(request.getByText("L3: needs a named-role approval")).toBeVisible();
+  await expect(request.getByText("Your autonomy setting asks a person to approve this before it goes ahead.")).toBeVisible();
   await expect(request.getByText(/Expires in (2 days|47 hours)/)).toBeVisible();
 
   await request.getByLabel("Reason").fill("The fare is not confirmed yet.");

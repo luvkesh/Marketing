@@ -49,6 +49,7 @@ export const hi: Record<MessageKey, string> = {
   "prefs.country.title": "देश",
   "prefs.country.body":
     "वह देश जहाँ से {org} काम करता है। संख्याएँ उसी देश के तरीके से लिखी जाती हैं, और बिना देश कोड के लिखा फ़ोन नंबर उसी देश का माना जाता है। पहले से सहेजे गए फ़ोन नंबर नहीं बदलते।",
+  "prefs.country.example": "एक लाख को {number} लिखा जाता है।",
   "prefs.country.field": "देश",
   "prefs.country.hint": "बिना देश कोड के फ़ोन नंबर को +{code} मिलता है।",
   "prefs.country.hint.unknown": "हमें इस देश का कॉलिंग कोड नहीं पता, इसलिए फ़ोन नंबर देश कोड के साथ लिखें।",

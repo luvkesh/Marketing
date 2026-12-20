@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 export type EmailCampaign = Schemas["EmailCampaignOut"];
 export type CampaignStatus = EmailCampaign["status"];
@@ -71,7 +72,7 @@ const ORDER: (keyof Counts)[] = ["sent", "unknown", "failed", "skipped", "sendin
 export function countsLine(counts: Counts | null | undefined): string {
   if (!counts) return "";
   const parts = ORDER.filter((k) => counts[k] > 0).map(
-    (k) => `${counts[k].toLocaleString("en-IN")} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
+    (k) => `${count(counts[k])} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
   );
   return parts.length ? parts.join(", ") : "No recipients yet";
 }

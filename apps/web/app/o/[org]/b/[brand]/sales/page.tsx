@@ -22,6 +22,7 @@ import {
 } from "@/lib/sales";
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
+import { count } from "@/lib/numbers";
 
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
@@ -96,7 +97,7 @@ export default async function Sales({
                 <span className="font-medium">{revenueLine(r)}</span>
                 <span className="text-fg-muted">
                   {" "}
-                  · {r.customers.toLocaleString("en-IN")} customers · margin: {marginLine(r)}
+                  · {count(r.customers)} customers · margin: {marginLine(r)}
                 </span>
               </li>
             ))}

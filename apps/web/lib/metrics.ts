@@ -3,6 +3,7 @@
  * decimal strings and are formatted with Intl's exact string support, never via floats.
  */
 import { exponent, moneyLocale } from "./money";
+import { countLocale } from "./numbers";
 
 export type Classification = "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
 
@@ -33,7 +34,7 @@ export function formatMetric(value: string, unit: string, currency: string | nul
       maximumFractionDigits: digits,
     }).format(value as unknown as number);
   }
-  const n = plain(value, locale ?? "en-IN");
+  const n = plain(value, locale ?? countLocale());
   if (unit === "percent") return `${n}%`;
   if (unit === "ratio") return `${n}×`;
   if (unit === "days") return `${n} ${value === "1" ? "day" : "days"}`;

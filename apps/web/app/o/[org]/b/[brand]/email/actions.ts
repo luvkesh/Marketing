@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { tagsOf } from "@/lib/contacts";
 import { type FormState, optional, problemState, text } from "@/lib/form";
+import { count } from "@/lib/numbers";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/email`;
 
@@ -66,7 +67,7 @@ export async function sendCampaign(
   const row = result.data;
   if (row.status === "failed") return { error: row.reason ?? "Your rules, AI permissions or pause settings did not allow this send." };
   if (row.status === "awaiting_approval") return { ok: "Waiting for approval: it is sent once someone approves it." };
-  return { ok: `Queued for ${row.recipient_count.toLocaleString("en-IN")} recipients. It goes out in batches.` };
+  return { ok: `Queued for ${count(row.recipient_count)} recipients. It goes out in batches.` };
 }
 
 export async function cancelCampaign(

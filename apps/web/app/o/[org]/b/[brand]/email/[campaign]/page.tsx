@@ -24,6 +24,7 @@ import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
 
 import { cancelCampaign, sendCampaign } from "../actions";
+import { count } from "@/lib/numbers";
 
 export const dynamic = "force-dynamic";
 
@@ -137,7 +138,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <dd>{when(row.requested_at)}</dd>
               <dt className="text-fg-muted">Recipients</dt>
               <dd data-testid="campaign-counts">
-                {row.recipient_count.toLocaleString("en-IN")}: {countsLine(row.counts)}
+                {count(row.recipient_count)}: {countsLine(row.counts)}
               </dd>
               <dt className="text-fg-muted">Sent in batches</dt>
               <dd>{row.batches}</dd>
@@ -165,7 +166,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <span className="min-w-0 break-words">{domain.label}</span>
             </li>
             <li data-testid="campaign-audience">
-              {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
+              {count(preflight.audience)} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
               email now.
             </li>
           </ul>

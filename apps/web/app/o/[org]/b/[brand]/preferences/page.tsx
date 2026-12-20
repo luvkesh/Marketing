@@ -5,6 +5,7 @@ import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { callingCode, countryChoices, countryName } from "@/lib/countries";
 import { LOCALES, translator } from "@/lib/i18n";
+import { count } from "@/lib/numbers";
 import { CURRENCY_ROLES, currencyChoices, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 
@@ -101,6 +102,9 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
         <Card className="flex flex-col gap-3" role="region" aria-label={t("prefs.country.title")}>
           <h2 className="text-base font-semibold">{t("prefs.country.title")}</h2>
           <p className="text-sm text-fg-muted">{t("prefs.country.body", { org: organization.name })}</p>
+          <p className="text-sm text-fg-muted" data-testid="number-example">
+            {t("prefs.country.example", { number: count(100000) })}
+          </p>
           {CURRENCY_ROLES.includes(role) ? (
             <ActionForm
               action={setCountry.bind(null, org, brand)}

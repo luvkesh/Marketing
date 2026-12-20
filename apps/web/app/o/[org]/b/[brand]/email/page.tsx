@@ -10,6 +10,7 @@ import { platformLabel } from "@/lib/integrations";
 import { adaptationLabel, campaignStatus, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
 
 import { createCampaign } from "./actions";
+import { count } from "@/lib/numbers";
 
 
 /** The brand's email campaigns (6.5.3): each an approved email to the contacts who agreed. */
@@ -124,7 +125,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
               </Field>
               <p className="text-[13px] text-fg-muted">
                 It goes to everyone who agreed to get email
-                {summary ? ` (${(summary.reachable.email ?? 0).toLocaleString("en-IN")} now)` : ""}, from news@ your
+                {summary ? ` (${count(summary.reachable.email ?? 0)} now)` : ""}, from news@ your
                 sending domain, unless you choose otherwise below.
               </p>
               <MoreFields label="Sender and who gets it">

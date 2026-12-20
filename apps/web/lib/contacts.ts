@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 export type Contact = Schemas["ContactOut"];
 export type ContactDetail = Schemas["ContactDetailOut"];
@@ -79,7 +80,7 @@ export function tagsOf(value: string): string[] {
 
 /** "1,204 contacts, 980 can be emailed". */
 export function summaryLine(total: number, reachable: Record<string, number>): string {
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = (v: number) => count(v);
   const parts = [`${n(total)} ${total === 1 ? "contact" : "contacts"}`];
   if (reachable.email !== undefined) parts.push(`${n(reachable.email)} can be emailed`);
   if (reachable.whatsapp !== undefined) parts.push(`${n(reachable.whatsapp)} on WhatsApp`);
@@ -113,7 +114,7 @@ export function pageOfList<T>(
   if (older === null && newer === null) return { shown, line: null, newer, older };
   const from = (page - 1) * CONTACTS_PER_PAGE + 1;
   const to = from + shown.length - 1;
-  const n = (v: number) => v.toLocaleString("en-IN");
+  const n = (v: number) => count(v);
   const line = shown.length === 0 ? "No more contacts." : `Contacts ${n(from)} to ${n(to)}${total !== null ? ` of ${n(total)}` : ""}, newest first.`;
   return { shown, line, newer, older };
 }

@@ -10,6 +10,7 @@ import { languageLabel } from "@/lib/whatsapp";
 import { broadcastable, broadcastStatus, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
 
 import { createBroadcast } from "../actions";
+import { count } from "@/lib/numbers";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
-                    {b.template_name} · {b.recipient_count ? `${b.recipient_count.toLocaleString("en-IN")} people · ` : ""}
+                    {b.template_name} · {b.recipient_count ? `${count(b.recipient_count)} people · ` : ""}
                     {b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}
                     {when(b.created_at)}
                   </span>

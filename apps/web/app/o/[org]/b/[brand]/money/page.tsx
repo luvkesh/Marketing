@@ -9,6 +9,7 @@ import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSpl
 import { formatMinor } from "@/lib/money";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
+import { count } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
 function Figure({
@@ -157,7 +158,7 @@ export default async function Money({
               <div key={r.currency} className="flex flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
-                  {r.orders.toLocaleString("en-IN")} orders
+                  {count(r.orders)} orders
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
               </div>

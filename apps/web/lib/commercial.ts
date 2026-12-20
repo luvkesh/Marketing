@@ -7,6 +7,7 @@ import type { Schemas } from "@mos/api-client";
 
 import { formatMinor, moneyLocale } from "./money";
 import { MODELS } from "./sales";
+import { count } from "@/lib/numbers";
 
 export type Commercial = Schemas["CommercialOut"];
 /** The MetricValue fields the page reads (the generated type, loosened for what `data` returns). */
@@ -100,12 +101,12 @@ export function spendSplit(s: { currency: string; confirmed_minor: number; estim
 
 /** "$2.50 for 12 AI requests": what the brand's AI use cost, per currency. */
 export function aiLine(a: { currency: string; cost_minor: number; calls: number }): string {
-  const n = a.calls.toLocaleString("en-IN");
+  const n = count(a.calls);
   return `${formatMinor(a.cost_minor, a.currency)} for ${n} AI ${a.calls === 1 ? "request" : "requests"}`;
 }
 
 /** "1 new, 3 returning" with orders that name no customer, if any. */
 export function customersLine(c: Commercial["customers"]): string {
-  const base = `${c.new.toLocaleString("en-IN")} new, ${c.returning.toLocaleString("en-IN")} returning`;
-  return c.orders_without_customer ? `${base}; ${c.orders_without_customer.toLocaleString("en-IN")} orders name no customer` : base;
+  const base = `${count(c.new)} new, ${count(c.returning)} returning`;
+  return c.orders_without_customer ? `${base}; ${count(c.orders_without_customer)} orders name no customer` : base;
 }

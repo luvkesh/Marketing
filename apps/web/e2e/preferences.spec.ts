@@ -32,6 +32,21 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await expect(page.locator("#currency")).toHaveValue("USD");
   await openPage(page, "Preferences");
 
+  // Country: plain numbers are grouped its way, and a bare phone number gets its code.
+  const country = page.getByRole("region", { name: "Country" });
+  await expect(country.getByTestId("number-example")).toHaveText("One hundred thousand is written 1,00,000.");
+  await expect(country.getByText("A phone number without a country code gets +91.")).toBeVisible();
+  await country.getByLabel("Country").selectOption({ label: "United States" });
+  await country.getByRole("button", { name: "Save" }).click();
+  await expect(country.getByText("The country is now United States.")).toBeVisible();
+  await expect(country.getByTestId("number-example")).toHaveText("One hundred thousand is written 100,000.");
+  await openPage(page, "Contacts");
+  await expect(page.getByText("Without a country code it gets +1, your business's country.")).toBeVisible();
+  await openPage(page, "Preferences");
+  await expect(page.getByRole("region", { name: "Country" }).getByTestId("number-example")).toHaveText(
+    "One hundred thousand is written 100,000.",
+  );
+
   // Language: Hindi changes the page language, the menu and this page.
   const language = page.getByRole("region", { name: "Language" });
   await language.getByLabel("Language").selectOption("hi-IN");

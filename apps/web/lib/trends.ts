@@ -5,6 +5,7 @@
  */
 import { formatMetric } from "./metrics";
 import { moneyLocale } from "./money";
+import { countLocale } from "@/lib/numbers";
 
 export const GRANULARITIES = ["day", "week", "month"] as const;
 export type Granularity = (typeof GRANULARITIES)[number];
@@ -89,7 +90,7 @@ export function tickLabel(value: number, unit: string, currency: string | null):
   if (unit === "currency" && currency) {
     return new Intl.NumberFormat(moneyLocale(currency), { ...options, style: "currency", currency }).format(value);
   }
-  const n = new Intl.NumberFormat("en-IN", options).format(value);
+  const n = new Intl.NumberFormat(countLocale(), options).format(value);
   if (unit === "percent") return `${n}%`;
   if (unit === "ratio") return `${n}×`;
   return n;

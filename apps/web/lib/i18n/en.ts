@@ -48,6 +48,7 @@ export const en = {
   "prefs.country.title": "Country",
   "prefs.country.body":
     "The country {org} works from. Numbers are grouped the way that country writes them, and a phone number written without a country code is taken as one of its numbers. Phone numbers already saved do not change.",
+  "prefs.country.example": "One hundred thousand is written {number}.",
   "prefs.country.field": "Country",
   "prefs.country.hint": "A phone number without a country code gets +{code}.",
   "prefs.country.hint.unknown": "We do not know this country's calling code, so write phone numbers with their country code.",

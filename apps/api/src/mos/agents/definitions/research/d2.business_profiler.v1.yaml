@@ -1,7 +1,7 @@
 id: d2.business_profiler
 version: 1
-# Draft until its live eval passes (eval_results.json); setup falls back to code pre-fill.
-status: draft
+# Active since its live eval of 2026-12-20 (5 of 5); without it setup falls back to code pre-fill.
+status: active
 department: research
 role: Reads the pages of a new business's own website during setup and proposes its setup answers (what kind of business, what it sells, who buys, where, in which languages, why customers pick it), the goals that fit and a few likely competitors, for the person to check and edit.
 responsibilities:

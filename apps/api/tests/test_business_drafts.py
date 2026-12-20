@@ -141,9 +141,10 @@ def test_goals_come_from_setups_list() -> None:
         )
 
 
-def test_the_definition_only_reads_and_the_eval_set_fits() -> None:
+def test_the_definition_is_active_only_reads_and_the_eval_set_fits() -> None:
     definition = registry.registry().get(PROFILER, 1)
     assert definition is not None
+    assert definition.status == "active"
     assert definition.tools_allowed == ("research.source.read",)
     assert definition.actions_prohibited == ("*",)
     eval_set = evaluation.eval_sets()[PROFILER]
@@ -279,8 +280,13 @@ async def latest(client: AsyncClient, b: Brand) -> Any:
 
 @pytest.mark.integration
 async def test_without_an_active_profiler_nothing_is_asked(
-    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+    client: AsyncClient,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    agents = profilers(active=False)
+    monkeypatch.setattr(business_drafts, "registry", lambda: agents)
     b = await brand(client)
     await scanned(client, test_db, s3_store, b, brand_site())
     assert await drafts_of(test_db, b) == []

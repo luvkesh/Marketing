@@ -53,9 +53,12 @@ export function MoneyCompared({ compared }: { compared: Compared }) {
   return (
     <section aria-labelledby="money-compared" className="mb-8 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="money-compared" className="text-2xl font-semibold tracking-tight">
-          Compared with the {compared.days} days before
-        </h2>
+        <div className="flex items-center gap-3">
+          <h2 id="money-compared" className="text-2xl font-semibold tracking-tight">
+            Compared with the {compared.days} days before
+          </h2>
+          {compared.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+        </div>
         <p className="text-[13px] text-fg-muted">
           {windowLine(compared)} against{" "}
           {windowLine({ first_day: compared.before_first_day, last_day: compared.before_last_day, time_zone: compared.time_zone })}.
@@ -120,7 +123,7 @@ function CampaignRow({ l, sign }: { l: CampaignLine; sign: string }) {
         <span className="mos-ledger-note">
           {channelsLine(l)} · {l.orders} {l.orders === 1 ? "order" : "orders"} credited · {l.currency}
         </span>
-        <span className="mos-ledger-note">{l.campaign_id ? parts.join(" · ") : l.sales.reason}</span>
+        <span className="mos-ledger-note">{l.campaign_id ? parts.join(" · ") : plainReason(l.sales.reason)}</span>
       </span>
       <span className="flex flex-col items-end gap-0.5 text-right" data-testid="campaign-profit">
         {l.campaign_id ? (

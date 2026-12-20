@@ -1,4 +1,4 @@
-import { Badge, Card, Disclosure, EmptyState, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
@@ -26,6 +26,7 @@ import {
   VERSION_STATUS,
 } from "@/lib/workforce";
 import { brandTimeZone } from "@/lib/brand-time";
+import { pauseStatus } from "@/lib/pauses";
 import { dateTime } from "@/lib/when";
 
 const list = (items: readonly string[]) =>
@@ -68,6 +69,11 @@ export default async function Agent({
   );
   const shown = shownVersion(detail);
   const name = agentName(detail.id);
+  // A pause over the brand stops this helper too, whatever its own status says.
+  const paused = pauseStatus(
+    data(await client.GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } }), base),
+    brand,
+  );
 
   return (
     <>
@@ -78,6 +84,15 @@ export default async function Agent({
         / {departmentName(detail.department)}
       </p>
       <PageHeader title={name} description={agentDoes(detail.id, shown?.role ?? "")} />
+      {paused.tone === "danger" ? (
+        <div className="mb-4">
+          <InlineAlert tone="warning" title={`${paused.label}. ${name} does nothing new until the pause is lifted.`}>
+            <Link className="font-medium underline" href={`${brandBase}/pauses`}>
+              Open Pause
+            </Link>
+          </InlineAlert>
+        </div>
+      ) : null}
       <Tabs defaultValue="overview">
         <TabsList aria-label="About this AI helper">
           <TabsTrigger value="overview">Overview</TabsTrigger>

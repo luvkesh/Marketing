@@ -16,6 +16,9 @@ export async function confirmSection(
 ): Promise<FormState> {
   const body = text(form, "text");
   if (!body) return { error: "Write the guideline before confirming it." };
+  if (body.length > 20000) return { error: "A section can be at most 20,000 characters long." };
+  // The words already confirmed, sent with the form: the same words again are not a new version.
+  if (form.has("current") && body === text(form, "current")) return { ok: "No changes to save." };
   const client = await api(path(org, brand));
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines/{section}", {
     params: { path: { org_id: org, brand_id: brand, section } },

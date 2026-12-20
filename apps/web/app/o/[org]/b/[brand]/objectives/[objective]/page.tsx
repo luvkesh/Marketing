@@ -303,13 +303,13 @@ export default async function ObjectiveDetail({
                 <Field
                   id="currency"
                   label="Currency"
-                  hint="For money, e.g. INR"
+                  hint={`For money only, e.g. ${organization.default_currency}, your usual currency. Leave it empty for other numbers.`}
                 >
                   <Input
                     id="currency"
                     name="currency"
                     maxLength={3}
-                    placeholder="INR"
+                    placeholder={organization.default_currency}
                   />
                 </Field>
               </div>

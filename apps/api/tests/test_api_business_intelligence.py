@@ -65,6 +65,15 @@ async def test_guidelines_confirmed_vs_proposed(
     )
     assert r.status_code == 200
     assert r.json()["status"] == "confirmed"
+    # The same words again make no new version; a section has a size limit.
+    same = await client.put(
+        f"{base}/guidelines/tone_of_voice", json={"content": {"text": "Warm"}}, headers=h
+    )
+    assert (same.json()["version"], same.json()["id"]) == (1, r.json()["id"])
+    long = await client.put(
+        f"{base}/guidelines/tone_of_voice", json={"content": {"text": "x" * 100_000}}, headers=h
+    )
+    assert long.status_code == 422
     assert (
         await client.put(f"{base}/guidelines/nonsense", json={"content": {}}, headers=h)
     ).status_code == 404
@@ -191,6 +200,17 @@ async def test_claim_validity_dates_are_kept(
         "2027-01-01",
         "2027-02-28",
     )
+    # A statement cannot stop applying before it starts, made or edited.
+    backwards = await client.post(
+        f"{base}/claims",
+        json={"claim_text": "Spring sale", "valid_from": "2027-05-01", "valid_to": "2027-01-01"},
+        headers=auth(owner),
+    )
+    assert (backwards.status_code, backwards.json()["code"]) == (422, "invalid_period")
+    edited = await client.patch(
+        f"{base}/claims/{made.json()['id']}", json={"valid_to": "2026-12-01"}, headers=auth(owner)
+    )
+    assert (edited.status_code, edited.json()["code"]) == (422, "invalid_period")
 
 
 async def test_products_margin_and_import(client: AsyncClient, setup: tuple[str, str, str]) -> None:
@@ -231,10 +251,26 @@ async def test_products_margin_and_import(client: AsyncClient, setup: tuple[str,
     r = await client.post(
         f"{base}/products/import", content=good_csv, headers={**h, "Content-Type": "text/csv"}
     )
-    assert r.json() == {"created": 1, "updated": 1, "errors": []}
+    assert r.json() == {"created": 1, "updated": 1, "errors": [], "archived_updated": 0}
     products = {p["sku"]: p for p in (await client.get(f"{base}/products", headers=h)).json()}
     assert products["GOA-3N"]["name"] == "Goa 3N updated"
     assert products["KER-5N"]["gross_margin"]["status"] == "unavailable"
+
+    # An archived product named in a file is updated, stays archived, and the result says so.
+    r = await client.patch(
+        f"{base}/products/{products['KER-5N']['id']}", json={"status": "archived"}, headers=h
+    )
+    assert r.status_code == 200
+    r = await client.post(
+        f"{base}/products/import",
+        content="sku,name,price\nKER-5N,Kerala 5N again,25999\n",
+        headers={**h, "Content-Type": "text/csv"},
+    )
+    assert r.json() == {"created": 0, "updated": 1, "errors": [], "archived_updated": 1}
+    kerala = next(
+        p for p in (await client.get(f"{base}/products", headers=h)).json() if p["sku"] == "KER-5N"
+    )
+    assert (kerala["name"], kerala["status"]) == ("Kerala 5N again", "archived")
 
 
 async def test_markets_competitors_audiences(

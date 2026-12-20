@@ -48,7 +48,7 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await form.getByLabel("Data", { exact: true }).selectOption({ value: "live" });
   await form.getByRole("button", { name: "Calculate" }).click();
   await expect(result.getByText("Unavailable, not zero")).toBeVisible();
-  await expect(result.getByText("no data for this scope and period", { exact: true })).toBeVisible();
+  await expect(result.getByText("No readings for these days.", { exact: true })).toBeVisible();
   await expect(result.getByText("—")).toBeVisible();
   await expect(result.getByText("Demo data").filter({ visible: true })).toHaveCount(0);
 });

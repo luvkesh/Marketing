@@ -127,9 +127,9 @@ variable "anthropic_api_key" {
 }
 
 variable "api_desired_count" {
-  description = "Copies of the API behind the load balancer. Two or more keep it answering while one restarts or is replaced in a deploy; each copy is its own half-vCPU task, so more worker processes inside one task would add nothing."
+  description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
   type        = number
-  default     = 1
+  default     = 2
 }
 
 variable "worker_desired_count" {

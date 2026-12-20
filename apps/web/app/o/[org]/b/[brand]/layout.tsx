@@ -7,7 +7,9 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { PlanNotice } from "@/components/plan-notice";
+import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
+import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
@@ -41,7 +43,7 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands, pauses, deletion, waiting, plan] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, waiting, plan, directory, signedIn, acting] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -63,6 +65,10 @@ export default async function BrandShell({
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // The account switcher: every account on this browser and its businesses.
+    accountDirectory().catch(() => []),
+    readAccounts(),
+    readSession(org),
   ]);
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
@@ -94,6 +100,14 @@ export default async function BrandShell({
       waiting={waiting}
       email={me.email}
       role={membership.role}
+      accounts={directory.map((a) => ({
+        slot: a.slot,
+        email: a.email,
+        signedOut: a.signedOut,
+        businesses: (a.businesses ?? []).filter((b) => !b.suspended).map((b) => ({ id: b.id, name: b.name })),
+      }))}
+      accountSlot={acting?.slot ?? null}
+      canAddAccount={canAddAccount(signedIn)}
       theme={theme}
       savedNav={savedNav}
       labels={{

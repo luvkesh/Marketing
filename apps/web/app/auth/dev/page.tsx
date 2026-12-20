@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
+import { orgOfPath } from "@/lib/accounts";
 import { safeReturnTo } from "@/lib/session";
 
 import { devAdminSignIn, devSignIn } from "./actions";
@@ -17,19 +18,33 @@ export const dynamic = "force-dynamic";
 export default async function DevSignIn({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; error?: string; step_up?: string; admin?: string }>;
+  searchParams: Promise<{
+    returnTo?: string;
+    error?: string;
+    step_up?: string;
+    admin?: string;
+    add?: string;
+    hint?: string;
+  }>;
 }) {
   if (!config().devAuthSecret) notFound();
-  const { returnTo, error, step_up, admin: adminParam } = await searchParams;
+  const { returnTo, error, step_up, admin: adminParam, add, hint } = await searchParams;
   const admin = adminParam === "1";
   const stepUp = admin || step_up === "1";
-  const email = stepUp && !admin ? (await readSession())?.email : undefined;
+  const returnPath = safeReturnTo(returnTo);
+  const email = admin ? undefined : stepUp ? (await readSession(orgOfPath(returnPath)))?.email : hint;
   return (
     <WelcomeFrame>
       <div className="mos-liquid welcome-card w-full max-w-sm p-7 sm:p-8">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">
-            {admin ? "Platform admin sign-in" : stepUp ? "Confirm it's you" : "Developer sign-in"}
+            {admin
+              ? "Platform admin sign-in"
+              : stepUp
+                ? "Confirm it's you"
+                : add === "1"
+                  ? "Add another account"
+                  : "Developer sign-in"}
           </h1>
           <Badge tone="warning">Local only</Badge>
         </div>
@@ -41,7 +56,7 @@ export default async function DevSignIn({
               : "Signs a short-lived token with the local development secret. Staging and production use the configured identity provider."}
         </p>
         <form action={admin ? devAdminSignIn : devSignIn} className="flex flex-col gap-4">
-          {admin ? null : <input type="hidden" name="returnTo" value={safeReturnTo(returnTo)} />}
+          {admin ? null : <input type="hidden" name="returnTo" value={returnPath} />}
           {stepUp && !admin ? <input type="hidden" name="step_up" value="1" /> : null}
           <Field id="email" label="Email" error={error === "email" ? "Enter a valid email address" : undefined}>
             <Input id="email" name="email" type="email" required autoComplete="email" defaultValue={email} />

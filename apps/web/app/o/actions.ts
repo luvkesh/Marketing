@@ -1,8 +1,11 @@
 "use server";
 
+import { createApiClient } from "@mos/api-client";
 import { redirect } from "next/navigation";
 
 import { api, data } from "@/lib/api";
+import { readAccounts, rememberOrg } from "@/lib/auth";
+import { config } from "@/lib/config";
 
 export interface FormState {
   error?: string;
@@ -12,7 +15,10 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   const name = String(formData.get("name") ?? "").trim();
   const brandName = String(formData.get("brand_name") ?? "").trim();
   if (!name || !brandName) return { error: "Both names are required." };
-  const client = await api("/o");
+  // With several accounts signed in, the person picks which one owns the new business.
+  const slot = Number(formData.get("account") ?? "");
+  const chosen = (await readAccounts()).find((a) => a.slot === slot && !a.signedOut);
+  const client = chosen ? createApiClient(config().apiUrl, chosen.accessToken) : await api("/o");
   const result = await client.POST("/api/v1/orgs", {
     body: { name, brand_name: brandName, default_currency: "INR", timezone: "Asia/Kolkata" },
   });
@@ -20,6 +26,8 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
     return { error: "The organization could not be created. Check the names and try again." };
   }
   const org = result.data;
+  const owner = chosen ?? (await readAccounts()).find((a) => !a.signedOut);
+  if (owner) await rememberOrg(owner, org.id);
   const brands = data(
     await client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org.id } } }),
   );

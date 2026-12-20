@@ -77,7 +77,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT117.5S",
+      duration: "PT119.375S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-20T00:00:00+05:30",
     });
@@ -136,14 +136,31 @@ describe("landing page search data", () => {
 
     // The owner (2026-12-20): "It does not say 'Super Grow OS' after there's a calmer way."
     expect(VIDEO_TOUR.parts.find((p) => p.title === "There's a calmer way.")?.say).toContain(`Meet ${SITE_NAME}`);
-    // The owner, of the next cut: "show the profiles of all the newly created agents. Stating that you get
-    // the power of all agents - each one solving a problem". The film shows a profile card for every agent
-    // in TEAM (the same list as the page's AI team band), and the voice says so right after the name.
-    const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "The power of every agent.");
+    // The owner, of the third cut: "show the profiles of all the newly created agents". Then, of the cut
+    // that said "each one solving one problem": that "does not sound positive as it sounds like they are
+    // under-powered. Rather say, You get an 'army of resources'", show three "together on 1 screen", "Then
+    // show all the other agents together". So the voice says an army of experts right after the name.
+    const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "An army of experts.");
     expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
-    expect(VIDEO_TOUR.parts[team]?.say).toMatch(/the power of every agent.*each one solving one problem/i);
-    // These are the profile cards as they are drawn in the film (role, and the one job it does). When the
-    // team or a line changes, this fails: draw the film's team scene again, then change this list.
+    expect(VIDEO_TOUR.parts[team]?.say).toMatch(/an army of experts.*master of its craft/i);
+    const words = VIDEO_TOUR.parts.map((p) => `${p.title} ${p.text} ${p.say}`).join(" ");
+    expect(words).not.toMatch(/one problem|only one|just one/i);
+    // The three that stand together are agents the app really has (the owner chose "Only agents the app
+    // has" when asked): each is a role in TEAM. The film names no role that is not there. Pictures, short
+    // videos and ads are said as work the team does.
+    const few = VIDEO_TOUR.parts[team + 1];
+    expect(few?.title).toBe("Meet a few of them.");
+    const roles = TEAM.map((agent) => agent.role.toLowerCase());
+    for (const role of ["copywriter", "social writer", "data analyst"]) {
+      expect(roles).toContain(role);
+      expect(few?.text.toLowerCase()).toContain(role);
+    }
+    expect(few?.say).toMatch(/copywriter.*social writer.*analyst/i);
+    expect(VIDEO_TOUR.parts[team + 2]?.say).toMatch(/many more.*pictures.*short videos.*ads/i);
+    expect(words).not.toMatch(/designer|ads manager|media buyer|video producer/i);
+    // These are the agents as they are drawn in the film (the three with their role and line, the others
+    // with their role). When the team or a line changes, this fails: draw the film's team scene again,
+    // then change this list.
     expect(TEAM.map((agent) => `${agent.role}: ${agent.does}`)).toEqual([
       "Strategist: Turns your goals into a plan for the month.",
       "Market researcher: Studies your market, rivals and customers.",
@@ -176,13 +193,16 @@ describe("landing page search data", () => {
     expect(videoPartAt(1.87)?.title).toBe("Marketing never stops.");
     expect(videoPartAt(1.875)?.title).toBe("So much to do.");
     expect(videoPartAt(15)?.title).toBe("There's a calmer way.");
-    expect(videoPartAt(21)?.title).toBe("The power of every agent.");
-    expect(videoPartAt(36)?.title).toBe("Give it your website.");
-    expect(videoPartAt(61)?.title).toBe("Or let routine work run by itself.");
-    expect(videoPartAt(82)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(93)?.title).toBe("See what's growing, and what isn't.");
-    expect(videoPartAt(96)?.title).toBe("Straight from your own accounts.");
-    expect(videoPartAt(117.4)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(21)?.title).toBe("An army of experts.");
+    expect(videoPartAt(23.75)?.title).toBe("Meet a few of them.");
+    expect(videoPartAt(31)?.title).toBe("And many more.");
+    expect(videoPartAt(36)?.title).toBe("Step one: set it up, once.");
+    expect(videoPartAt(38.5)?.title).toBe("Give it your website.");
+    expect(videoPartAt(63.5)?.title).toBe("Or let routine work run by itself.");
+    expect(videoPartAt(84.5)?.title).toBe("Approve with one click.");
+    expect(videoPartAt(95.5)?.title).toBe("See what's growing, and what isn't.");
+    expect(videoPartAt(98.5)?.title).toBe("Straight from your own accounts.");
+    expect(videoPartAt(119.3)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

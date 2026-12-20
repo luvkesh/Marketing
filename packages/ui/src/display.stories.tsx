@@ -53,6 +53,8 @@ export const Alerts: Story = {
         Inspect one to store it and see the records behind it.
       </InlineAlert>
       <InlineAlert tone="success" title="Policy version 3 restored" />
+      <InlineAlert compact tone="success" title="2 changes found." />
+      <InlineAlert compact tone="danger" title="Could not read the page" />
       <InlineAlert tone="warning" title="Stale data">
         The source last synced 3 days ago; its target is 48 hours.
       </InlineAlert>

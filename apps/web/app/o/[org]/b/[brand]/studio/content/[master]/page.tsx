@@ -2,10 +2,13 @@ import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
+import { noteFields } from "@/lib/draft-notes";
+import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { moveMaster } from "../../actions";
@@ -24,7 +27,7 @@ export default async function MasterContentPage({
       params: { path: { ...path, master_id: masterId } },
     }),
   );
-  const [brief, reviews, versions, adaptations] = await Promise.all([
+  const [brief, reviews, versions, adaptations, noted, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
         params: { path: { ...path, brief_id: master.brief_id } },
@@ -45,7 +48,29 @@ export default async function MasterContentPage({
         params: { path, query: { master_content_id: master.id, limit: 100 } },
       })
       .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes", {
+        params: { path, query: { subject_type: "master_content", subject_id: master.id } },
+      })
+      .then(data),
+    client.GET("/api/v1/me").then(data),
   ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const canWrite = WRITER_ROLES.includes(role);
+  const canApprove = REVIEWER_ROLES.includes(role);
+  const notes = noted.notes;
+  const noting = (master.status === "draft" || master.status === "in_qa") && (canWrite || canApprove);
+  const openNotes = notes.filter((n) => n.status === "open").length;
+  const fields = noteFields("master_content", {
+    headline: master.headline,
+    concept: master.concept,
+    core_message: master.core_message,
+    body: master.body,
+    cta: master.cta,
+  });
+  const text = (field: "headline" | "concept" | "core_message" | "body" | "cta") => (
+    <NoteTarget field={field} text={master[field] ?? ""} notes={notes} enabled={noting} />
+  );
   const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
     moveMaster.bind(null, org, brand, master.id, status);
   const revise = `${base}/briefs/${master.brief_id}/write?from=${master.id}`;
@@ -67,20 +92,24 @@ export default async function MasterContentPage({
           <Card className="flex flex-col gap-3" data-testid="master-detail">
             {master.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Headline</h2>
+              <p data-testid="master-headline">{text("headline")}</p>
+            </section>
+            <section>
               <h2 className="text-[13px] font-medium text-fg-muted">The idea</h2>
-              <p className="whitespace-pre-line">{master.concept}</p>
+              <p>{text("concept")}</p>
             </section>
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Main message</h2>
-              <p className="whitespace-pre-line">{master.core_message}</p>
+              <p>{text("core_message")}</p>
             </section>
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Text</h2>
-              <p className="whitespace-pre-line">{master.body}</p>
+              <p>{text("body")}</p>
             </section>
             {master.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {master.cta}
+                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {text("cta")}
               </p>
             ) : null}
             <section>
@@ -101,6 +130,16 @@ export default async function MasterContentPage({
               </p>
             ) : null}
           </Card>
+          <DraftNotesPanel
+            where={[org, brand, "master_content", master.id]}
+            status={master.status}
+            notes={notes}
+            fields={fields}
+            versionOf={Object.fromEntries(versions.map((v) => [v.id, v.version]))}
+            me={me.id}
+            canWrite={canWrite}
+            canApprove={canApprove}
+          />
           {master.status === "approved" || adaptations.length ? (
             <Card className="flex flex-col gap-3" data-testid="adaptations">
               <div className="flex items-center justify-between gap-2">
@@ -159,7 +198,12 @@ export default async function MasterContentPage({
                 </ActionForm>
                 <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
                   <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
-                    <Input id="return-note" name="note" maxLength={2000} />
+                    <Input
+                      id="return-note"
+                      name="note"
+                      maxLength={2000}
+                      defaultValue={openNotes ? "Please look at the notes on this draft." : undefined}
+                    />
                   </Field>
                 </ActionForm>
               </>

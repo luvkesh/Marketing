@@ -109,7 +109,11 @@ def _parse(
     now: datetime,
 ) -> _Row:
     def cell(name: str) -> str:
-        return (raw.get(name) or "").strip()
+        value = (raw.get(name) or "").strip()
+        # An export guards formula-like cells with a leading ' (mos.contacts.export).
+        if value[:1] == "'" and value[1:2] in ("=", "+", "-", "@"):
+            value = value[1:]
+        return value
 
     email = addresses.email(cell("email")) if cell("email") else None
     phone = addresses.phone(cell("phone"), calling_code) if cell("phone") else None

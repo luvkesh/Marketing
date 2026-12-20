@@ -14133,6 +14133,69 @@
         "title": "ContactDetailOut",
         "type": "object"
       },
+      "ContactFilter": {
+        "properties": {
+          "q": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
+            "title": "Q"
+          },
+          "reachable_on": {
+            "anyOf": [
+              {
+                "enum": [
+                  "email",
+                  "whatsapp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only contacts this channel can reach now.",
+            "title": "Reachable On"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "unreachable_on": {
+            "anyOf": [
+              {
+                "enum": [
+                  "email",
+                  "whatsapp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only contacts this channel cannot reach now (no address, no consent, opted out or suppressed).",
+            "title": "Unreachable On"
+          }
+        },
+        "title": "ContactFilter",
+        "type": "object"
+      },
       "ContactIn": {
         "properties": {
           "consent": {
@@ -14939,6 +15002,19 @@
           "classification"
         ],
         "title": "CostValue",
+        "type": "object"
+      },
+      "CountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "CountOut",
         "type": "object"
       },
       "CreatorOut": {
@@ -22260,12 +22336,12 @@
             "title": "Name"
           },
           "not_counted": {
-            "default": "Email opens and clicks are not tracked, and orders are not linked to contacts, so neither counts yet.",
+            "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.",
             "title": "Not Counted",
             "type": "string"
           },
           "rule": {
-            "default": "lead-score@1",
+            "default": "lead-score@2",
             "title": "Rule",
             "type": "string"
           },
@@ -27377,6 +27453,57 @@
           "data_realm"
         ],
         "title": "OrderOut",
+        "type": "object"
+      },
+      "OrderTotalOut": {
+        "properties": {
+          "classification": {
+            "const": "measured",
+            "default": "measured",
+            "title": "Classification",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "first_at": {
+            "format": "date-time",
+            "title": "First At",
+            "type": "string"
+          },
+          "gross_minor": {
+            "title": "Gross Minor",
+            "type": "integer"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "net_minor": {
+            "title": "Net Minor",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "orders",
+          "gross_minor",
+          "refunded_minor",
+          "net_minor",
+          "first_at",
+          "last_at"
+        ],
+        "title": "OrderTotalOut",
         "type": "object"
       },
       "OrdersIn": {
@@ -36266,6 +36393,95 @@
         "title": "ResumeIn",
         "type": "object"
       },
+      "RetagIn": {
+        "properties": {
+          "add": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Add",
+            "type": "array"
+          },
+          "contact_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "These contacts (at most 500). Give this or ``matching``.",
+            "title": "Contact Ids"
+          },
+          "matching": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactFilter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Every contact these filters cover (at most 10,000). Give this or ``contact_ids``."
+          },
+          "remove": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Remove",
+            "type": "array"
+          }
+        },
+        "title": "RetagIn",
+        "type": "object"
+      },
+      "RetagOut": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "not_found": {
+            "description": "Ids given that are not this brand's contacts.",
+            "title": "Not Found",
+            "type": "integer"
+          },
+          "too_many_tags": {
+            "description": "Left as they were: more than 20 tags.",
+            "title": "Too Many Tags",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched",
+          "changed",
+          "unchanged",
+          "too_many_tags",
+          "not_found"
+        ],
+        "title": "RetagOut",
+        "type": "object"
+      },
       "RetireIn": {
         "additionalProperties": false,
         "properties": {
@@ -44384,6 +44600,170 @@
         "title": "TierOut",
         "type": "object"
       },
+      "TimelineItemOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "email",
+                  "whatsapp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "kind": {
+            "enum": [
+              "contact_added",
+              "consent",
+              "email",
+              "email_event",
+              "whatsapp_broadcast",
+              "whatsapp_message",
+              "whatsapp_reply",
+              "checkout",
+              "order"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Id"
+          },
+          "ref_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record it comes from.",
+            "title": "Ref Type"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "description": "What happened, in words.",
+            "title": "Title",
+            "type": "string"
+          },
+          "value_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Orders and bookings: integer minor units.",
+            "title": "Value Minor"
+          }
+        },
+        "required": [
+          "at",
+          "kind",
+          "title",
+          "detail",
+          "channel",
+          "status",
+          "ref_type",
+          "ref_id",
+          "value_minor",
+          "currency"
+        ],
+        "title": "TimelineItemOut",
+        "type": "object"
+      },
+      "TimelineOut": {
+        "properties": {
+          "items": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/TimelineItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "orders": {
+            "description": "The contact's orders by currency (never added across currencies).",
+            "items": {
+              "$ref": "#/components/schemas/OrderTotalOut"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "orders_matchable": {
+            "description": "False when no order has named a customer yet, so none can be matched.",
+            "title": "Orders Matchable",
+            "type": "boolean"
+          },
+          "orders_note": {
+            "default": "Orders are matched by the contact's email address or phone number. An order named only by your own customer id is not shown.",
+            "title": "Orders Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "orders",
+          "orders_matchable"
+        ],
+        "title": "TimelineOut",
+        "type": "object"
+      },
       "TouchpointBody": {
         "description": "Where the customer came from before the order: the landing page's address (its UTM\nvalues and click ids are read from it) or the values themselves.",
         "properties": {
@@ -50091,7 +50471,8 @@
               "form_signup",
               "double_opt_in",
               "whatsapp_message",
-              "broadcast_read"
+              "broadcast_read",
+              "purchase"
             ],
             "title": "Kind",
             "type": "string"
@@ -65208,7 +65589,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts": {
       "get": {
-        "description": "Newest first. ``reachable_on`` keeps only contacts that channel can reach now.",
+        "description": "Newest first, narrowed by the search, a tag and who each channel can reach now.",
         "operationId": "list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get",
         "parameters": [
           {
@@ -65229,6 +65610,30 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {
@@ -65269,7 +65674,27 @@
             }
           },
           {
-            "description": "An exact email address or phone number.",
+            "in": "query",
+            "name": "unreachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unreachable On"
+            }
+          },
+          {
+            "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
             "in": "query",
             "name": "q",
             "required": false,
@@ -65283,32 +65708,8 @@
                   "type": "null"
                 }
               ],
-              "description": "An exact email address or phone number.",
+              "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 200,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "maximum": 100000,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
             }
           }
         ],
@@ -65411,6 +65812,272 @@
           }
         ],
         "summary": "Add Contact",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count": {
+      "get": {
+        "description": "How many contacts the same filters as the list cover.",
+        "operationId": "count_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reachable On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unreachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unreachable On"
+            }
+          },
+          {
+            "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 320,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Contacts",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/export": {
+      "get": {
+        "description": "The contacts the filters cover as a CSV file, newest first, in the import's columns\nthen each channel's status now. At most 50,000 (413 ``too_many_contacts``). Audited\n(``contacts.exported``, no addresses).",
+        "operationId": "export_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reachable On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unreachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unreachable On"
+            }
+          },
+          {
+            "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 320,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "The contacts as CSV."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Contacts",
         "tags": [
           "contacts"
         ]
@@ -65538,6 +66205,75 @@
           }
         ],
         "summary": "Contacts Summary",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/tags": {
+      "post": {
+        "description": "Adds and removes tags on many contacts at once. 413 ``too_many_contacts`` when the\nfilters cover more than 10,000; 422 when a tag is both added and removed, or neither\nor both of ``contact_ids`` and ``matching`` are given.",
+        "operationId": "retag_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_tags_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetagIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetagOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retag Contacts",
         "tags": [
           "contacts"
         ]
@@ -65762,6 +66498,87 @@
           }
         ],
         "summary": "Record Consent",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/timeline": {
+      "get": {
+        "description": "What the brand and the person did, newest first: added, consent, emails, WhatsApp\nbroadcasts, messages and replies, bookings started and orders.",
+        "operationId": "contact_timeline_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Contact Timeline",
         "tags": [
           "contacts"
         ]

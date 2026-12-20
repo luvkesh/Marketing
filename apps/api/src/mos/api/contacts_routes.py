@@ -2,24 +2,28 @@
 6.5.1, 6.5.2).
 
 Contacts are people's details: reading them needs ``contacts.read`` and changing them
-``contacts.manage`` (owners, admins and marketers). Audit events never carry an address.
+``contacts.manage`` (owners, admins and marketers); downloading them as a file needs
+``contacts.export`` (owners and admins). Audit events never carry an address.
 """
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.contacts import imports, service
+from mos.contacts import export, imports, service
 from mos.contacts.models import MAX_TAG, MAX_TAGS, ConsentEvent, Contact, Suppression
 from mos.core.db import tenant_session
+from mos.leads import timeline
+from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["contacts"])
 Read = Annotated[BrandScope, Depends(brand_scope("contacts.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("contacts.manage"))]
+Export = Annotated[BrandScope, Depends(brand_scope("contacts.export"))]
 Channel = Literal["email", "whatsapp"]
 CallingCode = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,2}$")]
 Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
@@ -234,35 +238,132 @@ def _suppression(row: Suppression, contact: dict[str, Any] | None) -> dict[str, 
     }
 
 
+SEARCH_NOTE = (
+    "Part of a name or an email address, or four or more digits of a phone number; case ignored."
+)
+
+
+class ContactFilter(BaseModel):
+    q: str | None = Field(default=None, max_length=service.MAX_QUERY, description=SEARCH_NOTE)
+    tag: str | None = Field(default=None, max_length=MAX_TAG)
+    reachable_on: Channel | None = Field(
+        default=None, description="Only contacts this channel can reach now."
+    )
+    unreachable_on: Channel | None = Field(
+        default=None,
+        description="Only contacts this channel cannot reach now (no address, no consent, "
+        "opted out or suppressed).",
+    )
+
+    def to_service(self) -> service.Filter:
+        return service.Filter(self.q, self.tag, self.reachable_on, self.unreachable_on)
+
+
+def _filter(
+    tag: Annotated[str | None, Query(max_length=MAX_TAG)] = None,
+    reachable_on: Channel | None = None,
+    unreachable_on: Channel | None = None,
+    q: Annotated[str | None, Query(max_length=service.MAX_QUERY, description=SEARCH_NOTE)] = None,
+) -> service.Filter:
+    return service.Filter(q, tag, reachable_on, unreachable_on)
+
+
+Filtered = Annotated[service.Filter, Depends(_filter)]
+
+
 @router.get("/brands/{brand_id}/contacts", response_model=list[ContactOut])
 async def list_contacts(
     s: Read,
     maker: Maker,
-    tag: Annotated[str | None, Query(max_length=MAX_TAG)] = None,
-    reachable_on: Channel | None = None,
-    q: Annotated[
-        str | None,
-        Query(max_length=320, description="An exact email address or phone number."),
-    ] = None,
+    where: Filtered,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ) -> Any:
-    """Newest first. ``reachable_on`` keeps only contacts that channel can reach now."""
+    """Newest first, narrowed by the search, a tag and who each channel can reach now."""
     async with tenant_session(s.ctx, maker) as session:
-        if q:
-            found = await service.find(session, s.ctx, s.brand_id, q)
-            rows = [found] if found is not None else []
-        else:
-            rows = await service.listed(
-                session,
-                s.brand_id,
-                tag=tag,
-                reachable_on=reachable_on,
-                limit=limit,
-                offset=offset,
-            )
+        rows = await service.listed(session, s.brand_id, where=where, limit=limit, offset=offset)
         state = await service.states(session, rows)
         return [_contact(row, state[row.id]) for row in rows]
+
+
+class CountOut(BaseModel):
+    count: int
+
+
+@router.get("/brands/{brand_id}/contacts/count", response_model=CountOut)
+async def count_contacts(s: Read, maker: Maker, where: Filtered) -> Any:
+    """How many contacts the same filters as the list cover."""
+    async with tenant_session(s.ctx, maker) as session:
+        return {"count": await service.counted(session, s.brand_id, where)}
+
+
+class RetagIn(BaseModel):
+    contact_ids: list[UUID] | None = Field(
+        default=None,
+        max_length=service.MAX_BULK_IDS,
+        description="These contacts (at most 500). Give this or ``matching``.",
+    )
+    matching: ContactFilter | None = Field(
+        default=None,
+        description="Every contact these filters cover (at most 10,000). Give this or "
+        "``contact_ids``.",
+    )
+    add: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
+    remove: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
+
+
+class RetagOut(BaseModel):
+    matched: int
+    changed: int
+    unchanged: int
+    too_many_tags: int = Field(description=f"Left as they were: more than {MAX_TAGS} tags.")
+    not_found: int = Field(description="Ids given that are not this brand's contacts.")
+
+
+@router.post("/brands/{brand_id}/contacts/tags", response_model=RetagOut)
+async def retag_contacts(body: RetagIn, s: Manage, maker: Maker) -> Any:
+    """Adds and removes tags on many contacts at once. 413 ``too_many_contacts`` when the
+    filters cover more than 10,000; 422 when a tag is both added and removed, or neither
+    or both of ``contact_ids`` and ``matching`` are given."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await service.retag(
+            session,
+            s.ctx,
+            s.brand_id,
+            add=body.add,
+            remove=body.remove,
+            ids=body.contact_ids,
+            where=body.matching.to_service() if body.matching is not None else None,
+        )
+        return {
+            "matched": done.matched,
+            "changed": done.changed,
+            "unchanged": done.unchanged,
+            "too_many_tags": done.too_many_tags,
+            "not_found": done.not_found,
+        }
+
+
+@router.get(
+    "/brands/{brand_id}/contacts/export",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "The contacts as CSV."}},
+)
+async def export_contacts(s: Export, maker: Maker, where: Filtered) -> Response:
+    """The contacts the filters cover as a CSV file, newest first, in the import's columns
+    then each channel's status now. At most 50,000 (413 ``too_many_contacts``). Audited
+    (``contacts.exported``, no addresses)."""
+    async with tenant_session(s.ctx, maker) as session:
+        text, rows = await export.export(session, s.ctx, s.brand_id, where)
+    return Response(
+        content=text.encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="contacts.csv"',
+            "X-Contact-Rows": str(rows),
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post("/brands/{brand_id}/contacts", response_model=ContactDetailOut, status_code=201)
@@ -396,3 +497,88 @@ async def suppress(body: SuppressIn, s: Manage, maker: Maker) -> Any:
             body.default_calling_code,
         )
         return {"added": added}
+
+
+class TimelineItemOut(BaseModel):
+    at: datetime
+    kind: timeline.Kind
+    title: str = Field(description="What happened, in words.")
+    detail: str | None
+    channel: Channel | None
+    status: str | None
+    ref_type: str | None = Field(description="The record it comes from.")
+    ref_id: UUID | None
+    value_minor: int | None = Field(description="Orders and bookings: integer minor units.")
+    currency: str | None
+
+
+class OrderTotalOut(BaseModel):
+    currency: str
+    orders: int
+    gross_minor: int
+    refunded_minor: int
+    net_minor: int
+    first_at: datetime
+    last_at: datetime
+    classification: Literal["measured"] = "measured"
+
+
+class TimelineOut(BaseModel):
+    items: list[TimelineItemOut] = Field(description="Newest first.")
+    orders: list[OrderTotalOut] = Field(
+        description="The contact's orders by currency (never added across currencies)."
+    )
+    orders_matchable: bool = Field(
+        description="False when no order has named a customer yet, so none can be matched."
+    )
+    orders_note: str = Field(
+        default="Orders are matched by the contact's email address or phone number. An order "
+        "named only by your own customer id is not shown."
+    )
+
+
+@router.get("/brands/{brand_id}/contacts/{contact_id}/timeline", response_model=TimelineOut)
+async def contact_timeline(
+    contact_id: UUID,
+    s: Read,
+    maker: Maker,
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=timeline.MAX_ITEMS)] = 100,
+) -> Any:
+    """What the brand and the person did, newest first: added, consent, emails, WhatsApp
+    broadcasts, messages and replies, bookings started and orders."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        row = await service.get(session, s.brand_id, contact_id)
+        key = await opened(session, keyring, "customer_ref_key")
+        found = await timeline.of_contact(session, row, key, limit=limit)
+        return {
+            "items": [
+                {
+                    "at": i.at,
+                    "kind": i.kind,
+                    "title": i.title,
+                    "detail": i.detail,
+                    "channel": i.channel,
+                    "status": i.status,
+                    "ref_type": i.ref_type,
+                    "ref_id": i.ref_id,
+                    "value_minor": i.value_minor,
+                    "currency": i.currency,
+                }
+                for i in found.items
+            ],
+            "orders": [
+                {
+                    "currency": t.currency,
+                    "orders": t.orders,
+                    "gross_minor": t.gross_minor,
+                    "refunded_minor": t.refunded_minor,
+                    "net_minor": t.net_minor,
+                    "first_at": t.first_at,
+                    "last_at": t.last_at,
+                }
+                for t in found.orders
+            ],
+            "orders_matchable": found.orders_matchable,
+        }

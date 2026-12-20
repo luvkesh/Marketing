@@ -86,6 +86,7 @@ PLAIN: Final[dict[str, str]] = {
     ),
     "no_answer": "I could not put an answer together. Please ask again in other words.",
     "turn_failed": "Something went wrong while answering. Please try again.",
+    "credits_exhausted": "There are not enough credits left to answer. See Plan and usage.",
 }
 
 

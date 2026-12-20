@@ -34,6 +34,7 @@ import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { AssistantDrawer } from "@/components/assistant-drawer";
+import { BusinessMark } from "@/components/business-mark";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
@@ -331,12 +332,7 @@ export function AppShell({
                       {switchTo.map(({ business, email: owner }) => (
                         <DropdownMenuItem key={business.id} asChild>
                           <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-fg/8 text-[11px] font-semibold"
-                            >
-                              {business.name.slice(0, 1).toUpperCase()}
-                            </span>
+                            <BusinessMark id={business.id} name={business.name} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate">{business.name}</span>
                               {several ? (

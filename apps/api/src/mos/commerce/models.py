@@ -75,6 +75,15 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
             "referral_code",
             postgresql_where=text("referral_code IS NOT NULL"),
         ),
+        # A contact's orders, found by the references of their email address and phone
+        # number (mos.leads.timeline, lead-score@2).
+        Index(
+            "ix_customer_order_customer",
+            "brand_id",
+            "customer_ref",
+            "ordered_at",
+            postgresql_where=text("customer_ref IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)

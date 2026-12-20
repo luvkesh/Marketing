@@ -92,6 +92,8 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
             name="suggestion_confidence_valid",
         ),
         Index("ix_community_comment_brand_time", "brand_id", "commented_at"),
+        # One author's messages (a WhatsApp contact's, for their timeline).
+        Index("ix_community_comment_author", "brand_id", "author_ref", "commented_at"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)

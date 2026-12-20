@@ -47,6 +47,9 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         # People's email addresses and phone numbers, and their consent (backlog 6.5.1).
         "contacts.read",
         "contacts.manage",
+        # Downloading a brand's contacts as a file: owners and admins (marketers keep
+        # contacts on screen but do not take them away in bulk).
+        "contacts.export",
         # Issuing, rotating and revoking a brand's keys for its signed orders API (7.6.1).
         "ingestion_keys.manage",
         # Naming the UPI ID a brand's payment links pay into (backlog EP.1).

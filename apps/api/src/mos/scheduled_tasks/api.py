@@ -51,6 +51,11 @@ def kind_available(kind: Kind) -> bool:
     return kinds.available(kind)
 
 
+def can_send_notices(channel: str) -> bool:
+    """Whether the deployment can send its own notices on a channel (email, whatsapp)."""
+    return kinds.can_send(channel)
+
+
 def params_schema(kind: Kind) -> dict[str, Any]:
     return kind.params.model_json_schema()
 
@@ -70,6 +75,7 @@ __all__ = [
     "ScheduledTask",
     "ScheduledTaskRun",
     "can_manage",
+    "can_send_notices",
     "catalogue",
     "claim",
     "create",

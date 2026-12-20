@@ -217,6 +217,15 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             needs_integration=False,
             always_human=True,
         ),
+        # The same digest as one WhatsApp template message from the product's own number
+        # (backlog I.1.4). The product pays for it, so it spends none of the brand's money.
+        ActionType(
+            "whatsapp.approval_digest",
+            frozenset({"governance"}),
+            "approvals.decide",
+            needs_integration=False,
+            always_human=True,
+        ),
         ActionType(
             "integration.connect",
             frozenset({"governance"}),

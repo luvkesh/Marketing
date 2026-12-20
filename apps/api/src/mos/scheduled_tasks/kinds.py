@@ -122,6 +122,9 @@ class WeeklyReviewParams(BaseModel):
 
 class ApprovalDigestParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    # Where it goes: the address the person signs in with, or the WhatsApp number they
+    # gave for their own notices (backlog I.1.4).
+    channel: Literal["email", "whatsapp"] = "email"
 
 
 class ResearchQuestionParams(BaseModel):
@@ -329,14 +332,25 @@ async def _weekly_review(rc: RunContext) -> Outcome:
     )
 
 
-def _can_send_notices() -> bool:
-    """Whether this deployment has a sender for its own notices: the address set in
-    staging and production (``MOS_NOTICE_EMAIL_FROM``); local and CI record them."""
+def can_send(channel: str) -> bool:
+    """Whether this deployment has a sender for its own notices on a channel: the address
+    (``MOS_NOTICE_EMAIL_FROM``) or the WhatsApp number (``MOS_NOTICE_WHATSAPP_*``) set in
+    staging and production; local and CI record them."""
     settings = get_settings()
-    return settings.notice_sender is not None or settings.environment not in {
-        "staging",
-        "production",
-    }
+    if settings.environment not in {"staging", "production"}:
+        return True
+    found = settings.notice_whatsapp if channel == "whatsapp" else settings.notice_sender
+    return found is not None
+
+
+def _can_send_notices() -> bool:
+    return can_send("email") or can_send("whatsapp")
+
+
+async def _digest_channel(_session: AsyncSession, _brand_id: UUID, params: BaseModel) -> None:
+    assert isinstance(params, ApprovalDigestParams)  # noqa: S101 (the kind's own model)
+    if not can_send(params.channel):
+        raise ProblemError(409, "kind_not_set_up", "this is not set up in this deployment yet")
 
 
 def available(kind: Kind) -> bool:
@@ -344,20 +358,35 @@ def available(kind: Kind) -> bool:
 
 
 async def _approval_digest(rc: RunContext) -> Outcome:
+    params = ApprovalDigestParams.model_validate(rc.task.params)
     row = await approval_digests.queue(
         rc.session,
         rc.ctx,
         rc.task.brand_id,
         day=rc.today,
         web_url=get_settings().web_base,
+        channel=params.channel,
     )
     noun = "request" if row.request_count == 1 else "requests"
+    where = (
+        "your WhatsApp number"
+        if row.channel == "whatsapp"
+        else "the email address you sign in with"
+    )
     return Outcome(
-        f"Made your approval digest: {row.request_count} {noun} waiting. It goes to the email "
-        "address you sign in with.",
+        f"Made your approval digest: {row.request_count} {noun} waiting. It goes to {where}.",
         "approval_digest",
         row.id,
         {"requests": row.request_count, "channel": row.channel},
+    )
+
+
+def _digest_title(params: BaseModel, _cadence: str) -> str:
+    assert isinstance(params, ApprovalDigestParams)  # noqa: S101 (the kind's own model)
+    return (
+        "Approval digest on WhatsApp"
+        if params.channel == "whatsapp"
+        else ("Approval digest by email")
     )
 
 
@@ -417,14 +446,15 @@ CATALOGUE: Final[dict[str, Kind]] = {
         Kind(
             key="approval_digest",
             name="Approval digest",
-            description="An email to you each day that something waits for your approval, "
-            "with a link to each request. Nothing is sent on a day with nothing to decide.",
+            description="An email or a WhatsApp message to you each day that something waits "
+            "for your approval, with a link. Nothing is sent on a day with nothing to decide.",
             permission="approvals.decide",
             department="governance",
             params=ApprovalDigestParams,
-            title=lambda _p, _c: "Approval digest by email",
+            title=_digest_title,
             run=_approval_digest,
-            nothing_to_do=frozenset({"nothing_waiting", "already_made"}),
+            check=_digest_channel,
+            nothing_to_do=frozenset({"nothing_waiting", "already_made", "no_number"}),
             # A person's own notice, turned on from the Approvals page. Offering it in chat
             # needs the assistant's eval set changed and run again (not done).
             by_chat=False,

@@ -1,0 +1,169 @@
+/*
+ * Drops and fixes (owner's video note 10: "address and fix issues when KPIs drop ... directly
+ * from reports to action screen"). A soft red band on Results lists the numbers that fell, each
+ * row going straight to its fix screen; the fix screen shows suggested fixes as big tappable
+ * cards, each with its 3D icon. Part of the library (styles.css imports it); shown on /css-lib
+ * under "Drops and fixes".
+ */
+
+@layer components {
+  /* The band of drops on Results: a quiet red wash, never colour alone (arrows and words). */
+  .mos-drops {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-radius: 24px;
+    background:
+      radial-gradient(120% 140% at 0% 0%, var(--mos-down-soft), transparent 70%),
+      var(--mos-surface-raised);
+    box-shadow: var(--mos-shadow-sm);
+  }
+  @media (min-width: 640px) {
+    .mos-drops {
+      padding: 1.5rem 1.75rem;
+    }
+  }
+  .mos-drops-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .mos-drops-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* One drop: a round mark, the number's name over a quiet line, the change pill, and "Fix". */
+  .mos-drop {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
+    background: var(--mos-surface);
+    border: 1px solid var(--mos-border);
+    color: var(--mos-text);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+  a.mos-drop:hover {
+    transform: translateY(-1px);
+    border-color: var(--mos-down);
+    box-shadow: var(--mos-shadow-md);
+  }
+  a.mos-drop:focus-visible {
+    outline: 2px solid var(--mos-focus);
+    outline-offset: 2px;
+  }
+  .mos-drop-mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--mos-down-soft);
+    color: var(--mos-down);
+    font-weight: 700;
+  }
+  .mos-drop-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .mos-drop-note {
+    font-size: 13px;
+    color: var(--mos-text-muted);
+  }
+  .mos-drop-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--mos-accent-fg);
+    background: var(--mos-accent-fill);
+  }
+  a.mos-drop:hover .mos-drop-go {
+    background: var(--mos-accent-fill-hover);
+  }
+
+  /* Suggested fixes as cards: the 3D icon, what to do, why, and where it leads. */
+  .mos-fix-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .mos-fix-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .mos-fix {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 24px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-shadow-sm);
+    color: var(--mos-text);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  a.mos-fix:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mos-shadow-md);
+  }
+  a.mos-fix:focus-visible {
+    outline: 2px solid var(--mos-focus);
+    outline-offset: 3px;
+  }
+  /* The first fix is the likeliest place to start: an accent ring marks it. */
+  .mos-fix[data-first] {
+    box-shadow:
+      0 0 0 1.5px var(--mos-accent),
+      var(--mos-shadow-md);
+  }
+  .mos-fix-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .mos-fix-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .mos-fix-why {
+    margin-top: 0.25rem;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--mos-text-muted);
+  }
+  .mos-fix-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.625rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mos-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mos-drop,
+    a.mos-drop:hover,
+    .mos-fix,
+    a.mos-fix:hover {
+      transform: none;
+      transition: none;
+    }
+  }
+}

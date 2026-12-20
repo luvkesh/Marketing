@@ -220,6 +220,23 @@ class Settings(BaseSettings):
     # API, routed before Stability when the chosen provider is Bedrock (owner, 2026-12-20:
     # "use top-end models"). The key must be on a project with billing on (paid tier).
     media_gemini_api_key: SecretStr | None = None
+    # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
+    # library without its key is off. Openverse and Wikimedia Commons need no key.
+    # Freesound's API terms allow free use only for non-commercial purposes: set its key
+    # only once Freesound has agreed to commercial use. stock_contact goes in the
+    # User-Agent Wikimedia asks for (a page or address that reaches the operator).
+    stock_pexels_key: SecretStr | None = None
+    stock_unsplash_key: SecretStr | None = None
+    stock_unsplash_app: str = Field(default="autogrowx", pattern=r"^[a-z0-9_-]{1,50}$")
+    stock_pixabay_key: SecretStr | None = None
+    stock_coverr_key: SecretStr | None = None
+    stock_freesound_key: SecretStr | None = None
+    stock_openverse: bool = True
+    stock_openverse_token: SecretStr | None = None
+    stock_wikimedia: bool = True
+    stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
+    # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
+    stock_twin: bool = False
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.
@@ -371,6 +388,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _research_fetches_public_pages_only(self) -> "Settings":
+        if self.stock_twin and self.environment in {"staging", "production"}:
+            raise ValueError("MOS_STOCK_TWIN is for local and CI only")
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
         return self

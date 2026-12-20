@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+
+import { followLink } from "@/lib/go-link";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * A tracked link (backlog P.1.5): counts the click and sends the visitor to the address the
+ * business chose, with its UTM values. Only an HTTPS address the API returned is followed.
+ * A link we do not know, or an archived one, is simply not found.
+ */
+export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const url = await followLink(token);
+  if (url === null || !url.startsWith("https://")) {
+    return new NextResponse("This link does not work any more.", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" },
+    });
+  }
+  return new NextResponse(null, {
+    status: 302,
+    headers: { Location: url, "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" },
+  });
+}

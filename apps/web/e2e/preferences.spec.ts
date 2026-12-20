@@ -19,7 +19,7 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await page.getByRole("button", { name: "Your account" }).click();
   await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(html).toHaveAttribute("data-theme", "light");
-  await page.getByRole("menuitemradio", { name: "Auto" }).click();
+  await page.getByRole("menuitemradio", { name: "System" }).click();
   await expect(html).not.toHaveAttribute("data-theme");
   await page.keyboard.press("Escape");
 
@@ -31,6 +31,23 @@ test("preferences: theme, language and the organization's currency", async ({ br
   await openPage(page, "Budgets");
   await expect(page.locator("#currency")).toHaveValue("USD");
   await openPage(page, "Preferences");
+
+  // Country: plain numbers are grouped its way, and a bare phone number gets its code.
+  const country = page.getByRole("region", { name: "Country" });
+  await expect(country.getByTestId("number-example")).toHaveText("One hundred thousand is written 1,00,000.");
+  await expect(country.getByText("A phone number without a country code gets +91.")).toBeVisible();
+  await country.getByLabel("Country").selectOption({ label: "United States" });
+  await country.getByRole("button", { name: "Save" }).click();
+  await expect(country.getByText("The country is now United States.")).toBeVisible();
+  await expect(country.getByTestId("number-example")).toHaveText("One hundred thousand is written 100,000.");
+  await openPage(page, "Contacts");
+  await page.getByRole("button", { name: "Add a contact" }).click();
+  await expect(page.getByText("No country code means +1, your business's country.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await openPage(page, "Preferences");
+  await expect(page.getByRole("region", { name: "Country" }).getByTestId("number-example")).toHaveText(
+    "One hundred thousand is written 100,000.",
+  );
 
   // Language: Hindi changes the page language, the menu and this page.
   const language = page.getByRole("region", { name: "Language" });

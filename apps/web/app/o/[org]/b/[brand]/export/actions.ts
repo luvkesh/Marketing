@@ -22,15 +22,15 @@ export async function downloadExport(
   org: string,
   brand: string,
   exportId: string,
-  _prev: FormState,
-  _form: FormData,
-): Promise<FormState> {
+): Promise<{ url: string } | { error: string }> {
   const client = await api(path(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/exports/{export_id}/download", {
     params: { path: { org_id: org, export_id: exportId } },
   });
-  if (result.error) return problemState(result.error);
-  redirect(result.data.url);
+  if (result.error) return { error: problemState(result.error).error ?? "That did not work. Try again." };
+  // The browser opens the link itself: a redirect from here left the button on
+  // "Preparing…" once the file had downloaded, because the page never changed.
+  return { url: result.data.url };
 }
 
 /** Pauses everything now and deletes the organization's data after 30 days. Needs the

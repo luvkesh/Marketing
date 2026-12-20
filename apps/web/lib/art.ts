@@ -109,6 +109,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   knowledge: "library",
 
   website: "palette",
+  "tracked-links": "compass",
   "ai-search": "bot",
   "page-tests": "flask-conical",
   inbox: "inbox",
@@ -127,6 +128,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   reports: "clipboard-list",
   sales: "shopping-bag",
   money: "wallet",
+  "payment-links": "banknote-arrow-up",
   voice: "message-quote",
   budgets: "coins",
   costs: "receipt",

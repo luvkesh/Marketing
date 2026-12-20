@@ -20,7 +20,8 @@ type MetricLike = Pick<
   LeadOut["score"],
   "value" | "status" | "unit" | "currency" | "classification" | "reason" | "data_realm"
 >;
-type Lead = Omit<LeadOut, "score"> & { score: MetricLike };
+// email and phone tell apart leads without a name (optional until the client is regenerated).
+type Lead = Omit<LeadOut, "score"> & { score: MetricLike; email?: string | null; phone?: string | null };
 
 type Client = Awaited<ReturnType<typeof api>>;
 type Path = { org_id: string; brand_id: string };
@@ -86,7 +87,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
                 ))}
               </Select>
             </Field>
-            <Disclosure label="More options" openLabel="Fewer options">
+            <Disclosure keepMounted label="More options" openLabel="Fewer options">
               <div className="pt-2">
                 <Field id="crm-min" label="Lowest score to send" hint="30 sends warm and hot leads.">
                   <Input id="crm-min" name="min_score" type="number" min={0} max={100} defaultValue={30} />
@@ -136,7 +137,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
                 <Card className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
                     <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${lead.contact_id}`}>
-                      {lead.name || "Contact without a name"}
+                      {lead.name || lead.email || lead.phone || "Contact without a name"}
                     </Link>
                     <Badge tone={band.tone}>{band.label}</Badge>
                     {lead.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

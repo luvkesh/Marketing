@@ -1,24 +1,10 @@
 /**
  * The landing page's showcase copy: the AI team, the wider set of tools, the old way against
  * the new, and how to start. The same honesty rule as lib/site.ts applies: every line names
- * something the app does today. No customer counts, ratings, prices or results. Counts shown
+ * something the app does today. No customer counts, ratings or results; prices only in lib/site-pricing.ts, from the approved list. Counts shown
  * on the page are worked out from this file and the app's own menu, never typed in.
  */
 import { NAV } from "@/lib/nav";
-import type { Art } from "@/lib/site";
-
-/** Accounts a business can connect; each has a connector under apps/api/src/mos/connectors. */
-export const CHANNELS = [
-  "Instagram",
-  "Facebook",
-  "Google Search",
-  "Google Analytics",
-  "Google Ads",
-  "Meta Ads",
-  "WhatsApp",
-  "Email",
-  "Your website",
-] as const;
 
 /**
  * `icon` names a picture in the 3D set; `hero` names the specialist's own 3D character in
@@ -45,121 +31,8 @@ export const TEAM: Specialist[] = [
   { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot", hero: "assistant" },
 ];
 
-/** `icon` names a picture in the app's 3D set (public/art/icons). */
-export type Detail = { title: string; body: string; icon: string };
-/** `lead` is the big line, one entry per line on a wide screen. */
-export type Chapter = { lead: string[]; details: Detail[] };
-
-/**
- * The five feature chapters: a headline for each, and three things worth knowing in detail.
- * The chapter's own title and first line stay in lib/site.ts (FEATURES), where the audio tour
- * reads them.
- */
-export const CHAPTERS: Record<Art, Chapter> = {
-  plan: {
-    lead: ["One goal in.", "A whole month out."],
-    details: [
-      {
-        title: "It does the homework",
-        icon: "binoculars",
-        body: "Your market, your rivals and what people are searching for, studied before a single post is planned.",
-      },
-      {
-        title: "It knows the calendar",
-        icon: "calendar",
-        body: "Festivals, seasons and sale dates are spotted early, each with a start date, so nothing is ever rushed.",
-      },
-      {
-        title: "Every post earns its place",
-        icon: "target",
-        body: "Nothing is posted to fill a gap. Each item on the calendar says which of your goals it serves.",
-      },
-    ],
-  },
-  create: {
-    lead: ["Your voice.", "On everything."],
-    details: [
-      {
-        title: "It learns how you sound",
-        icon: "palette",
-        body: "Give it your website and your guidelines. It picks up your tone, your words, and the things you never say.",
-      },
-      {
-        title: "One idea, every format",
-        icon: "images",
-        body: "A single piece becomes a post, an email, a web page and a WhatsApp message, each shaped for its place.",
-      },
-      {
-        title: "Checked before you see it",
-        icon: "shield-check",
-        body: "Every draft is tested against your brand rules, and makes only the statements you approved.",
-      },
-    ],
-  },
-  publish: {
-    lead: ["You press nothing.", "It is already out."],
-    details: [
-      {
-        title: "Everywhere your customers are",
-        icon: "globe",
-        body: "Social media, your website, email and WhatsApp, from one calendar instead of five logins.",
-      },
-      {
-        title: "On the dot",
-        icon: "alarm-clock",
-        body: "Scheduled for the day and the hour, and sent without a reminder, a late night or a missed week.",
-      },
-      {
-        title: "Live means proven live",
-        icon: "badge-check",
-        body: "It waits for each platform to confirm. Until then it says waiting, never done.",
-      },
-    ],
-  },
-  ads: {
-    lead: ["Every rupee", "on a leash."],
-    details: [
-      {
-        title: "A limit that holds",
-        icon: "wallet",
-        body: "You set the ceiling. It is checked in code before any money moves, so no clever idea can spend past it.",
-      },
-      {
-        title: "Money follows what works",
-        icon: "banknote-arrow-up",
-        body: "It watches what each ad brings back and proposes where the money would work harder, inside your limit.",
-      },
-      {
-        title: "Nothing happens in the dark",
-        icon: "scroll-text",
-        body: "Every budget change is written down: what changed, when, and why. Read it any time.",
-      },
-    ],
-  },
-  results: {
-    lead: ["Numbers", "with receipts."],
-    details: [
-      {
-        title: "Straight from the source",
-        icon: "plug",
-        body: "Results are read from your own accounts and your own orders, not from a platform grading its own work.",
-      },
-      {
-        title: "Tap any number",
-        icon: "search",
-        body: "See where it came from and how it was worked out. If you can't check it, it isn't shown as fact.",
-      },
-      {
-        title: "Missing is never zero",
-        icon: "clipboard-list",
-        body: "When a number can't be known, it says so, tells you why, and tells you how to fix it.",
-      },
-    ],
-  },
-};
-
-/** The line that lights up word by word above the chapters. */
-export const SAYING = ["It plans.", "It writes.", "It publishes.", "It advertises.", "It measures.", "You stay the boss."];
+/** Under the team: what the whole system promises (owner's words, 2026-12-20). */
+export const TEAM_POINTS = ["Always working.", "Fully autonomous, within your rules.", "One tap pauses everything."];
 
 export type Power = { title: string; body: string; icon: string; wide?: boolean };
 
@@ -189,24 +62,39 @@ export const POWERS: Power[] = [
   { title: "Ask", body: "Ask anything in chat, or hand over a job.", icon: "sparkles" },
 ];
 
-export type Versus = { before: string; after: string };
+/**
+ * `was` names the line icon beside the old way (components/landing-showcase.tsx), `icon` the
+ * 3D picture beside the new way (public/art/icons). Each line has its own (owner, 2026-12-20:
+ * "icons are same. use distinct icons").
+ */
+export type Versus = {
+  before: string;
+  after: string;
+  was: "people" | "logins" | "chasing" | "missed" | "stopped";
+  icon: string;
+};
 
-/** Marketing without the app, and with it. */
+/** Marketing without the app, and with it (owner's words, 2026-12-20). */
 export const VERSUS: Versus[] = [
-  { before: "An agency, a freelancer and a pile of tools", after: "One app that does the work" },
-  { before: "Posting when you find the time", after: "A full calendar, running every day" },
-  { before: "Ad spend you check too late", after: "Limits enforced before money moves" },
-  { before: "A different report from every platform", after: "One set of numbers, each with its source" },
-  { before: "Work that stops when people do", after: "A team that works day and night" },
+  { before: "Multiple agencies and freelancers.", after: "One connected AI team.", was: "people", icon: "ai-team" },
+  { before: "Endless tools and logins.", after: "One place for everything.", was: "logins", icon: "inbox" },
+  { before: "Constant follow-ups.", after: "Work that runs around the clock.", was: "chasing", icon: "alarm-clock" },
+  { before: "Missed opportunities.", after: "Opportunities spotted automatically.", was: "missed", icon: "binoculars" },
+  {
+    before: "Marketing that stops when people stop working.",
+    after: "You always stay in control.",
+    was: "stopped",
+    icon: "key",
+  },
 ];
 
-export type Step = { title: string; body: string; icon: string };
+export type Outcome = { title: string; sub: string; icon: string };
 
-/** Guided setup, as the app's setup wizard runs it. */
-export const STEPS: Step[] = [
-  { title: "Tell it about your business", body: "Paste your website. It reads your brand from it.", icon: "building" },
-  { title: "Set your goals and budget", body: "More sales, more enquiries, more visits. You pick.", icon: "target" },
-  { title: "Choose how much it does alone", body: "Suggest, ask first, or act on its own.", icon: "rocket" },
+/** "So, what do you get?" as the landing film ends (2026-12-20). */
+export const OUTCOMES: Outcome[] = [
+  { title: "A whole month, planned.", sub: "Posts for every week, on your calendar.", icon: "calendar" },
+  { title: "Every post, checked before it goes out.", sub: "Against your own rules.", icon: "shield-check" },
+  { title: "A quiet Home that says: all clear.", sub: "Nothing waiting for you.", icon: "house" },
 ];
 
 export type Stat = { value: string; label: string };

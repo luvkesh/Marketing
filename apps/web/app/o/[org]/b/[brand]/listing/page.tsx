@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Card,
   Disclosure,
   EmptyState,
@@ -45,10 +46,8 @@ type Upkeep = components["schemas"]["ListingUpkeepOut"];
 type Update = components["schemas"]["ListingUpdateOut"];
 type Asset = components["schemas"]["AssetOut"];
 
-const TILE =
-  "group relative flex flex-col items-center gap-2 rounded-3xl border border-border bg-surface p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent";
-const BUTTON =
-  "inline-flex items-center rounded-full bg-accent-fill px-4 py-2 text-[14px] font-medium text-white hover:bg-accent-fill-hover";
+/** The library's tile (packages/ui styles.css `.tile`), centred; a link lifts on hover. */
+const TILE = "tile group items-center gap-2 text-center focus-visible:outline-2 focus-visible:outline-accent";
 
 /** Google Business Profile upkeep (backlog L.3). One thing to do next, five tiles (offer,
  * update, hours, special day, photo) that each show what is set and open their form, and
@@ -214,7 +213,8 @@ function Account({
           size={72}
           eager
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* A basis, so on a phone the words drop below the picture instead of shrinking. */}
+        <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
             {u.account_name}
             {u.data_realm === "demo" ? (
@@ -235,12 +235,16 @@ function Account({
               {others.map((o, i) => (
                 <span key={o.title}>
                   {i ? ", " : ""}
-                  <Link
-                    className="underline"
-                    href={`${base}/listing?do=${o.form}#change`}
-                  >
-                    {o.title.toLowerCase()}
-                  </Link>
+                  {canAct ? (
+                    <Link
+                      className="underline"
+                      href={`${base}/listing?do=${o.form}#change`}
+                    >
+                      {o.title.toLowerCase()}
+                    </Link>
+                  ) : (
+                    o.title.toLowerCase()
+                  )}
                 </span>
               ))}
             </p>
@@ -254,31 +258,20 @@ function Account({
           ) : null}
         </div>
         {first && canAct ? (
-          <Link
-            className={BUTTON}
-            href={`${base}/listing?do=${first.form}#change`}
-          >
-            {TILES.find((t) => t.key === first.form)?.action}
-          </Link>
+          <Button asChild>
+            <Link href={`${base}/listing?do=${first.form}#change`}>
+              {TILES.find((t) => t.key === first.form)?.action}
+            </Link>
+          </Button>
         ) : null}
       </div>
       <ul
         className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
         data-testid="listing-now"
       >
-        {TILES.map((t) => (
-          <li key={t.key}>
-            <Link
-              href={
-                open === t.key
-                  ? `${base}/listing`
-                  : `${base}/listing?do=${t.key}#change`
-              }
-              scroll={false}
-              aria-current={open === t.key ? "true" : undefined}
-              className={`${TILE} ${open === t.key ? "border-accent ring-2 ring-accent/30" : ""}`}
-              data-testid={`listing-tile-${t.key}`}
-            >
+        {TILES.map((t) => {
+          const body = (
+            <>
               {needs.has(t.key) ? (
                 <span
                   className="absolute right-4 top-4 h-2.5 w-2.5 rounded-full bg-warning"
@@ -290,9 +283,35 @@ function Account({
               <span className="line-clamp-2 text-[12px] text-fg-muted">
                 {tileState(t.key, u)}
               </span>
-            </Link>
-          </li>
-        ))}
+              {/* The library tile keeps its own rim, so the open one says so in words. */}
+              {canAct && open === t.key ? <span className="tile-status">Open below</span> : null}
+            </>
+          );
+          // Only the roles that change the listing can open a tile's form.
+          return (
+            <li key={t.key}>
+              {canAct ? (
+                <Link
+                  href={
+                    open === t.key
+                      ? `${base}/listing`
+                      : `${base}/listing?do=${t.key}#change`
+                  }
+                  scroll={false}
+                  aria-current={open === t.key ? "true" : undefined}
+                  className={`${TILE} tile-link`}
+                  data-testid={`listing-tile-${t.key}`}
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div className={TILE} data-testid={`listing-tile-${t.key}`}>
+                  {body}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {tile && canAct ? (
         <div
@@ -442,7 +461,7 @@ function Account({
                   return (
                     <div
                       key={d}
-                      className="grid grid-cols-[7rem_1fr_1fr] items-center gap-2 text-[13px]"
+                      className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-[13px]"
                     >
                       <span>{dayName(d)}</span>
                       <Input
@@ -450,11 +469,13 @@ function Account({
                         type="time"
                         aria-label={`${dayName(d)} opens`}
                         defaultValue={now.open}
+                        className="min-w-0"
                       />
                       <Input
                         name={`close_${d}`}
                         type="time"
                         aria-label={`${dayName(d)} closes`}
+                        className="min-w-0"
                         defaultValue={
                           now.close === "24:00" ? "00:00" : now.close
                         }

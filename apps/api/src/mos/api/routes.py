@@ -37,6 +37,9 @@ from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
 
+# Audit sequence numbers are BIGINT.
+MAX_SEQ = 2**63 - 1
+
 router = APIRouter(prefix="/api/v1")
 
 
@@ -87,6 +90,7 @@ async def create_org(
         name=body.name,
         brand_name=body.brand_name,
         default_currency=body.default_currency,
+        country=body.country,
         timezone=body.timezone,
         maker=maker,
     )
@@ -110,6 +114,7 @@ async def update_org(
     ctx: Annotated[OrgContext, Depends(require("org.update"))],
     maker: Maker,
 ) -> Organization:
+    tenancy.whole_organization(ctx)
     changes = body.model_dump(exclude_unset=True)
     async with tenant_session(ctx, maker) as session:
         org = await session.get(Organization, ctx.org_id, with_for_update=True)
@@ -201,15 +206,21 @@ async def update_member(
     maker: Maker,
     sign_in: RecentSignIn,
 ) -> MemberOut:
+    brands_given = "brand_ids" in body.model_fields_set
     async with tenant_session(ctx, maker) as session:
+        # The same rule as for an invitation: brands of this organization, and none the
+        # caller does not work on (never "all brands" from a member limited to some).
+        brand_ids = (
+            await invitations.check_brands(session, ctx, body.brand_ids) if brands_given else None
+        )
         updated = await iam.update_membership(
             session,
             ctx,
             membership_id,
             role=body.role,
             status=body.status,
-            brand_ids=body.brand_ids,
-            brand_ids_set="brand_ids" in body.model_fields_set,
+            brand_ids=brand_ids,
+            brand_ids_set=brands_given,
             custom_role_id=body.custom_role_id,
         )
         # Granting a role that can approve, govern or administer needs MFA step-up. Checked
@@ -345,20 +356,34 @@ async def accept_invitation(
 async def list_audit(
     ctx: Annotated[OrgContext, Depends(require("audit.read"))],
     maker: Maker,
-    after_seq: Annotated[int, Query(ge=0)] = 0,
+    after_seq: Annotated[int, Query(ge=0, le=MAX_SEQ)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    newest_first: bool = False,
+    before_seq: Annotated[int | None, Query(ge=1, le=MAX_SEQ)] = None,
 ) -> AuditPage:
+    """Oldest first from ``after_seq`` (exports and checks read the chain in order), or,
+    with ``newest_first``, the latest entries before ``before_seq``: what a person reading
+    the history wants on its first page. A person limited to some brands gets only the
+    entries that name one of those brands (``seq`` then has gaps; the cursors still work)."""
+    where = [AuditEvent.organization_id == ctx.org_id, *audit.visible_to(ctx)]
+    if newest_first:
+        if before_seq is not None:
+            where.append(AuditEvent.seq < before_seq)
+        order = AuditEvent.seq.desc()
+    else:
+        where.append(AuditEvent.seq > after_seq)
+        order = AuditEvent.seq.asc()
     async with tenant_session(ctx, maker) as session:
         rows = (
-            await session.scalars(
-                select(AuditEvent)
-                .where(AuditEvent.organization_id == ctx.org_id, AuditEvent.seq > after_seq)
-                .order_by(AuditEvent.seq)
-                .limit(limit + 1)
-            )
+            await session.scalars(select(AuditEvent).where(*where).order_by(order).limit(limit + 1))
         ).all()
     items = [AuditEventOut.model_validate(r) for r in rows[:limit]]
-    return AuditPage(items=items, next_after_seq=items[-1].seq if len(rows) > limit else None)
+    more = len(rows) > limit
+    if newest_first:
+        return AuditPage(
+            items=items, next_after_seq=None, next_before_seq=items[-1].seq if more else None
+        )
+    return AuditPage(items=items, next_after_seq=items[-1].seq if more else None)
 
 
 @router.get("/orgs/{org_id}/audit/verify", response_model=ChainReportOut, tags=["audit"])

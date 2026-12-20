@@ -11,7 +11,7 @@ import { MIN_QUERY, toResults } from "@/lib/palette";
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
-  const session = await readSession();
+  const session = await readSession(org);
   if (!session) return NextResponse.json({ results: [], error: "signed_out" }, { status: 401 });
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 100);
   if (q.length < MIN_QUERY) return NextResponse.json({ results: [] });

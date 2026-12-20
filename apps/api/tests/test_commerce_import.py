@@ -4,6 +4,7 @@ the signed API and a file counting an order once between them, and demo orders k
 the demo realm only."""
 
 from collections.abc import AsyncIterator
+from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -142,6 +143,12 @@ async def test_demo_orders_stay_in_the_demo_realm_and_seed_once(
     assert live["classification"] == "unavailable"
     demo = await s.get("/revenue?data_realm=demo")
     assert demo["data_realm"] == "demo"
+    # With no window given, Sales counts the same 30 full brand days as Money's "30 days".
+    money = await s.get("/commercial/compare?days=30&data_realm=demo")
+    assert datetime.fromisoformat(demo["start"]).date() == date.fromisoformat(money["first_day"])
+    assert datetime.fromisoformat(demo["end"]).date() == date.fromisoformat(
+        money["last_day"]
+    ) + timedelta(days=1)
     (inr,) = demo["by_currency"]
     assert inr["orders"] == first["orders_created"]
     assert 0 < inr["refunded_minor"] < inr["gross_minor"]

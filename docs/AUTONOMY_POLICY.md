@@ -30,6 +30,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | community.hide_comment | ✔ | | spam/abuse classifier ≥ threshold |
 | community.review_reply | ✔ | | 4 or 5 stars, not a complaint and nothing urgent (`review_flags@1`, set in code); a complaint's reply is never routine |
 | email.send | ✔ | | consented list, approved template |
+| email.test_send | | | one copy of an approved campaign email to the person who asks, at their own sign-in address, subject starting "[Test]"; no customer sees it; at most 5 per person per campaign a day |
 | whatsapp.broadcast | ✔ | ✔ | Meta-approved template, recorded opt-in for every recipient, within per-day message budget; first broadcast on a new number always human |
 | whatsapp.reply | ✔ | | inside service window, same rules as community.reply |
 | whatsapp.template_submit | | | submits approved creative (QA passed) as a message template for Meta's review; no customer sees it, and only a template Meta approves is ever sent |
@@ -51,6 +52,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | integration.revoke | | | never (always human, §4) |
 | integration.crm_sync | | | creates or updates at most 100 scored leads in the brand's HubSpot or Zoho CRM, matched by email, only contacts with a current email opt-in and not suppressed (growth EG.5); no customer sees it; asked as the person who sent it |
 | email.approval_digest | | | the daily approval digest to one member of the team (backlog I.1.3): asked only by that person's own schedule, never by an agent (always-human in the catalogue); it lists what waits for them (never what they asked for themselves) with links that decide nothing; sent by the platform's own sender, so it needs no integration of the brand; a pause or a policy rule holds it like any action |
+| whatsapp.approval_digest | | | the same daily list on WhatsApp (backlog I.1.4): sent from the product's own number with one approved template, only to a number the person entered themselves with consent; asked only by that person's own schedule, never by an agent (always-human in the catalogue); carries a count and a link, never the right to decide |
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
@@ -113,7 +115,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | community.reply, community.hide_comment, community.external_reply | community | actions.execute |
 | content.listing_post, content.listing_hours, content.listing_photo (Google Business Profile upkeep; asked as the person who wants the change, one request per attempt `listing-update:<id>:<n>`) | organic_social | actions.execute |
 | community.review_reply (asked as the person who wrote the reply; growth backlog G.2.4) | community | actions.execute |
-| email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
+| email.send (batched: one decision per campaign, one execution per batch; with a set send time the decision is made when it is asked and the batches wait for the time), email.test_send (asked as the person who gets the copy), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
 | whatsapp.template_submit (asked again as the same person for each attempt after one whose answer was lost) | organic_social | actions.execute |
 | whatsapp.reply | community, organic_social | actions.execute |
@@ -125,6 +127,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | integration.connect, integration.revoke | governance | integrations.manage |
 | integration.crm_sync (asked as the person who sent the leads; growth EG.5) | analytics | contacts.manage |
 | email.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.3) | governance | approvals.decide |
+| whatsapp.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.4) | governance | approvals.decide |
 
 Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.
 

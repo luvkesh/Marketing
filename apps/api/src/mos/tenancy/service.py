@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext, get_sessionmaker, set_tenant
+from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
 from mos.iam.models import Membership
 from mos.plans import service as plans
@@ -27,6 +28,7 @@ async def create_organization(
     name: str,
     brand_name: str,
     default_currency: str = "INR",
+    country: str = "IN",
     timezone: str = "Asia/Kolkata",
     data_realm: str = "live",
     maker: async_sessionmaker[AsyncSession] | None = None,
@@ -47,6 +49,7 @@ async def create_organization(
             id=org_id,
             name=name,
             default_currency=default_currency,
+            country=country,
             region="ap-south-1",
             status="active",
             data_realm=data_realm,
@@ -82,9 +85,22 @@ async def list_brands(session: AsyncSession, ctx: OrgContext) -> list[Brand]:
     return list((await session.scalars(query)).all())
 
 
+def whole_organization(ctx: OrgContext) -> None:
+    """Refuse a person who is limited to some brands. What belongs to the whole organization
+    (a new brand, the organization's own settings) reaches past any one brand, so a role's
+    permission is not enough for someone whose access stops at their brands."""
+    if ctx.brand_ids is not None:
+        raise ProblemError(
+            403,
+            "all_brands_required",
+            "only people with access to every brand can change this for the organization",
+        )
+
+
 async def create_brand(
     session: AsyncSession, ctx: OrgContext, *, name: str, timezone: str, default_language: str
 ) -> Brand:
+    whole_organization(ctx)
     await plans.lock(session, ctx.org_id)
     active = await session.scalar(
         select(func.count())
@@ -92,6 +108,12 @@ async def create_brand(
         .where(Brand.organization_id == ctx.org_id, Brand.status == "active")
     )
     await plans.check(session, ctx.org_id, "brands", int(active or 0))
+    # The organization's lock above makes this read safe against a second request.
+    taken = await session.scalar(
+        select(Brand.id).where(Brand.organization_id == ctx.org_id, Brand.name == name)
+    )
+    if taken is not None:
+        raise ProblemError(409, "brand_name_taken", "a brand with this name already exists")
     brand = Brand(
         organization_id=ctx.org_id,
         name=name,

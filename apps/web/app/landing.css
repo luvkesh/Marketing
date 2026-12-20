@@ -149,6 +149,20 @@
   color: var(--sg-fg);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
+/* In dark the surface and the track are nearly the same colour: the chosen one gets a lighter
+   fill and a thin ring so it is clearly marked. */
+:root[data-theme="dark"] .sg .sg-theme-btn[aria-checked="true"] {
+  background: var(--sg-soft-2);
+  color: var(--sg-fg-strong);
+  box-shadow: inset 0 0 0 1px var(--sg-line), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sg .sg-theme-btn[aria-checked="true"] {
+    background: var(--sg-soft-2);
+    color: var(--sg-fg-strong);
+    box-shadow: inset 0 0 0 1px var(--sg-line), 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+}
 .sg-theme-step {
   width: 36px;
   height: 36px;
@@ -240,32 +254,15 @@
   color: var(--sg-fg);
 }
 
-/* Product shot: rounded, on a soft gradient border, with a gentle glow. */
-.sg-shot {
-  position: relative;
-  border-radius: 28px;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgb(66 133 244 / 0.5), rgb(155 114 203 / 0.4), rgb(217 101 112 / 0.4));
-  box-shadow: 0 30px 80px -30px rgb(66 72 140 / 0.35);
-}
-.sg-shot img {
-  border-radius: 26.5px;
-  display: block;
-}
-
-/* The product tour: the first picture is an image and the video is laid over it once it plays. */
-.sg-video {
-  position: relative;
-  overflow: hidden;
-  border-radius: 26.5px;
-}
+/* The product tour: the first picture is an image and the video is laid over it, showing the
+   same picture until it plays. The rounded frame around both is the library's `mos-frame`.
+   The one button on the first picture is Play; after that the browser's own player is used. */
 .sg-video video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 300ms;
 }
 .sg-video-btn {
   position: absolute;
@@ -280,8 +277,6 @@
   background: rgb(8 12 30 / 0.82);
   box-shadow: 0 14px 40px -10px rgb(8 12 30 / 0.6), 0 0 0 6px rgb(255 255 255 / 0.35);
   transform: translate(-50%, -50%);
-  /* Only the colour is animated. The button changes place when the video starts or stops, and
-     one that is still sliding or growing just after that is hard to press. */
   transition: background 150ms;
 }
 .sg-video-btn:hover {
@@ -290,53 +285,6 @@
 .sg-video-btn:focus-visible {
   outline: 3px solid var(--sg-blue);
   outline-offset: 3px;
-}
-/* While it plays the button moves out of the way, to the corner. */
-.sg-video-btn-small {
-  left: auto;
-  right: 14px;
-  top: 14px;
-  width: 36px;
-  height: 36px;
-  background: rgb(8 12 30 / 0.55);
-  box-shadow: none;
-  transform: none;
-}
-/* The sound switch: always on the picture, with its words, so nobody has to guess the icon.
-   It keeps one size for both labels and does not grow under the pointer: a control that
-   moves just after it is pressed is hard to press again. */
-.sg-video-sound {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 36px;
-  min-width: 152px;
-  padding: 0 14px 0 12px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  background: rgb(8 12 30 / 0.82);
-  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.28);
-  transition: background 150ms;
-}
-.sg-video-sound:hover {
-  background: #000000;
-}
-.sg-video-sound:focus-visible {
-  outline: 3px solid var(--sg-blue);
-  outline-offset: 3px;
-}
-.sg-video-sound[aria-pressed="true"] {
-  color: #0b1020;
-  background: #ffffff;
-  box-shadow: 0 6px 18px -8px rgb(8 12 30 / 0.7), 0 0 0 1px rgb(8 12 30 / 0.18);
 }
 .sg-video-now {
   color: var(--sg-fg);
@@ -967,6 +915,12 @@
   right: 7%;
   top: 14%;
   animation-delay: 1.5s;
+}
+/* Between md and lg the banner is too narrow: the right-hand picture would sit on the headline. */
+@media (max-width: 1023.98px) {
+  .sg-cta-icon-r {
+    display: none;
+  }
 }
 .sg-btn-white {
   background: #ffffff;
@@ -2404,15 +2358,6 @@
 }
 
 /* Official channel logos inside the examples sit in a white rounded square, like an app icon. */
-.sgd-logo {
-  margin: 2px;
-  filter: drop-shadow(0 2px 3px rgb(20 20 40 / 0.18));
-}
-.sgd-cal .sgd-cal-on .sgd-logo {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
 .sg-detail-icon {
   transition: transform 250ms;
 }
@@ -2428,9 +2373,28 @@
   align-items: center;
   gap: 10px;
 }
-@media (min-width: 560px) {
+/* Keyed to the card, not the screen: at 768 px the demo window is only ~400 px wide, and a fixed
+   348 px control column there left the row names no room at all. */
+.sgd-control {
+  container-type: inline-size;
+}
+@container (min-width: 520px) {
   .sgd-control-head {
     grid-template-columns: minmax(0, 1fr) 348px;
+  }
+}
+/* On a narrow card the three choices drop their picture and tick so the words fit their thirds. */
+@container (max-width: 400px) {
+  .sgd-control .mos-segmented-even > button {
+    padding-inline: 0.125rem;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .sgd-control .mos-segmented-even > button > :is(svg, img, span),
+  .sgd-control .mos-segmented-even > button::after {
+    display: none;
   }
 }
 .sgd-locked {

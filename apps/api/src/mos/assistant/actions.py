@@ -238,6 +238,10 @@ class TaskView:
     status: str
     # When it runs, in words (``schedules.schedule_text``).
     when: str
+    # Whether the person someone else's rule lets through: they made it, or they hold what its
+    # kind asks of others (``schedules.can_manage_task``). The kind's own permission is
+    # checked apart, from the permissions the check is given.
+    theirs_to_manage: bool = True
 
 
 @dataclass(frozen=True)
@@ -635,7 +639,7 @@ def _on_task(
     if task is None:
         return _drop(action.key, "unknown_task")
     permission = schedules.kind_of(task.kind).permission
-    if permission not in permissions:
+    if permission not in permissions or not task.theirs_to_manage:
         return _drop(action.key, "permission_missing")
     if task.status not in action.on_task:
         return _drop(action.key, f"task_{task.status}")

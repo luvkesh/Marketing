@@ -54,15 +54,16 @@ export function arrow(c: ChangeLike): string {
   return c.movement === "up" ? "↑" : c.movement === "down" ? "↓" : "→";
 }
 
-/** A money figure's plain name, in its own currency's sign. */
-export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, currencies: string[]): string {
-  const sign = symbolOf(currencies.length === 1 ? currencies[0]! : "INR");
+/** A money figure's plain name, in its own currency's sign (the org's currency when none is in the rows). */
+export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, currencies: string[], fallback = "INR"): string {
+  const sign = symbolOf(currencies.length === 1 ? currencies[0]! : fallback);
   const cur = row.currency ? ` (${row.currency})` : "";
   switch (row.kind) {
     case "sales":
       return `Sales after refunds${cur}`;
     case "orders":
-      return `Orders${cur}`;
+      // A count of orders: its currency is which sales they are, not a unit of the number.
+      return row.currency && currencies.length > 1 ? `Orders in ${row.currency}` : "Orders";
     case "spend":
       return `Ad spend${cur}`;
     case "ai":
@@ -118,14 +119,24 @@ export function csvField(value: string): string {
 
 const csvLine = (fields: string[]) => fields.map(csvField).join(",");
 const plainValue = (v: CsvValue) => (v.status === "ok" && v.value != null ? v.value : "");
-const why = (v: CsvValue) => (v.status === "ok" ? "" : (v.reason ?? "unavailable"));
+const why = (v: CsvValue) => (v.status === "ok" ? "" : plainReason(v.reason));
+const realmWord = (realm: string) => (realm === "demo" ? "sample" : "real");
+
+/** Why a compared figure is missing, naming the period: the one before may be the missing one. */
+export function whyMissing(now: CsvValue, before: CsvValue): string {
+  const a = why(now);
+  const b = why(before);
+  if (a && b) return a === b ? `Both periods: ${a}` : `These days: ${a} / Before: ${b}`;
+  if (a) return `These days: ${a}`;
+  return b ? `Before: ${b}` : "";
+}
 
 /**
  * The Money page as a spreadsheet: every figure against the period before, then money per
  * campaign. Numbers are the API's decimal strings, unformatted; an unavailable one is an
  * empty cell with its reason beside it, never 0.
  */
-export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
+export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback = "INR"): string {
   const currencies = currenciesOf(compared.rows);
   const out = [
     csvLine([
@@ -137,19 +148,22 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
       "change_percent",
       "kind_of_number",
       "why_missing",
+      "data",
     ]),
   ];
   for (const r of compared.rows) {
     out.push(
       csvLine([
         "compared",
-        rowLabel(r, currencies),
-        r.currency ?? r.now.currency ?? "",
+        rowLabel(r, currencies, fallback),
+        // A count of orders has no currency of its own.
+        r.kind === "orders" ? "" : (r.currency ?? r.now.currency ?? ""),
         plainValue(r.now),
         plainValue(r.before),
         plainValue(r.change),
         r.now.classification,
-        [why(r.now), why(r.before)].filter(Boolean).join(" / "),
+        whyMissing(r.now, r.before),
+        realmWord(compared.data_realm),
       ]),
     );
   }
@@ -166,6 +180,7 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
       "orders_credited",
       "credited_by",
       "why_missing",
+      "data",
     ]),
   );
   for (const l of campaigns.lines) {
@@ -181,6 +196,7 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney): string {
         String(l.orders),
         modelName(campaigns.model),
         [...new Set([why(l.spend), why(l.sales), why(l.roas), why(l.profit)].filter(Boolean))].join(" / "),
+        realmWord(campaigns.data_realm),
       ]),
     );
   }

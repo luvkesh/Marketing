@@ -54,6 +54,8 @@
   "export": "This is Export and delete. Download a copy of everything, or delete your organization. Only owners can use this page.",
   "audit": "This is Activity history. Every change, by a person or by the AI, with who made it and when. Nothing here can be edited or removed.",
   "fallback": "Use the menu to move between pages, or press Ask at the top and say what you need in your own words.",
+  "tracked-links": "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
+  "payment-links": "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
   "ai-search": "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
   "how-it-works": "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey."
 }

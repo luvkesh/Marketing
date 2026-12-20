@@ -33,11 +33,13 @@ import {
   REACH_CHOICES,
   suppressionLabel,
 } from "@/lib/contacts";
+import { count } from "@/lib/numbers";
+import { defaultCallingCode } from "@/lib/preferences-server";
 import { dateOnly } from "@/lib/when";
 
 import { addContact, importContacts, retagContacts, suppressAddress } from "./actions";
 
-const n = (v: number) => v.toLocaleString("en-IN");
+const n = count;
 const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
 
 /** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
@@ -65,6 +67,7 @@ export default async function Contacts({
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateOnly(iso, zone);
   const path = { org_id: org, brand_id: brand };
+  const calling = await defaultCallingCode(client, org);
   const query = apiFilter(filter);
   const [summary, contacts, matched, suppressions] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
@@ -108,7 +111,7 @@ export default async function Contacts({
                     <Field id="email" label="Email">
                       <Input id="email" name="email" type="email" maxLength={320} />
                     </Field>
-                    <Field id="phone" label="Phone (optional)" hint="No country code means +91.">
+                    <Field id="phone" label="Phone (optional)" hint={`No country code means +${calling}, your business's country.`}>
                       <Input id="phone" name="phone" maxLength={40} />
                     </Field>
                     <Field id="name" label="Name (optional)">
@@ -268,7 +271,15 @@ export default async function Contacts({
 
         {contacts.length === 0 ? (
           <EmptyState title={page > 1 ? "No more contacts" : isNarrowed ? "No contacts match" : "No contacts yet"}>
-            {isNarrowed ? "Try part of the name, or fewer filters." : "Add someone, or import a file."}
+            {page > 1 && pages.newer !== null ? (
+              <Link className="text-accent hover:underline" href={listHref(base, filter, pages.newer)}>
+                Newer contacts
+              </Link>
+            ) : isNarrowed ? (
+              "Try part of the name, or fewer filters."
+            ) : (
+              "Add someone, or import a file."
+            )}
           </EmptyState>
         ) : (
           <ActionForm action={retagContacts.bind(null, org, brand)} submitLabel="Apply" variant="secondary" className="flex flex-col gap-3">

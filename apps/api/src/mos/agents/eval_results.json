@@ -54,6 +54,17 @@
     "run_on": "2026-12-15",
     "score": 0.8
   },
+  "d2.business_profiler@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 5,
+    "cost_nanos": 188242800,
+    "definition_hash": "aacd92b743d1eebca1fc370b9890dcdf408b5934c4a0758014df249ee8ca9354",
+    "eval_set_digest": "bc9d31679347ea76a5d3f2b8cfa79416dca020d5a03a285ce81e9d37a54e8730",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-20",
+    "score": 1.0
+  },
   "d2.keyword_analyst@1": {
     "baseline": null,
     "baseline_score": null,
@@ -98,6 +109,17 @@
     "run_on": "2026-12-14",
     "score": 1.0
   },
+  "d4.note_editor@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 7,
+    "cost_nanos": 144687000,
+    "definition_hash": "69268150bf78c0934d026fa5ad0bde4b3bd19b69dff8846475e0a8d1b408291a",
+    "eval_set_digest": "8d57f91101cc5db3bdf9f780c42239efa9b45bc2b4bc70e5ed7997585ea86645",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-20",
+    "score": 1.0
+  },
   "d4.social_writer@1": {
     "baseline": null,
     "baseline_score": null,
@@ -135,11 +157,11 @@
     "baseline": null,
     "baseline_score": null,
     "cases": 10,
-    "cost_nanos": 201014800,
-    "definition_hash": "27256595fcc091c05bfe3a29123bab47a61ffa0568f76ffea050f53fe278eca2",
+    "cost_nanos": 202447600,
+    "definition_hash": "e052aefbd43f154dd072166f34a4a5cd35aafceb11ef092e9039e2ec038919b8",
     "eval_set_digest": "907f6bc351bb4647e83dcd44725620f6a7ca73039da2e883d60b664cf5b2ef48",
     "route": "anthropic/claude-opus-5-5 (routing v2)",
-    "run_on": "2026-12-19",
+    "run_on": "2026-12-20",
     "score": 1.0
   }
 }

@@ -8,6 +8,7 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { formatMinor } from "./money";
+import { count } from "@/lib/numbers";
 
 export type Broadcast = Schemas["WhatsAppBroadcastOut"];
 export type BroadcastCost = Schemas["BroadcastCostOut"];
@@ -51,6 +52,7 @@ export function deliveryParts(counts: Counts | null | undefined, delivery: Deliv
     { key: "failed", label: "not delivered", n: counts.failed + (delivery?.failed ?? 0) },
     { key: "opted_out", label: "opted out", n: delivery?.opted_out ?? 0 },
     { key: "waiting", label: "not sent yet", n: counts.pending + counts.sending },
+    { key: "skipped", label: "skipped", n: counts.skipped },
   ];
   return parts.filter((p) => p.n > 0 || p.key === "sent");
 }
@@ -85,6 +87,6 @@ export function outcomeOf(b: Pick<Broadcast, "status" | "reason" | "recipient_co
   if (b.status === "awaiting_approval") return { tone: "warning", text: "Waiting for approval: it goes once someone approves it." };
   return {
     tone: "success",
-    text: `Queued for ${b.recipient_count.toLocaleString("en-IN")} ${b.recipient_count === 1 ? "person" : "people"}. It goes out in batches.`,
+    text: `Queued for ${count(b.recipient_count)} ${b.recipient_count === 1 ? "person" : "people"}. It goes out in batches.`,
   };
 }

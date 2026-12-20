@@ -1,7 +1,7 @@
-# Platform notices (email)
+# Platform notices (email and WhatsApp)
 
 Backlog I.1.3. Notices from the product itself to a customer's team: the daily approval
-digest. The owner decided on 2026-12-19 that Super Grow OS sends these from its own sender,
+digest. The owner decided on 2026-12-19 that AutoGrow X sends these from its own sender,
 not from each business's accounts.
 
 This is not a brand integration: it has no account row, no sign-in and no vault secret. It
@@ -43,7 +43,50 @@ marketing unsubscribe headers and never goes to a customer.
 Without `MOS_NOTICE_EMAIL_FROM` nothing is sent in staging and production, and a digest
 ends as failed with that reason. Local and CI runs record notices instead of sending.
 
+## WhatsApp (backlog I.1.4)
+
+**Built from the docs and not yet run against Meta.** The owner chose on 2026-12-20 to
+build it before Super Grow OS has its own WhatsApp Business number; it stays off (the app
+does not offer it) until the settings below are present. The first real send needs a check
+of the request against Meta before anyone relies on it.
+
+Docs read 2026-12-20:
+
+- Send messages: https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages
+  (`POST https://graph.facebook.com/<version>/<phone number id>/messages`, bearer token,
+  `messaging_product: "whatsapp"`, `recipient_type: "individual"`, `to`, `type: "template"`;
+  the answer carries `messages[0].id`, and `message_status: "accepted"` only says Meta
+  took it: delivery comes later by webhook).
+- Template components: https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/components
+  (a URL button takes one variable, at the end of its address; at most two URL buttons).
+- Sending a template with named parameters:
+  https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/custom-marketing-templates/
+  (body parameters `{"type": "text", "parameter_name": …, "text": …}`; the button as
+  `{"type": "button", "sub_type": "url", "index": "0", "parameters": [{"type": "text", "text": …}]}`).
+
+The message is one template, sent to a number the person typed in themselves with a ticked
+yes (`notice_phone`; opt-in is theirs, and removing the number is the off switch). It says
+how many requests wait and for which brand, never what they are, and its button opens
+`<MOS_WEB_URL>/a?to=<org>.<brand>`, which asks for sign-in and holds no right to decide.
+
+The template the operator creates in WhatsApp Manager and Meta must approve:
+
+- Name `approval_digest` (or the name in `MOS_NOTICE_WHATSAPP_TEMPLATE`), category Utility,
+  language English (`en`, or the code in `MOS_NOTICE_WHATSAPP_LANGUAGE`), named parameters.
+- Body, for example: `{{count}} requests wait for your approval at {{brand}}.`
+- One button "Visit website", dynamic address: `https://<the web app>/a?to={{1}}`.
+
+Settings (all three together): `MOS_NOTICE_WHATSAPP_PHONE_NUMBER_ID`,
+`MOS_NOTICE_WHATSAPP_TOKEN` (a system user token with `whatsapp_business_messaging`),
+and optionally the template name and language above. Local and CI record instead.
+
+Errors use the shared Meta mapping (`mos.connectors.meta_api`): rate limits and transient
+faults are retried by the workflow, a refused token or request ends the digest as failed,
+and an answer without a message id ends as unknown (never sent twice).
+
 ## Not built
 
-Bounce and complaint events for notices (a configuration set with an event destination),
-and WhatsApp (I.1.4).
+Bounce and complaint events for email notices (a configuration set with an event
+destination). For WhatsApp: delivery receipts (the platform number has no webhook yet),
+a code sent to confirm the number, the staging secret for the token (added when the
+number exists), and a real send against Meta.

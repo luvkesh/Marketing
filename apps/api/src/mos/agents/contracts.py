@@ -462,6 +462,69 @@ class BrandProfileProposals(_Contract):
     confidence: Confidence
 
 
+# --- d2.business_profiler (setup pre-fill, owner's ask 2026-12-20) ----------------------
+
+BusinessModel = Literal["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"]
+SetupGoal = Literal[
+    "More sales",
+    "More enquiries",
+    "More website visitors",
+    "Get better known",
+    "Show up in Google search",
+    "Keep customers coming back",
+    "Launch something new",
+]
+
+
+class BusinessProfileRequest(_Contract):
+    """What setup knows about a new business: its name, the pages read from its own site,
+    what code already read from them, and the Instagram username it gave. The agent reads
+    the pages' text with ``research.source.read``."""
+
+    brand_name: str = Field(max_length=200)
+    domain: str = Field(max_length=253)
+    instagram: str | None = Field(default=None, max_length=30)
+    pages: list[SitePage] = Field(min_length=1, max_length=50)
+    # What the website scan read in code, as hints: the site's name, tagline and description,
+    # product names, schema.org types, language codes and two-letter country codes.
+    site_name: str | None = Field(default=None, max_length=500)
+    tagline: str | None = Field(default=None, max_length=500)
+    description: str | None = Field(default=None, max_length=500)
+    product_names: list[str] = Field(default_factory=list, max_length=30)
+    kinds: list[str] = Field(default_factory=list, max_length=10)
+    languages: list[str] = Field(default_factory=list, max_length=10)
+    countries: list[str] = Field(default_factory=list, max_length=10)
+    # The two-letter countries setup offers; a proposal names only these.
+    offered_countries: list[str] = Field(min_length=1, max_length=40)
+
+
+class CompetitorIdea(_Contract):
+    """A business the customers may also look at. From what the agent knows of the market,
+    not from the pages, so a person checks each one before it is added."""
+
+    name: str = Field(min_length=1, max_length=200)
+    domain: str | None = Field(default=None, max_length=253)
+    why: str = Field(min_length=3, max_length=300)
+
+
+class BusinessProfileProposal(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    business_category: str | None = Field(default=None, max_length=200)
+    industry: str | None = Field(default=None, max_length=200)
+    products_and_services_summary: str | None = Field(default=None, max_length=1_000)
+    business_models: list[BusinessModel] = Field(default_factory=list, max_length=7)
+    countries: list[str] = Field(default_factory=list, max_length=12)
+    languages: list[str] = Field(default_factory=list, max_length=8)
+    sales_channels: list[str] = Field(default_factory=list, max_length=8)
+    unique_selling_propositions: list[str] = Field(default_factory=list, max_length=6)
+    goals: list[SetupGoal] = Field(default_factory=list, max_length=4)
+    competitors: list[CompetitorIdea] = Field(default_factory=list, max_length=5)
+    # The passages the answers about the business rest on (not the competitor ideas).
+    citations: list[PageQuote] = Field(default_factory=list, max_length=12)
+    gaps: list[str] = Field(default_factory=list, max_length=10)
+    confidence: Confidence
+
+
 # --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
 
 
@@ -609,6 +672,72 @@ class Adaptations(_Contract):
     """One adaptation per target format; nothing is published or decided by the agent."""
 
     adaptations: list[Adaptation] = Field(min_length=1, max_length=10)
+    confidence: Confidence
+
+
+# --- d4.note_editor (backlog R.1.3) ---------------------------------------------------------
+
+NoteAction = Literal["accept", "change", "reply"]
+
+
+class NoteField(_Contract):
+    """One text of the draft: ``body``, ``text``, or ``posts[1]`` for a list item."""
+
+    name: str = Field(max_length=60)
+    text: str = Field(max_length=20_000)
+    # The most the field may hold, counted as the platform counts it, when it has a limit.
+    max_length: int | None = Field(default=None, ge=1)
+    counting: TextCounting = "characters"
+
+
+class ReviewerNote(_Contract):
+    """A reviewer's note on one field: a comment, or a suggestion (the exact passage and
+    the text to put in its place)."""
+
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
+    field: str = Field(max_length=60)
+    kind: Literal["comment", "suggestion"]
+    quote: str | None = Field(default=None, max_length=2_000)
+    replacement: str | None = Field(default=None, max_length=20_000)
+    comment: str | None = Field(default=None, max_length=2_000)
+
+
+class NotesRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47, e.g. en-IN.
+    language: str = Field(max_length=20)
+    # What the draft is: "master content", or the channel format, e.g. "x thread".
+    content: str = Field(max_length=80)
+    fields: list[NoteField] = Field(min_length=1, max_length=60)
+    # The only source of figures, prices and promises.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+    notes: list[ReviewerNote] = Field(min_length=1, max_length=50)
+
+
+class PassageChange(_Contract):
+    """Put ``replacement`` in place of ``quote``, which is in the field exactly once."""
+
+    field: str = Field(max_length=60)
+    quote: str = Field(min_length=1, max_length=2_000)
+    replacement: str = Field(max_length=20_000)
+
+
+class NoteAnswer(_Contract):
+    """What to do about one note: ``accept`` a suggestion as the reviewer wrote it,
+    ``change`` passages of the draft to do what the note asks, or ``reply`` without
+    changing anything."""
+
+    ref: str = Field(pattern=r"^n[0-9]{1,2}$", examples=["n1"])
+    action: NoteAction
+    changes: list[PassageChange] = Field(default_factory=list, max_length=5)
+    # Needed for a reply; for a change, what was changed, in a sentence.
+    reply: str | None = Field(default=None, max_length=1_000)
+
+
+class NoteAnswers(_Contract):
+    """One answer per note; nothing is published or decided by the agent."""
+
+    answers: list[NoteAnswer] = Field(min_length=1, max_length=50)
     confidence: Confidence
 
 
@@ -957,10 +1086,14 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "keyword.clusters@1": KeywordClusters,
     "brand_profile.request@1": BrandProfileRequest,
     "brand_profile.proposals@1": BrandProfileProposals,
+    "business_profile.request@1": BusinessProfileRequest,
+    "business_profile.proposal@1": BusinessProfileProposal,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,
     "creative.adaptations@1": Adaptations,
+    "creative.notes_request@1": NotesRequest,
+    "creative.note_answers@1": NoteAnswers,
     "community.triage_request@1": TriageRequest,
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,

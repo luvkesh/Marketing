@@ -11,6 +11,7 @@ import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
+import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
@@ -183,7 +184,7 @@ export async function writeAdaptation(
       asset_version_ids: form.getAll("asset_version_ids").map(String),
     } as NewAdaptation,
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return problemState(plainFieldNames(result.error));
   revalidatePath(root(org, brand), "layout");
   redirect(`${root(org, brand)}/adaptations/${result.data.id}`);
 }
@@ -317,4 +318,106 @@ export async function changePost(
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
   return { ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it." };
+}
+
+// Notes on a draft (backlog R.1.2): comments and suggested changes on the main version or a
+// channel version. Putting suggestions in saves a new version and opens it.
+
+type NoteSubject = "master_content" | "channel_adaptation";
+const versionPage = (org: string, brand: string, subject: NoteSubject, id: string) =>
+  `${root(org, brand)}/${subject === "master_content" ? "content" : "adaptations"}/${id}`;
+
+export async function addDraftNote(
+  org: string,
+  brand: string,
+  subject: NoteSubject,
+  version: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const kind = text(form, "kind") === "comment" ? "comment" : "suggestion";
+  // Kept exactly as written: the words must match the draft, spaces included.
+  const quote = String(form.get("quote") ?? "");
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes", {
+    params: { path: path(org, brand) },
+    body: {
+      subject_type: subject,
+      subject_id: version,
+      field: text(form, "field"),
+      kind,
+      quote: quote.trim() ? quote : null,
+      replacement: kind === "suggestion" ? String(form.get("replacement") ?? "") : null,
+      body: optional(form, "body"),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: kind === "suggestion" ? "Suggestion added." : "Comment added." };
+}
+
+export async function applyDraftNotes(
+  org: string,
+  brand: string,
+  subject: NoteSubject,
+  version: string,
+  notes: string[],
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/apply", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version, note_ids: notes },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  redirect(versionPage(org, brand, subject, result.data.subject_id));
+}
+
+/** Ask the AI writer to handle the open notes on a draft: it changes the text or answers. */
+export async function askAiForNotes(org: string, brand: string, subject: NoteSubject, version: string): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/runs", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: "The AI writer has started on the notes." };
+}
+
+export async function answerDraftNote(
+  org: string,
+  brand: string,
+  subject: NoteSubject,
+  version: string,
+  note: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/reply", {
+    params: { path: { ...path(org, brand), note_id: note } },
+    body: { reply: text(form, "reply") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: "Answer sent." };
+}
+
+export async function settleDraftNote(
+  org: string,
+  brand: string,
+  subject: NoteSubject,
+  version: string,
+  note: string,
+  status: "dismissed" | "open",
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes/{note_id}/status", {
+    params: { path: { ...path(org, brand), note_id: note } },
+    body: { status },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: status === "dismissed" ? "Set aside." : "Open again." };
 }

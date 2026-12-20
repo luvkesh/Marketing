@@ -244,7 +244,7 @@ HEADER = "Email,Phone,Name,Tags,email_opt_in_at,whatsapp_opt_in_at,consent_evide
 CSV = f"""{HEADER},Shoe size
 asha@example.com,,Asha,vip;goa,2026-01-10,,Checkout box,,9
 ravi@example.com,+91 98765 43210,Ravi,,2026-01-11,2026-01-11T10:00:00+05:30,Event sign-up sheet,,8
-meera@example.com,,Meera,,2026-01-12,,,,7
+meera@example.com,,Meera,"bulk, test",2026-01-12,,,,7
 not-an-address,,Broken,,,,,,6
 ,,Nobody,,,,,,5
 ASHA@example.com,,,beach,,,,,4
@@ -286,6 +286,8 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
     }
     asha = listed["asha@example.com"]
     assert asha["tags"] == ["vip", "goa", "imported jan", "beach"]
+    # Commas separate tags too, as the app's tag boxes say.
+    assert listed["meera@example.com"]["tags"] == ["bulk", "test", "imported jan"]
     assert asha["source"] == "import"
     assert asha["channels"]["email"]["reachable"] is True
     assert asha["channels"]["email"]["consent"]["method"] == "import"

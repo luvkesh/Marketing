@@ -1,0 +1,65 @@
+/*
+ * Media frame: a picture or a video in ONE rounded box, with a thin gradient ring and a soft
+ * glow (owner, 2026-12-20, of the landing page's video: "the edges are rough").
+ *
+ * The ring is painted on top of the picture's own edge. It used to be a second box around a
+ * clipped box, a pixel and a half larger: the two shapes met on a fraction of a pixel, so a
+ * dark hairline showed between them on some sides and the corners looked uneven. One box has
+ * one edge, so nothing can drift apart, and the picture always runs under the ring.
+ *
+ * Put the picture (or the poster image and its video) straight inside. Never tilt it in 3D
+ * while people look at it: a hairline that is almost upright is drawn as a staircase.
+ * Part of the library (styles.css imports it); shown on /css-lib under "Picture and video frame".
+ */
+
+:root {
+  --mos-frame-radius: 28px;
+  --mos-frame-ring: linear-gradient(135deg, rgb(66 133 244 / 0.55), rgb(155 114 203 / 0.45), rgb(217 101 112 / 0.45));
+  --mos-frame-glow: 0 30px 80px -30px rgb(66 72 140 / 0.35);
+}
+
+.mos-frame {
+  position: relative;
+  /* Its own stacking and clipping context: Safari otherwise forgets the round corners of a
+     video for a moment while the box moves or grows. */
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--mos-frame-radius);
+  box-shadow: var(--mos-frame-glow);
+}
+.mos-frame > img {
+  display: block;
+}
+/* The ring: a gradient shown only in a band along the edge, over the picture. */
+.mos-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--mos-frame-ring);
+  background-size: 300% 300%;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* The ring's colours slowly run around the frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .mos-frame::after {
+    animation: mos-frame-ring 9s linear infinite alternate;
+  }
+}
+@keyframes mos-frame-ring {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}

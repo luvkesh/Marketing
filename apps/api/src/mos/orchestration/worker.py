@@ -17,7 +17,13 @@ from temporalio.worker import Worker
 
 from mos.ai_search import service as ai_search_service
 from mos.connectors import ai_search as assistants
-from mos.connectors.notices import NoticeSender, SesSender, sender_for
+from mos.connectors.notices import (
+    NoticeSender,
+    SesSender,
+    WhatsAppSender,
+    sender_for,
+    whatsapp_sender_for,
+)
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
@@ -49,6 +55,7 @@ from mos.orchestration.activities import (
     AuditActivities,
     BrandScanActivities,
     BudgetStopActivities,
+    BusinessDraftActivities,
     CampaignPauseActivities,
     CaptureActivities,
     ChangeActivities,
@@ -58,8 +65,11 @@ from mos.orchestration.activities import (
     CrmSyncActivities,
     CrmSyncCheckActivities,
     DeletionActivities,
+    DraftNotesActivities,
     EmailCampaignActivities,
     EmailCampaignCheckActivities,
+    EmailTestSendActivities,
+    EmailTestSendCheckActivities,
     ExportActivities,
     GraphActivities,
     ListingUpdateActivities,
@@ -112,12 +122,15 @@ from mos.orchestration.workflows import (
     AuditRetentionWorkflow,
     BrandScanWorkflow,
     BudgetStopWorkflow,
+    BusinessDraftWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
     CrmSyncWorkflow,
     DataExportWorkflow,
+    DraftNotesWorkflow,
     EmailCampaignWorkflow,
+    EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
     ListingUpdateWorkflow,
     MonthKitWorkflow,
@@ -177,6 +190,8 @@ class Dependencies:
     # The connectors pool only: the platform's own sender of notices to a team (the daily
     # approval digest, mos.connectors.notices). None: no sender is set up.
     notices: NoticeSender | None = None
+    # The same for WhatsApp: the product's own number (backlog I.1.4).
+    whatsapp_notices: NoticeSender | None = None
     # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
     # and limits for the made video's checks.
     media: MediaGateway | None = None
@@ -208,7 +223,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         questions = ResearchQuestionActivities(deps.maker)
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
+        note_edits = DraftNotesActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
+        business = BusinessDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
         crm_sync_checks = CrmSyncCheckActivities(deps.maker)
@@ -217,6 +234,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         change_checks = ChangeCheckActivities(deps.maker)
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
+        test_checks = EmailTestSendCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         sales_assistants = SalesAssistantActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
@@ -252,7 +270,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ResearchQuestionWorkflow,
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
+            DraftNotesWorkflow,
             ProfileDraftWorkflow,
+            BusinessDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
             CrmSyncWorkflow,
@@ -261,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             PublicationChangeWorkflow,
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
+            EmailTestSendWorkflow,
             CommunityTriageWorkflow,
             SalesAssistantWorkflow,
             SeoSuggestionWorkflow,
@@ -324,6 +345,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
+            note_edits.prepare,
+            note_edits.record,
+            note_edits.fail,
             triages.prepare,
             triages.record,
             triages.fail,
@@ -339,6 +363,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.prepare,
             drafts.record,
             drafts.fail,
+            business.prepare,
+            business.record,
+            business.fail,
             publish_checks.check,
             reply_checks.check,
             crm_sync_checks.check,
@@ -347,6 +374,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             change_checks.check,
             site_change_checks.check,
             campaign_checks.check,
+            test_checks.check,
             template_checks.check,
             broadcast_checks.check,
             launch_checks.check,
@@ -415,8 +443,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaigns = EmailCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
+    tests = EmailTestSendActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail)
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    digests = ApprovalDigestActivities(deps.maker, deps.store, deps.tokens, deps.notices)
+    digests = ApprovalDigestActivities(
+        deps.maker, deps.store, deps.tokens, deps.notices, deps.whatsapp_notices
+    )
     broadcasts = WhatsAppBroadcastActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
@@ -445,6 +476,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         change.attempt,
         site_change.attempt,
         campaigns.batch,
+        tests.send,
         templates.attempt,
         digests.send,
         broadcasts.batch,
@@ -479,6 +511,12 @@ def _notice_sender(settings: Settings) -> NoticeSender | None:
     found = settings.notice_sender
     ses = SesSender(found[0], found[1], found[2], found[3]) if found is not None else None
     return sender_for(settings.environment, ses)
+
+
+def _whatsapp_notice_sender(settings: Settings) -> NoticeSender | None:
+    found = settings.notice_whatsapp
+    whatsapp = WhatsAppSender(*found) if found is not None else None
+    return whatsapp_sender_for(settings.environment, whatsapp)
 
 
 async def run(settings: Settings, pool: Pool) -> None:
@@ -531,6 +569,7 @@ async def run(settings: Settings, pool: Pool) -> None:
             else None
         ),
         notices=_notice_sender(settings) if pool == "connectors" else None,
+        whatsapp_notices=_whatsapp_notice_sender(settings) if pool == "connectors" else None,
         media=media,
         scanner=scanner,
         video_limits=UploadLimits(

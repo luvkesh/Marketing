@@ -34,7 +34,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-KINDS = ("results_report", "trend_check", "research_question", "weekly_review", "ai_search_check")
+KINDS = (
+    "results_report",
+    "trend_check",
+    "research_question",
+    "weekly_review",
+    "ai_search_check",
+    "approval_digest",
+)
 CADENCES = ("daily", "weekly", "monthly")
 TASK_STATUSES = ("active", "paused")
 RUN_STATUSES = ("pending", "succeeded", "failed", "skipped")

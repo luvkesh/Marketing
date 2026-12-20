@@ -5,7 +5,9 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { fitLabel } from "@/lib/creator-fit";
 import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
 
 import { addCreator, changeMessage, decideCreator, draftMessage, readCreator, searchCreators } from "./actions";
@@ -71,7 +73,7 @@ export default async function Creators({
             <Field id="cr-keywords" label="Topics" hint="Separated by commas, for example beaches, family trips.">
               <Input id="cr-keywords" name="keywords" required />
             </Field>
-            <Disclosure label="More options" openLabel="Fewer options">
+            <Disclosure keepMounted label="More options" openLabel="Fewer options">
               <div className="flex flex-col gap-3 pt-2">
                 <PlatformField id="cr-platform" />
                 <TestData id="cr-demo" />
@@ -168,7 +170,7 @@ function CreatorItem({
           <span className="text-fg-muted">
             @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
           </span>
-          {c.fit_score !== null ? <Badge tone="accent">Fit {c.fit_score} of 100</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {c.fit_score !== null ? <Badge tone="accent">{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
@@ -186,7 +188,7 @@ function CreatorItem({
               realm={rate.data_realm}
             />
           </span>
-          {c.audience_country ? <span>Followers mostly in {c.audience_country}</span> : null}
+          {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}
         </div>
         <Disclosure label="Why this fit" openLabel="Hide why">
           <ul className="flex flex-col gap-1 pt-1 text-[13px] text-fg-muted">
@@ -205,15 +207,19 @@ function CreatorItem({
           ))}
         {canWrite && draft ? (
           <div className="flex flex-col gap-2 border-t border-border pt-2">
-            <ActionForm action={changeMessage.bind(null, org, brand, draft.id, null)} submitLabel="Save the message">
+            {/* One form: "I sent it" records the message as edited, saved or not. */}
+            <ActionForm
+              action={changeMessage.bind(null, org, brand, draft.id, null)}
+              submitLabel="Save the message"
+              also={[
+                { label: "I sent it", name: "status", value: "sent" },
+                { label: "Discard", name: "status", value: "dismissed" },
+              ]}
+            >
               <Field id={`msg-${draft.id}`} label="Message for you to send" hint="Copy it into the platform and send it yourself.">
                 <Textarea id={`msg-${draft.id}`} name="message" rows={4} maxLength={2000} defaultValue={draft.message} />
               </Field>
             </ActionForm>
-            <div className="flex flex-wrap gap-2">
-              <ActionForm action={changeMessage.bind(null, org, brand, draft.id, "sent")} submitLabel="I sent it" />
-              <ActionForm action={changeMessage.bind(null, org, brand, draft.id, "dismissed")} submitLabel="Discard" variant="secondary" />
-            </div>
           </div>
         ) : null}
         {canWrite ? (

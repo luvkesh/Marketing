@@ -13,7 +13,7 @@ down_revision = "0235"
 branch_labels = None
 depends_on = None
 
-BEFORE = "'results_report', 'trend_check', 'research_question', 'weekly_review'"
+BEFORE = "'results_report', 'trend_check', 'research_question', 'weekly_review', 'approval_digest'"
 
 
 def upgrade() -> None:

@@ -121,7 +121,9 @@ export function SidebarNav({
                     <TooltipTrigger asChild>
                       <button
                         type="button"
-                        aria-label={group.label}
+                        // Narrowed, the group's pages are not shown: the group says it holds this page.
+                        aria-label={holdsCurrent ? `${group.label} (the page you are on is here)` : group.label}
+                        aria-current={holdsCurrent ? "true" : undefined}
                         onClick={() => {
                           choose(group.id, true);
                           onWiden?.();

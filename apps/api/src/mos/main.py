@@ -36,13 +36,14 @@ from mos.api.creative_routes import router as creative_router
 from mos.api.creator_routes import router as creator_router
 from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
-from mos.api.http_security import SecurityHeadersMiddleware
+from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
@@ -59,11 +60,14 @@ from mos.api.mention_routes import router as mention_router
 from mos.api.model_routes import router as model_router
 from mos.api.month_kit_routes import router as month_kit_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
+from mos.api.notice_routes import router as notice_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
 from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.page_test_routes import router as page_test_router
+from mos.api.payment_link_routes import public_router as payment_page_router
+from mos.api.payment_link_routes import router as payment_link_router
 from mos.api.photo_post_routes import router as photo_post_router
 from mos.api.photoshoot_routes import router as photoshoot_router
 from mos.api.plan_routes import router as plan_router
@@ -85,6 +89,8 @@ from mos.api.search_routes import router as search_router
 from mos.api.season_routes import router as season_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.tracked_link_routes import public_router as tracked_link_page_router
+from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
@@ -98,7 +104,7 @@ from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings, get_settings
-from mos.core.db import get_sessionmaker
+from mos.core.db import get_sessionmaker, limit_statement_time
 from mos.core.errors import install_handlers
 from mos.core.health import CheckFn, build_router
 from mos.core.malware import Scanner, scanner_from_settings
@@ -157,6 +163,10 @@ def create_app(
         expire_on_commit=False,
     )
     app.state.sessionmaker = maker or get_sessionmaker()
+    # No statement of a request may hold its connection for longer than this.
+    for served in (app.state.sessionmaker, app.state.platform_sessionmaker):
+        if isinstance(bind := served.kw.get("bind"), AsyncEngine):
+            limit_statement_time(bind, settings.api_statement_timeout_seconds)
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
@@ -199,6 +209,7 @@ def create_app(
     app.include_router(photo_post_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
+    app.include_router(draft_note_router)
     app.include_router(production_router)
     app.include_router(adaptation_production_router)
     app.include_router(qa_router)
@@ -225,6 +236,7 @@ def create_app(
     app.include_router(ads_router)
     app.include_router(ad_review_router)
     app.include_router(budget_router)
+    app.include_router(notice_router)
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
@@ -240,6 +252,10 @@ def create_app(
     app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)
+    app.include_router(payment_link_router)
+    app.include_router(payment_page_router)
+    app.include_router(tracked_link_router)
+    app.include_router(tracked_link_page_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(budget_planner_router)
@@ -273,6 +289,8 @@ def create_app(
     app.include_router(plan_router)
     app.include_router(search_router)
     app.include_router(agent_router)
+    # Added first, so innermost: a refusal still carries the security headers and request id.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.api_max_body_bytes)
     app.add_middleware(
         SecurityHeadersMiddleware, hosted=settings.environment in {"staging", "production"}
     )

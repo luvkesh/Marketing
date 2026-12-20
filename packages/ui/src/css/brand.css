@@ -1,0 +1,60 @@
+/*
+ * The product's logo: the AUTOGROWX wordmark and its X icon (owner, 2026-12-20: the product is
+ * "AUTOGROW X", from their own logo, with their G and R). The drawing is BrandLogo and
+ * BrandGlyph in apps/web/components/brand-mark.tsx; this file holds its colours, so the
+ * letters stay readable on dark pages, where the logo's forest green is too dark.
+ * Part of the library (styles.css imports it); shown on /css-lib under "Logo".
+ */
+
+:root {
+  --mos-logo-ink: #0b5a37;
+  --mos-logo-gold: #e3aa3c;
+  /* The app icon (BrandGlyph) is the same in light and dark, like app/icon.svg. */
+  --mos-glyph-tile: #0b5a37;
+  --mos-glyph-x: #ffffff;
+  --mos-glyph-gold: #f0b545;
+}
+:root[data-theme="dark"] {
+  --mos-logo-ink: #3ccf8e;
+  --mos-logo-gold: #f0b545;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mos-logo-ink: #3ccf8e;
+    --mos-logo-gold: #f0b545;
+  }
+}
+
+/* The wordmark: letters in the ink colour, the rising arrow through the X in gold. In the
+   components layer, so a utility such as `hidden sm:block` or `h-8` on the same element wins. */
+@layer components {
+  .mos-logo {
+    display: block;
+    height: 1rem;
+    width: auto;
+    color: var(--mos-logo-ink);
+    /* Dash settings are inherited: a parent that draws lines dashed (the landing header carries
+       .sg-line) must not cut the letters into stripes. */
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+  @media (min-width: 640px) {
+    .mos-logo {
+      height: 1.25rem;
+    }
+  }
+  .mos-logo-arrow {
+    color: var(--mos-logo-gold);
+  }
+  /* The app icon: the X in white with its gold arrow on a forest green square. Each part
+     draws in currentColor. */
+  .mos-glyph-tile {
+    color: var(--mos-glyph-tile);
+  }
+  .mos-glyph-x {
+    color: var(--mos-glyph-x);
+  }
+  .mos-glyph-arrow {
+    color: var(--mos-glyph-gold);
+  }
+}

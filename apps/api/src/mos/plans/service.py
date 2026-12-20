@@ -124,10 +124,17 @@ async def assign(
     """Put an organization on a plan, recorded in its audit log as the platform. The caller
     has set the tenant to ``org_id``. A lower plan does not remove anything already over its
     limits; it stops new seats, brands and work until the organization is back under."""
+    reason = reason.strip()
+    if len(reason) < 3:
+        # Spaces alone are not a reason (the audit log would show an empty one).
+        raise ProblemError(422, "validation_failed", "give a reason of at least 3 characters")
     plan = await session.get(Plan, plan_key)
     if plan is None:
         raise not_found("plan")
     before = await current(session, org_id)
+    if before.plan.key == plan_key:
+        # Nothing would change: no history entry and no audit event for a no-op.
+        raise ProblemError(409, "already_on_plan", "the organization is already on that plan")
     row = OrganizationPlan(organization_id=org_id, plan_key=plan_key, reason=reason, set_by=admin)
     session.add(row)
     await session.flush()

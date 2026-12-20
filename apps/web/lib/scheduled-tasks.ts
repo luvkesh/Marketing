@@ -7,6 +7,7 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { glossaryEntry, GLOSSARY } from "./glossary";
+import { zoneName } from "./when";
 
 export type Task = Schemas["ScheduledTaskOut"];
 export type TaskIn = Schemas["ScheduledTaskIn"];
@@ -33,8 +34,9 @@ export const MAX_ACTIVE = 20;
 export const DEFAULT_TIME = "09:00";
 
 /**
- * The three plain choices that start a new task. Nothing is emailed or sent yet: a results
- * summary is saved under Saved reports, so the label says "get", not "send".
+ * The plain choices that start a new task. A results summary is saved under Saved reports,
+ * not emailed, so its label says "get", not "send". Only the approval digest is emailed, and
+ * it is turned on from the Approvals page.
  */
 export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
   results_report: {
@@ -57,6 +59,10 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     title: "Check if AI assistants name you",
     detail: "Asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek your customers' questions each week. The answers are samples.",
   },
+  approval_digest: {
+    title: "Email me what waits for my approval",
+    detail: "An email on each day that something waits for your yes, with a link to each request.",
+  },
 };
 
 /** What each kind is called on a task card. */
@@ -66,12 +72,14 @@ export const KIND_LABEL: Record<KindKey, string> = {
   research_question: "Research question",
   weekly_review: "Weekly marketing review",
   ai_search_check: "AI search check",
+  approval_digest: "Approval digest",
 };
 
 /** The permission each kind needs, in words ("Needs permission to …"). */
 export const PERMISSION_LABEL: Record<string, string> = {
   "analytics.read": "see results",
   "knowledge.write": "change research and knowledge",
+  "approvals.decide": "approve requests",
 };
 
 export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {
@@ -103,8 +111,8 @@ export function hhmm(time: string): string {
 }
 
 /**
- * When a task runs, in the API's own words (mos.scheduled_tasks.cadence.describe):
- * "every Monday at 09:00 (Asia/Kolkata)". Used for the form's preview.
+ * When a task runs, in the API's words (mos.scheduled_tasks.cadence.describe) with the zone
+ * named in words: "every Monday at 09:00 (Kolkata time)". Used for the form's preview.
  */
 export function cadenceSentence(s: {
   cadence: Cadence;
@@ -113,10 +121,18 @@ export function cadenceSentence(s: {
   weekday?: number | null;
   day_of_month?: number | null;
 }): string {
-  const at = `${hhmm(s.time_of_day)} (${s.timezone})`;
+  const at = `${hhmm(s.time_of_day)} (${zoneName(s.timezone)})`;
   if (s.cadence === "daily") return `every day at ${at}`;
   if (s.cadence === "weekly") return `every ${WEEKDAYS[(s.weekday ?? 1) - 1] ?? WEEKDAYS[0]} at ${at}`;
   return `on day ${s.day_of_month ?? 1} of every month at ${at}`;
+}
+
+/**
+ * The API's schedule sentence ("every Monday at 09:00 (America/New_York)") with its zone in
+ * words: "every Monday at 09:00 (New York time)".
+ */
+export function scheduleInWords(schedule: string, timezone: string): string {
+  return timezone ? schedule.replace(`(${timezone})`, `(${zoneName(timezone)})`) : schedule;
 }
 
 /** Whether the runtime knows this IANA time zone name. */
@@ -195,7 +211,7 @@ export function taskPayload(form: FormData): { body: TaskIn } | { error: string 
   return { body };
 }
 
-/** An instant in the task's time zone: "Mon 22 Dec 2026, 09:00". */
+/** An instant in the task's time zone, with the zone in words: "Mon 22 Dec 2026, 09:00 (Kolkata time)". */
 export function when(iso: string, timezone: string): string {
   const zone = isTimeZone(timezone) ? timezone : "UTC";
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -209,7 +225,7 @@ export function when(iso: string, timezone: string): string {
     hourCycle: "h23",
   }).formatToParts(new Date(iso));
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")}`;
+  return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")} (${zoneName(zone)})`;
 }
 
 const MONTHS = [
@@ -254,7 +270,8 @@ export function reportCounts(kpis: readonly Pick<Report["kpis"][number], "status
 /** What the last run did, or why it did not, in one line. */
 export function runSentence(run: Pick<Run, "status" | "result" | "reason">): string {
   if (run.status === "pending") return "Running now.";
-  if (run.status === "succeeded") return run.result ?? "Done.";
+  // Runs saved before the API said "numbers" read "(3 KPIs, 1 unavailable)".
+  if (run.status === "succeeded") return run.result?.replace(/\b(\d+) KPIs?\b/g, (_, n: string) => `${n} number${n === "1" ? "" : "s"}`) ?? "Done.";
   const why = run.reason ?? "No reason was given.";
   return run.status === "skipped" ? `Did not run: ${why}` : `Failed: ${why}`;
 }
@@ -307,5 +324,44 @@ export function taskSettings(
   }
   if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
   if (task.kind === "ai_search_check") return [["Asks", "Every question on your AI search list"]];
+  if (task.kind === "approval_digest") {
+    return [
+      [
+        "Sends",
+        digestChannel(p) === "whatsapp"
+          ? "A WhatsApp message to the person it runs as, only on days when something waits for them"
+          : "An email to the person it runs as, only on days when something waits for them",
+      ],
+    ];
+  }
   return [["Question", typeof p.question === "string" ? p.question : "—"]];
+}
+
+export type DigestChannel = "email" | "whatsapp";
+
+/** The body that turns on a person's daily approval digest at a time of day, or why not. */
+export function digestPayload(form: FormData, channel: DigestChannel = "email"): { body: TaskIn } | { error: string } {
+  const time = field(form, "time_of_day") || DEFAULT_TIME;
+  if (!TIME.test(time)) return { error: "Choose a time of day, such as 09:00." };
+  // Email is the kind's default, so its schedules keep the empty params they always had.
+  const params = channel === "whatsapp" ? { channel } : {};
+  return { body: { kind: "approval_digest", cadence: "daily", time_of_day: time, timezone: null, params } };
+}
+
+/** The channel a digest schedule sends on (email when it names none). */
+export function digestChannel(params: unknown): DigestChannel {
+  return typeof params === "object" && params !== null && (params as { channel?: unknown }).channel === "whatsapp"
+    ? "whatsapp"
+    : "email";
+}
+
+/** The signed-in person's own digest schedule on a channel among a brand's tasks, if they have one. */
+export function myDigest<T extends { kind: string; created_by: string; params?: unknown }>(
+  tasks: readonly T[],
+  me: string,
+  channel: DigestChannel = "email",
+): T | null {
+  return (
+    tasks.find((t) => t.kind === "approval_digest" && t.created_by === me && digestChannel(t.params) === channel) ?? null
+  );
 }

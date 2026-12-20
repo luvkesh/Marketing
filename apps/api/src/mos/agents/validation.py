@@ -81,6 +81,8 @@ from mos.agents.contracts import (
     BrandProfileProposals,
     BrandProfileRequest,
     BrandReview,
+    BusinessProfileProposal,
+    BusinessProfileRequest,
     CalculationSummary,
     CommunityTriage,
     CopyRequest,
@@ -93,6 +95,8 @@ from mos.agents.contracts import (
     MediaReviewRequest,
     MonthlyPlan,
     MonthlyPlanRequest,
+    NoteAnswers,
+    NotesRequest,
     OpportunityCandidates,
     OpportunityRequest,
     ResearchFindings,
@@ -511,6 +515,49 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
     return issues
 
 
+def _business_profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Citations name only pages of the site that the agent read in this execution, each
+    passage once; countries are only those setup offers. Answers about the business with no
+    citation, and figures that no quote contains, are flagged for the person to check."""
+    assert isinstance(output, BusinessProfileProposal)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, BusinessProfileRequest)  # noqa: S101
+    pages = {p.source_id for p in given.pages}
+    offered = set(given.offered_countries)
+    issues: list[Issue] = []
+    cited: set[tuple[UUID, str]] = set()
+    for j, citation in enumerate(output.citations):
+        path, source = f"citations[{j}].source_id", str(citation.source_id)
+        passage = (citation.source_id, " ".join(citation.quote.split()).casefold())
+        if passage in cited:
+            issues.append(Issue("duplicate_source", "block", path, source))
+        elif citation.source_id not in pages:
+            issues.append(Issue("unknown_source", "block", path, source))
+        elif f"source:{source}" not in read:
+            issues.append(Issue("source_not_read", "block", path, source))
+        cited.add(passage)
+    for i, country in enumerate(output.countries):
+        if country not in offered:
+            issues.append(Issue("unknown_country", "block", f"countries[{i}]", country))
+    answered = (
+        output.business_category
+        or output.products_and_services_summary
+        or output.unique_selling_propositions
+    )
+    if answered and not output.citations:
+        issues.append(Issue("uncited", "flag", "citations", "no passage given"))
+    quoted = " ".join(c.quote for c in output.citations)
+    texts = [("products_and_services_summary", output.products_and_services_summary or "")]
+    texts += [
+        (f"unique_selling_propositions[{i}]", u)
+        for i, u in enumerate(output.unique_selling_propositions)
+    ]
+    for field, text in texts:
+        for token in numbers(text):
+            if token.rstrip("%") not in quoted:
+                issues.append(Issue("unsupported_number", "flag", field, token))
+    return issues
+
+
 def _master_copy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Claims only from the request; figures only from the claims used or confirmed facts."""
     del read
@@ -848,6 +895,53 @@ def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -
     return issues
 
 
+def _note_answers(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """One answer per note given. Accepting is for suggestions; a change names passages
+    that are in the draft exactly once, so nothing outside them can change; a reply says
+    something; figures in new text come only from the claims or the draft itself."""
+    del read
+    assert isinstance(output, NoteAnswers)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, NotesRequest)  # noqa: S101
+    notes = {n.ref: n for n in given.notes}
+    texts = {f.name: f.text for f in given.fields}
+    support = [c.text for c in given.claims]
+    asked = [t for n in given.notes for t in (n.comment, n.replacement) if t]
+    mentioned = " ".join([*texts.values(), *support, *asked])
+    issues: list[Issue] = []
+    answered: set[str] = set()
+    for i, answer in enumerate(output.answers):
+        path = f"answers[{i}]"
+        note = notes.get(answer.ref)
+        if note is None:
+            issues.append(Issue("unknown_note", "block", path, answer.ref))
+            continue
+        if answer.ref in answered:
+            issues.append(Issue("duplicate_note", "block", path, answer.ref))
+            continue
+        answered.add(answer.ref)
+        if answer.action == "accept":
+            if note.kind != "suggestion" or answer.changes:
+                issues.append(Issue("accept_not_possible", "block", path, answer.ref))
+        elif answer.action == "reply":
+            if answer.changes or not (answer.reply or "").strip():
+                issues.append(Issue("reply_missing", "block", path, answer.ref))
+        else:
+            if not answer.changes:
+                issues.append(Issue("no_change", "block", path, answer.ref))
+            for j, change in enumerate(answer.changes):
+                where = f"{path}.changes[{j}]"
+                if texts.get(change.field, "").count(change.quote) != 1:
+                    issues.append(Issue("passage_not_found", "block", where, change.field))
+                elif change.replacement == change.quote:
+                    issues.append(Issue("nothing_changes", "block", where, change.field))
+            pairs = [(f"{path}.changes[{j}]", c.replacement) for j, c in enumerate(answer.changes)]
+            issues += _figure_issues(pairs, support, mentioned)
+    for ref in notes:
+        if ref not in answered:
+            issues.append(Issue("note_unanswered", "block", "answers", ref))
+    return issues
+
+
 def sales_product_text(product: SalesProduct) -> str:
     """Everything the catalog says about a product, as one text (what an answer that cites
     it may take figures from)."""
@@ -911,8 +1005,10 @@ CHECKS: Final[dict[str, Check]] = {
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
     "brand_profile.proposals@1": _profile,
+    "business_profile.proposal@1": _business_profile,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
+    "creative.note_answers@1": _note_answers,
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,

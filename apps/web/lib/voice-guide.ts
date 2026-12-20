@@ -96,6 +96,10 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Sales. Orders and leads from your own shop or booking system, each counted once.",
   money:
     "This is Money. What you spent, what you sold, and what each rupee of marketing brought back.",
+  "payment-links":
+    "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
+  "tracked-links":
+    "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
   budgets:
     "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
   costs:

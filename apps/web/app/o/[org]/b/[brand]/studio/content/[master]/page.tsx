@@ -2,11 +2,15 @@ import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
-import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+import { noteFields } from "@/lib/draft-notes";
+import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
+import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
 
 import { moveMaster } from "../../actions";
 
@@ -24,7 +28,7 @@ export default async function MasterContentPage({
       params: { path: { ...path, master_id: masterId } },
     }),
   );
-  const [brief, reviews, versions, adaptations] = await Promise.all([
+  const [brief, reviews, versions, adaptations, noted, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
         params: { path: { ...path, brief_id: master.brief_id } },
@@ -45,17 +49,47 @@ export default async function MasterContentPage({
         params: { path, query: { master_content_id: master.id, limit: 100 } },
       })
       .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes", {
+        params: { path, query: { subject_type: "master_content", subject_id: master.id } },
+      })
+      .then(data),
+    client.GET("/api/v1/me").then(data),
   ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const canWrite = WRITER_ROLES.includes(role);
+  const canApprove = REVIEWER_ROLES.includes(role);
+  const notes = noted.notes;
+  const noting = (master.status === "draft" || master.status === "in_qa") && (canWrite || canApprove);
+  const openNotes = notes.filter((n) => n.status === "open").length;
+  const fields = noteFields("master_content", {
+    headline: master.headline,
+    concept: master.concept,
+    core_message: master.core_message,
+    body: master.body,
+    cta: master.cta,
+  });
+  const text = (field: "headline" | "concept" | "core_message" | "body" | "cta") => (
+    <NoteTarget field={field} text={master[field] ?? ""} notes={notes} enabled={noting} />
+  );
   const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
     moveMaster.bind(null, org, brand, master.id, status);
   const revise = `${base}/briefs/${master.brief_id}/write?from=${master.id}`;
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  const standing = qaStanding(reviews);
+  const badge = versionBadge(master.status, standing);
+  const failed = master.status === "in_qa" && standing === "failed";
+  // Writing actions for those who write (`creative.write`), deciding for those who approve
+  // (`content.approve`); a viewer reads only (the API refuses the rest anyway).
+  const actsHere =
+    ((master.status === "draft" || ((master.status === "approved" || master.status === "rejected") && !open)) && canWrite) ||
+    (master.status === "in_qa" && (canWrite || canApprove));
   return (
     <>
       <PageHeader
         title={master.headline}
         description={`Main version ${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the AI writer" : "a person"}`}
-        actions={<Badge tone={CONTENT_TONE[master.status] ?? "neutral"}>{STATUS_LABEL[master.status] ?? master.status}</Badge>}
+        actions={<Badge tone={badge.tone}>{badge.label}</Badge>}
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
@@ -67,20 +101,24 @@ export default async function MasterContentPage({
           <Card className="flex flex-col gap-3" data-testid="master-detail">
             {master.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Headline</h2>
+              <p data-testid="master-headline">{text("headline")}</p>
+            </section>
+            <section>
               <h2 className="text-[13px] font-medium text-fg-muted">The idea</h2>
-              <p className="whitespace-pre-line">{master.concept}</p>
+              <p>{text("concept")}</p>
             </section>
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Main message</h2>
-              <p className="whitespace-pre-line">{master.core_message}</p>
+              <p>{text("core_message")}</p>
             </section>
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Text</h2>
-              <p className="whitespace-pre-line">{master.body}</p>
+              <p>{text("body")}</p>
             </section>
             {master.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {master.cta}
+                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {text("cta")}
               </p>
             ) : null}
             <section>
@@ -101,13 +139,25 @@ export default async function MasterContentPage({
               </p>
             ) : null}
           </Card>
+          <DraftNotesPanel
+            where={[org, brand, "master_content", master.id]}
+            status={master.status}
+            notes={notes}
+            fields={fields}
+            versionOf={Object.fromEntries(versions.map((v) => [v.id, v.version]))}
+            me={me.id}
+            canWrite={canWrite}
+            canApprove={canApprove}
+            aiCanHandle={noted.ai_can_handle}
+            runs={noted.runs}
+          />
           {master.status === "approved" || adaptations.length ? (
             <Card className="flex flex-col gap-3" data-testid="adaptations">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-medium">
                   <GlossaryTerm id="adaptation">Channel versions</GlossaryTerm>
                 </h2>
-                {master.status === "approved" ? (
+                {master.status === "approved" && canWrite ? (
                   <Button asChild size="sm">
                     <Link href={`${base}/content/${master.id}/adapt`}>Make a channel version</Link>
                   </Button>
@@ -133,7 +183,10 @@ export default async function MasterContentPage({
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
-            {master.status === "draft" ? (
+            {!actsHere && (master.status === "draft" || master.status === "in_qa") ? (
+              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+            ) : null}
+            {master.status === "draft" && canWrite ? (
               <>
                 <ActionForm action={move("in_qa")} submitLabel="Send for checks">
                   <p className="text-[13px] text-fg-muted">
@@ -145,21 +198,36 @@ export default async function MasterContentPage({
                 </Button>
               </>
             ) : null}
-            {master.status === "in_qa" ? (
+            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed && canWrite ? (
+              <Button asChild variant="secondary">
+                <Link href={revise}>Edit as a new version</Link>
+              </Button>
+            ) : null}
+            {master.status === "in_qa" && (canWrite || canApprove) ? (
               <>
-                <ActionForm action={move("approved")} submitLabel="Approve content">
-                  <Field id="approve-note" label="Note (optional)">
-                    <Input id="approve-note" name="note" maxLength={2000} />
-                  </Field>
-                </ActionForm>
-                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
-                  <Field id="reject-note" label="Why">
-                    <Input id="reject-note" name="note" maxLength={2000} required />
-                  </Field>
-                </ActionForm>
+                {canApprove && !failed ? (
+                  <ActionForm action={move("approved")} submitLabel="Approve content">
+                    <Field id="approve-note" label="Note (optional)">
+                      <Input id="approve-note" name="note" maxLength={2000} />
+                    </Field>
+                  </ActionForm>
+                ) : null}
+                {canApprove ? (
+                  <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                    <Field id="reject-note" label="Why">
+                      <Input id="reject-note" name="note" maxLength={2000} required />
+                    </Field>
+                  </ActionForm>
+                ) : null}
                 <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
                   <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
-                    <Input id="return-note" name="note" maxLength={2000} />
+                    <Input
+                      id="return-note"
+                      name="note"
+                      maxLength={2000}
+                      defaultValue={openNotes ? "Please look at the notes on this draft." : undefined}
+                    />
                   </Field>
                 </ActionForm>
               </>
@@ -167,7 +235,7 @@ export default async function MasterContentPage({
             {master.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">Approved. Channel versions can be made now.</p>
             ) : null}
-            {(master.status === "approved" || master.status === "rejected") && !open ? (
+            {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (
               <Button asChild variant="secondary">
                 <Link href={revise}>Start a new version</Link>
               </Button>
@@ -178,7 +246,7 @@ export default async function MasterContentPage({
               </Link>
             ) : null}
           </Card>
-          <QaPanel reviews={reviews} />
+          <QaPanel reviews={reviews} timeZone={await brandTimeZone(org, brand)} />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

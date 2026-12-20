@@ -106,6 +106,9 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType(
             "email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True, batched=True
         ),
+        # One copy of a campaign's email to the person who asks, at their own sign-in address,
+        # before it goes to anyone (subject "[Test] ..."): no customer sees it.
+        ActionType("email.test_send", frozenset({"website_seo"}), _PUBLISH),
         ActionType(
             "whatsapp.broadcast",
             frozenset({"organic_social"}),
@@ -212,6 +215,15 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         # decide nothing by themselves.
         ActionType(
             "email.approval_digest",
+            frozenset({"governance"}),
+            "approvals.decide",
+            needs_integration=False,
+            always_human=True,
+        ),
+        # The same digest as one WhatsApp template message from the product's own number
+        # (backlog I.1.4). The product pays for it, so it spends none of the brand's money.
+        ActionType(
+            "whatsapp.approval_digest",
             frozenset({"governance"}),
             "approvals.decide",
             needs_integration=False,

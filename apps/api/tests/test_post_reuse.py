@@ -125,7 +125,7 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     assert brief["key_messages"] == ["Book early"]
     assert brief["cta"] == "Plan your trip"
     assert brief["claim_ids"] == [lasting]
-    assert brief["notes"].startswith("A new post like the instagram post that went out on ")
+    assert brief["notes"].startswith("A new post like the Instagram post that went out on ")
     assert brief["notes"].endswith("\n\nKeep it light.")
     # Nothing was sent: the old post is the brand's only publication.
     ctx = OrgContext(UUID(t.org), "system", None)

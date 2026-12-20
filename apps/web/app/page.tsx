@@ -8,19 +8,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
-import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
+import { ControlDemo, FeatureDemo, StoryDemo } from "@/components/landing-demos";
+import { PricingSection } from "@/components/landing-pricing";
 import {
   Chapter,
-  ChannelStrip,
   ChapterNav,
   PowersGrid,
-  Saying,
-  StepsSection,
+  StoryStep,
+  StoryStepHead,
   TeamBand,
   VersusSection,
 } from "@/components/landing-showcase";
 import { EverywhereSection, HubSection, ProofSection } from "@/components/landing-story";
+import { OUTCOMES } from "@/lib/site-showcase";
+import { JOURNEY } from "@/lib/site-story";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
@@ -28,7 +31,6 @@ import { readSession } from "@/lib/auth";
 import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
-  FEATURES,
   GUARDRAILS,
   PAINS,
   SITE_DESCRIPTION,
@@ -53,25 +55,11 @@ const SIGN_IN = "/auth/login";
 function Logo({ id }: { id: string }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight" aria-label={`${SITE_NAME} home`}>
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4285f4" />
-            <stop offset="0.5" stopColor="#9b72cb" />
-            <stop offset="1" stopColor="#d96570" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
-        <path
-          d="M7 22 L13 16 L17 19 L25 11 M19 11 H25 V17"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="whitespace-nowrap">{SITE_NAME}</span>
+      {/* Phones show the X icon alone: the full wordmark would push the buttons off the bar. */}
+      <span className="sm:hidden">
+        <BrandGlyph id={`${id}-icon`} size={32} />
+      </span>
+      <BrandLogo id={id} className="mos-logo hidden sm:block" />
     </Link>
   );
 }
@@ -104,27 +92,32 @@ export default async function Landing({
       <header className="sg-line sg-header sticky top-0 z-20 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
-          <nav aria-label="Main" className="hidden items-center gap-8 text-sm md:flex">
+          {/* The five links fit beside the full logo and the buttons from xl (1280 px) up. Below that
+              the logo, the theme switch, Sign in and Get started share one row, none of them wrapping. */}
+          <nav aria-label="Main" className="hidden items-center gap-8 whitespace-nowrap text-sm xl:flex">
             <a href="#team" className="sg-link">
               AI team
             </a>
             <a href="#product" className="sg-link">
-              Features
+              How it works
             </a>
-            <a href="#control" className="sg-link">
-              Control
+            <a href="#result" className="sg-link">
+              What you get
+            </a>
+            <a href="#pricing" className="sg-link">
+              Pricing
             </a>
             <a href="#faq" className="sg-link">
               FAQ
             </a>
           </nav>
-          <div className="flex items-center gap-1 text-sm">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
             <LandingTheme initial={theme} />
             <a href={SIGN_IN} className="sg-link hidden px-3 py-2 sm:inline">
               Sign in
             </a>
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 px-4 text-sm">
-              Start growing
+            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 shrink-0 whitespace-nowrap px-4 text-sm">
+              Get started
             </a>
           </div>
         </div>
@@ -153,31 +146,28 @@ export default async function Landing({
           ))}
           <p className="sgm-intro sg-pill sg-muted mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
             <span className="sg-dot size-1.5 rounded-full" aria-hidden="true" />
-            Your AI marketing team
+            {SITE_NAME}
           </p>
           <h1
             id="hero-title"
-            className="sgm-intro-title sg-title mx-auto mt-7 max-w-6xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
+            className="sgm-intro-title sg-title mx-auto mt-7 max-w-5xl text-5xl font-semibold sm:text-6xl md:text-[5rem]"
           >
-            Marketing that
+            Your entire marketing department.
             <br />
-            <span className="sg-gradient">runs itself.</span>
+            <span className="sg-gradient">On autopilot.</span>
           </h1>
           <p
             className="sgm-intro sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl"
             style={{ "--d": "250ms" } as React.CSSProperties}
           >
-            Set a goal. Set a budget. {SITE_NAME} does the rest, day and night.
+            You set the goals. You set the budgets. Your AI marketing team takes care of everything else.
           </p>
           <div
             className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
             style={{ "--d": "400ms" } as React.CSSProperties}
           >
             <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
-              Start growing <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
-            <a href="#product" className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]">
-              See what it does
+              Switch on your AI marketing team <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <LandingTour />
           </div>
@@ -190,18 +180,13 @@ export default async function Landing({
           </div>
         </section>
 
-        <ChannelStrip />
-
-        {/* The pitch: the problem in detail first, then the matching fix. */}
-        <EverywhereSection />
-
-        <ProofSection />
-
-        {/* Pinned while it plays out, where motion is on: see .sgm-pin in landing-motion.css. */}
-        <section aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
+        {/* The story follows the landing film: the problem, the calmer way, the team, the four
+            steps, and what you get. Pinned while it plays out, where motion is on (.sgm-pin). */}
+        <section id="problem" aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <div className="sgm-pin-stage">
-            <h2 id="pain-title" className="sgm-pin-title sg-title text-4xl font-semibold md:text-6xl">
-              Marketing is a full-time job.
+            <p className="sg-eyebrow">The problem</p>
+            <h2 id="pain-title" className="sgm-pin-title sg-title mt-4 text-4xl font-semibold md:text-6xl">
+              Marketing never stops.
             </h2>
             <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
               {PAINS.map((p, i) => (
@@ -221,50 +206,50 @@ export default async function Landing({
               ))}
             </ul>
             <p className="sgm-pin-end mt-10 text-2xl font-semibold md:text-4xl">
-              <span className="sg-gradient">Hand all of it over.</span>
+              <span className="sg-gradient">So much to do. Every single day.</span>
             </p>
           </div>
         </section>
+
+        <EverywhereSection />
+
+        <ProofSection />
 
         <HubSection />
 
         <TeamBand />
 
-        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl">
+        <PowersGrid />
+
+        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 pb-16 pt-24 md:pt-32">
           <div className="mx-auto max-w-4xl text-center">
-            <p className="sg-eyebrow">What it does</p>
-            <h2 id="product-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-              Five jobs. <span className="sg-gradient">Done for you.</span>
+            <h2 id="product-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-7xl">
+              Here&apos;s <span className="sg-gradient">how it works.</span>
             </h2>
-            <Saying />
-          </div>
-          <div className="sgm-chapters mt-24 md:mt-32">
-            <ChapterNav />
-            <div className="flex flex-col gap-32 pt-20 md:gap-48">
-              {FEATURES.map((f, i) => (
-                <Chapter key={f.title} index={i} feature={f}>
-                  <FeatureDemo art={f.art} />
-                </Chapter>
-              ))}
-            </div>
-          </div>
+            <p className="sgm-head sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+              Four simple steps. Try each one right here.
+            </p>
           </div>
         </section>
 
-        <PowersGrid />
+        {/* One wrapper for the four steps, so the step bar stays on screen through all of them. */}
+        <div className="sgm-chapters">
+          <ChapterNav />
 
-        <VersusSection />
+        <section className="sg-sky px-5 pt-8">
+          <div className="mx-auto max-w-6xl">
+            <StoryStep step={JOURNEY[0]!}>
+              <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
+                <StoryDemo which="setup" />
+              </div>
+            </StoryStep>
+          </div>
+        </section>
 
-        <section id="control" aria-labelledby="control-title" className="sg-band px-5 py-24 md:py-32">
+        <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sg-band mt-24 px-5 py-24 md:mt-32 md:py-32">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
             <div className="md:w-[44%]">
-              <p className="sg-eyebrow sg-eyebrow-light">Control</p>
-              <h2 id="control-title" className="sgm-head sg-title sg-title-light mt-3 text-4xl font-semibold md:text-5xl">
-                It runs.
-                <br />
-                You rule.
-              </h2>
+              <StoryStepHead step={JOURNEY[1]!} light />
               <ul className="mt-8 flex flex-col gap-4">
                 {GUARDRAILS.map((g) => (
                   <li key={g.title} className="sg-guard">
@@ -280,7 +265,71 @@ export default async function Landing({
           </div>
         </section>
 
-        <StepsSection signIn={SIGN_IN} />
+        <section className="sg-sky px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <StoryStep step={JOURNEY[2]!}>
+              <div className="mt-16 flex flex-col gap-24 md:gap-32">
+                <Chapter art="create" eyebrow="First" title="Your AI team writes it, and checks every word.">
+                  <FeatureDemo art="create" />
+                </Chapter>
+                <article>
+                  <header id="step-daily-approve" className="mx-auto max-w-4xl scroll-mt-24 text-center">
+                    <p className="sgm-head sg-eyebrow">Then</p>
+                    <h3 className="sgm-zoom sg-title mx-auto mt-4 max-w-3xl text-3xl font-semibold md:text-5xl">
+                      You approve it with one click. Another day? Just drag it.
+                    </h3>
+                  </header>
+                  <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
+                    <StoryDemo which="daily" />
+                  </div>
+                </article>
+                <Chapter art="publish" eyebrow="And" title="It goes out on time, on every channel.">
+                  <FeatureDemo art="publish" />
+                </Chapter>
+              </div>
+            </StoryStep>
+
+            <StoryStep step={JOURNEY[3]!} className="mt-32 md:mt-48">
+              <div className="mt-16">
+                <Chapter art="results" eyebrow="Tap a number" title="Every figure shows where it came from.">
+                  <FeatureDemo art="results" />
+                </Chapter>
+              </div>
+            </StoryStep>
+          </div>
+        </section>
+        </div>
+
+        <section id="result" aria-labelledby="result-title" className="px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 id="result-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-7xl">
+                So, <span className="sg-gradient">what do you get?</span>
+              </h2>
+            </div>
+            <ul className="sg-outcomes sgm-stagger mt-14">
+              {OUTCOMES.map((o) => (
+                <li key={o.title} className="sg-outcome sg-rise">
+                  <Icon3D name={o.icon} size={96} className="sg-float" />
+                  {o.title}
+                  <span className="sg-outcome-sub">{o.sub}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-24 flex flex-col gap-24 md:gap-32">
+              <Chapter art="plan" eyebrow="A whole month" title="Planned for your business and your goal.">
+                <FeatureDemo art="plan" />
+              </Chapter>
+              <Chapter art="ads" eyebrow="Your money" title="Ads that never spend past your limit.">
+                <FeatureDemo art="ads" />
+              </Chapter>
+            </div>
+          </div>
+        </section>
+
+        <VersusSection />
+
+        <PricingSection />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">
@@ -305,12 +354,14 @@ export default async function Landing({
           <div className="sgm-expand sg-cta relative isolate mx-auto max-w-6xl overflow-hidden px-6 py-20 text-center md:py-28">
             <Icon3D name="rocket" size={140} className="sg-float sg-cta-icon-l absolute hidden md:block" />
             <Icon3D name="party-popper" size={120} className="sg-float sg-cta-icon-r absolute hidden md:block" />
-            <h2 id="cta-title" className="sg-title sg-title-light mx-auto max-w-4xl text-4xl font-semibold md:text-7xl">
-              Put your marketing on autopilot.
+            <p className="sg-cta-sub text-lg font-semibold">{SITE_NAME}</p>
+            <h2 id="cta-title" className="sg-title sg-title-light mx-auto mt-4 max-w-4xl text-4xl font-semibold md:text-7xl">
+              You build your business.
+              <br />
+              We&apos;ll take care of the marketing.
             </h2>
-            <p className="sg-cta-sub mx-auto mt-5 max-w-md text-lg">A few short steps. Then it runs.</p>
             <a href={SIGN_IN} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
-              Start growing <ArrowRight className="size-4" aria-hidden="true" />
+              Get started <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
         </section>

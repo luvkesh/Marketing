@@ -8,7 +8,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { ServiceWorker } from "@/components/service-worker";
-import { themeAttribute } from "@/lib/preferences";
+import { themeAttribute, themeColors } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
@@ -33,20 +33,17 @@ export function generateMetadata(): Metadata {
     },
     twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
     formatDetection: { telephone: false, email: false, address: false },
-    appleWebApp: { capable: true, title: "Super Grow", statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: "AutoGrow X", statusBarStyle: "default" },
     // Naming `apple` alone hid the SVG icon in app/icon.svg, so pages had no icon link at all.
     icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-touch-icon.png" },
   };
 }
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0e12" },
-  ],
-};
+// The browser bar follows the theme the person chose (the `mos.theme` cookie), not only the device.
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await preferences();
+  return { width: "device-width", initialScale: 1, themeColor: themeColors(theme) };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // The person's theme and language are rendered on the server, so the first paint is right.

@@ -35,34 +35,34 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(panel.getByLabel("Question")).toHaveCount(0);
   await expect(panel.getByRole("radio", { name: "Every week" })).toBeChecked();
   await expect(panel.getByLabel("Time zone")).toHaveValue("Asia/Kolkata");
-  await expect(panel.getByText("It will run every Monday at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run every Monday at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every month", { exact: true }).click();
   await panel.getByLabel("On day", { exact: true }).selectOption("15");
-  await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every week", { exact: true }).click();
   await panel.getByLabel("On", { exact: true }).selectOption({ label: "Tuesday" });
   await panel.getByLabel("At", { exact: true }).fill("08:30");
-  await expect(panel.getByText("It will run every Tuesday at 08:30 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("It will run every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
 
   // The numbers wait under "More options"; what was ticked is kept when it folds away again.
   await expect(panel.getByLabel("Times shown", { exact: true })).toHaveCount(0);
   await panel.getByRole("button", { name: "More options" }).click();
   await panel.getByLabel("Times shown", { exact: true }).check();
-  await panel.getByLabel("Visits where people stayed", { exact: true }).check();
+  await panel.getByLabel("Visits where people did something", { exact: true }).check();
   await expect(panel.getByText("2 of 12 chosen.", { exact: false })).toBeVisible();
   await panel.getByRole("button", { name: "Fewer options" }).click();
   await panel.getByRole("button", { name: "Schedule it" }).click();
   // The form gives way to what was scheduled.
   await expect(panel.getByRole("button", { name: "Set up another" })).toBeVisible();
-  await expect(panel.getByText("Scheduled: “Weekly results report” runs every Tuesday at 08:30 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("Scheduled: “Weekly results report” runs every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).first().click();
   await expect(panel).toBeHidden();
 
   // Listed with its schedule in words, active, not run yet.
   const card = page.getByRole("article", { name: "Weekly results report" });
-  await expect(card.getByText("Runs every Tuesday at 08:30 (Asia/Kolkata)")).toBeVisible();
+  await expect(card.getByText("Runs every Tuesday at 08:30 (Kolkata time)")).toBeVisible();
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30$/)).toBeVisible();
+  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
   await expect(card.getByText("Not run yet.")).toBeVisible();
   await expect(page.getByText("1 of 20 active")).toBeVisible();
 
@@ -70,7 +70,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await card.getByRole("button", { name: "Run now" }).click();
   const last = card.getByRole("group", { name: "Last run" });
   await expect(last.getByText("Done", { exact: true })).toBeVisible();
-  await expect(last.getByText(/^Saved the results report for .+ \(2 KPIs, 2 unavailable\)\.$/)).toBeVisible();
+  await expect(last.getByText(/^Saved the results report for .+ \(2 numbers, 2 unavailable\)\.$/)).toBeVisible();
   await last.getByRole("link", { name: "Open the report" }).click();
   await page.waitForURL(/\/reports\/[0-9a-f-]{36}$/);
   await expect(
@@ -79,10 +79,10 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(page.getByText("2 of 2 unavailable, not zero")).toBeVisible();
   const numbers = page.getByRole("list", { name: "Numbers" });
   await expect(numbers.getByRole("listitem")).toHaveCount(2);
-  for (const name of ["Times shown", "Visits where people stayed"]) {
+  for (const name of ["Times shown", "Visits where people did something"]) {
     const kpi = numbers.getByRole("group", { name });
     await expect(kpi.getByText("—")).toBeVisible();
-    await expect(kpi.getByText(/^Unavailable, not zero: .+/)).toBeVisible();
+    await expect(kpi.getByText(/^Unavailable, not zero\. .+/)).toBeVisible();
     await expect(kpi.getByText("Demo data")).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Show report details" }).click();
@@ -106,14 +106,14 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(page.getByText("0 of 20 active")).toBeVisible();
   await card.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30$/)).toBeVisible();
+  await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
 
   // Past runs wait behind one click.
   await card.getByRole("button", { name: "Show details and past runs" }).click();
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
   await expect(runs.getByRole("listitem")).toHaveCount(1);
   await expect(runs.getByText("Run by a person")).toBeVisible();
-  await expect(card.getByText("Times shown, Visits where people stayed")).toBeVisible();
+  await expect(card.getByText("Times shown, Visits where people did something")).toBeVisible();
   await expect(card.getByText("You, with their permissions when it runs")).toBeVisible();
 
   // Removing asks first; "Keep it" steps back; the report stays.
@@ -142,7 +142,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await expect(panel.getByText("No Google search account is connected yet")).toBeVisible();
   await panel.getByRole("button", { name: "Schedule it" }).click();
   await expect(panel.getByRole("button", { name: "Set up another" })).toBeVisible();
-  await expect(panel.getByText("Scheduled: “Trend check” runs every Monday at 09:00 (Asia/Kolkata).")).toBeVisible();
+  await expect(panel.getByText("Scheduled: “Trend check” runs every Monday at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).first().click();
   const theirs = owner.getByRole("article", { name: "Trend check" });
   await expect(theirs.getByRole("button", { name: "Run now" })).toBeVisible();
@@ -168,7 +168,7 @@ test("scheduled tasks: a viewer sees every task but sets up only what their role
   await openPage(viewer, "Scheduled tasks");
   await viewer.waitForURL(/\/schedules$/);
   const seen = viewer.getByRole("article", { name: "Trend check" });
-  await expect(seen.getByText("Runs every Monday at 09:00 (Asia/Kolkata)")).toBeVisible();
+  await expect(seen.getByText("Runs every Monday at 09:00 (Kolkata time)")).toBeVisible();
   await expect(seen.getByText("Your role can’t change this task: it needs permission to change research and knowledge.")).toBeVisible();
   for (const name of ["Run now", "Pause", "Remove"]) {
     await expect(seen.getByRole("button", { name, exact: true })).toHaveCount(0);

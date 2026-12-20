@@ -3,14 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
 import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
+import { noteFields } from "@/lib/draft-notes";
 import { PUBLISHING_ROLES } from "@/lib/publishing";
-import { WRITER_ROLES } from "@/lib/sites";
-import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
+import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge } from "@/lib/studio";
 import { SUBMITTER_ROLES } from "@/lib/whatsapp";
 
 import { moveAdaptation } from "../../actions";
@@ -32,7 +34,7 @@ export default async function AdaptationPage({
       params: { path: { ...path, adaptation_id: adaptationId } },
     }),
   );
-  const [reviews, siblings, brandRow, me, publications, accounts] = await Promise.all([
+  const [reviews, siblings, brandRow, me, publications, accounts, noted] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
         params: { path, query: { subject_type: "channel_adaptation", subject_id: adaptation.id } },
@@ -51,7 +53,14 @@ export default async function AdaptationPage({
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes", {
+        params: { path, query: { subject_type: "channel_adaptation", subject_id: adaptation.id } },
+      })
+      .then(data),
   ]);
+  const notes = noted.notes;
+  const openNotes = notes.filter((n) => n.status === "open").length;
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // Website content becomes a page of the brand's site, not a post (backlog 6.4.1).
   const onSite = adaptation.channel === "website";
@@ -134,6 +143,16 @@ export default async function AdaptationPage({
     moveAdaptation.bind(null, org, brand, adaptation.id, status);
   const revise = `${base}/content/${adaptation.master_content_id}/adapt?from=${adaptation.id}`;
   const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
+  const canWrite = WRITER_ROLES.includes(role);
+  const canApprove = REVIEWER_ROLES.includes(role);
+  const noting = (adaptation.status === "draft" || adaptation.status === "in_qa") && (canWrite || canApprove);
+  const standing = qaStanding(reviews);
+  const badge = versionBadge(adaptation.status, standing);
+  const failed = adaptation.status === "in_qa" && standing === "failed";
+  // Writing actions for those who write, deciding for those who approve; a viewer reads only.
+  const actsHere =
+    (adaptation.status === "draft" && canWrite) || (adaptation.status === "in_qa" && (canWrite || canApprove));
+  const text = (field: string, value: string) => <NoteTarget field={field} text={value} notes={notes} enabled={noting} />;
   // How it was made from the main version, said as something done ("Converted to another form").
   const mode = MODE_DONE[adaptation.mode] ?? MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
   return (
@@ -142,7 +161,7 @@ export default async function AdaptationPage({
         title={`${placement(adaptation)}, version ${adaptation.version}`}
         description={`${mode} · written by ${adaptation.author_type === "agent" ? "the AI social media writer" : "a person"}`}
         actions={
-          <Badge tone={CONTENT_TONE[adaptation.status] ?? "neutral"}>{STATUS_LABEL[adaptation.status] ?? adaptation.status}</Badge>
+          <Badge tone={badge.tone}>{badge.label}</Badge>
         }
       />
       <p className="mb-4 text-[13px]">
@@ -161,13 +180,11 @@ export default async function AdaptationPage({
                 {Array.isArray(value) ? (
                   <ol className="list-decimal pl-5">
                     {value.map((v, i) => (
-                      <li key={i} className="whitespace-pre-line">
-                        {v}
-                      </li>
+                      <li key={i}>{text(`${field}[${i}]`, v)}</li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="whitespace-pre-line">{value}</p>
+                  <p>{text(field, value)}</p>
                 )}
               </section>
             ))}
@@ -177,6 +194,18 @@ export default async function AdaptationPage({
               </p>
             ) : null}
           </Card>
+          <DraftNotesPanel
+            where={[org, brand, "channel_adaptation", adaptation.id]}
+            status={adaptation.status}
+            notes={notes}
+            fields={noteFields("channel_adaptation", adaptation.copy as Record<string, string | string[]>)}
+            versionOf={versionOf}
+            me={me.id}
+            canWrite={canWrite}
+            canApprove={canApprove}
+            aiCanHandle={noted.ai_can_handle}
+            runs={noted.runs}
+          />
           <PostPreview
             brandName={brandRow.name}
             channel={adaptation.channel}
@@ -210,7 +239,10 @@ export default async function AdaptationPage({
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
-            {adaptation.status === "draft" ? (
+            {!actsHere && (adaptation.status === "draft" || adaptation.status === "in_qa") ? (
+              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+            ) : null}
+            {adaptation.status === "draft" && canWrite ? (
               <>
                 <ActionForm action={move("in_qa")} submitLabel="Send for checks">
                   <p className="text-[13px] text-fg-muted">
@@ -222,21 +254,36 @@ export default async function AdaptationPage({
                 </Button>
               </>
             ) : null}
-            {adaptation.status === "in_qa" ? (
+            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed && canWrite ? (
+              <Button asChild variant="secondary">
+                <Link href={revise}>Edit as a new version</Link>
+              </Button>
+            ) : null}
+            {adaptation.status === "in_qa" && (canWrite || canApprove) ? (
               <>
-                <ActionForm action={move("approved")} submitLabel="Approve channel version">
-                  <Field id="approve-note" label="Note (optional)">
-                    <Input id="approve-note" name="note" maxLength={2000} />
-                  </Field>
-                </ActionForm>
-                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
-                  <Field id="reject-note" label="Why">
-                    <Input id="reject-note" name="note" maxLength={2000} required />
-                  </Field>
-                </ActionForm>
+                {canApprove && !failed ? (
+                  <ActionForm action={move("approved")} submitLabel="Approve channel version">
+                    <Field id="approve-note" label="Note (optional)">
+                      <Input id="approve-note" name="note" maxLength={2000} />
+                    </Field>
+                  </ActionForm>
+                ) : null}
+                {canApprove ? (
+                  <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                    <Field id="reject-note" label="Why">
+                      <Input id="reject-note" name="note" maxLength={2000} required />
+                    </Field>
+                  </ActionForm>
+                ) : null}
                 <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
                   <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
-                    <Input id="return-note" name="note" maxLength={2000} />
+                    <Input
+                      id="return-note"
+                      name="note"
+                      maxLength={2000}
+                      defaultValue={openNotes ? "Please look at the notes on this draft." : undefined}
+                    />
                   </Field>
                 </ActionForm>
               </>
@@ -244,7 +291,7 @@ export default async function AdaptationPage({
             {adaptation.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">Approved for this channel.</p>
             ) : null}
-            {(adaptation.status === "approved" || adaptation.status === "rejected") && !open ? (
+            {(adaptation.status === "approved" || adaptation.status === "rejected") && !open && canWrite ? (
               <Button asChild variant="secondary">
                 <Link href={revise}>Start a new version</Link>
               </Button>
@@ -292,7 +339,7 @@ export default async function AdaptationPage({
               canSubmit={SUBMITTER_ROLES.includes(role)}
             />
           ) : null}
-          <QaPanel reviews={reviews} />
+          <QaPanel reviews={reviews} timeZone={brandRow.timezone} />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

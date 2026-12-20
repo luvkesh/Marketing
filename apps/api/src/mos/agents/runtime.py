@@ -122,7 +122,8 @@ class Execution:
 # What one succeeded run of an agent costs an organization on a priced plan (price list
 # actions; mos.plans.credits). A post and its channel versions are paid where they are asked
 # for (mos.creative.production, adaptation_production), so their writers and the checker are
-# free here, as are sorting incoming comments and reading a business's website in setup.
+# free here, as are sorting incoming comments, reading a business's website in setup and
+# drafting the business's setup answers from it.
 CREDIT_ACTION: Final[Mapping[str, Action]] = {
     "cmo.monthly_planner": "report",
     "cmo.planner": "report",
@@ -140,10 +141,12 @@ CREDIT_ACTION: Final[Mapping[str, Action]] = {
 CREDIT_FREE: Final = frozenset(
     {
         "d4.copywriter",
+        "d4.note_editor",
         "d4.social_writer",
         "d5.brand_guardian",
         "d9.community_manager",
         "d2.brand_profiler",
+        "d2.business_profiler",
     }
 )
 

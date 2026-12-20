@@ -1,13 +1,17 @@
 import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Textarea } from "@mos/ui";
 
+import Link from "next/link";
+
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
 import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
 import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
+import { count } from "@/lib/numbers";
 
 
 export default async function DataExportPage({
@@ -20,15 +24,18 @@ export default async function DataExportPage({
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateTime(iso, zone);
-  const done = dataMessage((await searchParams).done);
+  const doneParam = (await searchParams).done;
+  const done = dataMessage(doneParam);
   const base = `/o/${org}/b/${brand}/export`;
+  const pausesHref = `/o/${org}/b/${brand}/pauses`;
+  const kept = (Array.isArray(doneParam) ? doneParam[0] : doneParam) === "deletion_cancelled";
   const client = await api(base);
   const me = data(await client.GET("/api/v1/me"), base);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const header = (
     <PageHeader
       title="Export and deletion"
-      description="Download everything this organization holds in Super Grow OS, or delete the organization and its data."
+      description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
     />
   );
   if (!EXPORT_ROLES.includes(role)) {
@@ -52,7 +59,15 @@ export default async function DataExportPage({
       {header}
       {busy ? <PollRefresh seconds={5} /> : null}
       <div className="flex max-w-4xl flex-col gap-4">
-        {done ? <InlineAlert tone="success" title={done} /> : null}
+        {done ? (
+          <InlineAlert tone="success" title={done}>
+            {kept ? (
+              <Link className="text-accent hover:underline" href={pausesHref}>
+                Release the pause on the Pause page
+              </Link>
+            ) : null}
+          </InlineAlert>
+        ) : null}
         <Card role="region" aria-label="New export" className="flex flex-col gap-3">
           <h2 className="font-medium">New export</h2>
           <p className="text-sm">
@@ -104,12 +119,16 @@ export default async function DataExportPage({
                       {e.size_bytes !== null ? (
                         <>
                           <p>
-                            {fileSize(e.size_bytes)} · {rowCount(e.tables).toLocaleString("en-IN")} records
+                            {fileSize(e.size_bytes)} · {count(rowCount(e.tables))} records
                           </p>
                           {e.sha256 ? (
-                            <p className="break-all text-[12px]" title="SHA-256 of the file, to check the download">
-                              SHA-256 {e.sha256}
-                            </p>
+                            <Disclosure label="Check the download" openLabel="Hide the check">
+                              <p className="text-[12px]">
+                                The file&apos;s fingerprint (SHA-256). A checksum tool shows the same on an unchanged
+                                download:
+                              </p>
+                              <p className="break-all font-mono text-[12px]">{e.sha256}</p>
+                            </Disclosure>
                           ) : null}
                         </>
                       ) : null}
@@ -117,12 +136,7 @@ export default async function DataExportPage({
                     <td className="px-4 py-2">
                       {e.status === "ready" ? (
                         <>
-                          <ActionForm
-                            action={downloadExport.bind(null, org, brand, e.id)}
-                            submitLabel="Download"
-                            pendingLabel="Preparing…"
-                            variant="secondary"
-                          />
+                          <DownloadButton getLink={downloadExport.bind(null, org, brand, e.id)} />
                           {e.expires_at ? (
                             <p className="mt-1 text-[13px] text-fg-muted">Until {when(e.expires_at)}</p>
                           ) : null}
@@ -154,8 +168,11 @@ export default async function DataExportPage({
                   variant="secondary"
                 >
                   <p className="text-sm">
-                    Cancelling keeps all data. Everything stays paused until someone releases the pause on the Pause
-                    switches page.
+                    Cancelling keeps all data. Everything stays paused until someone releases the pause on the{" "}
+                    <Link className="text-accent hover:underline" href={pausesHref}>
+                      Pause page
+                    </Link>
+                    .
                   </p>
                 </ActionForm>
               ) : null}

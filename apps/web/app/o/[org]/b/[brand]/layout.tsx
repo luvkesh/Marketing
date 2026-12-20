@@ -7,7 +7,9 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { PlanNotice } from "@/components/plan-notice";
+import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
+import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
@@ -21,7 +23,7 @@ import { navCookies, preferences } from "@/lib/preferences-server";
 const WAITING_LIMIT = 100;
 
 /**
- * Each page's own name in the browser tab ("Calendar · Super Grow OS"), in the person's
+ * Each page's own name in the browser tab ("Calendar · AutoGrow X"), in the person's
  * language. Signed-in pages are never for search engines.
  */
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +43,9 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands, pauses, deletion, waiting, plan] = await Promise.all([
+  // Cookies only: which accounts are signed in here and which one this page acts as.
+  const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
+  const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -63,7 +67,29 @@ export default async function BrandShell({
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // The business's logo on the account button: a failure shows the plain icon.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/logo", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data?.url ?? null)
+      .catch(() => null),
+    // The account switcher's other accounts and their businesses: asked only when there are
+    // several, so a single account costs no extra call (its own businesses come from /me).
+    signedIn.length > 1 ? accountDirectory().catch(() => null) : Promise.resolve(null),
   ]);
+  const directory =
+    others ??
+    [
+      {
+        slot: acting?.slot ?? 0,
+        email: me.email,
+        signedOut: false,
+        businesses: me.memberships.map((m) => ({
+          id: m.organization_id,
+          name: m.organization_name,
+          suspended: m.organization_status === "suspended",
+        })),
+      },
+    ];
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!current || !membership) notFound();
@@ -94,8 +120,17 @@ export default async function BrandShell({
       waiting={waiting}
       email={me.email}
       role={membership.role}
+      accounts={directory.map((a) => ({
+        slot: a.slot,
+        email: a.email,
+        signedOut: a.signedOut,
+        businesses: (a.businesses ?? []).filter((b) => !b.suspended).map((b) => ({ id: b.id, name: b.name })),
+      }))}
+      accountSlot={acting?.slot ?? null}
+      canAddAccount={canAddAccount(signedIn)}
       theme={theme}
       savedNav={savedNav}
+      logo={logo}
       labels={{
         theme: {
           label: t("theme.label"),

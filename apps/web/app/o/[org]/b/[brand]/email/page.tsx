@@ -7,9 +7,10 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
 import { platformLabel } from "@/lib/integrations";
-import { adaptationLabel, campaignStatus, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
+import { adaptationLabel, campaignBadge, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
 
 import { createCampaign } from "./actions";
+import { count } from "@/lib/numbers";
 
 
 /** The brand's email campaigns (6.5.3): each an approved email to the contacts who agreed. */
@@ -53,7 +54,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
       ) : (
         <ul className="mb-4 flex flex-col gap-3" data-testid="email-campaigns">
           {campaigns.map((c) => {
-            const s = campaignStatus(c.status);
+            const s = campaignBadge(c);
             return (
               <li key={c.id}>
                 <Card className="flex flex-wrap items-center gap-3">
@@ -124,7 +125,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
               </Field>
               <p className="text-[13px] text-fg-muted">
                 It goes to everyone who agreed to get email
-                {summary ? ` (${(summary.reachable.email ?? 0).toLocaleString("en-IN")} now)` : ""}, from news@ your
+                {summary ? ` (${count(summary.reachable.email ?? 0)} now)` : ""}, from news@ your
                 sending domain, unless you choose otherwise below.
               </p>
               <MoreFields label="Sender and who gets it">
@@ -143,6 +144,15 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                   hint="Contacts with any of these tags, comma separated; empty means everyone who agreed to email."
                 >
                   <Input id="audience_tags" name="audience_tags" maxLength={400} placeholder="monsoon, delhi" />
+                </Field>
+              </MoreFields>
+              <MoreFields label="Test two subject lines">
+                <Field
+                  id="subject_b"
+                  label="Second subject line (optional)"
+                  hint="Half the people, picked at random, get this subject instead of the email's own. The campaign page then shows how each half did."
+                >
+                  <Input id="subject_b" name="subject_b" maxLength={200} placeholder="Rain, hills and fares from 2,499" />
                 </Field>
               </MoreFields>
             </ActionForm>

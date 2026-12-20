@@ -50,6 +50,18 @@ MAX_TAGS = 10
 # Named recipients of one send planned by another module (booking follow-ups).
 MAX_CONTACT_IDS = 1000
 MAX_RECIPIENTS = 100_000
+# The longest subject line kept (RFC 5322 caps a line at 998 characters).
+MAX_SUBJECT = 998
+# A test send to the person asking (one recipient, their own address): queued until the
+# connector worker takes it, awaiting_approval while the gateway wants one, sending once
+# taken (committed before it goes to the provider, so a lost answer reads as unknown); then
+# sent, failed (with the reason) or unknown (no answer: never sent again).
+TEST_STATUSES = ("queued", "awaiting_approval", "sending", "sent", "failed", "unknown")
+TEST_OPEN = ("queued", "awaiting_approval", "sending")
+# Test sends one person may ask for one campaign in a day.
+MAX_TESTS_PER_DAY = 5
+# The two subject lines a campaign may test; each recipient gets one of them.
+VARIANTS = ("a", "b")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -96,14 +108,21 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
         ),
         CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
         CheckConstraint("from_address LIKE '%_@_%'", name="from_is_address"),
+        # A draft was never asked to send; a cancelled row may be either (a cancelled draft).
         CheckConstraint(
-            "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
-            " AND idempotency_key IS NULL)",
+            "CASE status WHEN 'draft' THEN (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) WHEN 'cancelled' THEN true"
+            " ELSE NOT (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL) END",
             name="sent_has_requester",
         ),
         CheckConstraint(
             "(status IN ('sent', 'failed', 'cancelled')) = (finished_at IS NOT NULL)",
             name="settled_has_time",
+        ),
+        CheckConstraint("send_at IS NULL OR requested_at IS NOT NULL", name="scheduled_is_asked"),
+        CheckConstraint(
+            "(subject_b IS NULL) = (content_hash_b IS NULL)", name="second_subject_hashed"
         ),
         Index("ix_email_campaign_brand", "brand_id", "created_at"),
     )
@@ -122,6 +141,11 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
     contact_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
     # SHA-256 of the subject, preheader and text the gateway decides on.
     content_hash: Mapped[str] = mapped_column(String(64))
+    # A second subject line to test: about half the recipients get it instead of the
+    # email's own (variant b), chosen at random when the send is asked. Its hash is the
+    # same content with this subject.
+    subject_b: Mapped[str | None] = mapped_column(String(MAX_SUBJECT))
+    content_hash_b: Mapped[str | None] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), default="draft")
     reason: Mapped[str | None] = mapped_column(String(1000))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
@@ -129,6 +153,8 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
     requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     idempotency_key: Mapped[str | None] = mapped_column(String(200))
     action_request_id: Mapped[UUID | None]
+    # When the first batch may go, when the person chose a set time; none: right away.
+    send_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     recipient_count: Mapped[int] = mapped_column(Integer, default=0)
     # Batches handed to the provider so far; the next batch's number is one more.
     batches: Mapped[int] = mapped_column(Integer, default=0)
@@ -162,6 +188,7 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
             "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
         ),
         CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
+        CheckConstraint(f"variant IS NULL OR {_in('variant', VARIANTS)}", name="variant_valid"),
         # A contact's emails, for their timeline (mos.leads.timeline).
         Index("ix_email_message_contact", "contact_id", "created_at"),
         Index(
@@ -183,6 +210,57 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(String(500))
     skip_reason: Mapped[str | None] = mapped_column(String(200))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Which subject line it carries when the campaign tests two; none otherwise.
+    variant: Mapped[str | None] = mapped_column(String(1))
+
+
+class TestSend(IdMixin, TimestampMixin, Base):
+    """One copy of a campaign's email sent to the person who asked, at their own sign-in
+    address, before the campaign goes to anyone (``email.test_send``, one gateway request
+    each). The subject starts with "[Test]" and the text says it is a test. Its key for the
+    provider is ``email-test:<id>``. Never sent again once it went or may have gone."""
+
+    __test__ = False  # not a pytest class
+    __tablename__ = "email_test_send"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["email_campaign.organization_id", "email_campaign.brand_id", "email_campaign.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("organization_id", "idempotency_key"),
+        CheckConstraint(_in("status", TEST_STATUSES), name="status_valid"),
+        CheckConstraint(_in("variant", VARIANTS), name="variant_valid"),
+        CheckConstraint(
+            "status NOT IN ('failed', 'unknown') OR reason IS NOT NULL", name="says_why"
+        ),
+        CheckConstraint(
+            f"({_in('status', TEST_OPEN)}) = (finished_at IS NULL)", name="settled_has_time"
+        ),
+        Index("ix_email_test_send_campaign", "campaign_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    campaign_id: Mapped[UUID]
+    # Which subject line it tests (b only when the campaign has a second one).
+    variant: Mapped[str] = mapped_column(String(1), default="a")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    idempotency_key: Mapped[str] = mapped_column(String(200))
+    action_request_id: Mapped[UUID | None]
+    provider_ref: Mapped[str | None] = mapped_column(String(200))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+def test_key(test_id: UUID) -> str:
+    """A test send's key for the provider."""
+    return f"email-test:{test_id}"
 
 
 class MessageEvent(IdMixin, Base):

@@ -22,7 +22,12 @@ Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 
 KindKey = Literal[
-    "results_report", "trend_check", "research_question", "weekly_review", "ai_search_check"
+    "results_report",
+    "trend_check",
+    "research_question",
+    "weekly_review",
+    "ai_search_check",
+    "approval_digest",
 ]
 Cadence = Literal["daily", "weekly", "monthly"]
 TaskStatus = Literal["active", "paused"]
@@ -37,6 +42,8 @@ class ScheduledTaskKindOut(BaseModel):
     department: str = Field(description="A pause of this department stops its runs.")
     params_schema: dict[str, Any]
     can_manage: bool = Field(description="Whether the caller may set one up for this brand.")
+    available: bool = Field(description="Whether this deployment can do it at all.")
+    one_each: bool = Field(description="One per person and brand.")
 
 
 class ScheduledTaskIn(BaseModel):
@@ -88,7 +95,11 @@ class ScheduledTaskOut(BaseModel):
     created_at: datetime
     removed_at: datetime | None
     permission: str
-    can_manage: bool
+    can_manage: bool = Field(
+        description="Whether the caller may pause, resume, run or remove it: the kind's "
+        "permission, and for a results report or weekly review someone else set up, "
+        "`reports.write` too."
+    )
 
 
 class ScheduledTaskRunOut(BaseModel):
@@ -140,7 +151,7 @@ def task_out(task: scheduled.ScheduledTask, s: BrandScope) -> ScheduledTaskOut:
             "kind_name": kind.name,
             "schedule": scheduled.schedule_text(task),
             "permission": kind.permission,
-            "can_manage": scheduled.can_manage(s.ctx, s.brand_id, kind),
+            "can_manage": scheduled.can_manage_task(s.ctx, task, kind),
         }
     )
 
@@ -165,6 +176,8 @@ async def list_kinds(s: Read) -> list[ScheduledTaskKindOut]:
             department=k.department,
             params_schema=scheduled.params_schema(k),
             can_manage=scheduled.can_manage(s.ctx, s.brand_id, k),
+            available=scheduled.kind_available(k),
+            one_each=k.one_each,
         )
         for k in scheduled.catalogue()
     ]

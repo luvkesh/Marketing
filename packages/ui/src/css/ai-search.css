@@ -285,3 +285,17 @@ a.ais-source:hover {
     transform: none;
   }
 }
+
+/* The assistants' own colours (Simple Icons values); ChatGPT's mark draws in the text colour. */
+.ais-avatar[data-provider="claude"] {
+  color: #d97757;
+}
+.ais-avatar[data-provider="gemini"] {
+  color: #8e75b2;
+}
+.ais-avatar[data-provider="perplexity"] {
+  color: #1fb8cd;
+}
+.ais-avatar[data-provider="deepseek"] {
+  color: #5786fe;
+}

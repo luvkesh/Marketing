@@ -62,8 +62,12 @@ def pace(*, start: date, end: date, limit_minor: int, used_minor: int, today: da
     # Days from today until the rest is used: ceil(remaining / (used / days_elapsed)).
     remaining = limit_minor - used
     days_left = -(-remaining * days_elapsed // used)
-    runs_out_on = today + timedelta(days=days_left)
     last_day = end - timedelta(days=1)
+    if days_left > (last_day - today).days:
+        # Lasts past the window's end. Never build that date: at a slow rate it can be
+        # millions of days ahead, past the last date Python can hold (OverflowError).
+        return out("on_track", rate, None, projected)
+    runs_out_on = today + timedelta(days=days_left)
     if runs_out_on < last_day or (runs_out_on == last_day and projected > limit_minor):
         return out("runs_out_early", rate, runs_out_on, projected)
     return out("on_track", rate, None, projected)

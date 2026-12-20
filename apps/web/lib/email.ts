@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
+import { count } from "@/lib/numbers";
 
 export type EmailCampaign = Schemas["EmailCampaignOut"];
 export type CampaignStatus = EmailCampaign["status"];
@@ -53,6 +54,25 @@ export const campaignStatus = (status: string): { label: string; tone: Tone } =>
 /** Statuses the workflow is still working on. */
 export const IN_FLIGHT: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
 
+/** Statuses a person can still cancel: a draft (discarded) and one on its way. */
+export const cancellable = (status: string): boolean => status === "draft" || IN_FLIGHT.has(status);
+
+const recipients = (n: number): string => `${count(n)} ${n === 1 ? "recipient" : "recipients"}`;
+
+/**
+ * The confirmation after Send or Cancel, from the page's `?done=`: the card that held the form
+ * is gone once the campaign's status changes, so the page says what happened instead.
+ */
+export function campaignDone(value: string | string[] | undefined, recipientCount: number): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "queued") return `Queued for ${recipients(recipientCount)}. It goes out in batches.`;
+  if (v === "scheduled") return `Scheduled for ${recipients(recipientCount)}.`;
+  if (v === "approval") return "Waiting for approval: it is sent once someone approves it.";
+  if (v === "cancelled") return "Cancelled. Recipients not reached yet are skipped.";
+  if (v === "discarded") return "Draft cancelled. It will not be sent.";
+  return null;
+}
+
 export const MESSAGE_STATUS: Record<keyof Counts, { label: string; tone: Tone }> = {
   pending: { label: "Waiting", tone: "neutral" },
   sending: { label: "Sending", tone: "info" },
@@ -71,7 +91,7 @@ const ORDER: (keyof Counts)[] = ["sent", "unknown", "failed", "skipped", "sendin
 export function countsLine(counts: Counts | null | undefined): string {
   if (!counts) return "";
   const parts = ORDER.filter((k) => counts[k] > 0).map(
-    (k) => `${counts[k].toLocaleString("en-IN")} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
+    (k) => `${count(counts[k])} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
   );
   return parts.length ? parts.join(", ") : "No recipients yet";
 }
@@ -97,3 +117,38 @@ export function adaptationLabel(a: { format: string; copy: Record<string, string
   const title = typeof subject === "string" && subject ? subject : "Untitled email";
   return `${title} (${a.format === "newsletter" ? "newsletter" : "campaign email"})`;
 }
+
+export type TestSend = Schemas["EmailTestOut"];
+export type SubjectHalf = Schemas["EmailVariantOut"];
+
+/** A test send's state, for the list under "Send yourself a test". */
+export const TEST_STATUS: Record<TestSend["status"], { label: string; tone: Tone }> = {
+  queued: { label: "On its way", tone: "info" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
+  sending: { label: "Sending", tone: "info" },
+  sent: { label: "Sent to you", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  unknown: { label: "Unknown", tone: "warning" },
+};
+
+/** Test sends still on their way (the page polls while any is). */
+export const TEST_OPEN: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
+
+/** Tests may be sent while nothing has gone to anyone yet. */
+export const testable = (row: Pick<EmailCampaign, "status" | "batches">): boolean =>
+  row.batches === 0 && ["draft", "queued", "awaiting_approval"].includes(row.status);
+
+/** True while a campaign with a set time waits for it. */
+export function waitingForTime(row: Pick<EmailCampaign, "status" | "batches" | "send_at">, now: Date = new Date()): boolean {
+  return row.status === "queued" && row.batches === 0 && row.send_at !== null && new Date(row.send_at) > now;
+}
+
+/** The campaign's badge: "Scheduled" while a set time is still ahead. */
+export function campaignBadge(
+  row: Pick<EmailCampaign, "status" | "batches" | "send_at">,
+  now: Date = new Date(),
+): { label: string; tone: Tone } {
+  return waitingForTime(row, now) ? { label: "Scheduled", tone: "info" } : campaignStatus(row.status);
+}
+
+export const SUBJECT_LABEL: Record<"a" | "b", string> = { a: "Subject A", b: "Subject B" };

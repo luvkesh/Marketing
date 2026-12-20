@@ -6,8 +6,9 @@ for the site's domain instead. Test data only; not part of the product.
 
 The stand-in home page names the business (a travel agency in India serving the Emirates, in
 English with a Hindi version, on Instagram and WhatsApp), its tagline, a red theme colour, the
-Poppins font, a logo and one product (Goa trip, INR 24,999). With ``changed``, the tagline and
-theme colour are new and the product costs INR 21,999.
+Poppins font, a logo (served, so the scan keeps its own copy) and one product (Goa trip,
+INR 24,999). With ``changed``, the tagline and theme colour are new and the product costs
+INR 21,999.
 """
 
 import asyncio
@@ -23,10 +24,16 @@ from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.models import Membership
-from mos.research import brand_scan, capture
+from mos.research import brand_scan, capture, scan_pictures
 from mos.research import site as sites
 from mos.research.fetch import FetchRefusedError, PageFetcher
 from mos.research.models import OPEN_SITE_READ, ResearchSiteRead
+
+# A 1x1 red PNG: the logo the stand-in site serves.
+LOGO = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de"
+    "0000000c4944415408d763f8cfc000000301010018dd8db00000000049454e44ae426082"
+)
 
 
 def home(domain: str, changed: bool) -> bytes:
@@ -71,6 +78,7 @@ async def run(org_id: UUID, brand_id: UUID, domain: str, changed: bool) -> str:
             "</url></urlset>".encode(),
         ),
         "/": (html, home(domain, changed)),
+        "/logo.png": ("image/png", LOGO),
     }
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -113,6 +121,7 @@ async def run(org_id: UUID, brand_id: UUID, domain: str, changed: bool) -> str:
     made = await brand_scan.scan(maker, store, fetcher, org_id, read_id)
     if made is None:
         raise SystemExit("the read did not finish")
+    await scan_pictures.copy(maker, store, fetcher, org_id, made.id)
     return f"{made.id} {made.status} changed {sorted(made.changes or {})}"
 
 

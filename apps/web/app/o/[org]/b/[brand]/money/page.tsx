@@ -7,8 +7,10 @@ import { MoneyByCampaign, MoneyCompared } from "@/components/money-comparison";
 import { api, data } from "@/lib/api";
 import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
 import { formatMinor } from "@/lib/money";
+import { moneyValue } from "@/lib/payment-links";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
+import { count } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
 function Figure({
@@ -87,6 +89,15 @@ export default async function Money({
       .then((r) => data(r, base)),
     defaultCurrency(client, org),
   ]);
+  // Payments recorded against payment links are real money, so sample numbers have none.
+  // Same days as the numbers above.
+  const links = demo
+    ? null
+    : await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary", {
+          params: { path, query: { first_day: found.first_day, last_day: found.last_day } },
+        })
+        .then((r) => data(r, base));
   const words = labels(found, currency);
   const search = (over: { days?: number; demo?: boolean; model?: string }) => {
     const q = new URLSearchParams();
@@ -157,7 +168,7 @@ export default async function Money({
               <div key={r.currency} className="flex flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
                 <span className="text-[13px] text-fg-muted">
-                  {r.orders.toLocaleString("en-IN")} orders
+                  {count(r.orders)} orders
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
               </div>
@@ -194,8 +205,8 @@ export default async function Money({
         </p>
       </Card>
 
-      <MoneyCompared compared={compared} />
-      <MoneyByCampaign found={campaigns} modelHref={(m) => here({ model: m })} />
+      <MoneyCompared compared={compared} currency={currency} />
+      <MoneyByCampaign found={campaigns} modelHref={(m) => here({ model: m })} currency={currency} />
 
       <Card role="region" aria-labelledby="money-roas" className="mb-4 flex flex-col gap-3">
         <h2 id="money-roas" className="font-medium">
@@ -242,6 +253,58 @@ export default async function Money({
           </table>
         </div>
       </Card>
+
+      {links ? (
+        <Card role="region" aria-labelledby="money-links" className="mb-4 flex flex-col gap-3">
+          <h2 id="money-links" className="font-medium">
+            Money from payment links
+          </h2>
+          <p className="text-[13px] text-fg-muted">
+            UPI payments recorded against your payment links in these days. They are already inside &ldquo;Sales after
+            refunds&rdquo; above, so never add the two.
+          </p>
+          {links.links.length === 0 ? (
+            <p className="text-sm" data-testid="money-links-empty">
+              No payment was recorded against a link in these days.{" "}
+              <Link className="underline" href={`/o/${org}/b/${brand}/payment-links`}>
+                Open Payment links
+              </Link>
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1" data-testid="money-links-total">
+                <span className="text-sm text-fg-muted">Received through links</span>
+                <MetricValue
+                  value={moneyValue(links.received.value, links.received.currency)}
+                  status={links.received.status}
+                  unit="currency"
+                  currency={links.received.currency ?? null}
+                  classification={links.received.classification}
+                  reason={links.received.reason}
+                  size="lg"
+                />
+                <span className="text-[13px] text-fg-muted">
+                  {count(links.payments)} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
+                </span>
+              </div>
+              <ul className="flex flex-col gap-1 text-sm" data-testid="money-links-rows">
+                {links.links.slice(0, 5).map((l) => (
+                  <li key={l.link_id}>
+                    <Link className="underline" href={`/o/${org}/b/${brand}/payment-links/${l.link_id}`}>
+                      {l.name}
+                    </Link>
+                    <span className="text-fg-muted">
+                      {" "}
+                      · {formatMinor(Number(l.received.value ?? 0), l.received.currency ?? currency)} from{" "}
+                      {count(l.payments)} {l.payments === 1 ? "payment" : "payments"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
+      ) : null}
 
       <Card role="region" aria-labelledby="money-limits" className="flex flex-col gap-2">
         <h2 id="money-limits" className="font-medium">

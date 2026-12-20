@@ -6,7 +6,8 @@ here in code, not by the caller:
 - ``create(session, ctx, brand_id, kind=..., params=..., cadence_name=..., time_of_day=...,
   timezone=None, weekday=None, day_of_month=None, title=None, realm=None)``: needs the kind's
   permission and the brand; at most ``MAX_ACTIVE`` active tasks per brand.
-- ``pause``, ``resume``, ``remove``, ``run_now``: the kind's permission.
+- ``pause``, ``resume``, ``remove``, ``run_now``: the kind's permission, and for a task that
+  someone else made, what the kind asks for that (``Kind.others``; ``can_manage_task``).
 - ``list_tasks``, ``get``, ``runs_of``, ``list_reports``, ``get_report``: reads; the caller
   checks read permission (``brand.read`` for tasks, ``analytics.read`` for reports).
 - ``catalogue()``: the kinds with their parameters' JSON schema and the permission each needs;
@@ -15,6 +16,7 @@ here in code, not by the caller:
 
 from typing import Any
 
+from mos.scheduled_tasks import kinds
 from mos.scheduled_tasks.cadence import CADENCES, Schedule, describe, next_run
 from mos.scheduled_tasks.kinds import CATALOGUE, Kind, kind_of
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
@@ -22,6 +24,7 @@ from mos.scheduled_tasks.service import (
     MAX_ACTIVE,
     MAX_LIST,
     can_manage,
+    can_manage_task,
     claim,
     create,
     due_orgs,
@@ -44,6 +47,17 @@ def catalogue() -> list[Kind]:
     return [CATALOGUE[k] for k in sorted(CATALOGUE)]
 
 
+def kind_available(kind: Kind) -> bool:
+    """Whether this deployment can do this kind at all (the approval digest needs the
+    deployment's notice sender)."""
+    return kinds.available(kind)
+
+
+def can_send_notices(channel: str) -> bool:
+    """Whether the deployment can send its own notices on a channel (email, whatsapp)."""
+    return kinds.can_send(channel)
+
+
 def params_schema(kind: Kind) -> dict[str, Any]:
     return kind.params.model_json_schema()
 
@@ -63,6 +77,8 @@ __all__ = [
     "ScheduledTask",
     "ScheduledTaskRun",
     "can_manage",
+    "can_manage_task",
+    "can_send_notices",
     "catalogue",
     "claim",
     "create",
@@ -72,6 +88,7 @@ __all__ = [
     "fail",
     "get",
     "get_report",
+    "kind_available",
     "kind_of",
     "list_reports",
     "list_tasks",

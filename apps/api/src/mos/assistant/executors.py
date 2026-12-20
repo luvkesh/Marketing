@@ -250,7 +250,12 @@ async def missing_permission(
     """The permission the person lacks to run ``action`` now, or None."""
     if action.on_task is not None:
         assert isinstance(args, TaskArgs)  # noqa: S101 (an action on a task takes its id)
-        kind = schedules.kind_of((await schedules.get(session, brand_id, args.task_id)).kind)
+        task = await schedules.get(session, brand_id, args.task_id)
+        kind = schedules.kind_of(task.kind)
+        if schedules.can_manage(ctx, brand_id, kind) and not schedules.can_manage_task(
+            ctx, task, kind
+        ):
+            return kind.others  # someone else's task: the kind's own permission is not enough
     elif action.schedules is not None:
         kind = schedules.kind_of(action.schedules)
     else:

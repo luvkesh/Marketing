@@ -1,15 +1,37 @@
 "use client";
 
-import { Button, Field, InlineAlert, Input } from "@mos/ui";
-import { useActionState } from "react";
+import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
+import { useActionState, useTransition } from "react";
 
 import { createOrganization, type FormState } from "./actions";
 
-export function CreateOrganizationForm() {
+/** With several accounts signed in, `accounts` lists them so the person picks the owner. */
+export function CreateOrganizationForm({ accounts = [] }: { accounts?: { slot: number; email: string }[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createOrganization, {});
+  const [, startTransition] = useTransition();
   return (
-    <form action={action} className="flex flex-col gap-4">
+    // Submitted through a transition, not `<form action>`: React resets a form after an
+    // action, so a refused name used to clear what the person typed.
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="flex flex-col gap-4"
+    >
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
+      {accounts.length > 1 ? (
+        <Field id="account" label="Owned by" hint="The signed-in account that becomes its owner.">
+          <Select id="account" name="account" defaultValue={String(accounts[0]?.slot ?? 0)}>
+            {accounts.map((a) => (
+              <option key={a.slot} value={String(a.slot)}>
+                {a.email}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
       <Field id="name" label="Company name" hint="The name your customers know you by.">
         <Input id="name" name="name" required maxLength={200} className="h-12 text-[15px]" autoComplete="organization" />
       </Field>

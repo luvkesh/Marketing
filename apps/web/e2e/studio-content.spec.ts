@@ -18,7 +18,8 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.waitForURL(/\/studio\/briefs\//);
   const briefUrl = writer.url();
   await writer.getByRole("button", { name: "Send for review" }).click();
-  await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
+  // In review: the writer may take it back, but only an approver sees Approve.
+  await expect(writer.getByRole("button", { name: "Back to draft" })).toBeVisible();
   await owner.goto(briefUrl);
   await owner.getByRole("button", { name: "Approve brief" }).click();
   await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
@@ -38,9 +39,11 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await expect(qa.getByText("Figure not in the claims this content names")).toBeVisible();
   await expect(qa.getByText("Figures come from approved claims")).toBeVisible();
 
+  // A version that failed says so and offers no Approve.
   await owner.goto(writer.url());
-  await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("This version has not passed the checks, so it cannot be approved.")).toBeVisible();
+  await expect(owner.getByText("Did not pass the checks", { exact: true })).toBeVisible();
+  await expect(owner.getByText("It did not pass the checks, so it cannot be approved.", { exact: false })).toBeVisible();
+  await expect(owner.getByRole("button", { name: "Approve content" })).toHaveCount(0);
 
   // The writer takes it back and writes version 2 from it.
   await writer.getByRole("button", { name: "Back to draft" }).click();
@@ -71,7 +74,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await expect(writer.getByTestId("count-text")).toHaveText("3001 / 3000 characters (over the limit)");
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await expect(writer.getByText("This breaks the format's limits.", { exact: false })).toBeVisible();
-  await expect(writer.getByText("text: Over 3,000 characters (3,001)")).toBeVisible();
+  await expect(writer.getByText("Text: Over 3,000 characters (3,001)")).toBeVisible();
   await text.fill("Escape to the hills: hill stations are a short flight away, and cool all monsoon. #monsoon");
   await expect(writer.getByTestId("count-text")).toHaveText("90 / 3000 characters");
   await writer.getByRole("button", { name: "Save channel version" }).click();

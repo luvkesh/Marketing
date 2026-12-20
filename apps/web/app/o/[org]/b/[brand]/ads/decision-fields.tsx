@@ -22,9 +22,10 @@ export function DecisionFields({
   kpis?: readonly string[];
 }) {
   const id = (name: string) => `${prefix}${name}`;
+  // A plain group, not a framed box: it sits inside a card (no box inside a box).
   return (
-    <fieldset className="flex flex-col gap-3 rounded border border-border p-3">
-      <legend className="px-1 text-sm font-medium">The decision and what it should do</legend>
+    <fieldset className="flex flex-col gap-3 border-0 p-0">
+      <legend className="mb-3 text-sm font-medium">The decision and what it should do</legend>
       <Field id={id("rationale")} label="Why" hint="What you saw and why this should help, in a sentence or two.">
         <Textarea id={id("rationale")} name={id("rationale")} required minLength={10} maxLength={2000} rows={2} />
       </Field>

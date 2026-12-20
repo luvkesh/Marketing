@@ -48,7 +48,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
   await expect(card.getByRole("button", { name: "Export all data" })).toBeVisible();
 
   const downloading = page.waitForEvent("download");
-  await exports.getByRole("button", { name: "Download" }).click();
+  await exports.getByRole("button", { name: "Download", exact: true }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toMatch(/^export-\d{4}-\d{2}-\d{2}-[0-9a-f-]+\.zip$/);
   const file = readFileSync((await download.path())!);
@@ -57,7 +57,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
 
   // Asked, made and downloaded are all in the audit log.
   await openPage(page, "Activity history");
-  for (const action of ["data_export.requested", "data_export.ready", "data_export.downloaded"]) {
+  for (const action of ["Data export requested", "Data export ready", "Data export downloaded"]) {
     await expect(page.getByText(action, { exact: true })).toBeVisible();
   }
 });

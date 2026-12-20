@@ -151,7 +151,7 @@ locals {
     logDriver = "awslogs"
     options   = { "awslogs-group" = g.name, "awslogs-region" = var.region, "awslogs-stream-prefix" = k }
   } }
-  api_environment = [
+  api_environment = concat([
     { name = "MOS_ENVIRONMENT", value = "staging" },
     { name = "MOS_AUTH_ISSUER", value = var.oidc_issuer },
     { name = "MOS_AUTH_AUDIENCE", value = var.oidc_audience },
@@ -176,6 +176,9 @@ locals {
     { name = "MOS_OAUTH_REDIRECT_URL", value = "https://${var.domain_name}/integrations/callback" },
     # Every email links to the web app's unsubscribe page (RFC 8058 one-click as well).
     { name = "MOS_UNSUBSCRIBE_URL", value = "https://${var.domain_name}/unsubscribe" },
+    # Links in the product's own notices to a team (the daily approval digest) open here.
+    { name = "MOS_WEB_URL", value = "https://${var.domain_name}" },
+    { name = "MOS_PAYMENT_PAGE_URL", value = "https://${var.domain_name}/pay" },
     # Temporal Cloud (OD-09): TLS with the namespace's API key.
     { name = "MOS_TEMPORAL_ADDRESS", value = var.temporal_address },
     { name = "MOS_TEMPORAL_NAMESPACE", value = var.temporal_namespace },
@@ -185,7 +188,7 @@ locals {
     # accept its Marketplace terms; until then generation answers with the provider's refusal.
     { name = "MOS_MEDIA_PROVIDER", value = "bedrock" },
     { name = "MOS_MEDIA_VIDEO_OUTPUT_URI", value = "s3://${aws_s3_bucket.media_videos.bucket}/videos" },
-  ]
+  ], local.notice_environment)
   app_secrets = [
     { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
     { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
@@ -428,7 +431,7 @@ resource "aws_ecs_service" "api" {
   name            = "api"
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.api.arn
-  desired_count   = 1
+  desired_count   = var.api_desired_count
   launch_type     = "FARGATE"
   deployment_circuit_breaker {
     enable   = true

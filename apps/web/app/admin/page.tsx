@@ -69,7 +69,7 @@ export default async function PlatformAdmin({
           Show
         </Button>
       </form>
-      <Card className="overflow-x-auto p-0" role="region" aria-label="Organizations">
+      <Card className="overflow-x-auto p-0" role="region" aria-label="Organizations" tabIndex={0}>
         {shown.length === 0 ? (
           <div className="p-4">
             <EmptyState title={tenants.length === 0 ? "No organizations yet." : "No organization matches."} />

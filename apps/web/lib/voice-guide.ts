@@ -40,6 +40,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
+  listing:
+    "This is Google listing. Post offers, set your opening hours and add photos on your Google Business Profile. It also tells you what needs attention next.",
   reviews:
     "This is Reviews. What customers say about you on Google and the app stores, and your replies, in one place.",
   creators:

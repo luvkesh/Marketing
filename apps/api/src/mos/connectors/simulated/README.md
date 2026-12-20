@@ -267,3 +267,41 @@ reply the account made up to the window's end with its lifetime numbers as of th
 (grain `lifetime`, entity `community_reply`, the twin's reply id): Reddit `reply_score` and
 `reply_answers`, Discord `reply_score` (reactions) only. Numbers grow with the reply's age
 for a week and come from its id, so a window reads the same numbers again.
+
+## Google Business Profile listing upkeep (`simulated_google_business`)
+
+`listing.py` adds posts, opening hours and photos to the Google Business Profile twin (which
+also reads reviews and sends review replies, `reviews.py`). Demo accounts only, no network
+calls. Official documentation read on 2026-12-19:
+
+- Posts: https://developers.google.com/my-business/reference/rest/v4/accounts.locations.localPosts
+  (`topicType` STANDARD, EVENT, OFFER or ALERT; `event` is required for EVENT and OFFER;
+  `callToAction` is ignored for OFFER and carries no `url` for CALL; `offer` has
+  `couponCode`, `redeemOnlineUrl` and `termsConditions`; a post's media is given only by
+  `sourceUrl`; `state` LIVE, REJECTED, PROCESSING or SCHEDULED).
+- Hours: https://developers.google.com/my-business/reference/businessinformation/rest/v1/accounts.locations
+  (`regularHours.periods` with `openDay`, `openTime`, `closeDay`, `closeTime`;
+  `specialHours.specialHourPeriods` with `startDate`, `openTime`, `closeTime`, `closed`,
+  which cannot be set without regular hours; `metadata.hasPendingEdits` when Google holds
+  an edit).
+- Photos: https://developers.google.com/my-business/reference/rest/v4/accounts.locations.media
+  and https://developers.google.com/my-business/content/upload-photos (`mediaFormat` PHOTO,
+  `locationAssociation.category`, `sourceUrl` or `dataRef` from `media:startUpload`; other
+  than COVER and PROFILE at least 250 px on the short edge and 10,240 bytes).
+- Questions and answers: https://developers.google.com/my-business/content/sunset-dates and
+  https://developers.google.com/my-business/content/qanda/change-log (support ended
+  2025-09-15, discontinued 2025-11-03, no replacement). Not built, and not to be built by
+  any other means.
+
+Actions `content.listing_post`, `content.listing_hours` and `content.listing_photo`: the
+twin builds the request Google's API takes (`request_body`), refuses what Google refuses
+(an offer with no title or days, a button without a link, closing before opening, an
+unknown photo category, a photo too small) and keeps the request as its raw response. The
+platform id comes from the account and the request, so the same request asked again is
+the same post, hours or photo. Payload `simulate` of `fail` or `unknown` as for the other
+twins.
+
+For the live connector (backlog L.4): Google takes no idempotency key for a post or a
+photo, so it must look for the one it made (`localPosts.list`, `media.list`) before
+sending again after an unknown outcome; `specialHours` is replaced as a whole by a patch,
+so it must read the days already set and send them with the new one.

@@ -45,6 +45,16 @@ variable "oidc_audience" {
   default     = "mos-api"
 }
 
+variable "oidc_request_audience" {
+  description = <<-EOT
+    The `audience` parameter the web app sends when it asks the provider to sign someone in.
+    Empty sends none: WorkOS AuthKit sets the token's audience itself (the environment's
+    client id) and is sent to a dead end when given one. Auth0-style providers need it.
+  EOT
+  type        = string
+  default     = ""
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.40.0.0/16"

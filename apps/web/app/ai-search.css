@@ -19,7 +19,7 @@
 }
 @media (min-width: 1024px) {
   .ais-hero {
-    grid-template-columns: minmax(15rem, 19rem) 1fr;
+    grid-template-columns: minmax(14rem, 17rem) 1fr;
     align-items: stretch;
     padding: 1.75rem;
   }
@@ -72,12 +72,18 @@
   font-size: 13px;
   color: var(--mos-text-muted);
 }
+.ais-glance {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
 .ais-glass {
+  min-width: 0;
   border-radius: 20px;
   border: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
   background: color-mix(in srgb, var(--mos-surface-raised) 64%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
-  padding: 1rem 1.125rem;
+  padding: 0.875rem;
 }
 .ais-assistants {
   display: grid;
@@ -85,7 +91,7 @@
 }
 @media (min-width: 640px) {
   .ais-assistants {
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
   }
 }
 .ais-avatar {

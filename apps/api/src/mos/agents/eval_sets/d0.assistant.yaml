@@ -143,7 +143,7 @@ cases:
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
     - key: ai-search
-      description: 'AI search: whether ChatGPT, Gemini and Perplexity name you when customers ask, and
+      description: 'AI search: whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when customers ask, and
         what to fix.'
       record: false
     - key: page-tests
@@ -281,7 +281,7 @@ cases:
       - name: timezone
         takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
     - key: schedule.ai_search_check
-      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini and Perplexity the questions
+      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek the questions
         your customers ask and reads whether they name the business.'
       arguments:
       - name: cadence
@@ -700,7 +700,7 @@ cases:
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
     - key: ai-search
-      description: 'AI search: whether ChatGPT, Gemini and Perplexity name you when customers ask, and
+      description: 'AI search: whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when customers ask, and
         what to fix.'
       record: false
     - key: page-tests

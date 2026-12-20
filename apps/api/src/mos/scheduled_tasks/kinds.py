@@ -407,8 +407,9 @@ CATALOGUE: Final[dict[str, Kind]] = {
         Kind(
             key="ai_search_check",
             name="AI search check",
-            description="Asks ChatGPT, Gemini and Perplexity the questions your customers "
-            "ask, and reads whether they name the business. Sampled answers. Best weekly.",
+            description="Asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek the questions your "
+            "customers ask, and reads whether they name the business. Sampled answers. Best "
+            "weekly.",
             permission="knowledge.write",
             department="research",
             params=AiSearchCheckParams,

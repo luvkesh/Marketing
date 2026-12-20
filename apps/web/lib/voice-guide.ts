@@ -39,7 +39,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   festivals:
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "ai-search":
-    "This is AI search. See if ChatGPT, Gemini and Perplexity name your business when customers ask, and what to fix so they do. Each answer is a sample.",
+    "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   listing:

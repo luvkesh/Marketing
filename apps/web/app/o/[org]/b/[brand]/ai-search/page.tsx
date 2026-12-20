@@ -34,7 +34,7 @@ function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "mut
 }
 
 /**
- * AI search (backlog AS.5): whether ChatGPT, Gemini and Perplexity name the business when
+ * AI search (backlog AS.5): whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name the business when
  * asked the questions its customers ask, what to fix, and each sampled answer with its
  * sources. Every count is a count of sampled answers, never of what all customers see.
  */
@@ -91,7 +91,7 @@ export default async function AiSearch({
     <>
       <PageHeader
         title="AI search"
-        description="See if ChatGPT, Gemini and Perplexity name you when customers ask. Each answer is a sample, so read the counts as a signal, not a score."
+        description="See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when customers ask. Each answer is a sample, so read the counts as a signal, not a score."
       />
       {latest?.status === "running" ? <PollRefresh seconds={5} /> : null}
 
@@ -143,13 +143,13 @@ export default async function AiSearch({
                 const n = tally ? counts(tally) : null;
                 return (
                   <div key={a.key} className="ais-glass" data-testid={tally ? "ai-search-tally" : undefined}>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-col gap-2">
                       <AssistantLogo provider={a.key} name={a.name} />
                       <div className="min-w-0">
-                        <h3 className="truncate text-[15px] font-semibold">{a.name}</h3>
-                        <span className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                        <h3 className="text-[15px] font-semibold">{a.name}</h3>
+                        <span className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-fg-muted">
                           <span className="ais-dot" data-on={a.available} />
-                          {a.available ? "Connected" : "Not connected yet"}
+                          {a.available ? "Connected" : "Not connected"}
                         </span>
                       </div>
                     </div>
@@ -246,7 +246,7 @@ export default async function AiSearch({
       ) : null}
 
       {tab === "overview" && latest && (history.length > 1 || sources.length > 0 || rivals.length > 0) ? (
-        <section aria-label="At a glance" className="mb-10 grid gap-4 lg:grid-cols-3">
+        <section aria-label="At a glance" className="ais-glance mb-10">
           <div className="ais-panel" hidden={history.length < 2}>
             <h2 className="font-semibold">Over time</h2>
             <p className="mb-3 text-[12px] text-fg-muted">Sampled answers that named you, check by check.</p>

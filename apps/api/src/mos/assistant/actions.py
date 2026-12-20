@@ -432,8 +432,9 @@ ACTIONS: Final[dict[str, Action]] = {
         ),
         Action(
             "schedule.ai_search_check",
-            "Set up an AI search check on a schedule: it asks ChatGPT, Gemini and Perplexity "
-            "the questions your customers ask and reads whether they name the business.",
+            "Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, "
+            "Claude and DeepSeek the questions your customers ask and reads whether they name "
+            "the business.",
             AiSearchCheckScheduleArgs,
             dict(_SCHEDULE_TAKES),
             schedules.kind_of("ai_search_check").permission,

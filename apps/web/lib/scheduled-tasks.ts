@@ -55,7 +55,7 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
   },
   ai_search_check: {
     title: "Check if AI assistants name you",
-    detail: "Asks ChatGPT, Gemini and Perplexity your customers' questions each week. The answers are samples.",
+    detail: "Asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek your customers' questions each week. The answers are samples.",
   },
 };
 

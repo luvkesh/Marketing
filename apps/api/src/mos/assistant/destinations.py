@@ -213,8 +213,8 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d(
             "ai-search",
-            "AI search: whether ChatGPT, Gemini and Perplexity name you when customers ask, and "
-            "what to fix.",
+            "AI search: whether ChatGPT, Gemini, Perplexity, Claude and DeepSeek name you when "
+            "customers ask, and what to fix.",
         ),
         _d(
             "page-tests",

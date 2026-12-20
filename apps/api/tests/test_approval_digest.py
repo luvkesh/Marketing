@@ -15,7 +15,7 @@ from sqlalchemy import select
 from mos.audit.models import AuditEvent
 from mos.connectors import notices
 from mos.connectors.sdk import ApprovedAction, PermanentError, RateLimitedError
-from mos.core.config import Settings
+from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
@@ -33,9 +33,11 @@ from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDig
 from mos.orchestration.queues import task_queue
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.outbox.models import OutboxEvent
+from mos.scheduled_tasks import kinds as task_kinds
 from tests.conftest import DbHandles
 from tests.helpers import (
     add_member,
+    auth,
     first_brand,
     make_client,
     new_org,
@@ -44,6 +46,7 @@ from tests.helpers import (
     user_id_of,
 )
 from tests.test_api_governance import Delegated, Org, publish, submit
+from tests.test_scheduled_tasks import due_since, run_due
 
 NOW = datetime(2026, 12, 19, 3, 30, tzinfo=UTC)
 ORG, BRAND = uuid4(), uuid4()
@@ -496,3 +499,69 @@ async def test_the_workflow_sends_a_queued_digest(
         )
     assert report.status == "sent"
     assert len(box.sent) == 1
+
+
+# --- the schedule a person turns on ----------------------------------------------------
+
+DAILY = {"kind": "approval_digest", "cadence": "daily", "time_of_day": "09:00"}
+
+
+@pytest.mark.integration
+async def test_the_schedule_makes_a_digest_only_when_something_waits(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    org, ids = await team(client, test_db)
+    b = {"org": str(org.org_id), "brand": str(org.brand_id), "owner": org.owner}
+    url = f"{org.base}/brands/{org.brand_id}"
+    # Someone who cannot decide approvals cannot schedule a digest.
+    marketer, _ = await add_member(test_db, org.org_id, org.owner_id, "marketer")
+    r = await client.post(f"{url}/scheduled-tasks", json=DAILY, headers=auth(marketer))
+    assert (r.status_code, r.json()["detail"]) == (403, "requires 'approvals.decide'")
+    made = await client.post(f"{url}/scheduled-tasks", json=DAILY, headers=auth(org.owner))
+    assert made.status_code == 201, made.text
+    task = made.json()
+    assert (task["kind"], task["title"]) == ("approval_digest", "Approval digest by email")
+    # One digest per person and brand.
+    again = await client.post(f"{url}/scheduled-tasks", json=DAILY, headers=auth(org.owner))
+    assert (again.status_code, again.json()["code"]) == (409, "already_on")
+
+    await due_since(test_db, task["id"], 1)
+    [first] = await run_due(test_db, b)
+    assert (first.status, first.result_ref_type) == ("succeeded", "approval_digest")
+    assert first.result is not None
+    assert first.result.startswith("Made your approval digest: 2 requests waiting.")
+    ctx = org.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await session.get(ApprovalDigest, first.result_ref_id)
+        assert row is not None
+        assert (row.user_id, row.status, row.request_count) == (org.owner_id, "queued", 2)
+        # Everything is decided: the next day's run makes nothing and asks the gateway nothing.
+        await approvals.approve_many(session, ctx, ids, brand_id=org.brand_id)
+    later = await due_since(test_db, task["id"], 0)
+    [second] = await run_due(test_db, b, now=later + timedelta(minutes=1))
+    assert (second.status, second.reason_code) == ("skipped", "nothing_waiting")
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        assert len((await session.scalars(select(ApprovalDigest.id))).all()) == 1
+        asked = await session.scalars(
+            select(ActionRequest.id).where(ActionRequest.action_type == notices.ACTION)
+        )
+        assert len(asked.all()) == 1
+
+
+@pytest.mark.integration
+async def test_a_deployment_with_no_notice_sender_offers_no_digest(
+    client: AsyncClient, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, _ = await team(client, test_db)
+    url = f"{org.base}/brands/{org.brand_id}"
+    kinds_now = (await client.get(f"{url}/scheduled-task-kinds", headers=auth(org.owner))).json()
+    digest = next(k for k in kinds_now if k["key"] == "approval_digest")
+    assert (digest["available"], digest["one_each"], digest["can_manage"]) == (True, True, True)
+
+    hosted = get_settings().model_copy(update={"environment": "production"})
+    assert hosted.notice_sender is None
+    monkeypatch.setattr(task_kinds, "get_settings", lambda: hosted)
+    kinds_now = (await client.get(f"{url}/scheduled-task-kinds", headers=auth(org.owner))).json()
+    assert {k["key"] for k in kinds_now if not k["available"]} == {"approval_digest"}
+    r = await client.post(f"{url}/scheduled-tasks", json=DAILY, headers=auth(org.owner))
+    assert (r.status_code, r.json()["code"]) == (409, "kind_not_set_up")

@@ -52,6 +52,8 @@ const MESSAGES: Record<string, string> = {
   conflict: "That clashes with something already saved, for example a product code already in use.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  already_on: "You already get this email. Change its time or turn it off under Schedules.",
+  kind_not_set_up: "This is not set up on this site yet.",
   not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",

@@ -43,7 +43,9 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands, pauses, deletion, waiting, plan, directory, signedIn, acting] = await Promise.all([
+  // Cookies only: which accounts are signed in here and which one this page acts as.
+  const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
+  const [me, organization, brands, pauses, deletion, waiting, plan, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
@@ -65,11 +67,24 @@ export default async function BrandShell({
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? null)
       .catch(() => null),
-    // The account switcher: every account on this browser and its businesses.
-    accountDirectory().catch(() => []),
-    readAccounts(),
-    readSession(org),
+    // The account switcher's other accounts and their businesses: asked only when there are
+    // several, so a single account costs no extra call (its own businesses come from /me).
+    signedIn.length > 1 ? accountDirectory().catch(() => null) : Promise.resolve(null),
   ]);
+  const directory =
+    others ??
+    [
+      {
+        slot: acting?.slot ?? 0,
+        email: me.email,
+        signedOut: false,
+        businesses: me.memberships.map((m) => ({
+          id: m.organization_id,
+          name: m.organization_name,
+          suspended: m.organization_status === "suspended",
+        })),
+      },
+    ];
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!current || !membership) notFound();

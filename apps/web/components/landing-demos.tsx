@@ -1,9 +1,9 @@
 "use client";
 
 import { AiBadge, Button, Field, HintBubble, Input, Orbit, PictureChoice, QuestionCard, ScanChecklist, StepBar, StepRail } from "@mos/ui";
-import { ArrowLeft, ArrowRight, AtSign, Check, CirclePause, Globe, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, AtSign, Check, CirclePause, Globe, Heart, MessageCircle, Music, Play, RotateCcw, Send } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
 import { ChannelLogo, PlainTile, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
@@ -150,12 +150,15 @@ function PlanDemo() {
   const [business, setBusiness] = useState<BusinessId>("travel");
   const [goal, setGoal] = useState<GoalId>("sales");
   const plan = examplePlan(business, goal);
-  const [picked, setPicked] = useState(0);
+  // Until a day is tapped, show the month's carousel or reel first: it shows the most.
+  const [tapped, setPicked] = useState<number | null>(null);
+  const rich = plan.findIndex((p) => p.format === "carousel");
+  const picked = tapped ?? Math.max(0, rich >= 0 ? rich : plan.findIndex((p) => p.format === "reel"));
   const item = plan[Math.min(picked, plan.length - 1)]!;
   const byDay = new Map(plan.map((p, i) => [p.day, i]));
   const choose = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
-    setPicked(0);
+    setPicked(null);
   };
   return (
     <div className="sgd">
@@ -238,6 +241,8 @@ function PlanDemo() {
  * its button. All of it is the example business's, never a customer's.
  */
 function PlanPostPreview({ item, picture, post }: { item: PlanItem; picture: PlanPicture; post: PlanPost }) {
+  if (item.format === "carousel" && item.slides) return <PlanCarousel item={item} picture={picture} post={post} slides={item.slides} />;
+  if (item.format === "reel" && item.scenes) return <PlanReel item={item} post={post} scenes={item.scenes} />;
   const kind =
     item.channel === "Email"
       ? "email"
@@ -249,12 +254,9 @@ function PlanPostPreview({ item, picture, post }: { item: PlanItem; picture: Pla
             ? "ad"
             : "social";
   const art = (
-    <div className="sgd-post-art">
+    <div className={`sgd-post-art sgd-art-${post.look}`}>
       <Image src={picture.src} alt={picture.alt} width={560} height={560} sizes="(min-width: 700px) 300px, 90vw" />
-      <div className="sgd-post-words">
-        <p className="sgd-post-headline">{post.headline}</p>
-        <p className="sgd-post-line">{post.line}</p>
-      </div>
+      <PostWords post={post} />
     </div>
   );
   return (
@@ -265,23 +267,165 @@ function PlanPostPreview({ item, picture, post }: { item: PlanItem; picture: Pla
           <span className="sgd-post-url">{item.handle}.example</span>
         </div>
       ) : kind === "email" ? (
-        <div className="sgd-post-head">
-          <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
-          <span>
-            <b>{item.brand}</b>
-            <small>{post.headline}</small>
-          </span>
-        </div>
+        <PostHead item={item} sub={post.headline} plain />
       ) : kind === "chat" ? null : (
-        <div className="sgd-post-head">
+        <PostHead item={item} sub={kind === "ad" ? "Sponsored" : item.brand} />
+      )}
+      {art}
+      <p className="sgd-post-cta">
+        <span>{post.cta}</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </p>
+    </figure>
+  );
+}
+
+function PostHead({ item, sub, plain = false }: { item: PlanItem; sub: string; plain?: boolean }) {
+  return (
+    <div className="sgd-post-head">
+      <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
+      <span>
+        <b>{plain ? item.brand : item.handle}</b>
+        <small>{sub}</small>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The words on the picture, set the way a designer would: a giant word printed into the photo
+ * (`poster`, blended so the picture shows through), an outlined word over it (`outline`), an
+ * italic serif title (`serif`) or a handwritten note (`hand`).
+ */
+function PostWords({ post }: { post: PlanPost }) {
+  return (
+    <div className="sgd-post-words">
+      {post.word && (post.look === "poster" || post.look === "outline") ? (
+        // The word's length sets its size (worked out per post), so it always spans the picture.
+        <span className="sgd-post-word" aria-hidden="true" style={{ "--len": post.word.length } as CSSProperties}>
+          {post.word}
+        </span>
+      ) : null}
+      {post.look === "serif" ? <span className="sgd-post-kicker">{post.line}</span> : null}
+      <p className="sgd-post-headline">{post.headline}</p>
+      {post.look === "serif" ? null : <p className="sgd-post-line">{post.line}</p>}
+    </div>
+  );
+}
+
+/**
+ * A joined carousel (owner, 2026-12-20: "connect carousels like Loooooo | oooooo | ngggg |
+ * Weekend | Alert"): one wide picture runs across all the slides, and a word that is cut at a
+ * slide's edge carries on in the next one. Swipe or use the arrows; the strip under it shows all
+ * the slides side by side.
+ */
+function PlanCarousel({ item, picture, post, slides }: { item: PlanItem; picture: PlanPicture; post: PlanPost; slides: readonly string[] }) {
+  const [at, setAt] = useState(0);
+  const id = useId();
+  const go = (n: number) => {
+    const next = Math.max(0, Math.min(slides.length - 1, n));
+    setAt(next);
+    document.getElementById(`${id}-${next}`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+  };
+  const slide = (i: number, word: string, big: boolean) => {
+    const joinsLeft = /^[a-z]/.test(word);
+    const joinsRight = /^[a-z]/.test(slides[i + 1] ?? "");
+    const side = joinsLeft && joinsRight ? "fill" : joinsRight ? "end" : joinsLeft ? "start" : "centre";
+    return (
+      <div
+        key={i}
+        id={big ? `${id}-${i}` : undefined}
+        className="sgd-slide"
+        role={big ? "group" : undefined}
+        aria-roledescription={big ? "slide" : undefined}
+        aria-label={big ? `Slide ${i + 1} of ${slides.length}: ${word}` : undefined}
+      >
+        <Image src={picture.src} alt="" width={1792} height={768} sizes={big ? "1300px" : "300px"} className="sgd-slide-pano" />
+        <span className={`sgd-slide-word sgd-slide-${side}`} aria-hidden="true">
+          {word}
+        </span>
+      </div>
+    );
+  };
+  return (
+    <figure className="sgd-post sgd-post-social sgd-carousel" aria-label={`Example ${item.channel} carousel: ${post.headline}. ${picture.alt}.`}>
+      <PostHead item={item} sub={item.brand} />
+      <div
+        className="sgd-carousel-track"
+        aria-roledescription="carousel"
+        aria-label={`${post.headline}, ${slides.length} slides`}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAt(Math.round(el.scrollLeft / (el.firstElementChild?.clientWidth || 1)));
+        }}
+      >
+        {slides.map((w, i) => slide(i, w, true))}
+      </div>
+      <div className="sgd-carousel-bar">
+        <button type="button" className="sgd-carousel-arrow" aria-label="Previous slide" disabled={at === 0} onClick={() => go(at - 1)}>
+          <ArrowLeft className="size-4" aria-hidden="true" />
+        </button>
+        <span className="sgd-carousel-dots" aria-hidden="true">
+          {slides.map((w, i) => (
+            <span key={w} data-on={i === at ? "" : undefined} />
+          ))}
+        </span>
+        <button
+          type="button"
+          className="sgd-carousel-arrow"
+          aria-label="Next slide"
+          disabled={at === slides.length - 1}
+          onClick={() => go(at + 1)}
+        >
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="sgd-carousel-strip" aria-hidden="true">
+        {slides.map((w, i) => slide(i, w, false))}
+      </div>
+      <p className="sgd-carousel-note">All {slides.length} slides side by side: one picture, one sentence.</p>
+    </figure>
+  );
+}
+
+/**
+ * A short reel: each scene's picture drifts slowly while its caption pops in, then the next
+ * scene takes over, with the progress bar on top as a reel draws it. With motion turned off it
+ * shows the first scene, still.
+ */
+function PlanReel({ item, post, scenes }: { item: PlanItem; post: PlanPost; scenes: { picture: PlanPicture; caption: string }[] }) {
+  return (
+    <figure className="sgd-post sgd-reel" aria-label={`Example ${item.channel} reel: ${scenes.map((s) => s.caption).join(", ")}`}>
+      <div className="sgd-reel-stage">
+        {scenes.map((s, i) => (
+          <div key={s.picture.src} className="sgd-reel-scene">
+            <Image src={s.picture.src} alt={i === 0 ? s.picture.alt : ""} width={560} height={560} sizes="260px" />
+            <p className="sgd-reel-caption" aria-hidden="true">
+              {s.caption}
+            </p>
+          </div>
+        ))}
+        <span className="sgd-reel-progress" aria-hidden="true">
+          <span />
+        </span>
+        <span className="sgd-reel-tag" aria-hidden="true">
+          Reel
+        </span>
+        <span className="sgd-reel-rail" aria-hidden="true">
+          <Heart className="size-5" />
+          <MessageCircle className="size-5" />
+          <Send className="size-5" />
+        </span>
+        <div className="sgd-reel-foot">
           <Image src={item.avatar} alt="" width={64} height={64} className="sgd-post-avatar" />
           <span>
             <b>{item.handle}</b>
-            <small>{kind === "ad" ? "Sponsored" : item.brand}</small>
+            <small>
+              <Music className="size-3" aria-hidden="true" /> Original audio
+            </small>
           </span>
         </div>
-      )}
-      {art}
+      </div>
       <p className="sgd-post-cta">
         <span>{post.cta}</span>
         <ArrowRight className="size-4" aria-hidden="true" />

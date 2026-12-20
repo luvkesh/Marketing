@@ -6,6 +6,7 @@ import json
 import time
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -53,6 +54,22 @@ def test_settings_refuse_half_set_up_senders() -> None:
     with pytest.raises(ValueError, match="phone number id"):
         Settings(environment="ci", second_step_whatsapp="meta")
     assert code_senders.build_senders(Settings(environment="ci")) == {}
+    with pytest.raises(ValueError, match="LOCAL_CODE_FILE"):
+        Settings(**HOSTED, second_step_local_code_file="codes.txt")
+
+
+async def test_local_codes_can_be_read_from_a_file_by_browser_tests(tmp_path: Path) -> None:
+    path = tmp_path / "codes.txt"
+    settings = Settings(
+        environment="ci",
+        second_step_sms="local",
+        second_step_whatsapp="local",
+        second_step_local_code_file=str(path),
+    )
+    senders = code_senders.build_senders(settings)
+    await senders["sms"].send("+919876543210", "042517")
+    await senders["whatsapp"].send("+14155550100", "777111")
+    assert path.read_text().splitlines() == ["+919876543210 042517", "+14155550100 777111"]
 
 
 def test_phone_numbers_are_full_international_numbers() -> None:

@@ -1,0 +1,141 @@
+"use client";
+
+import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
+import Link from "next/link";
+import { PenLine } from "lucide-react";
+import { useState } from "react";
+
+import { ChannelLogo } from "@/components/channel-logo";
+import { POST_PLACES } from "@/lib/photo-shoot";
+
+import type { PostResult } from "./actions";
+
+export interface Goal {
+  id: string;
+  name: string;
+}
+
+export type PlanPost = (request: {
+  versionId: string;
+  about: string;
+  say: string;
+  place: string;
+  objectiveId: string;
+}) => Promise<PostResult>;
+
+/**
+ * Under one studio picture: plan a post that shows it. The plan goes for approval; your AI
+ * team writes the caption after that, and people approve the words before anything goes out.
+ */
+export function PostFromPicture({
+  versionId,
+  about,
+  goals,
+  goalsHref,
+  studioBase,
+  plan,
+}: {
+  versionId: string;
+  about: string;
+  goals: Goal[];
+  goalsHref: string;
+  studioBase: string;
+  plan: PlanPost;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<PostResult | null>(null);
+  const id = `post-${versionId}`;
+
+  if (done?.ok) {
+    return (
+      <InlineAlert tone="success" title="Post planned">
+        Your AI team writes the caption once someone else approves the plan. Nothing goes out before you approve the
+        words too.{" "}
+        {done.briefId ? (
+          <Link className="text-accent hover:underline" href={`${studioBase}/briefs/${done.briefId}`}>
+            See the plan
+          </Link>
+        ) : null}
+      </InlineAlert>
+    );
+  }
+  if (!open) {
+    return (
+      <div>
+        <Button type="button" variant="secondary" size="sm" className="rounded-full" onClick={() => setOpen(true)}>
+          <PenLine aria-hidden="true" className="mr-1.5 size-3.5" />
+          Write a post for it
+        </Button>
+      </div>
+    );
+  }
+  if (goals.length === 0) {
+    return (
+      <InlineAlert tone="info" title="Set a goal first">
+        Every post works toward one of your goals.{" "}
+        <Link className="text-accent hover:underline" href={goalsHref}>
+          Add a goal
+        </Link>
+      </InlineAlert>
+    );
+  }
+  return (
+    <form
+      className="flex flex-col gap-3 rounded-2xl bg-surface-muted/60 p-3"
+      data-testid="post-from-picture"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        setBusy(true);
+        void plan({
+          versionId,
+          about,
+          say: String(data.get("say") ?? ""),
+          place: String(data.get("place") ?? ""),
+          objectiveId: String(data.get("goal") ?? ""),
+        })
+          .then(setDone)
+          .finally(() => setBusy(false));
+      }}
+    >
+      <fieldset>
+        <legend className="mb-1.5 text-[13px] font-medium">Where does it go?</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {POST_PLACES.map((p, i) => (
+            <label
+              key={p.key}
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-[13px] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+            >
+              <input type="radio" name="place" value={p.key} defaultChecked={i === 0} className="sr-only" />
+              <ChannelLogo channel={p.key.split("/")[0] ?? ""} size={20} />
+              <span className="font-medium leading-tight">{p.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Field id={`${id}-say`} label="Anything to say? (optional)" hint="For example: Fresh batch this week.">
+        <Input id={`${id}-say`} name="say" maxLength={1000} />
+      </Field>
+      <Field id={`${id}-goal`} label="Which goal is it for?">
+        <Select id={`${id}-goal`} name="goal" defaultValue={goals[0]?.id}>
+          {goals.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {done && !done.ok ? (
+        <InlineAlert tone="warning" title="The post was not planned">
+          {done.error}
+        </InlineAlert>
+      ) : null}
+      <div>
+        <Button type="submit" size="sm" className="rounded-full" disabled={busy}>
+          {busy ? "Planning…" : "Plan the post"}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -5600,6 +5600,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Photo Posts
+         * @description Newest first, each with its stage; optionally the posts of one picture.
+         */
+        get: operations["list_photo_posts_api_v1_orgs__org_id__brands__brand_id__photo_posts_get"];
+        put?: never;
+        /**
+         * Start Photo Post
+         * @description Plans a post for a stored picture that fits the format and has a usable licence
+         *     (422 ``picture_unfit`` names what does not fit), drafts its brief from what the picture
+         *     shows and sends the brief for review. Nothing is published.
+         */
+        post: operations["start_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts/{photo_post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo Post */
+        get: operations["get_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-posts/{photo_post_id}/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proceed Photo Post
+         * @description Does the next step that needs no decision, as the person asking (409 ``waiting``
+         *     while a person has to decide or a writer is at work).
+         */
+        post: operations["proceed_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__proceed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/photo-shoots/looks": {
         parameters: {
             query?: never;
@@ -14483,10 +14547,49 @@ export interface components {
             /** Platform */
             platform: string;
         };
+        /**
+         * ConnectorAdsOut
+         * @description How the platform runs paid campaigns, so a form offers only what it takes.
+         */
+        ConnectorAdsOut: {
+            /**
+             * Ad Group Objectives
+             * @description Objectives whose campaigns carry an ad group (Meta: ad set) made here.
+             */
+            ad_group_objectives: string[];
+            /**
+             * Ad Objectives
+             * @description Objectives whose campaigns carry an ad made here from approved creative.
+             */
+            ad_objectives: string[];
+            /**
+             * Age Steps
+             * @description Ages it targets in ranges starting on these (None: any whole year).
+             */
+            age_steps: number[] | null;
+            /** Audience Fields */
+            audience_fields: string[];
+            /** Budget Kinds */
+            budget_kinds: string[];
+            /**
+             * Kpis
+             * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
+             */
+            kpis: string[];
+            /** Name */
+            name: string;
+            /**
+             * Objectives
+             * @description The platform's objectives (campaign types); the first is the default.
+             */
+            objectives: string[];
+        };
         /** ConnectorOut */
         ConnectorOut: {
             /** Actions */
             actions: string[];
+            /** @description Set when it runs paid campaigns. */
+            ads?: components["schemas"]["ConnectorAdsOut"] | null;
             /** Channel */
             channel: string;
             /**
@@ -19985,6 +20088,118 @@ export interface components {
             looks: components["schemas"]["PhotoLookOut"][];
             /** Shapes */
             shapes: ("1:1" | "4:5" | "9:16")[];
+            /**
+             * Video Cost Nanos
+             * @description What a short upright video from a picture costs, charged once it is made; null where video is not turned on.
+             */
+            video_cost_nanos: number | null;
+            /** Video Seconds */
+            video_seconds: number;
+        };
+        /** PhotoPostIn */
+        PhotoPostIn: {
+            /**
+             * About
+             * @description What the picture shows.
+             */
+            about: string;
+            /**
+             * Asset Version Id
+             * Format: uuid
+             * @description A stored picture of the brand.
+             */
+            asset_version_id: string;
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Kpi Key
+             * @default er_impressions
+             */
+            kpi_key: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /**
+             * Planned Local
+             * @description Wall-clock time in the brand's time zone. Default: the next full hour.
+             */
+            planned_local?: string | null;
+            /**
+             * Say
+             * @description What the owner wants said (an offer, an occasion), if anything.
+             */
+            say?: string | null;
+        };
+        /** PhotoPostOut */
+        PhotoPostOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /** Adaptation Status */
+            adaptation_status: string | null;
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /** Brief Id */
+            brief_id: string | null;
+            /** Brief Status */
+            brief_status: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Master Content Id */
+            master_content_id: string | null;
+            /** Master Status */
+            master_status: string | null;
+            /**
+             * Next Step
+             * @description What going on does now; null while it waits.
+             */
+            next_step: string | null;
+            /** Post Production Id */
+            post_production_id: string | null;
+            /** Production Id */
+            production_id: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Started By
+             * Format: uuid
+             */
+            started_by: string;
+            /** Topic */
+            topic: string | null;
+            /**
+             * Waiting
+             * @description What it waits for, in words.
+             */
+            waiting: string | null;
         };
         /**
          * PhotoShootIn
@@ -40985,6 +41200,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_photo_posts_api_v1_orgs__org_id__brands__brand_id__photo_posts_get: {
+        parameters: {
+            query?: {
+                asset_version_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoPostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proceed_photo_post_api_v1_orgs__org_id__brands__brand_id__photo_posts__photo_post_id__proceed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoPostOut"];
                 };
             };
             /** @description Validation Error */

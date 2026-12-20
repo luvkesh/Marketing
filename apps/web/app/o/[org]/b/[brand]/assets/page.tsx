@@ -236,6 +236,15 @@ export default async function AssetLibrary({
             />
           </Card>
           <Card>
+            <h2 className="mb-1 font-medium">Studio pictures from your photo</h2>
+            <p className="mb-3 text-[13px] text-fg-muted">
+              Take a photo of your product and get clean studio pictures of it, ready to post.
+            </p>
+            <Button asChild variant="secondary">
+              <Link href={`/o/${org}/b/${brand}/studio/photo`}>Snap a photo</Link>
+            </Button>
+          </Card>
+          <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
               Counts toward your AI spending limit. Asking again with the same words gives back the picture already

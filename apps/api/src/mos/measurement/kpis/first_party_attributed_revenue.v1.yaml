@@ -1,0 +1,18 @@
+key: first_party_attributed_revenue
+version: 1
+name: Sales credited (first-party attributed)
+category: revenue
+unit: currency
+direction: higher_is_better
+formula: first_party_attributed_revenue
+inputs:
+  first_party_attributed_revenue: currency
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+requires_context: [attribution_model, attribution_window]
+notes: >-
+  The brand's own orders (net of refunds) credited by one attribution model to a channel or
+  campaign from the visits sent with each order. Not the platforms' own conversion counts,
+  and not incremental sales, which need an experiment.

@@ -3,10 +3,11 @@ import Link from "next/link";
 
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
+import { MoneyByCampaign, MoneyCompared } from "@/components/money-comparison";
 import { api, data } from "@/lib/api";
 import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
 import { formatMinor } from "@/lib/money";
-import { MODELS, realmOf, sourceLabel } from "@/lib/sales";
+import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
 
 /** A number with its model and window right under it, never one without the other. */
 function Figure({
@@ -58,7 +59,7 @@ export default async function Money({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ data?: string | string[]; days?: string | string[] }>;
+  searchParams: Promise<{ data?: string | string[]; days?: string | string[]; model?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -67,18 +68,33 @@ export default async function Money({
   const demo = realm === "demo";
   const base = `/o/${org}/b/${brand}/money`;
   const client = await api(base);
-  const found = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial", {
-      params: { path: { org_id: org, brand_id: brand }, query: { days, data_realm: realm } },
-    })
-    .then((r) => data(r, base));
+  const model = modelOf(query.model);
+  const path = { org_id: org, brand_id: brand };
+  const [found, compared, campaigns] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial", { params: { path, query: { days, data_realm: realm } } })
+      .then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare", {
+        params: { path, query: { days, data_realm: realm } },
+      })
+      .then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns", {
+        params: { path, query: { days, data_realm: realm, model } },
+      })
+      .then((r) => data(r, base)),
+  ]);
   const words = labels(found);
-  const here = (over: { days?: number; demo?: boolean }) => {
+  const search = (over: { days?: number; demo?: boolean; model?: string }) => {
     const q = new URLSearchParams();
     if (over.demo ?? demo) q.set("data", "demo");
     q.set("days", String(over.days ?? days));
-    return `${base}?${q.toString()}`;
+    const m = over.model ?? model;
+    if (m !== "last_touch") q.set("model", m);
+    return q.toString();
   };
+  const here = (over: { days?: number; demo?: boolean; model?: string }) => `${base}?${search(over)}`;
   return (
     <>
       <PageHeader
@@ -91,14 +107,14 @@ export default async function Money({
             Last {days} days
           </h2>
           {demo ? <Badge tone="warning">demo</Badge> : null}
-          <nav aria-label="Period" className="flex gap-3 text-sm">
+          <nav aria-label="Period" className="mos-segmented">
             {WINDOWS.map((d) =>
               d === days ? (
-                <span key={d} className="font-medium" aria-current="page">
+                <span key={d} aria-current="page">
                   {d} days
                 </span>
               ) : (
-                <Link key={d} className="underline" href={here({ days: d })}>
+                <Link key={d} href={here({ days: d })}>
                   {d} days
                 </Link>
               ),
@@ -107,6 +123,9 @@ export default async function Money({
           <Link className="text-sm underline" href={here({ demo: !demo })}>
             {demo ? "Show real numbers" : "Show sample numbers"}
           </Link>
+          <a className="text-sm underline" href={`${base}/export?${search({})}`} download data-testid="money-export">
+            Download as a spreadsheet (CSV)
+          </a>
         </div>
         <p className="text-[13px] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
 
@@ -173,6 +192,9 @@ export default async function Money({
         </p>
       </Card>
 
+      <MoneyCompared compared={compared} />
+      <MoneyByCampaign found={campaigns} modelHref={(m) => here({ model: m })} />
+
       <Card role="region" aria-labelledby="money-roas" className="mb-4 flex flex-col gap-3">
         <h2 id="money-roas" className="font-medium">
           <GlossaryTerm id="roas">{words.roas}</GlossaryTerm>
@@ -181,7 +203,7 @@ export default async function Money({
           Your own sales credited to the ad channels that spent, divided by what they spent. How an order is credited
           changes the answer, so each way is shown.
         </p>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm" data-testid="money-roas-table">
             <thead className="border-b border-border text-left text-[13px] text-fg-muted">
               <tr>

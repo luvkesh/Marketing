@@ -18,8 +18,9 @@ from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, so
 from mos.connectors import registry
 from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
+from mos.measurement import post_timing
 from mos.measurement.values import MetricValue
-from mos.publishing import capabilities, hero
+from mos.publishing import capabilities, hero, timing
 from mos.publishing import changes as post_changes
 from mos.publishing import service as publications
 from mos.publishing.models import CHANGE_KINDS, CHANGE_STATUSES, STATUSES, HeroScore, Publication
@@ -527,3 +528,66 @@ async def refresh_hero_posts(s: Analytics, maker: Maker) -> Any:
         await hero.refresh(session, s.ctx, s.brand_id, today=today)
         rows = await hero.latest(session, s.brand_id)
         return [_hero_out(h, p) for h, p in rows]
+
+
+class BestTimeHourOut(BaseModel):
+    hour: int = Field(description="Hour of day, 0 to 23, in the brand's time zone.")
+    posts: int
+    rate: MetricValue = Field(description="Median rate; unavailable under three posts.")
+
+
+class BestTimeOut(BaseModel):
+    """The hour of day the brand's own posts on a channel did best at (``best_time@1``),
+    or why there is no suggestion yet."""
+
+    channel: str
+    status: Literal["suggested", "not_enough"]
+    hour: int | None = Field(description="Hour of day, 0 to 23, in the brand's time zone.")
+    time: str | None = Field(description="The hour as a wall-clock time, such as 18:00.")
+    timezone: str
+    basis: Literal["own_results"] = Field(
+        description="Only ever the brand's own verified posts; never a general rule."
+    )
+    method: str
+    reason: str | None = Field(description="Why there is no suggestion, in plain words.")
+    caveat: str = Field(description="What the suggestion is not: a tested cause.")
+    posts: int = Field(description="Posts on the channel with results in the window.")
+    needed: int = Field(description="Posts with results a suggestion needs.")
+    hour_posts: int = Field(description="Of them, posts that went out in the suggested hour.")
+    hour_rate: MetricValue = Field(description="Median engagement rate of those posts.")
+    other_rate: MetricValue = Field(description="Median rate of posts at any other time.")
+    hours: list[BestTimeHourOut] = Field(description="Every hour posts went out in.")
+    window_start: date
+    window_end: date
+    data_realm: str
+
+
+@router.get("/brands/{brand_id}/publishing/best-times", response_model=list[BestTimeOut])
+async def best_times(s: Read, maker: Maker) -> Any:
+    """For each social channel, the time of day to suggest when a post is planned, from
+    the brand's own verified posts of the last 180 days. Computed in code on every read."""
+    async with tenant_session(s.ctx, maker) as session:
+        zone, found = await timing.best_times(session, s.ctx, s.brand_id, now=datetime.now(UTC))
+        return [
+            BestTimeOut(
+                channel=b.channel,
+                status="suggested" if b.hour is not None else "not_enough",
+                hour=b.hour,
+                time=None if b.hour is None else f"{b.hour:02d}:00",
+                timezone=zone,
+                basis="own_results",
+                method=post_timing.METHOD,
+                reason=b.reason,
+                caveat=post_timing.CAVEAT,
+                posts=b.posts,
+                needed=b.needed,
+                hour_posts=b.hour_posts,
+                hour_rate=b.hour_rate,
+                other_rate=b.other_rate,
+                hours=[BestTimeHourOut(hour=h.hour, posts=h.posts, rate=h.rate) for h in b.hours],
+                window_start=b.window[0],
+                window_end=b.window[1],
+                data_realm=b.hour_rate.data_realm or "",
+            )
+            for b in found
+        ]

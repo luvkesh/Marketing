@@ -8,6 +8,7 @@ import {
   Field,
   InlineAlert,
   Input,
+  Segmented,
   Select,
   Sheet,
   SheetClose,
@@ -18,7 +19,7 @@ import {
   SheetTrigger,
   Textarea,
 } from "@mos/ui";
-import { ArrowLeft, CalendarCheck, ChartColumn, MessageCircleQuestion, Plus, TrendingUp, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
 
 import type { FormState } from "@/lib/form";
@@ -34,14 +35,17 @@ import {
   WEEKDAYS,
 } from "@/lib/scheduled-tasks";
 
+import { type ArtName, CADENCE_ART } from "@/lib/art";
+
 import { ActionForm } from "./action-form";
+import { Art } from "./art";
 import { GlossaryTerm } from "./glossary-term";
 
-const ICON: Record<KindKey, LucideIcon> = {
-  results_report: ChartColumn,
-  trend_check: TrendingUp,
-  research_question: MessageCircleQuestion,
-  weekly_review: CalendarCheck,
+const ICON: Record<KindKey, ArtName> = {
+  results_report: "chart-column",
+  trend_check: "trending-up",
+  research_question: "lightbulb",
+  weekly_review: "list-checks",
 };
 
 const CADENCE_LABEL: Record<Cadence, string> = { daily: "Every day", weekly: "Every week", monthly: "Every month" };
@@ -126,21 +130,18 @@ export function NewScheduledTask({
           ) : kind === null ? (
             <ul className="flex flex-col gap-2" aria-label="What to schedule">
               {kinds.map((k) => {
-                const Icon = ICON[k];
                 return (
                   <li key={k}>
                     <button
                       type="button"
                       onClick={() => setKind(k)}
                       className={cn(
-                        "flex w-full items-start gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-xs",
-                        "transition-[border-color,background-color,box-shadow] duration-150 ease-soft",
-                        "hover:border-accent/40 hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+                        "flex w-full items-center gap-4 rounded-[20px] border border-border/70 bg-surface-raised p-4 text-left shadow-xs",
+                        "transition-[transform,border-color,background-color,box-shadow] duration-200 ease-soft motion-reduce:transition-none",
+                        "hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
                       )}
                     >
-                      <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
-                        <Icon aria-hidden="true" className="size-4" />
-                      </span>
+                      <Art name={ICON[k]} size={44} className="shrink-0" />
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium">{CHOICE[k].title}</span>
                         <span className="text-[13px] text-fg-muted">{CHOICE[k].detail}</span>
@@ -291,29 +292,17 @@ function When({ timezone: brandZone }: { timezone: string }) {
   });
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[13px] font-medium">When it runs</legend>
-      <div className="inline-flex w-fit rounded-md border border-border bg-surface-muted p-0.5">
-        {(Object.keys(CADENCE_LABEL) as Cadence[]).map((c) => (
-          <label
-            key={c}
-            className={cn(
-              "cursor-pointer rounded-[5px] px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ease-soft",
-              "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",
-              cadence === c ? "bg-surface-raised text-fg shadow-xs" : "text-fg-muted hover:text-fg",
-            )}
-          >
-            <input
-              type="radio"
-              name="cadence"
-              value={c}
-              checked={cadence === c}
-              onChange={() => setCadence(c)}
-              className="sr-only"
-            />
-            {CADENCE_LABEL[c]}
-          </label>
-        ))}
-      </div>
+      <Segmented
+        name="cadence"
+        legend="When it runs"
+        value={cadence}
+        onValueChange={(c) => setCadence(c as Cadence)}
+        options={(Object.keys(CADENCE_LABEL) as Cadence[]).map((c) => ({
+          value: c,
+          label: CADENCE_LABEL[c],
+          icon: <Art name={CADENCE_ART[c] ?? "calendar"} size={24} />,
+        }))}
+      />
       <div className="grid grid-cols-2 gap-3">
         {cadence === "weekly" ? (
           <Field id="weekday" label="On">

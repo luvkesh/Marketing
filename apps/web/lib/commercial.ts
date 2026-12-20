@@ -5,7 +5,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 
-import { formatMinor } from "./money";
+import { formatMinor, moneyLocale } from "./money";
 import { MODELS } from "./sales";
 
 export type Commercial = Schemas["CommercialOut"];
@@ -33,7 +33,7 @@ export const windowOf = (value: string | string[] | undefined): WindowDays => {
 };
 
 /** "₹" for INR, "$" for USD: the currency's own sign, else its code. */
-export function symbolOf(currency: string, locale = "en-IN"): string {
+export function symbolOf(currency: string, locale = moneyLocale(currency)): string {
   const part = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol" })
     .formatToParts(1)
     .find((p) => p.type === "currency");

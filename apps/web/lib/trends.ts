@@ -4,6 +4,7 @@
  * they become numbers here only to place marks, while every label shows the exact string.
  */
 import { formatMetric } from "./metrics";
+import { moneyLocale } from "./money";
 
 export const GRANULARITIES = ["day", "week", "month"] as const;
 export type Granularity = (typeof GRANULARITIES)[number];
@@ -86,7 +87,7 @@ export function tickLabel(value: number, unit: string, currency: string | null):
     ? { notation: "compact", maximumFractionDigits: 1 }
     : { maximumFractionDigits: 2 };
   if (unit === "currency" && currency) {
-    return new Intl.NumberFormat("en-IN", { ...options, style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(moneyLocale(currency), { ...options, style: "currency", currency }).format(value);
   }
   const n = new Intl.NumberFormat("en-IN", options).format(value);
   if (unit === "percent") return `${n}%`;

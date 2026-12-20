@@ -2,7 +2,7 @@
  * Formatting for numbers that leave the API in the MetricValue envelope. Values arrive as
  * decimal strings and are formatted with Intl's exact string support, never via floats.
  */
-import { exponent } from "./money";
+import { exponent, moneyLocale } from "./money";
 
 export type Classification = "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
 
@@ -21,18 +21,19 @@ function plain(value: string, locale: string): string {
 }
 
 /** A KPI value in its unit: "4.25%", "₹12.40", "3.10×", "1,20,000". */
-export function formatMetric(value: string, unit: string, currency: string | null, locale = "en-IN"): string {
+export function formatMetric(value: string, unit: string, currency: string | null, locale?: string): string {
   if (!decimalOk(value)) return value;
   if (unit === "currency" && currency) {
     const digits = fractionDigits(value);
-    return new Intl.NumberFormat(locale, {
+    // An amount is grouped its currency's way (lib/money.ts moneyLocale).
+    return new Intl.NumberFormat(locale ?? moneyLocale(currency), {
       style: "currency",
       currency,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(value as unknown as number);
   }
-  const n = plain(value, locale);
+  const n = plain(value, locale ?? "en-IN");
   if (unit === "percent") return `${n}%`;
   if (unit === "ratio") return `${n}×`;
   if (unit === "days") return `${n} ${value === "1" ? "day" : "days"}`;
@@ -72,7 +73,7 @@ export function minorToMajor(minor: string, currency: string): string {
 }
 
 /** A raw input or observation: money inputs are minor units of `currency`. */
-export function formatInput(value: string | null, unit: string, currency: string | null, locale = "en-IN"): string {
+export function formatInput(value: string | null, unit: string, currency: string | null, locale?: string): string {
   if (value === null) return "missing";
   if (unit === "currency") {
     return currency ? formatMetric(minorToMajor(value, currency), "currency", currency, locale) : `${value} (minor units)`;

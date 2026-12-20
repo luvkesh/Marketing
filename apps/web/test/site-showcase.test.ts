@@ -83,6 +83,14 @@ describe("landing page showcase", () => {
     }
   });
 
+  it("gives every specialist a 3D superhero of its own", () => {
+    const heroes = TEAM.map((t) => t.hero);
+    expect(new Set(heroes).size).toBe(TEAM.length);
+    for (const hero of heroes) {
+      expect(existsSync(join(ROOT, "public", "art", "heroes", `${hero}.webp`)), hero).toBe(true);
+    }
+  });
+
   it("gives every feature chapter a headline and three details", () => {
     for (const f of FEATURES) {
       expect(CHAPTERS[f.art].lead.length).toBeGreaterThan(0);

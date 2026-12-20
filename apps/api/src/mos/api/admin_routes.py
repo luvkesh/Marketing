@@ -11,7 +11,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentAdmin, PlatformMaker
-from mos.core.db import set_tenant
+from mos.core.db import OrgContext, set_tenant
+from mos.core.errors import ProblemError
+from mos.plans import credits
 from mos.plans import service as plans
 from mos.plans.models import Plan
 from mos.platform_admin import service as platform
@@ -145,3 +147,47 @@ async def set_plan(
             session, org_id, body.plan_key, reason=body.reason, admin=admin.email
         )
         return AssignedOut.model_validate(row, from_attributes=True)
+
+
+class CreditGrantIn(BaseModel):
+    credits: int = Field(ge=1, le=10_000_000)
+    source: Literal["pack", "trial", "adjustment"]
+    # What the grant is for (an order or ticket reference): the same key grants once.
+    key: str = Field(min_length=3, max_length=200, pattern=r"^[A-Za-z0-9][A-Za-z0-9:._-]+$")
+    expires_at: datetime | None = Field(default=None, description="None: they do not end.")
+    note: str = Field(min_length=3, max_length=500)
+
+
+class CreditGrantOut(BaseModel):
+    id: UUID
+    organization_id: UUID
+    credits: int
+    source: str
+    key: str
+    expires_at: datetime | None
+    created_by: str
+    created_at: datetime
+
+
+@router.post("/tenants/{org_id}/credits", response_model=CreditGrantOut, status_code=201)
+async def grant_credits(
+    org_id: UUID, body: CreditGrantIn, admin: CurrentAdmin, maker: PlatformMaker
+) -> CreditGrantOut:
+    """Add credits to an organization (a pack, the trial or an adjustment), recorded in its
+    audit log as the platform. The same key again returns the first grant unchanged."""
+    if body.expires_at is not None and body.expires_at.tzinfo is None:
+        raise ProblemError(422, "validation_failed", "give expires_at with a time zone")
+    async with maker() as session, session.begin():
+        await platform.tenant(session, org_id)
+        await set_tenant(session, org_id, None)
+        row = await credits.grant(
+            session,
+            OrgContext(org_id=org_id, actor_type="platform", actor_id=None),
+            credits=body.credits,
+            source=body.source,
+            key=f"operator:{body.key}",
+            expires_at=body.expires_at,
+            by=admin.email,
+            note=body.note,
+        )
+        return CreditGrantOut.model_validate(row, from_attributes=True)

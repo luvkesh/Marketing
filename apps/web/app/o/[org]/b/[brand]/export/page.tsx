@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
+import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
 import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
@@ -117,12 +118,7 @@ export default async function DataExportPage({
                     <td className="px-4 py-2">
                       {e.status === "ready" ? (
                         <>
-                          <ActionForm
-                            action={downloadExport.bind(null, org, brand, e.id)}
-                            submitLabel="Download"
-                            pendingLabel="Preparing…"
-                            variant="secondary"
-                          />
+                          <DownloadButton getLink={downloadExport.bind(null, org, brand, e.id)} />
                           {e.expires_at ? (
                             <p className="mt-1 text-[13px] text-fg-muted">Until {when(e.expires_at)}</p>
                           ) : null}

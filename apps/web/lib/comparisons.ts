@@ -62,7 +62,8 @@ export function rowLabel(row: Pick<CompareRow, "kind" | "key" | "currency">, cur
     case "sales":
       return `Sales after refunds${cur}`;
     case "orders":
-      return `Orders${cur}`;
+      // A count of orders: its currency is which sales they are, not a unit of the number.
+      return row.currency && currencies.length > 1 ? `Orders in ${row.currency}` : "Orders";
     case "spend":
       return `Ad spend${cur}`;
     case "ai":

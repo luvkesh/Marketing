@@ -24387,7 +24387,6 @@
             "type": "string"
           },
           "currency": {
-            "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "type": "string"
           },
@@ -52478,7 +52477,6 @@
           "currency": {
             "anyOf": [
               {
-                "pattern": "^[A-Z]{3}$",
                 "type": "string"
               },
               {

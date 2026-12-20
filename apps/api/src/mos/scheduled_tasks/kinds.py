@@ -146,6 +146,10 @@ class Kind:
     nothing_to_do: frozenset[str] = frozenset()
 
 
+def _numbers(n: int) -> str:
+    return f"{n} number" if n == 1 else f"{n} numbers"
+
+
 def _days(start: date, end: date) -> str:
     return f"{start.day} {start:%B %Y} to {end.day} {end:%B %Y}"
 
@@ -199,11 +203,11 @@ async def _results_report(rc: RunContext) -> Outcome:
         values.append(value)
     available = sum(1 for v in values if v.status == "ok")
     summary = (
-        f"Results for {_days(start, end)}: {len(values)} KPIs, {available} with a value, "
+        f"Results for {_days(start, end)}: {_numbers(len(values))}, {available} with a value, "
         f"{len(values) - available} unavailable."
     )
     if left_out:
-        summary += f" Not in the KPI registry, so left out: {', '.join(left_out)}."
+        summary += f" Not known, so left out: {', '.join(left_out)}."
     report = ResultsReport(
         organization_id=rc.task.organization_id,
         brand_id=rc.task.brand_id,
@@ -233,7 +237,7 @@ async def _results_report(rc: RunContext) -> Outcome:
     }
     await audit.record(rc.session, rc.ctx, REPORT_SAVED, "results_report", report.id, data)
     return Outcome(
-        f"Saved the results report for {_days(start, end)} ({len(values)} KPIs, "
+        f"Saved the results report for {_days(start, end)} ({_numbers(len(values))}, "
         f"{len(values) - available} unavailable).",
         "results_report",
         report.id,

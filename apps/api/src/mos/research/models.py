@@ -102,6 +102,7 @@ QUERY_PAGE_STATUSES = TREND_STATUSES
 # What a scan of the brand's own site found (backlog 1.4.7): scanned (``found`` holds it),
 # failed (no page of the read could be read; with the reason).
 BRAND_SCAN_STATUSES = ("scanned", "failed")
+SCAN_PICTURE_STATUSES = ("stored", "refused")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -820,4 +821,40 @@ class BrandScan(IdMixin, Base):
     applied_by: Mapped[UUID | None]
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrandScanPicture(IdMixin, Base):
+    """Our own copy of one logo or photo a scan found on the brand's website
+    (``mos.research.scan_pictures``), so setup can show it whatever the site allows other
+    pages to show; or why it could not be copied. Not brand knowledge: a person still picks
+    what to keep, and kept pictures are copied into the media library as before."""
+
+    __tablename__ = "brand_scan_picture"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brand_scan_id"],
+            ["brand_scan.organization_id", "brand_scan.brand_id", "brand_scan.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("brand_scan_id", "url"),
+        CheckConstraint(_in("status", SCAN_PICTURE_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "status <> 'stored' OR (storage_key IS NOT NULL AND media_type IS NOT NULL)",
+            name="stored_has_object",
+        ),
+        CheckConstraint("status <> 'refused' OR reason IS NOT NULL", name="refused_has_reason"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    brand_scan_id: Mapped[UUID]
+    # The address on the site, as the scan found it.
+    url: Mapped[str] = mapped_column(String(2000))
+    status: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(40))
+    storage_key: Mapped[str | None] = mapped_column(String(500))
+    media_type: Mapped[str | None] = mapped_column(String(20))
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

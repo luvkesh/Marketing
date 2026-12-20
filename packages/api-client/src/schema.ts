@@ -12774,6 +12774,14 @@ export interface components {
             id: string;
             /** Pages Scanned */
             pages_scanned: number;
+            /**
+             * Picture Links
+             * @description Short-lived links (an hour) to our own copies of the logos and photos found, by their address on the site. A picture not listed is shown from the site.
+             * @default {}
+             */
+            picture_links: {
+                [key: string]: string;
+            };
             /** Previous Scan Id */
             previous_scan_id: string | null;
             /** Reason */

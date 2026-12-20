@@ -11,6 +11,7 @@ import {
   SOCIAL_LABEL,
   changeLines,
   pageLabel,
+  pictureSrc,
   pictureState,
   priceShown,
   readFailure,
@@ -204,7 +205,7 @@ export function WebsiteScanReview({
               <div className="mos-chips">
                 {found.logos.map((l, i) => (
                   <Pick key={l.url} name="logos" value={l.url} kept={wasKept(scan, "logos", l.url)}>
-                    <SitePicture src={l.url} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" />
+                    <SitePicture src={pictureSrc(scan, l.url)} alt={`Logo ${i + 1} from your website`} className="h-8 max-w-24 object-contain" />
                     <span className="text-fg-muted">{LOGO_KIND[l.kind]}</span>
                     {pictureBadge(l.url)}
                   </Pick>
@@ -236,7 +237,7 @@ export function WebsiteScanReview({
                     <li key={img.url}>
                       <label className="mos-picture h-full p-2">
                         <SitePicture
-                          src={img.url}
+                          src={pictureSrc(scan, img.url)}
                           alt={img.alt ?? `Photo ${i + 1} from your website`}
                           className="aspect-square w-full rounded-[18px] object-cover"
                           missingClassName="aspect-square w-full rounded-[18px]"

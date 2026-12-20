@@ -37,9 +37,9 @@ from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import BrandScanWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
-from mos.research import brand_facts
+from mos.research import brand_facts, scan_pictures
 from mos.research import brand_scan as scans
-from mos.research.models import BrandScan
+from mos.research.models import BrandScan, BrandScanPicture
 from tests.conftest import DbHandles
 from tests.doubles import ScriptedScanner
 from tests.helpers import add_member, auth, user_id_of
@@ -562,6 +562,72 @@ async def test_kept_pictures_are_copied_into_the_media_library(
         assert list(await session.scalars(select(AssetLicense.id))) == []
 
 
+# --- our own copies for setup ----------------------------------------------------------------
+
+
+async def test_found_pictures_are_copied_for_setup_and_stay_in_their_organization(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    b = await brand(client)
+    web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)), "image/png")
+    # Says it is a JPEG, but is a web page: not kept.
+    web.text(HOST, "/img/beach.jpg", b"<html>not a picture</html>", "image/jpeg")
+    # The touch icon is served as SVG, which is never kept; the share image is not served.
+    web.text(HOST, "/touch.png", b"<svg xmlns='http://www.w3.org/2000/svg'/>", "image/svg+xml")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    org = UUID(b["org"])
+    assert await scan_pictures.copy(test_db.app_maker, s3_store, web.fetcher(), org, made.id) == 1
+    # Run again, nothing is fetched twice.
+    again = web.fetcher()
+    assert await scan_pictures.copy(test_db.app_maker, s3_store, again, org, made.id) == 0
+
+    async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
+        rows = {
+            r.url.rsplit("/", 1)[1]: r
+            for r in await session.scalars(
+                select(BrandScanPicture).where(BrandScanPicture.brand_scan_id == made.id)
+            )
+        }
+        events = list(
+            await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "research.brand_scan_pictures_copied")
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert rows["logo.png"].status == "stored"
+    assert rows["logo.png"].media_type == "image/png"
+    assert (rows["beach.jpg"].status, rows["beach.jpg"].reason) == ("refused", "not_a_picture")
+    assert (rows["touch.png"].status, rows["touch.png"].reason) == ("refused", "unsupported_type")
+    assert rows["share.jpg"].status == "refused"
+    assert [e.data["stored"] for e in events] == [1]
+    stored = rows["logo.png"].storage_key
+    assert stored is not None
+    assert await s3_store.read(stored, 1_000_000) == png((228, 0, 43))
+
+    shown = (await latest(client, b))["picture_links"]
+    assert list(shown) == [f"https://{HOST}/logo.png"]
+    assert stored in shown[f"https://{HOST}/logo.png"]
+
+    # Another organization sees neither the scan nor its copies.
+    other = await brand(client)
+    path = f"/api/v1/orgs/{other['org']}/brands/{other['brand']}/brand-scans"
+    assert (await client.get(f"{path}/{made.id}", headers=auth(other["owner"]))).status_code == 404
+    async with tenant_session(
+        OrgContext(UUID(other["org"]), "system", None), test_db.app_maker
+    ) as session:
+        assert list(await session.scalars(select(BrandScanPicture.id))) == []
+
+
+def test_only_real_pictures_are_kept() -> None:
+    assert scan_pictures.looks_like("image/png", png((1, 2, 3)))
+    assert scan_pictures.looks_like("image/jpeg", b"\xff\xd8\xff\xe0rest")
+    assert scan_pictures.looks_like("image/webp", b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+    assert not scan_pictures.looks_like("image/png", b"<html>")
+    assert not scan_pictures.looks_like("image/svg+xml", b"<svg/>")
+
+
 # --- in the worker ------------------------------------------------------------------------------
 
 
@@ -583,6 +649,7 @@ async def test_a_finished_read_is_scanned_in_the_worker(
     b = await brand(client)
     await drain(relay_maker)
     web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)), "image/png")
     read_id = await read_site(client, test_db, s3_store, b, web)
     redis = Redis.from_url(str(get_settings().redis_url))
     relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
@@ -604,8 +671,9 @@ async def test_a_finished_read_is_scanned_in_the_worker(
     assert report.status == "scanned"
     shown = await latest(client, b)
     assert shown["id"] == str(report.scan_id)
-    # The style sheet was fetched by the connectors worker.
+    # The style sheet was fetched by the connectors worker, and the logo copied.
     assert shown["found"]["stylesheets_read"] == 1
+    assert list(shown["picture_links"]) == [f"https://{HOST}/logo.png"]
 
 
 @pytest.mark.temporal

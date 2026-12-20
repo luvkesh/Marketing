@@ -6192,6 +6192,15 @@
             "title": "Pages Scanned",
             "type": "integer"
           },
+          "picture_links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "description": "Short-lived links (an hour) to our own copies of the logos and photos found, by their address on the site. A picture not listed is shown from the site.",
+            "title": "Picture Links",
+            "type": "object"
+          },
           "previous_scan_id": {
             "anyOf": [
               {

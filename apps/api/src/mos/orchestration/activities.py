@@ -143,7 +143,7 @@ from mos.reputation import replies as review_replies
 from mos.reputation import service as reputation
 from mos.research import brand_scan as brand_scans
 from mos.research import capture as captures
-from mos.research import query_pages, refreshes, trends
+from mos.research import query_pages, refreshes, scan_pictures, trends
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.scheduled_tasks import api as scheduled_tasks
@@ -1111,9 +1111,10 @@ class SiteReadActivities:
 
 @dataclass
 class BrandScanActivities:
-    """Scans a finished read of the brand's own site for its profile (mos.research.brand_scan).
-    Runs on the connectors pool, the only one with a page fetcher (for the home page's style
-    sheets); parses each page in a child process."""
+    """Scans a finished read of the brand's own site for its profile (mos.research.brand_scan),
+    then copies the pictures it found (mos.research.scan_pictures). Runs on the connectors
+    pool, the only one with a page fetcher (style sheets, pictures); parses each page in a
+    child process."""
 
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
@@ -1126,6 +1127,11 @@ class BrandScanActivities:
                 made = await brand_scans.scan(
                     self.maker, self.store, self.fetcher, request.org_id, request.site_read_id
                 )
+                # Our own copies of the pictures it found, for setup to show.
+                if made is not None and made.status == "scanned" and self.fetcher is not None:
+                    await scan_pictures.copy(
+                        self.maker, self.store, self.fetcher, request.org_id, made.id
+                    )
             except ProblemError as problem:
                 raise as_application_error(problem) from None
         if made is None:

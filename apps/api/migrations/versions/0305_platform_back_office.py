@@ -12,7 +12,7 @@ the platform role only. ``organization_plan`` gets a read-only ``platform_read``
 (every reader of it filters by organization).
 
 Revision ID: 0305
-Revises: 0245
+Revises: 0250
 """
 
 from alembic import op
@@ -20,7 +20,7 @@ from alembic import op
 from mos.core.rls import ident
 
 revision = "0305"
-down_revision = "0245"
+down_revision = "0250"
 branch_labels = None
 depends_on = None
 

@@ -9137,6 +9137,146 @@
         "title": "CampaignMessageOut",
         "type": "object"
       },
+      "CampaignMoneyLineOut": {
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: ads that belong to no campaign.",
+            "title": "Campaign Id"
+          },
+          "channels": {
+            "description": "Ad channels that spent for it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "orders": {
+            "description": "Orders credited in part or whole.",
+            "title": "Orders",
+            "type": "integer"
+          },
+          "profit": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Credited margin less ad spend."
+          },
+          "roas": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Sales credited by the attribution model."
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "name",
+          "currency",
+          "spend",
+          "sales",
+          "roas",
+          "profit",
+          "orders",
+          "channels"
+        ],
+        "title": "CampaignMoneyLineOut",
+        "type": "object"
+      },
+      "CampaignMoneyOut": {
+        "properties": {
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignMoneyLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "days",
+          "first_day",
+          "last_day",
+          "time_zone",
+          "data_realm",
+          "model",
+          "lookback_days",
+          "lines",
+          "notes"
+        ],
+        "title": "CampaignMoneyOut",
+        "type": "object"
+      },
       "CampaignMoveIn": {
         "additionalProperties": false,
         "properties": {
@@ -11280,6 +11420,65 @@
         "title": "CommentsWaitingOut",
         "type": "object"
       },
+      "CommercialCompareOut": {
+        "properties": {
+          "before_first_day": {
+            "format": "date",
+            "title": "Before First Day",
+            "type": "string"
+          },
+          "before_last_day": {
+            "format": "date",
+            "title": "Before Last Day",
+            "type": "string"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "first_day",
+          "last_day",
+          "before_first_day",
+          "before_last_day",
+          "time_zone",
+          "data_realm",
+          "rows"
+        ],
+        "title": "CommercialCompareOut",
+        "type": "object"
+      },
       "CommercialOut": {
         "properties": {
           "ai_cost": {
@@ -12778,6 +12977,84 @@
           }
         },
         "title": "CompanyProfileContent",
+        "type": "object"
+      },
+      "CompareRowOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the move is the figure's better direction; null for spend.",
+            "title": "Better"
+          },
+          "change": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent change, calculated; unavailable with why."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "key": {
+            "description": "spend:<cur>, sales:<cur>, orders:<cur>, ai:<cur>, mer, cac, contribution or roas:<model>.",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "spend",
+              "sales",
+              "orders",
+              "ai",
+              "mer",
+              "cac",
+              "contribution",
+              "roas"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "movement": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "unknown"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "currency",
+          "now",
+          "before",
+          "change",
+          "movement",
+          "better"
+        ],
+        "title": "CompareRowOut",
         "type": "object"
       },
       "CompetitorIn": {
@@ -20572,6 +20849,316 @@
         "type": "object"
       },
       "JsonValue": {},
+      "KitIdeaOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "included": {
+            "description": "Approving the month plan accepts this idea.",
+            "title": "Included",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "topic",
+          "description",
+          "status",
+          "included",
+          "issues",
+          "warnings",
+          "opportunity_id"
+        ],
+        "title": "KitIdeaOut",
+        "type": "object"
+      },
+      "KitIdeasOut": {
+        "properties": {
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/KitIdeaOut"
+            },
+            "title": "Ideas",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "analysing",
+              "answered",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggestion_id": {
+            "format": "uuid",
+            "title": "Suggestion Id",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "suggestion_id",
+          "status",
+          "summary",
+          "ideas"
+        ],
+        "title": "KitIdeasOut",
+        "type": "object"
+      },
+      "KitOutcomeOut": {
+        "properties": {
+          "entries_created": {
+            "title": "Entries Created",
+            "type": "integer"
+          },
+          "ideas_accepted": {
+            "title": "Ideas Accepted",
+            "type": "integer"
+          },
+          "strategy_approved": {
+            "title": "Strategy Approved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ideas_accepted",
+          "strategy_approved",
+          "entries_created"
+        ],
+        "title": "KitOutcomeOut",
+        "type": "object"
+      },
+      "KitPlanOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "drafting",
+              "escalated",
+              "proposed",
+              "applied",
+              "rejected",
+              "refused",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "reason",
+          "items"
+        ],
+        "title": "KitPlanOut",
+        "type": "object"
+      },
+      "KitStepOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the step went or why it did not run.",
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "running",
+              "done",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "note"
+        ],
+        "title": "KitStepOut",
+        "type": "object"
+      },
+      "KitStepsOut": {
+        "properties": {
+          "calendar": {
+            "$ref": "#/components/schemas/KitStepOut"
+          },
+          "ideas": {
+            "$ref": "#/components/schemas/KitStepOut"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/KitStepOut"
+          }
+        },
+        "required": [
+          "ideas",
+          "strategy",
+          "calendar"
+        ],
+        "title": "KitStepsOut",
+        "type": "object"
+      },
+      "KitStrategyOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "pillars": {
+            "items": {
+              "$ref": "#/components/schemas/PillarOut"
+            },
+            "title": "Pillars",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "status",
+          "title",
+          "summary",
+          "period_start",
+          "period_end",
+          "pillars"
+        ],
+        "title": "KitStrategyOut",
+        "type": "object"
+      },
       "KpiOut": {
         "properties": {
           "category": {
@@ -23413,6 +24000,240 @@
           "transcript"
         ],
         "title": "ModelCallOut",
+        "type": "object"
+      },
+      "MonthKitDecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "MonthKitDecisionIn",
+        "type": "object"
+      },
+      "MonthKitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "entries_wanted": {
+            "default": 12,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Entries Wanted",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Any day of the month to plan; this month or later.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "objective_id": {
+            "description": "The active goal the month leads with.",
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "objective_id"
+        ],
+        "title": "MonthKitIn",
+        "type": "object"
+      },
+      "MonthKitOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "entries_wanted": {
+            "title": "Entries Wanted",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ideas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitIdeasOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "needs_strategy_approval": {
+            "description": "Approving also approves a strategy, so it needs strategy.approve.",
+            "title": "Needs Strategy Approval",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "objective_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Name"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the decision did."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitPlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the month plan failed.",
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "working",
+              "ready",
+              "applied",
+              "rejected",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/KitStepsOut"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitStrategyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "objective_id",
+          "objective_name",
+          "entries_wanted",
+          "status",
+          "steps",
+          "ideas",
+          "strategy",
+          "plan",
+          "needs_strategy_approval",
+          "reason",
+          "requested_by",
+          "decided_by",
+          "decided_at",
+          "note",
+          "outcome",
+          "data_realm",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MonthKitOut",
         "type": "object"
       },
       "MonthlyPlanDecisionIn": {
@@ -26330,6 +27151,183 @@
           "end"
         ],
         "title": "OutsideHours",
+        "type": "object"
+      },
+      "OverviewItemOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The ``days`` full days before them."
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the move is the KPI's better direction, False when worse.",
+            "title": "Better"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "change": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent change, calculated; unavailable with why."
+          },
+          "days_with_data": {
+            "description": "Days of the last period the readings cover.",
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "direction": {
+            "enum": [
+              "higher_is_better",
+              "lower_is_better"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "movement": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "unknown"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The last ``days`` full days."
+          },
+          "targeted": {
+            "description": "An active objective of the brand targets this KPI.",
+            "title": "Targeted",
+            "type": "boolean"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kpi",
+          "version",
+          "name",
+          "category",
+          "unit",
+          "direction",
+          "targeted",
+          "now",
+          "before",
+          "change",
+          "movement",
+          "better",
+          "days_with_data"
+        ],
+        "title": "OverviewItemOut",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "description": "A brand's key numbers against the period before (method ``overview@1``).",
+        "properties": {
+          "before_first_day": {
+            "format": "date",
+            "title": "Before First Day",
+            "type": "string"
+          },
+          "before_last_day": {
+            "format": "date",
+            "title": "Before Last Day",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "last_day": {
+            "description": "Included: yesterday in the brand's time zone.",
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "on_money_page": {
+            "description": "Objective KPIs worked out from orders and spend, shown on the Money page.",
+            "items": {
+              "type": "string"
+            },
+            "title": "On Money Page",
+            "type": "array"
+          },
+          "realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "days",
+          "first_day",
+          "last_day",
+          "before_first_day",
+          "before_last_day",
+          "time_zone",
+          "realm",
+          "items",
+          "on_money_page",
+          "notes"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "PageAccountOut": {
@@ -61059,6 +62057,229 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns": {
+      "get": {
+        "description": "Per campaign and currency: ad spend, sales credited under one attribution model,\nreturn on ad spend and profit after ad spend (credited margin less spend), each a\nMetricValue; unavailable with the reason when it cannot be said.",
+        "operationId": "commercial_campaigns_api_v1_orgs__org_id__brands__brand_id__commercial_campaigns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in the window: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in the window: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "default": "last_touch",
+              "enum": [
+                "first_touch",
+                "last_touch",
+                "linear"
+              ],
+              "title": "Model",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignMoneyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commercial Campaigns",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare": {
+      "get": {
+        "description": "The money summary for the window and the same number of days just before it, figure\nby figure, with the change in percent. Per currency, never converted; a figure missing\nin one window is unavailable there, never zero.",
+        "operationId": "commercial_compare_api_v1_orgs__org_id__brands__brand_id__commercial_compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in each window: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in each window: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommercialCompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commercial Compare",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
       "get": {
         "operationId": "list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get",
@@ -72000,6 +73221,111 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview": {
+      "get": {
+        "description": "The KPIs the brand's active objectives target, then common ones that have data, up\nto eight, each for the last ``days`` full days and the ``days`` before, with the change\nin percent. Read-only: nothing is stored. A value the data cannot support is\nunavailable with the reason, never zero.",
+        "operationId": "overview_api_v1_orgs__org_id__brands__brand_id__measurement_overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in each period: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in each period: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo",
+                "test"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports": {
       "get": {
         "operationId": "list_reports_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_get",
@@ -72940,6 +74266,393 @@
         "summary": "List Run Observations",
         "tags": [
           "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits": {
+      "get": {
+        "description": "The brand's one-click month plans, newest first (the latest 30).",
+        "operationId": "list_kits_api_v1_orgs__org_id__brands__brand_id__month_kits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonthKitOut"
+                  },
+                  "title": "Response List Kits Api V1 Orgs  Org Id  Brands  Brand Id  Month Kits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Kits",
+        "tags": [
+          "calendar"
+        ]
+      },
+      "post": {
+        "description": "Plan a month around one goal. The ideas, a strategy and the calendar are drafted in\nthe background; nothing is used until the month plan is approved. 409 ``kit_in_progress``\nwhile one for the month is being drafted or waits for approval, 409 ``plan_in_progress``\nwhile a monthly plan for the month is being drafted.",
+        "operationId": "request_kit_api_v1_orgs__org_id__brands__brand_id__month_kits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonthKitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}": {
+      "get": {
+        "operationId": "get_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/approve": {
+      "post": {
+        "description": "One approval in your name: the ideas become accepted ideas, the strategy is approved\nand the plan's valid entries go on the calendar, each checked again. Only for a month\nplan that is ready.",
+        "operationId": "approve_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MonthKitDecisionIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Kit",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/reject": {
+      "post": {
+        "description": "Turn the whole month plan down: nothing reaches the calendar, the ideas are rejected\nand the strategy goes back to a draft.",
+        "operationId": "reject_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Kit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MonthKitDecisionIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Kit",
+        "tags": [
+          "calendar"
         ]
       }
     },

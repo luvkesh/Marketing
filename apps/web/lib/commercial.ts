@@ -40,8 +40,14 @@ export function symbolOf(currency: string, locale = "en-IN"): string {
   return part?.value ?? currency;
 }
 
-/** The plain labels, in the window's one currency (₹ when there is none to go by). */
-export function labels(c: Pick<Commercial, "currencies">): {
+/**
+ * The plain labels, in the window's one currency. With none to go by (no spend or sales
+ * yet, or more than one currency) they use ``fallback``, the organization's own currency.
+ */
+export function labels(
+  c: Pick<Commercial, "currencies">,
+  fallback = "INR",
+): {
   roas: string;
   mer: string;
   cac: string;
@@ -49,7 +55,7 @@ export function labels(c: Pick<Commercial, "currencies">): {
   ai: string;
   contribution: string;
 } {
-  const sign = symbolOf(c.currencies.length === 1 ? c.currencies[0]! : "INR");
+  const sign = symbolOf(c.currencies.length === 1 ? c.currencies[0]! : fallback);
   return {
     roas: `Sales for every ${sign}1 spent on ads`,
     mer: `Sales for every ${sign}1 of all marketing`,

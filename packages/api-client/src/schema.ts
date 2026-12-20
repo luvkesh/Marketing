@@ -2541,6 +2541,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commercial Campaigns
+         * @description Per campaign and currency: ad spend, sales credited under one attribution model,
+         *     return on ad spend and profit after ad spend (credited margin less spend), each a
+         *     MetricValue; unavailable with the reason when it cannot be said.
+         */
+        get: operations["commercial_campaigns_api_v1_orgs__org_id__brands__brand_id__commercial_campaigns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commercial Compare
+         * @description The money summary for the window and the same number of days just before it, figure
+         *     by figure, with the change in percent. Per currency, never converted; a figure missing
+         *     in one window is unavailable there, never zero.
+         */
+        get: operations["commercial_compare_api_v1_orgs__org_id__brands__brand_id__commercial_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
         parameters: {
             query?: never;
@@ -4813,6 +4857,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description The KPIs the brand's active objectives target, then common ones that have data, up
+         *     to eight, each for the last ``days`` full days and the ``days`` before, with the change
+         *     in percent. Read-only: nothing is stored. A value the data cannot support is
+         *     unavailable with the reason, never zero.
+         */
+        get: operations["overview_api_v1_orgs__org_id__brands__brand_id__measurement_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports": {
         parameters: {
             query?: never;
@@ -4953,6 +5020,93 @@ export interface paths {
         get: operations["list_run_observations_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs__run_id__observations_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Kits
+         * @description The brand's one-click month plans, newest first (the latest 30).
+         */
+        get: operations["list_kits_api_v1_orgs__org_id__brands__brand_id__month_kits_get"];
+        put?: never;
+        /**
+         * Request Kit
+         * @description Plan a month around one goal. The ideas, a strategy and the calendar are drafted in
+         *     the background; nothing is used until the month plan is approved. 409 ``kit_in_progress``
+         *     while one for the month is being drafted or waits for approval, 409 ``plan_in_progress``
+         *     while a monthly plan for the month is being drafted.
+         */
+        post: operations["request_kit_api_v1_orgs__org_id__brands__brand_id__month_kits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kit */
+        get: operations["get_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Kit
+         * @description One approval in your name: the ideas become accepted ideas, the strategy is approved
+         *     and the plan's valid entries go on the calendar, each checked again. Only for a month
+         *     plan that is ready.
+         */
+        post: operations["approve_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/month-kits/{kit_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Kit
+         * @description Turn the whole month plan down: nothing reaches the calendar, the ideas are rejected
+         *     and the strategy goes back to a draft.
+         */
+        post: operations["reject_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13352,6 +13506,69 @@ export interface components {
              */
             status: "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
         };
+        /** CampaignMoneyLineOut */
+        CampaignMoneyLineOut: {
+            /**
+             * Campaign Id
+             * @description Null: ads that belong to no campaign.
+             */
+            campaign_id: string | null;
+            /**
+             * Channels
+             * @description Ad channels that spent for it.
+             */
+            channels: string[];
+            /** Currency */
+            currency: string;
+            /** Name */
+            name: string;
+            /**
+             * Orders
+             * @description Orders credited in part or whole.
+             */
+            orders: number;
+            /** @description Credited margin less ad spend. */
+            profit: components["schemas"]["MetricValue"];
+            roas: components["schemas"]["MetricValue"];
+            /** @description Sales credited by the attribution model. */
+            sales: components["schemas"]["MetricValue"];
+            spend: components["schemas"]["MetricValue"];
+        };
+        /** CampaignMoneyOut */
+        CampaignMoneyOut: {
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /** Days */
+            days: number;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Lines */
+            lines: components["schemas"]["CampaignMoneyLineOut"][];
+            /** Lookback Days */
+            lookback_days: number;
+            /** Method */
+            method: string;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "first_touch" | "last_touch" | "linear";
+            /** Notes */
+            notes: string[];
+            /** Time Zone */
+            time_zone: string;
+        };
         /** CampaignMoveIn */
         CampaignMoveIn: {
             /**
@@ -14106,6 +14323,40 @@ export interface components {
             /** New */
             new: number;
         };
+        /** CommercialCompareOut */
+        CommercialCompareOut: {
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /** Days */
+            days: number;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Rows */
+            rows: components["schemas"]["CompareRowOut"][];
+            /** Time Zone */
+            time_zone: string;
+        };
         /** CommercialOut */
         CommercialOut: {
             /**
@@ -14712,6 +14963,35 @@ export interface components {
              * @default []
              */
             weaknesses: string[];
+        };
+        /** CompareRowOut */
+        CompareRowOut: {
+            before: components["schemas"]["MetricValue"];
+            /**
+             * Better
+             * @description True when the move is the figure's better direction; null for spend.
+             */
+            better: boolean | null;
+            /** @description Percent change, calculated; unavailable with why. */
+            change: components["schemas"]["MetricValue"];
+            /** Currency */
+            currency: string | null;
+            /**
+             * Key
+             * @description spend:<cur>, sales:<cur>, orders:<cur>, ai:<cur>, mer, cac, contribution or roas:<model>.
+             */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "spend" | "sales" | "orders" | "ai" | "mer" | "cac" | "contribution" | "roas";
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            now: components["schemas"]["MetricValue"];
         };
         /** CompetitorIn */
         CompetitorIn: {
@@ -17834,6 +18114,126 @@ export interface components {
             refunds_added: number;
         };
         JsonValue: unknown;
+        /** KitIdeaOut */
+        KitIdeaOut: {
+            /** Description */
+            description: string;
+            /**
+             * Included
+             * @description Approving the month plan accepts this idea.
+             */
+            included: boolean;
+            /** Index */
+            index: number;
+            /** Issues */
+            issues: string[];
+            /** Opportunity Id */
+            opportunity_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected";
+            /** Topic */
+            topic: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** KitIdeasOut */
+        KitIdeasOut: {
+            /** Ideas */
+            ideas: components["schemas"]["KitIdeaOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
+            /**
+             * Suggestion Id
+             * Format: uuid
+             */
+            suggestion_id: string;
+            /** Summary */
+            summary: string | null;
+        };
+        /** KitOutcomeOut */
+        KitOutcomeOut: {
+            /** Entries Created */
+            entries_created: number;
+            /** Ideas Accepted */
+            ideas_accepted: number;
+            /** Strategy Approved */
+            strategy_approved: boolean;
+        };
+        /** KitPlanOut */
+        KitPlanOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PlannedItemOut"][];
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "drafting" | "escalated" | "proposed" | "applied" | "rejected" | "refused" | "failed";
+            /** Summary */
+            summary: string | null;
+        };
+        /** KitStepOut */
+        KitStepOut: {
+            /**
+             * Note
+             * @description How the step went or why it did not run.
+             */
+            note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "running" | "done" | "skipped" | "failed";
+        };
+        /** KitStepsOut */
+        KitStepsOut: {
+            calendar: components["schemas"]["KitStepOut"];
+            ideas: components["schemas"]["KitStepOut"];
+            strategy: components["schemas"]["KitStepOut"];
+        };
+        /** KitStrategyOut */
+        KitStrategyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Pillars */
+            pillars: components["schemas"]["PillarOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "superseded";
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
         /** KpiOut */
         KpiOut: {
             /** Category */
@@ -18896,6 +19296,97 @@ export interface components {
             task_type: string;
             /** @description None when transcripts are withheld from the caller or were not stored. */
             transcript: components["schemas"]["TranscriptOut"] | null;
+        };
+        /** MonthKitDecisionIn */
+        MonthKitDecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** MonthKitIn */
+        MonthKitIn: {
+            /**
+             * Entries Wanted
+             * @default 12
+             */
+            entries_wanted: number;
+            /**
+             * Month
+             * Format: date
+             * @description Any day of the month to plan; this month or later.
+             */
+            month: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             * @description The active goal the month leads with.
+             */
+            objective_id: string;
+        };
+        /** MonthKitOut */
+        MonthKitOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Entries Wanted */
+            entries_wanted: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            ideas: components["schemas"]["KitIdeasOut"] | null;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /**
+             * Needs Strategy Approval
+             * @description Approving also approves a strategy, so it needs strategy.approve.
+             */
+            needs_strategy_approval: boolean;
+            /** Note */
+            note: string | null;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /** Objective Name */
+            objective_name: string | null;
+            /** @description What the decision did. */
+            outcome: components["schemas"]["KitOutcomeOut"] | null;
+            plan: components["schemas"]["KitPlanOut"] | null;
+            /**
+             * Reason
+             * @description Why the month plan failed.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "working" | "ready" | "applied" | "rejected" | "failed";
+            steps: components["schemas"]["KitStepsOut"];
+            strategy: components["schemas"]["KitStrategyOut"] | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** MonthlyPlanDecisionIn */
         MonthlyPlanDecisionIn: {
@@ -19979,6 +20470,97 @@ export interface components {
             start: string;
             /** Timezone */
             timezone: string;
+        };
+        /** OverviewItemOut */
+        OverviewItemOut: {
+            /** @description The ``days`` full days before them. */
+            before: components["schemas"]["MetricValue"];
+            /**
+             * Better
+             * @description True when the move is the KPI's better direction, False when worse.
+             */
+            better: boolean | null;
+            /** Category */
+            category: string;
+            /** @description Percent change, calculated; unavailable with why. */
+            change: components["schemas"]["MetricValue"];
+            /**
+             * Days With Data
+             * @description Days of the last period the readings cover.
+             */
+            days_with_data: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "higher_is_better" | "lower_is_better";
+            /** Kpi */
+            kpi: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            /** Name */
+            name: string;
+            /** @description The last ``days`` full days. */
+            now: components["schemas"]["MetricValue"];
+            /**
+             * Targeted
+             * @description An active objective of the brand targets this KPI.
+             */
+            targeted: boolean;
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * OverviewOut
+         * @description A brand's key numbers against the period before (method ``overview@1``).
+         */
+        OverviewOut: {
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /** Days */
+            days: number;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Items */
+            items: components["schemas"]["OverviewItemOut"][];
+            /**
+             * Last Day
+             * Format: date
+             * @description Included: yesterday in the brand's time zone.
+             */
+            last_day: string;
+            /** Method */
+            method: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * On Money Page
+             * @description Objective KPIs worked out from orders and spend, shown on the Money page.
+             */
+            on_money_page: string[];
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /** Time Zone */
+            time_zone: string;
         };
         /** PageAccountOut */
         PageAccountOut: {
@@ -34630,6 +35212,83 @@ export interface operations {
             };
         };
     };
+    commercial_campaigns_api_v1_orgs__org_id__brands__brand_id__commercial_campaigns_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in the window: 7, 30 or 90. */
+                days?: number;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+                model?: "first_touch" | "last_touch" | "linear";
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMoneyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commercial_compare_api_v1_orgs__org_id__brands__brand_id__commercial_compare_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each window: 7, 30 or 90. */
+                days?: number;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialCompareOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get: {
         parameters: {
             query?: {
@@ -39676,6 +40335,44 @@ export interface operations {
             };
         };
     };
+    overview_api_v1_orgs__org_id__brands__brand_id__measurement_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each period: 7, 30 or 90. */
+                days?: number;
+                realm?: "live" | "demo" | "test";
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_reports_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_get: {
         parameters: {
             query?: {
@@ -40089,6 +40786,183 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kits_api_v1_orgs__org_id__brands__brand_id__month_kits_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthKitOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_kit_api_v1_orgs__org_id__brands__brand_id__month_kits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthKitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthKitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kit_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthKitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kit_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MonthKitDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthKitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_kit_api_v1_orgs__org_id__brands__brand_id__month_kits__kit_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kit_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MonthKitDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthKitOut"];
                 };
             };
             /** @description Validation Error */

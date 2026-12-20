@@ -233,3 +233,36 @@ async def by_channel(
         ChannelSpend(channel, currency, int(c), int(e), int(days), int(open_days))
         for channel, currency, c, e, days, open_days in rows
     ]
+
+
+@dataclass(frozen=True)
+class PlatformCampaignSpend:
+    integration_account_id: UUID
+    campaign_ref: str
+    channel: str
+    currency: str
+    confirmed_minor: int
+    estimated_minor: int
+
+
+async def by_platform_campaign(
+    session: AsyncSession, brand_id: UUID, first: date, last: date, *, realm: str
+) -> list[PlatformCampaignSpend]:
+    """Spend per ad account, platform campaign and currency on the days ``first``..``last``
+    (inclusive) in one realm, for joining to our campaigns. Absent when nothing was
+    recorded (missing is not zero)."""
+    s = SpendRecord
+    confirmed = func.sum(case((s.kind == "confirmed", s.amount_minor), else_=0))
+    estimated = func.sum(case((s.kind == "confirmed", 0), else_=s.amount_minor))
+    rows = await session.execute(
+        select(
+            s.integration_account_id, s.campaign_ref, s.channel, s.currency, confirmed, estimated
+        )
+        .where(s.brand_id == brand_id, s.data_realm == realm, s.day >= first, s.day <= last)
+        .group_by(s.integration_account_id, s.campaign_ref, s.channel, s.currency)
+        .order_by(s.currency, s.channel, s.campaign_ref)
+    )
+    return [
+        PlatformCampaignSpend(account, ref, channel, currency, int(c), int(e))
+        for account, ref, channel, currency, c, e in rows
+    ]

@@ -3,6 +3,7 @@ APIs; all of that is in activities (CLAUDE.md coding standards)."""
 
 import asyncio
 import contextlib
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from uuid import UUID
 
@@ -44,6 +45,7 @@ with workflow.unsafe.imports_passed_through():
         GraphActivities,
         ListingUpdateActivities,
         ListingUpdateCheckActivities,
+        MonthKitActivities,
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
         ProfileDraftActivities,
@@ -133,6 +135,9 @@ with workflow.unsafe.imports_passed_through():
         GraphRequest,
         GraphStep,
         ListingUpdateRequest,
+        MonthKitReport,
+        MonthKitRunRequest,
+        MonthKitStep,
         MonthlyPlanReport,
         MonthlyPlanRunRequest,
         MonthlyPlanStep,
@@ -1035,6 +1040,67 @@ class OpportunitySuggestionWorkflow:
         return OpportunitySuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
         )
+
+
+KIT_FAILED = "Planning the month failed. Please ask again."
+
+
+@workflow.defn(name="MonthKit")
+class MonthKitWorkflow:
+    """Plans a month in one go (month_kit.py, backlog 3.4.4), started by the outbox relay
+    under ``request.workflow_id``: the kit's idea request runs as an ``OpportunitySuggestion``,
+    the CMO strategist drafts a strategy, and the kit's plan runs as a ``MonthlyPlan``, each
+    under its own rules. A part that fails never stops the parts after it; the kit ends ready
+    for one approval, or failed when nothing waits."""
+
+    @workflow.run
+    async def run(self, request: MonthKitRunRequest) -> MonthKitReport:
+        try:
+            step = await self._step(MonthKitActivities.prepare, request)
+            if step.status == "working":
+                if step.suggestion_id is not None:
+                    ideas = OpportunitySuggestionRunRequest(
+                        org_id=request.org_id, suggestion_id=step.suggestion_id
+                    )
+                    with contextlib.suppress(ChildWorkflowError):
+                        await workflow.execute_child_workflow(
+                            OpportunitySuggestionWorkflow.run, ideas, id=ideas.workflow_id
+                        )
+                step = await self._step(MonthKitActivities.strategy, request)
+                if step.task_id is not None:
+                    with contextlib.suppress(ChildWorkflowError):
+                        await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    MonthKitActivities.calendar,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+                if step.plan_id is not None:
+                    plan = MonthlyPlanRunRequest(org_id=request.org_id, plan_id=step.plan_id)
+                    with contextlib.suppress(ChildWorkflowError):
+                        await workflow.execute_child_workflow(
+                            MonthlyPlanWorkflow.run, plan, id=plan.workflow_id
+                        )
+                step = await self._step(MonthKitActivities.finish, request)
+        except ActivityError:
+            step = await workflow.execute_activity_method(
+                MonthKitActivities.fail,
+                args=[request, KIT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return MonthKitReport(kit_id=request.kit_id, status=step.status, reason=step.reason)
+
+    @staticmethod
+    async def _step(
+        activity: Callable[[MonthKitActivities, MonthKitRunRequest], Awaitable[MonthKitStep]],
+        request: MonthKitRunRequest,
+    ) -> MonthKitStep:
+        step: MonthKitStep = await workflow.execute_activity_method(
+            activity, request, start_to_close_timeout=DB_TIMEOUT, retry_policy=DB_RETRY
+        )
+        return step
 
 
 TRIAGE_FAILED = "The comment sorting workflow failed. Ask for suggestions again."

@@ -3,13 +3,23 @@ import "./landing.css";
 import { InlineAlert } from "@mos/ui";
 import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ControlArt, FeatureArt, Icon3D } from "@/components/landing-art";
+import { Icon3D } from "@/components/landing-art";
+import { ControlDemo, FeatureDemo } from "@/components/landing-demos";
+import {
+  Chapter,
+  ChannelStrip,
+  PowersGrid,
+  Saying,
+  StepsSection,
+  TeamBand,
+  VersusSection,
+} from "@/components/landing-showcase";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
+import { LandingVideo } from "@/components/landing-video";
 import { readSession } from "@/lib/auth";
 import { preferences } from "@/lib/preferences-server";
 import {
@@ -91,8 +101,11 @@ export default async function Landing({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
           <nav aria-label="Main" className="hidden items-center gap-8 text-sm md:flex">
+            <a href="#team" className="sg-link">
+              AI team
+            </a>
             <a href="#product" className="sg-link">
-              Product
+              Features
             </a>
             <a href="#control" className="sg-link">
               Control
@@ -113,7 +126,7 @@ export default async function Landing({
         </div>
       </header>
 
-      <main id="main">
+      <main id="main" className="sg-sky sg-sky-page">
         {error ? (
           <div className="mx-auto mt-6 max-w-6xl px-5">
             <InlineAlert tone="danger" title="Sign-in did not complete">
@@ -158,21 +171,11 @@ export default async function Landing({
           </div>
 
           <div className="mx-auto mt-20 max-w-5xl md:mt-24">
-            <div className="sg-shot">
-              <Image
-                src="/landing/setup-goals.webp"
-                alt="Super Grow OS guided setup: choosing marketing goals such as more sales, more enquiries and showing up in Google search"
-                width={2000}
-                height={1406}
-                unoptimized
-                loading="eager"
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 1024px, 100vw"
-                className="h-auto w-full"
-              />
-            </div>
+            <LandingVideo />
           </div>
         </section>
+
+        <ChannelStrip />
 
         <section aria-labelledby="pain-title" className="mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
           <h2 id="pain-title" className="sg-title text-4xl font-semibold md:text-5xl">
@@ -196,33 +199,30 @@ export default async function Landing({
           </p>
         </section>
 
-        <section id="product" aria-label="What it does" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <div className="flex flex-col gap-24 md:gap-32">
+        <TeamBand />
+
+        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-4xl text-center">
+            <p className="sg-eyebrow">What it does</p>
+            <h2 id="product-title" className="sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
+              Five jobs. <span className="sg-gradient">Done for you.</span>
+            </h2>
+            <Saying />
+          </div>
+          <div className="mt-24 flex flex-col gap-32 md:mt-32 md:gap-48">
             {FEATURES.map((f, i) => (
-              <article
-                key={f.title}
-                id={`feature-${f.art}`}
-                className={`flex flex-col items-center gap-10 md:gap-16 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
-              >
-                <div className="md:w-[44%]">
-                  <p className="sg-eyebrow">{f.eyebrow}</p>
-                  <h2 className="sg-title mt-3 text-4xl font-semibold lg:text-5xl">{f.title}</h2>
-                  <p className="sg-muted mt-5 text-lg leading-relaxed">{f.body}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {f.chips.map((c) => (
-                      <li key={c} className="sg-chip">
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="w-full md:w-[56%]">
-                  <FeatureArt art={f.art} icon={f.icon} />
-                </div>
-              </article>
+              <Chapter key={f.title} index={i} feature={f}>
+                <FeatureDemo art={f.art} />
+              </Chapter>
             ))}
           </div>
+          </div>
         </section>
+
+        <PowersGrid />
+
+        <VersusSection />
 
         <section id="control" aria-labelledby="control-title" className="sg-band px-5 py-24 md:py-32">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
@@ -243,10 +243,12 @@ export default async function Landing({
               </ul>
             </div>
             <div className="w-full md:w-[56%]">
-              <ControlArt />
+              <ControlDemo />
             </div>
           </div>
         </section>
+
+        <StepsSection signIn={SIGN_IN} />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">

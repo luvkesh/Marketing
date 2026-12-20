@@ -8202,6 +8202,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sales Assistant */
+        get: operations["get_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_get"];
+        /**
+         * Set Sales Assistant
+         * @description Turn the assistant on or off. Refused while it has not passed its evaluation
+         *     (``assistant_not_ready``) or the catalog is empty (``no_products``).
+         */
+        put: operations["set_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sales Assistant Answers
+         * @description What the assistant did with each message, newest first (at most 200).
+         */
+        get: operations["list_sales_assistant_answers_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_answers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts": {
         parameters: {
             query?: never;
@@ -22817,6 +22859,100 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** SalesAssistantAnswerOut */
+        SalesAssistantAnswerOut: {
+            /** Agent Ref */
+            agent_ref: string | null;
+            /**
+             * Answer
+             * @description The assistant's words, sent or not.
+             */
+            answer: string | null;
+            /**
+             * Comment Id
+             * Format: uuid
+             */
+            comment_id: string;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Handoff Code */
+            handoff_code: ("assistant_asked" | "intent" | "not_confident" | "always_human" | "no_product" | "invalid_answer") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intent */
+            intent: string | null;
+            /**
+             * Product Refs
+             * @description SKUs of the products the answer rests on.
+             */
+            product_refs: string[];
+            /**
+             * Reason
+             * @description Why a person answers, or why nothing was done.
+             */
+            reason: string | null;
+            /**
+             * Reply Id
+             * @description The reply asked of the Action Gateway, if any.
+             */
+            reply_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "answering" | "replied" | "drafted" | "handed_off" | "skipped" | "failed";
+        };
+        /** SalesAssistantIn */
+        SalesAssistantIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** SalesAssistantOut */
+        SalesAssistantOut: {
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Level
+             * @description The brand's autonomy level for WhatsApp replies (1 to 5).
+             */
+            level: number;
+            /**
+             * Products
+             * @description Active products in the catalog it answers from.
+             */
+            products: number;
+            /**
+             * Ready
+             * @description The assistant passed its evaluation; it cannot be turned on before.
+             */
+            ready: boolean;
+            /**
+             * Sends Alone
+             * @description At this level a routine answer goes out without a person.
+             */
+            sends_alone: boolean;
+            /**
+             * Waiting
+             * @description Messages it is reading now.
+             */
+            waiting: number;
         };
         /** SalesImportIn */
         SalesImportIn: {
@@ -46276,6 +46412,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAssistantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_sales_assistant_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesAssistantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAssistantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sales_assistant_answers_api_v1_orgs__org_id__brands__brand_id__whatsapp_assistant_answers_get: {
+        parameters: {
+            query?: {
+                comment_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAssistantAnswerOut"][];
                 };
             };
             /** @description Validation Error */

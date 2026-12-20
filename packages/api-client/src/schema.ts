@@ -5264,6 +5264,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/drops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drops
+         * @description The key numbers (as on the results overview) that moved their worse way by at least
+         *     ten percent against the period before, goals first, then the worst; and the new
+         *     unusual days in the period that went the worse way.
+         */
+        get: operations["list_drops_api_v1_orgs__org_id__brands__brand_id__measurement_drops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/drops/{kpi}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diagnose Drop
+         * @description One number opened: now and before, the same number per channel (worst first), data
+         *     checks (fewer days with readings, late sources), its unusual days, and suggested fixes,
+         *     each a page where a person does the work. Fixes are places to start, not a cause.
+         */
+        get: operations["diagnose_drop_api_v1_orgs__org_id__brands__brand_id__measurement_drops__kpi__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/overview": {
         parameters: {
             query?: never;
@@ -8853,6 +8897,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Stock
+         * @description Copies the item's file into the brand's library as a new asset with its licence
+         *     (201; the version is ``verifying`` until its checks finish), or returns the brand's
+         *     earlier copy (``reused``). 404 ``library_off``, ``stock_item_not_found``; 429
+         *     ``library_busy``; 503 ``library_unavailable``; 413 ``file_too_large``; 502
+         *     ``file_host_refused``, ``file_unavailable``, ``stock_file_unusable``.
+         */
+        post: operations["import_stock_api_v1_orgs__org_id__brands__brand_id__stock_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Stock
+         * @description One page of results from one library, or from every library that has ``kind``.
+         *     Only items a business may use commercially and change are listed. 422
+         *     ``query_required``, ``kind_not_offered``; 404 ``library_off``.
+         */
+        get: operations["search_stock_api_v1_orgs__org_id__brands__brand_id__stock_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/stock/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sources
+         * @description The libraries turned on here, in the order they are shown.
+         */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__stock_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
         parameters: {
             query?: never;
@@ -12313,7 +12423,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "image" | "logo" | "video" | "template";
+            kind: "image" | "logo" | "video" | "template" | "audio";
             /** @description The newest licence recorded. */
             licence: components["schemas"]["AssetLicenceOut"] | null;
             /**
@@ -12440,7 +12550,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "image" | "logo" | "video" | "template";
+            kind: "image" | "logo" | "video" | "template" | "audio";
             /** @description The newest licence recorded. */
             licence: components["schemas"]["AssetLicenceOut"] | null;
             /**
@@ -12568,7 +12678,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "uploaded" | "generated" | "rendered";
+            origin: "uploaded" | "generated" | "rendered" | "stock";
             /** Phash */
             phash: string | null;
             /** Scan Status */
@@ -15092,6 +15202,21 @@ export interface components {
             data_realm: string;
             /** Reviews */
             reviews: number;
+        };
+        /** ChannelOut */
+        ChannelOut: {
+            before: components["schemas"]["MetricValue"];
+            /** Better */
+            better: boolean | null;
+            change: components["schemas"]["MetricValue"];
+            /** Channel */
+            channel: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            now: components["schemas"]["MetricValue"];
         };
         /** ChannelPlanOut */
         ChannelPlanOut: {
@@ -17688,6 +17813,100 @@ export interface components {
             /** Record Id */
             record_id: string | null;
         };
+        /** DiagnosisOut */
+        DiagnosisOut: {
+            before: components["schemas"]["MetricValue"];
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /** Better */
+            better: boolean | null;
+            /** Category */
+            category: string;
+            change: components["schemas"]["MetricValue"];
+            /**
+             * Channel
+             * @description Set when one channel was asked for.
+             */
+            channel: string | null;
+            /**
+             * Channels
+             * @description The same number per channel, worst first.
+             */
+            channels: components["schemas"]["ChannelOut"][];
+            /** Days */
+            days: number;
+            /** Days With Data */
+            days_with_data: number;
+            /** Days With Data Before */
+            days_with_data_before: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "higher_is_better" | "lower_is_better";
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Fixes */
+            fixes: components["schemas"]["FixOut"][];
+            /** Kpi */
+            kpi: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Late Sources */
+            late_sources: components["schemas"]["LateSourceOut"][];
+            /** Method */
+            method: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            now: components["schemas"]["MetricValue"];
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /**
+             * Severity
+             * @description None: it did not drop.
+             */
+            severity: ("big" | "drop") | null;
+            /** Time Zone */
+            time_zone: string;
+            /** Unit */
+            unit: string;
+            /** Unusual Days */
+            unusual_days: components["schemas"]["UnusualOut"][];
+            /** Version */
+            version: number;
+            /** Worst Channel */
+            worst_channel: string | null;
+        };
         /** DocumentLimits */
         DocumentLimits: {
             /** Max Bytes */
@@ -17931,6 +18150,42 @@ export interface components {
             campaign: components["schemas"]["AdCampaignOut"];
             launch: components["schemas"]["AdDecisionOut"];
         };
+        /** DropOut */
+        DropOut: {
+            before: components["schemas"]["MetricValue"];
+            /** Category */
+            category: string;
+            /** @description Percent change, calculated. */
+            change: components["schemas"]["MetricValue"];
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "higher_is_better" | "lower_is_better";
+            /** Kpi */
+            kpi: string;
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "unknown";
+            /** Name */
+            name: string;
+            now: components["schemas"]["MetricValue"];
+            /**
+             * Severity
+             * @description big: worse by 25% or more; drop: by 10%.
+             * @enum {string}
+             */
+            severity: "big" | "drop";
+            /**
+             * Targeted
+             * @description An active objective of the brand targets this KPI.
+             */
+            targeted: boolean;
+            /** Version */
+            version: number;
+        };
         /** DroppedOut */
         DroppedOut: {
             /** Key */
@@ -17942,6 +18197,53 @@ export interface components {
             kind: "destination" | "proposal" | "source_ref";
             /** Reason */
             reason: string;
+        };
+        /** DropsOut */
+        DropsOut: {
+            /**
+             * Before First Day
+             * Format: date
+             */
+            before_first_day: string;
+            /**
+             * Before Last Day
+             * Format: date
+             */
+            before_last_day: string;
+            /** Days */
+            days: number;
+            /** Drops */
+            drops: components["schemas"]["DropOut"][];
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Method */
+            method: string;
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Unusual Days
+             * @description New unusual days in the period that went the KPI's worse way.
+             */
+            unusual_days: components["schemas"]["UnusualOut"][];
         };
         /** EmailCampaignIn */
         EmailCampaignIn: {
@@ -18963,6 +19265,20 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** FixOut */
+        FixOut: {
+            /** Key */
+            key: string;
+            /**
+             * Page
+             * @description The brand page to do it on, relative to the brand's home.
+             */
+            page: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
         /** FloorOut */
         FloorOut: {
             /** Expected */
@@ -19975,6 +20291,20 @@ export interface components {
              * @enum {string}
              */
             main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+        };
+        /** LateSourceOut */
+        LateSourceOut: {
+            /** Channel */
+            channel: string | null;
+            /**
+             * Freshness
+             * @enum {string}
+             */
+            freshness: "stale" | "never_synced";
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Name */
+            name: string;
         };
         /** LaunchIn */
         LaunchIn: {
@@ -28704,6 +29034,131 @@ export interface components {
             /** Template Id */
             template_id: string | null;
         };
+        /** StockImportIn */
+        StockImportIn: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /** Source */
+            source: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** StockImportOut */
+        StockImportOut: {
+            asset: components["schemas"]["AssetOut"];
+            /** Credit */
+            credit: string | null;
+            /** Credit Required */
+            credit_required: boolean | null;
+            /**
+             * Reused
+             * @description The brand already kept this item; nothing was copied.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
+        /**
+         * StockItemOut
+         * @description One result. ``preview_url`` is the library's own address (shown as is, as its
+         *     guidelines ask); keeping the item copies its file into the brand's library.
+         */
+        StockItemOut: {
+            /** Creator */
+            creator: string | null;
+            /** Creator Url */
+            creator_url: string | null;
+            /** Credit */
+            credit: string;
+            /**
+             * Credit Required
+             * @description The licence asks for this credit with the post.
+             */
+            credit_required: boolean;
+            /**
+             * Duration Ms
+             * @description As the library gives it; none when it does not.
+             */
+            duration_ms: number | null;
+            /** Height */
+            height: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /**
+             * Licence
+             * @enum {string}
+             */
+            licence: "pexels" | "unsplash" | "pixabay" | "coverr" | "cc0" | "pdm" | "cc-by";
+            /** Licence Name */
+            licence_name: string;
+            /** Licence Url */
+            licence_url: string;
+            /** Page Url */
+            page_url: string;
+            /** Preview Url */
+            preview_url: string | null;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** StockSearchOut */
+        StockSearchOut: {
+            /** Items */
+            items: components["schemas"]["StockItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "video" | "sound";
+            /** Page */
+            page: number;
+            /** Query */
+            query: string;
+            /** Sources */
+            sources: components["schemas"]["StockSourceStateOut"][];
+        };
+        /** StockSourceOut */
+        StockSourceOut: {
+            /** Home Url */
+            home_url: string;
+            /** Kinds */
+            kinds: ("photo" | "video" | "sound")[];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+        };
+        /** StockSourceStateOut */
+        StockSourceStateOut: {
+            /** Has More */
+            has_more: boolean;
+            /** Label */
+            label: string;
+            /** Retry After Seconds */
+            retry_after_seconds: number | null;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @description busy: rate limited (retry_after_seconds); unavailable: did not answer; refused: our key was not accepted.
+             * @enum {string}
+             */
+            state: "ok" | "busy" | "unavailable" | "refused";
+        };
         /** StopIn */
         StopIn: {
             /** Reason */
@@ -30007,6 +30462,46 @@ export interface components {
             brand: string;
             /** Unsubscribed */
             unsubscribed: boolean;
+        };
+        /** UnusualOut */
+        UnusualOut: {
+            /**
+             * Anomaly Id
+             * Format: uuid
+             */
+            anomaly_id: string;
+            /** Channel */
+            channel: string;
+            /** Currency */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Expected High */
+            expected_high: string;
+            /** Expected Low */
+            expected_low: string;
+            /** Kpi */
+            kpi: string;
+            /** Method */
+            method: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+            /** Version */
+            version: number;
         };
         /** UpcomingOut */
         UpcomingOut: {
@@ -35138,7 +35633,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "active" | "archived";
-                kind?: ("image" | "logo" | "video" | "template") | null;
+                kind?: ("image" | "logo" | "video" | "template" | "audio") | null;
                 q?: string | null;
                 tag?: string | null;
                 licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
@@ -43626,6 +44121,84 @@ export interface operations {
             };
         };
     };
+    list_drops_api_v1_orgs__org_id__brands__brand_id__measurement_drops_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each period: 7, 30 or 90. */
+                days?: number;
+                realm?: "live" | "demo" | "test";
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diagnose_drop_api_v1_orgs__org_id__brands__brand_id__measurement_drops__kpi__get: {
+        parameters: {
+            query?: {
+                /** @description Full days in each period: 7, 30 or 90. */
+                days?: number;
+                realm?: "live" | "demo" | "test";
+                channel?: string | null;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                kpi: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     overview_api_v1_orgs__org_id__brands__brand_id__measurement_overview_get: {
         parameters: {
             query?: {
@@ -51428,6 +52001,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpendCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_stock_api_v1_orgs__org_id__brands__brand_id__stock_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_stock_api_v1_orgs__org_id__brands__brand_id__stock_search_get: {
+        parameters: {
+            query: {
+                kind: "photo" | "video" | "sound";
+                q: string;
+                source?: string | null;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__stock_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSourceOut"][];
                 };
             };
             /** @description Validation Error */

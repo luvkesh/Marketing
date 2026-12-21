@@ -2,155 +2,304 @@ format: 1
 id: academy-facebook
 kind: academy
 title:
-  en: Make Facebook work for a business
-  hi: बिज़नेस के लिए फ़ेसबुक को काम में लाएँ
+  en: "Facebook: what Meta's system predicts, and how to win it"
+  hi: "फ़ेसबुक: मेटा का सिस्टम क्या अंदाज़ा लगाता है, और उसमें कैसे जीतें"
 summary:
-  en: Pages, groups and posts for an audience that is often older and ready to buy.
-  hi: "Page, group और पोस्ट, ऐसे दर्शकों के लिए जो अक्सर उम्र में बड़े हैं और ख़रीदने को तैयार।"
+  en: What Meta's own ranking pages say Facebook predicts before it shows you to a stranger, why same-day Reels and WhatsApp shares matter, the posts that quietly lose reach, and a group that grows without losing trust.
+  hi: मेटा के अपने रैंकिंग पेज बताते हैं कि किसी अजनबी को आपकी पोस्ट दिखाने से पहले फ़ेसबुक क्या अंदाज़ा लगाता है, उसी दिन की रील्स और व्हाट्सऐप शेयर क्यों मायने रखते हैं, कौन सी पोस्ट चुपचाप पहुँच खोती हैं, और ऐसा ग्रुप जो भरोसा खोए बिना बढ़े।
 languages: [en, hi]
 fixture: demo-business
 music: upbeat
 narrator: bella
 icon: "brand:facebook"
+sources:
+  - { title: "Facebook Feed Recommendations AI system (Meta Transparency Center, system card, read 2026-12-21)", url: "https://transparency.meta.com/features/explaining-ranking/fb-feed-recommendations/" }
+  - { title: "Facebook Feed AI system (Meta Transparency Center, system card, read 2026-12-21)", url: "https://transparency.meta.com/features/explaining-ranking/fb-feed" }
+  - { title: "Facebook Reels AI system (Meta Transparency Center, system card, read 2026-12-21)", url: "https://transparency.meta.com/features/explaining-ranking/fb-reels/" }
+  - { title: "Making it easier to create videos on Facebook: all videos shared as reels (Meta, 17 June 2025)", url: "https://about.fb.com/news/2025/06/making-it-easier-create-videos-facebook/" }
+  - { title: "2026: AI drives performance, Q4 2025 results (Meta, January 2026)", url: "https://about.fb.com/news/2026/01/2026-ai-drives-performance/" }
+  - { title: "Engagement bait (Meta Content Distribution Guidelines, read 2026-12-21)", url: "https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/" }
+  - { title: "Fighting engagement bait on Facebook (Meta Newsroom, 18 December 2017, updated 2019)", url: "https://about.fb.com/news/2017/12/news-feed-fyi-fighting-engagement-bait-on-facebook/" }
+  - { title: "Combating unoriginal content on Facebook (Facebook for Creators, 14 July 2025)", url: "https://creators.facebook.com/blog/combating-unoriginal-content" }
+  - { title: "Group admins can switch a private group to public (Meta, 3 November 2025)", url: "https://about.fb.com/news/2025/11/facebook-update-group-admins-flexibility-protecting-member-privacy/" }
 
 chapters:
-  - id: why-facebook
-    title: { en: Why Facebook still matters, hi: फ़ेसबुक आज भी क्यों मायने रखता है }
+  - id: what-it-predicts
+    title: { en: What Facebook predicts, hi: फ़ेसबुक क्या अंदाज़ा लगाता है }
     scenes:
-      - id: who
-        type: card
-        card:
-          title: { en: Who you meet on Facebook, hi: फ़ेसबुक पर आप किनसे मिलते हैं }
-          points:
-            - { en: "Often an older audience", hi: "अक्सर उम्र में बड़े लोग", line: 0 }
-            - { en: "Families planning together", hi: "साथ मिलकर प्लान करते परिवार", line: 1 }
-            - { en: "People who read before they buy", hi: "ख़रीदने से पहले पढ़ने वाले लोग", line: 1 }
-            - { en: "Local groups and communities", hi: "लोकल ग्रुप और कम्युनिटी", line: 1 }
-          icon: users
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Facebook, past the basics", hi: "फ़ेसबुक, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Your next customer doesn't follow you., hi: आपका अगला ग्राहक आपको फ़ॉलो नहीं करता। }, line: 0 }
+              - { text: { en: A prediction decides if they see you., hi: एक अंदाज़ा तय करता है कि वह आपको देखेगा या नहीं। }, accent: { en: A prediction, hi: एक अंदाज़ा }, line: 1 }
         say:
-          - en: Facebook is often where you meet an older audience, people who plan carefully and are ready to spend.
-            hi: फ़ेसबुक पर अक्सर आपको उम्र में बड़े लोग मिलते हैं, जो सोच समझकर प्लान करते हैं और ख़र्च करने को तैयार होते हैं।
-          - en: For a travel business, that might be parents planning the family trip, or friends putting together a group tour. They often compare a few options, and ask plenty of questions before they book.
-            hi: ट्रैवल बिज़नेस के लिए, ये फ़ैमिली ट्रिप प्लान करते माता पिता हो सकते हैं, या ग्रुप टूर बनाते दोस्त। वे अक्सर कुछ विकल्पों की तुलना करते हैं, और बुक करने से पहले ढेर सारे सवाल पूछते हैं।
-      - id: page-profile-group
-        type: card
-        card:
-          title: { en: "Page, profile or group?", hi: "पेज, प्रोफ़ाइल या ग्रुप?" }
-          points:
-            - { en: "A Page is your business's home", hi: "Page आपके बिज़नेस का घर है", line: 0 }
-            - { en: "A profile is for a person", hi: "प्रोफ़ाइल एक इंसान के लिए है", line: 0 }
-            - { en: "A group is for conversations", hi: "ग्रुप बातचीत के लिए है", line: 1 }
-            - { en: "A Page can start its own group", hi: "Page अपना ग्रुप भी बना सकता है", line: 1 }
-          icon: building
+          - en: Most people who could buy from you have never heard of your Page.
+            hi: जो लोग आपसे ख़रीद सकते हैं, उनमें से ज़्यादातर ने आपके पेज का नाम तक नहीं सुना है।
+          - en: Whether Facebook ever shows you to them comes down to a set of predictions. And Meta publishes what they are.
+            hi: फ़ेसबुक उन्हें कभी आपकी पोस्ट दिखाएगा या नहीं, यह कुछ अंदाज़ों पर टिका है। और मेटा खुद बताता है कि वे अंदाज़े क्या हैं।
+      - id: two-feeds
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "One feed, two kinds of posts", hi: "एक फ़ीड, दो तरह की पोस्ट" }
+            left:
+              label: { en: From people you're connected to, hi: जिनसे आप जुड़े हैं }
+              text: { en: "Friends, Pages you follow, groups you joined", hi: "दोस्त, फ़ॉलो किए पेज, जॉइन किए ग्रुप" }
+              note: { en: About 500 posts are picked and then scored, hi: करीब 500 पोस्ट चुनी जाती हैं और फिर उन्हें स्कोर मिलता है }
+              line: 0
+            right:
+              label: { en: Recommended to you, hi: आपके लिए सुझाई गई }
+              text: { en: "Public posts from Pages and groups you don't follow", hi: "उन पेज और ग्रुप की पब्लिक पोस्ट जिन्हें आप फ़ॉलो नहीं करते" }
+              accent: { en: you don't follow, hi: फ़ॉलो नहीं करते }
+              note: { en: This is how a stranger finds your business, hi: इसी तरह कोई अजनबी आपका बिज़नेस ढूँढता है }
+              line: 1
+            verdict: { text: { en: "Meta calls these system cards. They list what the AI predicts.", hi: "मेटा इन्हें सिस्टम कार्ड कहता है। इनमें लिखा है कि AI क्या अंदाज़ा लगाता है।" }, accent: { en: system cards, hi: सिस्टम कार्ड }, line: 2 }
+            source: "Meta Transparency Center, Facebook Feed and Feed Recommendations system cards"
         say:
-          - en: Facebook gives a business its own Page. Use that for your company, not a personal profile.
-            say_as: { use: verb }
-            hi: फ़ेसबुक बिज़नेस को उसका अपना पेज देता है। अपनी कंपनी के लिए वही इस्तेमाल कीजिए, पर्सनल प्रोफ़ाइल नहीं।
-          - en: Groups are different. They are for conversations between members, and your Page can create a group of its own.
-            hi: ग्रुप अलग होते हैं। वे सदस्यों के बीच बातचीत के लिए हैं, और आपका पेज अपना एक ग्रुप भी बना सकता है।
+          - en: Your Facebook feed mixes two things. Posts from friends, Pages and groups you are connected to. The system gathers about five hundred of them, then scores each one.
+            hi: आपकी फ़ेसबुक फ़ीड में दो चीज़ें मिली होती हैं। उन दोस्तों, पेज और ग्रुप की पोस्ट जिनसे आप जुड़े हैं। सिस्टम ऐसी करीब पाँच सौ पोस्ट इकट्ठा करता है, फिर हर एक को स्कोर देता है।
+          - en: And recommendations. Public posts from Pages and groups you have never followed. That second kind is how a stranger meets your business.
+            hi: और सुझाव। उन पेज और ग्रुप की पब्लिक पोस्ट जिन्हें आपने कभी फ़ॉलो नहीं किया। यही दूसरी तरह की पोस्ट है जिससे कोई अजनबी आपके बिज़नेस से मिलता है।
+          - en: Meta explains both in its Transparency Center, in pages it calls system cards. They list what the AI predicts before it ranks a post.
+            hi: मेटा अपने ट्रांसपेरेंसी सेंटर में दोनों को समझाता है, उन पेज में जिन्हें वह सिस्टम कार्ड कहता है। उनमें लिखा है कि पोस्ट को रैंक करने से पहले AI क्या अंदाज़ा लगाता है।
+            speak: { hi: "मेटा अपने ट्रांसपेरेंसी सेंटर में दोनों को समझाता है, उन पेज में जिन्हें वह सिस्टम कार्ड कहता है। उनमें लिखा है कि पोस्ट को रैंक करने से पहले ए आई क्या अंदाज़ा लगाता है।" }
+      - id: predictions
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: What Facebook predicts before it recommends you, hi: आपको सुझाने से पहले फ़ेसबुक क्या अंदाज़ा लगाता है }
+            items:
+              - { icon: hourglass, text: { en: How long they will spend on your post, hi: वे आपकी पोस्ट पर कितना समय बिताएँगे }, line: 0 }
+              - { icon: message-circle, text: { en: "Whether they'll share it, even privately on another app", hi: "क्या वे इसे शेयर करेंगे, दूसरे ऐप पर प्राइवेट में भी" }, accent: { en: privately on another app, hi: दूसरे ऐप पर प्राइवेट में }, line: 1 }
+              - { icon: smartphone, text: { en: Whether they'll take a screenshot, hi: क्या वे स्क्रीनशॉट लेंगे }, line: 1 }
+              - { icon: users, text: { en: "Whether they'll join a group, or RSVP to an event", hi: "क्या वे कोई ग्रुप जॉइन करेंगे, या किसी इवेंट के लिए RSVP करेंगे" }, line: 2 }
+              - { tone: dont, icon: archive, text: { en: Whether they'll hide it with the X, hi: क्या वे X दबाकर इसे छिपा देंगे }, line: 3 }
+            source: "Meta Transparency Center, Facebook Feed Recommendations AI system"
+        say:
+          - en: Here is what the recommendations card lists. First, how long a person will spend looking at your post.
+            hi: सुझावों वाले कार्ड में यह लिखा है। पहला, कोई इंसान आपकी पोस्ट देखने में कितना समय बिताएगा।
+          - en: Then whether they will share it, including privately on another app, and even whether they will take a screenshot. A post worth keeping wins here.
+            hi: फिर, क्या वे इसे शेयर करेंगे, दूसरे ऐप पर प्राइवेट में भी, और यहाँ तक कि क्या वे स्क्रीनशॉट लेंगे। जो पोस्ट बाद के लिए रखने लायक हो, वह यहाँ जीतती है।
+          - en: Whether they will join a group, or tap RSVP on an event.
+            hi: क्या वे कोई ग्रुप जॉइन करेंगे, या किसी इवेंट पर RSVP दबाएँगे।
+          - en: And the one that works against you. How likely they are to hide your post with the X, which also limits posts like it.
+            hi: और एक जो आपके ख़िलाफ़ जाता है। कितनी संभावना है कि वे X दबाकर आपकी पोस्ट छिपा दें, जिससे उस जैसी पोस्ट भी कम दिखती हैं।
 
-  - id: page
-    title: { en: A Page that sells, hi: ऐसा पेज जो बिक्री लाए }
+  - id: reels
+    title: { en: "Reels: fresh, finished, forwarded", hi: "रील्स: ताज़ा, पूरी देखी, आगे भेजी" }
     scenes:
-      - id: set-up-page
-        type: card
-        card:
-          title: { en: Set up your Page, hi: अपना पेज तैयार करें }
-          points:
-            - { en: "Category, hours and location", hi: "कैटेगरी, समय और लोकेशन", line: 0 }
-            - { en: "A cover that shows what you sell", hi: "कवर जो दिखाए कि आप क्या बेचते हैं", line: 0 }
-            - { en: "One clear button, such as WhatsApp", hi: "एक साफ़ बटन, जैसे WhatsApp", line: 1 }
-            - { en: "Your best offer pinned on top", hi: "सबसे अच्छा ऑफ़र सबसे ऊपर पिन", line: 1 }
-          icon: badge-check
+      - id: reel-signals
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: The Reels system card, hi: रील्स का सिस्टम कार्ड }
+            title: { en: Three things it predicts, hi: तीन चीज़ें जिनका यह अंदाज़ा लगाता है }
+            platform: facebook
+            format: reel
+            handle: Sunrise Holidays
+            image: hills
+            caption: { en: "Munnar with parents: 3 days, zero rushing", hi: "माता-पिता के साथ मुन्नार: 3 दिन, कोई भागदौड़ नहीं" }
+            overlays:
+              - { text: { en: "Munnar with parents. Zero rushing.", hi: "माता-पिता के साथ मुन्नार। कोई भागदौड़ नहीं।" }, accent: { en: Zero rushing, hi: कोई भागदौड़ नहीं }, big: true, top: 14, line: 0 }
+            likes: "3,906"
+            comments_count: "142"
+            shares: "1,288"
+            callouts:
+              - { text: { en: "Will they watch it to the end?", hi: "क्या वे इसे आख़िर तक देखेंगे?" }, line: 0 }
+              - { text: { en: "Will they share it to WhatsApp?", hi: "क्या वे इसे व्हाट्सऐप पर शेयर करेंगे?" }, accent: { en: WhatsApp, hi: व्हाट्सऐप }, line: 1 }
+              - { text: { en: "Will they follow you after?", hi: "क्या वे बाद में आपको फ़ॉलो करेंगे?" }, line: 2 }
+              - { text: { en: "Since June 2025, every video is a Reel, any length", hi: "जून 2025 से हर वीडियो रील है, किसी भी लंबाई का" }, line: 3 }
+            source: "Meta Transparency Center, Facebook Reels AI system; Meta, June 2025"
         say:
-          - en: Your Page is often the first place people check to see whether you are real. So fill in everything, your category, hours, location and how to reach you.
-            hi: लोग अक्सर सबसे पहले आपका पेज देखते हैं, यह जानने के लिए कि आप असली हैं या नहीं। इसलिए सब कुछ भरिए, कैटेगरी, समय, लोकेशन और आपसे कैसे संपर्क करें।
-          - en: Add one clear button, such as a WhatsApp message, and pin your best offer to the top of the Page.
-            hi: एक साफ़ बटन जोड़िए, जैसे व्हाट्सऐप मैसेज, और अपना सबसे अच्छा ऑफ़र पेज पर सबसे ऊपर पिन कीजिए।
-          - en: Then keep the Page alive. A recent post and quick replies to messages tell people you are open for business.
-            hi: फिर पेज को ज़िंदा रखिए। हाल की पोस्ट और मैसेज के जल्दी जवाब लोगों को बताते हैं कि आप काम के लिए तैयार हैं।
-      - id: groups
-        type: card
-        card:
-          title: { en: Run a group well, hi: ग्रुप अच्छे से चलाइए }
-          points:
-            - { en: "One clear purpose, like family travel", hi: "एक साफ़ मकसद, जैसे फ़ैमिली ट्रैवल", line: 0 }
-            - { en: "Simple rules, pinned at the top", hi: "आसान नियम, सबसे ऊपर पिन", line: 1 }
-            - { en: "Welcome new members", hi: "नए सदस्यों का स्वागत", line: 1 }
-            - { en: "Help first, sell rarely", hi: "पहले मदद, बिक्री कभी कभार", line: 1 }
-          icon: handshake
+          - en: Reels have a system card of their own. The first thing it predicts is whether someone will watch your video all the way to the end.
+            hi: रील्स का अपना अलग सिस्टम कार्ड है। पहली चीज़ जिसका यह अंदाज़ा लगाता है, वह है कि कोई आपका वीडियो आख़िर तक देखेगा या नहीं।
+          - en: The second is written in plain words. How likely you are to share a reel to WhatsApp. For buyers in India, that is the family group.
+            hi: दूसरी चीज़ साफ़ शब्दों में लिखी है। कितनी संभावना है कि आप कोई रील व्हाट्सऐप पर शेयर करें। भारत के ख़रीदारों के लिए, यह है फ़ैमिली ग्रुप।
+          - en: The third is whether they will follow the creator after watching.
+            hi: तीसरी चीज़ यह कि देखने के बाद वे क्रिएटर को फ़ॉलो करेंगे या नहीं।
+          - en: And since June 2025, every video you post on Facebook is shared as a reel, with no limit on length.
+            hi: और जून 2025 से, फ़ेसबुक पर आप जो भी वीडियो डालते हैं, वह रील के रूप में शेयर होता है, लंबाई की कोई सीमा नहीं।
+      - id: same-day
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: Freshness now counts, hi: अब ताज़गी गिनी जाती है }
+            title: { en: Facebook is showing more Reels posted that same day, hi: फ़ेसबुक उसी दिन डाली गई रील्स ज़्यादा दिखा रहा है }
+            value: 25
+            prefix: { en: "+", hi: "+" }
+            suffix: { en: "%", hi: "%" }
+            label: { en: "same-day Reels surfaced in Q4 2025, compared with Q3", hi: "उसी दिन की रील्स ज़्यादा दिखाई गईं, Q3 के मुकाबले Q4 2025 में" }
+            accent: { en: same-day Reels, hi: उसी दिन की रील्स }
+            line: 0
+            source: "Meta, 2026: AI drives performance, January 2026"
         say:
-          - en: A group can become the place your best customers gather. Give it one clear purpose, like a club for families who love to travel.
-            hi: ग्रुप वह जगह बन सकता है जहाँ आपके सबसे अच्छे ग्राहक इकट्ठा हों। उसे एक साफ़ मकसद दीजिए, जैसे घूमने के शौकीन परिवारों का एक क्लब।
-          - en: Pin a few simple rules, welcome new members, and help far more than you sell. People stay where they feel useful and heard.
-            hi: कुछ आसान नियम पिन कीजिए, नए सदस्यों का स्वागत कीजिए, और बेचने से कहीं ज़्यादा मदद कीजिए। लोग वहीं टिकते हैं जहाँ उनकी बात सुनी जाए।
+          - en: Freshness now counts. In January 2026, Meta said Facebook was surfacing over twenty-five percent more Reels posted that same day than in the quarter before.
+            hi: अब ताज़गी गिनी जाती है। जनवरी 2026 में मेटा ने बताया कि फ़ेसबुक उसी दिन डाली गई रील्स, पिछली तिमाही से पच्चीस प्रतिशत से भी ज़्यादा दिखा रहा है।
+          - en: So a video from this morning's trip can beat a polished one from last month. Post it the day it happens.
+            hi: तो आज सुबह की ट्रिप का वीडियो पिछले महीने के चमकदार वीडियो को पीछे छोड़ सकता है। जिस दिन हो, उसी दिन पोस्ट कीजिए।
+      - id: same-day-routine
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A same-day Reel from a real trip, hi: असली ट्रिप से उसी दिन की रील }
+            steps:
+              - { icon: smartphone, title: { en: Film it on the trip, hi: ट्रिप पर ही शूट कीजिए }, note: { en: "Your guide or the traveller, with permission", hi: "आपका गाइड या यात्री, इजाज़त के साथ" }, line: 0 }
+              - { icon: clapperboard, title: { en: "Promise first, reveal last", hi: "वादा पहले, असली नज़ारा आख़िर में" }, note: { en: "Name the view up front, show it at the end", hi: "नज़ारे का नाम शुरू में, नज़ारा आख़िर में" }, line: 1 }
+              - { icon: users, title: { en: Make it for the family group, hi: फ़ैमिली ग्रुप के लिए बनाइए }, note: { en: "Useful to parents, kids, the planner", hi: "माता-पिता, बच्चों, प्लान करने वाले के काम का" }, line: 2, best: true }
+              - { icon: rocket, title: { en: Post it the same day, hi: उसी दिन पोस्ट कीजिए }, note: { en: Fresh is now favoured, hi: अब ताज़ा को तरजीह मिलती है }, line: 3 }
+        say:
+          - en: Make it a habit. Have your guide film one moment on every trip, with the traveller's permission.
+            hi: इसे आदत बना लीजिए। अपने गाइड से हर ट्रिप पर एक पल शूट करवाइए, यात्री की इजाज़त से।
+          - en: Open with the promise, like the view you are about to show. Keep the full reveal for the last seconds, so people stay to the end.
+            hi: शुरुआत वादे से कीजिए, जैसे वह नज़ारा जो आप दिखाने वाले हैं। पूरा नज़ारा आख़िरी सेकंड के लिए रखिए, ताकि लोग आख़िर तक रुकें।
+          - en: Make it useful to a whole family, so it gets forwarded to the family group.
+            hi: इसे पूरे परिवार के काम का बनाइए, ताकि यह फ़ैमिली ग्रुप में आगे भेजा जाए।
+          - en: And post it that same day.
+            hi: और उसी दिन पोस्ट कीजिए।
 
-  - id: posts
-    title: { en: Posts that work on Facebook, hi: फ़ेसबुक पर काम करने वाली पोस्ट }
+  - id: lost-reach
+    title: { en: Posts that quietly lose reach, hi: पोस्ट जो चुपचाप पहुँच खोती हैं }
     scenes:
-      - id: what-to-post
-        type: card
-        card:
-          title: { en: What to post, hi: क्या पोस्ट करें }
-          points:
-            - { en: "Real customers, with their consent", hi: "असली ग्राहक, उनकी सहमति से", line: 0 }
-            - { en: "Short videos from real trips", hi: "असली ट्रिप के छोटे वीडियो", line: 0 }
-            - { en: "Useful tips: visas, packing, seasons", hi: "काम की टिप्स: वीज़ा, पैकिंग, मौसम", line: 0 }
-            - { en: "Questions that start a conversation", hi: "ऐसे सवाल जो बातचीत शुरू करें", line: 1 }
-            - { en: "Offers, but not every day", hi: "ऑफ़र, पर हर दिन नहीं", line: 1 }
-          icon: images
+      - id: bait
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Ask for advice, not for clicks", hi: "क्लिक नहीं, सलाह माँगिए" }
+            left:
+              label: { en: Engagement bait, hi: एंगेजमेंट बेट }
+              text: { en: "Comment YES if you want Goa! Tag 3 friends!", hi: "गोवा जाना है तो YES कमेंट कीजिए! 3 दोस्तों को टैग कीजिए!" }
+              note: { en: Meta demotes posts that ask for comments or tags for their own sake, hi: मेटा उन पोस्ट को नीचे कर देता है जो बस कमेंट या टैग माँगती हैं }
+              line: 0
+            right:
+              label: { en: A real question, hi: एक असली सवाल }
+              text: { en: "Goa with parents in December? Tell us their pace, we'll pick a beach.", hi: "दिसंबर में माता-पिता के साथ गोवा? उनकी रफ़्तार बताइए, हम बीच चुनेंगे।" }
+              accent: { en: Tell us their pace, hi: उनकी रफ़्तार बताइए }
+              note: { en: "Asking for help, advice or travel tips is fine, Meta says", hi: "मेटा कहता है, मदद, सलाह या ट्रैवल टिप्स माँगना ठीक है" }
+              line: 1
+            verdict: { text: { en: Pages that bait again and again see bigger drops in reach, hi: जो पेज बार-बार ऐसा करते हैं उनकी पहुँच और ज़्यादा गिरती है }, line: 2 }
+            source: "Meta, Fighting engagement bait (2017, updated 2019); Content Distribution Guidelines"
         say:
-          - en: Post the real thing. Photos of happy travellers, with their permission, short videos from the trip, and useful tips about visas and seasons.
-            hi: असली चीज़ पोस्ट कीजिए। ख़ुश यात्रियों की फ़ोटो, उनकी इजाज़त से, ट्रिप के छोटे वीडियो, और वीज़ा और मौसम के बारे में काम की टिप्स।
-          - en: Ask questions people enjoy answering, like where they went on their first family holiday. Offers have their place, just not every day.
-            hi: ऐसे सवाल पूछिए जिनका जवाब देना लोगों को अच्छा लगे, जैसे उनकी पहली फ़ैमिली छुट्टी कहाँ थी। ऑफ़र की भी जगह है, बस हर दिन नहीं।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: Common mistakes, hi: आम गलतियाँ }
-          points:
-            - { en: "The same post everywhere, unchanged", hi: "हर जगह वही पोस्ट, बिना बदले", line: 0 }
-            - { en: "Comments left unanswered", hi: "कमेंट बिना जवाब के", line: 0 }
-            - { en: "Links with no words around them", hi: "बिना किसी बात के सिर्फ़ लिंक", line: 0 }
-            - { en: "Posting only when sales are slow", hi: "सिर्फ़ तब पोस्ट करना जब बिक्री कम हो", line: 1 }
-          icon: flame
+          - en: Meta has a name for posts that beg. Engagement bait. Comment yes, tag three friends, like this if you are an Aries. Those get shown less.
+            hi: मेटा के पास भीख माँगने वाली पोस्ट के लिए एक नाम है। एंगेजमेंट बेट। यस कमेंट कीजिए, तीन दोस्तों को टैग कीजिए, अगर आप मेष राशि के हैं तो लाइक कीजिए। ऐसी पोस्ट कम दिखाई जाती हैं।
+          - en: But a real question is fine. Meta says posts asking for help, advice or recommendations, even travel tips, are not affected.
+            hi: लेकिन असली सवाल ठीक है। मेटा कहता है कि मदद, सलाह या सुझाव माँगने वाली पोस्ट पर, यहाँ तक कि ट्रैवल टिप्स पर भी, कोई असर नहीं पड़ता।
+          - en: And Pages that bait again and again see bigger drops in reach.
+            hi: और जो पेज बार-बार ऐसा करते हैं, उनकी पहुँच और ज़्यादा गिरती है।
+      - id: watermark-quote
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: facebook
+            text: { en: "Simply stitching together clips or adding your watermark does not qualify as meaningful enhancement.", hi: "सिर्फ़ क्लिप जोड़ देना या अपना वॉटरमार्क लगा देना कोई असली सुधार नहीं माना जाता।" }
+            accent: { en: adding your watermark, hi: अपना वॉटरमार्क लगा देना }
+            who: Facebook
+            role: { en: "Combating unoriginal content, July 2025", hi: "बिना ओरिजिनल कंटेंट के ख़िलाफ़, जुलाई 2025" }
+            source: "Facebook for Creators blog, 14 July 2025"
+            line: 0
         say:
-          - en: The common mistakes? Copying a post from Instagram without changing a word, and leaving comments unanswered.
-            hi: आम गलतियाँ क्या हैं? इंस्टाग्राम की पोस्ट बिना एक शब्द बदले कॉपी कर देना, और कमेंट का जवाब न देना।
-          - en: And posting only when sales are slow. People notice when a Page only speaks up when it wants something.
-            hi: और सिर्फ़ तब पोस्ट करना जब बिक्री धीमी हो। लोग समझ जाते हैं जब कोई पेज सिर्फ़ तभी बोलता है जब उसे कुछ चाहिए।
-          - en: Sharing a bare link is another one. Tell people in a sentence or two why it is worth their click.
-            hi: सिर्फ़ लिंक डाल देना भी एक गलती है। एक दो वाक्यों में बताइए कि उस पर क्लिक क्यों करें।
+          - en: In July 2025, Facebook went after accounts that reuse other people's work. And it closed the easy loophole in one sentence. Stitching clips together, or adding your logo, does not make it yours.
+            hi: जुलाई 2025 में फ़ेसबुक ने दूसरों का काम दोबारा इस्तेमाल करने वाले अकाउंट पर सख़्ती की। और एक वाक्य में आसान रास्ता बंद कर दिया। क्लिप जोड़ देना, या अपना लोगो लगा देना, वीडियो को आपका नहीं बनाता।
+      - id: unoriginal
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: What costs a Page its reach, hi: किन बातों से पेज की पहुँच घटती है }
+            items:
+              - { tone: dont, icon: archive, text: { en: "Reusing others' videos without credit, again and again", hi: "दूसरों के वीडियो बिना क्रेडिट के बार-बार डालना" }, line: 0 }
+              - { tone: dont, icon: images, text: { en: A visible watermark from another app, hi: किसी दूसरे ऐप का दिखता वॉटरमार्क }, line: 1 }
+              - { tone: dont, icon: flame, text: { en: "The penalty hits everything you share, not one post", hi: "सज़ा हर शेयर की गई चीज़ पर लगती है, सिर्फ़ एक पोस्ट पर नहीं" }, accent: { en: everything you share, hi: हर शेयर की गई चीज़ }, line: 2 }
+              - { tone: do, icon: sparkles, text: { en: A Page made mostly of your own footage, hi: ऐसा पेज जिसमें ज़्यादातर आपकी अपनी फ़ुटेज हो }, line: 3 }
+            source: "Facebook for Creators, Combating unoriginal content, 14 July 2025"
+        say:
+          - en: Accounts that keep reusing other people's videos without credit lose access to Facebook's payout programs for a while.
+            hi: जो अकाउंट दूसरों के वीडियो बिना क्रेडिट के बार-बार इस्तेमाल करते हैं, वे कुछ समय के लिए कमाई के प्रोग्राम से बाहर हो जाते हैं।
+          - en: Facebook also asks you to avoid visible watermarks from other apps.
+            hi: फ़ेसबुक यह भी कहता है कि दूसरे ऐप के दिखते वॉटरमार्क से बचिए।
+          - en: And here is the part that hurts. The reduced reach applies to everything that account shares, not only the copied post. In the same post, Meta said it had taken down around ten million profiles pretending to be big creators.
+            hi: और यह हिस्सा सबसे ज़्यादा चुभता है। घटी हुई पहुँच उस अकाउंट की हर शेयर की गई चीज़ पर लागू होती है, सिर्फ़ कॉपी की गई पोस्ट पर नहीं। उसी पोस्ट में मेटा ने बताया कि वह करीब एक करोड़ ऐसी प्रोफ़ाइल हटा चुका है जो बड़े क्रिएटर होने का दिखावा कर रही थीं।
+          - en: Meta's own advice is simple. Pages get the most reach when they are made mostly of original posts.
+            hi: मेटा की अपनी सलाह सीधी है। पेज को सबसे ज़्यादा पहुँच तब मिलती है जब उसमें ज़्यादातर ओरिजिनल पोस्ट हों।
 
-  - id: routine
-    title: { en: A simple weekly routine, hi: एक आसान हफ़्तेवार रूटीन }
+  - id: groups
+    title: { en: "Groups: reach you own", hi: "ग्रुप: पहुँच जो आपकी अपनी है" }
     scenes:
-      - id: week
-        type: card
-        card:
-          title: { en: Your week on Facebook, hi: फ़ेसबुक पर आपका हफ़्ता }
-          points:
-            - { en: "Three or four posts a week", hi: "हफ़्ते में तीन या चार पोस्ट", line: 0 }
-            - { en: "One question or poll", hi: "एक सवाल या पोल", line: 0 }
-            - { en: "One short video", hi: "एक छोटा वीडियो", line: 0 }
-            - { en: "Check messages twice a day", hi: "दिन में दो बार मैसेज देखें", line: 1 }
-            - { en: "Friday: which posts got people talking?", hi: "शुक्रवार: किन पोस्ट पर बातचीत हुई?", line: 1 }
-          icon: calendar
+      - id: group-post
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "A group, not just a Page", hi: "सिर्फ़ पेज नहीं, एक ग्रुप" }
+            title: { en: Where members answer each other, hi: जहाँ सदस्य एक-दूसरे को जवाब देते हैं }
+            platform: facebook
+            format: post
+            handle: Sunrise Family Travellers
+            image: beach
+            overlay: { en: "Your trip photos, this week", hi: "इस हफ़्ते आपकी ट्रिप की फ़ोटो" }
+            likes: "612"
+            caption: { en: "Post one photo from your last family trip and the one tip you'd give others.", hi: "अपनी पिछली फ़ैमिली ट्रिप की एक फ़ोटो डालिए, और एक टिप जो आप दूसरों को देंगे।" }
+            callouts:
+              - { text: { en: Joining a group is one of the predictions, hi: ग्रुप जॉइन करना भी एक अंदाज़ा है }, line: 0 }
+              - { text: { en: "Members' photos and tips, not your adverts", hi: "सदस्यों की फ़ोटो और टिप्स, आपके विज्ञापन नहीं" }, accent: { en: not your adverts, hi: आपके विज्ञापन नहीं }, line: 1 }
+              - { text: { en: Their questions become your next posts, hi: उनके सवाल आपकी अगली पोस्ट बनते हैं }, line: 2 }
+            source: "Meta Transparency Center, Facebook Feed Recommendations AI system"
         say:
-          - en: A steady week might be three or four posts. One question, one short video, and the rest tips and stories from your customers.
-            hi: एक स्थिर हफ़्ते में तीन या चार पोस्ट हो सकती हैं। एक सवाल, एक छोटा वीडियो, और बाकी टिप्स और आपके ग्राहकों की कहानियाँ।
-          - en: Check your messages twice a day. And on Friday, see which posts got people talking. That is your best guide to next week!
-            hi: दिन में दो बार अपने मैसेज देखिए। और शुक्रवार को देखिए कि किन पोस्ट पर लोग बात करने लगे। अगले हफ़्ते के लिए यही आपकी सबसे अच्छी गाइड है!
+          - en: Whether someone will join a group is on that list of predictions too. So a group is not only a club for your customers. It is a way to be found.
+            hi: कोई ग्रुप जॉइन करेगा या नहीं, यह भी अंदाज़ों की उसी लिस्ट में है। तो ग्रुप सिर्फ़ आपके ग्राहकों का क्लब नहीं है। यह ढूँढे जाने का एक रास्ता है।
+          - en: Fill it with your members' photos and tips, not your adverts, like this weekly prompt.
+            hi: इसे अपने सदस्यों की फ़ोटो और टिप्स से भरिए, अपने विज्ञापनों से नहीं, जैसे हफ़्ते का यह सवाल।
+          - en: And read what members ask each other. Those questions are your best next posts.
+            say_as: { read: present }
+            hi: और पढ़िए कि सदस्य एक-दूसरे से क्या पूछते हैं। वही सवाल आपकी अगली सबसे अच्छी पोस्ट हैं।
+      - id: private-to-public
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Start private, grow public", hi: "प्राइवेट शुरू कीजिए, पब्लिक बढ़ाइए" }
+            steps:
+              - { icon: shield-check, title: { en: Start private, hi: प्राइवेट शुरू कीजिए }, note: { en: Early members speak freely, hi: शुरुआती सदस्य खुलकर बात करते हैं }, line: 0 }
+              - { icon: sprout, title: { en: Switch to public when ready, hi: तैयार हों तो पब्लिक कीजिए }, note: { en: "Possible since November 2025", hi: "नवंबर 2025 से मुमकिन" }, line: 1 }
+              - { icon: key, title: { en: Old posts stay private, hi: पुरानी पोस्ट प्राइवेट रहती हैं }, note: { en: Only earlier members and admins see them, hi: सिर्फ़ पुराने सदस्य और एडमिन देखते हैं }, line: 2, best: true }
+              - { icon: hourglass, title: { en: Three days to undo it, hi: वापस लेने के लिए तीन दिन }, note: { en: Cancel the switch in that window, hi: उस दौरान बदलाव रद्द कीजिए }, line: 3 }
+            source: "Meta, 3 November 2025"
+        say:
+          - en: Here is a newer move. Start your group private, so the first members feel safe to talk.
+            hi: यह एक नया तरीका है। अपना ग्रुप प्राइवेट शुरू कीजिए, ताकि पहले सदस्य बेझिझक बात कर सकें।
+          - en: Since November 2025, an admin can switch a private group to public, so anyone can see its new posts.
+            hi: नवंबर 2025 से, एडमिन किसी प्राइवेट ग्रुप को पब्लिक कर सकता है, ताकि उसकी नई पोस्ट कोई भी देख सके।
+          - en: Everything posted before the switch stays visible only to the members who were there, and to admins and moderators.
+            hi: बदलाव से पहले की हर पोस्ट सिर्फ़ उन सदस्यों को दिखती है जो तब ग्रुप में थे, और एडमिन और मॉडरेटर को।
+          - en: And you get three days to cancel, if it does not feel right.
+            hi: और अगर ठीक न लगे, तो रद्द करने के लिए आपके पास तीन दिन होते हैं।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    scenes:
       - id: try-calendar
         type: app
         route: /calendar
         caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, your Calendar shows what goes out, where and when. Every entry serves a goal, and every change is kept.
-            hi: ऑटोग्रो एक्स में, आपका कैलेंडर दिखाता है कि क्या, कहाँ और कब जाएगा। हर एंट्री किसी लक्ष्य के लिए होती है, और हर बदलाव सहेजा जाता है।
-          - en: It is empty for now. You can plan an entry yourself, or have your AI team draft a monthly plan for you to approve.
-            hi: अभी यह ख़ाली है। आप ख़ुद एक एंट्री प्लान कर सकते हैं, या अपनी AI टीम से एक मंथली प्लान बनवा सकते हैं, जिसे आप मंज़ूर करें।
-            speak: { hi: "अभी यह ख़ाली है। आप ख़ुद एक एंट्री प्लान कर सकते हैं, या अपनी ए आई टीम से एक मंथली प्लान बनवा सकते हैं, जिसे आप मंज़ूर करें।" }
+          - en: In AutoGrow X, your Calendar is where a same-day Reel and a weekly group prompt get their place. Every entry serves a goal, and every change is kept.
+            hi: ऑटोग्रो एक्स में, आपका कैलेंडर वह जगह है जहाँ उसी दिन की रील और हफ़्ते का ग्रुप सवाल अपनी जगह पाते हैं। हर एंट्री किसी लक्ष्य के लिए होती है, और हर बदलाव सहेजा जाता है।
+            speak: { hi: "ऑटोग्रो एक्स में, आपका कैलेंडर वह जगह है जहाँ उसी दिन की रील और हफ़्ते का ग्रुप सवाल अपनी जगह पाते हैं। हर एंट्री किसी लक्ष्य के लिए होती है, और हर बदलाव सहेजा जाता है।" }
+          - en: It is empty for now. Plan an entry yourself, or have your AI team draft a monthly plan for you to approve.
+            hi: अभी यह ख़ाली है। ख़ुद एक एंट्री प्लान कीजिए, या अपनी AI टीम से एक मंथली प्लान बनवाइए, जिसे आप मंज़ूर करें।
+            speak: { hi: "अभी यह ख़ाली है। ख़ुद एक एंट्री प्लान कीजिए, या अपनी ए आई टीम से एक मंथली प्लान बनवाइए, जिसे आप मंज़ूर करें।" }
         steps:
           - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
           - { do: ring, target: { role: heading, name: Monthly plans }, line: 1 }

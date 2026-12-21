@@ -23,9 +23,9 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION, hear
+from mosvideo import PIPELINE_VERSION, hear, motion
 from mosvideo.audio import mix, vtt
-from mosvideo.film import Film
+from mosvideo.film import FPS, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
@@ -33,7 +33,11 @@ from mosvideo.voice import RATE, narrator_for, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
+# Motion graphics (dark gradients, glows, moving type) band at the app videos' bitrate, so a
+# video with motion scenes may use twice as much (owner, 2026-12-21: premium videos only).
+MB_PER_MINUTE_MOTION = 8.0
 CRF = (26, 29, 32)
+CRF_MOTION = (22, 24, 26)
 
 
 def log(msg: str) -> None:
@@ -48,9 +52,19 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     h = hashlib.sha256()
     h.update(f"pipeline {PIPELINE_VERSION}\n".encode())
     h.update(script.model_dump_json(by_alias=True).encode())
-    for name in ("overlays.mjs", "assets/autogrowx-logo.svg"):
+    for name in (
+        "overlays.mjs",
+        "art.mjs",
+        "motion.mjs",
+        "motion/motion.js",
+        "motion/motion.css",
+        "assets/autogrowx-logo.svg",
+    ):
         h.update((HERE / name).read_bytes())
-    for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py"):
+    for scene in script.scenes():
+        for photo in motion.photos(scene.motion.data) if scene.motion else []:
+            h.update(motion.photo_path(photo).read_bytes())
+    for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py", "motion.py"):
         h.update((HERE / "mosvideo" / mod).read_bytes())
     for icon in script.icons():
         if icon.startswith(BRAND_PREFIX):
@@ -67,6 +81,66 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             small = np.asarray(cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA), np.uint8) >> 4
             h.update(small.tobytes())
     return h.hexdigest()[:24]
+
+
+def film_motion(p: Any, lang: str, out: Path) -> list[str]:
+    """Films the plan's motion scenes (motion.mjs) at their own line times; returns what does
+    not fit on screen."""
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    jobs: list[dict[str, Any]] = []
+    for sp in p.scenes:
+        if sp.scene.type != "motion" or sp.scene.motion is None:
+            continue
+        m = sp.scene.motion
+        jobs.append(
+            {
+                "out": str(out / f"{sp.scene.id}.mp4"),
+                "fps": FPS,
+                "spec": {
+                    "template": m.template,
+                    "data": motion.localize(m.data, lang),
+                    "at": [round(c.start - sp.start, 3) for c in sp.lines],
+                    "dur": round(sp.end - sp.start + 0.1, 3),
+                    "lang": lang,
+                    "icons": motion.icons(m.template, m.data),
+                    "photos": {n: str(motion.photo_path(n)) for n in motion.photos(m.data)},
+                },
+            }
+        )
+    (out / "jobs.json").write_text(json.dumps(jobs, ensure_ascii=False))
+    _node("motion.mjs", str(out / "jobs.json"))
+    seen: list[str] = []
+    for job in jobs:
+        report = json.loads(Path(f"{job['out']}.json").read_text())
+        seen += [f"motion {Path(job['out']).stem}: {x}" for x in report["problems"]]
+    return seen
+
+
+def stills(ids: list[str], langs: list[str]) -> int:
+    """A still of every motion scene at its end, per language, with the line times guessed
+    from the words (no voice, no recording): a quick look at layout and fit. Returns the
+    number of scenes whose text does not fit."""
+    bad = 0
+    for sid in ids:
+        script = load(HERE / "scripts" / f"{sid}.yaml")
+        for lang in langs:
+            durations = {
+                s.id: [0.4 + len(line.texts()[lang]) / 15 for line in s.say] for s in script.scenes()
+            }
+            p = make_plan(script, lang, durations, 2.0, None)
+            out = HERE / "work" / sid / lang / "stills"
+            os.environ["MOSVIDEO_MOTION_STILL"] = "end"
+            try:
+                seen = film_motion(p, lang, out)
+            finally:
+                del os.environ["MOSVIDEO_MOTION_STILL"]
+            for m in seen:
+                log(f"{sid}/{lang}: {m}")
+            bad += len(seen)
+            log(f"{sid}/{lang}: stills in {out}")
+    return 1 if bad else 0
 
 
 def heard_wrong(text: str, take: np.ndarray, narrator: str, music: str) -> str | None:
@@ -203,21 +277,29 @@ def build_one(
         layout = json.loads((lw / "ov" / "layout.json").read_text())
         seed = int(hashlib.sha256(script.id.encode()).hexdigest()[:8], 16)
         wav = mix(p, lines, title_audio, script.music, seed, lw)
-        film = Film(p, rec_dir, lw / "ov", layout, float(rec["dsf"]) if rec else 2.0)
+        motion_dir = lw / "motion"
+        if any(sp.scene.type == "motion" for sp in p.scenes):
+            log(f"{script.id}/{lang}: motion scenes")
+            motion_problems = film_motion(p, lang, motion_dir)
+            if motion_problems:
+                raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(motion_problems))
+        film = Film(p, rec_dir, lw / "ov", layout, float(rec["dsf"]) if rec else 2.0, motion_dir)
         # Words in step with the pictures, and every step's target on screen as it happens.
         problems = sync_problems(p) + [m for app in film.apps.values() for m in app.framing_problems()]
         if problems:
             raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(problems))
         mp4 = out / f"{lang}.mp4"
-        for crf in CRF:
+        has_motion = any(sc.type == "motion" for c in script.chapters for sc in c.scenes)
+        cap, crfs = (MB_PER_MINUTE_MOTION, CRF_MOTION) if has_motion else (MB_PER_MINUTE, CRF)
+        for crf in crfs:
             log(f"{script.id}/{lang}: drawing and encoding (crf {crf})")
             film.render(mp4, wav, crf)
             per_minute = mp4.stat().st_size / 1e6 / (p.total / 60)
-            if per_minute <= MB_PER_MINUTE:
+            if per_minute <= cap:
                 break
-            log(f"{script.id}/{lang}: {per_minute:.2f} MB a minute is over {MB_PER_MINUTE}; again")
+            log(f"{script.id}/{lang}: {per_minute:.2f} MB a minute is over {cap}; again")
         else:
-            raise RuntimeError(f"{script.id}/{lang}: over {MB_PER_MINUTE} MB a minute even at crf {CRF[-1]}")
+            raise RuntimeError(f"{script.id}/{lang}: over {cap} MB a minute even at crf {crfs[-1]}")
         subs, chapters = vtt(p, [c.title[lang] for c in script.chapters])
         (out / f"{lang}.vtt").write_text(subs, encoding="utf-8")
         (out / f"{lang}.chapters.vtt").write_text(chapters, encoding="utf-8")

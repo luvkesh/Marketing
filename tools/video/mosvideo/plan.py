@@ -33,6 +33,7 @@ MIN_APART = {
 }
 POINTER = {"click", "type", "select", "hover", "upload"}
 ZOOM_HOLD = 2.0  # from a zoom in to the next step
+MOTION_MIN = 4.0  # a motion scene has time to build, however short its words
 
 
 def typing_time(text: str) -> float:
@@ -212,6 +213,8 @@ def plan(
                 end = cur - GAP + TAIL
                 if scene.type == "card":
                     end = max(end, start + 2.0 + 0.8 * len(scene.card.points if scene.card else []))
+                if scene.type == "motion":
+                    end = max(end, start + MOTION_MIN)
                 events: list[EventCue] = []
                 if scene.type != "app" or r is None:
                     break

@@ -2,143 +2,217 @@ format: 1
 id: academy-test-and-learn
 kind: academy
 title:
-  en: Test, learn and do more of what works
-  hi: आज़माइए, सीखिए और जो चले उसे ज़्यादा कीजिए
+  en: "A/B tests that tell the truth"
+  hi: "ए बी टेस्ट जो सच बताएँ"
 summary:
-  en: Change one thing at a time, give it long enough, and keep the winner.
-  hi: एक बार में एक ही चीज़ बदलिए, उसे पूरा समय दीजिए, और जीतने वाले को रखिए।
+  en: "Why most ideas lose when they are tested, the shelved Bing idea worth $100 million a year, how many visitors a fair test needs, and the checks that stop a false winner."
+  hi: "क्यों ज़्यादातर आइडिया जाँच में हार जाते हैं, बिंग का वह ठंडे बस्ते वाला आइडिया जो हर साल 10 करोड़ डॉलर का निकला, एक सही टेस्ट को कितने विज़िटर चाहिए, और वे जाँचें जो झूठे विजेता को रोकती हैं।"
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: bella
 icon: flask-conical
+sources:
+  - { title: "The Surprising Power of Online Experiments (Ron Kohavi and Stefan Thomke, Harvard Business Review, Sept-Oct 2017)", url: "https://web-docs.stern.nyu.edu/executive/The%20Surprising%20Power%20of%20Online%20Experiments.pdf" }
 
 chapters:
-  - id: why-test
-    title: { en: Guess less, hi: अंदाज़ा कम }
+  - id: the-shelved-idea
+    title: { en: The idea nobody wanted, hi: वह आइडिया जिसे कोई नहीं चाहता था }
     scenes:
-      - id: opinions
-        type: card
-        card:
-          title: { en: Let customers decide, hi: फ़ैसला ग्राहकों को करने दें }
-          points:
-            - { en: Everyone has a favourite headline, hi: हर किसी की पसंदीदा हेडलाइन होती है }
-            - { en: Only real visitors settle it, hi: असली विज़िटर ही इसे तय करते हैं }
-            - { en: Start with what you expect, hi: पहले लिखिए कि आप क्या उम्मीद करते हैं }
-          icon: flask-conical
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Bing, 2012", hi: "बिंग, 2012" }
+            lines:
+              - { text: { en: A small idea sat on a list for six months., hi: एक छोटा सा आइडिया छह महीने एक लिस्ट में पड़ा रहा। }, line: 0 }
+              - { text: { en: Then it was tested., hi: फिर उसे टेस्ट किया गया। }, line: 1 }
+              - { text: { en: "$100 million a year.", hi: "हर साल 10 करोड़ डॉलर।" }, accent: { en: "$100 million", hi: "10 करोड़ डॉलर" }, line: 2 }
         say:
-          - en: Should your page say "Goa packages" or "Three nights in Goa, flights included"? Everyone in the office will have an opinion.
-            hi: आपके पेज पर "गोवा पैकेज" लिखा हो या "गोवा में तीन रातें, फ़्लाइट के साथ"? दफ़्तर में हर किसी की अपनी राय होगी।
-          - en: A test lets your customers decide instead. You show two versions to real visitors, and see which one brings more enquiries.
-            hi: टेस्ट से यह फ़ैसला आपके ग्राहक करते हैं। आप असली विज़िटर्स को दो रूप दिखाते हैं, और देखते हैं कि किससे ज़्यादा पूछताछ आती है।
-          - en: Before you start, write one sentence about what you expect, and why. For example, a headline that names the offer gets more enquiries.
-            hi: शुरू करने से पहले, एक वाक्य में लिखिए कि आप क्या उम्मीद करते हैं, और क्यों। जैसे, जो हेडलाइन ऑफ़र का नाम बताए, उससे ज़्यादा पूछताछ आएगी।
+          - en: In 2012, someone at Microsoft suggested a small change to how Bing showed the headlines of its ads. It was rated low priority, and it sat untouched for more than six months.
+            speak: { en: "In 2012, someone at [Microsoft](/mˈIkɹəsˌɔft/) suggested a small change to how Bing showed the headlines of its ads. It was rated low priority, and it sat untouched for more than six months." }
+            hi: 2012 में माइक्रोसॉफ़्ट में किसी ने सुझाव दिया कि बिंग अपने विज्ञापनों की हेडलाइन दिखाने का तरीका थोड़ा बदले। इसे कम ज़रूरी माना गया, और यह छह महीने से ज़्यादा यूँ ही पड़ा रहा।
+          - en: Then an engineer decided it was cheap enough to just try, and ran an A/B test.
+            hi: फिर एक इंजीनियर ने सोचा कि इसे आज़माना सस्ता है, और एक ए बी टेस्ट चला दिया।
+            speak: { en: "Then an engineer decided it was cheap enough to just try, and ran an A B test.", hi: "फिर एक इंजीनियर ने सोचा कि इसे आज़माना सस्ता है, और एक ए बी टेस्ट चला दिया।" }
+          - en: It became the best money-making idea in Bing's history. Worth more than a hundred million dollars a year, in the US alone.
+            hi: यह बिंग के इतिहास का सबसे ज़्यादा कमाई वाला आइडिया बन गया। हर साल दस करोड़ डॉलर से ज़्यादा का, सिर्फ़ अमेरिका में।
+      - id: twelve
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: The Bing headline test, hi: बिंग का हेडलाइन टेस्ट }
+            title: { en: One small change to how ads looked, hi: विज्ञापन दिखने के तरीके में एक छोटा बदलाव }
+            value: 12
+            suffix: { en: "%", hi: "%" }
+            label: { en: "more revenue, with no harm to how people used search", hi: "ज़्यादा कमाई, और लोगों के सर्च करने के अनुभव पर कोई बुरा असर नहीं" }
+            accent: { en: more revenue, hi: ज़्यादा कमाई }
+            line: 0
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+        say:
+          - en: The change lifted revenue by twelve percent, without hurting the numbers that showed how people liked using search.
+            hi: इस बदलाव से कमाई बारह प्रतिशत बढ़ी, और उन आँकड़ों पर कोई बुरा असर नहीं पड़ा जो बताते थे कि लोगों को सर्च इस्तेमाल करना कैसा लगता है।
+          - en: The result was so big that the system raised an alarm, too good to be true. Usually that alarm means a bug. This time it did not.
+            hi: नतीजा इतना बड़ा था कि सिस्टम ने चेतावनी दी, यह सच होने के लिए बहुत अच्छा है। आमतौर पर इस चेतावनी का मतलब कोई गड़बड़ी होती है। इस बार नहीं थी।
+      - id: hit-rate
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "What Microsoft's experiments found", hi: "माइक्रोसॉफ़्ट के एक्सपेरिमेंट में क्या निकला" }
+            kind: bar
+            unit: { en: share of tested ideas, hi: टेस्ट किए गए आइडिया का हिस्सा }
+            points:
+              - { x: { en: Helped, hi: फ़ायदा हुआ }, y: 33, label: { en: about 1 in 3, hi: करीब 3 में 1 } }
+              - { x: { en: No difference, hi: कोई फ़र्क नहीं }, y: 33, label: { en: about 1 in 3, hi: करीब 3 में 1 } }
+              - { x: { en: Made it worse, hi: नुकसान हुआ }, y: 33, label: { en: about 1 in 3, hi: करीब 3 में 1 } }
+            highlight: { index: 0, text: { en: "Microsoft: 1 in 3. Google and Bing: only 10 to 20%", hi: "माइक्रोसॉफ़्ट: 3 में 1। गूगल और बिंग: सिर्फ़ 10 से 20%" }, line: 1 }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            line: 0
+        say:
+          - en: Here is the humbling part. At Microsoft, about a third of the ideas they tested helped, a third made no difference, and a third made things worse.
+            speak: { en: "Here is the humbling part. At [Microsoft](/mˈIkɹəsˌɔft/), about a third of the ideas they tested helped, a third made no difference, and a third made things worse." }
+            hi: अब वह बात जो घमंड तोड़ती है। माइक्रोसॉफ़्ट में जितने आइडिया टेस्ट हुए, उनमें करीब एक तिहाई से फ़ायदा हुआ, एक तिहाई से कोई फ़र्क नहीं पड़ा, और एक तिहाई से नुकसान हुआ।
+          - en: At Google and Bing, only ten to twenty percent of experiments came out positive. And these are some of the most experienced teams in the world.
+            hi: गूगल और बिंग में सिर्फ़ दस से बीस प्रतिशत एक्सपेरिमेंट के नतीजे अच्छे निकले। और ये दुनिया की सबसे अनुभवी टीमों में से हैं।
+          - en: So when you are sure a new offer or a new page will work, the honest odds are much worse than you feel.
+            hi: इसलिए जब आपको पक्का लगे कि नया ऑफ़र या नया पेज चलेगा, तो असली संभावना आपके अंदाज़े से कहीं कम होती है।
 
-  - id: one-thing
-    title: { en: One change at a time, hi: एक बार में एक बदलाव }
+  - id: gut-vs-test
+    title: { en: Your gut against the test, hi: आपका अंदाज़ा बनाम टेस्ट }
     scenes:
-      - id: what-to-change
-        type: card
-        card:
-          title: { en: Good things to test, hi: टेस्ट करने लायक चीज़ें }
-          points:
-            - { en: The headline, hi: हेडलाइन, line: 0 }
-            - { en: The main photo, hi: मुख्य फ़ोटो, line: 1 }
-            - { en: How the price is shown, hi: दाम कैसे दिखाया गया है, line: 1 }
-            - { en: The words on the button, hi: बटन पर लिखे शब्द, line: 1 }
-          icon: list-checks
+      - id: surprises
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Tested at Bing and Microsoft", hi: "बिंग और माइक्रोसॉफ़्ट में टेस्ट हुआ" }
+            items:
+              - { tone: do, icon: palette, text: { en: "Slightly different shades of blue and green: over $10 million a year", hi: "नीले और हरे के थोड़े अलग रंग: हर साल 1 करोड़ डॉलर से ज़्यादा" }, accent: { en: "over $10 million a year", hi: "1 करोड़ डॉलर से ज़्यादा" }, line: 0 }
+              - { tone: do, icon: megaphone, text: { en: "Fewer but larger ads: over $50 million a year", hi: "कम पर बड़े विज्ञापन: हर साल 5 करोड़ डॉलर से ज़्यादा" }, accent: { en: "over $50 million a year", hi: "5 करोड़ डॉलर से ज़्यादा" }, line: 1 }
+              - { tone: dont, icon: users, text: { en: "Adding social media to Bing: over $25 million spent, almost nothing gained", hi: "बिंग में सोशल मीडिया जोड़ना: 2.5 करोड़ डॉलर से ज़्यादा खर्च, फ़ायदा लगभग कुछ नहीं" }, accent: { en: almost nothing gained, hi: फ़ायदा लगभग कुछ नहीं }, line: 2 }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
         say:
-          - en: Change one thing at a time. If you change the headline, the photo and the price together, and the page does better, which one did it?
-            hi: एक बार में एक ही चीज़ बदलिए। अगर आप हेडलाइन, फ़ोटो और दाम एक साथ बदल दें, और पेज बेहतर चले, तो असर किसका था?
-          - en: Good first tests are the headline, the main photo, how the price is shown, or the words on the button.
-            hi: शुरुआत के लिए अच्छे टेस्ट हैं हेडलाइन, मुख्य फ़ोटो, दाम दिखाने का तरीका, या बटन पर लिखे शब्द।
-          - en: Pick the change you think matters most to a customer, not the one that's easiest to make.
-            hi: वह बदलाव चुनिए जो आपके हिसाब से ग्राहक के लिए सबसे ज़्यादा मायने रखता है, न कि वह जो करना सबसे आसान हो।
-
-      - id: beyond-pages
-        type: card
-        card:
-          title: { en: Not only web pages, hi: सिर्फ़ वेब पेज नहीं }
-          points:
-            - { en: Two subject lines for one email, hi: एक ईमेल के लिए दो सब्जेक्ट लाइन }
-            - { en: Two pictures for the same ad, hi: एक ही विज्ञापन के लिए दो तस्वीरें }
-            - { en: "Same audience, same dates", hi: "वही ऑडियंस, वही तारीखें" }
-          icon: mail
+          - en: The winners often look too small to matter. Slightly darker blues and greens in Bing's titles added more than ten million dollars a year.
+            hi: जीतने वाले बदलाव अक्सर इतने छोटे दिखते हैं कि उन पर ध्यान ही नहीं जाता। बिंग की हेडलाइन में नीले और हरे के थोड़े गहरे रंगों से हर साल एक करोड़ डॉलर से ज़्यादा जुड़े।
+          - en: Showing fewer ads, but larger ones, added more than fifty million dollars a year.
+            hi: कम विज्ञापन दिखाने से, पर बड़े, हर साल पाँच करोड़ डॉलर से ज़्यादा जुड़े।
+          - en: And the big, exciting project, bringing social media into Bing, cost more than twenty-five million dollars and gained almost nothing.
+            say_as: { project: noun }
+            hi: और वह बड़ा, रोमांचक प्रोजेक्ट, बिंग में सोशल मीडिया लाना, ढाई करोड़ डॉलर से ज़्यादा में पड़ा और लगभग कुछ नहीं दिया।
+      - id: twyman
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "Any figure that looks interesting or different is usually wrong.", hi: "कोई भी आँकड़ा जो दिलचस्प या अलग दिखे, अक्सर गलत होता है।" }
+            accent: { en: usually wrong, hi: अक्सर गलत }
+            who: "Twyman's law"
+            role: { en: "As quoted by Kohavi and Thomke", hi: "कोहावी और थॉमके के हवाले से" }
+            source: "Harvard Business Review, Sept-Oct 2017"
+            line: 0
         say:
-          - en: Testing is not only for web pages. You can try two subject lines on an email, or two pictures in the same ad.
-            say_as: { subject: noun }
-            hi: टेस्ट सिर्फ़ वेब पेज के लिए नहीं होते। आप एक ईमेल पर दो सब्जेक्ट लाइन आज़मा सकते हैं, या एक ही विज्ञापन में दो तस्वीरें।
-          - en: Many email and ad tools can split your audience for you, so each half sees one version.
-            hi: कई ईमेल और विज्ञापन टूल आपकी ऑडियंस को आपके लिए बाँट सकते हैं, ताकि हर आधे हिस्से को एक रूप दिखे।
-          - en: The rule stays the same. One change, the same kind of audience, and the same dates.
-            hi: नियम वही रहता है। एक बदलाव, एक जैसी ऑडियंस, और वही तारीखें।
+          - en: So experimenters keep a rule in mind, called Twyman's law. Any figure that looks interesting or different is usually wrong.
+            hi: इसलिए एक्सपेरिमेंट करने वाले एक नियम हमेशा याद रखते हैं, ट्वाइमन का नियम। कोई भी आँकड़ा जो दिलचस्प या अलग दिखे, अक्सर गलत होता है।
+          - en: When a test wins by a mile, look for the broken link or the missing tag first. Then run it again. Microsoft reran one surprising test on thirty-two million users before believing it.
+            speak: { en: "When a test wins by a mile, look for the broken link or the missing tag first. Then run it again. [Microsoft](/mˈIkɹəsˌɔft/) reran one surprising test on thirty-two million users before believing it." }
+            hi: जब कोई टेस्ट बहुत बड़े फ़र्क से जीते, तो पहले टूटा लिंक या छूटा हुआ टैग खोजिए। फिर उसे दोबारा चलाइए। माइक्रोसॉफ़्ट ने एक चौंकाने वाला टेस्ट यकीन करने से पहले तीन करोड़ बीस लाख लोगों पर दोबारा चलाया।
 
-  - id: long-enough
-    title: { en: Give it long enough, hi: पूरा समय दीजिए }
+  - id: how-many
+    title: { en: How many visitors a fair test needs, hi: सही टेस्ट को कितने विज़िटर चाहिए }
     scenes:
-      - id: patience
-        type: card
-        card:
-          title: { en: Before you call a winner, hi: विजेता घोषित करने से पहले }
-          points:
-            - { en: Decide the length before you start, hi: शुरू करने से पहले अवधि तय करें, line: 1 }
-            - { en: "Run whole weeks, weekends differ", hi: "पूरे हफ़्ते चलाएँ, वीकेंड अलग होते हैं", line: 1 }
-            - { en: Small changes need more visits, hi: छोटे बदलाव के लिए ज़्यादा विज़िट चाहिए, line: 2 }
-            - { en: Don't stop on a good first day, hi: पहले अच्छे दिन पर मत रुकिए, line: 2 }
-          icon: hourglass
+      - id: sample-size
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Your page: 3 enquiries in every 100 visits", hi: "आपका पेज: हर 100 विज़िट पर 3 पूछताछ" }
+            title: { en: Visits each version needs, hi: हर वर्ज़न को कितनी विज़िट चाहिए }
+            value: 5300
+            label: { en: visits per version to see 3 rise to 4, hi: 3 से 4 देखने को हर वर्ज़न पर विज़िट }
+            accent: { en: 3 rise to 4, hi: 3 से 4 }
+            line: 0
+            bars:
+              - { label: { en: "From 3 to 6", hi: "3 से 6" }, value: 750, text: { en: "about 750", hi: "करीब 750" }, line: 1 }
+              - { label: { en: "From 3 to 4", hi: "3 से 4" }, value: 5300, text: { en: "about 5,300", hi: "करीब 5,300" }, line: 0 }
+              - { label: { en: "From 3 to 3.3", hi: "3 से 3.3" }, value: 53000, text: { en: "about 53,000", hi: "करीब 53,000" }, best: true, line: 2 }
+            source: "Illustrative example: a two-sided test at 95% confidence and 80% power"
         say:
-          - en: The most common mistake is stopping too early. One version looks ahead after two days, and it's tempting to call it.
-            hi: सबसे आम गलती है जल्दी रुक जाना। दो दिन बाद एक रूप आगे दिखता है, और उसे विजेता मान लेने का मन करता है।
-          - en: Early leads often fade. So decide how long the test runs before it starts, and run whole weeks, because weekend visitors behave differently.
-            say_as: { leads: to-lead }
-            hi: शुरू की बढ़त अक्सर मिट जाती है। इसलिए टेस्ट शुरू होने से पहले तय कीजिए कि वह कितने दिन चलेगा, और पूरे हफ़्ते चलाइए, क्योंकि वीकेंड के विज़िटर अलग तरह से बर्ताव करते हैं।
-          - en: And remember, the smaller the difference you want to find, the more visits you need to be sure of it.
-            hi: और याद रखिए, आप जितना छोटा फ़र्क ढूँढना चाहते हैं, उस पर भरोसा करने के लिए उतनी ज़्यादा विज़िट चाहिए।
-      - id: outcomes
-        type: card
-        card:
-          title: { en: Three ways it can end, hi: नतीजे के तीन रूप }
-          points:
-            - { en: "A clear winner: keep it", hi: "साफ़ विजेता: उसे रखिए", line: 0 }
-            - { en: "No real difference: keep the simpler", hi: "कोई खास फ़र्क नहीं: आसान वाला रखिए", line: 1 }
-            - { en: "Too few visits: wait or test bolder", hi: "विज़िट कम: रुकिए या बड़ा बदलाव आज़माइए", line: 1 }
-          icon: target
+          - en: Say your page gets three enquiries for every hundred visits. These are example numbers. To trust a rise to four, each version needs about fifty-three hundred visits.
+            hi: मान लीजिए आपके पेज पर हर सौ विज़िट में तीन पूछताछ आती हैं। ये उदाहरण के आँकड़े हैं। चार तक की बढ़त पर भरोसा करने के लिए, हर वर्ज़न को करीब तिरपन सौ विज़िट चाहिए।
+          - en: A bold change that could double it, to six, needs only about seven hundred and fifty.
+            hi: एक बड़ा बदलाव जो इसे दोगुना करके छह कर सके, उसे सिर्फ़ करीब साढ़े सात सौ चाहिए।
+          - en: But a tiny tweak, from three to three point three, needs about fifty-three thousand visits for each version. Most small businesses never get there.
+            hi: लेकिन एक छोटे से बदलाव के लिए, तीन से तीन दशमलव तीन, हर वर्ज़न को करीब तिरपन हज़ार विज़िट चाहिए। ज़्यादातर छोटे बिज़नेस वहाँ तक कभी नहीं पहुँचते।
+      - id: small-traffic
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: What to test when you are small, hi: छोटे हों तो क्या टेस्ट करें }
+            left:
+              label: { en: Button colours and single words, hi: बटन के रंग और एक-एक शब्द }
+              text: { en: Small effects that need tens of thousands of visits, hi: छोटे असर जिनके लिए दसियों हज़ार विज़िट चाहिए }
+              note: { en: "Fine for Bing, a waiting game for you", hi: "बिंग के लिए ठीक, आपके लिए लंबा इंतज़ार" }
+              line: 0
+            right:
+              label: { en: The offer and the promise, hi: ऑफ़र और वादा }
+              text: { en: "\"₹2,000 off for couples\" against \"Free airport pickup\"", hi: "“कपल्स के लिए ₹2,000 की छूट” बनाम “एयरपोर्ट से मुफ़्त पिकअप”" }
+              accent: { en: "Free airport pickup", hi: "एयरपोर्ट से मुफ़्त पिकअप" }
+              note: { en: Big differences show up with a few hundred visits, hi: बड़े फ़र्क कुछ सौ विज़िट में दिख जाते हैं }
+              line: 1
+            verdict: { text: { en: "Small traffic? Test big ideas.", hi: "ट्रैफ़िक कम है? बड़े आइडिया टेस्ट कीजिए।" }, accent: { en: Test big ideas, hi: बड़े आइडिया टेस्ट कीजिए }, line: 2 }
         say:
-          - en: When the time is up, a test usually ends one of three ways. One version clearly wins, and you keep it.
-            hi: समय पूरा होने पर, टेस्ट आमतौर पर तीन में से किसी एक तरह खत्म होता है। एक रूप साफ़ जीतता है, और आप उसे रख लेते हैं।
-          - en: Or there's no real difference, and you keep whichever is simpler. Or there weren't enough visits, and you wait longer or try a bolder change.
-            hi: या कोई खास फ़र्क नहीं होता, और आप जो आसान हो वही रखते हैं। या विज़िट काफ़ी नहीं थीं, और आप और इंतज़ार करते हैं या कोई बड़ा बदलाव आज़माते हैं।
-      - id: keep-winner
-        type: card
-        card:
-          title: { en: Then keep the winner, hi: फिर जीतने वाले को रखिए }
-          points:
-            - { en: Put the winner on the real page, hi: विजेता को असली पेज पर लगाइए, line: 0 }
-            - { en: Take the test pages down, hi: टेस्ट वाले पेज हटा दीजिए, line: 0 }
-            - { en: Write down what you learned, hi: "जो सीखा, उसे लिख लीजिए", line: 1 }
-            - { en: Plan the next test, hi: अगला टेस्ट तय कीजिए, line: 1 }
-          icon: badge-check
+          - en: Bing can test a shade of blue, because millions of people search every day. With a few hundred visits a week, you would wait for months.
+            hi: बिंग नीले रंग का एक शेड टेस्ट कर सकता है, क्योंकि हर दिन करोड़ों लोग सर्च करते हैं। हफ़्ते में कुछ सौ विज़िट के साथ, आप महीनों इंतज़ार करते रह जाएँगे।
+          - en: So test what could make a big difference. The offer itself, like money off for couples against a free airport pickup.
+            hi: इसलिए वह टेस्ट कीजिए जो बड़ा फ़र्क ला सके। खुद ऑफ़र, जैसे कपल्स के लिए छूट बनाम एयरपोर्ट से मुफ़्त पिकअप।
+          - en: Small traffic means bold tests. Save the tiny tweaks for when you are big.
+            hi: कम ट्रैफ़िक का मतलब है बड़े टेस्ट। छोटे-मोटे बदलाव तब के लिए रखिए जब आप बड़े हो जाएँ।
+
+  - id: run-it-right
+    title: { en: Run it so the answer is true, hi: टेस्ट ऐसे चलाइए कि जवाब सच हो }
+    scenes:
+      - id: rules
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A test that tells the truth, hi: वह टेस्ट जो सच बताए }
+            steps:
+              - { icon: notebook-pen, title: { en: Write it down first, hi: पहले लिख लीजिए }, note: { en: "The change you expect, and the visits you need", hi: "आप क्या बदलाव चाहते हैं, और कितनी विज़िट चाहिए" }, line: 0 }
+              - { icon: users, title: { en: Split at random, hi: रैंडम तरीके से बाँटिए }, note: { en: Same weeks for both versions, hi: दोनों वर्ज़न के लिए वही हफ़्ते }, line: 1 }
+              - { icon: hourglass, title: { en: Wait for the number, hi: तय गिनती तक रुकिए }, note: { en: "Don't stop on a good day", hi: "किसी अच्छे दिन पर मत रुकिए" }, best: true, line: 2 }
+              - { icon: shield-check, title: { en: Someone else checks, hi: कोई और जाँचे }, note: { en: The maker is not the judge, hi: बनाने वाला खुद जज नहीं }, line: 3 }
         say:
-          - en: When the test ends, put the winning version on the real page and take the test pages down, as Google's own guidance asks.
-            hi: टेस्ट खत्म होने पर, जीतने वाले रूप को असली पेज पर लगाइए और टेस्ट वाले पेज हटा दीजिए, जैसा गूगल की अपनी सलाह कहती है।
-          - en: Write down what you learned, even when nothing won. A clear no is still useful. Then pick the next test, and keep going!
-            hi: जो सीखा उसे लिख लीजिए, तब भी जब कोई नहीं जीता। साफ़ "नहीं" भी काम का होता है। फिर अगला टेस्ट चुनिए, और आगे बढ़ते रहिए!
+          - en: Before you start, write down the change you expect and how many visits you need. Deciding afterwards is how people fool themselves.
+            hi: शुरू करने से पहले लिख लीजिए कि आप क्या बदलाव चाहते हैं और कितनी विज़िट चाहिए। बाद में तय करना, खुद को धोखा देने का तरीका है।
+          - en: Split visitors at random and run both versions in the same weeks. Last month against this month is the Yahoo mistake all over again.
+            hi: विज़िटर्स को रैंडम तरीके से बाँटिए और दोनों वर्ज़न उन्हीं हफ़्तों में चलाइए। पिछले महीने बनाम इस महीने, यह फिर से वही याहू वाली गलती है।
+          - en: Wait for the number of visits you wrote down. Stopping the first time one version pulls ahead lets luck pick the winner.
+            hi: उतनी विज़िट तक रुकिए जितनी आपने लिखी थीं। जैसे ही कोई वर्ज़न आगे दिखे, वहीं रुक जाने से विजेता किस्मत चुनती है।
+          - en: And let someone who did not make the change look at the result before it goes live.
+            say_as: { live: on-air }
+            hi: और नतीजे को लागू करने से पहले, किसी ऐसे व्यक्ति को दिखाइए जिसने वह बदलाव नहीं बनाया।
 
   - id: try
-    title: { en: Try it, hi: आज़माकर देखें }
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:
       - id: page-tests
         type: app
         route: /page-tests
-        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
         say:
-          - en: In AutoGrow X, Page tests pit a new version of a page against the one you have, and show which brings more enquiries or bookings.
-            hi: ऑटोग्रो एक्स में, पेज टेस्ट्स आपके एक पेज के नए रूप को मौजूदा पेज के सामने रखता है, और दिखाता है कि किससे ज़्यादा पूछताछ या बुकिंग आती है।
-          - en: How a page test works explains every step. Once your website is connected, you can make your first test right here.
-            hi: पेज टेस्ट कैसे काम करता है, यहाँ हर कदम समझाया गया है। आपकी वेबसाइट जुड़ते ही, आप अपना पहला टेस्ट यहीं बना सकते हैं।
-          - en: When a test ends, someone who did not make it can copy the winner onto the original page.
-            hi: टेस्ट खत्म होने पर, कोई ऐसा व्यक्ति जिसने टेस्ट नहीं बनाया, जीतने वाले रूप को असली पेज पर लगा सकता है।
+          - en: In AutoGrow X, Page tests set a new version of a page against the one you have, and count enquiries per visit.
+            hi: ऑटोग्रो एक्स में, पेज टेस्ट्स आपके पेज के नए वर्ज़न को मौजूदा पेज के सामने रखते हैं, और हर विज़िट पर पूछताछ गिनते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में, पेज टेस्ट्स आपके पेज के नए वर्ज़न को मौजूदा पेज के सामने रखते हैं, और हर विज़िट पर पूछताछ गिनते हैं।" }
+          - en: How a page test works explains every step. The app works out how many visits each page needs for a fair answer.
+            hi: पेज टेस्ट कैसे काम करता है, यहाँ हर कदम समझाया गया है। ऐप हिसाब लगाता है कि सही जवाब के लिए हर पेज को कितनी विज़िट चाहिए।
+          - en: When a test ends, someone who did not make it can copy the winner onto the original page. Once your website is connected, you can make your first test right here.
+            hi: टेस्ट खत्म होने पर, कोई ऐसा व्यक्ति जिसने टेस्ट नहीं बनाया, जीतने वाले वर्ज़न को असली पेज पर लगा सकता है। आपकी वेबसाइट जुड़ते ही, आप अपना पहला टेस्ट यहीं बना सकते हैं।
         steps:
           - { do: ring, target: { role: heading, name: Page tests, exact: true }, line: 0 }
           - { do: hover, target: { text: How a page test works }, line: 1 }
-          - { do: ring, target: { text: No page tests yet }, line: 1 }
+          - { do: ring, target: { text: No page tests yet }, line: 2 }

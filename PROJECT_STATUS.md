@@ -12,7 +12,13 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- PR "Explainer videos and the Academy" (migration 0370).
+- PR "Academy redo: premium motion lessons" (no migration). Owner 2026-12-21: the Academy was "boring", "like a PowerPoint", too basic; "only premium videos", motion graphics, real examples, advanced content; redo all of it.
+  - Motion scenes in tools/video (`type: motion`; templates kinetic, stat, chart, compare, flow, checklist, quote, phone with reel/short/story/carousel/post/chat/search/inbox), drawn in Chromium frame by frame (motion/motion.js, motion.mjs); the layout fits itself (no overlaps or cut-offs in any language) and a build fails on any that remain. `mosvideo stills` renders the last frame of every scene for review.
+  - All 28 lessons rewritten with sourced, advanced tactics (each lesson lists `sources:`, each number names its source); two QA rounds (3 visual reviewers on every frame in both languages, 3 fixer agents re-checking facts on official docs). course.yaml titles follow the scripts.
+  - Videos with motion scenes may use 8 MB a minute (gradients band at 4). The listening check reads numbers written as digits.
+  - Verified: tools/video pytest (50), ruff, mypy; `mosvideo check` 28 scripts 0 problems; stills of all 28 lessons in en and hi clean; three lessons built end to end in English and watched.
+  - Not done: Hindi not checked by a native speaker or listened to (Polly runs in CI); no stock photos (Unsplash needs an access key, Canva credits ran out), so pictures are drawn scenes plus the owner's own post; the guide videos bucket needs the owner's staging Terraform before CI can publish.
+- PR "Explainer videos and the Academy" (migration 0370, merged 2026-12-21).
   - Owner 2026-12-20: longer explainer videos (onboarding, content creation, budgeting, setups), "a separate set of videos within the app in a new section: Academy" (a crash course in digital marketing per channel), "all videos updated automatically upon website update", multilingual.
   - Video pipeline `tools/video` (format: tools/video/FORMAT.md): one YAML script per video; the pipeline records the real app from the script's steps on a fresh demo business, adds the site voice (Kokoro; en, hi, es, fr, it, pt, ja, zh), music, sound, subtitles and chapters, and renders 1080p MP4s. No machine translation: a build refuses a missing language.
   - `.github/workflows/videos.yml` rebuilds on every merge to main touching the app (6 shards); a video is drawn again only when its recorded screens or script change (fingerprint). Files go to the guide videos bucket (`infra/terraform/staging/guide_videos.tf`), with a manifest.

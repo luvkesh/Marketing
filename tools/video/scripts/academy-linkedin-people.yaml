@@ -2,144 +2,282 @@ format: 1
 id: academy-linkedin-people
 kind: academy
 title:
-  en: Your team as your voice
-  hi: आपकी टीम, आपकी आवाज़
+  en: "LinkedIn: your team reaches further than your Page"
+  hi: "लिंक्डइन: आपकी टीम आपके पेज से आगे पहुँचती है"
 summary:
-  en: Helping founders and staff share what they know, without sounding like ads.
-  hi: फ़ाउंडर और कर्मचारियों को अपनी जानकारी शेयर करने में मदद करना, बिना विज्ञापन जैसा लगे।
+  en: "LinkedIn's own numbers on employee networks, what makes one person's post travel, why the comments are the second post, and thought leader ads: paying to put your expert in the feed, not your logo."
+  hi: "कर्मचारियों के नेटवर्क पर लिंक्डइन के अपने आँकड़े, किसी एक व्यक्ति की पोस्ट दूर तक क्यों जाती है, कमेंट दूसरी पोस्ट क्यों हैं, और थॉट लीडर ऐड: फ़ीड में अपना लोगो नहीं, अपने जानकार को आगे रखने के लिए पैसे देना।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: fenrir
 icon: "brand:linkedin"
+sources:
+  - { title: "The official guide to employee advocacy (LinkedIn Elevate ebook, LinkedIn Marketing Solutions)", url: "https://business.linkedin.com/content/dam/me/business/en-us/elevate/Resources/pdf/official-guide-to-employee-advocacy-ebook.pdf" }
+  - { title: "The multiple benefits when an employee shares content (LinkedIn Marketing Solutions blog, 2017)", url: "https://business.linkedin.com/en-uk/marketing-solutions/blog/posts/content-marketing/2017/The-amazing-multiple-benefits-when-an-employee-shares-content" }
+  - { title: "How LinkedIn's algorithm works, according to the LinkedIn team (Buffer, with Laura Lorenzetti and Alice Xiong, 19 Dec 2025)", url: "https://buffer.com/resources/linkedin-algorithm/" }
+  - { title: "LinkedIn changed its algorithms (Entrepreneur, Jason Feifer with LinkedIn's Dan Roth and Alice Xiong, 26 Jun 2023)", url: "https://www.entrepreneur.com/science-technology/linkedin-changed-its-algorithms-heres-how-your-posts/454728" }
+  - { title: "LinkedIn shares new insights into its latest algorithm updates (Social Media Today, 27 Jun 2023)", url: "https://www.socialmediatoday.com/news/linkedin-shares-new-insights-into-its-latest-algorithm-updates/654091/" }
+  - { title: "How LinkedIn is improving the Feed to show more relevant, authentic professional content (LinkedIn, 12 Mar 2026)", url: "https://news.linkedin.com/2026/ImprovingTheFeed" }
+  - { title: "Thought Leader Ads (LinkedIn Marketing Solutions product page, LinkedIn data 2025 and 2026)", url: "https://business.linkedin.com/advertise/ads/sponsored-content/thought-leader-ads" }
 
 chapters:
-  - id: why-people
-    title: { en: "Why people, not logos", hi: "लोगो नहीं, लोग क्यों" }
+  - id: the-maths
+    title: { en: The maths of people, hi: लोगों का गणित }
     scenes:
-      - id: trust-people
-        type: card
-        card:
-          title: { en: People trust people, hi: लोग लोगों पर भरोसा करते हैं }
-          points:
-            - { en: A founder's story builds trust, hi: फ़ाउंडर की कहानी भरोसा बनाती है }
-            - { en: Staff know the real details, hi: कर्मचारी असली बारीकियाँ जानते हैं }
-            - { en: Each person reaches their own network, hi: हर व्यक्ति अपने नेटवर्क तक पहुँचता है }
-          icon: handshake
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "LinkedIn, past the basics", hi: "लिंक्डइन, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Your Page has followers., hi: आपके पेज के पास फ़ॉलोअर्स हैं। }, line: 0 }
+              - { text: { en: Your team has 10x the connections., hi: आपकी टीम के पास 10 गुना कनेक्शन हैं। }, accent: { en: 10x, hi: 10 गुना }, line: 1 }
         say:
-          - en: On LinkedIn, people listen to people. A founder explaining why they started the business is often heard more than any company post.
-            hi: लिंक्डइन पर लोग लोगों की सुनते हैं। फ़ाउंडर जब बताते हैं कि उन्होंने बिज़नेस क्यों शुरू किया, तो वह अक्सर किसी भी कंपनी पोस्ट से ज़्यादा सुना जाता है।
-          - en: Your staff know things customers want to hear. At Sunrise Holidays, a trip planner knows which hill station is quiet in May.
-            hi: आपके कर्मचारी वे बातें जानते हैं जो ग्राहक सुनना चाहते हैं। सनराइज़ हॉलिडेज़ में, एक ट्रिप प्लानर जानता है कि मई में कौन सा हिल स्टेशन शांत रहता है।
-          - en: And every person reaches their own network, people your company Page may never meet.
-            hi: और हर व्यक्ति अपने नेटवर्क तक पहुँचता है, ऐसे लोगों तक जिनसे आपका कंपनी पेज शायद कभी न मिले।
+          - en: Every business on LinkedIn starts with a company Page, and waits for it to grow.
+            hi: लिंक्डइन पर हर बिज़नेस एक कंपनी पेज से शुरू करता है, और उसके बढ़ने का इंतज़ार करता है।
+          - en: But LinkedIn's own guide to employee sharing says employee networks have ten times more connections than a company has followers.
+            hi: लेकिन कर्मचारियों की शेयरिंग पर लिंक्डइन की अपनी गाइड कहती है कि कर्मचारियों के नेटवर्क में कंपनी के फ़ॉलोअर्स से दस गुना ज़्यादा कनेक्शन होते हैं।
+      - id: three-percent
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "LinkedIn's guide to employee sharing", hi: "कर्मचारियों की शेयरिंग पर लिंक्डइन की गाइड" }
+            title: { en: The same post works harder from a person, hi: वही पोस्ट किसी व्यक्ति से ज़्यादा असर करती है }
+            value: 2
+            suffix: { en: x, hi: गुना }
+            label: { en: the click-through rate when an employee shares it instead of the company, hi: क्लिक-थ्रू रेट जब कंपनी की जगह कोई कर्मचारी उसे शेयर करे }
+            accent: { en: an employee shares it, hi: कोई कर्मचारी उसे शेयर करे }
+            bars:
+              - { label: { en: Employees who share, hi: शेयर करने वाले कर्मचारी }, value: 3, text: { en: only 3%, hi: सिर्फ़ 3% }, line: 1 }
+              - { label: { en: Engagement they bring, hi: उनसे आने वाला एंगेजमेंट }, value: 30, text: { en: 30%, hi: 30% }, best: true, line: 1 }
+            source: "LinkedIn, The official guide to employee advocacy (Elevate era)"
+            line: 0
+        say:
+          - en: The same guide found that when an employee shares a post, its click-through rate is about double the company's.
+            hi: उसी गाइड में पाया गया कि जब कोई कर्मचारी पोस्ट शेयर करता है, तो उसका क्लिक-थ्रू रेट कंपनी से करीब दोगुना होता है।
+          - en: And a tiny group does the work. Only three percent of employees share, yet they bring thirty percent of a company's engagement.
+            hi: और यह काम एक छोटा सा ग्रुप करता है। सिर्फ़ तीन प्रतिशत कर्मचारी शेयर करते हैं, फिर भी कंपनी का तीस प्रतिशत एंगेजमेंट उन्हीं से आता है।
+          - en: These numbers are from LinkedIn's earlier employee sharing programme, so take them as a direction, not a promise.
+            hi: ये आँकड़े लिंक्डइन के पुराने कर्मचारी शेयरिंग प्रोग्राम के हैं, इसलिए इन्हें दिशा मानिए, वादा नहीं।
+      - id: logo-vs-person
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Same news. Different sender., hi: ख़बर वही। भेजने वाला अलग। }
+            left:
+              label: { en: From the Page, hi: पेज से }
+              text: { en: "Sunrise Holidays now offers corporate offsites!", hi: "सनराइज़ हॉलिडेज़ अब कॉर्पोरेट ऑफ़साइट भी करता है!" }
+              note: { en: An announcement. People scroll on., hi: एक घोषणा। लोग आगे बढ़ जाते हैं। }
+              line: 0
+            right:
+              label: { en: "From Priya, trip planner", hi: "प्रिया से, ट्रिप प्लानर" }
+              text: { en: "I took 140 people to Udaipur. One thing nearly broke a trip.", hi: "मैं 140 लोगों को उदयपुर ले गई। एक बात ने ट्रिप लगभग बिगाड़ दी।" }
+              accent: { en: One thing nearly broke a trip, hi: एक बात ने ट्रिप लगभग बिगाड़ दी }
+              note: { en: A person and a lesson. People stop., hi: एक व्यक्ति और एक सबक। लोग रुकते हैं। }
+              line: 1
+            verdict: { text: { en: "The offer is the same. Only the person makes it worth reading.", hi: "ऑफ़र वही है। बस व्यक्ति उसे पढ़ने लायक बनाता है।" }, line: 2 }
+            source: "Example posts for a demo business"
+        say:
+          - en: Here is the same news twice. From the Page, it is an announcement, and people scroll on.
+            hi: यहाँ एक ही ख़बर दो बार है। पेज से यह एक घोषणा है, और लोग आगे बढ़ जाते हैं।
+          - en: From a trip planner, it is a story with a lesson, the kind of knowledge and advice LinkedIn says people value most.
+            hi: एक ट्रिप प्लानर से यह एक सबक वाली कहानी है, उसी तरह की जानकारी और सलाह जिसे लिंक्डइन के मुताबिक लोग सबसे ज़्यादा पसंद करते हैं।
+          - en: The business behind it is the same. The person is what makes it worth reading.
+            hi: पीछे का बिज़नेस वही है। व्यक्ति ही उसे पढ़ने लायक बनाता है।
 
-  - id: what-to-share
-    title: { en: What to share, hi: क्या शेयर करें }
+  - id: what-travels
+    title: { en: What makes a person's post travel, hi: किसी व्यक्ति की पोस्ट दूर तक कैसे जाती है }
     scenes:
-      - id: share-ideas
-        type: card
-        card:
-          title: { en: Share what you know, hi: जो जानते हैं वह शेयर करें }
-          points:
-            - { en: A lesson learnt this week, hi: इस हफ़्ते सीखी एक बात, line: 0 }
-            - { en: The answer to a customer's question, hi: किसी ग्राहक के सवाल का जवाब, line: 0 }
-            - { en: A day behind the scenes, hi: पर्दे के पीछे का एक दिन, line: 1 }
-            - { en: Thanks to a colleague or partner, hi: किसी साथी या पार्टनर का शुक्रिया, line: 1 }
-          icon: message-quote
+      - id: anatomy
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            platform: linkedin
+            format: post
+            handle: "Priya Nair · Trip planner"
+            image: hills
+            overlay: { en: "140 people. One near miss.", hi: "140 लोग। एक बाल-बाल बची गड़बड़।" }
+            likes: "862"
+            caption: { en: "The bus was booked one way. My checklist now, with thanks to our hotel partners.", hi: "बस सिर्फ़ एक तरफ़ की बुक थी। अब मेरी चेकलिस्ट यह है, और हमारे होटल पार्टनर्स का शुक्रिया।" }
+            callouts:
+              - { text: { en: "Strangers read your name and headline first", hi: "अजनबी पहले आपका नाम और हेडलाइन पढ़ते हैं" }, accent: { en: name and headline, hi: नाम और हेडलाइन }, line: 0 }
+              - { text: { en: "The hook, then the payoff, then the detail", hi: "पहले हुक, फिर फ़ायदा, फिर पूरी बात" }, line: 1 }
+              - { text: { en: Tag the partner who was really there, hi: उस पार्टनर को टैग कीजिए जो सच में साथ था }, line: 2 }
+              - { text: { en: "Hashtags: nice to have, not need to have", hi: "हैशटैग: हों तो अच्छा, ज़रूरी नहीं" }, line: 3 }
+            source: "Laura Lorenzetti, LinkedIn News, to Buffer, December 2025"
         say:
-          - en: The easiest posts come from everyday work. What did you learn this week? Which question did a customer ask you today?
-            hi: सबसे आसान पोस्ट रोज़ के काम से आती हैं। इस हफ़्ते आपने क्या सीखा? आज किसी ग्राहक ने आपसे कौन सा सवाल पूछा?
-          - en: A short story from a busy day, or a thank you to a hotel partner, says more about your company than an advert.
-            hi: किसी भागदौड़ वाले दिन की छोटी सी कहानी, या किसी होटल पार्टनर का शुक्रिया, विज्ञापन से ज़्यादा आपकी कंपनी के बारे में बताता है।
-          - en: Founders can share why they started and what they have learnt along the way. Staff can share what their job looks like up close.
-            say_as: { close: near }
-            hi: फ़ाउंडर बता सकते हैं कि उन्होंने शुरुआत क्यों की और रास्ते में क्या सीखा। कर्मचारी बता सकते हैं कि उनका काम करीब से कैसा दिखता है।
-      - id: how-to-write
-        type: card
-        card:
-          title: { en: How a good post reads, hi: अच्छी पोस्ट कैसी होती है }
-          points:
-            - { en: A first line that makes people stop, hi: पहली लाइन जो लोगों को रोक ले, line: 0 }
-            - { en: "One idea, in short paragraphs", hi: "एक बात, छोटे पैराग्राफ़ में", line: 1 }
-            - { en: Written in your own words, hi: अपने शब्दों में लिखी हुई, line: 1 }
-            - { en: "End with a question, not a sales pitch", hi: "आख़िर में सवाल, सेल्स की बात नहीं", line: 1 }
-          icon: notebook-pen
+          - en: LinkedIn News editor Laura Lorenzetti says people who do not know you look at your name and headline first. So the headline should say what you know, like trip planner, company offsite trips.
+            speak: { en: "LinkedIn News editor Laura [Lorenzetti](/lɔɹᵊnzˈɛti/) says people who do not know you look at your name and headline first. So the headline should say what you know, like trip planner, company offsite trips." }
+            hi: लिंक्डइन न्यूज़ की एडिटर लॉरा लोरेंज़ेटी कहती हैं कि जो लोग आपको नहीं जानते, वे पहले आपका नाम और हेडलाइन देखते हैं। इसलिए हेडलाइन बताए कि आप क्या जानते हैं, जैसे कंपनी ऑफ़साइट की ट्रिप प्लानर।
+          - en: The post opens with a hook, a hundred and forty people and one near miss, and then pays it off.
+            hi: पोस्ट एक हुक से शुरू होती है, एक सौ चालीस लोग और एक बाल-बाल बची गड़बड़, और फिर वह बात पूरी करती है।
+          - en: She tags the hotel partner who was really there. Lorenzetti calls tagging a great way to make sure people connect with you.
+            speak: { en: "She tags the hotel partner who was really there. [Lorenzetti](/lɔɹᵊnzˈɛti/) calls tagging a great way to make sure people connect with you." }
+            hi: वह उस होटल पार्टनर को टैग करती है जो सच में साथ था। लोरेंज़ेटी के मुताबिक टैग करना लोगों को आपसे जोड़ने का अच्छा तरीका है।
+          - en: And hashtags? In her words, they are a nice to have, not a need to have.
+            hi: और हैशटैग? उनके शब्दों में, वे हों तो अच्छा है, पर ज़रूरी नहीं।
+      - id: hook-payoff
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: linkedin
+            text: { en: "Hook the people, tell them the payoff, and then get them into it.", hi: "लोगों को हुक कीजिए, उन्हें फ़ायदा बताइए, और फिर उन्हें बात में ले आइए।" }
+            accent: { en: tell them the payoff, hi: उन्हें फ़ायदा बताइए }
+            who: Laura Lorenzetti
+            role: { en: "Executive Editor, LinkedIn News", hi: "एग्ज़िक्यूटिव एडिटर, लिंक्डइन न्यूज़" }
+            source: "Buffer, December 2025"
+            line: 0
         say:
-          - en: People see the first line or two before they decide to read on, so make that line count.
-            say_as: { read: present }
-            hi: आगे पढ़ने का फ़ैसला करने से पहले लोग पहली एक-दो लाइन देखते हैं, इसलिए उस लाइन को दमदार बनाएँ।
-          - en: Keep to one idea, in short paragraphs, the way you would tell it to a friend. Then end with a question and invite replies.
-            hi: एक ही बात रखें, छोटे पैराग्राफ़ में, जैसे आप किसी दोस्त को बताते। फिर एक सवाल पूछें और जवाब देने का न्योता दें।
-          - en: A real photo from the office or a trip helps too. It does not need to be polished, just honest.
-            hi: ऑफ़िस या किसी ट्रिप की असली फ़ोटो भी मदद करती है। उसे चमकदार होने की ज़रूरत नहीं, बस सच्ची होनी चाहिए।
+          - en: Her whole formula fits in one sentence. Hook the people, tell them the payoff, and then get them into it.
+            hi: उनका पूरा फ़ॉर्मूला एक वाक्य में आ जाता है। लोगों को हुक कीजिए, उन्हें फ़ायदा बताइए, और फिर उन्हें बात में ले आइए।
+          - en: Most posts skip the middle step. Say in the second line what the reader will get, and they keep going.
+            hi: ज़्यादातर पोस्ट बीच वाला कदम छोड़ देती हैं। दूसरी लाइन में बता दीजिए कि पढ़ने वाले को क्या मिलेगा, और वे पढ़ते रहेंगे।
+      - id: the-mix
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "LinkedIn's 4-1-1 mix for every six posts", hi: "हर छह पोस्ट के लिए लिंक्डइन का 4-1-1 फ़ॉर्मूला" }
+            items:
+              - { tone: do, icon: lightbulb, text: { en: "4 useful posts from others in your field", hi: "4 पोस्ट: आपके क्षेत्र के दूसरों की काम की बातें" }, accent: { en: "4 useful posts", hi: "4 पोस्ट" }, line: 0 }
+              - { tone: do, icon: building, text: { en: 1 about the company, hi: 1 पोस्ट कंपनी के बारे में }, line: 1 }
+              - { tone: do, icon: megaphone, text: { en: 1 offer, hi: 1 ऑफ़र वाली पोस्ट }, line: 1 }
+              - { tone: dont, icon: archive, text: { en: The same copied text from ten people, hi: दस लोगों का एक जैसा कॉपी किया टेक्स्ट }, line: 2 }
+            source: "LinkedIn, The official guide to employee advocacy"
+        say:
+          - en: How much should be about the business? LinkedIn's guide suggests that out of every six posts, four share useful things from others in your field.
+            hi: कितनी पोस्ट बिज़नेस के बारे में हों? लिंक्डइन की गाइड सुझाती है कि हर छह पोस्ट में से चार आपके क्षेत्र के दूसरे लोगों की काम की बातें शेयर करें।
+          - en: One is about the company, and only one is an offer.
+            hi: एक कंपनी के बारे में, और सिर्फ़ एक ऑफ़र।
+          - en: And never hand ten people the same words. Give them the facts, and let each one tell it their way.
+            hi: और दस लोगों को कभी एक जैसे शब्द मत दीजिए। उन्हें जानकारी दीजिए, और हर एक को अपने तरीके से कहने दीजिए।
 
-  - id: not-ads
-    title: { en: Without sounding like ads, hi: बिना विज्ञापन जैसा लगे }
+  - id: comments
+    title: { en: The comments are the second post, hi: कमेंट दूसरी पोस्ट हैं }
     scenes:
-      - id: keep-it-real
-        type: card
-        card:
-          title: { en: Keep it real, hi: इसे असली रखें }
-          points:
-            - { en: "Sharing is a choice, never a rule", hi: "शेयर करना मर्ज़ी है, नियम नहीं", line: 1 }
-            - { en: No copy-paste text for everyone, hi: सबके लिए एक जैसा कॉपी-पेस्ट नहीं, line: 1 }
-            - { en: Say clearly where you work, hi: साफ़ बताएँ कि आप कहाँ काम करते हैं, line: 2 }
-            - { en: Never share customer details, hi: ग्राहकों की जानकारी कभी शेयर न करें, line: 2 }
-          icon: shield-check
+      - id: reply-stat
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Buffer, 72,000 LinkedIn posts", hi: "बफ़र, 72,000 लिंक्डइन पोस्ट" }
+            title: { en: Reply to the people who comment, hi: कमेंट करने वालों को जवाब दीजिए }
+            value: 30
+            suffix: { en: "%", hi: "%" }
+            label: { en: more engagement when the author replies to comments, hi: ज़्यादा एंगेजमेंट जब लिखने वाला कमेंट का जवाब दे }
+            accent: { en: the author replies, hi: लिखने वाला कमेंट का जवाब दे }
+            source: "Buffer, analysis of 72,000 posts, December 2025"
+            line: 0
         say:
-          - en: The fastest way to lose trust is ten people posting the same words on the same day. Readers notice, and it feels like an advert.
-            hi: भरोसा खोने का सबसे तेज़ तरीका है दस लोगों का एक ही दिन एक जैसे शब्द पोस्ट करना। पढ़ने वाले समझ जाते हैं, और यह विज्ञापन जैसा लगता है।
-          - en: Make sharing a choice, never a rule. Give your team ideas and facts, and let each person write in their own voice.
-            hi: शेयर करना मर्ज़ी की बात रखें, नियम नहीं। अपनी टीम को आइडिया और जानकारी दें, और हर व्यक्ति को अपनी आवाज़ में लिखने दें।
-          - en: Agree a few simple rules too. Say where you work, and never share a customer's name or trip details without their permission.
-            hi: कुछ आसान नियम भी तय कर लें। बताएँ कि आप कहाँ काम करते हैं, और ग्राहक का नाम या ट्रिप की जानकारी उनकी इजाज़त के बिना कभी शेयर न करें।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: Common mistakes, hi: आम गलतियाँ }
-          points:
-            - { en: Every post ends with a price, hi: हर पोस्ट के आख़िर में दाम, line: 0 }
-            - { en: Bragging instead of helping, hi: मदद की जगह शेखी, line: 0 }
-            - { en: Posting and vanishing, hi: पोस्ट करके गायब हो जाना, line: 0 }
-            - { en: Pushing people who would rather not, hi: न चाहने वालों पर दबाव डालना, line: 0 }
-          icon: circle-pause
+          - en: Buffer looked at seventy-two thousand LinkedIn posts. When the author replied to comments, engagement went up by about thirty percent.
+            hi: बफ़र ने बहत्तर हज़ार लिंक्डइन पोस्ट देखीं। जब लिखने वाले ने कमेंट का जवाब दिया, तो एंगेजमेंट करीब तीस प्रतिशत बढ़ गया।
+          - en: Each reply gives people a reason to come back, and it keeps the conversation going.
+            hi: हर जवाब लोगों को लौटकर आने की वजह देता है, और बातचीत चलती रहती है।
+      - id: comment-quality
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: A comment that counts, hi: ऐसा कमेंट जो गिना जाए }
+            left:
+              label: { en: Empty, hi: खाली }
+              text: { en: "Great post! 👏", hi: "बढ़िया पोस्ट! 👏" }
+              note: { en: LinkedIn does not reward this, hi: लिंक्डइन इसे बढ़ावा नहीं देता }
+              line: 0
+            right:
+              label: { en: Meaningful, hi: मायने वाला }
+              text: { en: "Same in Munnar: we booked the return bus first. Did the hotel help?", hi: "मुन्नार में भी यही हुआ: हमने वापसी की बस पहले बुक की। होटल ने मदद की?" }
+              accent: { en: "Did the hotel help?", hi: "होटल ने मदद की?" }
+              note: { en: "Adds a detail, asks a question", hi: "एक बात जोड़ता है, एक सवाल पूछता है" }
+              line: 1
+            verdict: { text: { en: "Comment like this on your team's and clients' posts", hi: "टीम और ग्राहकों की पोस्ट पर ऐसे ही कमेंट कीजिए" }, line: 2 }
+            source: "LinkedIn, via Entrepreneur and Social Media Today, June 2023; LinkedIn, March 2026"
         say:
-          - en: Watch out for a few habits. If every post ends with a price, people stop reading. Helping someone always lands better than showing off.
-            hi: कुछ आदतों से बचें। अगर हर पोस्ट के आख़िर में दाम हो, तो लोग पढ़ना बंद कर देते हैं। किसी की मदद करना हमेशा शेखी बघारने से बेहतर असर करता है।
-          - en: Don't post and vanish. The conversation in the comments is where trust is built.
-            hi: पोस्ट करके गायब न हों। भरोसा कमेंट में होने वाली बातचीत से ही बनता है।
-          - en: And not everyone wants to post, which is fine. They can still help by sharing a story for someone else to tell.
-            hi: और हर कोई पोस्ट नहीं करना चाहता, यह ठीक है। वे किसी और को अपनी कहानी देकर भी मदद कर सकते हैं।
+          - en: Not every comment helps. In 2023 LinkedIn said it rewards meaningful comments, and one-word replies do not lift a post.
+            hi: हर कमेंट मदद नहीं करता। 2023 में लिंक्डइन ने कहा कि वह मायने वाले कमेंट को बढ़ावा देता है, और एक शब्द के जवाब पोस्ट को आगे नहीं बढ़ाते।
+          - en: A good comment adds a detail and asks a real question. It is a small post of its own, with your name and headline on it.
+            hi: अच्छा कमेंट एक बात जोड़ता है और एक असली सवाल पूछता है। यह अपने आप में एक छोटी पोस्ट है, जिस पर आपका नाम और हेडलाइन होती है।
+          - en: So comment well on each other's posts, and on your clients' posts too. Just never use a pod or an auto-comment tool, which LinkedIn is working to make ineffective.
+            say_as: { use: verb }
+            hi: इसलिए एक-दूसरे की और अपने ग्राहकों की पोस्ट पर अच्छे कमेंट कीजिए। बस कभी पॉड या अपने आप कमेंट करने वाला टूल मत अपनाइए, लिंक्डइन उन्हें बेअसर करने पर काम कर रहा है।
 
-  - id: routine
-    title: { en: Your weekly routine, hi: आपका हफ़्ते का रूटीन }
+  - id: thought-leader-ads
+    title: { en: Pay to put a person in the feed, hi: फ़ीड में किसी व्यक्ति को आगे रखने के पैसे }
     scenes:
-      - id: weekly
-        type: card
-        card:
-          title: { en: Fifteen minutes a week, hi: हफ़्ते में पंद्रह मिनट }
-          points:
-            - { en: Collect one story from the team, hi: टीम से एक कहानी इकट्ठा करें, line: 0 }
-            - { en: The founder posts once a week, hi: फ़ाउंडर हफ़्ते में एक बार पोस्ट करें, line: 0 }
-            - { en: Comment on colleagues' posts, hi: साथियों की पोस्ट पर कमेंट करें, line: 1 }
-            - { en: Reply to every comment you get, hi: मिले हर कमेंट का जवाब दें, line: 1 }
-          icon: alarm-clock
+      - id: tla-stat
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: Thought Leader Ads, hi: थॉट लीडर ऐड }
+            title: { en: A person's post as your ad, hi: किसी व्यक्ति की पोस्ट आपका ऐड }
+            value: 252
+            suffix: { en: "%", hi: "%" }
+            label: { en: higher click-through rate than conventional single image ads, hi: आम सिंगल इमेज ऐड से ज़्यादा क्लिक-थ्रू रेट }
+            accent: { en: higher click-through rate, hi: ज़्यादा क्लिक-थ्रू रेट }
+            source: "LinkedIn data, 2025, on its Thought Leader Ads page"
+            line: 1
         say:
-          - en: Here is a routine that fits a busy week. Collect one story from the team, and let the founder post once a week.
-            hi: यह रूटीन व्यस्त हफ़्ते में भी चल जाता है। टीम से एक कहानी इकट्ठा करें, और फ़ाउंडर हफ़्ते में एक बार पोस्ट करें।
-          - en: Comment thoughtfully on each other's posts, and reply to everyone who joins the conversation. Small and steady wins here!
-            hi: एक-दूसरे की पोस्ट पर सोच-समझकर कमेंट करें, और बातचीत में जुड़ने वाले हर व्यक्ति को जवाब दें। यहाँ थोड़ा-थोड़ा और लगातार करना ही काम आता है!
+          - en: LinkedIn lets you take this one step further. With a Thought Leader Ad, you promote a person's own post, with their name and photo, and your company shown as the sponsor.
+            hi: लिंक्डइन आपको इसे एक कदम आगे ले जाने देता है। थॉट लीडर ऐड में आप किसी व्यक्ति की अपनी पोस्ट को प्रमोट करते हैं, उनके नाम और फ़ोटो के साथ, और आपकी कंपनी स्पॉन्सर के रूप में दिखती है।
+          - en: LinkedIn's own data says these ads get a two hundred and fifty-two percent higher click-through rate than conventional single image ads.
+            hi: लिंक्डइन के अपने आँकड़े कहते हैं कि इन ऐड का क्लिक-थ्रू रेट आम सिंगल इमेज ऐड से दो सौ बावन प्रतिशत ज़्यादा होता है।
+      - id: tla-flow
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: Let the feed pick your ad, hi: अपना ऐड फ़ीड को चुनने दीजिए }
+            steps:
+              - { icon: notebook-pen, title: { en: Your team posts, hi: आपकी टीम पोस्ट करती है }, note: { en: "Founder, planners, even a happy client", hi: "फ़ाउंडर, प्लानर, कोई ख़ुश ग्राहक भी" }, line: 0 }
+              - { icon: messages-square, title: { en: Watch the comments, hi: कमेंट देखिए }, note: { en: "Which post started real talk?", hi: "किस पोस्ट पर असली बातचीत हुई?" }, line: 1 }
+              - { icon: shield-check, title: { en: They approve, hi: वे मंज़ूरी देते हैं }, note: { en: "Their words, unedited", hi: "उनके शब्द, बिना बदलाव" }, line: 2 }
+              - { icon: rocket, title: { en: Sponsor that one, hi: उसी को स्पॉन्सर कीजिए }, note: { en: "Your budget, your bid", hi: "आपका बजट, आपकी बोली" }, line: 3, best: true }
+            source: "LinkedIn, Thought Leader Ads"
+        say:
+          - en: First, let your team post as themselves. Employees and executives can be sponsored, and so can customers and partners.
+            hi: पहले, अपनी टीम को अपने नाम से पोस्ट करने दीजिए। कर्मचारी और अधिकारी स्पॉन्सर किए जा सकते हैं, और ग्राहक और पार्टनर भी।
+          - en: Wait to see which post started a real conversation. The feed has already tested it for you.
+            hi: देखिए कि किस पोस्ट से असली बातचीत शुरू हुई। फ़ीड उसे आपके लिए पहले ही परख चुका है।
+          - en: The person gets a request and must approve. You cannot edit their words, which is exactly why it reads as real.
+            hi: उस व्यक्ति को एक अनुरोध जाता है और उन्हें मंज़ूरी देनी होती है। आप उनके शब्द नहीं बदल सकते, और इसीलिए यह असली लगता है।
+          - en: Then put your budget behind that post, for awareness or engagement, and let it reach far beyond their own network.
+            hi: फिर उसी पोस्ट के पीछे अपना बजट लगाइए, पहचान या एंगेजमेंट के लिए, और उसे उनके अपने नेटवर्क से कहीं आगे पहुँचने दीजिए।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            lines:
+              - { text: { en: Promote the person., hi: व्यक्ति को आगे रखिए। }, accent: { en: the person, hi: व्यक्ति }, line: 0 }
+              - { text: { en: Not the logo., hi: कंपनी के लोगो को नहीं। }, small: true, line: 0 }
+              - { text: { en: Reply like it is the second post., hi: जवाब ऐसे दीजिए जैसे यह दूसरी पोस्ट हो। }, small: true, line: 1 }
+        say:
+          - en: So the rule for LinkedIn is simple. Promote the person, not the logo.
+            hi: तो लिंक्डइन का नियम सीधा है। व्यक्ति को आगे रखिए, कंपनी के लोगो को नहीं।
+          - en: And treat every reply like the second post. That is where the trust is built!
+            hi: और हर जवाब को दूसरी पोस्ट मानिए। भरोसा वहीं बनता है!
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    scenes:
       - id: try-team
         type: app
         route: /team
-        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
           - en: In AutoGrow X, the Team page is where you invite the people you work with, and choose what each person may do.
             hi: ऑटोग्रो एक्स में, टीम पेज वह जगह है जहाँ आप अपने साथ काम करने वालों को बुलाते हैं, और तय करते हैं कि हर व्यक्ति क्या कर सकता है।
-          - en: Bring in a colleague, and you have someone to share ideas with, and a second pair of eyes before anything goes out.
-            hi: किसी साथी को जोड़ें, तो आपके पास आइडिया बाँटने के लिए कोई होगा, और कुछ भी बाहर जाने से पहले एक और नज़र।
+          - en: Invite your trip planners and your founder. They bring the stories, and with a colleague on board, someone other than the writer approves each post before it goes out.
+            hi: अपने ट्रिप प्लानर्स और फ़ाउंडर को बुलाइए। वे कहानियाँ लाते हैं, और साथी जुड़ जाए तो हर पोस्ट बाहर जाने से पहले लिखने वाले के अलावा कोई और उसे मंज़ूर करता है।
         steps:
           - { do: ring, target: { role: heading, name: Team, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Invite someone }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1 }

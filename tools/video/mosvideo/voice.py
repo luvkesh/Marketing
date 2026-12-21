@@ -100,6 +100,9 @@ LEXICON = {
     "offsite": "ˌɔfsˈIt",
     "munnar": "mʊnˈɑɹ",
     "alleppey": "əlˈɛpi",
+    "mosseri": "məsˈɛɹi",
+    "mysuru": "mˈIsʊɹu",
+    "notified": "nˈOtᵻfˌId",
 }
 
 

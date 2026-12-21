@@ -173,6 +173,58 @@ that needs more (posts on the calendar, an approval waiting, a budget) adds a fi
 its own that calls `demo-business` first, or puts the steps in its first scene's `setup`.
 Fixtures use the app's own screens, and the e2e helpers where the AI team's work is needed; never write to the database any other way. The stack (`stack.sh`) has the platform operator `dev:operator@platform.test` and the price list's plans.
 
+## Motion scenes
+
+Owner, 2026-12-21: "AutoGrow X should only produce premium videos ... motion graphics, jaw
+dropping examples ... don't put generic content". A `type: motion` scene is drawn, not
+recorded: `motion/motion.js` lays it out in Chromium and `motion.mjs` films it frame by frame,
+in each language, at the times the plan gives its lines. It has no route, steps or card.
+
+```yaml
+- id: three-signals
+  type: motion
+  motion:
+    template: compare
+    data:
+      title: { en: "Instagram's top three signals", hi: ... }
+      left: { label: { en: With your followers, hi: ... }, text: { en: ..., hi: ... }, line: 0 }
+      right: { label: ..., text: ..., accent: { en: Sends per reach, hi: ... }, line: 1 }
+      source: "Adam Mosseri, head of Instagram, January 2025"
+  say: [ ... ]
+```
+
+Every shown word is a language map; names, handles, web addresses, counts and `source` stay
+as written. `accent` is a phrase inside the text that is set in gold. Anything with `line: N`
+appears as line N starts (without one it comes in on its own beat). Templates:
+
+| template | fields | for |
+| --- | --- | --- |
+| `kinetic` | `kicker`, `lines[{text, accent, small, line}]` (1-4) | the hook, a rule to remember |
+| `stat` | `kicker`, `title`, `value`, `prefix`, `suffix`, `decimals`, `label`, `accent`, `source`, `line`, `bars[{label, value, text, best, line}]` | one number that matters, counted up |
+| `chart` | `title`, `kind` (line or bar), `points[{x, y, label}]`, `unit`, `highlight{index, text, line}`, `source`, `line` | a change over time, a comparison |
+| `compare` | `title`, `left`/`right{label, text, accent, note, line}`, `verdict{text, line}`, `source` | before and after, usual and better |
+| `flow` | `title`, `steps[{icon, title, note, value, best, line}]` (2-5) | a routine, a funnel, a test loop |
+| `checklist` | `title`, `items[{icon, text, accent, tone: do or dont, line}]` (2-6) | rules, mistakes, triggers |
+| `quote` | `brand`, `text`, `accent`, `who`, `role`, `source`, `line` | the platform's own words |
+| `phone` | `platform`, `format`, `side` (left or right), `kicker`, `title`, `callouts[{text, accent, icon, line}]` (up to 4), `source` and the format's fields | a real post, Reel, chat or search, shown as it looks |
+
+Phone formats: `reel`, `short`, `story` (`image`, `overlays[{text, accent, big, top, line}]`,
+`caption`, `handle`, `likes`, `comments_count`, `shares`); `carousel` (`slides[{image, text,
+accent, line}]`, 2-5), `post` (`image`, `overlay`), both with `handle`, `likes`, `caption`;
+`chat` (`messages[{from: us or them, text, button, time, line}]`); `search` (`query`,
+`answer`, `answer_line`, `results[{url, title, snippet, best, line}]`); `inbox`
+(`emails[{from, subject, preview, accent, best, line}]`). An `image` is a photo in
+`assets/photos/<name>.jpg` (licence and source in `assets/photos/README.md`) or one of the
+drawn scenes `beach`, `hills`, `city`, `desert`.
+
+The check refuses a missing field, a list too long or short, a line past the scene's lines, a
+photo that is not there and a shown word without every language. When filming, text that is
+cut off, runs off the screen or the phone, or lies on top of other text stops the build.
+
+An Academy lesson with motion scenes lists `sources: [{title, url}]` at the top: what it was
+written from (the platform's own pages first, then reporting that quotes them). Every number
+on screen says where it is from, in `source`. Example numbers are said to be examples.
+
 ## Writing the lines
 
 Follow the voice recipe (`voice/README.md` in the project files): whole spoken sentences,
@@ -187,7 +239,7 @@ Per video: `<id>/<lang>.mp4` (1920x1080, H.264, AAC, -16 LUFS), `<id>/<lang>.vtt
 (subtitles, one cue per line), `<id>/<lang>.chapters.vtt`, `<id>/poster.jpg` and a
 `manifest.json` entry (title, summary, kind, languages, length, chapters, a fingerprint of
 what it was made from). Locally they go to `tools/video/out/`; the workflow uploads them to
-the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute.
+the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute, or 8 MB a minute for a video with motion scenes (their gradients band at less).
 
 ## Checking a script
 

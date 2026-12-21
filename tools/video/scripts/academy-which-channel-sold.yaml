@@ -2,147 +2,290 @@ format: 1
 id: academy-which-channel-sold
 kind: academy
 title:
-  en: Which channel made the sale
-  hi: बिक्री किस चैनल से आई
+  en: "Which channel really sold? Credit versus cause"
+  hi: "बिक्री असल में किस चैनल से आई? श्रेय बनाम कारण"
 summary:
-  en: Tracked links, first and last touch, and what attribution can and cannot tell you.
-  hi: ट्रैक होने वाले लिंक, पहला और आख़िरी संपर्क, और एट्रिब्यूशन क्या बता सकता है और क्या नहीं।
+  en: "The eBay and Uber stories of ads switched off, why Google retired four attribution models, why every platform claims the same sale, and how lift tests and mix models like Meridian measure what ads really cause."
+  hi: "ईबे और ऊबर में बंद किए गए विज्ञापनों की कहानी, गूगल ने चार एट्रिब्यूशन मॉडल क्यों हटाए, हर प्लेटफ़ॉर्म एक ही बिक्री पर दावा क्यों करता है, और लिफ़्ट टेस्ट और मेरिडियन जैसे मिक्स मॉडल कैसे मापते हैं कि विज्ञापन असल में क्या करते हैं।"
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: michael
 icon: binoculars
+sources:
+  - { title: "Consumer Heterogeneity and Paid Search Effectiveness: A Large Scale Field Experiment (Blake, Nosko and Tadelis, Econometrica 2015)", url: "https://faculty.haas.berkeley.edu/stadelis/Tadelis.pdf" }
+  - { title: "Same paper, NBER working paper 20171 abstract (2014)", url: "https://www.nber.org/papers/w20171" }
+  - { title: "Google confirms sunset details for 4 attribution models in Ads and Analytics (Search Engine Land, 2023)", url: "https://searchengineland.com/google-confirms-sunset-details-for-4-attribution-models-in-ads-and-analytics-433352" }
+  - { title: "URL builders: Collect campaign data with custom URLs (Google Analytics Help; values are case sensitive)", url: "https://support.google.com/analytics/answer/10917952" }
+  - { title: "Uber was swindled out of $100m in ad spend (The Hustle, January 2021, on Kevin Frisch's account)", url: "https://thehustle.co/01072021-uber-ad-spend" }
+  - { title: "Lift studies (Meta for Developers, Marketing API guide)", url: "https://developers.facebook.com/docs/marketing-api/guides/lift-studies" }
+  - { title: "Set up Conversion Lift based on users (Google Ads Help)", url: "https://support.google.com/google-ads/answer/12005564" }
+  - { title: "Meridian is now available to everyone (Google, 29 January 2025)", url: "https://blog.google/products/ads-commerce/meridian-marketing-mix-model-open-to-everyone/" }
+  - { title: "The Surprising Power of Online Experiments (Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017)", url: "https://web-docs.stern.nyu.edu/executive/The%20Surprising%20Power%20of%20Online%20Experiments.pdf" }
 
 chapters:
-  - id: the-question
-    title: { en: The question, hi: सवाल }
+  - id: credit-is-not-cause
+    title: { en: Credit is not cause, hi: श्रेय कारण नहीं है }
     scenes:
-      - id: one-customer
-        type: card
-        card:
-          title: { en: "One customer, many places", hi: "एक ग्राहक, कई जगहें" }
-          points:
-            - { en: Sees a Reel on Instagram, hi: इंस्टाग्राम पर एक रील देखती है, line: 0 }
-            - { en: Searches your name on Google, hi: गूगल पर आपका नाम खोजती है, line: 0 }
-            - { en: Opens your email a week later, hi: एक हफ़्ते बाद आपका ईमेल खोलती है, line: 1 }
-            - { en: Books the holiday, hi: छुट्टी बुक कर लेती है, line: 1 }
-          icon: users
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "eBay, March 2012", hi: "ईबे, मार्च 2012" }
+            lines:
+              - { text: { en: Every report said these ads made sales., hi: हर रिपोर्ट कहती थी कि ये विज्ञापन बिक्री लाते हैं। }, line: 0 }
+              - { text: { en: "So eBay switched them off to check.", hi: "तो ईबे ने जाँचने के लिए इन्हें बंद कर दिया।" }, accent: { en: "switched them off", hi: "बंद कर दिया" }, line: 1 }
         say:
-          - en: Picture one customer. She sees your Reel on Instagram, and a few days later she searches your name on Google.
-            hi: एक ग्राहक के बारे में सोचिए। वह इंस्टाग्राम पर आपकी रील देखती है, और कुछ दिन बाद गूगल पर आपका नाम खोजती है।
-          - en: A week after that, she opens your email and books a holiday. So which channel made the sale?
-            hi: उसके एक हफ़्ते बाद, वह आपका ईमेल खोलती है और छुट्टी बुक कर लेती है। तो बिक्री किस चैनल ने कराई?
-          - en: Each one played a part. Attribution is simply the rule you choose for sharing out the credit.
-            hi: हर एक का कुछ हिस्सा था। एट्रिब्यूशन बस वह नियम है जिससे आप तय करते हैं कि श्रेय किसे कितना मिले।
+          - en: For years, eBay paid for search ads on its own name, and every report said those ads were making sales.
+            hi: सालों तक ईबे अपने ही नाम पर सर्च विज्ञापनों के पैसे देता रहा, और हर रिपोर्ट कहती थी कि ये विज्ञापन बिक्री ला रहे हैं।
+          - en: In March 2012, it switched them off on Yahoo and MSN, just to check.
+            hi: मार्च 2012 में, उसने सिर्फ़ जाँचने के लिए, याहू और एम एस एन पर इन्हें बंद कर दिया।
+      - id: ebay
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: The eBay brand search test, hi: ईबे का ब्रांड सर्च टेस्ट }
+            title: { en: Clicks that came back for free, hi: वे क्लिक जो मुफ़्त में लौट आए }
+            value: 99.5
+            decimals: 1
+            suffix: { en: "%", hi: "%" }
+            label: { en: of the lost ad clicks arrived through free search results, hi: खोए हुए विज्ञापन क्लिक मुफ़्त सर्च नतीजों से आए }
+            accent: { en: free search results, hi: मुफ़्त सर्च नतीजों }
+            line: 0
+            source: "Blake, Nosko and Tadelis, Econometrica, 2015"
+        say:
+          - en: Almost all of the clicks it stopped paying for still arrived, ninety-nine point five percent, through the free results just below. The people searching for eBay were going to eBay anyway.
+            hi: जिन क्लिक के पैसे देना बंद हुआ, उनमें से लगभग सारे फिर भी आए, निन्यानबे दशमलव पाँच प्रतिशत, ठीक नीचे के मुफ़्त नतीजों से। ईबे खोजने वाले लोग वैसे भी ईबे पर जा ही रहे थे।
+          - en: For other keywords, the ads did help new and occasional buyers. But most of the spend went on regular buyers, whose shopping the ads did not change.
+            hi: दूसरे कीवर्ड पर विज्ञापनों ने नए और कभी-कभार खरीदने वालों की मदद ज़रूर की। लेकिन ज़्यादातर खर्च नियमित खरीदारों पर गया, जिनकी खरीदारी विज्ञापनों से नहीं बदली।
+          - en: An ad can sit right in front of a sale without causing it. Credit is not cause.
+            hi: कोई विज्ञापन बिक्री के ठीक सामने हो सकता है, बिना उसे कराए। श्रेय कारण नहीं है।
+      - id: brand-search
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: Your own name on Google, hi: गूगल पर आपका अपना नाम }
+            title: { en: "Who gets the credit here?", hi: "यहाँ श्रेय किसे मिलता है?" }
+            platform: google
+            format: search
+            query: { en: sunrise holidays goa package, hi: सनराइज़ हॉलिडेज़ गोवा पैकेज }
+            results:
+              - { url: "Sponsored · sunriseholidays.example", title: { en: "Sunrise Holidays: Goa packages", hi: "सनराइज़ हॉलिडेज़: गोवा पैकेज" }, snippet: { en: "Book your Goa trip today…", hi: "आज ही अपनी गोवा ट्रिप बुक कीजिए…" }, line: 0 }
+              - { url: "sunriseholidays.example › goa", title: { en: "Goa holiday packages | Sunrise Holidays", hi: "गोवा हॉलिडे पैकेज | सनराइज़ हॉलिडेज़" }, snippet: { en: "3 nights in North Goa from ₹18,500…", hi: "नॉर्थ गोवा में 3 रातें ₹18,500 से…" }, best: true, line: 1 }
+            callouts:
+              - { text: { en: Searching your name means they already want you, hi: आपका नाम खोजने का मतलब है कि वे पहले से आपको चाहते हैं }, line: 0 }
+              - { text: { en: Your free result is right below the ad, hi: आपका मुफ़्त नतीजा ठीक विज्ञापन के नीचे है }, accent: { en: right below the ad, hi: ठीक विज्ञापन के नीचे }, line: 1 }
+              - { text: { en: "Ask what the ad added, not what it touched", hi: "पूछिए कि विज्ञापन ने क्या जोड़ा, यह नहीं कि उसने किसे छुआ" }, accent: { en: what the ad added, hi: विज्ञापन ने क्या जोड़ा }, line: 2 }
+        say:
+          - en: Picture someone searching for your company by name. They already want you.
+            hi: सोचिए कोई आपकी कंपनी को नाम से खोज रहा है। वे पहले से आपको चाहते हैं।
+          - en: Your free listing sits right under your ad, but if they click the ad, the ad gets the credit.
+            hi: आपकी मुफ़्त लिस्टिंग ठीक विज्ञापन के नीचे है, पर अगर वे विज्ञापन पर क्लिक करें, तो श्रेय विज्ञापन को मिलता है।
+          - en: So ask what the ad added. The sales that would not have happened without it.
+            hi: इसलिए पूछिए कि विज्ञापन ने क्या जोड़ा। वह बिक्री जो उसके बिना नहीं होती।
 
-  - id: tracked-links
-    title: { en: Tracked links, hi: ट्रैक होने वाले लिंक }
+  - id: attribution-now
+    title: { en: What attribution can tell you now, hi: एट्रिब्यूशन अब क्या बता सकता है }
     scenes:
-      - id: utm
-        type: card
-        card:
-          title: { en: Tag every link you share, hi: हर शेयर किए लिंक पर टैग लगाएँ }
-          points:
-            - { en: "utm_source: where, like instagram", hi: "utm_source: कहाँ से, जैसे instagram", line: 1 }
-            - { en: "utm_medium: what kind, like email", hi: "utm_medium: किस तरह, जैसे email", line: 1 }
-            - { en: "utm_campaign: which push, like diwali", hi: "utm_campaign: कौन सा अभियान, जैसे diwali", line: 1 }
-            - { en: "Always lower case, always the same", hi: "हमेशा छोटे अक्षर, हमेशा एक जैसे", line: 2 }
-          icon: search
+      - id: ga4-models
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Google retired four attribution models, hi: गूगल ने चार एट्रिब्यूशन मॉडल हटा दिए }
+            left:
+              label: { en: Until October 2023, hi: अक्टूबर 2023 तक }
+              text: { en: "First click, linear, time decay and position based", hi: "फ़र्स्ट क्लिक, लीनियर, टाइम डिके और पोज़िशन बेस्ड" }
+              note: { en: "Fewer than 3% of Google Ads conversions used them", hi: "गूगल ऐड्स के 3% से भी कम कन्वर्ज़न इन पर थे" }
+              line: 0
+            right:
+              label: { en: Now, hi: अब }
+              text: { en: "Data-driven attribution by default, or last click", hi: "डिफ़ॉल्ट रूप से डेटा-ड्रिवन एट्रिब्यूशन, या लास्ट क्लिक" }
+              accent: { en: Data-driven attribution, hi: डेटा-ड्रिवन एट्रिब्यूशन }
+              note: { en: Anything on a removed model moved over on its own, hi: हटाए गए मॉडल वाला सब कुछ अपने आप इस पर आ गया }
+              line: 1
+            verdict: { text: { en: "More conversions counted is not more sales", hi: "ज़्यादा कन्वर्ज़न गिने जाना ज़्यादा बिक्री नहीं है" }, accent: { en: not more sales, hi: ज़्यादा बिक्री नहीं }, line: 2 }
+            source: "Google, via Search Engine Land, 2023"
         say:
-          - en: The first step is tracked links. You add a few short tags to the end of a link, so your analytics knows where each visit came from.
-            hi: पहला कदम है ट्रैक होने वाले लिंक। आप लिंक के आख़िर में कुछ छोटे टैग जोड़ते हैं, ताकि आपके एनालिटिक्स को पता चले कि हर विज़िट कहाँ से आई।
-          - en: Google Analytics calls them UTM tags. Use at least three, the source, the medium and the campaign.
+          - en: In mid-October 2023, Google removed four ways of sharing credit from Google Ads and Google Analytics. First click, linear, time decay and position based. Fewer than three percent of conversions were counted with them.
+            hi: अक्टूबर 2023 के बीच में, गूगल ने गूगल ऐड्स और गूगल एनालिटिक्स से श्रेय बाँटने के चार तरीके हटा दिए। फ़र्स्ट क्लिक, लीनियर, टाइम डिके और पोज़िशन बेस्ड। तीन प्रतिशत से भी कम कन्वर्ज़न इन पर थे।
+          - en: What is left is data-driven attribution, now the default, and last click. Anything set to a removed model was moved to data-driven on its own.
+            hi: अब बचे हैं डेटा-ड्रिवन एट्रिब्यूशन, जो अब डिफ़ॉल्ट है, और लास्ट क्लिक। जो कुछ हटाए गए मॉडल पर था, वह अपने आप डेटा-ड्रिवन पर चला गया।
+          - en: Google said switching typically gives advertisers six percent more conversions. Notice the words. More conversions credited to ads, not more holidays sold.
+            hi: गूगल ने कहा कि बदलने से विज्ञापन देने वालों को आमतौर पर छह प्रतिशत ज़्यादा कन्वर्ज़न मिलते हैं। शब्दों पर ध्यान दीजिए। विज्ञापनों के नाम ज़्यादा कन्वर्ज़न, ज़्यादा छुट्टियाँ बिकना नहीं।
+      - id: double-count
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "One month, example numbers", hi: "एक महीना, उदाहरण के आँकड़े" }
+            title: { en: Every platform claims the same sale, hi: हर प्लेटफ़ॉर्म एक ही बिक्री पर दावा करता है }
+            value: 60
+            label: { en: bookings in your own system, hi: आपके अपने सिस्टम में बुकिंग }
+            accent: { en: your own system, hi: आपके अपने सिस्टम }
+            line: 2
+            bars:
+              - { label: { en: Meta Ads says, hi: मेटा ऐड्स कहता है }, value: 42, line: 0 }
+              - { label: { en: Google Ads says, hi: गूगल ऐड्स कहता है }, value: 38, line: 0 }
+              - { label: { en: Your email tool says, hi: आपका ईमेल टूल कहता है }, value: 15, line: 1 }
+              - { label: { en: Bookings that happened, hi: जो बुकिंग असल में हुईं }, value: 60, best: true, line: 2 }
+            source: "Illustrative example"
+        say:
+          - en: Now add up what each platform tells you. Say Meta claims forty-two bookings this month, and Google Ads claims thirty-eight.
+            hi: अब हर प्लेटफ़ॉर्म जो बताता है, उसे जोड़िए। मान लीजिए इस महीने मेटा बयालीस बुकिंग का दावा करता है, और गूगल ऐड्स अड़तीस का।
+          - en: Your email tool claims fifteen more. That is ninety-five.
+            hi: आपका ईमेल टूल पंद्रह और का दावा करता है। हो गए पचानबे।
+          - en: Your booking system has sixty. Each platform counts by its own rules, and a customer who saw all three is claimed three times. Count sales once, from your own records.
+            say_as: { records: noun }
+            hi: आपके बुकिंग सिस्टम में साठ हैं। हर प्लेटफ़ॉर्म अपने नियमों से गिनता है, और जिस ग्राहक ने तीनों देखे, उस पर तीन बार दावा होता है। बिक्री एक बार गिनिए, अपने रिकॉर्ड से।
+      - id: tags
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Tag the links that platforms can't see", hi: "उन लिंक पर टैग लगाइए जो प्लेटफ़ॉर्म नहीं देख पाते" }
+            steps:
+              - { icon: message-circle, title: { en: "source", hi: "source" }, note: { en: "Where it came from: whatsapp", hi: "कहाँ से आई: whatsapp" }, line: 0 }
+              - { icon: megaphone, title: { en: "medium", hi: "medium" }, note: { en: "What kind of link: broadcast", hi: "किस तरह का लिंक: broadcast" }, line: 1 }
+              - { icon: party-popper, title: { en: "campaign", hi: "campaign" }, note: { en: "Which push: diwali", hi: "कौन-सा अभियान: diwali" }, line: 1 }
+              - { icon: list-checks, title: { en: One spelling for the team, hi: पूरी टीम के लिए एक वर्तनी }, note: { en: "whatsapp, never WhatsApp or wa", hi: "whatsapp, कभी WhatsApp या wa नहीं" }, best: true, line: 2 }
+            source: "Google Analytics Help, URL builders"
+        say:
+          - en: Ad platforms only see their own clicks. Your WhatsApp broadcasts, emails and Instagram bio link stay invisible unless you add tags to the end of the link.
+            hi: विज्ञापन प्लेटफ़ॉर्म सिर्फ़ अपने क्लिक देखते हैं। आपके व्हाट्सऐप ब्रॉडकास्ट, ईमेल और इंस्टाग्राम बायो का लिंक तब तक दिखते ही नहीं, जब तक आप लिंक के आख़िर में टैग न जोड़ें।
+          - en: Three tags do most of the work. The source, the medium and the campaign.
+            hi: ज़्यादातर काम तीन टैग करते हैं। सोर्स, मीडियम और कैंपेन।
+          - en: Agree one spelling for the whole team and keep it. WhatsApp with a capital letter is counted apart from whatsapp in lower case, and your best channel ends up split in two.
+            speak: { en: "Agree one spelling for the whole team and keep it. WhatsApp with a capital letter is counted apart from WhatsApp in lower case, and your best channel ends up split in two." }
+            hi: पूरी टीम के लिए एक वर्तनी तय कीजिए और उसी पर टिके रहिए। शुरू में बड़े अक्षर वाला व्हाट्सऐप, पूरे छोटे अक्षरों वाले व्हाट्सऐप से अलग गिना जाता है, और आपका सबसे अच्छा चैनल दो हिस्सों में बँट जाता है।
+
+  - id: switch-it-off
+    title: { en: Switch it off and see, hi: बंद करके देखिए }
+    scenes:
+      - id: uber
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: Uber, hi: ऊबर }
+            title: { en: Ad spend switched off, hi: विज्ञापन खर्च जो बंद किया गया }
+            value: 100
+            prefix: { en: "$", hi: "$" }
+            suffix: { en: "m", hi: "m" }
+            label: { en: "two thirds of the budget, with no significant drop in new users", hi: "बजट का दो तिहाई, और नए यूज़र्स में कोई खास कमी नहीं" }
+            accent: { en: no significant drop, hi: कोई खास कमी नहीं }
+            line: 0
+            source: "The Hustle, January 2021, on Kevin Frisch's account"
+        say:
+          - en: Uber has a bigger version, in Kevin Frisch's account of his time working on its ads. Uber cut about two thirds of a roughly one hundred and fifty million dollar ad budget.
+            speak: { en: "[Uber](/ˈubəɹ/) has a bigger version, in [Kevin](/kˈɛvɪn/) Frisch's account of his time working on its ads. [Uber](/ˈubəɹ/) cut about two thirds of a roughly one hundred and fifty million dollar ad budget." }
+            hi: ऊबर में इसका बड़ा रूप दिखा, केविन फ़्रिश के बताए अनुभव के मुताबिक, जो उसके विज्ञापनों पर काम करते थे। ऊबर ने करीब पंद्रह करोड़ डॉलर के विज्ञापन बजट का लगभग दो तिहाई हिस्सा काट दिया।
+          - en: New users did not drop in any significant way. Some ad partners had been claiming credit for people who would have signed up anyway.
+            hi: नए यूज़र्स में कोई खास कमी नहीं आई। कुछ विज्ञापन पार्टनर उन लोगों का श्रेय ले रहे थे, जो वैसे भी साइन अप कर ही लेते।
+      - id: lift
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A lift test: the honest way to measure an ad", hi: "लिफ़्ट टेस्ट: विज्ञापन मापने का ईमानदार तरीका" }
+            steps:
+              - { icon: users, title: { en: Split people at random, hi: लोगों को रैंडम तरीके से बाँटिए }, line: 0 }
+              - { icon: megaphone, title: { en: Test group sees your ads, hi: टेस्ट ग्रुप आपके विज्ञापन देखता है }, line: 1 }
+              - { icon: circle-pause, title: { en: Control group sees none, hi: कंट्रोल ग्रुप कोई नहीं देखता }, line: 1 }
+              - { icon: target, title: { en: The gap is what ads caused, hi: फ़र्क ही विज्ञापनों का असर है }, note: { en: Incremental conversions, hi: अतिरिक्त कन्वर्ज़न }, best: true, line: 2 }
+            source: "Meta Marketing API, Lift studies"
+        say:
+          - en: Experiments settle this. Meta calls it a conversion lift study. People are split at random into two groups.
+            hi: इसका फ़ैसला एक्सपेरिमेंट करते हैं। मेटा इसे कन्वर्ज़न लिफ़्ट स्टडी कहता है। लोगों को रैंडम तरीके से दो ग्रुप में बाँटा जाता है।
+          - en: The test group can see your ads. The control group, the holdout, does not.
+            hi: टेस्ट ग्रुप आपके विज्ञापन देख सकता है। कंट्रोल ग्रुप, यानी होल्डआउट, नहीं देखता।
+          - en: Then the sales in both groups are compared. Only the difference is what your ads caused. Meta reports it as incremental conversions.
+            hi: फिर दोनों ग्रुप की बिक्री की तुलना होती है। सिर्फ़ वह फ़र्क ही आपके विज्ञापनों का असर है। मेटा इसे इंक्रीमेंटल कन्वर्ज़न के रूप में बताता है।
+      - id: google-lift
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Conversion Lift in Google Ads", hi: "गूगल ऐड्स में कन्वर्ज़न लिफ़्ट" }
+            items:
+              - { icon: users, text: { en: "Hold back 1 to 50% of people from your ads", hi: "1 से 50% लोगों को अपने विज्ञापनों से दूर रखिए" }, accent: { en: 1 to 50%, hi: 1 से 50% }, line: 0 }
+              - { icon: coins, text: { en: "Needs 1,000 conversions a month and a $5,000 budget", hi: "हर महीने 1,000 कन्वर्ज़न और 5,000 डॉलर का बजट चाहिए" }, line: 1 }
+              - { icon: calendar, text: { en: "Run it for more than 14 days", hi: "इसे 14 दिन से ज़्यादा चलाइए" }, line: 2 }
+              - { icon: shield-check, text: { en: "Aim for 90% study power or more", hi: "90% या ज़्यादा स्टडी पावर का लक्ष्य रखिए" }, accent: { en: 90% study power, hi: 90% या ज़्यादा स्टडी पावर }, line: 2 }
+              - { icon: lightbulb, text: { en: "Too small? Pause one channel for a few weeks and watch total bookings", hi: "इतने बड़े नहीं? कुछ हफ़्तों के लिए एक चैनल रोकिए और कुल बुकिंग देखिए" }, line: 3 }
+            source: "Google Ads Help, Conversion Lift based on users"
+        say:
+          - en: Google Ads offers the same idea, called Conversion Lift. You hold back between one and fifty percent of people from seeing your ads.
+            hi: गूगल ऐड्स यही तरीका देता है, जिसे कन्वर्ज़न लिफ़्ट कहते हैं। आप एक से पचास प्रतिशत लोगों को अपने विज्ञापन देखने से रोकते हैं।
+          - en: It needs at least a thousand conversions a month and a campaign budget of at least five thousand dollars.
+            hi: इसके लिए हर महीने कम से कम एक हज़ार कन्वर्ज़न और कम से कम पाँच हज़ार डॉलर का कैंपेन बजट चाहिए।
+          - en: Google suggests running it for more than fourteen days, and aiming for a study power of ninety percent or more.
+            hi: गूगल इसे चौदह दिन से ज़्यादा चलाने और नब्बे प्रतिशत या उससे ज़्यादा स्टडी पावर का लक्ष्य रखने की सलाह देता है।
+          - en: Too small for that? Pause one channel for a few weeks and compare total bookings with the same weeks last year. Rougher, but the right question.
+            hi: आप इतने बड़े नहीं? कुछ हफ़्तों के लिए एक चैनल रोकिए और कुल बुकिंग की तुलना पिछले साल के उन्हीं हफ़्तों से कीजिए। उतना सटीक नहीं, पर सवाल सही है।
+
+  - id: mix-models
+    title: { en: "The big picture: mix models", hi: "बड़ी तस्वीर: मिक्स मॉडल" }
+    scenes:
+      - id: mmm-vs-attribution
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Two ways to share out the credit, hi: श्रेय बाँटने के दो तरीके }
+            left:
+              label: { en: Attribution, hi: एट्रिब्यूशन }
+              text: { en: "Follows tagged visits and ad clicks, one person at a time", hi: "टैग की गई विज़िट और विज्ञापन क्लिक को फ़ॉलो करता है, एक-एक व्यक्ति के हिसाब से" }
+              note: { en: "Blind to anything that left no click", hi: "जो क्लिक छोड़कर नहीं गया, वह इसे नहीं दिखता" }
+              line: 0
+            right:
+              label: { en: "A mix model, like Google's Meridian", hi: "मिक्स मॉडल, जैसे गूगल का मेरिडियन" }
+              text: { en: "Weekly totals of spend and sales, no personal data", hi: "हर हफ़्ते के कुल खर्च और कुल बिक्री, कोई निजी डेटा नहीं" }
+              accent: { en: no personal data, hi: कोई निजी डेटा नहीं }
+              note: { en: "Open source since January 2025", hi: "जनवरी 2025 से ओपन सोर्स" }
+              line: 1
+            verdict: { text: { en: "Counts reach and frequency, and learns from your lift tests", hi: "पहुँच और फ़्रीक्वेंसी गिनता है, और आपके लिफ़्ट टेस्ट से सीखता है" }, accent: { en: learns from your lift tests, hi: आपके लिफ़्ट टेस्ट से सीखता है }, line: 2 }
+            source: "Google, 29 January 2025"
+        say:
+          - en: Attribution follows tagged visits and ad clicks, one person at a time. It is blind to anything that left no click.
+            hi: एट्रिब्यूशन टैग की गई विज़िट और विज्ञापन क्लिक को फ़ॉलो करता है, एक-एक व्यक्ति के हिसाब से। जो क्लिक छोड़कर नहीं गया, वह इसे नहीं दिखता।
+          - en: A marketing mix model reads weekly totals of spend and sales instead, with no personal data. In January 2025, Google opened its own, Meridian, to everyone as open source.
+            hi: मार्केटिंग मिक्स मॉडल इसकी जगह हर हफ़्ते के कुल खर्च और कुल बिक्री देखता है, बिना किसी निजी डेटा के। जनवरी 2025 में गूगल ने अपना मॉडल, मेरिडियन, ओपन सोर्स के रूप में सबके लिए खोल दिया।
+          - en: It counts reach and frequency, not just impressions, allows for festivals and promotions, and can start from the results of your lift tests.
+            hi: यह सिर्फ़ इम्प्रेशन नहीं, पहुँच और फ़्रीक्वेंसी गिनता है, त्योहारों और प्रमोशन का ध्यान रखता है, और आपके लिफ़्ट टेस्ट के नतीजों से शुरुआत कर सकता है।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: The rule to remember, hi: याद रखने वाला नियम }
+            lines:
+              - { text: { en: Attribution shares the credit., hi: एट्रिब्यूशन श्रेय बाँटता है। }, line: 0 }
+              - { text: { en: Experiments find the cause., hi: एक्सपेरिमेंट कारण खोजते हैं। }, accent: { en: find the cause, hi: कारण खोजते हैं }, line: 1 }
+        say:
+          - en: So use each tool for its job. Attribution shares out the credit, and it is useful for comparing campaigns week to week.
             say_as: { use: verb }
-            hi: गूगल एनालिटिक्स इन्हें यू टी एम टैग कहता है। कम से कम तीन लगाइए, सोर्स, मीडियम और कैंपेन।
-          - en: The values are case sensitive, so pick one spelling and keep it. Instagram with a capital is a different row from instagram in lower case.
-            say_as: { row: line }
-            hi: इनमें बड़े और छोटे अक्षरों का फ़र्क पड़ता है, इसलिए एक ही वर्तनी चुनिए और उसी पर टिके रहिए। बड़े अक्षर वाला इंस्टाग्राम, छोटे अक्षर वाले इंस्टाग्राम से अलग गिना जाता है।
-
-      - id: where-to-use
-        type: card
-        card:
-          title: { en: Where to use tracked links, hi: ट्रैक होने वाले लिंक कहाँ लगाएँ }
-          points:
-            - { en: The link in your Instagram bio, hi: इंस्टाग्राम बायो का लिंक, line: 0 }
-            - { en: Every email you send, hi: हर ईमेल जो आप भेजते हैं, line: 0 }
-            - { en: Links you share on WhatsApp, hi: व्हाट्सऐप पर भेजे गए लिंक, line: 0 }
-            - { en: A QR code on a poster, hi: पोस्टर पर लगा क्यू आर कोड, line: 1 }
-          icon: plug
-        say:
-          - en: Put a tracked link wherever you share your site. Your Instagram bio, each email, and the links you send on WhatsApp.
-            hi: जहाँ भी आप अपनी साइट शेयर करें, वहाँ ट्रैक होने वाला लिंक लगाइए। आपका इंस्टाग्राम बायो, हर ईमेल, और व्हाट्सऐप पर भेजे गए लिंक।
-          - en: Even a poster at a travel fair can carry a QR code with a tracked link behind it.
-            hi: ट्रैवल फ़ेयर का एक पोस्टर भी क्यू आर कोड के ज़रिए ट्रैक होने वाला लिंक ले जा सकता है।
-          - en: Keep a simple sheet of the links you've made, so the whole team uses the same names.
-            say_as: { uses: verb }
-            hi: अपने बनाए लिंक की एक सीधी सी सूची रखिए, ताकि पूरी टीम एक जैसे नाम इस्तेमाल करे।
-
-  - id: credit
-    title: { en: Sharing the credit, hi: श्रेय बाँटना }
-    scenes:
-      - id: models
-        type: card
-        card:
-          title: { en: Three common rules, hi: तीन आम नियम }
-          points:
-            - { en: "First touch: who introduced you", hi: "पहला संपर्क: किसने पहचान कराई" }
-            - { en: "Last touch: who closed the sale", hi: "आख़िरी संपर्क: किसने बिक्री पक्की की" }
-            - { en: "Shared: every visit gets a part", hi: "बराबर बाँटना: हर विज़िट को हिस्सा" }
-          icon: handshake
-        say:
-          - en: First touch gives all the credit to the first visit. It tells you which channel brings new people to you.
-            hi: पहला संपर्क सारा श्रेय पहली विज़िट को देता है। इससे पता चलता है कि कौन सा चैनल नए लोग लाता है।
-          - en: Last touch gives it all to the visit just before the order, so it shows which channel closes the deal.
-            say_as: { closes: to-close }
-            hi: आख़िरी संपर्क सारा श्रेय ऑर्डर से ठीक पहले वाली विज़िट को देता है, तो यह दिखाता है कि कौन सा चैनल सौदा पक्का करता है।
-          - en: Shared equally splits it between every visit. None of them is the truth, they are three ways of looking at the same sales.
-            hi: बराबर बाँटने में हर विज़िट को बराबर हिस्सा मिलता है। इनमें से कोई भी पूरा सच नहीं है, ये उन्हीं बिक्रियों को देखने के तीन तरीके हैं।
-      - id: which-rule
-        type: card
-        card:
-          title: { en: Which rule to look at, hi: कौन सा नियम देखें }
-          points:
-            - { en: "First visit: who finds new people", hi: "पहली विज़िट: नए लोग कौन लाता है", line: 0 }
-            - { en: "Last visit: who closes the sale", hi: "आख़िरी विज़िट: बिक्री कौन पक्की करता है", line: 0 }
-            - { en: Check both before cutting a channel, hi: चैनल बंद करने से पहले दोनों देखें, line: 1 }
-          icon: compass
-        say:
-          - en: So which rule should you use? Look at both. First visit shows who finds you new customers, and last visit shows who closes.
-            say_as: { use: verb, closes: to-close }
-            hi: तो कौन सा नियम अपनाएँ? दोनों देखिए। पहली विज़िट बताती है कि नए ग्राहक कौन लाता है, और आख़िरी विज़िट बताती है कि सौदा कौन पक्का करता है।
-          - en: Before you cut a channel because last visit gives it little credit, check first visit. It may be the one bringing people in.
-            hi: आख़िरी विज़िट में कम श्रेय देखकर कोई चैनल बंद करने से पहले, पहली विज़िट देखिए। हो सकता है वही लोगों को आप तक ला रहा हो।
-      - id: limits
-        type: card
-        card:
-          title: { en: What it cannot tell you, hi: यह क्या नहीं बता सकता }
-          points:
-            - { en: A friend's tip leaves no link, hi: दोस्त की सलाह का कोई लिंक नहीं होता, line: 0 }
-            - { en: Seeing a post is not a visit, hi: पोस्ट देखना विज़िट नहीं है, line: 0 }
-            - { en: Each ad platform counts its own way, hi: हर विज्ञापन प्लेटफ़ॉर्म अपने तरीके से गिनता है, line: 1 }
-            - { en: Count each sale once, hi: हर बिक्री एक ही बार गिनें, line: 2 }
-          icon: lightbulb
-        say:
-          - en: Attribution only sees tracked visits. A friend's advice, a phone call, or a Reel someone watched and never tapped leave no trace.
-            hi: एट्रिब्यूशन सिर्फ़ ट्रैक हुई विज़िट देखता है। किसी दोस्त की सलाह, एक फ़ोन कॉल, या वह रील जो किसी ने देखी पर दबाई नहीं, इनका कोई निशान नहीं रहता।
-          - en: And each ad platform counts sales by its own rules, so if you add their totals together, one booking can be counted twice.
-            hi: और हर विज्ञापन प्लेटफ़ॉर्म बिक्री अपने ही नियमों से गिनता है, इसलिए अगर आप उनके कुल जोड़ दें, तो एक बुकिंग दो बार गिनी जा सकती है।
-          - en: So count sales once, from your own booking system, and use attribution as a guide, not a verdict. Each week, look at which channels show up most, under both first and last visit.
-            say_as: { use: verb }
-            hi: इसलिए बिक्री एक बार गिनिए, अपने बुकिंग सिस्टम से, और एट्रिब्यूशन को इशारा मानिए, फ़ैसला नहीं। हर हफ़्ते देखिए कि पहली और आख़िरी विज़िट, दोनों में कौन से चैनल सबसे ज़्यादा दिखते हैं।
+            hi: इसलिए हर तरीके को उसके काम के लिए इस्तेमाल कीजिए। एट्रिब्यूशन श्रेय बाँटता है, और हफ़्ते दर हफ़्ते कैंपेन की तुलना के लिए काम का है।
+          - en: But before you move real money, ask an experiment. Only a holdout tells you what would have happened anyway!
+            hi: लेकिन असली पैसा लगाने या हटाने से पहले, एक्सपेरिमेंट से पूछिए। सिर्फ़ होल्डआउट ही बताता है कि वैसे भी क्या हो जाता!
 
   - id: try
-    title: { en: Try it, hi: आज़माकर देखें }
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:
       - id: sales-page
         type: app
         route: /sales
-        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
         say:
           - en: In AutoGrow X, the Sales page counts each order from your own shop or booking system once.
             hi: ऑटोग्रो एक्स में, सेल्स पेज आपकी अपनी दुकान या बुकिंग सिस्टम का हर ऑर्डर एक ही बार गिनता है।
-          - en: Where sales came from lets you switch between last visit, first visit and shared equally.
-            hi: बिक्री कहाँ से आई, इस हिस्से में आप आख़िरी विज़िट, पहली विज़िट और बराबर बाँटने के बीच बदल सकते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में, सेल्स पेज आपकी अपनी दुकान या बुकिंग सिस्टम का हर ऑर्डर एक ही बार गिनता है।" }
+          - en: Where sales came from lets you switch between last visit, first visit and shared equally, from the tagged visits that came before each order.
+            hi: बिक्री कहाँ से आई, इस हिस्से में आप आख़िरी विज़िट, पहली विज़िट और बराबर बाँटने के बीच बदल सकते हैं, हर ऑर्डर से पहले आई टैग वाली विज़िट के आधार पर।
           - en: And what each ad platform reports is kept apart, and never added in.
             hi: और हर विज्ञापन प्लेटफ़ॉर्म जो बताता है, वह अलग रखा जाता है, और कभी जोड़ा नहीं जाता।
         steps:

@@ -9,7 +9,7 @@ makes for a calendar entry, step after step, with the person who asked (one per 
 stage is read from the brief, content and post it leads to).
 
 Revision ID: 0375
-Revises: 0355
+Revises: 0365
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0375"
-down_revision = "0355"
+down_revision = "0365"
 branch_labels = None
 depends_on = None
 

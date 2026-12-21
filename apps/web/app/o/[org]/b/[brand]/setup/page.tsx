@@ -18,19 +18,20 @@ import {
   StepRail,
   Textarea,
 } from "@mos/ui";
-import { ArrowLeft, ArrowRight, AtSign, Globe } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
 import { api, data } from "@/lib/api";
 import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
-import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
+import { platformLabel, platformLogo, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   AD_PLATFORMS,
@@ -84,6 +85,12 @@ const HINT_BLANK = "A few quick answers. Change them any time.";
 
 /** The pictures circling the scan, in the gold and emerald 3D set. */
 const ORBIT_ART: readonly ArtName[] = ["palette", "images", "package", "users", "target", "megaphone", "star", "search"];
+
+/** A platform's official logo (Google Ads, Meta, Instagram…), or a plug for one with no logo of its own. */
+function PlatformPicture({ platform, size }: { platform: string; size: number }) {
+  const logo = platformLogo(platform);
+  return hasChannelLogo(logo) ? <ChannelLogo channel={logo} size={size} /> : <Art name="plug" size={size} />;
+}
 
 function BackLink({ base, step }: { base: string; step: StepKey }) {
   const back = previousStep(step);
@@ -300,7 +307,7 @@ export default async function Setup({
                 />
               </label>
               <label className="mos-hero-input flex items-center gap-3">
-                <AtSign aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
+                <ChannelLogo channel="instagram" size={20} className="shrink-0" />
                 <span className="sr-only">Your Instagram page</span>
                 <input name="instagram" placeholder="yourinstagram" defaultValue={instagram.value} maxLength={100} autoComplete="off" />
               </label>
@@ -640,7 +647,7 @@ export default async function Setup({
             <ul className="flex flex-col divide-y divide-border" aria-label="Your ad accounts">
               {adAccounts.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 py-3">
-                  <Art name={a.platform === "google_ads" ? "search" : "megaphone"} size={40} />
+                  <PlatformPicture platform={a.platform} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">
                       {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
@@ -674,7 +681,7 @@ export default async function Setup({
                 label: p.key === "meta_ads" ? "Facebook and Instagram" : "Google",
                 hint: p.key === "meta_ads" ? "Meta ads" : "Google Ads",
                 glow: p.key === "meta_ads" ? "blue" : "gold",
-                icon: <Art name={p.key === "meta_ads" ? "megaphone" : "search"} size={64} />,
+                icon: <PlatformPicture platform={p.key} size={56} />,
               }))}
             />
             <div className="grid gap-4 md:grid-cols-2">
@@ -729,7 +736,7 @@ export default async function Setup({
               .filter((c) => c.sign_in)
               .map((c) => (
                 <li key={c.platform} className="flex flex-wrap items-center gap-3 py-3">
-                  <Art name="plug" size={40} />
+                  <PlatformPicture platform={c.platform} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{platformLabel(c.platform)}</p>
                     <p className="text-[13px] text-fg-muted">

@@ -256,6 +256,8 @@ UNSCOPED = {
     # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
     "GET /api/v1/me/two-step",
     "POST /api/v1/me/two-step/reset",
+    # Company sign-in (mos.iam.company_sign_in): where a work email signs in, before sign-in.
+    "POST /api/v1/sign-in/company",
     # The person's own second-step methods and codes (mos.iam.second_step): row-level
     # security keeps them to their own person; tests/test_second_step.py checks it.
     "GET /api/v1/me/second-step",
@@ -728,6 +730,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
     translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
     assert translated.status_code == 201, translated.text
+    north = {
+        "country": "IN",
+        "region": MARKER,
+        "places": ["IN-UP"],
+        "languages": ["hi-IN"],
+        "currency": "INR",
+    }
+    market = await t.made("owner", "POST", "/markets", north)
+    for_market = hindi | {"market_id": market["id"]}
+    marketed = await t.call(
+        "marketer", "POST", f"/adaptations/{post['id']}/translations", for_market
+    )
+    assert marketed.status_code == 201, marketed.text
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
     await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
     await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})

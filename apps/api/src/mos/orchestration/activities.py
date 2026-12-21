@@ -65,6 +65,7 @@ from mos.orchestration import (
     sales_assistant,
     seo_suggestion,
     task_graph,
+    translation_draft,
     weekly_review,
 )
 from mos.orchestration.agent_tasks import AgentServices
@@ -135,6 +136,8 @@ from mos.orchestration.types import (
     SyncPlan,
     SyncReport,
     SyncRequest,
+    TranslationDraftRequest,
+    TranslationDraftStep,
     WebCaptureReport,
     WebCaptureRequest,
 )
@@ -874,6 +877,41 @@ class DraftNotesActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await draft_notes.fail(session, ctx, request, reason)
+
+
+@dataclass
+class TranslationDraftActivities:
+    """The translation draft's database steps (translation_draft.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="translation_draft_prepare")
+    async def prepare(self, request: TranslationDraftRequest) -> TranslationDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await translation_draft.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="translation_draft_record")
+    async def record(self, request: TranslationDraftRequest, task_id: UUID) -> TranslationDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await translation_draft.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="translation_draft_fail")
+    async def fail(self, request: TranslationDraftRequest, reason: str) -> TranslationDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await translation_draft.fail(session, ctx, request, reason)
 
 
 @dataclass

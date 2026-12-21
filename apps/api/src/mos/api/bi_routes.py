@@ -43,6 +43,7 @@ from mos.catalog import service as catalog
 from mos.catalog.models import AdAccountDetail, Competitor, Market, Product
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.languages import service as languages
 from mos.research.site import normalize_domain
 from mos.tenancy.models import Brand, Organization
 
@@ -289,7 +290,16 @@ async def create_market(body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
 
 @router.put("/markets/{market_id}", response_model=MarketOut, tags=["catalog"])
 async def put_market(market_id: UUID, body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
+    """Change a market. Its currency, and a language versions were written in, stay while
+    those versions are there (409 ``market_in_use``): add a new market instead."""
     async with tenant_session(s.ctx, maker) as session:
+        used = await languages.market_in_use(session, s.brand_id, market_id)
+        if any(c != body.currency or lang not in body.languages for lang, c in used):
+            raise ProblemError(
+                409,
+                "market_in_use",
+                "versions are written in this market's languages and currency",
+            )
         return await crud.update_row(
             session, s.ctx, Market, s.brand_id, market_id, body.model_dump()
         )
@@ -297,7 +307,12 @@ async def put_market(market_id: UUID, body: MarketIn, s: WriteCatalog, maker: Ma
 
 @router.delete("/markets/{market_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["catalog"])
 async def delete_market(market_id: UUID, s: WriteCatalog, maker: Maker) -> None:
+    """409 ``market_in_use`` when versions are written for it: set it to ``exited``."""
     async with tenant_session(s.ctx, maker) as session:
+        if await languages.market_in_use(session, s.brand_id, market_id):
+            raise ProblemError(
+                409, "market_in_use", "versions are written for this market: mark it exited"
+            )
         await crud.delete_row(session, s.ctx, Market, s.brand_id, market_id)
 
 

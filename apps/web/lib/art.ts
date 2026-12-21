@@ -5,6 +5,7 @@
  */
 import type { CSSProperties } from "react";
 
+import { type ChannelKey, channelLogoDataUrl } from "@/lib/channel-brands";
 import type { NavIcon } from "@/lib/nav";
 
 export const ART = [
@@ -116,9 +117,10 @@ export const PAGE_ART: Record<string, ArtName> = {
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
-  listing: "building",
+  listing: "building", // PAGE_BRAND shows Google's logo instead
   email: "mail",
-  whatsapp: "smartphone",
+  // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).
+  whatsapp: "messages-square",
   creators: "clapperboard",
   ads: "megaphone",
   contacts: "contact",
@@ -135,6 +137,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   company: "building",
   catalog: "package",
+  languages: "globe",
   audiences: "users",
   guidelines: "paintbrush",
   claims: "badge-check",
@@ -152,6 +155,17 @@ export const PAGE_ART: Record<string, ArtName> = {
   plan: "chart-column",
   export: "archive",
   audit: "history",
+};
+
+/**
+ * Pages about one brand's product: the menu, the page title and its empty states show that
+ * brand's official logo (lib/channel-brands.ts) instead of a 3D picture (owner, 2026-12-21:
+ * "use the official WhatsApp logo everywhere where it's relevant").
+ */
+export const PAGE_BRAND: Partial<Record<string, ChannelKey>> = {
+  whatsapp: "whatsapp",
+  // The Google listing page is the brand's Google Business Profile.
+  listing: "google",
 };
 
 /** Setup steps; a step added later falls back to sparkles. */
@@ -231,6 +245,11 @@ export const ACTION_ART: Record<string, ArtName> = {
   "integration.crm_sync": "contact",
 };
 
+/** The brand whose official logo an action shows in place of its picture, by the action's key. */
+export function actionBrand(key: string): ChannelKey | null {
+  return key.startsWith("whatsapp.") ? "whatsapp" : null;
+}
+
 /** An action's picture; an action added later shows sparkles. */
 export const actionArt = (key: string): ArtName => ACTION_ART[key] ?? "sparkles";
 
@@ -285,6 +304,9 @@ export function pageArtStyle(name: ArtName): CSSProperties {
 
 /** The CSS value the app shell sets as --page-art for a page, or undefined for none. */
 export function pageArtUrl(segment: string | undefined): string | undefined {
+  const brand = segment ? PAGE_BRAND[segment] : undefined;
+  const logo = brand ? channelLogoDataUrl(brand) : null;
+  if (logo) return `url("${logo}")`;
   const name = segment ? PAGE_ART[segment] : undefined;
   return name ? `url("${artSrc(name)}")` : undefined;
 }

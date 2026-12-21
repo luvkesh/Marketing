@@ -51,6 +51,8 @@ jobs:
       # Platform admin (/admin): the admin sign-in's own WorkOS app, who may use it (a JSON
       # list of WorkOS user ids), and whether WorkOS requires MFA for every sign-in.
       TF_VAR_admin_oidc_client_id: ${{ vars.ADMIN_OIDC_CLIENT_ID }}
+      # Sign-in pop-up buttons, e.g. google,apple,microsoft (switched on in WorkOS first).
+      TF_VAR_sign_in_providers: ${{ vars.SIGN_IN_PROVIDERS }}
       TF_VAR_platform_admin_subjects: ${{ vars.PLATFORM_ADMIN_SUBJECTS || '[]' }}
       TF_VAR_step_up_provider_requires_mfa: ${{ vars.WORKOS_MFA_REQUIRED || 'false' }}
       TF_VAR_temporal_address: ${{ vars.TEMPORAL_ADDRESS }}
@@ -62,7 +64,8 @@ jobs:
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       TF_VAR_perplexity_api_key: ${{ secrets.PERPLEXITY_API_KEY }}
       TF_VAR_deepseek_api_key: ${{ secrets.DEEPSEEK_API_KEY }}
-      # Two-step sign-in card in Preferences (WorkOS API key, sk_...). Unset: card hidden.
+      # WorkOS API key (sk_...): the two-step sign-in card in Preferences and company sign-in
+      # (SSO) in the sign-in pop-up. Unset: both are off.
       TF_VAR_workos_api_key: ${{ secrets.WORKOS_API_KEY }}
     steps:
       - uses: actions/checkout@v7

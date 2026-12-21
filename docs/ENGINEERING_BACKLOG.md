@@ -594,7 +594,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.1 Enterprise sign-in and roles
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test) |
+| 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test)  Part 1 built 2026-12-20: company sign-in from the sign-in pop-up by work email (WorkOS organization domains and SSO connections); left: owner-run SSO setup in Settings, SCIM |
 | 9.1.2 | **Built (PR #263, migration 0192): `custom_role` and `custom_role_version`, rules in `mos/iam/roles.py`; the role matrix tests run each built-in role's custom copy.** Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
 
 ### E9.2 Billing and usage
@@ -1010,9 +1010,9 @@ Owner 2026-12-20: "Add an option to create multi lingual and multi currency cont
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
 | L.1 | Places for ads: a place is a country (`IN`), a state (`IN-MH`, ISO 3166-2; the 36 Indian states and union territories listed in `mos.core.places`) or a city (`IN-MH/Pune`); overlapping places refused; Meta regions and cities by Targeting Search keys, Google by geo target constants; picked by name in the ads forms (and languages as ticks, not codes) | M | 7.4.2 | a state and a city round-trip through both twins; `IN` with `IN-MH` is 422. **Built** (no migration) |
-| L.2 | Markets: each brand's markets (name, places, language, currency), a "Where you sell" page | S | L.1, H.6.1 | a market's language is one of the brand's languages |
-| L.3 | Market versions: a language version may be for a market, with its prices written in the market's currency (check `prices_set@1`: every price of the original swapped for one in the market's currency, no other figure changed); Studio "Other languages" panel (H.6.4) | M | L.2, H.6.2 | a version that keeps a rupee price for a dirham market fails its checks |
-| L.4 | `d4.translator`: drafts a market version (regional idiom, the glossary kept); a person approves | M | L.3, live eval | eval at least 80% |
+| L.2 | Markets: the brand's existing markets (country, region, currency, from setup) take places inside the country and brand language codes; a "Languages and markets" page | S | L.1, H.6.1 | a place outside the market's country is 422. **API built** (migration 0365); **page built** (`/languages`) |
+| L.3 | Market versions: a language version may be for a market, with its prices written in the market's currency (check `prices_set@1`: every price of the original swapped for one in the market's currency, no other figure changed); Studio "Other languages" panel (H.6.4) | M | L.2, H.6.2 | a version that keeps a rupee price for a dirham market fails its checks. **API built** (`prices_set@1`, migration 0365; a market's currency and used languages stay while versions use them); **Studio panel built** |
+| L.4 | `d4.translator`: drafts a market version (regional idiom, the glossary kept); a person approves | M | L.3, live eval | eval at least 80%. **Built** (migration 0366, workflow `TranslationDraft`, Studio "Draft with AI"); the agent stays draft until its live eval is run |
 | L.5 | Ads from a market: a draft for a market version starts with the market's places and language | S | L.1, L.3 | browser test |
 | L.6 | Landing page and story video show the local reach (landing and film threads) | S | L.1–L.5 merged | owner's review |
 

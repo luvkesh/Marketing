@@ -50,7 +50,7 @@ chapters:
             hi: बस एक क्लिक, और आपकी AI टीम काम में लग जाती है।
             speak: { hi: "बस एक क्लिक, और आपकी एआई टीम काम में लग जाती है।" }
         steps:
-          - { do: ring, target: { role: radio, name: More holiday bookings } }
+          - { do: ring, target: { role: radio, name: More holiday bookings }, line: 0 }
           - { do: click, target: { role: radio, name: Light }, line: 1 }
           - { do: click, target: { role: button, name: Plan my month }, line: 2 }
           - { do: wait, target: { role: list, name: What your AI team drafts } }
@@ -69,12 +69,12 @@ chapters:
             hi: पोस्ट सीधे आपके कैलेंडर पर आ जाती हैं।
         steps:
           - { do: zoom, target: { role: region, name: Strategy for }, scale: 1.4, line: 0 }
-          - { do: zoom, target: { role: region, name: "The month's posts" }, scale: 1.3 }
+          - { do: zoom, target: { role: region, name: "The month's posts" }, scale: 1.3, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: click, target: { role: button, name: Approve everything }, line: 1 }
           - { do: wait, ms: 800 }
           - { do: goto, route: /calendar, line: 2 }
-          - { do: click, target: { role: link, name: Next month } }
+          - { do: click, target: { role: link, name: Next month }, line: 2 }
 
   - id: brief
     title: { en: Start with a brief, hi: ब्रीफ़ से शुरुआत }
@@ -90,14 +90,16 @@ chapters:
           - en: Priya, our marketer, picks a post from the calendar. Its topic, goal and channel come along with it.
             speak: { en: "[Priya](/pɹˈiə/), our marketer, picks a post from the calendar. Its topic, goal and channel come along with it." }
             hi: हमारी मार्केटर प्रिया कैलेंडर से एक पोस्ट चुनती है। उसका विषय, लक्ष्य और चैनल अपने आप साथ आ जाते हैं।
-          - en: She adds what the post should say, and what readers should do next.
-            hi: वह जोड़ती है कि पोस्ट में क्या कहना है, और पढ़ने वालों को आगे क्या करना है।
+          - en: She adds the key messages, the things the post should say.
+            hi: वह मुख्य संदेश जोड़ती है, यानी वे बातें जो पोस्ट को कहनी हैं।
+          - en: Then what readers should do next. And she starts the brief.
+            hi: फिर यह कि पढ़ने वालों को आगे क्या करना है। और वह ब्रीफ़ शुरू करती है।
         steps:
           - { do: ring, target: { role: heading, name: Start a brief }, line: 0 }
           - { do: select, target: { label: Calendar entry }, option: Five hill stations for a cool weekend, line: 1 }
           - { do: type, target: { label: Key messages (optional) }, text: "The hills are an easy weekend away\nCool air, quiet roads, cosy stays", line: 2 }
-          - { do: type, target: { label: What readers should do (optional) }, text: Book a weekend trip }
-          - { do: click, target: { role: button, name: Start brief } }
+          - { do: type, target: { label: What readers should do (optional) }, text: Book a weekend trip, line: 3 }
+          - { do: click, target: { role: button, name: Start brief }, line: 3 }
 
       - id: send-brief
         type: app
@@ -108,7 +110,7 @@ chapters:
             hi: फिर वह इसे समीक्षा के लिए भेजती है। यहाँ कोई अपना काम ख़ुद मंज़ूर नहीं करता, इसलिए फ़ैसला कोई और लेता है।
         steps:
           - { do: click, target: { role: button, name: Send for review }, line: 0 }
-          - { do: ring, target: { text: In review, exact: true } }
+          - { do: ring, target: { text: In review, exact: true }, line: 0 }
 
       - id: approve-brief
         type: app
@@ -119,8 +121,8 @@ chapters:
             hi: मालिक के रूप में आप ब्रीफ़ खोलते हैं, कुछ ही सेकंड में देखते हैं, और उसे मंज़ूर कर देते हैं।
         steps:
           - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
-          - { do: click, target: { role: button, name: Approve brief } }
-          - { do: ring, target: { text: Approved. The main version can be written now. } }
+          - { do: click, target: { role: button, name: Approve brief }, line: 0 }
+          - { do: ring, target: { text: Approved. The main version can be written now. }, line: 0 }
 
   - id: write
     title: { en: Write with your AI team, hi: अपनी AI टीम के साथ लिखें }
@@ -139,16 +141,16 @@ chapters:
             speak: { hi: "वह एआई लेखक से कहती है। वह ब्रीफ़ के आधार पर, आपके ब्रांड की आवाज़ में लिखता है।" }
         steps:
           - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
-          - { do: ring, target: { role: link, name: Write the main version } }
+          - { do: ring, target: { role: link, name: Write the main version }, line: 0 }
           - { do: click, target: { role: button, name: Ask the AI writer }, line: 1 }
-          - { do: ring, target: { text: The AI copywriter is writing, exact: false } }
+          - { do: ring, target: { text: The AI copywriter is writing, exact: false }, line: 1 }
 
       - id: draft-checked
         type: app
         as: priya@sunriseholidays.example
         setup:
           - { do: py, script: tests/e2e_content_production.py, args: ["{org}", "{brand}", "{id}"] }
-          - { do: click, target: { role: link, name: Your cool weekend is closer than you think } }
+          - { do: click, target: { role: link, name: Your cool weekend is closer than you think }, line: 0 }
         caption: { en: Checked before you see it, hi: आपके देखने से पहले जाँचा गया }
         say:
           - en: Here's the draft. A headline, the main message, and the text, ready to read.
@@ -172,31 +174,33 @@ chapters:
         type: app
         setup:
           - { do: goto, route: /studio }
-          - { do: click, target: { role: link, name: Five hill stations for a cool weekend } }
-          - { do: click, target: { role: link, name: Your cool weekend is closer than you think } }
+          - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
+          - { do: click, target: { role: link, name: Your cool weekend is closer than you think }, line: 0 }
         caption: { en: Suggest a change, hi: बदलाव सुझाएँ }
         say:
           - en: Want something different? Leave a note right on the draft, just like in a shared document.
             hi: कुछ अलग चाहिए? सीधे ड्राफ़्ट पर एक नोट छोड़ें, बिल्कुल किसी शेयर किए गए डॉक्यूमेंट की तरह।
-          - en: Pick the words to change, and type what they should say instead.
-            hi: बदलने वाले शब्द चुनें, और लिखें कि उनकी जगह क्या होना चाहिए।
-          - en: Then send it back to draft.
-            hi: फिर इसे वापस ड्राफ़्ट में भेज दें।
+          - en: Pick the part, and the words you'd like to change.
+            hi: हिस्सा चुनें, और वे शब्द जिन्हें आप बदलना चाहते हैं।
+          - en: Type what they should say instead.
+            hi: लिखें कि उनकी जगह क्या होना चाहिए।
+          - en: Suggest the change, then send it back to draft.
+            hi: बदलाव का सुझाव दें, फिर इसे वापस ड्राफ़्ट में भेज दें।
         steps:
           - { do: click, target: { role: button, name: Add a note }, line: 0 }
           - { do: select, target: { label: Which part }, option: Headline, line: 1 }
-          - { do: type, target: { label: Words to change }, text: closer than you think }
-          - { do: type, target: { label: Change them to }, text: just a short drive away }
-          - { do: click, target: { role: button, name: Suggest this change } }
-          - { do: click, target: { role: button, name: Back to draft }, line: 2 }
+          - { do: type, target: { label: Words to change }, text: closer than you think, line: 1 }
+          - { do: type, target: { label: Change them to }, text: just a short drive away, line: 2 }
+          - { do: click, target: { role: button, name: Suggest this change }, line: 3 }
+          - { do: click, target: { role: button, name: Back to draft }, line: 3 }
 
       - id: apply-change
         type: app
         as: priya@sunriseholidays.example
         setup:
           - { do: goto, route: /studio }
-          - { do: click, target: { role: link, name: Five hill stations for a cool weekend } }
-          - { do: click, target: { role: link, name: Your cool weekend is closer than you think } }
+          - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
+          - { do: click, target: { role: link, name: Your cool weekend is closer than you think }, line: 0 }
         caption: { en: One click to put it in, hi: एक क्लिक में लागू }
         say:
           - en: Priya sees your note with the change marked. One click puts it in, as a new version.
@@ -208,9 +212,9 @@ chapters:
             hi: वह इसे फिर से जाँच के लिए भेजती है।
         steps:
           - { do: ring, target: { testid: draft-note }, line: 0 }
-          - { do: click, target: { role: button, name: Apply } }
+          - { do: click, target: { role: button, name: Apply }, line: 0 }
           - { do: wait, target: { role: heading, name: Your cool weekend is just a short drive away } }
-          - { do: hover, target: { role: heading, name: Your cool weekend is just a short drive away } }
+          - { do: hover, target: { role: heading, name: Your cool weekend is just a short drive away }, line: 0 }
           - { do: ring, target: { text: Main version 2, exact: false }, line: 1 }
           - { do: click, target: { role: button, name: Send for checks }, line: 2 }
           - { do: wait, target: { testid: qa-check } }
@@ -219,16 +223,16 @@ chapters:
         type: app
         setup:
           - { do: goto, route: /studio }
-          - { do: click, target: { role: link, name: Five hill stations for a cool weekend } }
-          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away } }
+          - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
+          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away }, line: 0 }
         caption: { en: Approved, hi: मंज़ूर }
         say:
           - en: Your headline is in, the checks have passed again, and you approve it.
             hi: आपकी हेडलाइन लग चुकी है, जाँच फिर से पास हो गई है, और आप इसे मंज़ूर कर देते हैं।
         steps:
           - { do: ring, target: { role: heading, name: Your cool weekend is just a short drive away }, line: 0 }
-          - { do: click, target: { role: button, name: Approve content } }
-          - { do: ring, target: { text: Approved. Channel versions can be made now. } }
+          - { do: click, target: { role: button, name: Approve content }, line: 0 }
+          - { do: ring, target: { text: Approved. Channel versions can be made now. }, line: 0 }
 
   - id: pictures
     title: { en: Pictures and video, hi: तस्वीरें और वीडियो }
@@ -246,12 +250,14 @@ chapters:
             speak: { hi: "नई चाहिए? उसे आसान शब्दों में बताइए, और एआई उसे बना देता है।" }
           - en: It's checked like any upload, and its cost is shown before you ask.
             hi: इसे किसी भी अपलोड की तरह जाँचा जाता है, और इसकी क़ीमत पूछने से पहले ही दिख जाती है।
+          - en: Tap Generate, and it's ready in moments.
+            hi: जनरेट दबाइए, और यह कुछ ही पलों में तैयार हो जाती है।
         steps:
           - { do: ring, target: { label: Right to use }, line: 0 }
           - { do: scroll, target: { role: heading, name: Generate an image } }
           - { do: type, target: { label: Title, exact: true, nth: 1 }, text: Misty hill road at sunrise, line: 1 }
-          - { do: type, target: { label: Describe the image }, text: "Misty hill road at sunrise: a winding road through green tea hills in morning mist" }
-          - { do: click, target: { role: button, name: Generate }, line: 2 }
+          - { do: type, target: { label: Describe the image }, text: "Misty hill road at sunrise: a winding road through green tea hills in morning mist", line: 2 }
+          - { do: click, target: { role: button, name: Generate }, line: 3 }
           - { do: wait, target: { text: 'Made "Misty hill road at sunrise"', exact: false } }
 
       - id: video-and-photo
@@ -267,7 +273,7 @@ chapters:
         steps:
           - { do: scroll, target: { role: heading, name: Make a short video } }
           - { do: ring, target: { role: heading, name: Make a short video }, line: 0 }
-          - { do: ring, target: { label: Start from a picture (optional) } }
+          - { do: ring, target: { label: Start from a picture (optional) }, line: 0 }
           - { do: scroll, target: { role: heading, name: Studio pictures from your photo } }
           - { do: ring, target: { role: link, name: Snap a photo }, line: 1 }
 
@@ -279,25 +285,27 @@ chapters:
         as: priya@sunriseholidays.example
         setup:
           - { do: goto, route: /studio }
-          - { do: click, target: { role: link, name: Five hill stations for a cool weekend } }
-          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away } }
+          - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
+          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away }, line: 0 }
         caption: { en: Made for Instagram, hi: इंस्टाग्राम के लिए बना }
         say:
           - en: One main version becomes a version for each channel. This one is an Instagram carousel.
             hi: एक मुख्य वर्ज़न हर चैनल के लिए अलग वर्ज़न बन जाता है। यह एक इंस्टाग्राम कैरोसेल है।
           - en: The words come across, and the app counts them against Instagram's own limits as you type.
             hi: शब्द अपने आप आ जाते हैं, और आपके लिखते-लिखते ऐप उन्हें इंस्टाग्राम की अपनी सीमाओं से गिनता है।
-          - en: Pick the pictures, in order.
-            hi: तस्वीरें चुनिए, क्रम से।
+          - en: Pick the pictures, in order. The hill road first, then the chai, then the cottage.
+            hi: तस्वीरें क्रम से चुनिए। पहले पहाड़ी सड़क, फिर चाय, फिर कॉटेज।
+          - en: Then save the channel version.
+            hi: फिर चैनल वर्ज़न सेव कीजिए।
         steps:
           - { do: click, target: { role: link, name: Make a channel version }, line: 0 }
-          - { do: click, target: { role: button, name: Continue } }
+          - { do: click, target: { role: button, name: Continue }, line: 0 }
           - { do: ring, target: { label: Text, exact: true }, line: 1 }
-          - { do: ring, target: { testid: count-text } }
+          - { do: ring, target: { testid: count-text }, line: 1 }
           - { do: click, target: { label: Use Misty hill road at sunrise }, line: 2 }
-          - { do: click, target: { label: Use Chai on a cottage balcony } }
-          - { do: click, target: { label: Use Cottage at dusk } }
-          - { do: click, target: { role: button, name: Save channel version } }
+          - { do: click, target: { label: Use Chai on a cottage balcony }, line: 2 }
+          - { do: click, target: { label: Use Cottage at dusk }, line: 2 }
+          - { do: click, target: { role: button, name: Save channel version }, line: 3 }
 
       - id: preview
         type: app
@@ -312,16 +320,16 @@ chapters:
           - { do: zoom, target: { role: region, name: Preview }, scale: 1.35, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: click, target: { role: button, name: Send for checks }, line: 1 }
-          - { do: zoom, target: { testid: qa-panel }, scale: 1.4 }
+          - { do: zoom, target: { testid: qa-panel }, scale: 1.4, line: 1 }
           - { do: zoom, scale: 1 }
 
       - id: schedule
         type: app
         setup:
           - { do: goto, route: /studio }
-          - { do: click, target: { role: link, name: Five hill stations for a cool weekend } }
-          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away } }
-          - { do: click, target: { role: link, name: "Instagram carousel, version 1" } }
+          - { do: click, target: { role: link, name: Five hill stations for a cool weekend }, line: 0 }
+          - { do: click, target: { role: link, name: Your cool weekend is just a short drive away }, line: 0 }
+          - { do: click, target: { role: link, name: "Instagram carousel, version 1" }, line: 0 }
         caption: { en: Approve and schedule, hi: मंज़ूर करें और समय तय करें }
         say:
           - en: You approve the Instagram version, and schedule it.
@@ -331,7 +339,7 @@ chapters:
             speak: { hi: "समय ख़ाली छोड़ें तो कैलेंडर वाला समय लगेगा। उसी पल जाँच और आपकी एआई अनुमतियाँ दोबारा लागू होती हैं।" }
         steps:
           - { do: click, target: { role: button, name: Approve channel version }, line: 0 }
-          - { do: ring, target: { role: heading, name: Publishing } }
+          - { do: ring, target: { role: heading, name: Publishing }, line: 0 }
           - { do: click, target: { role: button, name: Schedule }, line: 1 }
 
   - id: approvals
@@ -353,8 +361,8 @@ chapters:
           - { do: zoom, target: { role: region, name: Publish content request }, scale: 1.3, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: click, target: { label: Tick to approve with others }, line: 1 }
-          - { do: click, target: { label: Tick to approve with others, nth: 1 } }
-          - { do: click, target: { role: button, name: Approve the ticked requests } }
+          - { do: click, target: { label: Tick to approve with others, nth: 1 }, line: 1 }
+          - { do: click, target: { role: button, name: Approve the ticked requests }, line: 1 }
           - { do: scroll, target: { role: region, name: This list by email } }
           - { do: ring, target: { role: region, name: This list by email }, line: 2 }
 

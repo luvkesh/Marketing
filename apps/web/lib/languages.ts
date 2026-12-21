@@ -1,0 +1,59 @@
+/**
+ * Brand languages and market versions in plain words (mos.languages). The codes are BCP 47
+ * as the API keeps them; people see the language's own name beside its English one.
+ */
+
+/** The brand languages the API takes (mos.languages.models.LANGUAGES), Indian ones first. */
+export const BRAND_LANGUAGES: readonly { code: string; name: string; own: string }[] = [
+  { code: "en-IN", name: "English", own: "English" },
+  { code: "hi-IN", name: "Hindi", own: "हिन्दी" },
+  { code: "bn-IN", name: "Bengali", own: "বাংলা" },
+  { code: "mr-IN", name: "Marathi", own: "मराठी" },
+  { code: "te-IN", name: "Telugu", own: "తెలుగు" },
+  { code: "ta-IN", name: "Tamil", own: "தமிழ்" },
+  { code: "gu-IN", name: "Gujarati", own: "ગુજરાતી" },
+  { code: "kn-IN", name: "Kannada", own: "ಕನ್ನಡ" },
+  { code: "ml-IN", name: "Malayalam", own: "മലയാളം" },
+  { code: "pa-IN", name: "Punjabi", own: "ਪੰਜਾਬੀ" },
+  { code: "or-IN", name: "Odia", own: "ଓଡ଼ିଆ" },
+  { code: "as-IN", name: "Assamese", own: "অসমীয়া" },
+  { code: "ur-IN", name: "Urdu", own: "اردو" },
+];
+
+/** "Tamil (தமிழ்)"; the code itself for one the app does not know (older markets). */
+export function languageLabel(code: string): string {
+  const l = BRAND_LANGUAGES.find((x) => x.code === code);
+  if (!l) return code;
+  return l.own === l.name ? l.name : `${l.name} (${l.own})`;
+}
+
+/** Right-to-left scripts, so a version's text box reads the right way. */
+export const isRtl = (code: string): boolean => code.startsWith("ur-");
+
+/** Glossary lines "Skyways - brand name" as terms; one per line, the note after a dash. */
+export function glossaryOf(raw: string): { term: string; note: string | null }[] {
+  const out = new Map<string, { term: string; note: string | null }>();
+  for (const line of raw.split("\n")) {
+    const [term = "", ...rest] = line.split(/\s+[-–—]\s+/);
+    const t = term.trim();
+    if (t && !out.has(t)) out.set(t, { term: t, note: rest.join(" - ").trim() || null });
+  }
+  return [...out.values()];
+}
+
+export const glossaryText = (terms: readonly { term: string; note?: string | null }[]): string =>
+  terms.map((t) => (t.note ? `${t.term} - ${t.note}` : t.term)).join("\n");
+
+/** Each check of a version in plain words (mos.languages.service). */
+export const CHECK_WORDS: Record<string, string> = {
+  "fields_match@1": "Same parts as the original",
+  "format_limits@1": "Fits the post's length limits",
+  "glossary_kept@1": "Brand words kept as written",
+  "figures_kept@1": "Numbers and dates unchanged",
+  "prices_set@1": "Prices in the market's currency",
+};
+
+/** "Tamil Nadu (IN)" or the country's name for a market with no region. */
+export function marketName(m: { country: string; region: string }, countryName: (c: string) => string): string {
+  return m.region ? `${m.region}, ${countryName(m.country)}` : countryName(m.country);
+}

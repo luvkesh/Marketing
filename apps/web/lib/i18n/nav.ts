@@ -60,6 +60,7 @@ export const HI_PAGES: Record<string, string> = {
   budgets: "बजट",
   costs: "लागत",
   company: "कंपनी प्रोफ़ाइल",
+  languages: "भाषाएँ और बाज़ार",
   catalog: "प्रोडक्ट",
   audiences: "ग्राहक समूह",
   guidelines: "ब्रैंड दिशानिर्देश",

@@ -1153,8 +1153,9 @@ export interface paths {
         put?: never;
         /**
          * Write Translation
-         * @description A new version in one language, checked as written. 409 ``adaptation_not_approved``;
-         *     422 ``language_not_used``, ``main_language``.
+         * @description A new version in one language, or for a market (``market_id``: in its language, its
+         *     prices in its currency), checked as written. 409 ``adaptation_not_approved``,
+         *     ``market_exited``; 422 ``language_not_used``, ``main_language``, ``market_language``.
          */
         post: operations["write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post"];
         delete?: never;
@@ -5340,10 +5341,17 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Market */
+        /**
+         * Put Market
+         * @description Change a market. Its currency, and a language versions were written in, stay while
+         *     those versions are there (409 ``market_in_use``): add a new market instead.
+         */
         put: operations["put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put"];
         post?: never;
-        /** Delete Market */
+        /**
+         * Delete Market
+         * @description 409 ``market_in_use`` when versions are written for it: set it to ``exited``.
+         */
         delete: operations["delete_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__delete"];
         options?: never;
         head?: never;
@@ -20634,12 +20642,12 @@ export interface components {
             /** Glossary */
             glossary?: components["schemas"]["TermIn"][];
             /** Languages */
-            languages: ("en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN")[];
+            languages: ("en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN")[];
             /**
              * Main Language
              * @enum {string}
              */
-            main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+            main_language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
         };
         /** LateSourceOut */
         LateSourceOut: {
@@ -21272,7 +21280,12 @@ export interface components {
             /** Value Pct */
             value_pct: string | null;
         };
-        /** MarketIn */
+        /**
+         * MarketIn
+         * @description A market: a country, optionally a region's name, the states and cities in it ads and
+         *     content are for (``places``, ``mos.core.places``; none: the whole country), the
+         *     languages its content is in (brand language codes, such as ta-IN) and its currency.
+         */
         MarketIn: {
             /** Country */
             country: string;
@@ -21283,6 +21296,11 @@ export interface components {
              * @default []
              */
             languages: string[];
+            /**
+             * Places
+             * @default []
+             */
+            places: string[];
             /**
              * Region
              * @default
@@ -21311,6 +21329,11 @@ export interface components {
              * @default []
              */
             languages: string[];
+            /**
+             * Places
+             * @default []
+             */
+            places: string[];
             /**
              * Region
              * @default
@@ -30707,7 +30730,9 @@ export interface components {
              * Language
              * @enum {string}
              */
-            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN";
+            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
+            /** Market Id */
+            market_id?: string | null;
         };
         /** TranslationOut */
         TranslationOut: {
@@ -30749,6 +30774,8 @@ export interface components {
             id: string;
             /** Language */
             language: string;
+            /** Market Id */
+            market_id: string | null;
             /** Status */
             status: string;
             /** Version */

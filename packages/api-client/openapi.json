@@ -23678,11 +23678,14 @@
                 "gu-IN",
                 "kn-IN",
                 "ml-IN",
-                "pa-IN"
+                "pa-IN",
+                "or-IN",
+                "as-IN",
+                "ur-IN"
               ],
               "type": "string"
             },
-            "maxItems": 10,
+            "maxItems": 13,
             "minItems": 1,
             "title": "Languages",
             "type": "array"
@@ -23698,7 +23701,10 @@
               "gu-IN",
               "kn-IN",
               "ml-IN",
-              "pa-IN"
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
             ],
             "title": "Main Language",
             "type": "string"
@@ -25327,6 +25333,7 @@
         "type": "object"
       },
       "MarketIn": {
+        "description": "A market: a country, optionally a region's name, the states and cities in it ads and\ncontent are for (``places``, ``mos.core.places``; none: the whole country), the\nlanguages its content is in (brand language codes, such as ta-IN) and its currency.",
         "properties": {
           "country": {
             "pattern": "^[A-Z]{2}$",
@@ -25347,6 +25354,15 @@
             },
             "maxItems": 50,
             "title": "Languages",
+            "type": "array"
+          },
+          "places": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Places",
             "type": "array"
           },
           "region": {
@@ -25399,6 +25415,15 @@
             },
             "maxItems": 50,
             "title": "Languages",
+            "type": "array"
+          },
+          "places": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Places",
             "type": "array"
           },
           "region": {
@@ -48977,10 +49002,25 @@
               "gu-IN",
               "kn-IN",
               "ml-IN",
-              "pa-IN"
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
             ],
             "title": "Language",
             "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
           }
         },
         "required": [
@@ -49065,6 +49105,18 @@
             "title": "Language",
             "type": "string"
           },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -49078,6 +49130,7 @@
           "id",
           "adaptation_id",
           "language",
+          "market_id",
           "version",
           "status",
           "copy",
@@ -60606,7 +60659,7 @@
         ]
       },
       "post": {
-        "description": "A new version in one language, checked as written. 409 ``adaptation_not_approved``;\n422 ``language_not_used``, ``main_language``.",
+        "description": "A new version in one language, or for a market (``market_id``: in its language, its\nprices in its currency), checked as written. 409 ``adaptation_not_approved``,\n``market_exited``; 422 ``language_not_used``, ``main_language``, ``market_language``.",
         "operationId": "write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post",
         "parameters": [
           {
@@ -80439,6 +80492,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/markets/{market_id}": {
       "delete": {
+        "description": "409 ``market_in_use`` when versions are written for it: set it to ``exited``.",
         "operationId": "delete_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__delete",
         "parameters": [
           {
@@ -80498,6 +80552,7 @@
         ]
       },
       "put": {
+        "description": "Change a market. Its currency, and a language versions were written in, stay while\nthose versions are there (409 ``market_in_use``): add a new market instead.",
         "operationId": "put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put",
         "parameters": [
           {

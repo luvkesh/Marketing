@@ -613,6 +613,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Academy
+         * @description Every module and lesson in order, each with its video when it has been made, the
+         *     explainer videos, and what this person has finished.
+         */
+        get: operations["get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/finished/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Finished
+         * @description Marks a lesson (its id) or an explainer (``video:<id>``) as finished for this
+         *     person. Doing it again changes nothing.
+         */
+        put: operations["mark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__put"];
+        post?: never;
+        /** Unmark Finished */
+        delete: operations["unmark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Video
+         * @description One video with a short-lived link per language to the film, its subtitles and its
+         *     chapter marks. 404 until the video has been made.
+         */
+        get: operations["get_video_api_v1_orgs__org_id__brands__brand_id__academy_videos__video_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests": {
         parameters: {
             query?: never;
@@ -11651,6 +11715,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcademyOut */
+        AcademyOut: {
+            /** Finished */
+            finished: number;
+            /** Guides */
+            guides: components["schemas"]["GuideOut"][];
+            /** Modules */
+            modules: components["schemas"]["ModuleOut"][];
+            /** Total */
+            total: number;
+            /** Videos Unavailable */
+            videos_unavailable: string | null;
+        };
         /** AccountOut */
         AccountOut: {
             /** Account Ref */
@@ -16596,6 +16673,17 @@ export interface components {
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
+        /** ChapterOut */
+        ChapterOut: {
+            /** Start */
+            start: {
+                [key: string]: number;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+        };
         /** CheckDay */
         CheckDay: {
             /**
@@ -20613,6 +20701,13 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** FinishedOut */
+        FinishedOut: {
+            /** Finished At */
+            finished_at: string | null;
+            /** Item */
+            item: string;
+        };
         /** FixOut */
         FixOut: {
             /** Key */
@@ -20827,6 +20922,14 @@ export interface components {
              * @enum {string}
              */
             source: "plan" | "pack" | "trial" | "adjustment";
+        };
+        /** GuideOut */
+        GuideOut: {
+            /** Finished At */
+            finished_at: string | null;
+            /** Item */
+            item: string;
+            video: components["schemas"]["VideoSummary"];
         };
         /** GuidelineIn */
         GuidelineIn: {
@@ -21903,6 +22006,20 @@ export interface components {
              */
             rows: number;
         };
+        /** LessonOut */
+        LessonOut: {
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Try Segment */
+            try_segment: string;
+            video: components["schemas"]["VideoSummary"] | null;
+        };
         /** LimitOut */
         LimitOut: {
             /**
@@ -22879,6 +22996,19 @@ export interface components {
             task_type: string;
             /** @description None when transcripts are withheld from the caller or were not stored. */
             transcript: components["schemas"]["TranscriptOut"] | null;
+        };
+        /** ModuleOut */
+        ModuleOut: {
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Lessons */
+            lessons: components["schemas"]["LessonOut"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /** MonthKitDecisionIn */
         MonthKitDecisionIn: {
@@ -31725,6 +31855,21 @@ export interface components {
              */
             urls: string[];
         };
+        /** TrackOut */
+        TrackOut: {
+            /** Captions Url */
+            captions_url: string;
+            /** Chapters Url */
+            chapters_url: string;
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /** Seconds */
+            seconds: number;
+            /** Video Url */
+            video_url: string;
+        };
         /** TrackedLinkOut */
         TrackedLinkOut: {
             /** Archived At */
@@ -32660,6 +32805,14 @@ export interface components {
              */
             types: string[];
         };
+        /** VideoOut */
+        VideoOut: {
+            /** Chapters */
+            chapters: components["schemas"]["ChapterOut"][];
+            summary: components["schemas"]["VideoSummary"];
+            /** Tracks */
+            tracks: components["schemas"]["TrackOut"][];
+        };
         /** VideoPlanOut */
         VideoPlanOut: {
             /**
@@ -32696,6 +32849,31 @@ export interface components {
             seconds: number;
             /** Status */
             status: string;
+        };
+        /** VideoSummary */
+        VideoSummary: {
+            /** Built At */
+            built_at: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Languages */
+            languages: string[];
+            /** Poster Url */
+            poster_url: string | null;
+            /** Seconds */
+            seconds: {
+                [key: string]: number;
+            };
+            /** Summary */
+            summary: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -35877,6 +36055,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_academy_api_v1_orgs__org_id__brands__brand_id__academy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinishedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmark_finished_api_v1_orgs__org_id__brands__brand_id__academy_finished__item__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_video_api_v1_orgs__org_id__brands__brand_id__academy_videos__video_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoOut"];
                 };
             };
             /** @description Validation Error */

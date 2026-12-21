@@ -1,0 +1,150 @@
+format: 1
+id: academy-seo-basics
+kind: academy
+title:
+  en: How search engines choose pages
+  hi: सर्च इंजन पेज कैसे चुनते हैं
+summary:
+  en: Search engines reward pages that answer a question well, load fast and are trusted.
+  hi: सर्च इंजन उन पेजों को आगे रखते हैं जो सवाल का अच्छा जवाब दें, जल्दी खुलें और भरोसेमंद हों।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: aoede
+icon: search
+
+chapters:
+  - id: how-search-works
+    title: { en: How search works, hi: सर्च कैसे काम करता है }
+    scenes:
+      - id: crawl-index-answer
+        type: card
+        card:
+          title: { en: "Find, store, answer", hi: "ढूँढना, सहेजना, जवाब देना" }
+          points:
+            - { en: Google finds pages by following links, hi: Google लिंक के सहारे पेज ढूँढता है }
+            - { en: It stores what each page is about, hi: "हर पेज किस बारे में है, यह सहेज लेता है" }
+            - { en: It shows the pages that answer best, hi: सबसे अच्छा जवाब देने वाले पेज दिखाता है }
+          icon: search
+        say:
+          - en: When someone types a question into Google, it doesn't read the whole web at that moment. It has already visited your pages by following links, and stored what each one is about.
+            say_as: { read: present }
+            hi: जब कोई गूगल में सवाल लिखता है, तो वह उसी पल पूरा वेब नहीं पढ़ता। वह लिंक के सहारे आपके पेज पहले ही देख चुका होता है, और याद रखता है कि हर पेज किस बारे में है।
+          - en: Then, in a moment, it picks the pages that answer that question best.
+            hi: फिर पल भर में वह उन पेजों को चुनता है जो उस सवाल का सबसे अच्छा जवाब देते हैं।
+          - en: So the real question is simple. When it looks at your page, does it find a clear answer?
+            hi: तो असली सवाल आसान है। जब वह आपका पेज देखता है, तो क्या उसे साफ़ जवाब मिलता है?
+      - id: what-google-wants
+        type: card
+        card:
+          title: { en: What search engines look for, hi: सर्च इंजन क्या देखते हैं }
+          points:
+            - { en: A page that answers the question, hi: ऐसा पेज जो सवाल का जवाब दे, line: 1 }
+            - { en: "Written for people, not robots", hi: "लोगों के लिए लिखा, मशीन के लिए नहीं", line: 1 }
+            - { en: Accurate and kept up to date, hi: सही और ताज़ा जानकारी, line: 1 }
+            - { en: Quick and easy to use on a phone, hi: फ़ोन पर जल्दी खुले और आसानी से चले, line: 1 }
+          icon: lightbulb
+        say:
+          - en: Google's own advice for site owners comes down to one idea. Write helpful, reliable pages for people, not pages made to please a search engine.
+            hi: साइट मालिकों के लिए गूगल की अपनी सलाह एक ही बात पर आती है। लोगों के लिए काम के और भरोसेमंद पेज लिखिए, सर्च इंजन को खुश करने के लिए नहीं।
+          - en: That means real answers, facts you keep up to date, and a page that opens quickly and reads well on a phone.
+            hi: यानी असली जवाब, ताज़ा रखी गई जानकारी, और ऐसा पेज जो फ़ोन पर जल्दी खुले और आसानी से पढ़ा जा सके।
+
+  - id: parts-of-a-page
+    title: { en: The parts of a page that matter, hi: पेज के ज़रूरी हिस्से }
+    scenes:
+      - id: title-and-headings
+        type: card
+        card:
+          title: { en: "Titles, descriptions, headings", hi: "टाइटल, डिस्क्रिप्शन, हेडिंग" }
+          points:
+            - { en: A clear title for every page, hi: हर पेज का अपना साफ़ टाइटल, line: 0 }
+            - { en: A short description of what's inside, hi: "अंदर क्या है, इसका छोटा विवरण", line: 1 }
+            - { en: Headings that say what each part covers, hi: हर हिस्से की बात बताती हेडिंग, line: 1 }
+            - { en: Readable words in the page address, hi: पेज के पते में पढ़ने लायक शब्द, line: 1 }
+            - { en: A few words describing each photo, hi: हर फ़ोटो का छोटा-सा विवरण, line: 1 }
+          icon: notebook-pen
+        say:
+          - en: Every page has a title, and it's usually the blue link people see in the results. Give each page its own clear one, like Kerala family holiday, five nights in Munnar and Alleppey.
+            hi: हर पेज का एक टाइटल होता है, और अक्सर यही नीला लिंक लोग रिज़ल्ट में देखते हैं। हर पेज को अपना साफ़ टाइटल दीजिए, जैसे केरल फ़ैमिली हॉलिडे, मुन्नार और एलेप्पी में पाँच रातें।
+          - en: Then add a short description of what's on the page, use headings that say what each part covers, and describe your photos in a few words.
+            say_as: { use: verb }
+            hi: फिर पेज पर क्या है इसका छोटा विवरण जोड़िए, ऐसी हेडिंग रखिए जो बताएँ कि हर हिस्सा किस बारे में है, और अपनी फ़ोटो को कुछ शब्दों में समझाइए।
+          - en: Use readable words in the page address too, like kerala family holiday, rather than a string of numbers.
+            say_as: { use: verb, address: noun }
+            hi: पेज के पते में भी पढ़ने लायक शब्द रखिए, जैसे केरल फ़ैमिली हॉलिडे, नंबरों की लंबी लाइन नहीं।
+      - id: trust
+        type: card
+        card:
+          title: { en: Trust is earned, hi: भरोसा कमाया जाता है }
+          points:
+            - { en: "Show who you are and where", hi: "बताइए आप कौन हैं और कहाँ हैं", line: 0 }
+            - { en: "Prices, contacts and policies in view", hi: "दाम, संपर्क और नियम साफ़ दिखें", line: 0 }
+            - { en: Links from respected sites, hi: भरोसेमंद साइटों से लिंक, line: 1 }
+            - { en: Your own words and photos, hi: अपने शब्द और अपनी फ़ोटो, line: 2 }
+          icon: shield-check
+        say:
+          - en: Search engines want to send people somewhere they can trust. So show who you are, where you are, and how to reach you.
+            hi: सर्च इंजन लोगों को किसी भरोसेमंद जगह भेजना चाहते हैं। इसलिए बताइए कि आप कौन हैं, कहाँ हैं, और आपसे कैसे संपर्क करें।
+          - en: Links from other respected sites, such as a local news story about your tours, show that people vouch for you.
+            hi: दूसरी भरोसेमंद साइटों से आए लिंक, जैसे आपके टूर पर किसी लोकल न्यूज़ की ख़बर, दिखाते हैं कि लोग आप पर भरोसा करते हैं।
+          - en: And use your own words and photos. Text copied from other sites gives a search engine no reason to show yours.
+            say_as: { use: verb }
+            hi: और अपने शब्द और अपनी फ़ोटो इस्तेमाल कीजिए। दूसरी साइटों से कॉपी किया टेक्स्ट सर्च इंजन को आपका पेज दिखाने की कोई वजह नहीं देता।
+
+  - id: mistakes-and-routine
+    title: { en: Mistakes and a routine, hi: ग़लतियाँ और एक रूटीन }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: What to avoid, hi: किन बातों से बचें }
+          points:
+            - { en: Repeating a keyword again and again, hi: एक ही keyword बार-बार दोहराना, line: 0 }
+            - { en: Many thin pages that say the same, hi: एक जैसी बात कहते कई हल्के पेज, line: 1 }
+            - { en: Text copied from other sites, hi: दूसरी साइटों से कॉपी किया टेक्स्ट, line: 1 }
+            - { en: Judging results after a few days, hi: कुछ ही दिनों में नतीजे परखना, line: 2 }
+          icon: flame
+        say:
+          - en: Now, a few traps. Repeating a keyword over and over is against Google's spam rules, and it reads badly too.
+            hi: अब कुछ जाल जिनसे बचना है। एक ही कीवर्ड बार-बार दोहराना गूगल के स्पैम नियमों के ख़िलाफ़ है, और पढ़ने में भी बुरा लगता है।
+          - en: Ten thin pages that all say the same thing help no one. One good page does more.
+            hi: एक जैसी बात कहने वाले दस हल्के पेज किसी के काम नहीं आते। एक अच्छा पेज ज़्यादा काम करता है।
+          - en: And be patient. Google says a change can take anywhere from hours to months to show, so give it a few weeks before you judge.
+            hi: और धीरज रखिए। गूगल कहता है कि किसी बदलाव का असर दिखने में कुछ घंटों से लेकर कई महीने लग सकते हैं, इसलिए परखने से पहले कुछ हफ़्ते दीजिए।
+      - id: routine
+        type: card
+        card:
+          title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
+          points:
+            - { en: Pick one important page, hi: एक ज़रूरी पेज चुनिए, line: 0 }
+            - { en: Make its answer clearer and current, hi: उसका जवाब और साफ़ और ताज़ा कीजिए, line: 0 }
+            - { en: Check its title and description, hi: उसका टाइटल और विवरण जाँचिए, line: 1 }
+            - { en: Open it on your phone, hi: उसे अपने फ़ोन पर खोलकर देखिए, line: 1 }
+          icon: list-checks
+        say:
+          - en: Here's a routine you can keep. Each week, pick one important page and make its answer a little clearer and more current.
+            hi: यह रहा एक रूटीन जिसे आप निभा सकते हैं। हर हफ़्ते एक ज़रूरी पेज चुनिए और उसका जवाब थोड़ा और साफ़ और ताज़ा कीजिए।
+          - en: Check its title and description, then open it on your phone. Does it load quickly, and is it easy to read?
+            say_as: { read: present }
+            hi: उसका टाइटल और विवरण जाँचिए, फिर उसे अपने फ़ोन पर खोलिए। क्या वह जल्दी खुलता है, और पढ़ने में आसान है?
+          - en: Small, steady improvements like this add up, and they make the site better for your customers too.
+            hi: ऐसे छोटे-छोटे लगातार सुधार जुड़ते जाते हैं, और आपके ग्राहकों के लिए भी साइट बेहतर बनाते हैं।
+
+  - id: try-it
+    title: { en: Try it, hi: आज़माइए }
+    scenes:
+      - id: website-page
+        type: app
+        route: /website
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        say:
+          - en: In AutoGrow X, the Website page is where you add your site. Connect the tool it's edited in, such as WordPress, under Connected accounts.
+            hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं। जिस टूल में साइट बदली जाती है, जैसे वर्डप्रेस, उसे कनेक्टेड अकाउंट्स में जोड़िए।
+          - en: Every change to your site is drafted, checked and approved by someone who didn't write it, before it goes live.
+            say_as: { live: on-air }
+            hi: आपकी साइट का हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
+        steps:
+          - { do: ring, target: { role: heading, name: Website }, line: 0 }
+          - { do: ring, target: { text: No sites yet }, line: 0 }
+          - { do: ring, target: { text: Every change is drafted }, line: 1 }

@@ -1,0 +1,145 @@
+format: 1
+id: academy-linkedin-people
+kind: academy
+title:
+  en: Your team as your voice
+  hi: आपकी टीम, आपकी आवाज़
+summary:
+  en: Helping founders and staff share what they know, without sounding like ads.
+  hi: फ़ाउंडर और कर्मचारियों को अपनी जानकारी शेयर करने में मदद करना, बिना विज्ञापन जैसा लगे।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: "brand:linkedin"
+
+chapters:
+  - id: why-people
+    title: { en: "Why people, not logos", hi: "लोगो नहीं, लोग क्यों" }
+    scenes:
+      - id: trust-people
+        type: card
+        card:
+          title: { en: People trust people, hi: लोग लोगों पर भरोसा करते हैं }
+          points:
+            - { en: A founder's story builds trust, hi: फ़ाउंडर की कहानी भरोसा बनाती है }
+            - { en: Staff know the real details, hi: कर्मचारी असली बारीकियाँ जानते हैं }
+            - { en: Each person reaches their own network, hi: हर व्यक्ति अपने नेटवर्क तक पहुँचता है }
+          icon: handshake
+        say:
+          - en: On LinkedIn, people listen to people. A founder explaining why they started the business is often heard more than any company post.
+            hi: लिंक्डइन पर लोग लोगों की सुनते हैं। फ़ाउंडर जब बताते हैं कि उन्होंने बिज़नेस क्यों शुरू किया, तो वह अक्सर किसी भी कंपनी पोस्ट से ज़्यादा सुना जाता है।
+          - en: Your staff know things customers want to hear. At Sunrise Holidays, a trip planner knows which hill station is quiet in May.
+            hi: आपके कर्मचारी वे बातें जानते हैं जो ग्राहक सुनना चाहते हैं। सनराइज़ हॉलिडेज़ में, एक ट्रिप प्लानर जानता है कि मई में कौन सा हिल स्टेशन शांत रहता है।
+          - en: And every person reaches their own network, people your company Page may never meet.
+            hi: और हर व्यक्ति अपने नेटवर्क तक पहुँचता है, ऐसे लोगों तक जिनसे आपका कंपनी पेज शायद कभी न मिले।
+
+  - id: what-to-share
+    title: { en: What to share, hi: क्या शेयर करें }
+    scenes:
+      - id: share-ideas
+        type: card
+        card:
+          title: { en: Share what you know, hi: जो जानते हैं वह शेयर करें }
+          points:
+            - { en: A lesson learnt this week, hi: इस हफ़्ते सीखी एक बात, line: 0 }
+            - { en: The answer to a customer's question, hi: किसी ग्राहक के सवाल का जवाब, line: 0 }
+            - { en: A day behind the scenes, hi: पर्दे के पीछे का एक दिन, line: 1 }
+            - { en: Thanks to a colleague or partner, hi: किसी साथी या पार्टनर का शुक्रिया, line: 1 }
+          icon: message-quote
+        say:
+          - en: The easiest posts come from everyday work. What did you learn this week? Which question did a customer ask you today?
+            hi: सबसे आसान पोस्ट रोज़ के काम से आती हैं। इस हफ़्ते आपने क्या सीखा? आज किसी ग्राहक ने आपसे कौन सा सवाल पूछा?
+          - en: A short story from a busy day, or a thank you to a hotel partner, says more about your company than an advert.
+            hi: किसी भागदौड़ वाले दिन की छोटी सी कहानी, या किसी होटल पार्टनर का शुक्रिया, विज्ञापन से ज़्यादा आपकी कंपनी के बारे में बताता है।
+          - en: Founders can share why they started and what they have learnt along the way. Staff can share what their job looks like up close.
+            say_as: { close: near }
+            hi: फ़ाउंडर बता सकते हैं कि उन्होंने शुरुआत क्यों की और रास्ते में क्या सीखा। कर्मचारी बता सकते हैं कि उनका काम करीब से कैसा दिखता है।
+      - id: how-to-write
+        type: card
+        card:
+          title: { en: How a good post reads, hi: अच्छी पोस्ट कैसी होती है }
+          points:
+            - { en: A first line that makes people stop, hi: पहली लाइन जो लोगों को रोक ले, line: 0 }
+            - { en: "One idea, in short paragraphs", hi: "एक बात, छोटे पैराग्राफ़ में", line: 1 }
+            - { en: Written in your own words, hi: अपने शब्दों में लिखी हुई, line: 1 }
+            - { en: "End with a question, not a sales pitch", hi: "आख़िर में सवाल, सेल्स की बात नहीं", line: 1 }
+          icon: notebook-pen
+        say:
+          - en: People see the first line or two before they decide to read on, so make that line count.
+            say_as: { read: present }
+            hi: आगे पढ़ने का फ़ैसला करने से पहले लोग पहली एक-दो लाइन देखते हैं, इसलिए उस लाइन को दमदार बनाएँ।
+          - en: Keep to one idea, in short paragraphs, the way you would tell it to a friend. Then end with a question and invite replies.
+            hi: एक ही बात रखें, छोटे पैराग्राफ़ में, जैसे आप किसी दोस्त को बताते। फिर एक सवाल पूछें और जवाब देने का न्योता दें।
+          - en: A real photo from the office or a trip helps too. It does not need to be polished, just honest.
+            hi: ऑफ़िस या किसी ट्रिप की असली फ़ोटो भी मदद करती है। उसे चमकदार होने की ज़रूरत नहीं, बस सच्ची होनी चाहिए।
+
+  - id: not-ads
+    title: { en: Without sounding like ads, hi: बिना विज्ञापन जैसा लगे }
+    scenes:
+      - id: keep-it-real
+        type: card
+        card:
+          title: { en: Keep it real, hi: इसे असली रखें }
+          points:
+            - { en: "Sharing is a choice, never a rule", hi: "शेयर करना मर्ज़ी है, नियम नहीं", line: 1 }
+            - { en: No copy-paste text for everyone, hi: सबके लिए एक जैसा कॉपी-पेस्ट नहीं, line: 1 }
+            - { en: Say clearly where you work, hi: साफ़ बताएँ कि आप कहाँ काम करते हैं, line: 2 }
+            - { en: Never share customer details, hi: ग्राहकों की जानकारी कभी शेयर न करें, line: 2 }
+          icon: shield-check
+        say:
+          - en: The fastest way to lose trust is ten people posting the same words on the same day. Readers notice, and it feels like an advert.
+            hi: भरोसा खोने का सबसे तेज़ तरीका है दस लोगों का एक ही दिन एक जैसे शब्द पोस्ट करना। पढ़ने वाले समझ जाते हैं, और यह विज्ञापन जैसा लगता है।
+          - en: Make sharing a choice, never a rule. Give your team ideas and facts, and let each person write in their own voice.
+            hi: शेयर करना मर्ज़ी की बात रखें, नियम नहीं। अपनी टीम को आइडिया और जानकारी दें, और हर व्यक्ति को अपनी आवाज़ में लिखने दें।
+          - en: Agree a few simple rules too. Say where you work, and never share a customer's name or trip details without their permission.
+            hi: कुछ आसान नियम भी तय कर लें। बताएँ कि आप कहाँ काम करते हैं, और ग्राहक का नाम या ट्रिप की जानकारी उनकी इजाज़त के बिना कभी शेयर न करें।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: Every post ends with a price, hi: हर पोस्ट के आख़िर में दाम, line: 0 }
+            - { en: Bragging instead of helping, hi: मदद की जगह शेखी, line: 0 }
+            - { en: Posting and vanishing, hi: पोस्ट करके गायब हो जाना, line: 0 }
+            - { en: Pushing people who would rather not, hi: न चाहने वालों पर दबाव डालना, line: 0 }
+          icon: circle-pause
+        say:
+          - en: Watch out for a few habits. If every post ends with a price, people stop reading. Helping someone always lands better than showing off.
+            hi: कुछ आदतों से बचें। अगर हर पोस्ट के आख़िर में दाम हो, तो लोग पढ़ना बंद कर देते हैं। किसी की मदद करना हमेशा शेखी बघारने से बेहतर असर करता है।
+          - en: Don't post and vanish. The conversation in the comments is where trust is built.
+            hi: पोस्ट करके गायब न हों। भरोसा कमेंट में होने वाली बातचीत से ही बनता है।
+          - en: And not everyone wants to post, which is fine. They can still help by sharing a story for someone else to tell.
+            hi: और हर कोई पोस्ट नहीं करना चाहता, यह ठीक है। वे किसी और को अपनी कहानी देकर भी मदद कर सकते हैं।
+
+  - id: routine
+    title: { en: Your weekly routine, hi: आपका हफ़्ते का रूटीन }
+    scenes:
+      - id: weekly
+        type: card
+        card:
+          title: { en: Fifteen minutes a week, hi: हफ़्ते में पंद्रह मिनट }
+          points:
+            - { en: Collect one story from the team, hi: टीम से एक कहानी इकट्ठा करें, line: 0 }
+            - { en: The founder posts once a week, hi: फ़ाउंडर हफ़्ते में एक बार पोस्ट करें, line: 0 }
+            - { en: Comment on colleagues' posts, hi: साथियों की पोस्ट पर कमेंट करें, line: 1 }
+            - { en: Reply to every comment you get, hi: मिले हर कमेंट का जवाब दें, line: 1 }
+          icon: alarm-clock
+        say:
+          - en: Here is a routine that fits a busy week. Collect one story from the team, and let the founder post once a week.
+            hi: यह रूटीन व्यस्त हफ़्ते में भी चल जाता है। टीम से एक कहानी इकट्ठा करें, और फ़ाउंडर हफ़्ते में एक बार पोस्ट करें।
+          - en: Comment thoughtfully on each other's posts, and reply to everyone who joins the conversation. Small and steady wins here!
+            hi: एक-दूसरे की पोस्ट पर सोच-समझकर कमेंट करें, और बातचीत में जुड़ने वाले हर व्यक्ति को जवाब दें। यहाँ थोड़ा-थोड़ा और लगातार करना ही काम आता है!
+      - id: try-team
+        type: app
+        route: /team
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        say:
+          - en: In AutoGrow X, the Team page is where you invite the people you work with, and choose what each person may do.
+            hi: ऑटोग्रो एक्स में, टीम पेज वह जगह है जहाँ आप अपने साथ काम करने वालों को बुलाते हैं, और तय करते हैं कि हर व्यक्ति क्या कर सकता है।
+          - en: Bring in a colleague, and you have someone to share ideas with, and a second pair of eyes before anything goes out.
+            hi: किसी साथी को जोड़ें, तो आपके पास आइडिया बाँटने के लिए कोई होगा, और कुछ भी बाहर जाने से पहले एक और नज़र।
+        steps:
+          - { do: ring, target: { role: heading, name: Team, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Invite someone }, scale: 1.4, line: 1 }
+          - { do: zoom, scale: 1 }

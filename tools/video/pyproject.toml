@@ -1,0 +1,50 @@
+[project]
+name = "mosvideo"
+version = "1.0.0"
+description = "Builds the app's explainer and Academy videos from scripts (record, voice, music, captions, encode)."
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.9",
+  "pyyaml>=6.0.2",
+  "numpy>=1.26",
+  "soundfile>=0.12",
+  "pillow>=11",
+  "opencv-python-headless>=4.10",
+  # Hindi voice: Amazon Polly (generative). Without AWS credentials Kokoro speaks instead.
+  "boto3>=1.35",
+]
+
+[project.optional-dependencies]
+# The voice: Kokoro v1.0 through kokoro-onnx with misaki for English (voice/README.md).
+voice = [
+  "kokoro-onnx>=0.4.9",
+  # Listening to the takes (Whisper through sherpa-onnx, mosvideo/hear.py).
+  "sherpa-onnx>=1.12",
+  "misaki[en]>=0.9.4",
+  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.13", "ruff>=0.8", "types-pyyaml"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mosvideo"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+
+[tool.uv]
+# misaki pulls in this spaCy add-on; it is not needed and breaks loading with current torch
+# (voice/README.md in the project files).
+override-dependencies = ["spacy-curated-transformers; sys_platform == 'never'", "curated-transformers; sys_platform == 'never'"]

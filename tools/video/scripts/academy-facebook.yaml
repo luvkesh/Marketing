@@ -1,0 +1,157 @@
+format: 1
+id: academy-facebook
+kind: academy
+title:
+  en: Make Facebook work for a business
+  hi: बिज़नेस के लिए फ़ेसबुक को काम में लाएँ
+summary:
+  en: Pages, groups and posts for an audience that is often older and ready to buy.
+  hi: "Page, group और पोस्ट, ऐसे दर्शकों के लिए जो अक्सर उम्र में बड़े हैं और ख़रीदने को तैयार।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: bella
+icon: "brand:facebook"
+
+chapters:
+  - id: why-facebook
+    title: { en: Why Facebook still matters, hi: फ़ेसबुक आज भी क्यों मायने रखता है }
+    scenes:
+      - id: who
+        type: card
+        card:
+          title: { en: Who you meet on Facebook, hi: फ़ेसबुक पर आप किनसे मिलते हैं }
+          points:
+            - { en: "Often an older audience", hi: "अक्सर उम्र में बड़े लोग", line: 0 }
+            - { en: "Families planning together", hi: "साथ मिलकर प्लान करते परिवार", line: 1 }
+            - { en: "People who read before they buy", hi: "ख़रीदने से पहले पढ़ने वाले लोग", line: 1 }
+            - { en: "Local groups and communities", hi: "लोकल ग्रुप और कम्युनिटी", line: 1 }
+          icon: users
+        say:
+          - en: Facebook is often where you meet an older audience, people who plan carefully and are ready to spend.
+            hi: फ़ेसबुक पर अक्सर आपको उम्र में बड़े लोग मिलते हैं, जो सोच समझकर प्लान करते हैं और ख़र्च करने को तैयार होते हैं।
+          - en: For a travel business, that might be parents planning the family trip, or friends putting together a group tour. They often compare a few options, and ask plenty of questions before they book.
+            hi: ट्रैवल बिज़नेस के लिए, ये फ़ैमिली ट्रिप प्लान करते माता पिता हो सकते हैं, या ग्रुप टूर बनाते दोस्त। वे अक्सर कुछ विकल्पों की तुलना करते हैं, और बुक करने से पहले ढेर सारे सवाल पूछते हैं।
+      - id: page-profile-group
+        type: card
+        card:
+          title: { en: "Page, profile or group?", hi: "पेज, प्रोफ़ाइल या ग्रुप?" }
+          points:
+            - { en: "A Page is your business's home", hi: "Page आपके बिज़नेस का घर है", line: 0 }
+            - { en: "A profile is for a person", hi: "प्रोफ़ाइल एक इंसान के लिए है", line: 0 }
+            - { en: "A group is for conversations", hi: "ग्रुप बातचीत के लिए है", line: 1 }
+            - { en: "A Page can start its own group", hi: "Page अपना ग्रुप भी बना सकता है", line: 1 }
+          icon: building
+        say:
+          - en: Facebook gives a business its own Page. Use that for your company, not a personal profile.
+            say_as: { use: verb }
+            hi: फ़ेसबुक बिज़नेस को उसका अपना पेज देता है। अपनी कंपनी के लिए वही इस्तेमाल कीजिए, पर्सनल प्रोफ़ाइल नहीं।
+          - en: Groups are different. They are for conversations between members, and your Page can create a group of its own.
+            hi: ग्रुप अलग होते हैं। वे सदस्यों के बीच बातचीत के लिए हैं, और आपका पेज अपना एक ग्रुप भी बना सकता है।
+
+  - id: page
+    title: { en: A Page that sells, hi: ऐसा पेज जो बिक्री लाए }
+    scenes:
+      - id: set-up-page
+        type: card
+        card:
+          title: { en: Set up your Page, hi: अपना पेज तैयार करें }
+          points:
+            - { en: "Category, hours and location", hi: "कैटेगरी, समय और लोकेशन", line: 0 }
+            - { en: "A cover that shows what you sell", hi: "कवर जो दिखाए कि आप क्या बेचते हैं", line: 0 }
+            - { en: "One clear button, such as WhatsApp", hi: "एक साफ़ बटन, जैसे WhatsApp", line: 1 }
+            - { en: "Your best offer pinned on top", hi: "सबसे अच्छा ऑफ़र सबसे ऊपर पिन", line: 1 }
+          icon: badge-check
+        say:
+          - en: Your Page is often the first place people check to see whether you are real. So fill in everything, your category, hours, location and how to reach you.
+            hi: लोग अक्सर सबसे पहले आपका पेज देखते हैं, यह जानने के लिए कि आप असली हैं या नहीं। इसलिए सब कुछ भरिए, कैटेगरी, समय, लोकेशन और आपसे कैसे संपर्क करें।
+          - en: Add one clear button, such as a WhatsApp message, and pin your best offer to the top of the Page.
+            hi: एक साफ़ बटन जोड़िए, जैसे व्हाट्सऐप मैसेज, और अपना सबसे अच्छा ऑफ़र पेज पर सबसे ऊपर पिन कीजिए।
+          - en: Then keep the Page alive. A recent post and quick replies to messages tell people you are open for business.
+            hi: फिर पेज को ज़िंदा रखिए। हाल की पोस्ट और मैसेज के जल्दी जवाब लोगों को बताते हैं कि आप काम के लिए तैयार हैं।
+      - id: groups
+        type: card
+        card:
+          title: { en: Run a group well, hi: ग्रुप अच्छे से चलाइए }
+          points:
+            - { en: "One clear purpose, like family travel", hi: "एक साफ़ मकसद, जैसे फ़ैमिली ट्रैवल", line: 0 }
+            - { en: "Simple rules, pinned at the top", hi: "आसान नियम, सबसे ऊपर पिन", line: 1 }
+            - { en: "Welcome new members", hi: "नए सदस्यों का स्वागत", line: 1 }
+            - { en: "Help first, sell rarely", hi: "पहले मदद, बिक्री कभी कभार", line: 1 }
+          icon: handshake
+        say:
+          - en: A group can become the place your best customers gather. Give it one clear purpose, like a club for families who love to travel.
+            hi: ग्रुप वह जगह बन सकता है जहाँ आपके सबसे अच्छे ग्राहक इकट्ठा हों। उसे एक साफ़ मकसद दीजिए, जैसे घूमने के शौकीन परिवारों का एक क्लब।
+          - en: Pin a few simple rules, welcome new members, and help far more than you sell. People stay where they feel useful and heard.
+            hi: कुछ आसान नियम पिन कीजिए, नए सदस्यों का स्वागत कीजिए, और बेचने से कहीं ज़्यादा मदद कीजिए। लोग वहीं टिकते हैं जहाँ उनकी बात सुनी जाए।
+
+  - id: posts
+    title: { en: Posts that work on Facebook, hi: फ़ेसबुक पर काम करने वाली पोस्ट }
+    scenes:
+      - id: what-to-post
+        type: card
+        card:
+          title: { en: What to post, hi: क्या पोस्ट करें }
+          points:
+            - { en: "Real customers, with their consent", hi: "असली ग्राहक, उनकी सहमति से", line: 0 }
+            - { en: "Short videos from real trips", hi: "असली ट्रिप के छोटे वीडियो", line: 0 }
+            - { en: "Useful tips: visas, packing, seasons", hi: "काम की टिप्स: वीज़ा, पैकिंग, मौसम", line: 0 }
+            - { en: "Questions that start a conversation", hi: "ऐसे सवाल जो बातचीत शुरू करें", line: 1 }
+            - { en: "Offers, but not every day", hi: "ऑफ़र, पर हर दिन नहीं", line: 1 }
+          icon: images
+        say:
+          - en: Post the real thing. Photos of happy travellers, with their permission, short videos from the trip, and useful tips about visas and seasons.
+            hi: असली चीज़ पोस्ट कीजिए। ख़ुश यात्रियों की फ़ोटो, उनकी इजाज़त से, ट्रिप के छोटे वीडियो, और वीज़ा और मौसम के बारे में काम की टिप्स।
+          - en: Ask questions people enjoy answering, like where they went on their first family holiday. Offers have their place, just not every day.
+            hi: ऐसे सवाल पूछिए जिनका जवाब देना लोगों को अच्छा लगे, जैसे उनकी पहली फ़ैमिली छुट्टी कहाँ थी। ऑफ़र की भी जगह है, बस हर दिन नहीं।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: "The same post everywhere, unchanged", hi: "हर जगह वही पोस्ट, बिना बदले", line: 0 }
+            - { en: "Comments left unanswered", hi: "कमेंट बिना जवाब के", line: 0 }
+            - { en: "Links with no words around them", hi: "बिना किसी बात के सिर्फ़ लिंक", line: 0 }
+            - { en: "Posting only when sales are slow", hi: "सिर्फ़ तब पोस्ट करना जब बिक्री कम हो", line: 1 }
+          icon: flame
+        say:
+          - en: The common mistakes? Copying a post from Instagram without changing a word, and leaving comments unanswered.
+            hi: आम गलतियाँ क्या हैं? इंस्टाग्राम की पोस्ट बिना एक शब्द बदले कॉपी कर देना, और कमेंट का जवाब न देना।
+          - en: And posting only when sales are slow. People notice when a Page only speaks up when it wants something.
+            hi: और सिर्फ़ तब पोस्ट करना जब बिक्री धीमी हो। लोग समझ जाते हैं जब कोई पेज सिर्फ़ तभी बोलता है जब उसे कुछ चाहिए।
+          - en: Sharing a bare link is another one. Tell people in a sentence or two why it is worth their click.
+            hi: सिर्फ़ लिंक डाल देना भी एक गलती है। एक दो वाक्यों में बताइए कि उस पर क्लिक क्यों करें।
+
+  - id: routine
+    title: { en: A simple weekly routine, hi: एक आसान हफ़्तेवार रूटीन }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: Your week on Facebook, hi: फ़ेसबुक पर आपका हफ़्ता }
+          points:
+            - { en: "Three or four posts a week", hi: "हफ़्ते में तीन या चार पोस्ट", line: 0 }
+            - { en: "One question or poll", hi: "एक सवाल या पोल", line: 0 }
+            - { en: "One short video", hi: "एक छोटा वीडियो", line: 0 }
+            - { en: "Check messages twice a day", hi: "दिन में दो बार मैसेज देखें", line: 1 }
+            - { en: "Friday: which posts got people talking?", hi: "शुक्रवार: किन पोस्ट पर बातचीत हुई?", line: 1 }
+          icon: calendar
+        say:
+          - en: A steady week might be three or four posts. One question, one short video, and the rest tips and stories from your customers.
+            hi: एक स्थिर हफ़्ते में तीन या चार पोस्ट हो सकती हैं। एक सवाल, एक छोटा वीडियो, और बाकी टिप्स और आपके ग्राहकों की कहानियाँ।
+          - en: Check your messages twice a day. And on Friday, see which posts got people talking. That is your best guide to next week!
+            hi: दिन में दो बार अपने मैसेज देखिए। और शुक्रवार को देखिए कि किन पोस्ट पर लोग बात करने लगे। अगले हफ़्ते के लिए यही आपकी सबसे अच्छी गाइड है!
+      - id: try-calendar
+        type: app
+        route: /calendar
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+        say:
+          - en: In AutoGrow X, your Calendar shows what goes out, where and when. Every entry serves a goal, and every change is kept.
+            hi: ऑटोग्रो एक्स में, आपका कैलेंडर दिखाता है कि क्या, कहाँ और कब जाएगा। हर एंट्री किसी लक्ष्य के लिए होती है, और हर बदलाव सहेजा जाता है।
+          - en: It is empty for now. You can plan an entry yourself, or have your AI team draft a monthly plan for you to approve.
+            hi: अभी यह ख़ाली है। आप ख़ुद एक एंट्री प्लान कर सकते हैं, या अपनी AI टीम से एक मंथली प्लान बनवा सकते हैं, जिसे आप मंज़ूर करें।
+            speak: { hi: "अभी यह ख़ाली है। आप ख़ुद एक एंट्री प्लान कर सकते हैं, या अपनी ए आई टीम से एक मंथली प्लान बनवा सकते हैं, जिसे आप मंज़ूर करें।" }
+        steps:
+          - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
+          - { do: ring, target: { role: heading, name: Monthly plans }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Plan an entry }, scale: 1.5, line: 1 }

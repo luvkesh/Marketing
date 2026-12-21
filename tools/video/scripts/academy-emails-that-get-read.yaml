@@ -1,0 +1,164 @@
+format: 1
+id: academy-emails-that-get-read
+kind: academy
+title:
+  en: Emails that get opened and read
+  hi: ऐसे ईमेल जो खोले और पढ़े जाएँ
+title_say_as: { read: past }
+summary:
+  en: Subject lines, one clear message and one button per email.
+  hi: सब्जेक्ट लाइन, एक साफ़ संदेश और हर ईमेल में एक बटन।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: mail
+
+chapters:
+  - id: the-inbox
+    title: { en: "Win the inbox", hi: "इनबॉक्स में जगह बनाएँ" }
+    scenes:
+      - id: three-lines
+        type: card
+        card:
+          title: { en: "What people see first", hi: "लोग सबसे पहले क्या देखते हैं" }
+          points:
+            - { en: "The sender name", hi: "भेजने वाले का नाम", line: 0 }
+            - { en: "The subject line", hi: "सब्जेक्ट लाइन", line: 1 }
+            - { en: "The preview text after it", hi: "उसके बाद दिखने वाला प्रीव्यू", line: 1 }
+          icon: inbox
+        say:
+          - en: Before anyone reads your email, they decide whether to open it. And they decide in a moment, from three things.
+            hi: कोई आपका ईमेल पढ़े, उससे पहले वह तय करता है कि उसे खोले या नहीं। और यह फ़ैसला एक पल में होता है, तीन चीज़ों से।
+          - en: Who it's from, the subject line, and the short preview text that follows it.
+            say_as: { subject: noun }
+            hi: ईमेल किसका है, सब्जेक्ट लाइन, और उसके बाद दिखने वाला छोटा सा प्रीव्यू।
+      - id: sender
+        type: card
+        card:
+          title: { en: "A name they know", hi: "ऐसा नाम जिसे वे पहचानें" }
+          points:
+            - { en: "Your brand name, the same every time", hi: "आपके ब्रांड का नाम, हर बार वही" }
+            - { en: "An address people can reply to", hi: "ऐसा पता जिस पर जवाब दिया जा सके" }
+          icon: badge-check
+        say:
+          - en: Send from a name people recognise, such as Sunrise Holidays, and keep it the same every time.
+            hi: ऐसे नाम से भेजें जिसे लोग पहचानते हों, जैसे सनराइज़ हॉलिडेज़, और हर बार वही नाम रखें।
+          - en: And let replies reach a real person. A reply is one of the best things an email can get.
+            hi: और जवाब किसी असली इंसान तक पहुँचने दें। किसी ईमेल को मिलने वाली सबसे अच्छी चीज़ों में से एक है जवाब।
+
+  - id: subject
+    title: { en: "The subject line", hi: "सब्जेक्ट लाइन" }
+    scenes:
+      - id: good-subject
+        type: card
+        card:
+          title: { en: "A subject worth opening", hi: "खोलने लायक सब्जेक्ट" }
+          points:
+            - { en: "Short and specific", hi: "छोटा और साफ़", line: 0 }
+            - { en: "Say what's inside", hi: "बताएँ कि अंदर क्या है", line: 0 }
+            - { en: "Important words first", hi: "ज़रूरी शब्द सबसे पहले", line: 0 }
+            - { en: "No tricks or false urgency", hi: "कोई चालाकी या झूठी जल्दबाज़ी नहीं", line: 2 }
+          icon: lightbulb
+        say:
+          - en: A good subject line is short, specific, and honest about what's inside. Put the important words first, because phones cut long subjects off.
+            say_as: { subject: noun }
+            hi: अच्छी सब्जेक्ट लाइन छोटी, साफ़, और अंदर की बात के बारे में ईमानदार होती है। ज़रूरी शब्द पहले रखें, क्योंकि फ़ोन पर लंबा सब्जेक्ट कट जाता है।
+          - en: Compare "Our December newsletter" with "Three quiet hill towns for your winter break". Which one would you open?
+            hi: '"हमारा दिसंबर न्यूज़लेटर" और "सर्दियों की छुट्टी के लिए तीन शांत पहाड़ी शहर", इन दोनों की तुलना करें। आप कौन सा खोलेंगे?'
+          - en: Skip the tricks, like a fake "Re:" or "last chance" when it isn't. People notice, and they stop trusting you.
+            hi: चालाकी से बचें, जैसे झूठा "री:" या "आख़िरी मौक़ा" जब ऐसा हो ही नहीं। लोग समझ जाते हैं, और भरोसा करना छोड़ देते हैं।
+      - id: test-subjects
+        type: card
+        card:
+          title: { en: "Test two subject lines", hi: "दो सब्जेक्ट लाइन आज़माएँ" }
+          points:
+            - { en: "Half the list gets each one", hi: "आधी लिस्ट को एक, आधी को दूसरी", line: 0 }
+            - { en: "Change only the subject", hi: "सिर्फ़ सब्जेक्ट बदलें", line: 0 }
+            - { en: "Keep what worked for next time", hi: "जो चला, उसे अगली बार अपनाएँ", line: 1 }
+          icon: flask-conical
+        say:
+          - en: Not sure which subject is better? Send one to half your list and the other to the rest, and change nothing else.
+            say_as: { subject: noun }
+            hi: पक्का नहीं कि कौन सा सब्जेक्ट बेहतर है? एक को आधी लिस्ट पर भेजें और दूसरे को बाक़ी पर, और कुछ और न बदलें।
+          - en: Give it a day or so before you decide, then keep the lesson for next time. One test won't settle everything, but a few in a row will teach you what your readers like.
+            say_as: { row: line }
+            hi: फ़ैसला करने से पहले एक दिन के आसपास रुकें, फिर जो सीखा, उसे अगली बार के लिए याद रखें। एक टेस्ट से सब तय नहीं होता, पर लगातार कुछ टेस्ट बता देंगे कि आपके पाठकों को क्या पसंद है।
+
+  - id: the-email
+    title: { en: "One email, one message", hi: "एक ईमेल, एक संदेश" }
+    scenes:
+      - id: one-thing
+        type: card
+        card:
+          title: { en: "One message, one button", hi: "एक संदेश, एक बटन" }
+          points:
+            - { en: "One idea per email", hi: "हर ईमेल में एक बात", line: 0 }
+            - { en: "The point in the first lines", hi: "मुख्य बात शुरू की लाइनों में", line: 0 }
+            - { en: "Short paragraphs that read well on phones", hi: "छोटे पैराग्राफ़ जो फ़ोन पर आसानी से पढ़ें", line: 1 }
+            - { en: "One clear button, such as See the trip", hi: "एक साफ़ बटन, जैसे ट्रिप देखें", line: 1 }
+          icon: target
+        say:
+          - en: Give each email one job. One message, said in the first few lines, and one button that tells people what happens next.
+            hi: हर ईमेल को एक ही काम दें। एक संदेश, शुरू की कुछ लाइनों में, और एक बटन जो बताए कि आगे क्या होगा।
+          - en: Most people read on their phones, so keep paragraphs short and the button easy to tap. One email, one thing to do!
+            say_as: { read: present }
+            hi: ज़्यादातर लोग फ़ोन पर पढ़ते हैं, इसलिए पैराग्राफ़ छोटे रखें और बटन ऐसा जिसे आसानी से दबाया जा सके। एक ईमेल, करने के लिए एक काम!
+      - id: respect
+        type: card
+        card:
+          title: { en: "Easy to leave", hi: "छोड़ना आसान" }
+          points:
+            - { en: "A clear unsubscribe link", hi: "साफ़ दिखने वाला अनसब्सक्राइब लिंक", line: 0 }
+            - { en: "Send only to people who agreed", hi: "सिर्फ़ उन्हें भेजें जिन्होंने सहमति दी", line: 1 }
+            - { en: "A steady rhythm they expect", hi: "एक तय रफ़्तार जिसकी उन्हें उम्मीद हो", line: 1 }
+          icon: shield-check
+        say:
+          - en: Put a clear unsubscribe link in every email. Someone who leaves easily is far better than someone who marks you as spam.
+            hi: हर ईमेल में साफ़ अनसब्सक्राइब लिंक रखें। आसानी से जाने वाला व्यक्ति, आपको स्पैम बताने वाले से कहीं बेहतर है।
+          - en: And send on a rhythm people expect, such as once or twice a month, so your email feels welcome.
+            hi: और एक तय रफ़्तार से भेजें जिसकी लोगों को उम्मीद हो, जैसे महीने में एक या दो बार, ताकि आपका ईमेल अच्छा लगे।
+
+  - id: after-sending
+    title: { en: "After you send", hi: "भेजने के बाद" }
+    scenes:
+      - id: read-results
+        type: card
+        card:
+          title: { en: "What to look at", hi: "किस पर ध्यान दें" }
+          points:
+            - { en: "Clicks and replies", hi: "क्लिक और जवाब", line: 0 }
+            - { en: "Unsubscribes and spam reports", hi: "अनसब्सक्राइब और स्पैम रिपोर्ट", line: 0 }
+            - { en: "Opens only as a rough sign", hi: "ओपन को बस एक मोटा संकेत मानें", line: 0 }
+          icon: chart-column
+        say:
+          - en: After you send, look at clicks and replies first. Opens are only a rough sign, because some mail apps load emails in the background.
+            hi: भेजने के बाद, सबसे पहले क्लिक और जवाब देखें। ओपन बस एक मोटा संकेत है, क्योंकि कुछ मेल ऐप ईमेल को पीछे से ही लोड कर लेते हैं।
+          - en: If more people than usual unsubscribe, ask why. Was the email useful, and did it arrive when they expected it?
+            hi: अगर आम दिनों से ज़्यादा लोग अनसब्सक्राइब करें, तो सोचें क्यों। क्या ईमेल काम का था, और क्या वह उम्मीद के समय पर आया?
+      - id: weekly
+        type: card
+        card:
+          title: { en: "Your weekly routine", hi: "आपका हफ़्ते का काम" }
+          points:
+            - { en: "Pick the one message for the next email", hi: "अगले ईमेल का एक संदेश चुनें" }
+            - { en: "Write two subject lines", hi: "दो सब्जेक्ट लाइन लिखें" }
+            - { en: "Read the replies and answer them", hi: "जवाब पढ़ें और उनका जवाब दें" }
+          icon: list-checks
+        say:
+          - en: Each week, pick the one message for your next email and write two subject lines for it. Then read the replies from the last one, and answer them.
+            say_as: { subject: noun, read: present }
+            hi: हर हफ़्ते, अगले ईमेल का एक संदेश चुनें और उसके लिए दो सब्जेक्ट लाइन लिखें। फिर पिछले ईमेल के जवाब पढ़ें, और उनका जवाब दें।
+      - id: try-email
+        type: app
+        route: /email
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Email page sends approved emails to the people who agreed to hear from you, and each email carries its own unsubscribe link.
+            hi: ऑटोग्रो एक्स में, ईमेल पेज आपके अप्रूव किए गए ईमेल उन लोगों को भेजता है जिन्होंने सहमति दी है, और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
+          - en: Approve an email in the Studio and connect your email provider under Connected accounts. Then you write the campaign here, and you can test two subject lines.
+            say_as: { subject: noun }
+            hi: स्टूडियो में एक ईमेल अप्रूव करें और कनेक्टेड अकाउंट्स में अपना ईमेल प्रोवाइडर जोड़ें। फिर आप यहीं कैंपेन लिखते हैं, और दो सब्जेक्ट लाइन आज़मा सकते हैं।
+        steps:
+          - { do: ring, target: { text: No campaigns yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Write a campaign }, scale: 1.5, line: 1 }

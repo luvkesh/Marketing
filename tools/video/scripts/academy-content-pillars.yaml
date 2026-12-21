@@ -1,0 +1,160 @@
+format: 1
+id: academy-content-pillars
+kind: academy
+title:
+  en: Plan around a few big themes
+  hi: कुछ बड़े विषयों के इर्द-गिर्द योजना बनाएँ
+summary:
+  en: Three to five themes keep your posts varied and still recognisably you.
+  hi: तीन से पाँच विषय आपकी पोस्ट में विविधता रखते हैं, और फिर भी वे साफ़ तौर पर आपकी लगती हैं।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: library
+
+chapters:
+  - id: what-themes-are
+    title: { en: "What a theme is", hi: "विषय क्या होता है" }
+    scenes:
+      - id: blank-page
+        type: card
+        card:
+          title: { en: "The blank page problem", hi: "खाली पन्ने की मुश्किल" }
+          points:
+            - { en: "\"What do we post today?\"", hi: "\"आज क्या पोस्ट करें?\"" }
+            - { en: "Random posts blur who you are", hi: "बेतरतीब पोस्ट आपकी पहचान धुंधली करती हैं" }
+            - { en: "A few themes answer it every time", hi: "कुछ विषय हर बार इसका जवाब देते हैं" }
+          icon: lightbulb
+        say:
+          - en: Have you ever opened your phone and wondered what to post today? Almost every business has.
+            hi: क्या आपने कभी फ़ोन खोलकर सोचा है कि आज क्या पोस्ट करें? लगभग हर व्यवसाय के साथ ऐसा होता है।
+          - en: When each post starts from nothing, the feed ends up random, and people can't tell what you stand for.
+            hi: जब हर पोस्ट शून्य से शुरू होती है, तो फ़ीड बेतरतीब हो जाती है, और लोग समझ नहीं पाते कि आप किस बात के लिए जाने जाते हैं।
+          - en: A few big themes solve exactly this. Let's see how.
+            hi: कुछ बड़े विषय ठीक इसी मुश्किल को हल करते हैं। चलिए देखते हैं कैसे।
+      - id: what-a-pillar-is
+        type: card
+        card:
+          title: { en: "A few big themes", hi: "कुछ बड़े विषय" }
+          points:
+            - { en: "Three to five topics you return to", hi: "तीन से पाँच विषय, जिन पर आप लौटते हैं", line: 0 }
+            - { en: "Each one serves your customers", hi: "हर विषय आपके ग्राहकों के काम आता है", line: 0 }
+            - { en: "Each one fits what you sell", hi: "हर विषय आपके काम से जुड़ा है", line: 0 }
+            - { en: "Together they sound like you", hi: "सब मिलकर आप जैसे लगते हैं", line: 0 }
+          icon: library
+        say:
+          - en: Marketers call them content pillars. They're three to five big themes that you come back to again and again.
+            say_as: { content: noun }
+            hi: मार्केटिंग में इन्हें कंटेंट पिलर्स कहते हैं। ये तीन से पाँच बड़े विषय होते हैं, जिन पर आप बार-बार लौटते हैं।
+          - en: Every post belongs to one of them. So your posts stay varied, and still feel recognisably yours.
+            hi: हर पोस्ट इनमें से किसी एक विषय की होती है। इससे पोस्ट में विविधता रहती है, और फिर भी वे साफ़ तौर पर आपकी लगती हैं।
+          - en: Think of them as the shelves in a shop. Every new post simply goes on one of the shelves.
+            hi: इन्हें किसी दुकान की अलमारियों की तरह समझिए। हर नई पोस्ट बस किसी एक अलमारी में रखी जाती है।
+
+  - id: find-your-themes
+    title: { en: "Find your themes", hi: "अपने विषय खोजें" }
+    scenes:
+      - id: where-themes-come-from
+        type: card
+        card:
+          title: { en: "Where good themes come from", hi: "अच्छे विषय कहाँ से आते हैं" }
+          points:
+            - { en: "Questions customers keep asking", hi: "वे सवाल जो ग्राहक बार-बार पूछते हैं", line: 0 }
+            - { en: "What you know better than most", hi: "वह जो आप ज़्यादातर लोगों से बेहतर जानते हैं", line: 1 }
+            - { en: "What you sell, and why it helps", hi: "आप क्या बेचते हैं, और वह कैसे काम आता है", line: 1 }
+            - { en: "The people and work behind it", hi: "इसके पीछे के लोग और उनका काम", line: 1 }
+          icon: search
+        say:
+          - en: Start with your customers. What do they ask you on the phone, or in your messages, week after week?
+            hi: शुरुआत अपने ग्राहकों से करें। वे फ़ोन पर या मैसेज में हर हफ़्ते आपसे क्या पूछते हैं?
+          - en: Then add what you know better than most, what you sell, and the people behind your business.
+            hi: फिर उसमें जोड़ें जो आप ज़्यादातर लोगों से बेहतर जानते हैं, जो आप बेचते हैं, और आपके व्यवसाय के पीछे के लोग।
+          - en: Write all of these down as a list. The subjects that keep coming up are your themes.
+            hi: इन सबकी एक सूची बना लीजिए। जो बातें बार-बार सामने आती हैं, वही आपके विषय हैं।
+      - id: sunrise-example
+        type: card
+        card:
+          title: { en: "Example: Sunrise Holidays", hi: "उदाहरण: सनराइज़ हॉलिडेज़" }
+          points:
+            - { en: "Destinations worth the trip", hi: "घूमने लायक जगहें", line: 0 }
+            - { en: "Travel tips, from visas to packing", hi: "सफ़र के टिप्स, वीज़ा से पैकिंग तक", line: 0 }
+            - { en: "Stories from happy travellers", hi: "खुश यात्रियों की कहानियाँ", line: 0 }
+            - { en: "Behind the scenes at the office", hi: "ऑफ़िस के पीछे की झलक", line: 1 }
+          icon: globe
+        say:
+          - en: Take Sunrise Holidays, a travel company. Its themes could be destinations, travel tips, and stories from happy travellers.
+            hi: सनराइज़ हॉलिडेज़ को लीजिए, एक ट्रैवल कंपनी। इसके विषय हो सकते हैं घूमने की जगहें, सफ़र के टिप्स, और खुश यात्रियों की कहानियाँ।
+          - en: A fourth theme could show the team behind the trips. Can you see how each one gives you dozens of ideas?
+            hi: चौथा विषय यात्राओं के पीछे की टीम को दिखा सकता है। क्या आप देख पा रहे हैं कि हर विषय से दर्जनों आइडिया निकलते हैं?
+          - en: Travel tips alone could fill months, from monsoon getaways to hill stations for a long weekend.
+            hi: अकेले सफ़र के टिप्स से महीनों की पोस्ट बन सकती हैं, मानसून की छुट्टियों से लेकर लंबे वीकेंड के हिल स्टेशन तक।
+
+  - id: keep-the-mix
+    title: { en: "Keep a healthy mix", hi: "सही मेल बनाए रखें" }
+    scenes:
+      - id: the-mix
+        type: card
+        card:
+          title: { en: "Mostly help, some selling", hi: "ज़्यादातर मदद, थोड़ी बिक्री" }
+          points:
+            - { en: "Give each theme a rough share", hi: "हर विषय को मोटा-मोटा हिस्सा दें" }
+            - { en: "Useful posts earn attention", hi: "काम की पोस्ट ध्यान खींचती हैं" }
+            - { en: "Offers work better after trust", hi: "भरोसे के बाद ऑफ़र बेहतर चलते हैं" }
+          icon: target
+        say:
+          - en: Give each theme a rough share of your posts. Most of them should help or inspire, and only some should sell.
+            hi: हर विषय को अपनी पोस्ट का एक मोटा-मोटा हिस्सा दें। ज़्यादातर पोस्ट मदद करें या प्रेरित करें, और कुछ ही बेचें।
+          - en: People who learn something from you are far more ready to listen when you do make an offer.
+            hi: जो लोग आपसे कुछ सीखते हैं, वे आपके ऑफ़र को सुनने के लिए कहीं ज़्यादा तैयार रहते हैं।
+          - en: For example, most weeks could share tips and places, with just one post about a package or an offer.
+            hi: जैसे, ज़्यादातर हफ़्तों में टिप्स और जगहों की पोस्ट हों, और बस एक पोस्ट किसी पैकेज या ऑफ़र के बारे में।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
+          points:
+            - { en: "Too many themes, none done well", hi: "बहुत सारे विषय, कोई भी ठीक से नहीं", line: 0 }
+            - { en: "Every post an advert", hi: "हर पोस्ट एक विज्ञापन", line: 0 }
+            - { en: "Themes your customers don't care about", hi: "ऐसे विषय जिनकी ग्राहकों को परवाह नहीं", line: 0 }
+            - { en: "Never checking what works", hi: "कभी न देखना कि क्या चल रहा है", line: 1 }
+          icon: list-checks
+        say:
+          - en: The usual mistakes are simple. Too many themes, every post an advert, or themes that matter to you but not to your customers.
+            hi: आम गलतियाँ सीधी-सी हैं। बहुत सारे विषय, हर पोस्ट एक विज्ञापन, या ऐसे विषय जो आपके लिए ज़रूरी हैं पर ग्राहकों के लिए नहीं।
+          - en: And keep an eye on which themes people respond to. Your themes can change as you learn.
+            hi: और नज़र रखें कि लोग किन विषयों पर जवाब देते हैं। जैसे-जैसे आप सीखते हैं, आपके विषय बदल सकते हैं।
+
+  - id: put-it-to-work
+    title: { en: "Put it to work", hi: "इसे काम में लाएँ" }
+    scenes:
+      - id: weekly-routine
+        type: card
+        card:
+          title: { en: "A simple weekly routine", hi: "हर हफ़्ते का आसान तरीका" }
+          points:
+            - { en: "Pick the themes for the week's posts", hi: "हफ़्ते की पोस्ट के लिए विषय चुनें" }
+            - { en: "Note one idea for each theme", hi: "हर विषय के लिए एक आइडिया लिखें" }
+            - { en: "See which themes people answered", hi: "देखें किन विषयों पर लोगों ने जवाब दिया" }
+          icon: notebook-pen
+        say:
+          - en: Once a week, decide which themes this week's posts will cover, and jot down one idea for each.
+            hi: हफ़्ते में एक बार तय करें कि इस हफ़्ते की पोस्ट किन विषयों पर होंगी, और हर विषय के लिए एक आइडिया लिख लें।
+          - en: Then look back at last week. Which themes got people talking? That's your guide for the next one.
+            hi: फिर पिछले हफ़्ते पर नज़र डालें। किन विषयों पर लोग बात करने लगे? वही अगले हफ़्ते के लिए आपका रास्ता है।
+          - en: Over a few months, this small habit shows you clearly what your customers want more of.
+            hi: कुछ महीनों में यह छोटी-सी आदत साफ़ दिखा देती है कि आपके ग्राहक और क्या देखना चाहते हैं।
+      - id: try-strategy
+        type: app
+        route: /strategy
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, your themes live on the Strategy page, your marketing plan for a period and the goals it serves.
+            say_as: { live: to-live }
+            hi: ऑटोग्रो एक्स में आपके विषय स्ट्रैटेजी पेज पर रहते हैं, जो किसी अवधि के लिए आपकी मार्केटिंग योजना और उसके लक्ष्यों को दिखाता है।
+          - en: Write up to eight main themes in a new strategy, with a share of posts for each if you like. Someone other than the writer approves it!
+            hi: नई स्ट्रैटेजी में आठ तक मुख्य विषय लिखें, और चाहें तो हर एक के लिए पोस्ट का हिस्सा भी। इसे लिखने वाले के अलावा कोई और मंज़ूर करता है!
+        steps:
+          - { do: ring, target: { role: heading, name: Strategy, exact: true }, line: 0 }
+          - { do: zoom, target: { label: Main themes }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

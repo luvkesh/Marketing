@@ -1,0 +1,47 @@
+format: 1
+id: smoke
+kind: explainer
+title: { en: A quick look around, hi: एक झलक }
+summary: { en: Home and the calendar., hi: होम और कैलेंडर। }
+languages: [en, hi]
+icon: rocket
+chapters:
+  - id: home
+    title: { en: Home, hi: होम }
+    scenes:
+      - id: home
+        type: app
+        route: /home
+        caption: { en: Your Home page, hi: आपका होम पेज }
+        say:
+          - en: This is Home. It shows what needs you today.
+            hi: यह होम है। यह दिखाता है कि आज आपकी ज़रूरत कहाँ है।
+          - en: Everything else, your AI team handles.
+            hi: बाकी सब आपकी AI टीम संभालती है।
+        steps:
+          - { do: zoom, target: { role: heading, nth: 0 }, scale: 1.6, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: hover, target: { role: navigation, name: Modules }, line: 1 }
+  - id: plan
+    title: { en: Plan, hi: योजना }
+    scenes:
+      - id: goals-card
+        type: card
+        card:
+          title: { en: Goals first, hi: पहले लक्ष्य }
+          points:
+            - { en: One goal per result you want, hi: हर नतीजे के लिए एक लक्ष्य }
+            - { en: The AI plans around them, hi: AI उन्हीं के आसपास योजना बनाता है }
+          icon: target
+        say:
+          - en: Goals come first. Everything your AI team plans points at one.
+            hi: लक्ष्य सबसे पहले आते हैं। आपकी AI टीम की हर योजना किसी एक लक्ष्य की ओर होती है।
+      - id: calendar
+        type: app
+        route: /calendar
+        caption: { en: Your calendar, hi: आपका कैलेंडर }
+        say:
+          - en: The calendar shows every post your team has planned.
+            hi: कैलेंडर हर वह पोस्ट दिखाता है जो आपकी टीम ने तय की है।
+        steps:
+          - { do: ring, target: { role: heading, nth: 0 } }

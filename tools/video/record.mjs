@@ -1,0 +1,449 @@
+/**
+ * Records the app for one video script (FORMAT.md): makes the fixture's business in the
+ * running stack, then performs every scene's steps with Playwright and photographs the
+ * window after each one. Writes <out>/rec.json and the pictures; draws nothing.
+ *
+ *   node record.mjs <script.json> <out dir> [--web http://localhost:3000]
+ *
+ * Playwright comes from apps/web (the same version the e2e tests use).
+ */
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
+const require = createRequire(path.join(ROOT, "apps/web/package.json"));
+const { chromium } = require("@playwright/test");
+
+export const VIEWPORT = { width: 1600, height: 900 };
+export const DSF = 2;
+const MAX_TYPING_SHOTS = 6;
+
+function arg(name, fallback) {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : fallback;
+}
+
+/** A Playwright locator from a FORMAT.md target. */
+function locate(page, t) {
+  let loc;
+  if (t.role) loc = page.getByRole(t.role, t.name ? { name: t.name, exact: !!t.exact } : {});
+  else if (t.label) loc = page.getByLabel(t.label, { exact: !!t.exact });
+  else if (t.text) loc = page.getByText(t.text, { exact: !!t.exact });
+  else if (t.testid) loc = page.getByTestId(t.testid);
+  else loc = page.locator(t.css);
+  return loc.nth(t.nth ?? 0);
+}
+
+async function settle(page) {
+  await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
+  await page
+    .evaluate(() =>
+      Promise.race([
+        Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2_000)),
+      ]),
+    )
+    .catch(() => {});
+  await page.evaluate(() => document.fonts?.ready).catch(() => {});
+  await page.waitForTimeout(250);
+}
+
+/** What a viewer would call a bug on the screen as it is now (owner, 2026-12-21: "Each video
+ * should be bug-free"): broken pictures, error pages, placeholder words such as undefined or
+ * NaN, and labels cut off by their own box. Each one stops the build. */
+export async function looksBroken(page) {
+  return page
+    .evaluate(() => {
+      const out = [];
+      const vw = innerWidth, vh = innerHeight;
+      const onScreen = (el) => {
+        const r = el.getBoundingClientRect();
+        const css = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw
+          && css.visibility !== "hidden" && css.opacity !== "0";
+      };
+      const name = (el) => (el.getAttribute("aria-label") || el.textContent || el.getAttribute("alt") || el.tagName).trim().slice(0, 60);
+      for (const img of document.images) {
+        if (onScreen(img) && img.complete && img.naturalWidth === 0) out.push(`broken picture: ${img.getAttribute("src")?.slice(0, 80)}`);
+      }
+      const text = document.body.innerText;
+      for (const bad of ["undefined", "NaN", "[object Object]", "Invalid Date", "Application error", "Something went wrong", "This page could not be found", "Internal Server Error", "Unhandled Runtime Error"]) {
+        const re = new RegExp(`(^|[^\\w])${bad.replace(/[[\]]/g, "\\$&")}([^\\w]|$)`);
+        if (re.test(text)) out.push(`the screen says "${bad}"`);
+      }
+      if (document.querySelector("nextjs-portal")) out.push("the Next.js error overlay is open");
+      // A label, button or heading whose words run past its own box and are cut, with no "...".
+      for (const el of document.querySelectorAll("button, a, label, h1, h2, h3, h4, th, [role=tab], [class*=badge], [class*=chip], [class*=pill]")) {
+        if (!onScreen(el) || !el.textContent?.trim()) continue;
+        const css = getComputedStyle(el);
+        const clips = ["hidden", "clip"].includes(css.overflowX) || ["hidden", "clip"].includes(css.overflow);
+        if (!clips || css.textOverflow === "ellipsis") continue;
+        // Words only for screen readers (sr-only: a 1 px box) are meant to be hidden.
+        if (el.offsetWidth <= 2 || el.offsetHeight <= 2 || css.clip !== "auto" || css.clipPath !== "none") continue;
+        // The words' own painted box against the element's: cut when they run past its edge.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const words = range.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        if (words.width > 0 && (words.right > r.right + 1 || words.left < r.left - 1 || words.bottom > r.bottom + 2))
+          out.push(`cut-off words: "${name(el)}"`);
+      }
+      return out;
+    })
+    .catch((err) => [`could not check the screen: ${err.message}`]);
+}
+
+async function box(loc) {
+  await loc.waitFor({ state: "visible", timeout: 20_000 });
+  const before = await loc.page().evaluate(() => [scrollX, scrollY]);
+  await loc.scrollIntoViewIfNeeded();
+  const after = await loc.page().evaluate(() => [scrollX, scrollY]);
+  const b = await loc.boundingBox();
+  if (!b) throw new Error("the target has no box on screen");
+  // What the viewer needs to see with the target: the target, its label, and the heading of
+  // the small section it sits in. A zoom frames all of it, so it never cuts the words that
+  // say what the target is (owner, 2026-12-21: zooms "at the centre" cut the main labels).
+  const frame = await loc.evaluate((el, [vw, vh]) => {
+    const rects = [el.getBoundingClientRect()];
+    const labels = el.labels ? [...el.labels] : [];
+    for (const id of (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean)) {
+      const l = document.getElementById(id);
+      if (l) labels.push(l);
+    }
+    for (const l of labels) rects.push(l.getBoundingClientRect());
+    // The card the target sits in, when it is small enough to show whole: a zoom on a line
+    // of text shows the card around it, edges and all, not a slice of the page.
+    for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+      const r = up.getBoundingClientRect();
+      if (r.width > vw * 0.8 || r.height > vh * 0.6) break;
+      const css = getComputedStyle(up);
+      const boxed = parseFloat(css.borderTopLeftRadius) > 0 && (css.boxShadow !== "none" || css.backgroundColor !== "rgba(0, 0, 0, 0)" || css.backgroundImage !== "none");
+      if (boxed) {
+        rects.push(r);
+        break;
+      }
+    }
+    const section = el.parentElement?.closest("fieldset, section, article, form, dialog, [role=region], [role=dialog], li, .mos-card, .mos-tile");
+    if (section) {
+      const s = section.getBoundingClientRect();
+      const head = section.querySelector("legend, h1, h2, h3, h4, [role=heading]");
+      if (head && s.height < vh * 0.7 && s.width < vw * 0.9) rects.push(head.getBoundingClientRect());
+    }
+    const seen = rects.filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw);
+    const x1 = Math.max(0, Math.min(...seen.map((r) => r.left)));
+    const y1 = Math.max(0, Math.min(...seen.map((r) => r.top)));
+    const x2 = Math.min(vw, Math.max(...seen.map((r) => r.right)));
+    const y2 = Math.min(vh, Math.max(...seen.map((r) => r.bottom)));
+    return [x1, y1, x2 - x1, y2 - y1];
+  }, [VIEWPORT.width, VIEWPORT.height]);
+  return {
+    rect: [b.x, b.y, b.width, b.height],
+    frame,
+    scrolled: before[0] !== after[0] || before[1] !== after[1],
+  };
+}
+
+/** Dates in typed text, in India time, so a rebuild months later still types sensible days:
+ * {date:+30} / {date:-7} (days from today), {month-start}, {month-end}, as YYYY-MM-DD. */
+export function expandDates(text, now = new Date()) {
+  const ist = (d) => new Date(d.getTime() + 330 * 60_000);
+  const fmt = (d) => d.toISOString().slice(0, 10);
+  const today = ist(now);
+  return text
+    .replace(/\{date:([+-]\d+)\}/g, (_, n) => fmt(new Date(today.getTime() + Number(n) * 86_400_000)))
+    .replace(/\{month-start\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))))
+    .replace(/\{month-end\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0))));
+}
+
+/** The newest code the app sent to a phone number in a local or CI run: the app writes
+ * "<number> <code>" lines to MOS_SECOND_STEP_LOCAL_CODE_FILE (stack.sh sets it). */
+export function codeFor(
+  number,
+  file = process.env.MOS_SECOND_STEP_LOCAL_CODE_FILE ?? path.join(HERE, "work/logs/second-step-codes.txt"),
+) {
+  let lines = [];
+  try {
+    lines = readFileSync(file, "utf8").split("\n");
+  } catch {
+    return null;
+  }
+  for (const line of lines.reverse()) {
+    const [n, code] = line.trim().split(/\s+/);
+    if (n === number && code) return code;
+  }
+  return null;
+}
+
+/** Typed text with its placeholders filled: dates, and {code:+919876543210} (the code just
+ * sent to that number, waited for up to 5 s). */
+async function expandText(text) {
+  let out = expandDates(text);
+  for (const m of [...out.matchAll(/\{code:(\+?\d+)\}/g)]) {
+    let code = null;
+    for (let i = 0; i < 25 && !code; i++) {
+      code = codeFor(m[1]);
+      if (!code) await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!code) throw new Error(`no code was sent to ${m[1]} within 5 s`);
+    out = out.replace(m[0], code);
+  }
+  return out;
+}
+
+function route(base, r) {
+  if (r.startsWith("//")) return r.slice(1);
+  return `${base}${r.startsWith("/") ? r : `/${r}`}`;
+}
+
+/** Runs apps/api/tests/e2e_<name>.py as a module (python -m tests.e2e_<name>), like the e2e specs. */
+function runPy(script, args, env = {}) {
+  const mod = script.replace(/\.py$/, "").replaceAll("/", ".");
+  const res = spawnSync("uv", ["run", "python", "-m", mod, ...args], {
+    cwd: path.join(ROOT, "apps/api"),
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+  });
+  if (res.status !== 0) throw new Error(`${script} failed:\n${res.stdout}\n${res.stderr}`);
+  return res.stdout.trim();
+}
+
+async function main() {
+  const [scriptPath, outDir] = process.argv.slice(2);
+  const web = arg("--web", "http://localhost:3000");
+  const script = JSON.parse(readFileSync(scriptPath, "utf8"));
+  mkdirSync(outDir, { recursive: true });
+
+  const browser = await chromium.launch({ args: ["--hide-scrollbars", "--force-color-profile=srgb"] });
+  const newPage = async () => {
+    const context = await browser.newContext({
+      baseURL: web,
+      viewport: VIEWPORT,
+      deviceScaleFactor: DSF,
+      locale: "en-IN",
+      colorScheme: "light",
+      reducedMotion: "no-preference",
+    });
+    const page = await context.newPage();
+    // Errors while a scene is filmed: the page's own, and the app's server failures.
+    page.on("pageerror", (err) => page.__glitches?.push(`page error: ${err.message.split("\n")[0]}`));
+    page.on("response", (res) => {
+      const u = new URL(res.url());
+      if (res.status() >= 500 && ["localhost", "127.0.0.1"].includes(u.hostname))
+        page.__glitches?.push(`server answered ${res.status()} for ${u.pathname}`);
+    });
+    return page;
+  };
+  const owner = await newPage();
+  const people = { owner };
+  const ctx = {
+    browser,
+    page: owner,
+    web,
+    root: ROOT,
+    fixtures: path.join(HERE, "fixtures"),
+    py: (s, ...a) => runPy(s, a),
+    /** A second signed-in person (dev sign-in); the fixture invites them if they must join. */
+    as: async (email) => {
+      if (people[email]) return people[email];
+      const p = await newPage();
+      // Straight to sign-in: a local or CI stack sends /auth/login on to the dev sign-in (the
+      // landing page's "Sign in" opens a pop-up instead).
+      await p.goto("/auth/login");
+      await p.getByLabel("Email", { exact: true }).fill(email);
+      await p.getByRole("button", { name: "Sign in" }).click();
+      await p.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
+      people[email] = p;
+      return p;
+    },
+  };
+
+  let base = "";
+  const ids = { org: "", brand: "" };
+  if (script.fixture !== "none") {
+    const mod = await import(pathToFileURL(path.join(HERE, "fixtures", `${script.fixture}.mjs`)).href);
+    const made = await mod.fixture(ctx);
+    base = `/o/${made.org}/b/${made.brand}`;
+    Object.assign(ids, made);
+    ctx.base = base;
+  }
+
+  // A video that signs up on screen (fixture "none") learns its business from the address.
+  const learnBase = (page) => {
+    if (base) return;
+    const m = new URL(page.url()).pathname.match(/^\/o\/([^/]+)\/b\/([^/]+)(\/|$)/);
+    if (m) {
+      Object.assign(ids, { org: m[1], brand: m[2] });
+      base = `/o/${m[1]}/b/${m[2]}`;
+      ctx.base = base;
+    }
+  };
+
+  let shotCount = 0;
+  const glitches = [];
+  let filming = "";
+  const shoot = async (page) => {
+    await settle(page);
+    const file = `s${String(++shotCount).padStart(4, "0")}.png`;
+    await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
+    const seen = [...(page.__glitches ?? []), ...(await looksBroken(page))];
+    page.__glitches = [];
+    for (const what of new Set(seen)) glitches.push({ scene: filming, shot: file, what });
+    return file;
+  };
+
+  async function perform(page, step, ev, record) {
+    const t = step.target ? locate(page, step.target) : null;
+    if (t && step.do !== "wait") {
+      const b = await box(t);
+      ev.box = b.rect;
+      ev.frame = b.frame;
+      if (b.scrolled && record) ev.before = await shoot(page);
+    }
+    switch (step.do) {
+      case "goto":
+        await page.goto(route(base, step.route));
+        break;
+      case "click": {
+        const was = page.url();
+        await t.click();
+        // A click can move to another page a moment later (a server action, then the client
+        // router), after the network has gone quiet. Give it a moment, so the picture and the
+        // next step's target are taken from the new page, not a blank or the old one.
+        await page.waitForURL((u) => u.toString() !== was, { timeout: 1_500 }).catch(() => {});
+        if (page.url() !== was) await page.waitForLoadState("domcontentloaded").catch(() => {});
+        break;
+      }
+      case "hover":
+        await t.hover();
+        break;
+      case "type": {
+        await t.click();
+        const text = ev.text ?? (await expandText(step.text));
+        // Date and time fields take keys in the browser locale's order (DD/MM/YYYY in
+        // en-IN), so typing ISO dates garbles them: fill those whole.
+        const picker = await t.evaluate(
+          (el) => el instanceof HTMLInputElement && ["date", "time", "datetime-local", "month", "week"].includes(el.type),
+        );
+        if (picker) {
+          await t.fill(text);
+          ev.typing = [];
+          break;
+        }
+        await t.fill("");
+        const n = record ? Math.min(MAX_TYPING_SHOTS, Math.max(1, Math.ceil(text.length / 4))) : 1;
+        ev.typing = [];
+        for (let i = 1; i <= n; i++) {
+          const upto = Math.round((text.length * i) / n);
+          await t.pressSequentially(text.slice(Math.round((text.length * (i - 1)) / n), upto));
+          if (record && i < n) ev.typing.push({ chars: upto, file: await shoot(page) });
+        }
+        break;
+      }
+      case "select":
+        {
+          // Exact label first, then the value, then the first option whose text holds it
+          // (options with dates in them change from build to build).
+          const want = expandDates(step.option);
+          const label = await t.evaluate(
+            (el, w) => [...el.options].map((o) => o.label).find((l) => l === w) ?? [...el.options].find((o) => o.value === w)?.label ?? [...el.options].map((o) => o.label).find((l) => l.includes(w)),
+            want,
+          );
+          if (label === undefined) throw new Error(`no option like "${want}"`);
+          await t.selectOption({ label });
+        }
+        break;
+      case "press":
+        await page.keyboard.press(step.key);
+        break;
+      case "scroll":
+        if (!t) await page.mouse.wheel(0, step.y);
+        break;
+      case "wait":
+        if (t) await t.waitFor({ state: "visible", timeout: 30_000 });
+        else await page.waitForTimeout(step.ms ?? 500);
+        break;
+      case "upload": {
+        const file = path.join(HERE, "fixtures", step.file);
+        const isInput = await t.evaluate((el) => el instanceof HTMLInputElement && el.type === "file");
+        if (isInput) await t.setInputFiles(file);
+        else {
+          const chooser = page.waitForEvent("filechooser");
+          await t.click();
+          await (await chooser).setFiles(file);
+        }
+        break;
+      }
+      case "py": {
+        const id = new URL(page.url()).pathname.split("/").filter(Boolean).pop() ?? "";
+        const fill = (a) =>
+          a.replaceAll("{base}", base).replaceAll("{org}", ids.org).replaceAll("{brand}", ids.brand).replaceAll("{id}", id);
+        runPy(step.script, (step.args ?? []).map(fill));
+        break;
+      }
+      case "ring":
+      case "zoom":
+        break;
+      default:
+        throw new Error(`unknown step ${step.do}`);
+    }
+  }
+
+  const scenes = [];
+  for (const chapter of script.chapters) {
+    for (const scene of chapter.scenes) {
+      if (scene.type !== "app") {
+        scenes.push({ id: scene.id, type: scene.type, shots: [], events: [] });
+        continue;
+      }
+      const page = scene.as ? await ctx.as(scene.as) : owner;
+      filming = scene.id;
+      page.__glitches = [];
+      try {
+        if (scene.route) await page.goto(route(base, scene.route));
+        for (const step of scene.setup ?? []) {
+          await perform(page, step, {}, false);
+          learnBase(page);
+        }
+        if (scene.setup?.length && scene.route) await page.goto(route(base, scene.route));
+        const start = await shoot(page);
+        // The address the scene's pictures last showed. A click's page change can land while
+        // its picture is taken, or only during the wait after it, so the address is compared
+        // once the step and its picture are done.
+        let shown = new URL(page.url()).pathname;
+        const events = [];
+        for (const [i, step] of (scene.steps ?? []).entries()) {
+          const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
+          if (step.do === "type") ev.text = await expandText(step.text);
+          await perform(page, step, ev, true);
+          learnBase(page);
+          if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);
+          const now = new URL(page.url()).pathname;
+          // The step opened another page: the film takes the scene's caption away with it.
+          if (now !== shown) ev.navigated = true;
+          shown = now;
+          events.push(ev);
+        }
+        scenes.push({ id: scene.id, type: "app", start, events, url: new URL(page.url()).pathname });
+      } catch (err) {
+        await page.screenshot({ path: path.join(outDir, `failed-${scene.id}.png`) }).catch(() => {});
+        throw new Error(`scene ${scene.id}: ${err.message}`);
+      }
+    }
+  }
+  writeFileSync(
+    path.join(outDir, "rec.json"),
+    JSON.stringify({ viewport: VIEWPORT, dsf: DSF, scenes, glitches }, null, 1),
+  );
+  await browser.close();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err.stack ?? String(err));
+    process.exit(1);
+  });
+}

@@ -199,7 +199,7 @@ async function main() {
       const p = await newPage();
       await p.goto("/");
       await p.getByRole("link", { name: "Sign in" }).first().click();
-      await p.getByLabel("Email").fill(email);
+      await p.getByLabel("Email", { exact: true }).fill(email);
       await p.getByRole("button", { name: "Sign in" }).click();
       await p.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
       people[email] = p;

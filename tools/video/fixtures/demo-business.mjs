@@ -9,7 +9,7 @@ export async function fixture(ctx) {
   const { page } = ctx;
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).first().click();
-  await page.getByLabel("Email").fill(OWNER_EMAIL);
+  await page.getByLabel("Email", { exact: true }).fill(OWNER_EMAIL);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/o");
   await page.getByLabel("Company name").fill("Sunrise Holidays");

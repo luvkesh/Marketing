@@ -46,6 +46,8 @@ class LessonOut(BaseModel):
     title: str
     summary: str
     try_segment: str
+    level: str
+    tags: list[str]
     video: VideoSummary | None
     finished_at: datetime | None
 
@@ -58,6 +60,19 @@ class ModuleOut(BaseModel):
     lessons: list[LessonOut]
 
 
+class TagOut(BaseModel):
+    id: str
+    label: str
+    aliases: list[str]
+
+
+class PathOut(BaseModel):
+    id: str
+    title: str
+    summary: str
+    lessons: list[str]
+
+
 class GuideOut(BaseModel):
     item: str
     video: VideoSummary
@@ -66,6 +81,9 @@ class GuideOut(BaseModel):
 
 class AcademyOut(BaseModel):
     modules: list[ModuleOut]
+    levels: list[str]
+    tags: list[TagOut]
+    paths: list[PathOut]
     guides: list[GuideOut]
     finished: int
     total: int
@@ -133,6 +151,8 @@ async def get_academy(s: Read, maker: Maker, videos: Videos) -> Any:
                     title=lesson.title,
                     summary=lesson.summary,
                     try_segment=lesson.try_segment,
+                    level=lesson.level,
+                    tags=list(lesson.tags),
                     video=await _summary(videos, v) if v else None,
                     finished_at=done.get(lesson.id),
                 )
@@ -149,8 +169,15 @@ async def get_academy(s: Read, maker: Maker, videos: Videos) -> Any:
         for vid, v in sorted(_explainers(manifest).items())
     ]
     items = course.lesson_ids() | {g.item for g in guides}
+    outline = course.course()
     return AcademyOut(
         modules=modules,
+        levels=list(course.LEVELS),
+        tags=[TagOut(id=t.id, label=t.label, aliases=list(t.aliases)) for t in outline.tags],
+        paths=[
+            PathOut(id=p.id, title=p.title, summary=p.summary, lessons=list(p.lessons))
+            for p in outline.paths
+        ],
         guides=guides,
         finished=len(items & set(done)),
         total=len(items),

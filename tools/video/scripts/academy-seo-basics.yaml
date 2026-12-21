@@ -10,6 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: aoede
 icon: search
 
 chapters:
@@ -27,6 +28,7 @@ chapters:
           icon: search
         say:
           - en: When someone types a question into Google, it doesn't read the whole web at that moment. It has already visited your pages by following links, and stored what each one is about.
+            say_as: { read: present }
             hi: जब कोई गूगल में सवाल लिखता है, तो वह उसी पल पूरा वेब नहीं पढ़ता। वह लिंक के सहारे आपके पेज पहले ही देख चुका होता है, और याद रखता है कि हर पेज किस बारे में है।
           - en: Then, in a moment, it picks the pages that answer that question best.
             hi: फिर पल भर में वह उन पेजों को चुनता है जो उस सवाल का सबसे अच्छा जवाब देते हैं।
@@ -66,8 +68,10 @@ chapters:
           - en: Every page has a title, and it's usually the blue link people see in the results. Give each page its own clear one, like Kerala family holiday, five nights in Munnar and Alleppey.
             hi: हर पेज का एक टाइटल होता है, और अक्सर यही नीला लिंक लोग रिज़ल्ट में देखते हैं। हर पेज को अपना साफ़ टाइटल दीजिए, जैसे केरल फ़ैमिली हॉलिडे, मुन्नार और एलेप्पी में पाँच रातें।
           - en: Then add a short description of what's on the page, use headings that say what each part covers, and describe your photos in a few words.
+            say_as: { use: verb }
             hi: फिर पेज पर क्या है इसका छोटा विवरण जोड़िए, ऐसी हेडिंग रखिए जो बताएँ कि हर हिस्सा किस बारे में है, और अपनी फ़ोटो को कुछ शब्दों में समझाइए।
           - en: Use readable words in the page address too, like kerala family holiday, rather than a string of numbers.
+            say_as: { use: verb, address: noun }
             hi: पेज के पते में भी पढ़ने लायक शब्द रखिए, जैसे केरल फ़ैमिली हॉलिडे, नंबरों की लंबी लाइन नहीं।
       - id: trust
         type: card
@@ -85,6 +89,7 @@ chapters:
           - en: Links from other respected sites, such as a local news story about your tours, show that people vouch for you.
             hi: दूसरी भरोसेमंद साइटों से आए लिंक, जैसे आपके टूर पर किसी लोकल न्यूज़ की ख़बर, दिखाते हैं कि लोग आप पर भरोसा करते हैं।
           - en: And use your own words and photos. Text copied from other sites gives a search engine no reason to show yours.
+            say_as: { use: verb }
             hi: और अपने शब्द और अपनी फ़ोटो इस्तेमाल कीजिए। दूसरी साइटों से कॉपी किया टेक्स्ट सर्च इंजन को आपका पेज दिखाने की कोई वजह नहीं देता।
 
   - id: mistakes-and-routine
@@ -121,6 +126,7 @@ chapters:
           - en: Here's a routine you can keep. Each week, pick one important page and make its answer a little clearer and more current.
             hi: यह रहा एक रूटीन जिसे आप निभा सकते हैं। हर हफ़्ते एक ज़रूरी पेज चुनिए और उसका जवाब थोड़ा और साफ़ और ताज़ा कीजिए।
           - en: Check its title and description, then open it on your phone. Does it load quickly, and is it easy to read?
+            say_as: { read: present }
             hi: उसका टाइटल और विवरण जाँचिए, फिर उसे अपने फ़ोन पर खोलिए। क्या वह जल्दी खुलता है, और पढ़ने में आसान है?
           - en: Small, steady improvements like this add up, and they make the site better for your customers too.
             hi: ऐसे छोटे-छोटे लगातार सुधार जुड़ते जाते हैं, और आपके ग्राहकों के लिए भी साइट बेहतर बनाते हैं।
@@ -136,6 +142,7 @@ chapters:
           - en: In AutoGrow X, the Website page is where you add your site. Connect the tool it's edited in, such as WordPress, under Connected accounts.
             hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं। जिस टूल में साइट बदली जाती है, जैसे वर्डप्रेस, उसे कनेक्टेड अकाउंट्स में जोड़िए।
           - en: Every change to your site is drafted, checked and approved by someone who didn't write it, before it goes live.
+            say_as: { live: on-air }
             hi: आपकी साइट का हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
         steps:
           - { do: ring, target: { role: heading, name: Website }, line: 0 }

@@ -10,6 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: heart
 icon: chart-column
 
 chapters:
@@ -32,6 +33,7 @@ chapters:
           - en: Likes are easy to give, and a funny post can collect them from people who will never buy.
             hi: लाइक देना आसान है, और एक मज़ेदार पोस्ट उन लोगों से भी लाइक्स बटोर लेती है जो कभी नहीं खरीदेंगे।
           - en: Many real buyers watch quietly and never tap a heart. So the useful question is always, what did this lead to?
+            say_as: { lead: to-lead }
             hi: कई असली खरीदार चुपचाप देखते हैं और कभी दिल नहीं दबाते। इसलिए काम का सवाल हमेशा यही है, इससे आगे क्या हुआ?
 
   - id: four-numbers
@@ -49,8 +51,10 @@ chapters:
           icon: trending-up
         say:
           - en: Think of four numbers in a row. Reach is how many people saw you. Clicks are how many wanted to know more.
+            say_as: { row: line }
             hi: एक कतार में चार आँकड़े सोचिए। पहुँच यानी कितने लोगों ने आपको देखा। क्लिक यानी कितनों ने और जानना चाहा।
           - en: Leads are the people who asked a question, sent a message or left their number. Sales are the ones who paid.
+            say_as: { leads: to-lead }
             hi: लीड वे लोग हैं जिन्होंने सवाल पूछा, मैसेज भेजा या अपना नंबर छोड़ा। बिक्री वे हैं जिन्होंने पैसे दिए।
           - en: Each number is smaller than the one before it, and that's normal. What matters is how many make it from one step to the next.
             hi: हर आँकड़ा पिछले से छोटा होता है, और यह स्वाभाविक है। मायने यह रखता है कि एक कदम से अगले तक कितने लोग पहुँचते हैं।

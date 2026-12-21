@@ -31,6 +31,10 @@ NAMES = {
     "website": "the website",
     "mastodon": "Mastodon",
     "discord": "Discord",
+    "bluesky": "Bluesky",
+    "telegram": "Telegram",
+    "viber": "Viber",
+    "line": "LINE",
 }
 
 

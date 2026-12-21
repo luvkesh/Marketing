@@ -52,6 +52,51 @@ async function settle(page) {
   await page.waitForTimeout(250);
 }
 
+/** What a viewer would call a bug on the screen as it is now (owner, 2026-12-21: "Each video
+ * should be bug-free"): broken pictures, error pages, placeholder words such as undefined or
+ * NaN, and labels cut off by their own box. Each one stops the build. */
+export async function looksBroken(page) {
+  return page
+    .evaluate(() => {
+      const out = [];
+      const vw = innerWidth, vh = innerHeight;
+      const onScreen = (el) => {
+        const r = el.getBoundingClientRect();
+        const css = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw
+          && css.visibility !== "hidden" && css.opacity !== "0";
+      };
+      const name = (el) => (el.getAttribute("aria-label") || el.textContent || el.getAttribute("alt") || el.tagName).trim().slice(0, 60);
+      for (const img of document.images) {
+        if (onScreen(img) && img.complete && img.naturalWidth === 0) out.push(`broken picture: ${img.getAttribute("src")?.slice(0, 80)}`);
+      }
+      const text = document.body.innerText;
+      for (const bad of ["undefined", "NaN", "[object Object]", "Invalid Date", "Application error", "Something went wrong", "This page could not be found", "Internal Server Error", "Unhandled Runtime Error"]) {
+        const re = new RegExp(`(^|[^\\w])${bad.replace(/[[\]]/g, "\\$&")}([^\\w]|$)`);
+        if (re.test(text)) out.push(`the screen says "${bad}"`);
+      }
+      if (document.querySelector("nextjs-portal")) out.push("the Next.js error overlay is open");
+      // A label, button or heading whose words run past its own box and are cut, with no "...".
+      for (const el of document.querySelectorAll("button, a, label, h1, h2, h3, h4, th, [role=tab], [class*=badge], [class*=chip], [class*=pill]")) {
+        if (!onScreen(el) || !el.textContent?.trim()) continue;
+        const css = getComputedStyle(el);
+        const clips = ["hidden", "clip"].includes(css.overflowX) || ["hidden", "clip"].includes(css.overflow);
+        if (!clips || css.textOverflow === "ellipsis") continue;
+        // Words only for screen readers (sr-only: a 1 px box) are meant to be hidden.
+        if (el.offsetWidth <= 2 || el.offsetHeight <= 2 || css.clip !== "auto" || css.clipPath !== "none") continue;
+        // The words' own painted box against the element's: cut when they run past its edge.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const words = range.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        if (words.width > 0 && (words.right > r.right + 1 || words.left < r.left - 1 || words.bottom > r.bottom + 2))
+          out.push(`cut-off words: "${name(el)}"`);
+      }
+      return out;
+    })
+    .catch((err) => [`could not check the screen: ${err.message}`]);
+}
+
 async function box(loc) {
   await loc.waitFor({ state: "visible", timeout: 20_000 });
   const before = await loc.page().evaluate(() => [scrollX, scrollY]);
@@ -182,7 +227,15 @@ async function main() {
       colorScheme: "light",
       reducedMotion: "no-preference",
     });
-    return context.newPage();
+    const page = await context.newPage();
+    // Errors while a scene is filmed: the page's own, and the app's server failures.
+    page.on("pageerror", (err) => page.__glitches?.push(`page error: ${err.message.split("\n")[0]}`));
+    page.on("response", (res) => {
+      const u = new URL(res.url());
+      if (res.status() >= 500 && ["localhost", "127.0.0.1"].includes(u.hostname))
+        page.__glitches?.push(`server answered ${res.status()} for ${u.pathname}`);
+    });
+    return page;
   };
   const owner = await newPage();
   const people = { owner };
@@ -230,10 +283,15 @@ async function main() {
   };
 
   let shotCount = 0;
+  const glitches = [];
+  let filming = "";
   const shoot = async (page) => {
     await settle(page);
     const file = `s${String(++shotCount).padStart(4, "0")}.png`;
     await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
+    const seen = [...(page.__glitches ?? []), ...(await looksBroken(page))];
+    page.__glitches = [];
+    for (const what of new Set(seen)) glitches.push({ scene: filming, shot: file, what });
     return file;
   };
 
@@ -342,6 +400,8 @@ async function main() {
         continue;
       }
       const page = scene.as ? await ctx.as(scene.as) : owner;
+      filming = scene.id;
+      page.__glitches = [];
       try {
         if (scene.route) await page.goto(route(base, scene.route));
         for (const step of scene.setup ?? []) {
@@ -376,12 +436,14 @@ async function main() {
   }
   writeFileSync(
     path.join(outDir, "rec.json"),
-    JSON.stringify({ viewport: VIEWPORT, dsf: DSF, scenes }, null, 1),
+    JSON.stringify({ viewport: VIEWPORT, dsf: DSF, scenes, glitches }, null, 1),
   );
   await browser.close();
 }
 
-main().catch((err) => {
-  console.error(err.stack ?? String(err));
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err.stack ?? String(err));
+    process.exit(1);
+  });
+}

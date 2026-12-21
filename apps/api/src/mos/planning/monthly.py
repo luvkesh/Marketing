@@ -49,6 +49,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.governance import service as governance
 from mos.governance.gateway import Requester
 from mos.governance.models import ActionRequest
+from mos.integrations.models import IntegrationAccount
 from mos.measurement.registry import registry as kpi_registry
 from mos.objectives import service as objectives
 from mos.objectives.models import BusinessObjective
@@ -278,6 +279,27 @@ async def _kit_live(session: AsyncSession, plan: MonthlyPlan) -> bool:
 # --- what the planner sees -----------------------------------------------------------------
 
 
+# The most channels the planner is given (MonthlyPlanRequest.channels): there are more
+# channels than that, so the brand's connected ones come first.
+MAX_PLAN_CHANNELS = 12
+
+
+async def _plan_channels(session: AsyncSession, plan: MonthlyPlan) -> list[str]:
+    """Every calendar channel, those the brand has a connected account on (in the plan's
+    realm) first, each group in calendar order, cut to what the planner takes."""
+    connected = set(
+        await session.scalars(
+            select(IntegrationAccount.channel).where(
+                IntegrationAccount.brand_id == plan.brand_id,
+                IntegrationAccount.data_realm == plan.data_realm,
+                IntegrationAccount.status == "connected",
+            )
+        )
+    )
+    ordered = sorted(calendar.CHANNEL_FORMATS, key=lambda c: c not in connected)
+    return ordered[:MAX_PLAN_CHANNELS]
+
+
 async def planner_input(
     session: AsyncSession, plan: MonthlyPlan, feedback: Sequence[str] = ()
 ) -> MonthlyPlanRequest:
@@ -369,8 +391,8 @@ async def planner_input(
         ],
         kpis=[PlanKpi(key=k.key, name=k.name) for k in kpi_registry().latest()[:60]],
         channels=[
-            PlanChannel(channel=channel, formats=list(formats))
-            for channel, formats in calendar.CHANNEL_FORMATS.items()
+            PlanChannel(channel=channel, formats=list(calendar.CHANNEL_FORMATS[channel]))
+            for channel in await _plan_channels(session, plan)
         ],
         pillars=list(pillars.values())[:8],
         campaigns=[

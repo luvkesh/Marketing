@@ -9,7 +9,8 @@ summary:
   hi: कीवर्ड, खोज से मेल खाते विज्ञापन, और ऐसा पेज जो वादा निभाए।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: fenrir
 icon: "brand:google_ads"
 
 chapters:
@@ -50,6 +51,7 @@ chapters:
           icon: key
         say:
           - en: Keywords are the searches you want to appear for. Start from the words your customers really use, not the names you use inside the business.
+            say_as: { use: verb }
             hi: कीवर्ड वे खोजें हैं जिन पर आप दिखना चाहते हैं। उन शब्दों से शुरू करें जो आपके ग्राहक सच में इस्तेमाल करते हैं, न कि वे नाम जो आप अंदर इस्तेमाल करते हैं।
           - en: Match types decide how loosely Google reads them. Broad match reaches related searches, phrase match needs your meaning in the search, and exact match keeps to the same meaning or intent.
             hi: मैच टाइप तय करते हैं कि गूगल इन्हें कितनी ढील से पढ़े। ब्रॉड मैच मिलती-जुलती खोजों तक जाता है, फ़्रेज़ मैच में खोज के अंदर आपका मतलब होना चाहिए, और एग्ज़ैक्ट मैच उसी मतलब या इरादे तक रहता है।
@@ -88,6 +90,7 @@ chapters:
           - en: Then the click lands on your website, and this is where many campaigns go wrong. Send people to the page about exactly what the ad promised, not to your home page.
             hi: फिर क्लिक आपकी वेबसाइट पर पहुँचता है, और यहीं कई कैंपेन गड़बड़ा जाते हैं। लोगों को उसी पेज पर भेजें जिसका वादा विज्ञापन ने किया, अपने होम पेज पर नहीं।
           - en: Google's Quality Score looks at three things, expected click-through rate, ad relevance and landing page experience. Use it as a guide to what to fix first.
+            say_as: { use: verb }
             hi: गूगल का क्वालिटी स्कोर तीन चीज़ें देखता है, क्लिक होने की संभावना, विज्ञापन कितना मेल खाता है, और लैंडिंग पेज का अनुभव। इसे इस बात की गाइड मानें कि पहले क्या सुधारना है।
 
   - id: put-to-work
@@ -105,6 +108,7 @@ chapters:
           icon: flame
         say:
           - en: The usual mistakes are easy to avoid. Broad keywords with no negatives, every ad pointing to the home page, and no way of knowing which clicks became leads.
+            say_as: { leads: to-lead }
             hi: आम ग़लतियों से बचना आसान है। बिना नेगेटिव के ब्रॉड कीवर्ड, हर विज्ञापन होम पेज पर, और यह पता ही न होना कि कौन से क्लिक लीड बने।
           - en: Another one is judging an ad after a single day. Give it enough time and enough clicks to really tell you something.
             hi: एक और ग़लती है, एक ही दिन में विज्ञापन पर फ़ैसला कर लेना। उसे इतना समय और इतने क्लिक दें कि वह सच में कुछ बता सके।
@@ -122,6 +126,7 @@ chapters:
           - en: Once a week, open the search terms report, to see what people really typed before they clicked. Add negatives for anything that doesn't fit.
             hi: हफ़्ते में एक बार सर्च टर्म्स रिपोर्ट खोलें, ताकि दिखे कि क्लिक से पहले लोगों ने असल में क्या लिखा था। जो मेल न खाए, उसे नेगेटिव में डालें।
           - en: Then improve your weakest headline, and check what each lead cost. Would you happily pay that again? If so, keep going!
+            say_as: { lead: to-lead }
             hi: फिर अपनी सबसे कमज़ोर हेडलाइन सुधारें, और देखें कि हर लीड कितने की पड़ी। क्या आप ख़ुशी से फिर इतना देंगे? अगर हाँ, तो जारी रखें!
       - id: ads-page
         type: app

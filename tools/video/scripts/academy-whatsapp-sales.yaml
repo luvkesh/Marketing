@@ -9,7 +9,8 @@ summary:
   hi: तेज़ और अपनापन भरे जवाब, साफ़ दाम और भुगतान का आसान तरीका।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: michael
 icon: "brand:whatsapp"
 
 chapters:
@@ -46,6 +47,7 @@ chapters:
           icon: message-quote
         say:
           - en: Speed matters, because people ask more than one business at once. And remember the 24-hour window. After it closes, you can only send a template.
+            say_as: { closes: to-close }
             hi: तेज़ी ज़रूरी है, क्योंकि लोग एक साथ कई बिज़नेस से पूछते हैं। और चौबीस घंटे की विंडो याद रखिए। उसके बंद होने के बाद आप सिर्फ़ टेम्पलेट भेज सकते हैं।
           - en: Answer the question they asked, by name. If you need more, ask one thing at a time, like their dates or how many people are travelling.
             hi: उनका नाम लेकर वही जवाब दीजिए जो उन्होंने पूछा। और जानकारी चाहिए तो एक बार में एक ही बात पूछिए, जैसे उनकी तारीख़ें या कितने लोग सफ़र कर रहे हैं।
@@ -128,6 +130,7 @@ chapters:
           icon: calendar
         say:
           - en: Each day, answer every open chat. Once a week, update your quick replies and prices, and read a few chats that did not turn into bookings. Why did they stop?
+            say_as: { read: present }
             hi: हर दिन, हर खुली चैट का जवाब दीजिए। हफ़्ते में एक बार, अपने क्विक रिप्लाई और दाम अपडेट कीजिए, और कुछ ऐसी चैट पढ़िए जो बुकिंग में नहीं बदलीं। वे क्यों रुक गए?
       - id: try-it
         type: app

@@ -3,10 +3,12 @@
 from functools import cache
 
 from mos.connectors.amazon_ses import AmazonSES
+from mos.connectors.bluesky import BlueskyConnector
 from mos.connectors.discord import DiscordWebhookConnector
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.instagram import Instagram
+from mos.connectors.line import LineConnector
 from mos.connectors.mastodon import MastodonConnector
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
@@ -21,6 +23,8 @@ from mos.connectors.simulated.reviews import twins as review_twins
 from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
 from mos.connectors.simulated.whatsapp import SimulatedWhatsApp
+from mos.connectors.telegram import TelegramConnector
+from mos.connectors.viber import ViberConnector
 
 
 @cache
@@ -34,6 +38,10 @@ def connectors() -> dict[str, Connector]:
         AmazonSES(),
         MastodonConnector(),
         DiscordWebhookConnector(),
+        BlueskyConnector(),
+        TelegramConnector(),
+        ViberConnector(),
+        LineConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

@@ -2,12 +2,14 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, 
 import { Plug } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelTile } from "@/components/channel-logo";
 import { can, roleIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
   directlyConnectable,
   platformLabel,
+  platformLogo,
   providerLabel,
   statusLabel,
   statusTone,
@@ -190,6 +192,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                 {withSignIn.map((c) => (
                   <li key={c.platform} className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <ChannelTile channel={platformLogo(c.platform)} size={24} />
                       <span className="font-medium">{platformLabel(c.platform)}</span>
                       {c.sign_in && !c.connectable ? <Badge>Sign-in not set up</Badge> : null}
                     </div>
@@ -224,7 +227,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   const spec = c.token_sign_in!;
                   return (
                     <li key={c.platform} className="flex flex-col gap-1">
-                      <span className="font-medium">{platformLabel(c.platform)}</span>
+                      <div className="flex items-center gap-2">
+                        <ChannelTile channel={platformLogo(c.platform)} size={24} />
+                        <span className="font-medium">{platformLabel(c.platform)}</span>
+                      </div>
                       <a
                         href={spec.how_to}
                         target="_blank"

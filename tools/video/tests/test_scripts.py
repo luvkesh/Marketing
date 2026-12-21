@@ -244,3 +244,80 @@ def test_card_points_appear_with_their_lines(tmp_path: Path) -> None:
         sp.lines[1].start + 0.1,
         sp.lines[2].start + 0.1,
     ]
+
+
+def test_a_two_way_word_must_name_its_reading(tmp_path: Path) -> None:
+    from mosvideo.script import Line
+    from mosvideo.words import problems
+
+    assert any('"read" can be read two ways' in p for p in problems("Once a week, read three posts.", {}))
+    assert problems("Once a week, read three posts.", {"read": "present"}) == []
+    assert any("not one of" in p for p in problems("I read it.", {"read": "yesterday"}))
+    assert any("does not use it" in p for p in problems("Hello.", {"read": "past"}))
+    # A word spelled out in speak needs no say_as.
+    assert problems("I [read](/ɹˈɛd/) it.", {}) == []
+    line = Line.model_validate(
+        {"en": "It went live, and I read it.", "say_as": {"live": "on-air", "read": "past"}}
+    )
+    assert line.spoken("en") == "It went [live](/lˈIv/), and I [read](/ɹˈɛd/) it."
+    # The check finds it in a script.
+    src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "smoke.yaml"
+    bad.write_text(
+        src.replace(
+            "en: Everything else, your AI team handles.", "en: Read on, your AI team handles the rest."
+        )
+    )
+    assert any('"read" can be read two ways' in p for p in check(bad))
+
+
+def test_the_recorder_reports_bugs_on_screen_and_blank_pictures(tmp_path: Path) -> None:
+    import cv2
+    import numpy as np
+
+    from mosvideo.build import screen_problems
+
+    cv2.imwrite(str(tmp_path / "s0001.png"), np.full((90, 160, 3), 255, np.uint8))
+    rng = np.random.default_rng(1)
+    cv2.imwrite(str(tmp_path / "s0002.png"), rng.integers(0, 255, (90, 160, 3), dtype=np.uint8))
+    rec = {"glitches": [{"scene": "home", "shot": "s0002.png", "what": 'the screen says "NaN"'}]}
+    assert screen_problems(rec, tmp_path) == [
+        'home (s0002.png): the screen says "NaN"',
+        "s0001.png: the picture is blank",
+    ]
+
+
+def test_narrators_vary_and_match_their_hindi_partner() -> None:
+    from mosvideo import voice
+    from mosvideo.script import NARRATOR_NAMES
+
+    assert tuple(sorted(voice.NARRATORS)) == NARRATOR_NAMES
+    picked = {voice.narrator_for(load(p).id) for p in SCRIPTS}
+    assert len(picked) >= 3  # left to the id, videos still vary
+    assert voice.narrator_for("x", "fenrir") == "fenrir"
+    with pytest.raises(ValueError):
+        voice.narrator_for("x", "nobody")
+    for name, v in voice.NARRATORS.items():
+        male = name in ("michael", "fenrir")
+        assert v["hi"].name == ("Arjun" if male else "Kiara"), name
+    calm = voice.voice_for("en", "bella", "calm")
+    upbeat = voice.voice_for("en", "bella", "upbeat")
+    assert calm.speed < upbeat.speed
+    assert voice.key("Hi.", "en", calm) != voice.key("Hi.", "en", upbeat)
+    assert voice.key("Hi.", "en", voice.NARRATORS["bella"]["en"]) != voice.key(
+        "Hi.", "en", voice.NARRATORS["aoede"]["en"]
+    )
+
+
+def test_a_take_must_say_its_line() -> None:
+    from mosvideo.hear import MIN_MATCH, match
+
+    assert (
+        match("Meet AutoGrow X, your AI marketing team!", "Meet Autogrox, your AI marketing team.")
+        >= MIN_MATCH
+    )
+    assert match("Give it 24 hours.", "Give it twenty four hours.") == 1.0
+    assert match("I [read](/ɹˈɛd/) it.", "I read it") == 1.0
+    # A swallowed or wrong word is caught.
+    assert match("Every worry you write down is a post.", "Everywhere you write down is a post.") < MIN_MATCH
+    assert match("Pause the weakest ad, then try one new idea.", "Pause the ad.") < MIN_MATCH

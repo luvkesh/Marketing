@@ -9,7 +9,8 @@ summary:
   hi: टाइटल, थंबनेल और वे पहले तीस सेकंड जो लोगों को देखते रहने पर मजबूर करें।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: heart
 icon: "brand:youtube"
 
 chapters:
@@ -93,6 +94,7 @@ chapters:
           - en: The thumbnail is the picture people see before they click. Most will see it small, on a phone.
             hi: थंबनेल वह तस्वीर है जो लोग क्लिक करने से पहले देखते हैं। ज़्यादातर लोग इसे फ़ोन पर, छोटे आकार में देखेंगे।
           - en: So use one big, clear picture, like a smiling face or the place itself, and a few words at most. Let it add to the title, not repeat it.
+            say_as: { use: verb }
             hi: इसलिए एक बड़ी, साफ़ तस्वीर लीजिए, जैसे मुस्कुराता चेहरा या वही जगह, और बस कुछ शब्द। यह टाइटल को दोहराए नहीं, उसमें कुछ जोड़े।
 
   - id: first-thirty
@@ -155,6 +157,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
         say:
           - en: In AutoGrow X, Studio is where content takes shape. It goes from a brief, to a main version, to a version for each channel.
+            say_as: { content: noun }
             hi: ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ कंटेंट तैयार होता है। पहले ब्रीफ़, फिर मुख्य वर्ज़न, फिर हर चैनल के लिए एक वर्ज़न।
           - en: Every version goes through checks, and nobody approves their own work. You start a brief from an entry on your Calendar.
             hi: हर वर्ज़न की जाँच होती है, और कोई भी अपना काम खुद मंज़ूर नहीं करता। ब्रीफ़ आप अपने कैलेंडर की किसी एंट्री से शुरू करते हैं।

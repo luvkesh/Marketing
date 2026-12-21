@@ -13,7 +13,7 @@ from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
-from mos.connectors.sdk import Ads, SyncWindow
+from mos.connectors.sdk import Ads, SyncWindow, deployment_ready
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
@@ -164,10 +164,13 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             actions=list(p.actions),
             unavailable_markets=list(p.unavailable_markets),
             sign_in=p.oauth_provider,
-            connectable=p.simulated
-            or p.deployment_access
-            or p.token_sign_in is not None
-            or p.oauth_provider in deps.apps,
+            connectable=(
+                p.simulated
+                or p.deployment_access
+                or p.token_sign_in is not None
+                or p.oauth_provider in deps.apps
+            )
+            and deployment_ready(c),
             web_vitals=p.web_vitals is not None,
             page_numbers=p.page_numbers is not None,
             ads=_ads_out(p.ads),
@@ -183,7 +186,8 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
                 how_to=p.token_sign_in.how_to,
             ),
         )
-        for p in (c.profile for c in connectors.connectors().values())
+        for c in connectors.connectors().values()
+        for p in (c.profile,)
     ]
 
 

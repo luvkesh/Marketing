@@ -86,20 +86,59 @@ const CHECK_LABEL: Record<string, string> = {
   brand_fit: "Suits the brand's position",
 };
 
+/** The QA team's reviewers, in the order they read a draft. */
+export const QA_TEAM = ["d5.brand_guardian", "d5.content_critic"] as const;
+export const CONTENT_CRITIC = "d5.content_critic";
+
 export function checkLabel(check: { check: string; verdict?: string | null }): string {
-  if (check.verdict) return "AI brand review";
+  if (check.verdict) return check.check === CONTENT_CRITIC ? "AI content review" : "AI brand review";
   return CHECK_LABEL[check.check] ?? check.check.replaceAll("_", " ");
 }
 
-type Review = { stage: string; created_at: string };
+type Review = { stage: string; created_at: string; checks?: readonly { check: string }[] };
 
-/** The newest deterministic review and the newest AI review (stage `final`), which together
- * decide whether a version can be approved; the rest is history. Reviews come newest first. */
-export function currentReviews<T extends Review>(reviews: readonly T[]): { checks?: T; ai?: T; older: T[] } {
+/** Which agent wrote an AI review. */
+const reviewerOf = (r: Review) => r.checks?.[0]?.check ?? "ai";
+
+/** The newest deterministic review and the newest AI review of each reviewer on the QA team
+ * (stage `final`), which together decide whether a version can be approved; the rest is
+ * history. Reviews come newest first; `ai` is the newest AI review, `team` one per reviewer,
+ * in the team's order. */
+export function currentReviews<T extends Review>(reviews: readonly T[]): { checks?: T; ai?: T; team: T[]; older: T[] } {
   const checks = reviews.find((r) => r.stage !== "final");
+  const newest = new Map<string, T>();
+  for (const r of reviews) if (r.stage === "final" && !newest.has(reviewerOf(r))) newest.set(reviewerOf(r), r);
+  const order = (key: string) => {
+    const i = (QA_TEAM as readonly string[]).indexOf(key);
+    return i < 0 ? QA_TEAM.length : i;
+  };
+  const team = [...newest.values()].sort((a, b) => order(reviewerOf(a)) - order(reviewerOf(b)));
   const ai = reviews.find((r) => r.stage === "final");
-  return { checks, ai, older: reviews.filter((r) => r !== checks && r !== ai) };
+  return { checks, ai, team, older: reviews.filter((r) => r !== checks && !team.includes(r)) };
 }
+
+/** What the content critic's score means, in plain words. */
+export function scoreWords(score: number): string {
+  if (score >= 90) return "Ready to publish";
+  if (score >= 75) return "Good, needs polish";
+  return "Needs work";
+}
+
+/** What a content critic's issue is about, in plain words. */
+export const LENS_LABEL: Record<string, string> = {
+  clarity: "Clear to read",
+  grammar_spelling: "Spelling and grammar",
+  hook: "The opening",
+  call_to_action: "What to do next",
+  platform_fit: "Fits the channel",
+  audience_fit: "Speaks to your customers",
+  brand_voice: "Sounds like you",
+  consistency: "Parts agree",
+  read_aloud: "Said aloud right",
+  accessibility: "Easy for everyone",
+  visual: "Pictures fit",
+  other: "Other",
+};
 
 /** The fields of a main version, in the words the editor uses. */
 const VERSION_FIELD: Record<string, string> = {
@@ -140,8 +179,8 @@ export function checkFieldLabel(field: string): string {
  * `passed` when they did, `pending` before any check ran.
  */
 export function qaStanding(reviews: readonly (Review & { outcome: string })[]): "pending" | "passed" | "failed" {
-  const { checks, ai } = currentReviews(reviews);
-  if (checks?.outcome === "failed" || ai?.outcome === "failed") return "failed";
+  const { checks, team } = currentReviews(reviews);
+  if (checks?.outcome === "failed" || team.some((r) => r.outcome === "failed")) return "failed";
   return checks?.outcome === "passed" ? "passed" : "pending";
 }
 

@@ -1,0 +1,246 @@
+format: 1
+id: setup-ai-controls
+kind: explainer
+title:
+  en: Decide how much your AI team does
+  hi: तय करें कि आपकी AI टीम कितना करे
+summary:
+  en: Set your AI team's permissions, pause everything with one button, and add rules that every action must pass.
+  hi: अपनी AI टीम की अनुमतियाँ तय करें, एक बटन से सब कुछ रोकें, और ऐसे नियम जोड़ें जिनसे हर काम को गुज़रना हो।
+languages: [en, hi]
+fixture: demo-business
+narrator: fenrir
+music: calm
+icon: shield-check
+
+chapters:
+  - id: intro
+    title: { en: "You stay in charge", hi: "नियंत्रण आपके पास" }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: "Your AI team works inside your limits", hi: "आपकी AI टीम आपकी सीमाओं में काम करती है" }
+          points:
+            - { en: "AI permissions say how much it does alone", hi: "AI अनुमतियाँ बताती हैं कि वह अकेले कितना करे", line: 1 }
+            - { en: "One button pauses everything", hi: "एक बटन से सब कुछ रुक जाता है", line: 2 }
+            - { en: "Rules every action must pass", hi: "नियम जिनसे हर काम को गुज़रना होता है", line: 3 }
+          icon: shield-check
+        say:
+          - en: Your AI team can do a lot on its own, but you decide how much!
+            hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं!
+            speak: { hi: "आपकी एआई टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं!" }
+          - en: First, AI permissions say how much it does alone.
+            hi: पहला, AI अनुमतियाँ बताती हैं कि यह अकेले कितना करे।
+            speak: { hi: "पहला, एआई अनुमतियाँ बताती हैं कि यह अकेले कितना करे।" }
+          - en: One button pauses everything.
+            hi: एक बटन सब कुछ रोक देता है।
+          - en: And your own rules are checks that every action must pass. In this video, you'll set up all three.
+            hi: और आपके अपने नियम ऐसी जाँचें हैं जिन पर हर काम को खरा उतरना होता है। इस वीडियो में, आप ये तीनों सेट करेंगे।
+
+  - id: permissions
+    title: { en: "AI permissions", hi: "AI अनुमतियाँ" }
+    scenes:
+      - id: right-now
+        type: app
+        route: /autonomy
+        setup:
+          # Changing permissions asks for the second factor. The recording confirms it first,
+          # off camera, because the stack's stand-in confirmation page is not the real one.
+          - { do: goto, route: "//auth/dev?step_up=1&returnTo=%2F" }
+          - { do: type, target: { label: Authentication code }, text: "246810" }
+          - { do: click, target: { role: button, name: Confirm, exact: true } }
+          - { do: goto, route: /autonomy }
+        caption: { en: "AI controls, then AI permissions", hi: "AI कंट्रोल, फिर AI अनुमतियाँ" }
+        say:
+          - en: Open AI controls in the menu, and then AI permissions.
+            hi: मेन्यू में “AI कंट्रोल” खोलें, और फिर “AI अनुमतियाँ”।
+            speak: { hi: "मेन्यू में “एआई कंट्रोल” खोलें, और फिर “एआई अनुमतियाँ”।" }
+          - en: At the top, you see where things stand right now. A new business starts at Suggest only. Your AI team suggests, and you do the rest.
+            hi: ऊपर, आप देखते हैं कि अभी क्या स्थिति है। नया व्यवसाय “सिर्फ़ सुझाव” से शुरू होता है। आपकी AI टीम सुझाव देती है, और बाकी आप करते हैं।
+            speak: { hi: "ऊपर, आप देखते हैं कि अभी क्या स्थिति है। नया व्यवसाय “सिर्फ़ सुझाव” से शुरू होता है। आपकी एआई टीम सुझाव देती है, और बाकी आप करते हैं।" }
+          - en: Below it is the list that always asks you first, whatever the level. Connecting or disconnecting an account, and changing these permissions.
+            hi: उसके नीचे वह सूची है जो हमेशा पहले आपसे पूछती है, चाहे स्तर कुछ भी हो। खाता जोड़ना या हटाना, और इन अनुमतियों को बदलना।
+        steps:
+          - { do: zoom, target: { role: region, name: Right now }, scale: 1.4, line: 1 }
+          - { do: ring, target: { role: list, name: Always asks you first }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: levels
+        type: app
+        caption: { en: "Five levels", hi: "पाँच स्तर" }
+        say:
+          - en: Under Change it, there are five levels, from careful to free.
+            hi: “इसे बदलें” में, पाँच स्तर हैं, सावधानी से लेकर आज़ादी तक।
+          - en: Prepare for you means it gets each job ready, and you start it.
+            hi: “आपके लिए तैयार करें” का मतलब है कि यह हर काम तैयार करती है, और आप उसे शुरू करते हैं।
+          - en: Ask first means it goes ahead once someone on your team says yes.
+            hi: “पहले पूछें” का मतलब है कि यह तब आगे बढ़ती है जब आपकी टीम में कोई हाँ कहे।
+          - en: Routine work alone lets everyday work run by itself.
+            hi: “रोज़ का काम अकेले” रोज़मर्रा के काम को अपने आप चलने देता है।
+          - en: And Act within limits works on its own, inside your rules and budgets.
+            hi: और “सीमाओं के भीतर काम” अपने आप काम करता है, आपके नियमों और बजट के भीतर।
+          - en: Let's choose Ask first, for this brand.
+            hi: चलिए इस ब्रांड के लिए “पहले पूछें” चुनते हैं।
+        steps:
+          - { do: scroll, target: { role: region, name: Change it } }
+          - { do: zoom, target: { role: radiogroup, name: "How much may your AI team do on its own?" }, scale: 1.25, line: 0 }
+          - { do: hover, target: { text: Prepare for you, exact: true }, line: 1 }
+          - { do: ring, target: { text: Prepare for you, exact: true }, line: 1 }
+          - { do: hover, target: { text: Ask first, exact: true }, line: 2 }
+          - { do: ring, target: { text: Ask first, exact: true }, line: 2 }
+          - { do: hover, target: { text: Routine work alone, exact: true }, line: 3 }
+          - { do: ring, target: { text: Routine work alone, exact: true }, line: 3 }
+          - { do: hover, target: { text: Act within limits, exact: true }, line: 4 }
+          - { do: ring, target: { text: Act within limits, exact: true }, line: 4 }
+          - { do: click, target: { text: Ask first, exact: true }, line: 5 }
+          - { do: zoom, scale: 1 }
+      - id: scope
+        type: app
+        caption: { en: "For one brand or all", hi: "एक ब्रांड के लिए या सभी के लिए" }
+        say:
+          - en: Under For, choose this brand, or all your brands.
+            hi: “किसके लिए” में, यह ब्रांड चुनें, या अपने सभी ब्रांड।
+          - en: Want a different level for one kind of work? Only for some work lets you pick a department, a channel, or one kind of action.
+            hi: किसी एक तरह के काम के लिए अलग स्तर चाहिए? “सिर्फ़ कुछ काम के लिए” से आप कोई विभाग, कोई चैनल, या एक तरह का काम चुन सकते हैं।
+          - en: For anything public, or to do with money, the most careful setting that applies always wins.
+            hi: किसी भी सार्वजनिक चीज़ के लिए, या पैसे से जुड़े काम के लिए, लागू होने वाली सबसे सावधान सेटिंग ही हमेशा मान्य होती है।
+        steps:
+          - { do: ring, target: { role: radiogroup, name: For, exact: true }, line: 0 }
+          - { do: ring, target: { role: button, name: "Only for some work (optional)" }, line: 1 }
+      - id: preview
+        type: app
+        caption: { en: "See what changes before you save", hi: "सहेजने से पहले देखें कि क्या बदलेगा" }
+        say:
+          - en: Now press See what changes. Nothing is saved yet.
+            hi: अब “देखें क्या बदलेगा” दबाएँ। अभी कुछ भी सहेजा नहीं गया है।
+          - en: For each kind of work, you see the level it has now, the level it will have, and exactly which actions that covers.
+            hi: हर तरह के काम के लिए, आप देखते हैं कि अभी उसका स्तर क्या है, आगे क्या होगा, और ठीक-ठीक कौन से काम इसमें आते हैं।
+          - en: Type the reason you're changing it.
+            hi: वह वजह लिखें जिससे आप इसे बदल रहे हैं।
+          - en: Then tick the box to say you understand, and press Save, Ask first.
+            hi: "फिर बॉक्स पर टिक करके बताएँ कि आप समझते हैं, और “सहेजें: पहले पूछें” दबाएँ।"
+          - en: Saving asks you to confirm it's you, with your second step. And from now on, your AI team goes ahead once someone says yes.
+            hi: सहेजते समय आपसे दूसरे चरण से पुष्टि करवाई जाती है कि यह आप ही हैं। और अब से, आपकी AI टीम तब आगे बढ़ती है जब कोई हाँ कहे।
+            speak: { hi: "सहेजते समय आपसे दूसरे चरण से पुष्टि करवाई जाती है कि यह आप ही हैं। और अब से, आपकी एआई टीम तब आगे बढ़ती है जब कोई हाँ कहे।" }
+        steps:
+          - { do: click, target: { role: button, name: See what changes }, line: 0 }
+          - { do: scroll, y: -3000 }
+          - { do: zoom, target: { css: ".mos-liquid:has-text('Check, then save')" }, scale: 1.2, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { label: "Why the change?" } }
+          - { do: type, target: { label: "Why the change?" }, text: "Ready for the AI to ask us first.", line: 2 }
+          - { do: click, target: { text: "I understand: less checking by a person." }, line: 3 }
+          - { do: click, target: { role: button, name: "Save: Ask first" }, line: 3 }
+          - { do: scroll, y: -3000 }
+          - { do: ring, target: { role: region, name: Right now }, line: 4 }
+
+  - id: pause
+    title: { en: "The pause button", hi: "पॉज़ बटन" }
+    scenes:
+      - id: pause-brand
+        type: app
+        route: /pauses
+        caption: { en: "One button stops everything new", hi: "एक बटन, और कुछ भी नया नहीं जाता" }
+        say:
+          - en: Something not right? Open Pause. One button stops anything new from going out. Posts, replies, messages, ads and budget changes.
+            hi: कुछ ठीक नहीं लग रहा? “पॉज़” खोलें। एक बटन से कुछ भी नया बाहर जाना रुक जाता है। पोस्ट, जवाब, संदेश, विज्ञापन और बजट के बदलाव।
+          - en: Write a reason, and press Pause brand. Other brands carry on.
+            hi: एक कारण लिखें, और “ब्रांड रोकें” दबाएँ। बाकी ब्रांड चलते रहते हैं।
+          - en: You can also pause the ad campaigns running on the ad platforms, with the tick box above the button.
+            hi: बटन के ऊपर वाले टिक बॉक्स से, आप विज्ञापन प्लेटफ़ॉर्म पर चल रहे विज्ञापन अभियान भी रोक सकते हैं।
+        steps:
+          - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.4, line: 1 }
+          - { do: type, target: { label: Reason, nth: 0 }, text: Checking our prices before the sale., line: 1 }
+          - { do: ring, target: { role: checkbox, name: Also pause the ad campaigns, nth: 0 }, line: 2 }
+          - { do: click, target: { role: button, name: Pause brand }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: pause-active
+        type: app
+        caption: { en: "Lifting a pause needs your sign-in code", hi: "पॉज़ हटाने के लिए आपका साइन-इन कोड चाहिए" }
+        say:
+          - en: Now it's under Active pauses, with who paused it, when and why. Nothing new starts there from now on.
+            hi: अब यह “सक्रिय पॉज़” में है, किसने रोका, कब और क्यों, के साथ। अब से वहाँ कुछ भी नया शुरू नहीं होता।
+          - en: Lifting it needs your sign-in code, so nobody lifts it by accident.
+            hi: इसे हटाने के लिए आपका साइन-इन कोड चाहिए, ताकि कोई गलती से इसे न हटा दे।
+          - en: And in an emergency, anyone in the team can stop everything from the emergency stop page. Bookmark it!
+            hi: और किसी आपात स्थिति में, टीम का कोई भी व्यक्ति आपातकालीन स्टॉप पेज से सब कुछ रोक सकता है। इसे बुकमार्क कर लें!
+        steps:
+          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.4, line: 0 }
+          - { do: ring, target: { role: button, name: Lift this pause }, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { role: link, name: emergency stop }, line: 2 }
+
+  - id: rules
+    title: { en: "Your own rules", hi: "आपके अपने नियम" }
+    scenes:
+      - id: add-rule
+        type: app
+        route: /policies?add=1
+        setup:
+          - { do: wait, ms: 1200 }
+        caption: { en: "A check every action must pass", hi: "एक जाँच जिससे हर काम को गुज़रना होता है" }
+        say:
+          - en: Last, your rules. Open Rules. A rule is a check that every outside action must pass, whoever asks.
+            hi: आख़िर में, आपके नियम। “नियम” खोलें। नियम एक जाँच है जिससे हर बाहरी काम को गुज़रना होता है, चाहे कोई भी कहे।
+          - en: Choose what it checks. Certain words, a cost above an amount, the time of day, or a number in the action.
+            hi: चुनें कि यह क्या जाँचे। कुछ ख़ास शब्द, किसी रक़म से ज़्यादा लागत, दिन का समय, या काम में कोई संख्या।
+          - en: Let's make sure no post ever promises what you can't keep. Choose Content mentions certain words, and press Next.
+            hi: चलिए पक्का करते हैं कि कोई भी पोस्ट ऐसा वादा न करे जो आप निभा न सकें। “सामग्री में कुछ ख़ास शब्द” चुनें, और “आगे” दबाएँ।
+            say_as: { content: noun }
+        steps:
+          - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.3, line: 1 }
+          - { do: click, target: { text: Content mentions certain words, exact: true }, line: 2 }
+          - { do: click, target: { role: button, name: Next }, line: 2 }
+          - { do: wait, ms: 1200 }
+      - id: rule-words
+        type: app
+        caption: { en: "Start on a trial run", hi: "ट्रायल रन से शुरू करें" }
+        say:
+          - en: Describe what the rule protects, and list the words. Guaranteed, cheapest, best price.
+            hi: बताएँ कि यह नियम किस चीज़ की रक्षा करता है, और शब्दों की सूची दें। गारंटीड, सबसे सस्ता, सबसे अच्छी क़ीमत।
+          - en: When it matches, it can block the action, or ask a person to approve it.
+            hi: मेल होने पर, यह काम को रोक सकता है, या किसी व्यक्ति से मंज़ूरी माँग सकता है।
+          - en: Start on a trial run. You'll see what the rule would have done, before it ever blocks anything.
+            hi: ट्रायल रन से शुरू करें। किसी चीज़ को रोकने से पहले, आप देखेंगे कि यह नियम क्या करता।
+        steps:
+          - { do: type, target: { label: Description }, text: Never promise what we can't keep, line: 0 }
+          - { do: type, target: { label: Words or phrases }, text: "guaranteed, cheapest, best price", line: 0 }
+          - { do: ring, target: { label: When it matches }, line: 1 }
+          - { do: ring, target: { label: Mode }, line: 2 }
+      - id: rule-review
+        type: app
+        caption: { en: "Read the rule in plain words", hi: "नियम को आसान शब्दों में पढ़ें" }
+        say:
+          - en: Press Review, and read the rule in plain words before anything is saved.
+            hi: “समीक्षा करें” दबाएँ, और कुछ भी सहेजने से पहले नियम को आसान शब्दों में पढ़ें।
+            say_as: { read: present }
+          - en: Then press Save rule. Every change saves a new version of your rules, so each decision shows which version it used.
+            hi: फिर “नियम सहेजें” दबाएँ। हर बदलाव आपके नियमों का नया संस्करण सहेजता है, ताकि हर फ़ैसला दिखाए कि उसने कौन सा संस्करण इस्तेमाल किया।
+            say_as: { used: verb }
+        steps:
+          - { do: click, target: { role: button, name: Review }, line: 0 }
+          - { do: zoom, target: { css: ".mos-liquid:has-text('Review: Never promise')" }, scale: 1.3, line: 0 }
+          - { do: click, target: { role: button, name: Save rule }, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { role: region, name: Current rules }, line: 1 }
+
+  - id: wrap-up
+    title: { en: "Good to know", hi: "जानने लायक बातें" }
+    scenes:
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: "Every action passes three checks", hi: "हर काम तीन जाँचों से गुज़रता है" }
+          points:
+            - { en: "Is anything paused?", hi: "क्या कुछ रुका हुआ है?" }
+            - { en: "Does its permission allow it?", hi: "क्या इसकी अनुमति इसकी इजाज़त देती है?" }
+            - { en: "Does it pass your rules?", hi: "क्या यह आपके नियमों पर खरा उतरता है?" }
+          icon: badge-check
+        say:
+          - en: So before anything goes out, it's checked three ways. Is anything paused?
+            hi: तो कुछ भी बाहर जाने से पहले, उसे तीन तरह से जाँचा जाता है। क्या कुछ रुका हुआ है?
+          - en: Does its permission allow it?
+            hi: क्या इसकी अनुमति इसकी इजाज़त देती है?
+          - en: And does it pass your rules? These checks are plain code, never the AI's own judgement. That's how you stay in charge!
+            hi: और क्या यह आपके नियमों पर खरा उतरता है? ये जाँचें सीधा कोड हैं, कभी AI का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!
+            speak: { hi: "और क्या यह आपके नियमों पर खरा उतरता है? ये जाँचें सीधा कोड हैं, कभी एआई का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!" }

@@ -61,6 +61,7 @@ from mos.orchestration import (
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
+    qa_team,
     research_question,
     sales_assistant,
     seo_suggestion,
@@ -114,6 +115,8 @@ from mos.orchestration.types import (
     ProfileDraftRunRequest,
     ProfileDraftStep,
     PublicationState,
+    QaTeamRunRequest,
+    QaTeamStep,
     RecoveryRound,
     ReplyState,
     ResearchQuestionRunRequest,
@@ -879,6 +882,40 @@ class DraftNotesActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await draft_notes.fail(session, ctx, request, reason)
+
+
+@dataclass
+class QaTeamActivities:
+    """The QA team run's database steps (qa_team.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="qa_team_prepare")
+    async def prepare(self, request: QaTeamRunRequest) -> QaTeamStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await qa_team.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="qa_team_reviewed")
+    async def reviewed(self, request: QaTeamRunRequest, task_id: UUID) -> QaTeamStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await qa_team.reviewed(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="qa_team_fail")
+    async def fail(self, request: QaTeamRunRequest, reason: str) -> QaTeamStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await qa_team.fail(session, ctx, request, reason)
 
 
 @dataclass

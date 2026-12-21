@@ -1021,6 +1021,14 @@ class TokenConnector(Connector, Protocol):
         ...
 
 
+def deployment_ready(connector: Connector) -> bool:
+    """False when the deployment is not set up for the platform yet (Google Ads until its
+    Cloud project has production access): such a platform is listed but cannot be
+    connected. A connector says so with a ``ready`` property; one without it is always
+    ready."""
+    return bool(getattr(connector, "ready", True))
+
+
 class SignInConnector(Connector, Protocol):
     """A connector reached with a person's sign-in (``profile.oauth_provider`` is set)."""
 

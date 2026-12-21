@@ -5,6 +5,7 @@ const NAMES: Record<string, string> = {
   ga4: "Google Analytics 4",
   search_console: "Google Search Console",
   facebook_pages: "Facebook Pages",
+  google_ads: "Google Ads",
   instagram: "Instagram",
   amazon_ses: "Amazon SES",
   mastodon: "Mastodon",

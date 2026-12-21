@@ -611,3 +611,39 @@ export async function decideTranslation(
   revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
   return { ok: decision === "approve" ? "Approved." : "Sent back." };
 }
+
+/** A person asks the QA team (the Brand Guardian and the content critic) to review a draft. */
+export async function askQaTeam(org: string, brand: string, subject: NoteSubject, version: string): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team/runs", {
+    params: { path: path(org, brand) },
+    body: { subject_type: subject, subject_id: version },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  return { ok: "Your QA team is reviewing it." };
+}
+
+/**
+ * Turns what an AI review found into notes on the draft; with `ai`, the AI writer then
+ * makes the changes in a new version, which the QA team reviews again.
+ */
+export async function fixQaFindings(
+  org: string,
+  brand: string,
+  subject: NoteSubject,
+  version: string,
+  review: string,
+  ai: boolean,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes", {
+    params: { path: { ...path(org, brand), review_id: review } },
+    body: { ai },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(versionPage(org, brand, subject, version));
+  if (ai) return { ok: "The AI writer is making the fixes. Your QA team reviews the new version next." };
+  const added = result.data.note_ids.length;
+  return { ok: added ? `${added} ${added === 1 ? "note" : "notes"} added.` : "These are already in the notes." };
+}

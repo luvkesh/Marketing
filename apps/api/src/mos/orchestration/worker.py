@@ -80,6 +80,7 @@ from mos.orchestration.activities import (
     ProfileDraftActivities,
     PublishActivities,
     PublishCheckActivities,
+    QaTeamActivities,
     RecoveryActivities,
     ReleaseActivities,
     ReplyActivities,
@@ -143,6 +144,7 @@ from mos.orchestration.workflows import (
     ProfileDraftWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
+    QaTeamWorkflow,
     RecoveryWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -229,6 +231,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         note_edits = DraftNotesActivities(deps.maker)
+        qa_teams = QaTeamActivities(deps.maker)
         translations = TranslationDraftActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
@@ -278,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
             DraftNotesWorkflow,
+            QaTeamWorkflow,
             TranslationDraftWorkflow,
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
@@ -358,6 +362,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             note_edits.prepare,
             note_edits.record,
             note_edits.fail,
+            qa_teams.prepare,
+            qa_teams.reviewed,
+            qa_teams.fail,
             translations.prepare,
             translations.record,
             translations.fail,

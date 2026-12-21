@@ -1,5 +1,39 @@
 # Google Ads API
 
+## Sign-in connector (`connector.py`, 7.2.3 part 1, built 2026-12-21)
+
+A business connects its own Google Ads account with a Google sign-in (scope
+`https://www.googleapis.com/auth/adwords`). `accounts` calls
+`GET https://googleads.googleapis.com/v26/customers:listAccessibleCustomers` (answer
+`resourceNames`, "customers directly accessible by the user authenticating the call") and
+names each with a `customer` query, leaving out manager accounts (`customer.manager`) and
+accounts it cannot read. `sync` (`campaign_spend`) reads the account's currency and each
+campaign's cost, impressions and clicks per day with `googleAds:searchStream`. It is
+read-only: it changes no campaign, and the budget ledger is not fed from it yet.
+
+No developer token is sent. The developer token page says "Developer tokens were sunset on
+September 9, 2026": the header "is optional and ignored by the API servers", and "Your API
+access levels are determined by the Google Cloud project you used to generate your OAuth
+credentials" (Test: test accounts only, a production account answers
+`CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`; Explorer: up to 2,880 operations a day on
+production accounts, automated review; Basic: brand verification, automated review;
+Standard: manual review). The REST auth page still says the header is required for every
+call; the newer policy page is followed. So the platform stays off (listed as not set up, a
+sign-in refused) until `MOS_GOOGLE_ADS_ENABLED=true`, set once the Google sign-in client's
+project has Explorer access or more. The person signs in as a user of the ad account, so no
+`login-customer-id` is sent (needed only when a manager account calls a client account).
+Network errors are raised without their cause, so the access token never reaches a log.
+
+Docs read on 2026-12-21: https://developers.google.com/google-ads/api/docs/api-policy/developer-token,
+https://developers.google.com/google-ads/api/rest/auth,
+https://developers.google.com/google-ads/api/rest/examples, and the v26 protos
+https://github.com/googleapis/googleapis/blob/master/google/ads/googleads/v26/services/customer_service.proto
+(`ListAccessibleCustomers`, `get: "/v26/customers:listAccessibleCustomers"`) and
+https://github.com/googleapis/googleapis/blob/master/google/ads/googleads/v26/resources/customer.proto
+(`descriptive_name`, `manager`).
+
+## Readers and twin (7.2.1)
+
 Backlog 7.2. Built so far (7.2.1): the readers for Google's own payloads (`parse.py`),
 which the simulated Google Ads platform (`mos.connectors.simulated.ads`,
 `simulated_google_ads`) answers with, so the same code reads both. The connector that calls

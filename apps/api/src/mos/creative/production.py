@@ -25,7 +25,7 @@ from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import master, qa
+from mos.creative import master, qa, qa_team
 from mos.creative.models import (
     MAX_PRODUCTION_CYCLES,
     OPEN_PRODUCTION,
@@ -342,15 +342,18 @@ async def record_copy(
 async def record_review(
     session: AsyncSession, ctx: OrgContext, production_id: UUID, execution_id: UUID
 ) -> ContentProduction:
-    """Keeps the Brand Guardian's review of the newest version: passed, the version waits in
-    QA for a person; failed, the cycle failed."""
+    """Keeps a QA team reviewer's review of the newest version (the Brand Guardian's, then
+    the content critic's): passed, the next reviewer reads it, or, after the last, the
+    version waits in QA for a person; failed, the cycle failed."""
     row = await _locked(session, production_id)
     if row.status != "reviewing" or row.master_content_id is None:
         return row
-    review = await qa.record_ai(
+    review = await qa_team.record(
         session, ctx, row.brand_id, "master_content", row.master_content_id, execution_id
     )
     if review.outcome == "passed":
+        if await qa_team.next_reviewer(session, "master_content", row.master_content_id):
+            return row
         return await _close(session, ctx, row, "ready", None)
     return await _failed_cycle(session, ctx, row, problems_of(review))
 
@@ -358,8 +361,8 @@ async def record_review(
 async def go_without_review(
     session: AsyncSession, ctx: OrgContext, production_id: UUID, why: str
 ) -> ContentProduction:
-    """No Brand Guardian could review the version: it waits in QA for a person, who decides
-    without an AI review."""
+    """No reviewer could review the version (none active, or the one asked gave no
+    answer): it waits in QA for a person, who decides without that review."""
     row = await _locked(session, production_id)
     if row.status != "reviewing":
         return row

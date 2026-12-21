@@ -166,6 +166,11 @@ async def test_a_failing_ai_review_blocks_approval_until_one_passes(
             "excerpt": "the best  APP ever",
             "severity": "major",
             "suggestion": "Say what the app does instead",
+            # Only the content critic's findings carry these (backlog Q.1).
+            "lens": None,
+            "problem": None,
+            "replacement": None,
+            "advice": None,
         }
     ]
     # The checks passed, but the AI review did not: a person cannot approve yet, even after

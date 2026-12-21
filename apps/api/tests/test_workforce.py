@@ -103,7 +103,7 @@ async def test_the_hierarchy_has_the_cmo_and_every_department(
     # assistant is there).
     assert by_key["executive_strategy"] == ["d0.assistant"]
     assert by_key["analytics"] == ["d10.data_analyst"]
-    assert by_key["qa_governance"] == ["d5.brand_guardian"]
+    assert by_key["qa_governance"] == ["d5.brand_guardian", "d5.content_critic"]
     analyst = body["departments"][DEPARTMENTS.index("analytics")]["agents"][0]
     assert analyst | {"role": ""} == {
         "id": "d10.data_analyst",

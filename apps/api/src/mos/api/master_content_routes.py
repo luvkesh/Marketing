@@ -15,7 +15,7 @@ from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext, tenant_session
-from mos.creative import auto_posts, claims, draft_notes, own_work, photo_posts
+from mos.creative import auto_posts, claims, draft_notes, own_work, photo_posts, qa_team
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 from mos.website import trend_flow
@@ -208,6 +208,9 @@ async def move_master_content(
             now=datetime.now(UTC),
             self_approve=body.self_approve,
         )
+        if master.status == "in_qa":
+            # The QA team reviews a person's own version (backlog Q.1.3).
+            await qa_team.after_sent_to_qa(session, s.ctx, master)
         if master.status in ("approved", "rejected"):
             # Deciding settles the notes still open on it.
             await draft_notes.close(session, s.ctx, master)

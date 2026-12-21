@@ -298,15 +298,32 @@ async def _newest(
     return outcome
 
 
+async def ai_outcomes(session: AsyncSession, subject_type: str, subject_id: UUID) -> dict[str, str]:
+    """The outcome of the version's newest AI review by each reviewing agent (the QA team:
+    the Brand Guardian, the content critic), by agent id."""
+    column = getattr(QaReview, _SUBJECT_COLUMN[subject_type])
+    rows = await session.execute(
+        select(AgentExecution.agent_id, QaReview.outcome)
+        .join(AgentExecution, AgentExecution.id == QaReview.agent_execution_id)
+        .where(column == subject_id, QaReview.stage == AI_STAGE)
+        .order_by(QaReview.created_at.desc(), QaReview.id.desc())
+    )
+    newest: dict[str, str] = {}
+    for agent_id, outcome in rows:
+        newest.setdefault(agent_id, outcome)
+    return newest
+
+
 async def passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> bool:
-    """Whether the version's newest deterministic review passed and, when it has been
-    reviewed by AI, its newest AI review too."""
+    """Whether the version's newest deterministic review passed and, for every agent that
+    has reviewed it, that agent's newest AI review too."""
     if await _newest(session, subject_type, subject_id, ai=False) != "passed":
         return False
-    return await _newest(session, subject_type, subject_id, ai=True) in (None, "passed")
+    outcomes = await ai_outcomes(session, subject_type, subject_id)
+    return all(outcome == "passed" for outcome in outcomes.values())
 
 
-async def _checks_passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> None:
+async def require_checks_passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> None:
     if subject_type not in AI_SUBJECTS:
         raise ProblemError(422, "no_ai_review", "only master content and adaptations get one")
     if await _newest(session, subject_type, subject_id, ai=False) != "passed":
@@ -322,7 +339,7 @@ async def ai_request(
     (adaptations), the confirmed guidelines, the usable claims it names with their required
     disclosures, and the prohibited terms. Refused unless its QA checks passed."""
     subject = await _subject(session, brand_id, subject_type, subject_id)
-    await _checks_passed(session, subject_type, subject.id)
+    await require_checks_passed(session, subject_type, subject.id)
     m = await material(session, subject)
     guidelines, banned = await brand_rules(session, brand_id)
     card = await brand_card.load(session, brand_id)
@@ -378,7 +395,7 @@ async def record_ai(
         raise not_found("agent execution")
     if run.status != "succeeded" or run.output_contract != REVIEW_CONTRACT or run.output is None:
         raise ProblemError(422, "not_a_review", "the run gave no brand review")
-    await _checks_passed(session, subject_type, subject.id)
+    await require_checks_passed(session, subject_type, subject.id)
     review = BrandReview.model_validate(run.output)
     texts = _texts(subject)
     outcome = "passed" if review.verdict == "pass" else "failed"

@@ -9,10 +9,12 @@ their tasks.
 2. The copywriter runs as an ``AgentTask`` workflow.
 3. ``written`` keeps its version, which runs the QA checks. When they fail, the copywriter's
    task goes back (``revision_required``) and the next cycle's task carries the version and
-   what failed; when they pass, the Brand Guardian gets the version (``qa.ai_request``).
-4. ``reviewed`` keeps the guardian's verdict as the AI review and moves the copywriter's task
-   as the guardian's run (approved, revision_required or rejected). A failed review starts
-   the next cycle; the third failed cycle escalates to a person.
+   what failed; when they pass, the QA team reads it (``mos.creative.qa_team``): the Brand
+   Guardian, then the content critic, each as its own task, while they are active.
+4. ``reviewed`` keeps each reviewer's verdict as an AI review. A failed review moves the
+   copywriter's task as that reviewer's run (revision_required or rejected) and starts the
+   next cycle; when the last reviewer passes it, the task is approved. The third failed
+   cycle escalates to a person.
 5. The instance ends in ``qa_review`` (people decide on the version) or, when the production
    failed, ``cancelled`` with the reason.
 
@@ -27,15 +29,21 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agent_context import builder
-from mos.agents.contracts import BrandReview, CopyBrief, CopyClaim, CopyFact, CopyRequest
+from mos.agents.contracts import CopyBrief, CopyClaim, CopyFact, CopyRequest
 from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
 from mos.audience.models import AudienceSegment
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import claims, qa
+from mos.creative import claims, qa_team
 from mos.creative import production as svc
-from mos.creative.models import OPEN_PRODUCTION, ContentBrief, ContentProduction, MasterContent
+from mos.creative.models import (
+    OPEN_PRODUCTION,
+    ContentBrief,
+    ContentProduction,
+    MasterContent,
+    QaReview,
+)
 from mos.objectives.models import BusinessObjective
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import ContentProductionRunRequest, ContentProductionStep
@@ -47,12 +55,13 @@ from mos.workflow.models import Task, WorkflowInstance
 
 DEFINITION_KEY: Final = "content_production"
 DEFINITION_VERSION: Final = 1
-GUARDIAN: Final = "d5.brand_guardian"
+GUARDIAN: Final = qa_team.GUARDIAN
 NO_WRITER: Final = (
     "The copywriter has no active version yet: it needs a passing evaluation before it can write."
 )
 NO_INPUT: Final = "What the copywriter needs does not fit its input contract."
 NO_GUARDIAN: Final = "No Brand Guardian could review the version: a person decides without it."
+NO_REVIEWER: Final = "No AI reviewer could read the version: a person decides without it."
 MAX_FACTS: Final = 50
 
 
@@ -275,20 +284,7 @@ async def written(
         )
 
     if row.status == "reviewing" and row.master_content_id is not None:
-        try:
-            asked = await qa.ai_request(
-                session, row.brand_id, "master_content", row.master_content_id
-            )
-            guardian = await _assigned(
-                session, ctx, instance, f"review-{row.cycles}", GUARDIAN, asked
-            )
-        except (ValueError, InputContractError):
-            # No active Brand Guardian, or the version does not fit its input.
-            row = await svc.go_without_review(session, ctx, row.id, NO_GUARDIAN)
-            return await _end(session, ctx, row)
-        return ContentProductionStep(
-            next="review", task_id=guardian.id, status=row.status, cycles=row.cycles
-        )
+        return await _review_next(session, ctx, instance, row)
 
     version = (
         None
@@ -301,28 +297,68 @@ async def written(
     return await _end(session, ctx, row)
 
 
+async def _review_next(
+    session: AsyncSession, ctx: OrgContext, instance: WorkflowInstance, row: ContentProduction
+) -> ContentProductionStep:
+    """The QA team's next reviewer of the newest version, as a task; with none left (or none
+    that can read it), the version waits in QA for a person."""
+    version_id = row.master_content_id
+    assert version_id is not None  # noqa: S101 (reviewing names its version)
+    reviewer = await qa_team.next_reviewer(session, "master_content", version_id)
+    if reviewer is None:
+        row = await svc.go_without_review(session, ctx, row.id, NO_GUARDIAN)
+        return await _end(session, ctx, row)
+    try:
+        asked = await qa_team.request_for(
+            session, row.brand_id, "master_content", version_id, reviewer
+        )
+        task = await _assigned(
+            session, ctx, instance, qa_team.task_key(reviewer, row.cycles), reviewer, asked
+        )
+    except ValueError as problem:  # InputContractError is one too
+        # No active version of the reviewer, or the version does not fit its input.
+        missing = not isinstance(problem, InputContractError) and reviewer == GUARDIAN
+        row = await svc.go_without_review(
+            session, ctx, row.id, NO_GUARDIAN if missing else NO_REVIEWER
+        )
+        return await _end(session, ctx, row)
+    return ContentProductionStep(
+        next="review", task_id=task.id, status=row.status, cycles=row.cycles
+    )
+
+
 async def _verdict(
-    session: AsyncSession, writer_run: UUID | None, reviewed: AgentExecution, review: BrandReview
+    session: AsyncSession,
+    writer_run: UUID | None,
+    reviewed: AgentExecution,
+    review: QaReview,
+    *,
+    last: bool,
 ) -> None:
     """Moves the copywriter's task as the reviewing agent, never the writer, so the state
-    history shows who decided (as in the weekly review)."""
+    history shows who decided (as in the weekly review): sent back when the review failed,
+    approved when the last reviewer passed it."""
     drafted = None if writer_run is None else await session.get(AgentExecution, writer_run)
     if drafted is None or drafted.task_id is None:
         return
     task = await session.get(Task, drafted.task_id, with_for_update=True)
     if task is None or task.state != "qa_review":
         return
+    if review.outcome == "passed" and not last:
+        return
     reviewer = OrgContext(org_id=task.organization_id, actor_type="agent", actor_id=reviewed.id)
-    problems = "; ".join(f"{i.severity}: {i.rule}" for i in review.issues)
-    match review.verdict:
-        case "pass":
+    check = review.checks[0] if review.checks else {}
+    problems = "; ".join(f"{f.get('severity')}: {f.get('rule')}" for f in check.get("findings", []))
+    who = "Content review" if reviewed.agent_id == qa_team.CRITIC else "Brand review"
+    match check.get("verdict"):
+        case "pass" if review.outcome == "passed":
             await workflow.transition(session, reviewer, task, "approved")
-        case "revise":
-            why = workflow.Evidence(reason=f"Brand review: {problems}"[:500])
-            await workflow.transition(session, reviewer, task, "revision_required", why)
         case "reject":
-            why = workflow.Evidence(reason=f"Brand review rejected it: {problems}"[:500])
+            why = workflow.Evidence(reason=f"{who} rejected it: {problems}"[:500])
             await workflow.transition(session, reviewer, task, "rejected", why)
+        case _:
+            why = workflow.Evidence(reason=f"{who}: {problems or 'not good enough yet'}"[:500])
+            await workflow.transition(session, reviewer, task, "revision_required", why)
 
 
 async def reviewed(
@@ -331,7 +367,7 @@ async def reviewed(
     request: ContentProductionRunRequest,
     task_id: UUID,
 ) -> ContentProductionStep:
-    """Keeps the guardian's verdict and says what runs next."""
+    """Keeps a QA team reviewer's verdict and says what runs next."""
     row = await _row(session, request.production_id)
     if row.status != "reviewing" or row.master_content_id is None:
         return _done(row)
@@ -341,13 +377,17 @@ async def reviewed(
         raise not_found("task")
     run = await _output(session, task.id)
     if run is None:
-        why = f"{NO_GUARDIAN} {task.state_reason or ''}".strip()
+        why = f"{NO_REVIEWER} {task.state_reason or ''}".strip()
         row = await svc.go_without_review(session, ctx, row.id, why)
         return await _end(session, ctx, row)
     version = await session.get(MasterContent, row.master_content_id)
     row = await svc.record_review(session, ctx, row.id, run.id)
-    review = BrandReview.model_validate(run.output)
-    await _verdict(session, None if version is None else version.agent_execution_id, run, review)
+    review = await session.scalar(select(QaReview).where(QaReview.agent_execution_id == run.id))
+    if review is not None:
+        writer = None if version is None else version.agent_execution_id
+        await _verdict(session, writer, run, review, last=row.status != "reviewing")
+    if row.status == "reviewing":
+        return await _review_next(session, ctx, instance, row)
     if row.status == "writing":
         return await _write(session, ctx, instance, row)
     return await _end(session, ctx, row)

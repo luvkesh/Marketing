@@ -7178,6 +7178,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fix Qa Findings
+         * @description Turns findings of an AI review into notes on the version, in the asking person's name
+         *     (``creative.write`` or ``content.approve``): a suggested change where the exact words
+         *     are known, else a comment. With ``ai`` (``creative.write``), the version goes back to
+         *     draft when it is in QA and the AI note editor handles every open note; its new version
+         *     is reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409
+         *     ``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.
+         */
+        post: operations["fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Qa Team
+         * @description The QA team's reviewers in the order they read a version, and which are on.
+         */
+        get: operations["get_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Qa Team Runs
+         * @description The QA team's runs on the version, newest first (at most 5).
+         */
+        get: operations["list_qa_team_runs_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_get"];
+        put?: never;
+        /**
+         * Ask Qa Team
+         * @description A person who may write or approve asks the QA team to review a draft version (in
+         *     draft or in QA): the checks run again, then each active reviewer reads it and its
+         *     verdict is kept as an AI review. An open run on the version is returned as it is. 409
+         *     ``qa_team_unavailable`` (no reviewer is active) or ``version_closed``.
+         */
+        post: operations["ask_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages": {
         parameters: {
             query?: never;
@@ -19604,6 +19676,44 @@ export interface components {
             /** Why */
             why: string;
         };
+        /** FixesIn */
+        FixesIn: {
+            /**
+             * Ai
+             * @description Also have the AI note editor handle every open note now.
+             * @default false
+             */
+            ai: boolean;
+            /**
+             * Findings
+             * @description Positions of the findings; all when left out.
+             */
+            findings?: number[] | null;
+        };
+        /** FixesOut */
+        FixesOut: {
+            /**
+             * Note Ids
+             * @description The notes added (one already open is not).
+             */
+            note_ids: string[];
+            /**
+             * Note Run Id
+             * @description The AI note editor's run, when asked.
+             */
+            note_run_id: string | null;
+            /**
+             * Subject Id
+             * Format: uuid
+             * @description The version the notes are on.
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+        };
         /** FloorOut */
         FloorOut: {
             /** Expected */
@@ -25007,11 +25117,28 @@ export interface components {
             confidence?: ("low" | "medium" | "high") | null;
             /** Findings */
             findings: components["schemas"]["QaFindingOut"][];
+            /** Made By */
+            made_by?: ("ai_team" | "person") | null;
             /**
              * Outcome
              * @enum {string}
              */
             outcome: "passed" | "failed";
+            /**
+             * Score
+             * @description Content critic only: out of 100.
+             */
+            score?: number | null;
+            /**
+             * Strengths
+             * @description Content critic only.
+             */
+            strengths?: string[];
+            /**
+             * Strictness
+             * @description Content critic only: strict on the AI team's work, moderate on a person's.
+             */
+            strictness?: ("strict" | "moderate") | null;
             /**
              * Verdict
              * @description AI review only.
@@ -25022,6 +25149,11 @@ export interface components {
         };
         /** QaFindingOut */
         QaFindingOut: {
+            /**
+             * Advice
+             * @description Content critic only: how to improve, with no exact words.
+             */
+            advice?: string | null;
             /** Excerpt */
             excerpt: string | null;
             /**
@@ -25029,6 +25161,21 @@ export interface components {
              * @description The field, e.g. "body" or "claim_ids[0]".
              */
             field: string;
+            /**
+             * Lens
+             * @description Content critic only: what the issue is about (clarity, hook...).
+             */
+            lens?: string | null;
+            /**
+             * Problem
+             * @description Content critic only.
+             */
+            problem?: string | null;
+            /**
+             * Replacement
+             * @description Content critic only: the text to put in place of ``excerpt`` (one click).
+             */
+            replacement?: string | null;
             /** Rule */
             rule: string;
             /**
@@ -25101,6 +25248,85 @@ export interface components {
              * @enum {string}
              */
             subject_type: "content_brief" | "master_content" | "channel_adaptation";
+        };
+        /** QaReviewerOut */
+        QaReviewerOut: {
+            /**
+             * Active
+             * @description Whether it reviews now (it needs a passing evaluation).
+             */
+            active: boolean;
+            /** Agent Id */
+            agent_id: string;
+        };
+        /** QaTeamOut */
+        QaTeamOut: {
+            /** Reviewers */
+            reviewers: components["schemas"]["QaReviewerOut"][];
+            /**
+             * Strict Score
+             * @description The score the AI team's work needs to pass.
+             */
+            strict_score: number;
+        };
+        /** QaTeamRunIn */
+        QaTeamRunIn: {
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+        };
+        /** QaTeamRunOut */
+        QaTeamRunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Outcome
+             * @description "checks": "passed" | "failed", and per reviewer {"outcome", "review_id" or "why"}.
+             */
+            outcome: {
+                [key: string]: unknown;
+            };
+            /** Reason */
+            reason: string | null;
+            /** Reviewers */
+            reviewers: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "working" | "done" | "failed";
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "master_content" | "channel_adaptation";
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "asked" | "sent_to_qa" | "ai_notes";
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
         };
         /** QueryPageOpportunityIn */
         QueryPageOpportunityIn: {
@@ -48793,6 +49019,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QaReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaTeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_qa_team_runs_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_get: {
+        parameters: {
+            query: {
+                subject_type: "master_content" | "channel_adaptation";
+                subject_id: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaTeamRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QaTeamRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaTeamRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -10,8 +10,9 @@ agents their tasks.
 2. The social writer runs as an ``AgentTask`` workflow, adapting every format still to
    write in one run.
 3. ``written`` keeps its adaptations, which run the QA checks. Each one that passed them goes
-   to the Brand Guardian, one task at a time (``qa.ai_request``); ``reviewed`` keeps each
-   verdict as the AI review.
+   to the QA team (``mos.creative.qa_team``), one task at a time: the Brand Guardian, then
+   the content critic, while they are active; ``reviewed`` keeps each verdict as an AI
+   review, and a failed one sends the format back to the writer.
 4. When a cycle ends with formats still to write, the social writer's task goes back
    (``revision_required``) and the next cycle's task carries only those formats, with their
    earlier text and what failed; the third cycle escalates to a person. A cycle where every
@@ -36,7 +37,7 @@ from mos.audience.models import AudienceSegment
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import adaptation_production as svc
-from mos.creative import adaptations, claims, formats, qa
+from mos.creative import adaptations, claims, formats, qa_team
 from mos.creative.models import (
     OPEN_PRODUCTION,
     AdaptationProduction,
@@ -51,14 +52,16 @@ from mos.workflow.models import Task, WorkflowInstance
 
 DEFINITION_KEY: Final = "adaptation_production"
 DEFINITION_VERSION: Final = 1
-GUARDIAN: Final = "d5.brand_guardian"
+GUARDIAN: Final = qa_team.GUARDIAN
 NO_WRITER: Final = (
     "The social writer has no active version yet: it needs a passing evaluation before it can"
     " write."
 )
 NO_INPUT: Final = "What the social writer needs does not fit its input contract."
 NO_GUARDIAN: Final = "No Brand Guardian could review the adaptation: a person decides without it."
-REVIEW_PREFIX: Final = "review-"
+NO_REVIEWER: Final = "No AI reviewer could read the adaptation: a person decides without it."
+# Task keys of the QA team's reviewers (qa_team.task_key).
+REVIEW_PREFIXES: Final = ("review-", "critique-")
 
 
 def _done(row: AdaptationProduction) -> AdaptationProductionStep:
@@ -252,17 +255,29 @@ async def _next(
         if target is None:
             break
         adaptation_id = UUID(target["adaptation_id"])
-        try:
-            asked = await qa.ai_request(session, row.brand_id, "channel_adaptation", adaptation_id)
-            guardian = await _assigned(
-                session, ctx, instance, f"{REVIEW_PREFIX}{adaptation_id}", GUARDIAN, asked
-            )
-        except (ValueError, InputContractError):
-            # No active Brand Guardian, or the adaptation does not fit its input.
+        agent_id = await qa_team.next_reviewer(session, "channel_adaptation", adaptation_id)
+        if agent_id is None:
+            # No active reviewer.
             row = await svc.go_without_review(session, ctx, row.id, adaptation_id, NO_GUARDIAN)
             continue
+        try:
+            asked = await qa_team.request_for(
+                session, row.brand_id, "channel_adaptation", adaptation_id, agent_id
+            )
+            task = await _assigned(
+                session, ctx, instance, qa_team.task_key(agent_id, adaptation_id), agent_id, asked
+            )
+        except InputContractError:
+            # The adaptation does not fit the reviewer's input.
+            row = await svc.go_without_review(session, ctx, row.id, adaptation_id, NO_REVIEWER)
+            continue
+        except ValueError:
+            # The reviewer has no active version.
+            why = NO_GUARDIAN if agent_id == GUARDIAN else NO_REVIEWER
+            row = await svc.go_without_review(session, ctx, row.id, adaptation_id, why)
+            continue
         return AdaptationProductionStep(
-            next="review", task_id=guardian.id, status=row.status, cycles=row.cycles
+            next="review", task_id=task.id, status=row.status, cycles=row.cycles
         )
     await _cycle_ended(session, ctx, instance, row, reviewer)
     if row.status == "writing":
@@ -342,12 +357,13 @@ async def reviewed(
         return _done(row)
     instance = await _instance(session, row)
     task = await session.get(Task, task_id)
-    if instance is None or task is None or not task.key.startswith(REVIEW_PREFIX):
+    prefix = next((p for p in REVIEW_PREFIXES if task and task.key.startswith(p)), None)
+    if instance is None or task is None or prefix is None:
         raise not_found("task")
-    adaptation_id = UUID(task.key.removeprefix(REVIEW_PREFIX))
+    adaptation_id = UUID(task.key.removeprefix(prefix))
     run = await _output(session, task.id)
     if run is None:
-        why = f"{NO_GUARDIAN} {task.state_reason or ''}".strip()
+        why = f"{NO_REVIEWER} {task.state_reason or ''}".strip()
         row = await svc.go_without_review(session, ctx, row.id, adaptation_id, why)
     else:
         row = await svc.record_review(session, ctx, row.id, adaptation_id, run.id)

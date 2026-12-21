@@ -1119,11 +1119,86 @@ class AssistantReply(_Contract):
     source_refs: list[str] = Field(default_factory=list, max_length=20)
 
 
+# --- d5.content_critic (backlog Q.1) ---------------------------------------------------------
+
+# What a critic's issue is about: the craft of the piece, beside the Brand Guardian's rules.
+CriticLens = Literal[
+    "clarity",
+    "grammar_spelling",
+    "hook",
+    "call_to_action",
+    "platform_fit",
+    "audience_fit",
+    "brand_voice",
+    "consistency",
+    "read_aloud",
+    "accessibility",
+    "visual",
+    "other",
+]
+
+
+class CriticRequest(_Contract):
+    """One draft for the content critic: its fields, what it is for and who made it.
+    ``strictness`` comes from code (strict for the AI team's work, moderate for a person's);
+    ``two_readings`` lists words of the draft a voice can say two ways, found by code."""
+
+    brand_name: str = Field(max_length=200)
+    # BCP 47, e.g. en-IN.
+    language: str = Field(max_length=20)
+    # What the draft is: "master content", or the channel format, e.g. "instagram reel".
+    content: str = Field(max_length=80)
+    made_by: Literal["ai_team", "person"]
+    strictness: Literal["strict", "moderate"]
+    fields: list[NoteField] = Field(min_length=1, max_length=60)
+    # The only source of figures, prices and promises.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+    guidelines: list[str] = Field(default_factory=list, max_length=100)
+    # The brand's look and feel and what it avoids, when the brand has said.
+    brand_look: str | None = Field(default=None, max_length=600)
+    avoid: list[str] = Field(default_factory=list, max_length=30)
+    audience: str | None = Field(default=None, max_length=1_000)
+    objective: str | None = Field(default=None, max_length=200)
+    # What each picture or video shown with the text is, as its file describes it.
+    media: list[str] = Field(default_factory=list, max_length=10)
+    # The text will be spoken (a voice-over or a script), so how each word is said matters.
+    read_aloud: bool = False
+    two_readings: list[str] = Field(default_factory=list, max_length=30)
+
+
+class CriticIssue(_Contract):
+    """One shortcoming and how to fix it. With ``quote`` (the exact words, in ``field``
+    once), ``replacement`` is the text to put in their place, which a person can apply in
+    one click; without, the issue is about the piece as a whole."""
+
+    severity: Literal["blocking", "major", "minor"]
+    lens: CriticLens
+    field: str | None = Field(default=None, max_length=60)
+    quote: str | None = Field(default=None, max_length=2_000)
+    replacement: str | None = Field(default=None, max_length=20_000)
+    problem: str = Field(min_length=1, max_length=500)
+    # How to make it better, in a sentence, when there are no exact words to replace.
+    advice: str | None = Field(default=None, max_length=500)
+
+
+class CriticReview(_Contract):
+    """The critic's verdict, a score out of 100, what works and what to fix. Whether the
+    draft passes is decided in code from these (mos.creative.qa.critic_passed)."""
+
+    verdict: Literal["pass", "revise", "reject"]
+    score: int = Field(ge=0, le=100)
+    strengths: list[str] = Field(default_factory=list, max_length=5)
+    issues: list[CriticIssue] = Field(default_factory=list, max_length=20)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
     "brand_guardian.request@1": BrandReviewRequest,
     "brand_guardian.review@1": BrandReview,
+    "qa.critic_request@1": CriticRequest,
+    "qa.critic_review@1": CriticReview,
     "cmo.planning_request@1": PlanningRequest,
     "cmo.task_graph@1": TaskGraphProposal,
     "cmo.monthly_plan_request@1": MonthlyPlanRequest,

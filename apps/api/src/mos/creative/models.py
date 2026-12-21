@@ -922,3 +922,63 @@ class DraftNoteRun(IdMixin, TimestampMixin, Base):
     outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     reason: Mapped[str | None] = mapped_column(Text)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+QA_TEAM_RUN_STATUSES = (
+    "requested",  # asked; the workflow has not started
+    "working",  # the checks ran; the reviewers are reading the version
+    "done",  # every reviewer that could read it has (outcome); nothing changed
+    "failed",  # the workflow could not go on (reason)
+)
+OPEN_QA_TEAM_RUN = ("requested", "working")
+QA_TEAM_TRIGGERS = ("asked", "sent_to_qa", "ai_notes")
+
+
+class QaTeamRun(IdMixin, TimestampMixin, Base):
+    """One review of a draft version by the QA team (backlog Q.1.3): the checks run again,
+    then each reviewing agent named in ``reviewers`` (the Brand Guardian, the content
+    critic) reads it in turn and its verdict is kept as an AI review of the version. A
+    person asks, or it starts by itself when a person sends their own version to QA or the
+    AI changes one for its notes. It never changes or decides on the version. One open per
+    version."""
+
+    __tablename__ = "qa_team_run"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        CheckConstraint(_in("subject_type", NOTE_SUBJECTS), name="subject_valid"),
+        CheckConstraint(_in("status", QA_TEAM_RUN_STATUSES), name="status_valid"),
+        CheckConstraint(_in("trigger", QA_TEAM_TRIGGERS), name="trigger_valid"),
+        CheckConstraint(
+            "(status IN ('done', 'failed')) = (finished_at IS NOT NULL)", name="finished_has_time"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_says_why"),
+        CheckConstraint("jsonb_typeof(outcome) = 'object'", name="outcome_by_reviewer"),
+        CheckConstraint("cardinality(reviewers) >= 1", name="has_reviewers"),
+        Index(
+            "uq_qa_team_run_open",
+            "version_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'working')"),
+        ),
+        Index("ix_qa_team_run_version", "version_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    subject_type: Mapped[str] = mapped_column(String(20))
+    # The version reviewed (master content or adaptation; no FK across the two).
+    version_id: Mapped[UUID]
+    # The reviewing agents, in the order they read it.
+    reviewers: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
+    # Why it was asked: a person asked, a person sent their own version to QA, or the AI
+    # changed the version for its notes.
+    trigger: Mapped[str] = mapped_column(String(12))
+    status: Mapped[str] = mapped_column(String(12), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    # {agent id: {"outcome": "passed" | "failed" | "skipped", "review_id": ..., "why": ...}}
+    # and "checks": "passed" | "failed".
+    outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    reason: Mapped[str | None] = mapped_column(Text)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

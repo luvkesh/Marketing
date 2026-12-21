@@ -277,7 +277,7 @@ export const CHECK_ART: Record<string, ArtName> = {
 
 /** A check's picture: the AI review shows sparkles; an unknown check shows a tick list. */
 export function checkArt(check: { check: string; verdict?: string | null }): ArtName {
-  if (check.verdict) return "sparkles";
+  if (check.verdict) return check.check === "d5.content_critic" ? "notebook-pen" : "sparkles";
   return CHECK_ART[check.check] ?? "list-checks";
 }
 

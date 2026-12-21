@@ -8,6 +8,7 @@ import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
+import { qaTeamOf } from "@/lib/qa-team";
 import { MODE_DONE, MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
@@ -166,6 +167,7 @@ export default async function AdaptationPage({
   const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
   const canWrite = WRITER_ROLES.includes(role);
   const canApprove = REVIEWER_ROLES.includes(role);
+  const qaTeam = await qaTeamOf(client, org, brand, "channel_adaptation", adaptation.id);
   const noting = (adaptation.status === "draft" || adaptation.status === "in_qa") && (canWrite || canApprove);
   const standing = qaStanding(reviews);
   const badge = versionBadge(adaptation.status, standing);
@@ -377,7 +379,21 @@ export default async function AdaptationPage({
               canApprove={canApprove}
             />
           ) : null}
-          <QaPanel reviews={reviews} timeZone={brandRow.timezone} />
+          <QaPanel
+            reviews={reviews}
+            timeZone={brandRow.timezone}
+            run={qaTeam.run}
+            teamOn={qaTeam.teamOn}
+            where={{
+              org,
+              brand,
+              subject: "channel_adaptation",
+              version: adaptation.id,
+              open: adaptation.status === "draft" || adaptation.status === "in_qa",
+              canWrite,
+              canAsk: canWrite || canApprove,
+            }}
+          />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

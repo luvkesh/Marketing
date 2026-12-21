@@ -680,6 +680,33 @@ class DraftNotesReport(BaseModel):
     reason: str | None = None
 
 
+class QaTeamRunRequest(BaseModel):
+    """Have the QA team review one draft version (``QaTeam``, Q.1.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"qa-team:{self.run_id}"
+
+
+class QaTeamStep(BaseModel):
+    """What runs next: a reviewer's task, or nothing."""
+
+    next: Literal["review", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class QaTeamReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class TranslationDraftRequest(BaseModel):
     """Have the translator draft one language version (``TranslationDraft``, L.4)."""
 

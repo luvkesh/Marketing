@@ -5,12 +5,14 @@
    version (it needs a passing evaluation first) the ask fails at once, saying so.
 2. The agent runs as an ``AgentTask`` workflow.
 3. ``record`` keeps its answers (``mos.creative.note_runs.record_answer``): the changes as
-   one new version in the run's name, sent for checks, and its replies on the notes. The
+   one new version in the run's name, sent for checks, and its replies on the notes; the
+   QA team then reviews the new version (``mos.creative.qa_team.after_notes``). The
    instance ends in ``qa_review``, or ``cancelled`` with the reason when the ask failed.
 
 Every step is idempotent: Temporal may run an activity again after it committed.
 """
 
+from contextlib import suppress
 from typing import Final
 from uuid import UUID
 
@@ -21,7 +23,7 @@ from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import note_runs
+from mos.creative import note_runs, qa_team
 from mos.creative.models import OPEN_NOTE_RUN, DraftNoteRun
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import DraftNotesRunRequest, DraftNotesStep
@@ -140,6 +142,10 @@ async def record(
         why = task.state_reason or NO_ANSWER
         return await _fail(session, ctx, row, f"The AI could not handle the notes. {why}")
     row = await note_runs.record_answer(session, ctx, row.id, execution.id)
+    # The QA team reviews the version the AI wrote (backlog Q.1.3); when the version moved
+    # on meanwhile, people decide on it as it is.
+    with suppress(ProblemError):
+        await qa_team.after_notes(session, ctx, row)
     return await _end(session, ctx, row)
 
 

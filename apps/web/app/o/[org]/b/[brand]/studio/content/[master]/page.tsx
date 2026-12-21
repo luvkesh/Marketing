@@ -7,6 +7,7 @@ import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
+import { qaTeamOf } from "@/lib/qa-team";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
@@ -61,6 +62,7 @@ export default async function MasterContentPage({
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canWrite = WRITER_ROLES.includes(role);
   const canApprove = REVIEWER_ROLES.includes(role);
+  const qaTeam = await qaTeamOf(client, org, brand, "master_content", master.id);
   const notes = noted.notes;
   const noting = (master.status === "draft" || master.status === "in_qa") && (canWrite || canApprove);
   const openNotes = notes.filter((n) => n.status === "open").length;
@@ -251,7 +253,21 @@ export default async function MasterContentPage({
               </Link>
             ) : null}
           </Card>
-          <QaPanel reviews={reviews} timeZone={await brandTimeZone(org, brand)} />
+          <QaPanel
+            reviews={reviews}
+            timeZone={await brandTimeZone(org, brand)}
+            run={qaTeam.run}
+            teamOn={qaTeam.teamOn}
+            where={{
+              org,
+              brand,
+              subject: "master_content",
+              version: master.id,
+              open: master.status === "draft" || master.status === "in_qa",
+              canWrite,
+              canAsk: canWrite || canApprove,
+            }}
+          />
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>

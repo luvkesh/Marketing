@@ -56,6 +56,7 @@ const AGENT_DOES: Record<string, string> = {
     "Writes the main version of each piece in your brand's voice, using only your approved statements and confirmed facts.",
   "d4.social_writer": "Reshapes the main version for each channel, within that channel's limits, without adding new promises.",
   "d5.brand_guardian": "Checks every draft against your brand guidelines and approved statements before anyone approves it.",
+  "d5.content_critic": "Reads every draft like a demanding editor: spelling, the opening line, the call to action, fit for the channel, and words a voice could say wrong. Says exactly how to make it better.",
   "d5.community_writer":
     "Drafts a helpful reply to a community thread, saying plainly that it comes from your brand. A person approves and posts it.",
   "d7.seo_strategist":
@@ -78,6 +79,7 @@ const AGENT_ART: Record<string, ArtName> = {
   "d4.copywriter": "notebook-pen",
   "d4.social_writer": "megaphone",
   "d5.brand_guardian": "shield-check",
+  "d5.content_critic": "notebook-pen",
   "d5.community_writer": "messages-square",
   "d7.seo_strategist": "globe",
   "d8.media_buyer": "coins",

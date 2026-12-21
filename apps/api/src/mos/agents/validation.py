@@ -91,6 +91,8 @@ from mos.agents.contracts import (
     CalculationSummary,
     CommunityTriage,
     CopyRequest,
+    CriticRequest,
+    CriticReview,
     ExternalReplyDraft,
     ExternalReplyRequest,
     KeywordClusters,
@@ -950,6 +952,39 @@ def _note_answers(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     return issues
 
 
+def _critic_review(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """A pass has no blocking issue; an issue that quotes words names their field and the
+    words are in it exactly once, so a fix lands where it was meant (and can be applied in
+    one click); a replacement changes something, and adds no figure, price or promise that
+    neither the claims nor the draft itself already has."""
+    del read
+    assert isinstance(output, CriticReview)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, CriticRequest)  # noqa: S101
+    texts = {f.name: f.text for f in given.fields}
+    support = [c.text for c in given.claims] + list(texts.values())
+    mentioned = " ".join(support)
+    issues: list[Issue] = []
+    blockers = [i for i, issue in enumerate(output.issues) if issue.severity == "blocking"]
+    if output.verdict == "pass" and blockers:
+        issues.append(Issue("pass_with_blocking_issue", "block", f"issues[{blockers[0]}]", "pass"))
+    fixes: list[tuple[str, str]] = []
+    for i, issue in enumerate(output.issues):
+        path = f"issues[{i}]"
+        if issue.replacement is not None and issue.quote is None:
+            issues.append(Issue("replacement_without_quote", "block", path, issue.field or ""))
+            continue
+        if issue.quote is None:
+            continue
+        if issue.field is None or texts.get(issue.field, "").count(issue.quote) != 1:
+            issues.append(Issue("passage_not_found", "block", path, issue.field or ""))
+        elif issue.replacement is not None:
+            if issue.replacement == issue.quote:
+                issues.append(Issue("nothing_changes", "block", path, issue.field))
+            else:
+                fixes.append((f"{path}.replacement", issue.replacement))
+    return issues + _figure_issues(fixes, support, mentioned)
+
+
 def _same_price(price: prices.Price, other: prices.Price) -> bool:
     """The same amount in a currency both may be in (formatting aside)."""
     return _decimal(price.amount) == _decimal(other.amount) and bool(
@@ -1058,6 +1093,7 @@ CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
+    "qa.critic_review@1": _critic_review,
     "cmo.monthly_plan@1": _monthly_plan,
     "cmo.strategy_draft@1": _strategy,
     "research.findings@1": _research,

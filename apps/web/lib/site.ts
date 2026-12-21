@@ -181,6 +181,13 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * or while you keep control, and that the top level acts on its own, within your limits (the
  * app's own name for that level; what always needs a person still does).
  *
+ * Sixth cut (owner, 2026-12-20: "You get the idea voiceover is still not having the effect.
+ * It's like an excited rhetorical question" and "Later parts of the video are still not
+ * replaced with the newer screens"): the line ends "You get the idea, right?", with the voice
+ * going up on "right?"; every app screen is recorded again from the app as it is now, with the
+ * level tiles on AI permissions, the new calendar, quality checks with an icon each, and on
+ * Results a number that fell going straight to its "Fix a drop" screen.
+ *
  * A warm, lively voice talks over quiet music, and each part's short words are written on
  * the picture, so it also works with the sound off, which is how it starts. `mp4` is the
  * sharp file, `width` by `height`, for wide screens; `small` is a lighter copy for phones,
@@ -203,7 +210,7 @@ export const VIDEO_TOUR = {
   width: 1920,
   height: 1200,
   seconds: 119.375,
-  recorded: "2026-12-20",
+  recorded: "2026-12-21",
   parts: [
     // The problem.
     {
@@ -255,7 +262,7 @@ export const VIDEO_TOUR = {
       start: 30.625,
       title: "And many more.",
       text: "Pictures, short videos and ads, all handled for you.",
-      say: "And there are many more. Pictures, short videos, ads: all handled for you. You get the idea!",
+      say: "And there are many more. Pictures, short videos, ads: all handled for you. You get the idea, right?",
     },
     // Step one: set up.
     {
@@ -310,7 +317,7 @@ export const VIDEO_TOUR = {
     {
       start: 69.375,
       title: "See what changes before you save.",
-      text: "Set a level for each kind of work. A preview comes first.",
+      text: "Tap a level. A preview of every change comes first.",
       say: "Before anything is saved, you see exactly what it will change.",
     },
     {
@@ -348,7 +355,7 @@ export const VIDEO_TOUR = {
     {
       start: 95,
       title: "Every week: look at the numbers.",
-      text: "Your key numbers, and each one over time.",
+      text: "Your key numbers, and a fix for any that drop.",
       say: "And once a week, look at the numbers.",
     },
     {
@@ -359,9 +366,9 @@ export const VIDEO_TOUR = {
     },
     {
       start: 100,
-      title: "Straight from your own accounts.",
-      text: "Every number shows how it was worked out.",
-      say: "They come straight from your own accounts, and every single one shows how it was worked out.",
+      title: "A number dropped? Fix it from here.",
+      text: "See where it fell, and places to start.",
+      say: "And if a number drops, one click shows where it fell, and what you can do about it.",
     },
     // The result.
     { start: 105, title: "So, what do you get?", text: "Here is the result.", say: "So, what do you get?" },

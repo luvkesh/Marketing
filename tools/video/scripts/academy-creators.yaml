@@ -4,6 +4,7 @@ kind: academy
 title:
   en: Work with creators
   hi: क्रिएटर्स के साथ काम करें
+title_speak: { en: "Work with creators!" }  # said plainly, "Work" was heard as "Walk"
 summary:
   en: Pick creators whose followers are your customers, and agree on everything in writing.
   hi: ऐसे क्रिएटर्स चुनें जिनके फ़ॉलोअर्स आपके ग्राहक हैं, और हर बात लिखित में तय करें।

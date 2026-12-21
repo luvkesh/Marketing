@@ -36,7 +36,7 @@ In the repository settings, create two environments:
 
 | Environment | Variables | Secrets |
 |---|---|---|
-| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY` |
+| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `SIGN_IN_PROVIDERS` (e.g. `google,apple,microsoft`: the sign-in buttons, once switched on in WorkOS), `SIGN_IN_MODE` (`hosted`, the default, or `own`: the app's own sign-in screens on the WorkOS API; needs the `WORKOS_API_KEY` secret, and in WorkOS the password reset link set to `https://<domain>/sign-in/reset`), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY` |
 | `staging` | `AWS_DEPLOY_ROLE_ARN` (from step 1), `STAGING_URL` = `https://<host>`; optional `AWS_REGION` | none |
 
 The Claude API key is a **repository** secret, `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, Repository secrets), because the "Live agent evals" workflow uses it too.

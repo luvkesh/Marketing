@@ -27,7 +27,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
-from mos.creative import claims, qa
+from mos.creative import claims, own_work, qa
 from mos.creative.models import ContentBrief, MasterContent
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -248,6 +248,7 @@ async def move(
     target: str,
     note: str | None,
     now: datetime,
+    self_approve: bool = False,
 ) -> MasterContent:
     master = await session.get(MasterContent, master_id, with_for_update=True)
     if master is None or master.brand_id != brand_id:
@@ -267,15 +268,20 @@ async def move(
         master.author_user_id,
         master.submitted_by_id,
     }
+    own = False
     if target in {"approved", "rejected"}:
         if ctx.actor_type != "user":
             raise ProblemError(403, "person_required", "only a person can decide on content")
-        if involved:
-            raise ProblemError(
-                403,
-                "creator_cannot_approve",
-                "the person who wrote this version or sent it to QA cannot decide on it",
-            )
+        # The writer does not decide, except a one-person team's self-approval (ADR-030).
+        own = await own_work.check(
+            session,
+            ctx,
+            brand_id,
+            own=involved,
+            target=target,
+            self_approve=self_approve,
+            refusal="the person who wrote this version or sent it to QA cannot decide on it",
+        )
     if target == "rejected" and note is None:
         raise ProblemError(422, "note_required", "say why the content is rejected")
     if target == "draft" and not involved and note is None:
@@ -329,7 +335,13 @@ async def move(
         EVENTS[target],
         "master_content",
         master.id,
-        {"brand_id": str(brand_id), "version": master.version, "from": current, "note": note},
+        {
+            "brand_id": str(brand_id),
+            "version": master.version,
+            "from": current,
+            "note": note,
+            **({"self_approved": True} if own else {}),
+        },
     )
     if target == "in_qa":
         await qa.review(session, ctx, brand_id, "master_content", master.id)

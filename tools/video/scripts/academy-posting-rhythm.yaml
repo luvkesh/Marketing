@@ -57,10 +57,10 @@ chapters:
         card:
           title: { en: "How often is right?", hi: "कितनी बार सही है?" }
           points:
-            - { en: "Start with what you can make well", hi: "उतना ही, जितना आप अच्छे से बना सकें" }
-            - { en: "Pick one or two main channels", hi: "एक या दो मुख्य चैनल चुनें" }
-            - { en: "Same days each week", hi: "हर हफ़्ते वही दिन" }
-            - { en: "Add more only once it feels easy", hi: "आसान लगने पर ही और जोड़ें" }
+            - { en: "Start with what you can make well", hi: "उतना ही, जितना आप अच्छे से बना सकें", line: 0 }
+            - { en: "Pick one or two main channels", hi: "एक या दो मुख्य चैनल चुनें", line: 0 }
+            - { en: "Same days each week", hi: "हर हफ़्ते वही दिन", line: 1 }
+            - { en: "Add more only once it feels easy", hi: "आसान लगने पर ही और जोड़ें", line: 1 }
           icon: alarm-clock
         say:
           - en: So how often should you post? There's no magic number. Start with what you can make well, on one or two main channels.
@@ -74,10 +74,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "Promising more than you can make", hi: "जितना बना सकें, उससे ज़्यादा का वादा" }
-            - { en: "Posting just to fill a day", hi: "बस दिन भरने के लिए पोस्ट" }
-            - { en: "Forgetting festivals and seasons", hi: "त्योहार और मौसम भूल जाना" }
-            - { en: "Planning only one day ahead", hi: "सिर्फ़ एक दिन आगे की योजना" }
+            - { en: "Promising more than you can make", hi: "जितना बना सकें, उससे ज़्यादा का वादा", line: 0 }
+            - { en: "Posting just to fill a day", hi: "बस दिन भरने के लिए पोस्ट", line: 0 }
+            - { en: "Forgetting festivals and seasons", hi: "त्योहार और मौसम भूल जाना", line: 1 }
+            - { en: "Planning only one day ahead", hi: "सिर्फ़ एक दिन आगे की योजना", line: 1 }
           icon: list-checks
         say:
           - en: Watch out for a few traps. Promising more posts than you can make, or posting something weak just to fill a day.
@@ -95,10 +95,10 @@ chapters:
         card:
           title: { en: "Plan a month in one sitting", hi: "एक बार बैठकर महीने की योजना" }
           points:
-            - { en: "Mark festivals, offers and events", hi: "\"त्योहार, ऑफ़र और इवेंट लिख लें\"" }
-            - { en: "Spread your themes across the weeks", hi: "अपने विषय हफ़्तों में बाँटें" }
-            - { en: "Give every post a goal", hi: "हर पोस्ट को एक लक्ष्य दें" }
-            - { en: "Leave room for what's new", hi: "नई बातों के लिए जगह छोड़ें" }
+            - { en: "Mark festivals, offers and events", hi: "\"त्योहार, ऑफ़र और इवेंट लिख लें\"", line: 0 }
+            - { en: "Spread your themes across the weeks", hi: "अपने विषय हफ़्तों में बाँटें", line: 1 }
+            - { en: "Give every post a goal", hi: "हर पोस्ट को एक लक्ष्य दें", line: 1 }
+            - { en: "Leave room for what's new", hi: "नई बातों के लिए जगह छोड़ें", line: 1 }
           icon: calendar
         say:
           - en: Once a month, sit down with a calendar. First mark the dates that matter, like festivals, offers and events.
@@ -110,9 +110,9 @@ chapters:
         card:
           title: { en: "Make posts in batches", hi: "पोस्ट एक साथ बनाइए" }
           points:
-            - { en: "Make a week's posts in one go", hi: "एक बार में पूरे हफ़्ते की पोस्ट" }
-            - { en: "Write, shoot and edit in blocks", hi: "लिखना, शूट करना और एडिट, एक साथ" }
-            - { en: "Schedule them ahead", hi: "उन्हें पहले से शेड्यूल करें" }
+            - { en: "Make a week's posts in one go", hi: "एक बार में पूरे हफ़्ते की पोस्ट", line: 0 }
+            - { en: "Write, shoot and edit in blocks", hi: "लिखना, शूट करना और एडिट, एक साथ", line: 0 }
+            - { en: "Schedule them ahead", hi: "उन्हें पहले से शेड्यूल करें", line: 1 }
           icon: clipboard-list
         say:
           - en: It also helps to make posts in batches. Set aside one block of time to write, shoot and edit a whole week's posts.

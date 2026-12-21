@@ -41,10 +41,10 @@ chapters:
         card:
           title: { en: Good things to test, hi: टेस्ट करने लायक चीज़ें }
           points:
-            - { en: The headline, hi: हेडलाइन }
-            - { en: The main photo, hi: मुख्य फ़ोटो }
-            - { en: How the price is shown, hi: दाम कैसे दिखाया गया है }
-            - { en: The words on the button, hi: बटन पर लिखे शब्द }
+            - { en: The headline, hi: हेडलाइन, line: 0 }
+            - { en: The main photo, hi: मुख्य फ़ोटो, line: 1 }
+            - { en: How the price is shown, hi: दाम कैसे दिखाया गया है, line: 1 }
+            - { en: The words on the button, hi: बटन पर लिखे शब्द, line: 1 }
           icon: list-checks
         say:
           - en: Change one thing at a time. If you change the headline, the photo and the price together, and the page does better, which one did it?
@@ -79,10 +79,10 @@ chapters:
         card:
           title: { en: Before you call a winner, hi: विजेता घोषित करने से पहले }
           points:
-            - { en: Decide the length before you start, hi: शुरू करने से पहले अवधि तय करें }
-            - { en: "Run whole weeks, weekends differ", hi: "पूरे हफ़्ते चलाएँ, वीकेंड अलग होते हैं" }
-            - { en: Small changes need more visits, hi: छोटे बदलाव के लिए ज़्यादा विज़िट चाहिए }
-            - { en: Don't stop on a good first day, hi: पहले अच्छे दिन पर मत रुकिए }
+            - { en: Decide the length before you start, hi: शुरू करने से पहले अवधि तय करें, line: 1 }
+            - { en: "Run whole weeks, weekends differ", hi: "पूरे हफ़्ते चलाएँ, वीकेंड अलग होते हैं", line: 1 }
+            - { en: Small changes need more visits, hi: छोटे बदलाव के लिए ज़्यादा विज़िट चाहिए, line: 2 }
+            - { en: Don't stop on a good first day, hi: पहले अच्छे दिन पर मत रुकिए, line: 2 }
           icon: hourglass
         say:
           - en: The most common mistake is stopping too early. One version looks ahead after two days, and it's tempting to call it.
@@ -96,9 +96,9 @@ chapters:
         card:
           title: { en: Three ways it can end, hi: नतीजे के तीन रूप }
           points:
-            - { en: "A clear winner: keep it", hi: "साफ़ विजेता: उसे रखिए" }
-            - { en: "No real difference: keep the simpler", hi: "कोई खास फ़र्क नहीं: आसान वाला रखिए" }
-            - { en: "Too few visits: wait or test bolder", hi: "विज़िट कम: रुकिए या बड़ा बदलाव आज़माइए" }
+            - { en: "A clear winner: keep it", hi: "साफ़ विजेता: उसे रखिए", line: 0 }
+            - { en: "No real difference: keep the simpler", hi: "कोई खास फ़र्क नहीं: आसान वाला रखिए", line: 1 }
+            - { en: "Too few visits: wait or test bolder", hi: "विज़िट कम: रुकिए या बड़ा बदलाव आज़माइए", line: 1 }
           icon: target
         say:
           - en: When the time is up, a test usually ends one of three ways. One version clearly wins, and you keep it.
@@ -110,10 +110,10 @@ chapters:
         card:
           title: { en: Then keep the winner, hi: फिर जीतने वाले को रखिए }
           points:
-            - { en: Put the winner on the real page, hi: विजेता को असली पेज पर लगाइए }
-            - { en: Take the test pages down, hi: टेस्ट वाले पेज हटा दीजिए }
-            - { en: Write down what you learned, hi: "जो सीखा, उसे लिख लीजिए" }
-            - { en: Plan the next test, hi: अगला टेस्ट तय कीजिए }
+            - { en: Put the winner on the real page, hi: विजेता को असली पेज पर लगाइए, line: 0 }
+            - { en: Take the test pages down, hi: टेस्ट वाले पेज हटा दीजिए, line: 0 }
+            - { en: Write down what you learned, hi: "जो सीखा, उसे लिख लीजिए", line: 1 }
+            - { en: Plan the next test, hi: अगला टेस्ट तय कीजिए, line: 1 }
           icon: badge-check
         say:
           - en: When the test ends, put the winning version on the real page and take the test pages down, as Google's own guidance asks.

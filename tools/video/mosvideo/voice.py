@@ -58,6 +58,17 @@ VOICES: dict[str, Voice] = {
 
 _kokoro: Any = None
 _g2p: Any = None
+# Words the English dictionary lacks, in its own phonemes (American, like the voice).
+LEXICON = {
+    "enquiries": "ˈɪnkwˌIɹiz",
+    "enquiry": "ˈɪnkwˌIɹi",
+    "copied": "kˈɑpid",
+    "lookalike": "lˈʊkəlˌIk",
+    "shortlist": "ʃˈɔɹtlˌɪst",
+    "offsite": "ˌɔfsˈIt",
+    "munnar": "mʊnˈɑɹ",
+    "alleppey": "əlˈɛpi",
+}
 
 
 def _model() -> Any:
@@ -153,9 +164,13 @@ def _say(text: str, voice: Voice) -> np.ndarray:
 
             _g2p = en.G2P(trf=False, british=False, fallback=None)
         phonemes, tokens = _g2p(text)
+        for t in tokens:
+            if t.phonemes is None and t.text.lower() in LEXICON:
+                t.phonemes = LEXICON[t.text.lower()]
         missing = [t.text for t in tokens if t.phonemes is None]
         if missing:
-            raise ValueError(f"no pronunciation for {missing} in {text!r}")
+            raise ValueError(f"no pronunciation for {missing} in {text!r}: add it to LEXICON")
+        phonemes = "".join((t.phonemes or "") + t.whitespace for t in tokens).strip()
         samples, rate = k.create(phonemes, voice=_style(voice), speed=voice.speed, is_phonemes=True)
     else:
         samples, rate = k.create(text, voice=_style(voice), speed=voice.speed, lang=voice.lang)

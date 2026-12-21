@@ -24,6 +24,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.governance.catalog import ACTION_TYPES
 from mos.governance.models import ActionExecution, ActionRequest, Approval
+from mos.iam import service as iam
 from mos.outbox import service as outbox
 
 APPROVAL_TTL = timedelta(hours=48)
@@ -217,9 +218,16 @@ async def decide(
     approve: bool,
     comment: str | None = None,
     brand_id: UUID | None = None,
+    self_approve: bool = False,
     now: datetime | None = None,
 ) -> Approval:
-    """A person approves or rejects. Repeating the same decision returns it unchanged."""
+    """A person approves or rejects. Repeating the same decision returns it unchanged.
+
+    The person who asked for the action may not decide it (CLAUDE.md constraint 12), except
+    to approve it with ``self_approve`` when no other active member who can see the brand
+    holds the required permission (ADR-030): a one-person team can then approve its own
+    work, and the decision is recorded as self-approved. Rejecting one's own request stays
+    refused; it can be withdrawn instead."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people decide approvals")
     row = await session.get(Approval, approval_id, with_for_update=True)
@@ -233,9 +241,21 @@ async def decide(
         raise forbidden(row.required_permission)
     request = await session.get(ActionRequest, row.action_request_id)
     assert request is not None  # noqa: S101 (foreign key)
-    # Creator is not the final reviewer (CLAUDE.md constraint 12).
-    if request.requester_type == "user" and request.requester_ref == str(ctx.user_id):
-        raise ProblemError(403, "requester_cannot_approve", "you asked for this action")
+    # Creator is not the final reviewer (CLAUDE.md constraint 12), unless nobody else can be.
+    own = is_own(request, ctx.user_id)
+    if own and not (approve and self_approve):
+        raise ProblemError(
+            403,
+            "requester_cannot_approve",
+            "you asked for this action",
+            {"only_approver": not await _someone_else_decides(session, row, ctx.user_id)},
+        )
+    if own and await _someone_else_decides(session, row, ctx.user_id):
+        raise ProblemError(
+            403,
+            "other_approver_exists",
+            "someone else on the team can approve this, so they decide it",
+        )
     wanted = "approved" if approve else "rejected"
     if row.status != "pending":
         if row.status == wanted and row.decided_by == ctx.user_id:
@@ -245,8 +265,44 @@ async def decide(
         raise ProblemError(409, "approval_expired", "this approval expired; it needs a new request")
     if not approve and not (comment and comment.strip()):
         raise ProblemError(422, "validation_failed", "a rejection needs a reason")
-    await _close(session, ctx, row, wanted, comment=comment, decided_by=ctx.user_id, now=now)
+    await _close(
+        session, ctx, row, wanted, comment=comment, decided_by=ctx.user_id, own=own, now=now
+    )
     return row
+
+
+def is_own(request: ActionRequest, user_id: UUID | None) -> bool:
+    """Whether ``user_id`` is the person who asked for the action."""
+    return (
+        user_id is not None
+        and request.requester_type == "user"
+        and request.requester_ref == str(user_id)
+    )
+
+
+def self_approved(row: Approval, request: ActionRequest) -> bool:
+    """Approved by the person who asked for it, which only the one-person exception allows."""
+    return row.status == "approved" and is_own(request, row.decided_by)
+
+
+async def _someone_else_decides(session: AsyncSession, row: Approval, user_id: UUID) -> bool:
+    return await iam.someone_else_holds(
+        session, row.organization_id, row.brand_id, row.required_permission, besides=user_id
+    )
+
+
+async def may_self_approve(
+    session: AsyncSession, ctx: OrgContext, row: Approval, request: ActionRequest
+) -> bool:
+    """Whether the caller may approve this waiting request of their own (ADR-030)."""
+    return (
+        ctx.actor_type == "user"
+        and ctx.user_id is not None
+        and row.status == "pending"
+        and row.required_permission in ctx.permissions
+        and is_own(request, ctx.user_id)
+        and not await _someone_else_decides(session, row, ctx.user_id)
+    )
 
 
 def low_risk(request: ActionRequest) -> bool:
@@ -344,6 +400,7 @@ async def _close(
     *,
     comment: str | None,
     decided_by: UUID | None = None,
+    own: bool = False,
     now: datetime | None = None,
 ) -> None:
     row.status = status
@@ -354,7 +411,13 @@ async def _close(
     if status in ("rejected", "expired"):
         # What a spend held while it waited is free again (backlog 7.1.2).
         await ledger.release(session, row.action_request_id, status, row.decided_at)
-    data = {"action_request_id": str(row.action_request_id), "status": status}
+    data: dict[str, str | bool] = {
+        "action_request_id": str(row.action_request_id),
+        "status": status,
+    }
+    if own:
+        # The one-person exception to constraint 12 (ADR-030): kept visible in the history.
+        data["self_approved"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
     await outbox.emit(
         session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id

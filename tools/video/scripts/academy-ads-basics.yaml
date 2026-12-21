@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: "An ad is rented attention", hi: "विज्ञापन यानी किराये का ध्यान" }
           points:
-            - { en: "You pay to be shown to chosen people", hi: "चुने हुए लोगों तक पहुँचने के पैसे" }
-            - { en: "Per click or per thousand views", hi: "हर क्लिक या हर हज़ार बार दिखने पर" }
-            - { en: "Each spot is won in a quick auction", hi: "हर जगह एक छोटी नीलामी में मिलती है" }
-            - { en: "You set budget, audience and bid", hi: "बजट, ऑडियंस और बोली आप तय करते हैं" }
+            - { en: "You pay to be shown to chosen people", hi: "चुने हुए लोगों तक पहुँचने के पैसे", line: 0 }
+            - { en: "Per click or per thousand views", hi: "हर क्लिक या हर हज़ार बार दिखने पर", line: 1 }
+            - { en: "Each spot is won in a quick auction", hi: "हर जगह एक छोटी नीलामी में मिलती है", line: 2 }
+            - { en: "You set budget, audience and bid", hi: "बजट, ऑडियंस और बोली आप तय करते हैं", line: 2 }
           icon: coins
         say:
           - en: Paid ads are a simple trade. You pay a platform, such as Google or Meta, to put your message in front of the people you choose.
@@ -42,10 +42,10 @@ chapters:
         card:
           title: { en: "Budget: how much, at most", hi: "बजट: ज़्यादा से ज़्यादा कितना" }
           points:
-            - { en: "A daily or a total limit", hi: "रोज़ की या पूरी सीमा" }
-            - { en: "Start small while you learn", hi: "सीखते समय छोटे से शुरू करें" }
-            - { en: "Only what you can afford to test", hi: "उतना ही, जितना आज़माने के लिए ठीक हो" }
-            - { en: "Give every campaign an end date", hi: "हर कैंपेन की आख़िरी तारीख़ रखें" }
+            - { en: "A daily or a total limit", hi: "रोज़ की या पूरी सीमा", line: 0 }
+            - { en: "Start small while you learn", hi: "सीखते समय छोटे से शुरू करें", line: 1 }
+            - { en: "Only what you can afford to test", hi: "उतना ही, जितना आज़माने के लिए ठीक हो", line: 1 }
+            - { en: "Give every campaign an end date", hi: "हर कैंपेन की आख़िरी तारीख़ रखें", line: 1 }
           icon: wallet
         say:
           - en: Start with the budget. It's the most you're willing to spend, per day or over the whole campaign.
@@ -57,10 +57,10 @@ chapters:
         card:
           title: { en: "Audience: who sees it", hi: "ऑडियंस: इसे कौन देखेगा" }
           points:
-            - { en: "Place, age and language", hi: "जगह, उम्र और भाषा" }
-            - { en: "Interests, or what people search for", hi: "रुचियाँ, या लोग क्या खोज रहे हैं" }
-            - { en: "People who already know you", hi: "वे लोग जो आपको पहले से जानते हैं" }
-            - { en: "Not too narrow, not too wide", hi: "न बहुत छोटी, न बहुत बड़ी" }
+            - { en: "Place, age and language", hi: "जगह, उम्र और भाषा", line: 0 }
+            - { en: "Interests, or what people search for", hi: "रुचियाँ, या लोग क्या खोज रहे हैं", line: 0 }
+            - { en: "People who already know you", hi: "वे लोग जो आपको पहले से जानते हैं", line: 1 }
+            - { en: "Not too narrow, not too wide", hi: "न बहुत छोटी, न बहुत बड़ी", line: 2 }
           icon: users
         say:
           - en: Next is the audience. You can choose people by place, age, language and interests, or by what they're searching for.
@@ -74,10 +74,10 @@ chapters:
         card:
           title: { en: "Bid: what a result is worth", hi: "बोली: एक नतीजा आपके लिए कितने का है" }
           points:
-            - { en: "Let the platform bid for your goal", hi: "प्लेटफ़ॉर्म को आपके लक्ष्य के लिए बोली लगाने दें" }
-            - { en: "Or set a cap per click or per lead", hi: "या हर क्लिक या लीड पर सीमा रखें" }
-            - { en: "Know what a customer is worth first", hi: "पहले जानें कि एक ग्राहक कितने का है" }
-            - { en: "A useful ad matters, not just the bid", hi: "सिर्फ़ बोली नहीं, काम का विज्ञापन भी ज़रूरी" }
+            - { en: "Let the platform bid for your goal", hi: "प्लेटफ़ॉर्म को आपके लक्ष्य के लिए बोली लगाने दें", line: 0 }
+            - { en: "Or set a cap per click or per lead", hi: "या हर क्लिक या लीड पर सीमा रखें", line: 0 }
+            - { en: "Know what a customer is worth first", hi: "पहले जानें कि एक ग्राहक कितने का है", line: 1 }
+            - { en: "A useful ad matters, not just the bid", hi: "सिर्फ़ बोली नहीं, काम का विज्ञापन भी ज़रूरी", line: 2 }
           icon: target
         say:
           - en: Then there's the bid. Most small businesses let the platform bid automatically for a goal, such as leads or sales, and add a cap if they want one.
@@ -95,10 +95,10 @@ chapters:
         card:
           title: { en: "Keep ads safe", hi: "विज्ञापन सुरक्षित रखें" }
           points:
-            - { en: "One goal and one measure per campaign", hi: "हर कैंपेन का एक लक्ष्य और एक पैमाना" }
-            - { en: "Give a new ad a few days", hi: "नए विज्ञापन को कुछ दिन दें" }
-            - { en: "Change one thing at a time", hi: "एक बार में एक ही बदलाव" }
-            - { en: "Stop what does not pay back", hi: "जो पैसा वापस न लाए, उसे रोकें" }
+            - { en: "One goal and one measure per campaign", hi: "हर कैंपेन का एक लक्ष्य और एक पैमाना", line: 0 }
+            - { en: "Give a new ad a few days", hi: "नए विज्ञापन को कुछ दिन दें", line: 1 }
+            - { en: "Change one thing at a time", hi: "एक बार में एक ही बदलाव", line: 1 }
+            - { en: "Stop what does not pay back", hi: "जो पैसा वापस न लाए, उसे रोकें", line: 1 }
           icon: shield-check
         say:
           - en: Here's how to keep ads safe. Give each campaign one goal, and one number that tells you whether it's working.
@@ -112,10 +112,10 @@ chapters:
         card:
           title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
           points:
-            - { en: "Check spend against your budget", hi: "ख़र्च को बजट से मिलाएँ" }
-            - { en: "Look at the cost of each lead or sale", hi: "हर लीड या बिक्री की लागत देखें" }
-            - { en: "Pause the weakest ad", hi: "सबसे कमज़ोर विज्ञापन रोकें" }
-            - { en: "Try one new idea", hi: "एक नया आइडिया आज़माएँ" }
+            - { en: "Check spend against your budget", hi: "ख़र्च को बजट से मिलाएँ", line: 0 }
+            - { en: "Look at the cost of each lead or sale", hi: "हर लीड या बिक्री की लागत देखें", line: 0 }
+            - { en: "Pause the weakest ad", hi: "सबसे कमज़ोर विज्ञापन रोकें", line: 1 }
+            - { en: "Try one new idea", hi: "एक नया आइडिया आज़माएँ", line: 1 }
           icon: list-checks
         say:
           - en: Once a week, sit down for a few minutes. Check what you spent against your budget, and what each lead or sale cost you.

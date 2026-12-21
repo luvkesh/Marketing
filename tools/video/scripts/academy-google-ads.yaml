@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: "Ads for people who search", hi: "खोजने वालों के लिए विज्ञापन" }
           points:
-            - { en: "People type what they want", hi: "लोग वही लिखते हैं जो उन्हें चाहिए" }
-            - { en: "Your ad shows beside the results", hi: "आपका विज्ञापन नतीजों के साथ दिखता है" }
-            - { en: "On search you usually pay per click", hi: "सर्च पर आमतौर पर हर क्लिक के पैसे" }
-            - { en: "The need is already there", hi: "ज़रूरत पहले से मौजूद है" }
+            - { en: "People type what they want", hi: "लोग वही लिखते हैं जो उन्हें चाहिए", line: 0 }
+            - { en: "Your ad shows beside the results", hi: "आपका विज्ञापन नतीजों के साथ दिखता है", line: 1 }
+            - { en: "On search you usually pay per click", hi: "सर्च पर आमतौर पर हर क्लिक के पैसे", line: 2 }
+            - { en: "The need is already there", hi: "ज़रूरत पहले से मौजूद है", line: 2 }
           icon: search
         say:
           - en: Google Ads works differently from most advertising. You don't interrupt anyone, because the person has already told Google what they want.
@@ -42,11 +42,11 @@ chapters:
         card:
           title: { en: "Keywords: the searches you want", hi: "कीवर्ड: वे खोजें जिन पर आप दिखना चाहते हैं" }
           points:
-            - { en: "Use your customers' words", hi: "ग्राहकों के अपने शब्द इस्तेमाल करें" }
-            - { en: "Broad match: related searches", hi: "Broad match: मिलती-जुलती खोजें" }
-            - { en: "Phrase match: includes your meaning", hi: "Phrase match: जिनमें आपका मतलब शामिल हो" }
-            - { en: "Exact match: same meaning or intent", hi: "Exact match: वही मतलब या इरादा" }
-            - { en: "Negative keywords block the wrong ones", hi: "Negative keywords ग़लत खोजें रोकते हैं" }
+            - { en: "Use your customers' words", hi: "ग्राहकों के अपने शब्द इस्तेमाल करें", line: 0 }
+            - { en: "Broad match: related searches", hi: "Broad match: मिलती-जुलती खोजें", line: 1 }
+            - { en: "Phrase match: includes your meaning", hi: "Phrase match: जिनमें आपका मतलब शामिल हो", line: 1 }
+            - { en: "Exact match: same meaning or intent", hi: "Exact match: वही मतलब या इरादा", line: 1 }
+            - { en: "Negative keywords block the wrong ones", hi: "Negative keywords ग़लत खोजें रोकते हैं", line: 2 }
           icon: key
         say:
           - en: Keywords are the searches you want to appear for. Start from the words your customers really use, not the names you use inside the business.
@@ -64,10 +64,10 @@ chapters:
         card:
           title: { en: "An ad that matches the search", hi: "खोज से मेल खाता विज्ञापन" }
           points:
-            - { en: "Echo the words they searched", hi: "वही शब्द दोहराएँ जो उन्होंने खोजे" }
-            - { en: "Say clearly what you offer", hi: "साफ़ बताएँ कि आप क्या देते हैं" }
-            - { en: "Give one clear next step", hi: "आगे का एक साफ़ क़दम दें" }
-            - { en: "Write many headlines for Google to mix", hi: "कई हेडलाइन लिखें, गूगल उन्हें मिलाएगा" }
+            - { en: "Echo the words they searched", hi: "वही शब्द दोहराएँ जो उन्होंने खोजे", line: 0 }
+            - { en: "Say clearly what you offer", hi: "साफ़ बताएँ कि आप क्या देते हैं", line: 0 }
+            - { en: "Give one clear next step", hi: "आगे का एक साफ़ क़दम दें", line: 0 }
+            - { en: "Write many headlines for Google to mix", hi: "कई हेडलाइन लिखें, गूगल उन्हें मिलाएगा", line: 1 }
           icon: megaphone
         say:
           - en: Your ad should feel like an answer to the search. If someone searched for Goa family packages, the headline should say Goa family packages.
@@ -79,10 +79,10 @@ chapters:
         card:
           title: { en: "A page that keeps the promise", hi: "ऐसा पेज जो वादा निभाए" }
           points:
-            - { en: "Land on the exact offer, not Home", hi: "होम नहीं, सीधे उसी ऑफ़र पर ले जाएँ" }
-            - { en: "Same words and price as the ad", hi: "विज्ञापन वाले ही शब्द और दाम" }
-            - { en: "Quick to load on a phone", hi: "फ़ोन पर जल्दी खुले" }
-            - { en: "One easy way to enquire", hi: "पूछताछ का एक आसान तरीका" }
+            - { en: "Land on the exact offer, not Home", hi: "होम नहीं, सीधे उसी ऑफ़र पर ले जाएँ", line: 0 }
+            - { en: "Same words and price as the ad", hi: "विज्ञापन वाले ही शब्द और दाम", line: 0 }
+            - { en: "Quick to load on a phone", hi: "फ़ोन पर जल्दी खुले", line: 0 }
+            - { en: "One easy way to enquire", hi: "पूछताछ का एक आसान तरीका", line: 1 }
           icon: globe
         say:
           - en: Then the click lands on your website, and this is where many campaigns go wrong. Send people to the page about exactly what the ad promised, not to your home page.
@@ -98,10 +98,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम ग़लतियाँ" }
           points:
-            - { en: "Broad keywords and no negatives", hi: "ब्रॉड कीवर्ड, पर कोई नेगेटिव नहीं" }
-            - { en: "Every ad pointing to the home page", hi: "हर विज्ञापन होम पेज पर" }
-            - { en: "No way to see which clicks became leads", hi: "पता नहीं कौन से क्लिक लीड बने" }
-            - { en: "Judging after a single day", hi: "एक ही दिन में फ़ैसला" }
+            - { en: "Broad keywords and no negatives", hi: "ब्रॉड कीवर्ड, पर कोई नेगेटिव नहीं", line: 0 }
+            - { en: "Every ad pointing to the home page", hi: "हर विज्ञापन होम पेज पर", line: 0 }
+            - { en: "No way to see which clicks became leads", hi: "पता नहीं कौन से क्लिक लीड बने", line: 0 }
+            - { en: "Judging after a single day", hi: "एक ही दिन में फ़ैसला", line: 1 }
           icon: flame
         say:
           - en: The usual mistakes are easy to avoid. Broad keywords with no negatives, every ad pointing to the home page, and no way of knowing which clicks became leads.
@@ -113,10 +113,10 @@ chapters:
         card:
           title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
           points:
-            - { en: "Read the search terms report", hi: "Search terms report पढ़ें" }
-            - { en: "Add new negative keywords", hi: "नए negative keywords जोड़ें" }
-            - { en: "Improve the weakest headline", hi: "सबसे कमज़ोर हेडलाइन सुधारें" }
-            - { en: "Check what each lead cost", hi: "हर लीड की लागत देखें" }
+            - { en: "Read the search terms report", hi: "Search terms report पढ़ें", line: 0 }
+            - { en: "Add new negative keywords", hi: "नए negative keywords जोड़ें", line: 0 }
+            - { en: "Improve the weakest headline", hi: "सबसे कमज़ोर हेडलाइन सुधारें", line: 1 }
+            - { en: "Check what each lead cost", hi: "हर लीड की लागत देखें", line: 1 }
           icon: list-checks
         say:
           - en: Once a week, open the search terms report, to see what people really typed before they clicked. Add negatives for anything that doesn't fit.

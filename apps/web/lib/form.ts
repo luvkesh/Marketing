@@ -74,6 +74,7 @@ const MESSAGES: Record<string, string> = {
   conflict: "That clashes with something already saved, such as a name or code in use. Change it, or refresh the page.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  other_approver_exists: "Someone else on your team can approve this now, so they decide it.",
   already_on: "You already get this. Change its time or turn it off under Schedules.",
   consent_required: "Tick the box to say yes to WhatsApp messages on this number.",
   no_number: "Save your WhatsApp number first.",

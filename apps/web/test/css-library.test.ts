@@ -28,6 +28,8 @@ const NOT_MOVED_YET = new Set([
 const RAW_COLOURS_OK = new Set([
   // Each platform's own logo colours, as its brand guidelines ask (lib/channel-brands.ts).
   "components/channel-logo.tsx",
+  // Google's, Microsoft's and Apple's own sign-in button marks, as their guidelines ask.
+  "components/provider-logos.tsx",
   // The colour a person picks for a photo shoot: a value they choose, not a style of the page.
   "app/o/[org]/b/[brand]/studio/photo/photo-shoot.tsx",
 ]);

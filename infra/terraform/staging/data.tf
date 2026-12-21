@@ -235,6 +235,8 @@ locals {
   # The two-step sign-in card is shown once a WorkOS API key is given (only whether one is
   # given is used here, never the key).
   two_step = nonsensitive(var.workos_api_key != "")
+  # The own sign-in screens need the same key (the web app calls the WorkOS API with it).
+  own_sign_in = var.sign_in_mode == "own" && local.two_step
 }
 
 locals {

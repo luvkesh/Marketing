@@ -129,8 +129,26 @@ class Card(Strict):
     title: Text
     points: list[Text] = Field(default_factory=list, max_length=6)
     icon: str | None = None
+    # The line each point appears with (a point's `line: N`); None for a point without one.
+    point_lines: list[int | None] = Field(default_factory=list)
 
     _t = field_validator("title", mode="before")(_text)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _lines(cls, v: Any) -> Any:
+        if not isinstance(v, dict) or not isinstance(v.get("points"), list) or "point_lines" in v:
+            return v
+        points: list[Any] = []
+        lines: list[int | None] = []
+        for p in v["points"]:
+            if isinstance(p, dict) and "line" in p:
+                p = dict(p)
+                lines.append(int(p.pop("line")))
+            else:
+                lines.append(None)
+            points.append(p)
+        return {**v, "points": points, "point_lines": lines}
 
     @field_validator("points", mode="before")
     @classmethod
@@ -263,12 +281,23 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
     # step the viewer is shown (a click, typing, a ring, a zoom in) says which line it goes with.
     for chapter in script.chapters:
         for scene in chapter.scenes:
-            if scene.type != "app" or len(scene.say) < 2:
-                continue
-            for i, step in enumerate(scene.steps or []):
+            for i, step in enumerate(scene.steps or [] if len(scene.say) >= 2 else []):
                 shown = step.do in SHOWN or (step.do == "zoom" and step.scale not in (None, 1))
                 if shown and step.line is None:
                     problems.append(f"{path.name}: scene {scene.id} step {i} ({step.do}) needs line: N")
+            if scene.type == "card" and scene.card and len(scene.say) >= 2:
+                c = scene.card
+                if len(c.points) != len(scene.say) and None in c.point_lines:
+                    problems.append(
+                        f"{path.name}: card {scene.id} has {len(c.points)} points and {len(scene.say)} lines:"
+                        " give each point line: N"
+                    )
+            if scene.type == "card" and scene.card:
+                for n in scene.card.point_lines:
+                    if n is not None and n >= len(scene.say):
+                        problems.append(
+                            f"{path.name}: card {scene.id} has a point at line {n}, past its lines"
+                        )
     no_fixture = fixtures is not None and not (fixtures / f"{script.fixture}.mjs").exists()
     if script.fixture != "none" and no_fixture:
         problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")

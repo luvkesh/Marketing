@@ -174,6 +174,13 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * The film's cards are drawn from that list by hand: when TEAM or a hero picture changes,
  * draw that scene again. The words name no count of agents, so they stay true if it grows.
  *
+ * Fifth cut (owner, 2026-12-20, twelve notes on the fourth): the channel logos are the app's
+ * own tiles (ChannelLogo `tile`), "and many more" is spoken sentence by sentence with room
+ * between, and the daily check-in says when it is needed: "this is required at the beginning
+ * or if user keeps control with them. Not in level 5." So that part says it is for the start,
+ * or while you keep control, and that the top level acts on its own, within your limits (the
+ * app's own name for that level; what always needs a person still does).
+ *
  * A warm, lively voice talks over quiet music, and each part's short words are written on
  * the picture, so it also works with the sound off, which is how it starts. `mp4` is the
  * sharp file, `width` by `height`, for wide screens; `small` is a lighter copy for phones,
@@ -195,7 +202,7 @@ export const VIDEO_TOUR = {
   poster: "/landing/tour-poster.webp",
   width: 1920,
   height: 1200,
-  seconds: 117.5,
+  seconds: 119.375,
   recorded: "2026-12-20",
   parts: [
     // The problem.
@@ -229,150 +236,158 @@ export const VIDEO_TOUR = {
       text: `Meet ${SITE_NAME}: an AI marketing team that does the daily work for you.`,
       say: `There's a calmer way. Meet ${SITE_NAME}: an AI marketing team that does the daily work for you.`,
     },
-    // The AI team: a profile of every agent, each with the one problem it solves.
+    // The AI team. The owner (2026-12-20) found "each one solving one problem" made the agents sound small,
+    // and asked for an army of experts, three of them shown together, then all the others. The three named
+    // are agents the app has (TEAM); pictures, short videos and ads are work the team does, not agents' names.
     {
       start: 20,
-      title: "The power of every agent.",
-      text: "Each one an expert. Each one solving one problem.",
-      say: "And you get the power of every agent on the team. Each one an expert, each one solving one problem.",
+      title: "An army of experts.",
+      text: "Each one a master of its craft.",
+      say: "And you get an army of experts, each a master of its craft.",
     },
     {
-      start: 26.25,
-      title: "An expert for every job.",
-      text: "One plans. One writes. One checks. One explains your numbers.",
-      say: "One plans your month. One writes in your voice. One checks every word. One explains your numbers.",
+      start: 23.75,
+      title: "Meet a few of them.",
+      text: "A copywriter, a social writer and a data analyst.",
+      say: "Your copywriter writes in your voice. Your social writer shapes each post. Your analyst explains your numbers.",
+    },
+    {
+      start: 30.625,
+      title: "And many more.",
+      text: "Pictures, short videos and ads, all handled for you.",
+      say: "And there are many more. Pictures, short videos, ads: all handled for you. You get the idea!",
     },
     // Step one: set up.
     {
-      start: 32.5,
+      start: 37.5,
       title: "Step one: set it up, once.",
       text: "A short, guided setup.",
       say: "Step one: set it up, once.",
     },
     {
-      start: 35,
+      start: 40,
       title: "Give it your website.",
       text: "It reads your site and fills in the answers. Add your Instagram page too.",
       say: "Give it your website and your Instagram page. Your AI team reads your site, and fills in the answers.",
     },
     {
-      start: 41.25,
+      start: 46.25,
       title: "You just check the answers.",
       text: "Filled in from your website. Fix anything that's off.",
       say: "You just check the answers, and fix anything that's off.",
     },
     {
-      start: 45,
+      start: 50,
       title: "Pick your goals, in plain words.",
       text: "Some are suggested for you. Just tap.",
       say: "Then pick your goals, in plain words. Just tap them.",
     },
     {
-      start: 48.75,
+      start: 53.75,
       title: "Connect the accounts you already use.",
       text: "You sign in on their own pages. It never sees a password.",
       say: "Last, connect your accounts. It never sees a password.",
     },
     // Step two: how much the AI does alone.
     {
-      start: 52.5,
+      start: 57.5,
       title: "Step two: your level of control.",
       text: "Decide how much it does on its own.",
       say: "Step two: decide how much it does on its own.",
     },
     {
-      start: 55.625,
+      start: 60.625,
       title: "Start with suggestions only.",
       text: "Or let it prepare the work, and ask you first.",
       say: "Start with suggestions only. Let it prepare the work, and ask you first.",
     },
     {
-      start: 60.25,
+      start: 65.25,
       title: "Or let routine work run by itself.",
       text: "Always inside your rules and budgets.",
       say: "Or let routine work run by itself, inside your rules and budgets.",
     },
     {
-      start: 64.375,
+      start: 69.375,
       title: "See what changes before you save.",
       text: "Set a level for each kind of work. A preview comes first.",
       say: "Before anything is saved, you see exactly what it will change.",
     },
     {
-      start: 68.75,
+      start: 73.75,
       title: "One button pauses everything.",
       text: "Nothing new goes out until you lift the pause.",
       say: "And if you ever want to stop, one button pauses everything.",
     },
     // Step three: every day.
     {
-      start: 72.5,
+      start: 77.5,
       title: "Step three: your daily check-in.",
-      text: "Open Home and see what is waiting.",
-      say: "Step three: your daily check-in.",
+      text: "For the start, or while you keep control. The top level acts on its own, within your limits.",
+      say: "Step three: your daily check-in. You need it at the start, or while you keep control.",
     },
     {
-      start: 75,
+      start: 82.5,
       title: "Open Home. See what's waiting.",
       text: "Your AI team plans, writes and checks the work.",
-      say: "Your AI team plans, writes and checks the work. You open Home, and see what's waiting.",
+      say: "Open Home, and see what's waiting for your yes.",
     },
     {
-      start: 80.625,
+      start: 85.625,
       title: "Approve with one click.",
       text: "Read the post exactly as it will go out.",
       say: "Read the post, exactly as it will go out. Then approve it with one click.",
     },
     {
-      start: 85.625,
+      start: 90.625,
       title: "Another day? Just drag it.",
       text: "Drop the post on a new date. It keeps its time.",
       say: "Want a post on another day? Just drag it to a new date on the calendar.",
     },
     // Step four: every week.
     {
-      start: 90,
+      start: 95,
       title: "Every week: look at the numbers.",
       text: "Your key numbers, and each one over time.",
       say: "And once a week, look at the numbers.",
     },
     {
-      start: 92.5,
+      start: 97.5,
       title: "See what's growing, and what isn't.",
       text: "Your key numbers, against the days before.",
       say: "See what's growing, and what isn't.",
     },
     {
-      start: 95,
+      start: 100,
       title: "Straight from your own accounts.",
       text: "Every number shows how it was worked out.",
       say: "They come straight from your own accounts, and every single one shows how it was worked out.",
     },
     // The result.
-    { start: 100, title: "So, what do you get?", text: "Here is the result.", say: "So, what do you get?" },
+    { start: 105, title: "So, what do you get?", text: "Here is the result.", say: "So, what do you get?" },
     {
-      start: 101.875,
+      start: 106.25,
       title: "A whole month, planned.",
-      text: "Posts for every week, on your calendar.",
+      text: "Every week and every weekend, on your calendar.",
       say: "A whole month of posts, planned and ready.",
     },
     {
-      start: 105,
+      start: 108.75,
       title: "Every post, checked before it goes out.",
       text: "Against your own rules.",
       say: "Every post checked, before it ever goes out.",
     },
     {
-      start: 108.125,
+      start: 111.875,
       title: "A quiet Home that says: all clear.",
       text: "Nothing waiting for you.",
       say: "And a quiet Home screen that says: all clear.",
     },
     {
-      start: 111.25,
+      start: 115,
       title: "Marketing that runs itself.",
       text: SITE_NAME,
-      say: `${SITE_NAME}. Marketing that runs itself! Start growing today.`,
+      say: `${SITE_NAME}! Marketing that runs itself! Start growing today.`,
     },
   ] satisfies VideoPart[],
 } as const;

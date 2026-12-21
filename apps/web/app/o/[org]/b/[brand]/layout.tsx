@@ -15,7 +15,7 @@ import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, pageTitle } from "@/lib/page-title";
-import { pauseStatus } from "@/lib/pauses";
+import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
 import { navCookies, preferences } from "@/lib/preferences-server";
 
@@ -94,10 +94,11 @@ export default async function BrandShell({
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!current || !membership) notFound();
   // Control is always visible (UI_UX_DESIGN_SYSTEM.md): whether agents can act, on every page.
-  const status = pauseStatus(pauses, brand);
   const { theme, locale } = await preferences();
   const savedNav = await navCookies();
   const t = translator(locale);
+  const state = pauseState(pauses, brand);
+  const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
   const localized = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
   const menu = {
@@ -139,6 +140,10 @@ export default async function BrandShell({
           dark: t("theme.dark"),
         },
         preferences: t("shell.preferences"),
+        search: t("shell.search"),
+        ask: t("shell.ask"),
+        askClose: t("shell.ask.close"),
+        pauseStatus: t("shell.pause.status", { status: status.label }),
       }}
     >
       {deletion ? (

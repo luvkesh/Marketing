@@ -21,9 +21,9 @@ chapters:
         card:
           title: { en: "The channel you own", hi: "वह चैनल जो आपका अपना है" }
           points:
-            - { en: "Followers live on someone else's app", hi: "फ़ॉलोअर्स किसी और के ऐप पर रहते हैं" }
-            - { en: "Your email list stays with you", hi: "ईमेल लिस्ट आपके पास रहती है" }
-            - { en: "You decide when people hear from you", hi: "कब बात करनी है, यह आप तय करते हैं" }
+            - { en: "Followers live on someone else's app", hi: "फ़ॉलोअर्स किसी और के ऐप पर रहते हैं", line: 0 }
+            - { en: "Your email list stays with you", hi: "ईमेल लिस्ट आपके पास रहती है", line: 1 }
+            - { en: "You decide when people hear from you", hi: "कब बात करनी है, यह आप तय करते हैं", line: 1 }
           icon: mail
         say:
           - en: Your followers on Instagram or Facebook live on someone else's app. If the app changes its rules, fewer of them may see you.
@@ -35,9 +35,9 @@ chapters:
         card:
           title: { en: "Small and willing beats big", hi: "छोटी पर इच्छुक लिस्ट बेहतर" }
           points:
-            - { en: "People who asked to hear from you", hi: "वे लोग जिन्होंने ख़ुद माँगा" }
-            - { en: "Every name added with care", hi: "हर नाम सोच समझकर जोड़ा गया" }
-            - { en: "Grows a little every week", hi: "हर हफ़्ते थोड़ी बढ़ती है" }
+            - { en: "People who asked to hear from you", hi: "वे लोग जिन्होंने ख़ुद माँगा", line: 0 }
+            - { en: "Every name added with care", hi: "हर नाम सोच समझकर जोड़ा गया", line: 0 }
+            - { en: "Grows a little every week", hi: "हर हफ़्ते थोड़ी बढ़ती है", line: 1 }
           icon: sprout
         say:
           - en: A list is only worth something if people want to be on it. A few hundred travellers who asked for your emails beat thousands who never did.
@@ -53,10 +53,10 @@ chapters:
         card:
           title: { en: "Ask for a clear yes", hi: "साफ़ हाँ माँगें" }
           points:
-            - { en: "Never buy or borrow a list", hi: "लिस्ट कभी ख़रीदें या उधार न लें" }
-            - { en: "No boxes ticked in advance", hi: "पहले से टिक किए बॉक्स नहीं" }
-            - { en: "Say what they'll get and how often", hi: "बताएँ क्या मिलेगा और कितनी बार" }
-            - { en: "Confirm the address with one email", hi: "एक ईमेल से पता पक्का करें" }
+            - { en: "Never buy or borrow a list", hi: "लिस्ट कभी ख़रीदें या उधार न लें", line: 0 }
+            - { en: "No boxes ticked in advance", hi: "पहले से टिक किए बॉक्स नहीं", line: 1 }
+            - { en: "Say what they'll get and how often", hi: "बताएँ क्या मिलेगा और कितनी बार", line: 2 }
+            - { en: "Confirm the address with one email", hi: "एक ईमेल से पता पक्का करें", line: 2 }
           icon: handshake
         say:
           - en: Start with consent. Never buy a list or copy addresses from somewhere else, and never tick the sign-up box for people.
@@ -70,9 +70,9 @@ chapters:
         card:
           title: { en: "Write down how they agreed", hi: "लिखें कि सहमति कैसे मिली" }
           points:
-            - { en: "Where they signed up", hi: "उन्होंने कहाँ साइन अप किया" }
-            - { en: "When they said yes", hi: "उन्होंने कब हाँ कहा" }
-            - { en: "Which notice they saw", hi: "उन्होंने कौन सी सूचना देखी" }
+            - { en: "Where they signed up", hi: "उन्होंने कहाँ साइन अप किया", line: 0 }
+            - { en: "When they said yes", hi: "उन्होंने कब हाँ कहा", line: 0 }
+            - { en: "Which notice they saw", hi: "उन्होंने कौन सी सूचना देखी", line: 0 }
           icon: notebook-pen
         say:
           - en: Keep a note of how each person agreed. Where they signed up, when, and what you told them at the time.
@@ -88,9 +88,9 @@ chapters:
         card:
           title: { en: "Offer something useful", hi: "कुछ काम की चीज़ दें" }
           points:
-            - { en: "A short guide, such as monsoon getaways", hi: "एक छोटी गाइड, जैसे मानसून की छुट्टियाँ" }
-            - { en: "Early word on new trips and offers", hi: "नए टूर और ऑफ़र की पहली ख़बर" }
-            - { en: "Tips they can use before they travel", hi: "यात्रा से पहले काम आने वाली टिप्स" }
+            - { en: "A short guide, such as monsoon getaways", hi: "एक छोटी गाइड, जैसे मानसून की छुट्टियाँ", line: 1 }
+            - { en: "Early word on new trips and offers", hi: "नए टूर और ऑफ़र की पहली ख़बर", line: 1 }
+            - { en: "Tips they can use before they travel", hi: "यात्रा से पहले काम आने वाली टिप्स", line: 1 }
           icon: gift
         say:
           - en: Why would anyone give you their email? Because you offer something worth having.
@@ -102,10 +102,10 @@ chapters:
         card:
           title: { en: "Ask where people already are", hi: "वहाँ पूछें जहाँ लोग पहले से हैं" }
           points:
-            - { en: "A sign-up box on your website", hi: "वेबसाइट पर साइन अप का बॉक्स" }
-            - { en: "A link in your Instagram bio", hi: "इंस्टाग्राम बायो में एक लिंक" }
-            - { en: "At the end of a booking", hi: "बुकिंग के आख़िर में" }
-            - { en: "In person, with their permission", hi: "आमने सामने, उनकी इजाज़त से" }
+            - { en: "A sign-up box on your website", hi: "वेबसाइट पर साइन अप का बॉक्स", line: 0 }
+            - { en: "A link in your Instagram bio", hi: "इंस्टाग्राम बायो में एक लिंक", line: 0 }
+            - { en: "At the end of a booking", hi: "बुकिंग के आख़िर में", line: 0 }
+            - { en: "In person, with their permission", hi: "आमने सामने, उनकी इजाज़त से", line: 1 }
           icon: magnet
         say:
           - en: Then ask in the places people already meet you. A box on your website, a link in your Instagram bio, or a question at the end of a booking.
@@ -123,10 +123,10 @@ chapters:
         card:
           title: { en: "A healthy list", hi: "एक सेहतमंद लिस्ट" }
           points:
-            - { en: "An unsubscribe link in every email", hi: "हर ईमेल में अनसब्सक्राइब लिंक" }
-            - { en: "A stop is for good", hi: "एक बार मना किया, तो हमेशा के लिए" }
-            - { en: "Remove addresses that bounce", hi: "बाउंस होने वाले पते हटाएँ" }
-            - { en: "Ask quiet readers if they still want it", hi: "चुप पाठकों से पूछें, क्या वे अब भी चाहते हैं" }
+            - { en: "An unsubscribe link in every email", hi: "हर ईमेल में अनसब्सक्राइब लिंक", line: 0 }
+            - { en: "A stop is for good", hi: "एक बार मना किया, तो हमेशा के लिए", line: 0 }
+            - { en: "Remove addresses that bounce", hi: "बाउंस होने वाले पते हटाएँ", line: 1 }
+            - { en: "Ask quiet readers if they still want it", hi: "चुप पाठकों से पूछें, क्या वे अब भी चाहते हैं", line: 1 }
           icon: shield-check
         say:
           - en: Make leaving easy. Every email needs a clear unsubscribe link, and when someone says stop, that stop is for good.
@@ -138,9 +138,9 @@ chapters:
         card:
           title: { en: "Your weekly routine", hi: "आपका हफ़्ते का काम" }
           points:
-            - { en: "Add new sign-ups, with how they agreed", hi: "नए साइन अप जोड़ें, सहमति के साथ" }
-            - { en: "Tag them by interest", hi: "रुचि के हिसाब से टैग लगाएँ" }
-            - { en: "Honour every stop the same day", hi: "हर मना करने को उसी दिन मानें" }
+            - { en: "Add new sign-ups, with how they agreed", hi: "नए साइन अप जोड़ें, सहमति के साथ", line: 0 }
+            - { en: "Tag them by interest", hi: "रुचि के हिसाब से टैग लगाएँ", line: 0 }
+            - { en: "Honour every stop the same day", hi: "हर मना करने को उसी दिन मानें", line: 1 }
           icon: list-checks
         say:
           - en: Once a week, add your new sign-ups with a note of how they agreed. Tag them by interest, such as hill trips or beach holidays.

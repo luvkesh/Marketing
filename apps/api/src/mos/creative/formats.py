@@ -250,6 +250,21 @@ _LI_DOCUMENTS = FormatSource(
     "LinkedIn Marketing: Documents API (last updated 2026-06-24)",
     "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/documents-api",
 )
+_MASTODON_STATUSES = FormatSource(
+    "Mastodon: statuses API methods (POST /api/v1/statuses)",
+    "https://docs.joinmastodon.org/methods/statuses/",
+    date(2026, 12, 20),
+)
+_MASTODON_INSTANCE = FormatSource(
+    "Mastodon: Instance entity (configuration.statuses.max_characters)",
+    "https://docs.joinmastodon.org/entities/Instance/",
+    date(2026, 12, 20),
+)
+_DISCORD_WEBHOOK = FormatSource(
+    "Discord: Webhook resource (Execute Webhook)",
+    "https://discord.com/developers/docs/resources/webhook",
+    date(2026, 12, 20),
+)
 _X_COUNTING = FormatSource(
     "X API: Counting characters", "https://docs.x.com/fundamentals/counting-characters"
 )
@@ -619,6 +634,30 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 *_X_NOTES,
             ),
             sources=(_X_COUNTING, _X_TEXT_CONFIG, _X_MEDIA),
+        ),
+        FormatLimits(
+            "mastodon",
+            "post",
+            texts=(TextLimit("text", 500),),
+            max_media=0,
+            notes=(
+                "500 characters is Mastodon's default; a server may allow more "
+                "(configuration.statuses.max_characters), so 500 is the safe limit.",
+                "Posts made here carry text and links only for now; pictures are added by a "
+                "person.",
+            ),
+            sources=(_MASTODON_STATUSES, _MASTODON_INSTANCE),
+        ),
+        FormatLimits(
+            "discord",
+            "post",
+            texts=(TextLimit("text", 2_000),),
+            max_media=0,
+            notes=(
+                "A webhook message's content is up to 2,000 characters.",
+                "Posts made here carry text and links only for now; files are added by a person.",
+            ),
+            sources=(_DISCORD_WEBHOOK,),
         ),
         FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
         FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),

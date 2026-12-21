@@ -37,10 +37,10 @@ chapters:
         card:
           title: { en: What search engines look for, hi: सर्च इंजन क्या देखते हैं }
           points:
-            - { en: A page that answers the question, hi: ऐसा पेज जो सवाल का जवाब दे }
-            - { en: "Written for people, not robots", hi: "लोगों के लिए लिखा, मशीन के लिए नहीं" }
-            - { en: Accurate and kept up to date, hi: सही और ताज़ा जानकारी }
-            - { en: Quick and easy to use on a phone, hi: फ़ोन पर जल्दी खुले और आसानी से चले }
+            - { en: A page that answers the question, hi: ऐसा पेज जो सवाल का जवाब दे, line: 1 }
+            - { en: "Written for people, not robots", hi: "लोगों के लिए लिखा, मशीन के लिए नहीं", line: 1 }
+            - { en: Accurate and kept up to date, hi: सही और ताज़ा जानकारी, line: 1 }
+            - { en: Quick and easy to use on a phone, hi: फ़ोन पर जल्दी खुले और आसानी से चले, line: 1 }
           icon: lightbulb
         say:
           - en: Google's own advice for site owners comes down to one idea. Write helpful, reliable pages for people, not pages made to please a search engine.
@@ -56,11 +56,11 @@ chapters:
         card:
           title: { en: "Titles, descriptions, headings", hi: "टाइटल, डिस्क्रिप्शन, हेडिंग" }
           points:
-            - { en: A clear title for every page, hi: हर पेज का अपना साफ़ टाइटल }
-            - { en: A short description of what's inside, hi: "अंदर क्या है, इसका छोटा विवरण" }
-            - { en: Headings that say what each part covers, hi: हर हिस्से की बात बताती हेडिंग }
-            - { en: Readable words in the page address, hi: पेज के पते में पढ़ने लायक शब्द }
-            - { en: A few words describing each photo, hi: हर फ़ोटो का छोटा-सा विवरण }
+            - { en: A clear title for every page, hi: हर पेज का अपना साफ़ टाइटल, line: 0 }
+            - { en: A short description of what's inside, hi: "अंदर क्या है, इसका छोटा विवरण", line: 1 }
+            - { en: Headings that say what each part covers, hi: हर हिस्से की बात बताती हेडिंग, line: 1 }
+            - { en: Readable words in the page address, hi: पेज के पते में पढ़ने लायक शब्द, line: 1 }
+            - { en: A few words describing each photo, hi: हर फ़ोटो का छोटा-सा विवरण, line: 1 }
           icon: notebook-pen
         say:
           - en: Every page has a title, and it's usually the blue link people see in the results. Give each page its own clear one, like Kerala family holiday, five nights in Munnar and Alleppey.
@@ -74,10 +74,10 @@ chapters:
         card:
           title: { en: Trust is earned, hi: भरोसा कमाया जाता है }
           points:
-            - { en: "Show who you are and where", hi: "बताइए आप कौन हैं और कहाँ हैं" }
-            - { en: "Prices, contacts and policies in view", hi: "दाम, संपर्क और नियम साफ़ दिखें" }
-            - { en: Links from respected sites, hi: भरोसेमंद साइटों से लिंक }
-            - { en: Your own words and photos, hi: अपने शब्द और अपनी फ़ोटो }
+            - { en: "Show who you are and where", hi: "बताइए आप कौन हैं और कहाँ हैं", line: 0 }
+            - { en: "Prices, contacts and policies in view", hi: "दाम, संपर्क और नियम साफ़ दिखें", line: 0 }
+            - { en: Links from respected sites, hi: भरोसेमंद साइटों से लिंक, line: 1 }
+            - { en: Your own words and photos, hi: अपने शब्द और अपनी फ़ोटो, line: 2 }
           icon: shield-check
         say:
           - en: Search engines want to send people somewhere they can trust. So show who you are, where you are, and how to reach you.
@@ -95,10 +95,10 @@ chapters:
         card:
           title: { en: What to avoid, hi: किन बातों से बचें }
           points:
-            - { en: Repeating a keyword again and again, hi: एक ही keyword बार-बार दोहराना }
-            - { en: Many thin pages that say the same, hi: एक जैसी बात कहते कई हल्के पेज }
-            - { en: Text copied from other sites, hi: दूसरी साइटों से कॉपी किया टेक्स्ट }
-            - { en: Judging results after a few days, hi: कुछ ही दिनों में नतीजे परखना }
+            - { en: Repeating a keyword again and again, hi: एक ही keyword बार-बार दोहराना, line: 0 }
+            - { en: Many thin pages that say the same, hi: एक जैसी बात कहते कई हल्के पेज, line: 1 }
+            - { en: Text copied from other sites, hi: दूसरी साइटों से कॉपी किया टेक्स्ट, line: 1 }
+            - { en: Judging results after a few days, hi: कुछ ही दिनों में नतीजे परखना, line: 2 }
           icon: flame
         say:
           - en: Now, a few traps. Repeating a keyword over and over is against Google's spam rules, and it reads badly too.
@@ -112,10 +112,10 @@ chapters:
         card:
           title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
           points:
-            - { en: Pick one important page, hi: एक ज़रूरी पेज चुनिए }
-            - { en: Make its answer clearer and current, hi: उसका जवाब और साफ़ और ताज़ा कीजिए }
-            - { en: Check its title and description, hi: उसका टाइटल और विवरण जाँचिए }
-            - { en: Open it on your phone, hi: उसे अपने फ़ोन पर खोलकर देखिए }
+            - { en: Pick one important page, hi: एक ज़रूरी पेज चुनिए, line: 0 }
+            - { en: Make its answer clearer and current, hi: उसका जवाब और साफ़ और ताज़ा कीजिए, line: 0 }
+            - { en: Check its title and description, hi: उसका टाइटल और विवरण जाँचिए, line: 1 }
+            - { en: Open it on your phone, hi: उसे अपने फ़ोन पर खोलकर देखिए, line: 1 }
           icon: list-checks
         say:
           - en: Here's a routine you can keep. Each week, pick one important page and make its answer a little clearer and more current.

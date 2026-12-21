@@ -2,7 +2,7 @@
 
 import { Button, Input, Select } from "@mos/ui";
 import { MapPin, Plus, X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { countryName } from "@/lib/countries";
 import { indiaRegions, MAX_CITY, parsePlace, placeCountries, placeLabel, placesProblem } from "@/lib/places";
@@ -17,16 +17,19 @@ export function PlacePicker({
   legend,
   defaultValues = ["IN"],
   hint,
+  kinds = ["country", "region", "city"],
 }: {
   name: string;
   legend: string;
   defaultValues?: readonly string[];
   hint?: string;
+  /** Which kinds of place may be added (a market's places are inside its country). */
+  kinds?: readonly ("country" | "region" | "city")[];
 }) {
   const id = useId();
   const nameOf = (c: string) => countryName(c, "en-IN");
   const [codes, setCodes] = useState<string[]>(() => [...new Set(defaultValues.filter(Boolean))]);
-  const [kind, setKind] = useState<"country" | "region" | "city">("region");
+  const [kind, setKind] = useState<"country" | "region" | "city">(kinds.includes("region") ? "region" : (kinds[0] ?? "country"));
   const [country, setCountry] = useState("IN");
   const [region, setRegion] = useState("IN-MH");
   const [city, setCity] = useState("");
@@ -36,6 +39,20 @@ export function PlacePicker({
     [],
   );
   const regions = useMemo(() => indiaRegions(), []);
+  // A form that resets after saving (ActionForm's resetOnSuccess) starts this over too.
+  const box = useRef<HTMLFieldSetElement>(null);
+  const first = useRef(defaultValues);
+  useEffect(() => {
+    const form = box.current?.form;
+    if (!form) return;
+    const reset = () => {
+      setCodes([...new Set(first.current.filter(Boolean))]);
+      setCity("");
+      setProblem(null);
+    };
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, []);
 
   const add = () => {
     const code = kind === "country" ? country : kind === "region" ? region : `${region}/${city.trim()}`;
@@ -51,7 +68,7 @@ export function PlacePicker({
   };
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2" data-testid="place-picker">
+    <fieldset ref={box} className="flex min-w-0 flex-col gap-2" data-testid="place-picker">
       <legend id={`${id}-legend`} className="mb-1 text-[13px] font-medium text-fg">
         {legend}
       </legend>
@@ -75,9 +92,9 @@ export function PlacePicker({
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto">
-          <option value="country">A country</option>
-          <option value="region">A state in India</option>
-          <option value="city">A city in India</option>
+          {kinds.includes("country") ? <option value="country">A country</option> : null}
+          {kinds.includes("region") ? <option value="region">A state in India</option> : null}
+          {kinds.includes("city") ? <option value="city">A city in India</option> : null}
         </Select>
         {kind === "country" ? (
           <Select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-auto">

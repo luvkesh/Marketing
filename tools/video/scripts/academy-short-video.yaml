@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: "Short, vertical, made for phones", hi: "छोटे, खड़े, फ़ोन के लिए बने" }
           points:
-            - { en: "Reels on Instagram and Facebook", hi: "इंस्टाग्राम और फ़ेसबुक पर रील्स" }
-            - { en: "Shorts on YouTube", hi: "यूट्यूब पर शॉर्ट्स" }
-            - { en: "Shown to people who don't follow you yet", hi: "उन्हें भी दिखते हैं जो अभी आपको फ़ॉलो नहीं करते" }
-            - { en: "Filmed upright, to fill the screen", hi: "खड़ा शूट करें, ताकि पूरी स्क्रीन भरे" }
+            - { en: "Reels on Instagram and Facebook", hi: "इंस्टाग्राम और फ़ेसबुक पर रील्स", line: 0 }
+            - { en: "Shorts on YouTube", hi: "यूट्यूब पर शॉर्ट्स", line: 0 }
+            - { en: "Shown to people who don't follow you yet", hi: "उन्हें भी दिखते हैं जो अभी आपको फ़ॉलो नहीं करते", line: 1 }
+            - { en: "Filmed upright, to fill the screen", hi: "खड़ा शूट करें, ताकि पूरी स्क्रीन भरे", line: 1 }
           icon: smartphone
         say:
           - en: Reels and Shorts are short, upright videos made for the phone in your hand.
@@ -36,10 +36,10 @@ chapters:
         card:
           title: { en: "What the apps look for", hi: "ऐप्स क्या देखते हैं" }
           points:
-            - { en: "Do people keep watching?", hi: "क्या लोग देखते रहते हैं?" }
-            - { en: "Do they watch it again or share it?", hi: "क्या वे दोबारा देखते या शेयर करते हैं?" }
-            - { en: "Shorts can now run up to three minutes", hi: "शॉर्ट्स अब तीन मिनट तक के हो सकते हैं" }
-            - { en: "Shorter is often easier to finish", hi: "छोटा वीडियो पूरा देखना आसान होता है" }
+            - { en: "Do people keep watching?", hi: "क्या लोग देखते रहते हैं?", line: 0 }
+            - { en: "Do they watch it again or share it?", hi: "क्या वे दोबारा देखते या शेयर करते हैं?", line: 0 }
+            - { en: "Shorts can now run up to three minutes", hi: "शॉर्ट्स अब तीन मिनट तक के हो सकते हैं", line: 1 }
+            - { en: "Shorter is often easier to finish", hi: "छोटा वीडियो पूरा देखना आसान होता है", line: 1 }
           icon: trending-up
         say:
           - en: Every app wants to know one thing. Do people keep watching, or do they swipe away?
@@ -91,10 +91,10 @@ chapters:
         card:
           title: { en: "Many people watch with the sound off", hi: "बहुत लोग आवाज़ बंद करके देखते हैं" }
           points:
-            - { en: "Put the key words on screen", hi: "ज़रूरी शब्द स्क्रीन पर लिखें" }
-            - { en: "Add captions to every spoken line", hi: "हर बोली गई लाइन पर कैप्शन" }
-            - { en: "Keep text away from the edges", hi: "टेक्स्ट किनारों से दूर रखें" }
-            - { en: "Use music you have the right to use", hi: "वही म्यूज़िक जिसे इस्तेमाल करने का हक़ हो" }
+            - { en: "Put the key words on screen", hi: "ज़रूरी शब्द स्क्रीन पर लिखें", line: 1 }
+            - { en: "Add captions to every spoken line", hi: "हर बोली गई लाइन पर कैप्शन", line: 1 }
+            - { en: "Keep text away from the edges", hi: "टेक्स्ट किनारों से दूर रखें", line: 1 }
+            - { en: "Use music you have the right to use", hi: "वही म्यूज़िक जिसे इस्तेमाल करने का हक़ हो", line: 1 }
           icon: message-quote
         say:
           - en: Lots of people scroll with the sound off, on a bus or at work. So the video has to make sense on mute!
@@ -106,11 +106,11 @@ chapters:
         card:
           title: { en: "You don't need a studio", hi: "स्टूडियो की ज़रूरत नहीं" }
           points:
-            - { en: "Your phone is enough", hi: "आपका फ़ोन काफ़ी है" }
-            - { en: "Face the daylight", hi: "रोशनी की तरफ़ मुँह करें" }
-            - { en: "Hold it steady, or lean it on something", hi: "फ़ोन स्थिर रखें, या कहीं टिका दें" }
-            - { en: "Speak close, away from traffic", hi: "पास से बोलें, शोर से दूर" }
-            - { en: "Real people and real places", hi: "असली लोग और असली जगहें" }
+            - { en: "Your phone is enough", hi: "आपका फ़ोन काफ़ी है", line: 0 }
+            - { en: "Face the daylight", hi: "रोशनी की तरफ़ मुँह करें", line: 1 }
+            - { en: "Hold it steady, or lean it on something", hi: "फ़ोन स्थिर रखें, या कहीं टिका दें", line: 1 }
+            - { en: "Speak close, away from traffic", hi: "पास से बोलें, शोर से दूर", line: 1 }
+            - { en: "Real people and real places", hi: "असली लोग और असली जगहें", line: 2 }
           icon: smartphone
         say:
           - en: You don't need a studio to make these. The phone in your pocket is enough.
@@ -124,10 +124,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "A logo or a slow intro first", hi: "शुरू में लोगो या धीमा इंट्रो" }
-            - { en: "Too many messages in one video", hi: "एक वीडियो में बहुत सारी बातें" }
-            - { en: "Sideways video with black bars", hi: "आड़ा वीडियो, काली पट्टियों के साथ" }
-            - { en: "No next step at the end", hi: "आख़िर में कोई अगला कदम नहीं" }
+            - { en: "A logo or a slow intro first", hi: "शुरू में लोगो या धीमा इंट्रो", line: 0 }
+            - { en: "Too many messages in one video", hi: "एक वीडियो में बहुत सारी बातें", line: 1 }
+            - { en: "Sideways video with black bars", hi: "आड़ा वीडियो, काली पट्टियों के साथ", line: 1 }
+            - { en: "No next step at the end", hi: "आख़िर में कोई अगला कदम नहीं", line: 1 }
           icon: lightbulb
         say:
           - en: The most common mistake is a slow start, like a logo or a long hello. Save your name for the end.
@@ -143,10 +143,10 @@ chapters:
         card:
           title: { en: "One simple week", hi: "एक आसान हफ़्ता" }
           points:
-            - { en: "Monday: note three ideas", hi: "सोमवार: तीन आइडिया लिखें" }
-            - { en: "Tuesday: film them in one go", hi: "मंगलवार: तीनों एक साथ शूट करें" }
-            - { en: "Post them through the week", hi: "हफ़्ते भर में पोस्ट करें" }
-            - { en: "Friday: see which one people finished", hi: "शुक्रवार: देखें कौन सा पूरा देखा गया" }
+            - { en: "Monday: note three ideas", hi: "सोमवार: तीन आइडिया लिखें", line: 0 }
+            - { en: "Tuesday: film them in one go", hi: "मंगलवार: तीनों एक साथ शूट करें", line: 0 }
+            - { en: "Post them through the week", hi: "हफ़्ते भर में पोस्ट करें", line: 1 }
+            - { en: "Friday: see which one people finished", hi: "शुक्रवार: देखें कौन सा पूरा देखा गया", line: 1 }
           icon: calendar
         say:
           - en: Here's a routine you can keep. Note three ideas on Monday, and film them all in one go.

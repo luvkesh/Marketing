@@ -10,7 +10,7 @@ tests/test_adaptation_production.py do. Test data only; not part of the product.
 The copywriter's words come from ``tests.e2e_content_production.COPY`` for the brief whose
 topic is ``HERO`` and are made from the brief's own topic for the others (short travel posts
 that state no figures, so the checks pass). The social writer keeps the main version's words
-for each format; the guardian passes everything. Prints one ``<kind> <status> <id>`` line per
+for each format; the QA team passes everything. Prints one ``<kind> <status> <id>`` line per
 request it moved.
 """
 
@@ -24,7 +24,7 @@ from sqlalchemy import select
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.creative import adaptation_production as adapt
-from mos.creative import production
+from mos.creative import production, qa_team
 from mos.creative.models import (
     OPEN_PRODUCTION,
     AdaptationProduction,
@@ -33,7 +33,7 @@ from mos.creative.models import (
     MasterContent,
 )
 from mos.workflow import service as workflow
-from tests.e2e_content_production import COPY, REVIEW, run_of
+from tests.e2e_content_production import COPY, PASSES, run_of
 
 HERO: Final = "Five hill stations for a cool weekend"
 
@@ -88,8 +88,14 @@ async def _contents(ctx: OrgContext, brand: UUID) -> list[str]:
             async with tenant_session(ctx, maker) as s:
                 row = await production.record_copy(s, ctx, production_id, run)
                 status = row.status
-        if status == "reviewing":
-            review = await run_of(ctx, brand, "d5.brand_guardian", REVIEW)
+        for _ in qa_team.TEAM:
+            if status != "reviewing" or row.master_content_id is None:
+                break
+            async with tenant_session(ctx, maker) as s:
+                agent = await qa_team.next_reviewer(s, "master_content", row.master_content_id)
+            if agent is None:
+                break
+            review = await run_of(ctx, brand, agent, PASSES[agent])
             async with tenant_session(ctx, maker) as s:
                 row = await production.record_review(s, ctx, production_id, review)
                 status = row.status
@@ -153,7 +159,13 @@ async def _adaptations(ctx: OrgContext, brand: UUID) -> list[str]:
                 if row.status != "reviewing" or nxt is None:
                     status = row.status
                     break
-            review = await run_of(ctx, brand, "d5.brand_guardian", REVIEW)
+            async with tenant_session(ctx, maker) as s:
+                agent = await qa_team.next_reviewer(
+                    s, "channel_adaptation", UUID(nxt["adaptation_id"])
+                )
+            if agent is None:
+                break
+            review = await run_of(ctx, brand, agent, PASSES[agent])
             async with tenant_session(ctx, maker) as s:
                 row = await adapt.record_review(
                     s, ctx, production_id, UUID(nxt["adaptation_id"]), review

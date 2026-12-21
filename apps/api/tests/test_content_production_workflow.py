@@ -45,6 +45,7 @@ from mos.outbox.relay import relay_batch
 from mos.outbox.stream import stream_key
 from mos.workflow.models import Task, WorkflowInstance
 from tests.conftest import DbHandles
+from tests.doubles import CRITIC_PASS
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_content_briefs import claim
@@ -61,7 +62,8 @@ pytestmark = pytest.mark.temporal
 
 
 class Scripted:
-    """The copywriter answers each cycle from a script; the Brand Guardian gives verdicts."""
+    """The copywriter answers each cycle from a script; the Brand Guardian gives verdicts;
+    the content critic, after it, passes the work."""
 
     name = "scripted"
 
@@ -78,6 +80,8 @@ class Scripted:
         self.inputs.append(given)
         if contract == "creative.copy_request@1":
             return done(json.dumps(self.copies.pop(0)))
+        if contract == "qa.critic_request@1":
+            return done(json.dumps(CRITIC_PASS))
         assert contract == "brand_guardian.request@1", contract
         return done(json.dumps(self.verdicts.pop(0)))
 
@@ -248,9 +252,11 @@ async def test_the_relay_starts_it_and_a_failed_check_goes_back_to_the_copywrite
         "creative.copy_request@1",
         "creative.copy_request@1",
         "brand_guardian.request@1",
+        "qa.critic_request@1",
     ]
     assert (report.status, report.cycles, report.reason) == ("ready", 2, None)
-    first, second, review = provider.inputs
+    first, second, review, critique = provider.inputs
+    assert (critique["made_by"], critique["strictness"]) == ("ai_team", "strict")
     assert first["revise"] is None
     assert first["brief"]["key_messages"] == ["Book early"]
     assert first["claims"] == [
@@ -263,7 +269,7 @@ async def test_the_relay_starts_it_and_a_failed_check_goes_back_to_the_copywrite
     row, instance, tasks = await state_of(test_db, t, production_id)
     assert (instance.definition_key, instance.state) == ("content_production", "qa_review")
     assert instance.trigger_ref == f"content_production:{production_id}"
-    assert set(tasks) == {"write-1", "write-2", "review-2"}
+    assert set(tasks) == {"write-1", "write-2", "review-2", "critique-2"}
     assert tasks["write-1"].state == "revision_required"
     assert (tasks["write-1"].state_reason or "").startswith("Revise: headline: Prohibited term")
     assert tasks["write-2"].state == "approved"

@@ -21,6 +21,7 @@ from mos.creative.models import ContentProduction, MasterContent
 from mos.outbox.models import OutboxEvent
 from mos.workflow import service as workflow
 from tests.conftest import DbHandles
+from tests.doubles import CRITIC_PASS
 from tests.helpers import auth, make_client, new_org, new_sub
 from tests.test_calendar import Team, problem, team
 from tests.test_content_briefs import claim
@@ -47,8 +48,13 @@ def system(t: Team) -> OrgContext:
 
 
 async def run_of(t: Team, test_db: DbHandles, agent: str, output: dict[str, Any]) -> UUID:
-    """A finished run of the copywriter or the Brand Guardian, as the runtime stores it."""
+    """A finished run of the copywriter, the Brand Guardian or the content critic, as the
+    runtime stores it."""
     guardian = agent == "d5.brand_guardian"
+    input_contract, output_contract = {
+        "d5.brand_guardian": ("brand_guardian.request@1", "brand_guardian.review@1"),
+        "d5.content_critic": ("qa.critic_request@1", "qa.critic_review@1"),
+    }.get(agent, ("creative.copy_request@1", "creative.master_copy@1"))
     async with tenant_session(system(t), test_db.app_maker) as s:
         run = AgentExecution(
             organization_id=UUID(t.org),
@@ -58,8 +64,8 @@ async def run_of(t: Team, test_db: DbHandles, agent: str, output: dict[str, Any]
             definition_hash="0" * 64,
             runtime_template="hybrid" if guardian else "llm_tool_loop",
             runtime_version=1,
-            input_contract="brand_guardian.request@1" if guardian else "creative.copy_request@1",
-            output_contract="brand_guardian.review@1" if guardian else "creative.master_copy@1",
+            input_contract=input_contract,
+            output_contract=output_contract,
             input_hash="1" * 64,
             status="succeeded",
             output=output,
@@ -230,6 +236,10 @@ async def test_failed_cycles_go_back_to_the_writer_with_what_failed(
     assert (await step(t, test_db, "copy", p["id"], third))[:2] == ("reviewing", 3)
     passed = await run_of(t, test_db, "d5.brand_guardian", review("pass"))
     status, cycles, v3, reason = await step(t, test_db, "review", p["id"], passed)
+    # The guardian passed it; the content critic reviews it next, and passes it too.
+    assert (status, cycles, reason) == ("reviewing", 3, None)
+    critique = await run_of(t, test_db, "d5.content_critic", CRITIC_PASS)
+    status, cycles, v3, reason = await step(t, test_db, "review", p["id"], critique)
     assert (status, cycles, reason) == ("ready", 3, None)
     done = (await t.call("viewer", "GET", f"/content-productions/{p['id']}")).json()
     assert done["finished_at"] is not None

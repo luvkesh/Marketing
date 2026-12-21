@@ -326,9 +326,8 @@ async def ai_request(
     m = await material(session, subject)
     guidelines, banned = await brand_rules(session, brand_id)
     card = await brand_card.load(session, brand_id)
-    if card.text is not None:
-        # The brand card leads, so the review judges position, personality and audience fit.
-        guidelines = [f"brand_style: {card.text}", *guidelines][:100]
+    # The brand card leads, so the review judges position, personality and audience fit.
+    guidelines = [f"brand_style: {card.text}", *guidelines][:100]
     refused = {u.claim_id for u in m.unusable}
     claims_used = [
         m.claim_texts[c]

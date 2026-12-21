@@ -25,7 +25,7 @@ ROLES: Final = ("core", "niche")
 class BrandCard:
     style: BrandStyle | None
     audiences: list[rules.AudienceNote]
-    text: str | None
+    text: str
     look: str | None
     avoid: str | None
     # Where the card comes from, for the context item's provenance.

@@ -119,6 +119,7 @@ async def test_each_scope_reads_its_source_with_trust_labels(test_db: DbHandles,
         ("confirmed_knowledge", "confirmed", "refund_policy"),
         ("proposed_knowledge", "unverified", "support_hours"),
         ("proposed_knowledge", "unverified", "guideline: values"),
+        ("brand_guidelines", "confirmed", "brand_style"),
         ("brand_guidelines", "confirmed", "tone_of_voice"),
         ("approved_claims", "confirmed", "approved claim (markets: IN)"),
         ("audience_insights", "confirmed", "Families"),
@@ -221,7 +222,7 @@ async def test_the_runtime_sends_labelled_context_before_the_input(
             )
         )
     assert event is not None
-    assert event.data["context"]["scopes"] == {"brand_guidelines": 1, "approved_claims": 1}
+    assert event.data["context"]["scopes"] == {"brand_guidelines": 2, "approved_claims": 1}
     assert len(event.data["context"]["hash"]) == 64
 
 

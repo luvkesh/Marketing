@@ -182,14 +182,19 @@ def card_text(
     audiences: Sequence[AudienceNote],
     *,
     industry: str | None = None,
-) -> str | None:
-    """The card, or None when there is nothing set yet (no style and no groups)."""
+) -> str:
+    """The card. Without a style or groups it still carries the quality rules every post
+    follows (inspirations, occasions, platforms)."""
     if style is None and not audiences:
-        return None
-    lines = [
-        f"Brand style of {brand_name}, set by the business. Follow it in every word, picture "
-        "and video, for every platform."
-    ]
+        lines = [
+            f"Quality rules for every post of {brand_name}. The business has not set its "
+            "brand style yet: follow its confirmed guidelines."
+        ]
+    else:
+        lines = [
+            f"Brand style of {brand_name}, set by the business. Follow it in every word, "
+            "picture and video, for every platform."
+        ]
     if industry:
         lines.append(f"Industry: {' '.join(industry.split())}.")
     if style is not None and style.tier is not None:
@@ -224,6 +229,13 @@ def card_text(
         "Inspirations, trends and other brands' posts: keep only the idea. Remake it in this "
         "brand's position, personality, industry and words for its customers; never copy "
         "another brand's words, look, logo, characters or claims."
+    )
+    lines.append(
+        "Festivals, occasions and wishes: never a plain greeting with a logo. Tie the "
+        "occasion to this brand's products, industry and customers with one creative idea (a "
+        "product moment, a visual play, a ritual its customers know), in its style. Aim for "
+        "the craft of the best-performing posts and design showcases, for ideas and styles "
+        "only, never copied."
     )
     lines.append(
         "Platforms: write natively for each platform and format (its length, rhythm and "

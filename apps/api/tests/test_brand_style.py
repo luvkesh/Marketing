@@ -55,7 +55,11 @@ def test_the_card_names_position_personality_and_main_and_niche_customers() -> N
     assert "make them feel: younger and strong" in card
     assert "Never: before and after body shots." in card
     assert "keep only the idea" in card  # inspirations are remade, never copied
-    assert style.card_text("Iron Club", None, []) is None
+    assert "never a plain greeting with a logo" in card  # wishes are creative
+    bare = style.card_text("Iron Club", None, [])
+    assert bare.startswith("Quality rules for every post of Iron Club.")
+    assert "keep only the idea" in bare
+    assert "Position:" not in bare
 
 
 def test_the_picture_look_is_short_and_fits_in_the_prompt() -> None:
@@ -121,7 +125,8 @@ async def test_style_and_groups_make_the_card_every_writer_reads(
     t: Team, test_db: DbHandles
 ) -> None:
     empty = await t.made("viewer", "GET", "/style", None)
-    assert (empty["style"], empty["card"], empty["picture_look"]) == (None, None, None)
+    assert (empty["style"], empty["picture_look"]) == (None, None)
+    assert empty["card"].startswith("Quality rules for every post of")
 
     await t.made("owner", "PUT", "/profile", {"industry": "Fitness"})
     body = GYM.model_dump(mode="json")

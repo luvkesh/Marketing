@@ -311,7 +311,7 @@ class AudienceIn(BaseModel):
 
 class BrandStyleOut(BaseModel):
     style: BrandStyle | None
-    card: str | None = Field(description="What every writer and the Brand Guardian read.")
+    card: str = Field(description="What every writer and the Brand Guardian read.")
     picture_look: str | None = Field(description="Added to picture and video prompts.")
     profile_version: int | None
     core_groups: int = Field(description="Confirmed customer groups marked main.")

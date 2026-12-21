@@ -13995,7 +13995,7 @@ export interface components {
              * Card
              * @description What every writer and the Brand Guardian read.
              */
-            card: string | null;
+            card: string;
             /**
              * Core Groups
              * @description Confirmed customer groups marked main.

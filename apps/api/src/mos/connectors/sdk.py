@@ -24,6 +24,13 @@ DEFAULT_RATE_LIMIT = BucketSpec(capacity=60, refill_per_second=1.0)
 
 
 PublishMode = Literal["api", "assisted"]
+# How the engine may try again after a send whose outcome was lost (backlog 5.3.x):
+# "find": ``find_published`` reads the platform for what the first send made;
+# "same_key": the platform takes our idempotency key and returns the first post for a
+# repeated send (Mastodon keeps keys for an hour), so ``find_published`` may say None;
+# "never": the platform can neither be searched nor take a key (a Discord webhook), so
+# ``find_published`` answers "unknown" and the engine stops for a person to check.
+Resend = Literal["find", "same_key", "never"]
 # The devices Core Web Vitals are read for (CrUX's PHONE and DESKTOP; tablets are left out).
 FormFactor = Literal["phone", "desktop"]
 BudgetKind = Literal["daily", "lifetime"]
@@ -63,6 +70,7 @@ class Publishing:
     # Documented price per post for pay-per-use APIs, in USD nanos (as model costs are).
     post_cost_nanos: int | None = None
     post_with_link_cost_nanos: int | None = None
+    resend: Resend = "find"
 
     def format(self, key: str) -> PublishFormat | None:
         return next((f for f in self.formats if f.format == key), None)
@@ -239,6 +247,34 @@ class Ads:
 
 
 @dataclass(frozen=True)
+class TokenField:
+    """One thing a person pastes to connect an account with a token (``TokenSignIn``)."""
+
+    key: str
+    label: str
+    # Where to find it on the platform, in plain words.
+    help: str
+    # Sealed in the vault and never shown again (a token); otherwise kept as typed (a
+    # server address, a channel name).
+    secret: bool = True
+    # A pattern the value must match (Python ``re.fullmatch``), checked before any call.
+    pattern: str | None = None
+
+
+@dataclass(frozen=True)
+class TokenSignIn:
+    """A platform connected with a token the person pastes, not an OAuth sign-in: a
+    Telegram bot token, a Discord webhook link, a Mastodon access token. The connector
+    turns the fields into the account and the secret it is reached with
+    (``TokenConnector.token_account``); the secret is sealed in the vault under the
+    platform's key, like an OAuth grant, and opened only in the connector worker."""
+
+    fields: tuple[TokenField, ...]
+    # The official page that says how to make the token, shown beside the form.
+    how_to: str
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -289,6 +325,17 @@ class CapabilityProfile:
     whatsapp: WhatsApp | None = None
     # How it runs paid campaigns (backlog 7.2); None for everything but ad platforms.
     ads: Ads | None = None
+    # Connected with a pasted token instead of an OAuth sign-in; None for the rest.
+    token_sign_in: TokenSignIn | None = None
+
+    @property
+    def credential_provider(self) -> str | None:
+        """The vault provider key of the credential its calls need, or None when its
+        accounts need none (simulated, or the deployment's own role): the OAuth provider,
+        or the platform itself for a pasted token."""
+        if self.oauth_provider is not None:
+            return self.oauth_provider
+        return self.platform if self.token_sign_in is not None else None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -948,6 +995,25 @@ class PageReader(Connector, Protocol):
         """``value`` as the page address this account reads (a full HTTPS URL), or
         ``AddressError`` (``mos.connectors.pages``) when the account cannot read it: a page
         outside a Search Console property, say."""
+        ...
+
+
+@dataclass(frozen=True)
+class TokenGrant:
+    """What a pasted token reaches: the one account it connects and the secret its calls
+    are made with (sealed in the vault; never stored anywhere else)."""
+
+    account: AccountChoice
+    secret: SecretStr
+
+
+class TokenConnector(Connector, Protocol):
+    """A connector connected with a pasted token (``profile.token_sign_in`` is set)."""
+
+    async def token_account(self, fields: Mapping[str, str]) -> TokenGrant:
+        """Check the pasted fields with the platform and say which account they reach.
+        Raises ``AuthExpiredError`` when the platform refuses the token and
+        ``PermanentError`` when the fields cannot be used."""
         ...
 
 

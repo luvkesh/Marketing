@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
+import { isOrganizationId } from "@/lib/company-sign-in";
 import { canAddAccount } from "@/lib/accounts";
 import { readAccounts } from "@/lib/auth";
 import { config } from "@/lib/config";
+import { isSignInProvider, SIGN_IN_PROVIDERS } from "@/lib/sign-in-providers";
 import { adminSignInConfigured, callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
 import { parseMaxAge } from "@/lib/step-up";
@@ -15,6 +17,11 @@ import { parseMaxAge } from "@/lib/step-up";
  * `admin=1` signs an operator in to the platform admin area: always a fresh sign-in with
  * the step-up `acr_values`, through the admin sign-in's own client or for the admin API's
  * audience.
+ * `organization=<WorkOS organization id>` signs in through that company's own sign-in (single
+ * sign-on), as found from a work email by the sign-in pop-up: AuthKit sends the person
+ * straight to their company's identity provider. Never for the admin sign-in.
+ * `provider=google|apple|microsoft` (one switched on in MOS_SIGN_IN_PROVIDERS) asks AuthKit
+ * to go straight to that provider; where it shows its own page instead, the button is there.
  * `add=1` adds another account beside those already signed in (at most five, like Google's
  * account switcher): the provider is asked to sign someone in afresh. `hint=<email>` names
  * the account to sign in again; with more than one account here the provider asks afresh too,
@@ -26,6 +33,13 @@ export async function GET(request: NextRequest) {
   const admin = search.get("admin") === "1";
   const returnTo = admin ? ADMIN_PATH : safeReturnTo(search.get("returnTo"));
   const stepUp = admin || search.get("step_up") === "1";
+  const rawOrganization = search.get("organization");
+  const organization = !admin && isOrganizationId(rawOrganization) ? rawOrganization : undefined;
+  const rawProvider = search.get("provider");
+  const provider =
+    !admin && !organization && isSignInProvider(rawProvider) && cfg.signInProviders.includes(rawProvider)
+      ? SIGN_IN_PROVIDERS[rawProvider].workos
+      : undefined;
   const add = !admin && search.get("add") === "1";
   const rawHint = (search.get("hint") ?? "").trim();
   const hint = !admin && rawHint.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(rawHint) ? rawHint : undefined;
@@ -65,6 +79,8 @@ export async function GET(request: NextRequest) {
   };
   const audience = admin ? cfg.oidc.adminAudience : cfg.oidc.audience;
   if (audience) params.audience = audience;
+  if (organization) params.organization_id = organization;
+  if (provider) params.provider = provider;
   if (hint) params.login_hint = hint;
   if (add || (hint && accounts.length > 1)) params.prompt = "login";
   if (stepUp) {

@@ -9,7 +9,8 @@ summary:
   hi: "जल्दी जवाब दें, प्यार से जवाब दें, और कमेंट को बातचीत में बदलें।"
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: fenrir
 icon: messages-square
 
 chapters:

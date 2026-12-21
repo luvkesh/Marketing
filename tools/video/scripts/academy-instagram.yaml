@@ -9,7 +9,8 @@ summary:
   hi: Reels, carousel, stories और वह प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बना दे।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: michael
 icon: "brand:instagram"
 
 chapters:

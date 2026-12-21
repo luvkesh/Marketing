@@ -9,7 +9,8 @@ summary:
   hi: टाइटल, थंबनेल और वे पहले तीस सेकंड जो लोगों को देखते रहने पर मजबूर करें।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: heart
 icon: "brand:youtube"
 
 chapters:

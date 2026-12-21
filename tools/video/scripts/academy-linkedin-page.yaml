@@ -9,7 +9,8 @@ summary:
   hi: कंपनी के तौर पर क्या पोस्ट करें, और लोगों की पोस्ट अक्सर ज़्यादा दूर तक क्यों पहुँचती हैं।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: bella
 icon: "brand:linkedin"
 
 chapters:

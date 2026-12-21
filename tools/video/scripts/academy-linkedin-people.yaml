@@ -9,7 +9,8 @@ summary:
   hi: फ़ाउंडर और कर्मचारियों को अपनी जानकारी शेयर करने में मदद करना, बिना विज्ञापन जैसा लगे।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: fenrir
 icon: "brand:linkedin"
 
 chapters:

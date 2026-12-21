@@ -11,6 +11,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: heart
 icon: target
 
 chapters:

@@ -23,13 +23,13 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION
+from mosvideo import PIPELINE_VERSION, hear
 from mosvideo.audio import mix, vtt
 from mosvideo.film import Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
-from mosvideo.voice import RATE, speak
+from mosvideo.voice import RATE, narrator_for, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
@@ -67,6 +67,10 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             small = np.asarray(cv2.resize(img, (192, 108), interpolation=cv2.INTER_AREA), np.uint8) >> 4
             h.update(small.tobytes())
     return h.hexdigest()[:24]
+
+
+def heard_wrong(text: str, take: np.ndarray, narrator: str, music: str) -> str | None:
+    return hear.check(text, take, RATE, take_path(text, "en", narrator, music))
 
 
 def screen_problems(rec: dict[str, Any], rec_dir: Path) -> list[str]:
@@ -170,10 +174,26 @@ def build_one(
         lw = work / lang
         lw.mkdir(exist_ok=True)
         log(f"{script.id}/{lang}: voice")
+        who = narrator_for(script.id, script.narrator)
         title_audio = (
-            speak(script.spoken_title(lang) + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+            speak(script.spoken_title(lang) + ".", lang, who, script.music)
+            if lang == "en"
+            else speak(script.title[lang], lang, who, script.music)
         )
-        lines = {s.id: [speak(line.spoken(lang), lang) for line in s.say] for s in script.scenes()}
+        lines = {
+            s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
+            for s in script.scenes()
+        }
+        if lang == "en":
+            # Every take listened to: it must say its line (mosvideo/hear.py).
+            misheard = [
+                f"{s.id} line {i}: {m}"
+                for s in script.scenes()
+                for i, line in enumerate(s.say)
+                if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
+            ]
+            if misheard:
+                raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(misheard))
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
         p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
         log(f"{script.id}/{lang}: {p.total:.1f} s; overlays")

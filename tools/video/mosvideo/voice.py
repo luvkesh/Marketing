@@ -20,7 +20,7 @@ import hashlib
 import os
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +43,9 @@ class Voice:
     speed: float
     engine: str = "kokoro"  # or "polly" (generative)
     fallback: Voice | None = None  # used when the engine cannot be reached
+    # Kokoro only: (sound, melody, lift) — one voice's sound with its melody moved toward and
+    # past another's by `lift`, for more pitch movement (the "site" recipe).
+    blend: tuple[str, str, float] | None = None
 
 
 VOICES: dict[str, Voice] = {
@@ -55,6 +58,35 @@ VOICES: dict[str, Voice] = {
     "ja": Voice("jf_alpha", "ja", 1.0),
     "zh": Voice("zf_xiaobei", "cmn", 1.0),
 }
+
+# The narrators a video can have (owner 2026-12-21: "use different voices and not the same
+# ones over and over"). Each is an English voice and its Hindi partner of the same gender
+# (Polly's two bilingual Indian voices). Chosen by measured liveliness: each English voice
+# moves its pitch at least as much as af_heart (pitch spread 2.9 semitones on four marketing
+# lines; site 3.9, bella 3.9, aoede 3.2, michael 4.0, fenrir 4.6) and Whisper hears every
+# test line as written.
+_KIARA = Voice("Kiara", "hi-IN", 1.0, "polly", Voice("hf_alpha", "hi", 1.0))
+_ARJUN = Voice("Arjun", "hi-IN", 1.0, "polly", Voice("hm_omega", "hi", 1.0))
+NARRATORS: dict[str, dict[str, Voice]] = {
+    "heart": {"en": Voice("site", "en-us", 1.05), "hi": _KIARA},
+    "bella": {"en": Voice("bella", "en-us", 1.05, blend=("af_bella", "af_sarah", 1.25)), "hi": _KIARA},
+    "aoede": {"en": Voice("aoede", "en-us", 1.05, blend=("af_aoede", "af_sarah", 0.8)), "hi": _KIARA},
+    "michael": {"en": Voice("michael", "en-us", 1.05, blend=("am_michael", "am_puck", 1.25)), "hi": _ARJUN},
+    "fenrir": {"en": Voice("am_fenrir", "en-us", 1.05), "hi": _ARJUN},
+}
+# The voice's pace follows the music's energy (calm a touch slower, upbeat a touch quicker).
+PACE = {"calm": 0.97, "bright": 1.0, "upbeat": 1.04, "none": 1.0}
+
+
+def narrator_for(script_id: str, chosen: str = "") -> str:
+    """The script's narrator, or one picked from its id so videos vary."""
+    if chosen:
+        if chosen not in NARRATORS:
+            raise ValueError(f"unknown narrator {chosen!r}: one of {', '.join(NARRATORS)}")
+        return chosen
+    names = sorted(NARRATORS)
+    return names[int(hashlib.sha256(script_id.encode()).hexdigest()[:8], 16) % len(names)]
+
 
 _kokoro: Any = None
 _g2p: Any = None
@@ -82,11 +114,13 @@ def _model() -> Any:
 
 def _style(voice: Voice) -> Any:
     k = _model()
-    if voice.name != "site":
+    blend = ("af_heart", "af_sarah", LIFT) if voice.name == "site" else voice.blend
+    if blend is None:
         return voice.name
-    heart, sarah = k.get_voice_style("af_heart"), k.get_voice_style("af_sarah")
-    style = heart.copy()
-    style[..., 128:] = heart[..., 128:] + LIFT * (sarah[..., 128:] - heart[..., 128:])
+    sound, melody, lift = blend
+    a, b = k.get_voice_style(sound), k.get_voice_style(melody)
+    style = a.copy()
+    style[..., 128:] = a[..., 128:] + lift * (b[..., 128:] - a[..., 128:])
     return style
 
 
@@ -178,9 +212,12 @@ def _say(text: str, voice: Voice) -> np.ndarray:
     return _trim(np.asarray(samples, dtype=np.float32))
 
 
-def voice_for(lang: str) -> Voice:
-    """The language's voice, or its fallback when Polly cannot be reached."""
-    v = VOICES[lang]
+def voice_for(lang: str, narrator: str = "", music: str = "bright") -> Voice:
+    """The language's voice (the narrator's, when it has one), at the music's pace, or its
+    fallback when Polly cannot be reached."""
+    v = NARRATORS.get(narrator, {}).get(lang) or VOICES[lang]
+    if v.engine == "kokoro" and PACE.get(music, 1.0) != 1.0:
+        v = replace(v, speed=round(v.speed * PACE[music], 3))
     if v.engine == "polly" and not polly_ready():
         if v.fallback is None:
             raise RuntimeError(f"{lang}: Polly needs AWS credentials")
@@ -192,12 +229,19 @@ def voice_for(lang: str) -> Voice:
 def key(text: str, lang: str, v: Voice | None = None) -> str:
     v = v or VOICES[lang]
     engine = "kokoro-v1.0" if v.engine == "kokoro" else f"{v.engine}-generative"
-    return hashlib.sha256(f"{engine}|{v.name}|{LIFT}|{v.lang}|{v.speed}|{text}".encode()).hexdigest()[:20]
+    blend = f"|{v.blend}" if v.blend else ""
+    return hashlib.sha256(f"{engine}|{v.name}|{LIFT}|{v.lang}|{v.speed}{blend}|{text}".encode()).hexdigest()[
+        :20
+    ]
 
 
-def speak(text: str, lang: str) -> np.ndarray:
+def take_path(text: str, lang: str, narrator: str = "", music: str = "bright") -> Path:
+    return CACHE / lang / f"{key(text, lang, voice_for(lang, narrator, music))}.flac"
+
+
+def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np.ndarray:
     """One line, 24 kHz mono float32, silence trimmed; from the cache when said before."""
-    v = voice_for(lang)
+    v = voice_for(lang, narrator, music)
     path = CACHE / lang / f"{key(text, lang, v)}.flac"
     if path.exists():
         x, _ = sf.read(path, dtype="float32")

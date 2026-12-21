@@ -9,7 +9,8 @@ summary:
   hi: "जो लय आप निभा सकें, वह कभी-कभार की भागदौड़ से बेहतर है। एक महीने की योजना कैसे बनाएँ।"
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: heart
 icon: calendar
 
 chapters:

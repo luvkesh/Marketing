@@ -9,7 +9,8 @@ summary:
   hi: "शुरुआती लाइन ही सब कुछ क्यों तय करती है, और कौन सा फ़ॉर्मैट किस बात के लिए सही है।"
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: aoede
 icon: magnet
 
 chapters:

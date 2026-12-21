@@ -285,3 +285,39 @@ def test_the_recorder_reports_bugs_on_screen_and_blank_pictures(tmp_path: Path) 
         'home (s0002.png): the screen says "NaN"',
         "s0001.png: the picture is blank",
     ]
+
+
+def test_narrators_vary_and_match_their_hindi_partner() -> None:
+    from mosvideo import voice
+    from mosvideo.script import NARRATOR_NAMES
+
+    assert tuple(sorted(voice.NARRATORS)) == NARRATOR_NAMES
+    picked = {voice.narrator_for(load(p).id) for p in SCRIPTS}
+    assert len(picked) >= 3  # left to the id, videos still vary
+    assert voice.narrator_for("x", "fenrir") == "fenrir"
+    with pytest.raises(ValueError):
+        voice.narrator_for("x", "nobody")
+    for name, v in voice.NARRATORS.items():
+        male = name in ("michael", "fenrir")
+        assert v["hi"].name == ("Arjun" if male else "Kiara"), name
+    calm = voice.voice_for("en", "bella", "calm")
+    upbeat = voice.voice_for("en", "bella", "upbeat")
+    assert calm.speed < upbeat.speed
+    assert voice.key("Hi.", "en", calm) != voice.key("Hi.", "en", upbeat)
+    assert voice.key("Hi.", "en", voice.NARRATORS["bella"]["en"]) != voice.key(
+        "Hi.", "en", voice.NARRATORS["aoede"]["en"]
+    )
+
+
+def test_a_take_must_say_its_line() -> None:
+    from mosvideo.hear import MIN_MATCH, match
+
+    assert (
+        match("Meet AutoGrow X, your AI marketing team!", "Meet Autogrox, your AI marketing team.")
+        >= MIN_MATCH
+    )
+    assert match("Give it 24 hours.", "Give it twenty four hours.") == 1.0
+    assert match("I [read](/ɹˈɛd/) it.", "I read it") == 1.0
+    # A swallowed or wrong word is caught.
+    assert match("Every worry you write down is a post.", "Everywhere you write down is a post.") < MIN_MATCH
+    assert match("Pause the weakest ad, then try one new idea.", "Pause the ad.") < MIN_MATCH

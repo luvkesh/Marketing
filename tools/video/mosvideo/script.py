@@ -17,6 +17,8 @@ ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
 BRANDS_FILE = Path(__file__).resolve().parents[3] / "apps/web/lib/channel-brands.ts"
 BRAND_PREFIX = "brand:"
+# mosvideo.voice.NARRATORS (named here so check needs no voice models).
+NARRATOR_NAMES = ("aoede", "bella", "fenrir", "heart", "michael")
 
 
 def brand_keys() -> set[str]:
@@ -212,7 +214,9 @@ class Script(Strict):
     summary: Text
     languages: list[str] = Field(min_length=1)
     fixture: str = "demo-business"
-    music: Literal["calm", "bright", "none"] = "calm"
+    music: Literal["calm", "bright", "upbeat", "none"] = "calm"
+    # Who narrates (mosvideo.voice.NARRATORS); empty picks one from the id, so videos vary.
+    narrator: str = ""
     icon: str | None = None
     # How the English voice reads a two-way word in the title (mosvideo.words).
     title_say_as: dict[str, str] = Field(default_factory=dict)
@@ -295,6 +299,8 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                 problems.append(f"{path.name}: no channel logo {name!r} in apps/web/lib/channel-brands.ts")
         elif not (ICONS_DIR / f"{name}.webp").exists():
             problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
+    if script.narrator and script.narrator not in NARRATOR_NAMES:
+        problems.append(f"{path.name}: no narrator {script.narrator!r}: one of {', '.join(NARRATOR_NAMES)}")
     # Every word read the way it is meant (owner, 2026-12-21: past-tense "read" read as the
     # present, "live" as in "to live" read as "go live").
     if "en" in script.languages:

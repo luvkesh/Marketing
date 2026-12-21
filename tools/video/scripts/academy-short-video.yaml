@@ -9,7 +9,8 @@ summary:
   hi: एक मिनट से कम में हुक, कहानी और नतीजा, और बिना आवाज़ के देखने वालों के लिए कैप्शन।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: aoede
 icon: clapperboard
 
 chapters:

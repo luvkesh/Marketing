@@ -22,7 +22,8 @@ summary:
   hi: साइन अप करें, AI टीम को अपने व्यवसाय के बारे में बताएँ और अपने खाते जोड़ें।
 languages: [en, hi]            # tracks to build; en is required. Every line needs each one.
 fixture: demo-business         # starting state: tools/video/fixtures/<name>.mjs (or "none")
-music: calm                    # calm | bright | none
+music: calm                    # calm | bright | upbeat | none: the video's energy (below)
+narrator: heart                # heart | bella | aoede (women), michael | fenrir (men); empty picks one from the id
 icon: rocket                   # a picture from apps/web/public/art/icons (poster, cards)
 
 chapters:                      # shown as chapter marks in the player
@@ -118,6 +119,17 @@ second match. Names are the English words on the screen.
 Timing: `line: N` makes the step happen as line N of the scene starts (0 is the first).
 Steps without `line` are spread evenly over the scene. A scene lasts as long as its lines
 plus a short breath; give a scene at least one line.
+
+Voices and energy (owner, 2026-12-21: "use the right energy music", "different voices and
+not the same ones over and over", modulation "spot-on"):
+- Five narrators, each a lively English voice with a Hindi partner of the same gender
+  (Kiara for the women, Arjun for the men): give videos side by side different narrators.
+- `music` sets the energy, and the voice's pace follows it: calm (thinking, rules, numbers;
+  voice a touch slower), bright (showing the app), upbeat (channels, ideas, making things;
+  a soft four-on-the-floor groove, voice a touch quicker).
+- Every English take is listened to (Whisper base.en): one that does not say its line
+  (85% of its words, near spellings allowed) stops the build, quoting what was heard. Reword
+  the line or spell the word out in `speak`. Hindi takes are not listened to yet.
 
 Every word read as meant (owner, 2026-12-21): the English voice guesses words it could read
 two ways (read, live, lead, use, close, content, record...; the list is `mosvideo/words.py`)

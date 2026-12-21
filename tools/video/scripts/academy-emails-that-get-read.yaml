@@ -10,7 +10,8 @@ summary:
   hi: सब्जेक्ट लाइन, एक साफ़ संदेश और हर ईमेल में एक बटन।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: aoede
 icon: mail
 
 chapters:

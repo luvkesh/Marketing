@@ -178,3 +178,18 @@ def test_every_script_has_a_fingerprint_without_its_recording() -> None:
 
     for path in SCRIPTS:
         assert len(fingerprint(load(path), None)) == 24, path.name
+
+
+def test_every_english_line_can_be_pronounced() -> None:
+    en = pytest.importorskip("misaki.en")
+    from mosvideo.voice import LEXICON
+
+    g2p = en.G2P(trf=False, british=False, fallback=None)
+    missing: set[str] = set()
+    for path in SCRIPTS:
+        script = load(path)
+        texts = [script.title["en"] + "."] + [line.spoken("en") for s in script.scenes() for line in s.say]
+        for text in texts:
+            _, tokens = g2p(text)
+            missing |= {t.text for t in tokens if t.phonemes is None and t.text.lower() not in LEXICON}
+    assert missing == set(), "add these to mosvideo.voice.LEXICON"

@@ -32,9 +32,9 @@ chapters:
           - en: There's one rule to know first. A business can start a chat only with a message that Meta has approved. Meta calls these templates.
             hi: पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे Meta ने मंज़ूर किया हो। Meta इन्हें टेम्पलेट कहता है।
             speak: { hi: "पहले एक नियम जान लें। कोई व्यवसाय चैट सिर्फ़ उसी संदेश से शुरू कर सकता है जिसे मेटा ने मंज़ूर किया हो। मेटा इन्हें टेम्पलेट कहता है।" }
-          - en: So the steps are simple. Connect your account, send a message for Meta's review, and broadcast it once it's approved.
-            hi: तो कदम आसान हैं। अपना खाता जोड़ें, संदेश Meta की समीक्षा के लिए भेजें, और मंज़ूरी मिलने पर उसे ब्रॉडकास्ट करें।
-            speak: { hi: "तो कदम आसान हैं। अपना खाता जोड़ें, संदेश मेटा की समीक्षा के लिए भेजें, और मंज़ूरी मिलने पर उसे ब्रॉडकास्ट करें।" }
+          - en: And a broadcast goes only to the people who agreed to hear from you on WhatsApp.
+            hi: और ब्रॉडकास्ट सिर्फ़ उन लोगों को जाता है जिन्होंने WhatsApp पर आपसे सुनने की सहमति दी है।
+            speak: { hi: "और ब्रॉडकास्ट सिर्फ़ उन लोगों को जाता है जिन्होंने व्हाट्सऐप पर आपसे सुनने की सहमति दी है।" }
 
   - id: connect
     title: { en: Connect WhatsApp, hi: WhatsApp जोड़ें }
@@ -156,8 +156,11 @@ chapters:
             - { en: Broadcast once it's approved, hi: मंज़ूरी मिलते ही ब्रॉडकास्ट करें }
           icon: badge-check
         say:
-          - en: That's it! Your WhatsApp is set up, and your first message is with Meta for review.
-            hi: बस इतना ही! आपका WhatsApp सेट हो गया है, और आपका पहला संदेश Meta के पास समीक्षा के लिए है।
-            speak: { hi: "बस इतना ही! आपका व्हाट्सऐप सेट हो गया है, और आपका पहला संदेश मेटा के पास समीक्षा के लिए है।" }
-          - en: When it's approved, you'll be ready to send it to everyone who said yes.
-            hi: मंज़ूरी मिलते ही, आप इसे हर उस व्यक्ति को भेजने के लिए तैयार होंगे जिसने हाँ कहा।
+          - en: That's it! Your WhatsApp account is connected.
+            hi: बस इतना ही! आपका WhatsApp खाता जुड़ गया है।
+            speak: { hi: "बस इतना ही! आपका व्हाट्सऐप खाता जुड़ गया है।" }
+          - en: Your first message is with Meta for review.
+            hi: आपका पहला संदेश समीक्षा के लिए Meta के पास है।
+            speak: { hi: "आपका पहला संदेश समीक्षा के लिए मेटा के पास है।" }
+          - en: When it's approved, you'll be ready to broadcast it to everyone who said yes.
+            hi: मंज़ूरी मिलने पर, आप इसे हर उस व्यक्ति को ब्रॉडकास्ट कर पाएँगे जिसने हाँ कहा।

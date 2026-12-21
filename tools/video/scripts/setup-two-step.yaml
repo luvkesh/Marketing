@@ -26,12 +26,13 @@ chapters:
             - { en: Set up more than one, hi: एक से ज़्यादा तरीके सेट करें }
           icon: shield-check
         say:
-          - en: Your account holds your ads, your budgets and your customers. So we keep it safe with two steps.
-            hi: आपके खाते में आपके विज्ञापन, बजट और ग्राहक हैं। इसलिए हम इसे दो चरणों से सुरक्षित रखते हैं।
-          - en: Every sign-in asks for your password, and then a six-digit code. Even if someone steals your password, they still can't get in.
-            hi: हर साइन-इन आपका पासवर्ड माँगता है, और फिर छह अंकों का एक कोड। अगर कोई आपका पासवर्ड चुरा भी ले, तब भी वह अंदर नहीं आ सकता।
-          - en: In this video, you'll choose where your codes come from.
-            hi: इस वीडियो में, आप चुनेंगे कि आपके कोड कहाँ से आएँ।
+          - en: Every sign-in asks for your password, and then a six-digit code. So even if someone steals your password, they can't get in.
+            hi: हर साइन-इन आपका पासवर्ड माँगता है, और फिर छह अंकों का एक कोड। इसलिए अगर कोई आपका पासवर्ड चुरा भी ले, तब भी वह अंदर नहीं आ सकता।
+          - en: The code comes from an app on your phone, a text message, or WhatsApp.
+            hi: कोड आपके फ़ोन के किसी ऐप से, टेक्स्ट मैसेज से, या WhatsApp से आता है।
+            speak: { hi: "कोड आपके फ़ोन के किसी ऐप से, टेक्स्ट मैसेज से, या व्हाट्सऐप से आता है।" }
+          - en: In this video, you'll set up more than one, so you're never locked out.
+            hi: इस वीडियो में, आप एक से ज़्यादा तरीके सेट करेंगे, ताकि आप कभी लॉक न हों।
 
   - id: where
     title: { en: Where your codes come from, hi: आपके कोड कहाँ से आते हैं }
@@ -118,6 +119,7 @@ chapters:
             hi: और अगर आपका फ़ोन खो जाए, तो सहायता से संपर्क करें। हम जाँचते हैं कि यह सच में आप हैं, और उसे रीसेट कर देते हैं ताकि आप फिर से सेट कर सकें।
         steps:
           - { do: scroll, target: { role: region, name: Two-step sign-in } }
+          - { do: scroll, y: 300 }
           - { do: zoom, target: { text: "Lost your phone?" }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: "Lost your phone?" }, line: 0 }
 
@@ -134,7 +136,10 @@ chapters:
             - { en: Support can reset a lost phone, hi: सहायता खोया फ़ोन रीसेट कर सकती है }
           icon: badge-check
         say:
-          - en: That's it! Every sign-in now asks for a code, and you have more than one way to get it.
-            hi: बस इतना ही! अब हर साइन-इन एक कोड माँगता है, और उसे पाने के आपके पास एक से ज़्यादा तरीके हैं।
-          - en: Your account, and your business, stay yours.
-            hi: आपका खाता, और आपका व्यवसाय, आपका ही रहता है।
+          - en: That's it! Every sign-in now asks for a code.
+            hi: बस इतना ही! अब हर साइन-इन एक कोड माँगता है।
+          - en: Text and WhatsApp codes are both on, so you have more than one way to get it.
+            hi: टेक्स्ट और WhatsApp, दोनों के कोड चालू हैं, ताकि आपके पास इसे पाने के एक से ज़्यादा तरीके हों।
+            speak: { hi: "टेक्स्ट और व्हाट्सऐप, दोनों के कोड चालू हैं, ताकि आपके पास इसे पाने के एक से ज़्यादा तरीके हों।" }
+          - en: And if you ever lose your phone, support can reset it. Your account, and your business, stay yours.
+            hi: और अगर कभी आपका फ़ोन खो जाए, तो सहायता टीम इसे रीसेट कर सकती है। आपका खाता, और आपका व्यवसाय, आपके ही रहते हैं।

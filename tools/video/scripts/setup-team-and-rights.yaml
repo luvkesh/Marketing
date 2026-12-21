@@ -21,20 +21,22 @@ chapters:
         card:
           title: { en: "Your team, your rules", hi: "आपकी टीम, आपके नियम" }
           points:
-            - { en: Invite people with a link, hi: लिंक से लोगों को बुलाएँ }
-            - { en: Give each person a role, hi: हर व्यक्ति को एक भूमिका दें }
-            - { en: Choose the brands they work on, hi: तय करें कि वे किन ब्रांड पर काम करें }
-            - { en: Make roles of your own, hi: अपनी खुद की भूमिकाएँ बनाएँ }
+            - { en: "Run it alone, or as a team", hi: "अकेले चलाएँ, या टीम के साथ" }
+            - { en: "Invite people with a link", hi: "लिंक से लोगों को बुलाएँ" }
+            - { en: "Give each person only the rights they need", hi: "हर व्यक्ति को बस ज़रूरी अधिकार दें" }
+            - { en: "Choose the brands they work on", hi: "चुनें कि वे किन ब्रांड पर काम करें" }
           icon: users
         say:
           - en: Just one person is enough to set up and run AutoGrow X. But often, a business needs several people to run its digital marketing.
             hi: AutoGrow X को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।
             speak: { hi: "ऑटोग्रो एक्स को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।" }
-          - en: AutoGrow X lets you bring in your whole team, and give each person the rights they need, and only those.
-            hi: AutoGrow X आपको अपनी पूरी टीम को साथ लाने देता है, और हर व्यक्ति को वही अधिकार देने देता है जिनकी उसे ज़रूरत है, बस वही।
-            speak: { hi: "ऑटोग्रो एक्स आपको अपनी पूरी टीम को साथ लाने देता है, और हर व्यक्ति को वही अधिकार देने देता है जिनकी उसे ज़रूरत है, बस वही।" }
-          - en: In this video, you'll invite people, decide what each person may do, and choose which brands they work on.
-            hi: इस वीडियो में, आप लोगों को बुलाएँगे, तय करेंगे कि हर व्यक्ति क्या कर सकता है, और चुनेंगे कि वे किन ब्रांड पर काम करें।
+          - en: AutoGrow X lets you bring in your whole team, with an invite link.
+            hi: AutoGrow X आपको एक आमंत्रण लिंक से अपनी पूरी टीम को साथ लाने देता है।
+            speak: { hi: "ऑटोग्रो एक्स आपको एक आमंत्रण लिंक से अपनी पूरी टीम को साथ लाने देता है।" }
+          - en: You give each person the rights they need, and only those.
+            hi: आप हर व्यक्ति को वही अधिकार देते हैं जिनकी उसे ज़रूरत है, बस वही।
+          - en: In this video, you'll do just that, and choose which brands each person works on.
+            hi: इस वीडियो में, आप यही करेंगे, और चुनेंगे कि हर व्यक्ति किन ब्रांड पर काम करे।
 
   - id: the-team
     title: { en: The Team page, hi: टीम पेज }
@@ -206,5 +208,5 @@ chapters:
             hi: दो और बातें जानने लायक हैं। जो पोस्ट लिखता है, वह उसे अंतिम मंज़ूरी नहीं देता। कोई और उसे जाँचता है। सिर्फ़ तब, जब कोई और मंज़ूरी नहीं दे सकता, आप अपनी पोस्ट खुद मंज़ूर कर सकते हैं, और उस पर “खुद मंज़ूर” लिखा जाता है।
           - en: And every invitation and every change of rights is kept in the activity history, so you can always see who changed what.
             hi: और हर आमंत्रण और अधिकारों का हर बदलाव गतिविधि इतिहास में रहता है, ताकि आप हमेशा देख सकें कि किसने क्या बदला।
-          - en: That's it! Your team is set up, and everyone has just the rights they need.
-            hi: बस इतना ही! आपकी टीम तैयार है, और हर किसी के पास बस उतने ही अधिकार हैं जितने उन्हें चाहिए।
+          - en: Last, a role that someone still has can't be retired, so nobody loses their rights by accident. That's it! Your team is set up.
+            hi: आख़िर में, जो भूमिका अभी किसी के पास है उसे हटाया नहीं जा सकता, ताकि किसी के अधिकार ग़लती से न छिनें। बस इतना ही! आपकी टीम तैयार है।

@@ -26,12 +26,12 @@ chapters:
             - { en: An email you approved, hi: एक ईमेल जिसे आपने मंज़ूर किया }
           icon: mail
         say:
-          - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign.
-            hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे।
-          - en: You need three things. An email provider to send from, contacts who agreed to hear from you, and an email you approved.
-            hi: आपको तीन चीज़ें चाहिए। भेजने के लिए एक ईमेल प्रदाता, वे संपर्क जिन्होंने आपसे सुनने की सहमति दी, और एक ईमेल जिसे आपने मंज़ूर किया।
-          - en: The newsletter here was written in the Studio and approved already. So let's start with the provider.
-            hi: यहाँ का न्यूज़लेटर स्टूडियो में लिखा और पहले ही मंज़ूर किया जा चुका है। तो चलिए प्रदाता से शुरू करते हैं।
+          - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign. You need three things. First, an email provider to send from.
+            hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे। आपको तीन चीज़ें चाहिए। पहली, भेजने के लिए एक ईमेल प्रदाता।
+          - en: Second, contacts who agreed to hear from you.
+            hi: दूसरी, वे संपर्क जिन्होंने आपसे सुनने की सहमति दी।
+          - en: And third, an email you approved. The newsletter here was written in the Studio and approved already. So let's start with the provider.
+            hi: और तीसरी, एक ईमेल जिसे आपने मंज़ूर किया। यहाँ का न्यूज़लेटर स्टूडियो में लिखा और पहले ही मंज़ूर किया जा चुका है। तो चलिए प्रदाता से शुरू करते हैं।
 
   - id: provider
     title: { en: Connect your email provider, hi: अपना ईमेल प्रदाता जोड़ें }
@@ -164,7 +164,9 @@ chapters:
             - { en: "Campaign written, tested and ready", hi: "अभियान लिखा, जाँचा और तैयार" }
           icon: badge-check
         say:
-          - en: That's it! When you press Send campaign, it goes out in batches, and the campaign page shows how it did.
-            hi: बस इतना ही! जब आप “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि यह कैसा रहा।
-          - en: How many were delivered, and how each subject line did. All read straight from your provider.
-            hi: कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही। सब सीधे आपके प्रदाता से पढ़ा गया।
+          - en: That's it! Your provider is connected.
+            hi: बस इतना ही! आपका प्रदाता जुड़ गया है।
+          - en: Your contacts are there, with their agreement on record.
+            hi: आपके संपर्क मौजूद हैं, उनकी सहमति के रिकॉर्ड के साथ।
+          - en: And your campaign is written, tested and ready. When you press Send campaign, it goes out in batches, and the campaign page shows how many were delivered, and how each subject line did.
+            hi: और आपका अभियान लिखा, जाँचा और तैयार है। जब आप “अभियान भेजें” दबाते हैं, तो यह बैचों में जाता है, और अभियान पेज दिखाता है कि कितने डिलीवर हुए, और हर विषय पंक्ति कैसी रही।

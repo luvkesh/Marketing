@@ -26,12 +26,13 @@ chapters:
             - { en: You sign in on their own pages, hi: आप उन्हीं के पेज पर साइन इन करते हैं }
           icon: plug
         say:
-          - en: Your AI team works best when it can see your real numbers. So let's connect the accounts you already use!
-            hi: आपकी AI टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। तो चलिए, वे खाते जोड़ते हैं जो आप पहले से इस्तेमाल करते हैं!
-            speak: { hi: "आपकी एआई टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। तो चलिए, वे खाते जोड़ते हैं जो आप पहले से इस्तेमाल करते हैं!" }
-          - en: Once an account is connected, your AI team can read its numbers. It posts to it only with your permission.
-            hi: खाता जुड़ने के बाद, आपकी AI टीम उसके आँकड़े पढ़ सकती है। उस पर पोस्ट यह सिर्फ़ आपकी अनुमति से करती है।
-            speak: { hi: "खाता जुड़ने के बाद, आपकी एआई टीम उसके आँकड़े पढ़ सकती है। उस पर पोस्ट यह सिर्फ़ आपकी अनुमति से करती है।" }
+          - en: Your AI team works best when it can see your real numbers. Once an account is connected, it reads them.
+            hi: आपकी AI टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। खाता जुड़ने के बाद, वह उन्हें पढ़ती है।
+            speak: { hi: "आपकी एआई टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। खाता जुड़ने के बाद, वह उन्हें पढ़ती है।" }
+          - en: It posts to the account only with your permission.
+            hi: उस खाते पर यह सिर्फ़ आपकी अनुमति से पोस्ट करती है।
+          - en: And you always sign in on the platform's own pages. So let's connect the accounts you already use!
+            hi: और आप हमेशा प्लैटफ़ॉर्म के अपने पेज पर ही साइन इन करते हैं। तो चलिए, वे खाते जोड़ते हैं जो आप पहले से इस्तेमाल करते हैं!
 
   - id: the-page
     title: { en: Connected accounts, hi: जुड़े हुए खाते }
@@ -177,6 +178,8 @@ chapters:
           - en: That's it! Your accounts are connected, and your AI team can start reading the numbers.
             hi: बस इतना ही! आपके खाते जुड़ गए हैं, और आपकी AI टीम आँकड़े पढ़ना शुरू कर सकती है।
             speak: { hi: "बस इतना ही! आपके खाते जुड़ गए हैं, और आपकी एआई टीम आँकड़े पढ़ना शुरू कर सकती है।" }
-          - en: Next, open Results to see what's growing. And when you're ready for it to post, set its level under AI permissions.
-            hi: आगे, यह देखने के लिए कि क्या बढ़ रहा है, “नतीजे” खोलें। और जब आप चाहें कि यह पोस्ट करे, “AI अनुमतियाँ” में इसका स्तर तय करें।
-            speak: { hi: "आगे, यह देखने के लिए कि क्या बढ़ रहा है, “नतीजे” खोलें। और जब आप चाहें कि यह पोस्ट करे, “एआई अनुमतियाँ” में इसका स्तर तय करें।" }
+          - en: Next, open Results to see what's growing.
+            hi: आगे, यह देखने के लिए कि क्या बढ़ रहा है, “नतीजे” खोलें।
+          - en: And when you're ready for it to post, set its level under AI permissions.
+            hi: और जब आप चाहें कि यह पोस्ट करे, “AI अनुमतियाँ” में इसका स्तर तय करें।
+            speak: { hi: "और जब आप चाहें कि यह पोस्ट करे, “एआई अनुमतियाँ” में इसका स्तर तय करें।" }

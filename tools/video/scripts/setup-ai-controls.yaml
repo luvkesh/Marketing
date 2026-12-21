@@ -26,12 +26,13 @@ chapters:
             - { en: "Rules every action must pass", hi: "नियम जिनसे हर काम को गुज़रना होता है" }
           icon: shield-check
         say:
-          - en: Your AI team can do a lot on its own. But you decide how much! In this video, you'll set up the AI controls.
-            hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है। पर कितना, यह आप तय करते हैं! इस वीडियो में, आप AI कंट्रोल सेट करेंगे।
-            speak: { hi: "आपकी एआई टीम अपने आप बहुत कुछ कर सकती है। पर कितना, यह आप तय करते हैं! इस वीडियो में, आप एआई कंट्रोल सेट करेंगे।" }
-          - en: There are three of them. AI permissions, the pause button, and your own rules.
-            hi: ये तीन हैं। AI अनुमतियाँ, पॉज़ बटन, और आपके अपने नियम।
-            speak: { hi: "ये तीन हैं। एआई अनुमतियाँ, पॉज़ बटन, और आपके अपने नियम।" }
+          - en: Your AI team can do a lot on its own, but you decide how much! AI permissions say how much it does alone.
+            hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं! AI अनुमतियाँ बताती हैं कि यह अकेले कितना करे।
+            speak: { hi: "आपकी एआई टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं! एआई अनुमतियाँ बताती हैं कि यह अकेले कितना करे।" }
+          - en: One button pauses everything.
+            hi: एक बटन सब कुछ रोक देता है।
+          - en: And your own rules are checks that every action must pass. In this video, you'll set up all three.
+            hi: और आपके अपने नियम ऐसी जाँचें हैं जिन पर हर काम को खरा उतरना होता है। इस वीडियो में, आप ये तीनों सेट करेंगे।
 
   - id: permissions
     title: { en: "AI permissions", hi: "AI अनुमतियाँ" }
@@ -66,20 +67,28 @@ chapters:
         say:
           - en: Under Change it, there are five levels, from careful to free.
             hi: “इसे बदलें” में, पाँच स्तर हैं, सावधानी से लेकर आज़ादी तक।
-          - en: Prepare for you means it gets each job ready, and you start it. Ask first means it goes ahead once someone on your team says yes.
-            hi: “आपके लिए तैयार करें” का मतलब है कि यह हर काम तैयार करती है, और आप उसे शुरू करते हैं। “पहले पूछें” का मतलब है कि यह तब आगे बढ़ती है जब आपकी टीम में कोई हाँ कहे।
-          - en: Routine work alone lets everyday work run by itself. And Act within limits works on its own, inside your rules and budgets.
-            hi: “रोज़ का काम अकेले” रोज़मर्रा के काम को अपने आप चलने देता है। और “सीमाओं के भीतर काम” अपने आप काम करता है, आपके नियमों और बजट के भीतर।
+          - en: Prepare for you means it gets each job ready, and you start it.
+            hi: “आपके लिए तैयार करें” का मतलब है कि यह हर काम तैयार करती है, और आप उसे शुरू करते हैं।
+          - en: Ask first means it goes ahead once someone on your team says yes.
+            hi: “पहले पूछें” का मतलब है कि यह तब आगे बढ़ती है जब आपकी टीम में कोई हाँ कहे।
+          - en: Routine work alone lets everyday work run by itself.
+            hi: “रोज़ का काम अकेले” रोज़मर्रा के काम को अपने आप चलने देता है।
+          - en: And Act within limits works on its own, inside your rules and budgets.
+            hi: और “सीमाओं के भीतर काम” अपने आप काम करता है, आपके नियमों और बजट के भीतर।
           - en: Let's choose Ask first, for this brand.
             hi: चलिए इस ब्रांड के लिए “पहले पूछें” चुनते हैं।
         steps:
           - { do: scroll, target: { role: region, name: Change it } }
           - { do: zoom, target: { role: radiogroup, name: "How much may your AI team do on its own?" }, scale: 1.25, line: 0 }
           - { do: hover, target: { text: Prepare for you, exact: true }, line: 1 }
-          - { do: hover, target: { text: Ask first, exact: true }, line: 1 }
-          - { do: hover, target: { text: Routine work alone, exact: true }, line: 2 }
-          - { do: hover, target: { text: Act within limits, exact: true }, line: 2 }
-          - { do: click, target: { text: Ask first, exact: true }, line: 3 }
+          - { do: ring, target: { text: Prepare for you, exact: true }, line: 1 }
+          - { do: hover, target: { text: Ask first, exact: true }, line: 2 }
+          - { do: ring, target: { text: Ask first, exact: true }, line: 2 }
+          - { do: hover, target: { text: Routine work alone, exact: true }, line: 3 }
+          - { do: ring, target: { text: Routine work alone, exact: true }, line: 3 }
+          - { do: hover, target: { text: Act within limits, exact: true }, line: 4 }
+          - { do: ring, target: { text: Act within limits, exact: true }, line: 4 }
+          - { do: click, target: { text: Ask first, exact: true }, line: 5 }
           - { do: zoom, scale: 1 }
       - id: scope
         type: app
@@ -221,8 +230,10 @@ chapters:
             - { en: "Does it pass your rules?", hi: "क्या यह आपके नियमों पर खरा उतरता है?" }
           icon: badge-check
         say:
-          - en: So before anything goes out, it's checked three ways. Is anything paused? Does its permission allow it? And does it pass your rules?
-            hi: तो कुछ भी बाहर जाने से पहले, उसे तीन तरह से जाँचा जाता है। क्या कुछ रुका हुआ है? क्या इसकी अनुमति इसकी इजाज़त देती है? और क्या यह आपके नियमों पर खरा उतरता है?
-          - en: These checks are plain code, never the AI's own judgement. That's how you stay in charge!
-            hi: ये जाँचें सीधा कोड हैं, कभी AI का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!
-            speak: { hi: "ये जाँचें सीधा कोड हैं, कभी एआई का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!" }
+          - en: So before anything goes out, it's checked three ways. Is anything paused?
+            hi: तो कुछ भी बाहर जाने से पहले, उसे तीन तरह से जाँचा जाता है। क्या कुछ रुका हुआ है?
+          - en: Does its permission allow it?
+            hi: क्या इसकी अनुमति इसकी इजाज़त देती है?
+          - en: And does it pass your rules? These checks are plain code, never the AI's own judgement. That's how you stay in charge!
+            hi: और क्या यह आपके नियमों पर खरा उतरता है? ये जाँचें सीधा कोड हैं, कभी AI का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!
+            speak: { hi: "और क्या यह आपके नियमों पर खरा उतरता है? ये जाँचें सीधा कोड हैं, कभी एआई का अपना फ़ैसला नहीं। इसी तरह नियंत्रण आपके पास रहता है!" }

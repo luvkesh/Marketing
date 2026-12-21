@@ -12,6 +12,10 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Google Ads sign-in" (backlog 7.2.3 part 1, no migration). Owner 2026-12-21: "Also Google AdWords are missing" on the Connected accounts page.
+  - Built: connector `google_ads` (`connectors/google_ads/connector.py`): Google sign-in with the `adwords` scope, lists the ad accounts the person reaches (manager accounts left out), reads each campaign's daily spend, impressions and clicks (`campaign_spend`). Google sunset developer tokens on 2026-09-09: API access now belongs to the Cloud project of our Google sign-in client. Until `MOS_GOOGLE_ADS_ENABLED=true` the platform shows "Sign-in not set up" and a sign-in is refused (`sdk.deployment_ready`).
+  - Verified: `tests/test_google_ads_connector.py` against answers in Google's documented shapes, sign-in, GA4, integrations and connector suites; ruff, mypy, import-linter. Not run against a real Google Ads account (the Cloud project has no Google Ads access yet).
+  - Not done: changing campaigns through the real API, and feeding its spend into the budget ledger (7.2.3 part 2). Owner step: in the Google Cloud console, enable the Google Ads API on the sign-in project, apply for Explorer access (Basic needs brand verification), add the `adwords` scope to the consent screen, then set `MOS_GOOGLE_ADS_ENABLED=true`.
 - PR "Local reach, part 4: the AI drafts a language or market version" (backlog L.4, migration 0366, stacked on part 3).
   - New agent `d4.translator@1` (draft until its live eval passes; eval set of 7 cases): writes every field of an approved post in another language, as people there speak, keeping names, glossary terms, figures and limits. It never converts a price: it uses a price in the market's currency only when a claim gives it, otherwise it leaves the price and says so in its notes, and the version's checks then stop it until a person writes the price. Its output guard blocks a price in any currency that neither the original nor a claim states.
   - `POST/GET /adaptations/{id}/translation-drafts`, table `translation_run` (one open ask per adaptation, language and market), workflow `TranslationDraft` started by the outbox. The draft becomes a version in the run's name (`content_translation.author_execution_id`), checked like any other; any person who may approve decides it. Studio "Other languages" shows "Draft with AI" only when the agent is on, "Drafted by AI" on its versions and what it asks the reviewer to check. `mos.languages.prices` moved to `mos.core.prices` so the agent guard can use it.
@@ -2175,7 +2179,7 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
-- P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
+- P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 
 ## Blockers

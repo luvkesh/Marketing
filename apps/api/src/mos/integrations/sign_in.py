@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.connectors import oauth
-from mos.connectors.sdk import ConnectorError, SignInConnector
+from mos.connectors.sdk import ConnectorError, SignInConnector, deployment_ready
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
@@ -93,8 +93,15 @@ async def start(
     """Begin a sign-in; returns it and the provider URL to send the person to."""
     if ctx.user_id is None:
         raise ProblemError(403, "people_only", "only a person can sign in to a platform")
-    profile = _connector(platform).profile
+    connector = _connector(platform)
+    profile = connector.profile
     assert profile.oauth_provider is not None  # noqa: S101 (checked by _connector)
+    if not deployment_ready(connector):
+        raise ProblemError(
+            422,
+            "sign_in_not_configured",
+            "this platform is not set up for this deployment yet",
+        )
     provider = _provider(profile.oauth_provider)
     app = deps.apps.get(provider.key)
     if app is None:

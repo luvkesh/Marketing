@@ -216,7 +216,11 @@ async def check_publish(connector: Publisher, account: Account) -> None:
     else:
         assert found is not None
         assert found.status == "unknown", found
-    assert (await connector.read_post(account, first.platform_ref)).exists
+    if publishing.read_back:
+        assert (await connector.read_post(account, first.platform_ref)).exists
+    else:
+        with pytest.raises(PermanentError):
+            await connector.read_post(account, first.platform_ref)
     if "content.edit_published" in connector.profile.actions:
         edit = approved(
             "content.edit_published",
@@ -247,7 +251,8 @@ async def check_publish(connector: Publisher, account: Account) -> None:
         )
         deleted = await connector.execute(account, delete)
         assert (await connector.verify_execution(account, delete, deleted)).verified
-        assert not (await connector.read_post(account, first.platform_ref)).exists
+        if publishing.read_back:
+            assert not (await connector.read_post(account, first.platform_ref)).exists
 
 
 async def _refused(connector: SiteConnector, account: Account, action: ApprovedAction) -> None:

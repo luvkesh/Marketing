@@ -71,6 +71,10 @@ class Publishing:
     post_cost_nanos: int | None = None
     post_with_link_cost_nanos: int | None = None
     resend: Resend = "find"
+    # The platform lets us read a post back (read_post). False where it can't (a Telegram
+    # bot can't read a channel's messages): the send's own answer, which names the post,
+    # is the verification, and read_post refuses.
+    read_back: bool = True
 
     def format(self, key: str) -> PublishFormat | None:
         return next((f for f in self.formats if f.format == key), None)

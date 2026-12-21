@@ -55,6 +55,10 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     title: "Get a weekly marketing review",
     detail: "Last week against the week before, and the top three things to do next.",
   },
+  ai_search_check: {
+    title: "Check if AI assistants name you",
+    detail: "Asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek your customers' questions each week. The answers are samples.",
+  },
   approval_digest: {
     title: "Email me what waits for my approval",
     detail: "An email on each day that something waits for your yes, with a link to each request.",
@@ -67,6 +71,7 @@ export const KIND_LABEL: Record<KindKey, string> = {
   trend_check: "Rising searches check",
   research_question: "Research question",
   weekly_review: "Weekly marketing review",
+  ai_search_check: "AI search check",
   approval_digest: "Approval digest",
 };
 
@@ -318,6 +323,7 @@ export function taskSettings(
     return [["Account", source ? names.source(source) : "The brand's only Google search account"]];
   }
   if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
+  if (task.kind === "ai_search_check") return [["Asks", "Every question on your AI search list"]];
   if (task.kind === "approval_digest") {
     return [
       [

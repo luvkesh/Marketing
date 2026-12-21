@@ -29,7 +29,7 @@ export function readProgress(read: SiteRead): string {
   const p = read.pages;
   const done = p.captured + p.refused + p.failed;
   const total = done + p.requested;
-  return total ? `Read ${done} of ${total} pages` : "Looking for your pages";
+  return total ? `Read ${done} of ${total} ${total === 1 ? "page" : "pages"}` : "Looking for your pages";
 }
 
 /** Why a read failed, in plain words. */

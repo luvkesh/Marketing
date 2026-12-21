@@ -39,7 +39,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
         title="Search queries"
         description="What people typed into Google before they found you. Use a report in research or hand it to the AI keyword analyst. Google doesn't list every search, so totals run lower than your site's own clicks."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="reports" className="flex min-w-0 flex-col gap-3">
           <h2 id="reports" className="font-medium">
             Reports

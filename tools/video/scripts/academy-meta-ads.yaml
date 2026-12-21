@@ -1,0 +1,131 @@
+format: 1
+id: academy-meta-ads
+kind: academy
+title:
+  en: "Meta ads: reach people while they scroll"
+  hi: "मेटा ऐड्स: स्क्रॉल करते लोगों तक पहुँचें"
+summary:
+  en: Audiences, creative that stops the thumb, and when to stop an ad.
+  hi: ऑडियंस, अंगूठा रोक दे ऐसा क्रिएटिव, और विज्ञापन कब बंद करें।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: aoede
+icon: "brand:meta"
+
+chapters:
+  - id: scrolling
+    title: { en: "People who are scrolling", hi: "जो लोग स्क्रॉल कर रहे हैं" }
+    scenes:
+      - id: scroll-card
+        type: card
+        card:
+          title: { en: "Ads for people who scroll", hi: "स्क्रॉल करने वालों के लिए विज्ञापन" }
+          points:
+            - { en: "Facebook, Instagram and more", hi: "Facebook, Instagram और भी", line: 0 }
+            - { en: "Nobody is searching for you yet", hi: "अभी कोई आपको खोज नहीं रहा", line: 0 }
+            - { en: "You earn attention in a moment", hi: "ध्यान एक पल में कमाना है", line: 1 }
+            - { en: "Great for showing, not just telling", hi: "बताने से ज़्यादा दिखाने के लिए बढ़िया", line: 2 }
+          icon: smartphone
+        say:
+          - en: Meta ads run on Facebook, Instagram and Meta's other apps. Unlike Google, nobody there is searching for you. They're scrolling through friends, Reels and news.
+            hi: मेटा के विज्ञापन फ़ेसबुक, इंस्टाग्राम और मेटा के दूसरे ऐप्स पर चलते हैं। गूगल के उलट, वहाँ कोई आपको खोज नहीं रहा। लोग दोस्तों की पोस्ट, रील्स और ख़बरें स्क्रॉल कर रहे होते हैं।
+          - en: So your ad has to earn attention in a moment. It suits things that look good, like a beach at sunrise or a happy family on holiday.
+            hi: इसलिए आपके विज्ञापन को एक पल में ध्यान खींचना होता है। यह उन चीज़ों के लिए बढ़िया है जो देखने में अच्छी लगें, जैसे सूरज उगते समय समंदर का किनारा, या छुट्टी पर ख़ुश परिवार।
+          - en: The good news is that Meta can put you in front of people who have never heard of you. For a new business, that's often how the first customers find you.
+            hi: अच्छी बात यह है कि मेटा आपको उन लोगों के सामने ला सकता है जिन्होंने आपके बारे में कभी सुना ही नहीं। नए व्यवसाय के लिए अक्सर पहले ग्राहक ऐसे ही मिलते हैं।
+
+  - id: audiences
+    title: { en: "Audiences", hi: "ऑडियंस" }
+    scenes:
+      - id: audience-card
+        type: card
+        card:
+          title: { en: "Who sees your ad", hi: "आपका विज्ञापन कौन देखेगा" }
+          points:
+            - { en: "Broad: let Meta find the people", hi: "Broad: लोगों को Meta ढूँढे", line: 0 }
+            - { en: "Places and languages as a start", hi: "शुरुआत जगह और भाषा से", line: 0 }
+            - { en: "Custom: people who know you", hi: "Custom: जो आपको जानते हैं", line: 1 }
+            - { en: "Lookalike: people like your customers", hi: "Lookalike: आपके ग्राहकों जैसे लोग", line: 1 }
+          icon: users
+        say:
+          - en: Meta can show your ad to a very wide audience, and its system learns who responds. Many advertisers now start broad, with a place and a language, and let it find the people.
+            hi: मेटा आपका विज्ञापन बहुत बड़ी ऑडियंस को दिखा सकता है, और उसका सिस्टम सीखता है कि कौन जवाब देता है। आजकल कई विज्ञापनदाता जगह और भाषा के साथ खुली ऑडियंस से शुरू करते हैं, और लोगों को ढूँढने का काम मेटा पर छोड़ते हैं।
+          - en: You can also reach people who already know you, such as visitors to your website. That's a custom audience. A lookalike audience finds new people who are similar to them.
+            hi: आप उन लोगों तक भी पहुँच सकते हैं जो आपको पहले से जानते हैं, जैसे आपकी वेबसाइट पर आए लोग। इसे कस्टम ऑडियंस कहते हैं। लुकअलाइक ऑडियंस उनके जैसे नए लोग ढूँढती है।
+
+  - id: creative
+    title: { en: "Creative that stops the thumb", hi: "अंगूठा रोक दे ऐसा क्रिएटिव" }
+    scenes:
+      - id: creative-card
+        type: card
+        card:
+          title: { en: "Creative that stops the thumb", hi: "अंगूठा रोक दे ऐसा क्रिएटिव" }
+          points:
+            - { en: "Strongest picture in the first second", hi: "पहले सेकंड में सबसे दमदार तस्वीर", line: 0 }
+            - { en: "Made for a phone, upright", hi: "फ़ोन के लिए, खड़ा फ़्रेम", line: 1 }
+            - { en: "Words on screen, sound optional", hi: "स्क्रीन पर शब्द, आवाज़ ज़रूरी नहीं", line: 1 }
+            - { en: "One message and one offer", hi: "एक बात और एक ऑफ़र", line: 1 }
+            - { en: "Try a few versions", hi: "कुछ अलग वर्शन आज़माएँ", line: 2 }
+          icon: clapperboard
+        say:
+          - en: On Meta, the creative does most of the work. The first second decides whether someone stops, so open with your strongest picture or moment.
+            hi: मेटा पर ज़्यादातर काम क्रिएटिव करता है। पहला सेकंड तय करता है कि कोई रुकेगा या नहीं, इसलिए अपनी सबसे दमदार तस्वीर या पल से शुरू करें।
+          - en: Make it for a phone, upright, and put words on the screen, because many people watch without sound. Keep to one message and one offer.
+            hi: इसे फ़ोन के लिए बनाएँ, खड़े फ़्रेम में, और स्क्रीन पर शब्द लिखें, क्योंकि बहुत से लोग बिना आवाज़ के देखते हैं। एक ही बात और एक ही ऑफ़र रखें।
+          - en: Make a few versions, too. Meta's auction weighs ad quality and how likely people are to respond, so a better ad can cost less to show.
+            hi: कुछ अलग वर्शन भी बनाएँ। मेटा की नीलामी विज्ञापन की क्वालिटी और लोगों के जवाब देने की संभावना को तौलती है, इसलिए बेहतर विज्ञापन दिखाने में कम ख़र्च आ सकता है।
+
+  - id: when-to-stop
+    title: { en: "When to stop an ad", hi: "विज्ञापन कब बंद करें" }
+    scenes:
+      - id: stop-card
+        type: card
+        card:
+          title: { en: "When to stop an ad", hi: "विज्ञापन कब बंद करें" }
+          points:
+            - { en: "Let a new ad learn before judging", hi: "परखने से पहले नए विज्ञापन को सीखने दें", line: 0 }
+            - { en: "Big edits restart the learning", hi: "बड़े बदलाव से सीखना फिर शुरू", line: 0 }
+            - { en: "Judge cost per lead, not likes", hi: "लाइक नहीं, हर लीड की लागत देखें", line: 1 }
+            - { en: "Seen too often? Refresh it", hi: "बार-बार दिख रहा है? नया बनाएँ", line: 2 }
+          icon: circle-pause
+        say:
+          - en: When an ad is new, Meta goes through a learning phase, and a big edit starts that learning again. So give it a few days before you judge it.
+            hi: जब विज्ञापन नया होता है, तो मेटा एक लर्निंग फ़ेज़ से गुज़रता है, और कोई बड़ा बदलाव उस सीखने को फिर से शुरू कर देता है। इसलिए परखने से पहले उसे कुछ दिन दें।
+          - en: Judge it by the cost of each lead or sale, not by likes. If it keeps costing more than a customer is worth, stop it and try a fresh idea.
+            say_as: { lead: to-lead }
+            hi: उसे लाइक से नहीं, हर लीड या बिक्री की लागत से परखें। अगर वह लगातार एक ग्राहक की क़ीमत से ज़्यादा ख़र्च करवाए, तो उसे रोकें और नया आइडिया आज़माएँ।
+          - en: And watch for tiredness. When the same people see an ad too often, results tend to drop, and it's time for new creative.
+            hi: और थकान पर नज़र रखें। जब वही लोग एक विज्ञापन बहुत बार देखते हैं, तो नतीजे अक्सर गिरने लगते हैं, और तब नए क्रिएटिव का समय होता है।
+      - id: weekly
+        type: card
+        card:
+          title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
+          points:
+            - { en: "Check the cost per lead of each ad", hi: "हर विज्ञापन की प्रति लीड लागत देखें", line: 0 }
+            - { en: "Pause the weakest one", hi: "सबसे कमज़ोर को रोकें", line: 0 }
+            - { en: "Add one fresh creative", hi: "एक नया क्रिएटिव जोड़ें", line: 0 }
+            - { en: "Read and answer the comments", hi: "कमेंट पढ़ें और जवाब दें", line: 1 }
+          icon: list-checks
+        say:
+          - en: Once a week, check the cost per lead of each ad, pause the weakest one, and add one fresh creative.
+            say_as: { lead: to-lead }
+            hi: हफ़्ते में एक बार हर विज्ञापन की प्रति लीड लागत देखें, सबसे कमज़ोर को रोकें, और एक नया क्रिएटिव जोड़ें।
+          - en: And don't forget the comments under your ads. People ask real questions there, and a quick answer can turn into a booking!
+            hi: और अपने विज्ञापनों के नीचे के कमेंट मत भूलिए। लोग वहाँ असली सवाल पूछते हैं, और जल्दी दिया जवाब बुकिंग में बदल सकता है!
+      - id: ads-page
+        type: app
+        route: /ads
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, your Meta campaigns live on the Ads page, next to Google, each one drafted from a post you approved.
+            say_as: { live: to-live }
+            hi: AutoGrow X में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।
+            speak: { hi: "ऑटोग्रो एक्स में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।" }
+          - en: Spend checks compare what each day spent with what your budgets set aside, and raise an alert when a day goes over.
+            hi: स्पेंड चेक हर दिन के ख़र्च को आपके बजट में रखी रक़म से मिलाते हैं, और किसी दिन ज़्यादा ख़र्च हो तो अलर्ट देते हैं।
+        steps:
+          - { do: ring, target: { text: No paid campaigns yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Spend checks }, scale: 1.5, line: 1 }
+          - { do: ring, target: { role: heading, name: Draft a campaign }, line: 1 }
+          - { do: zoom, scale: 1 }

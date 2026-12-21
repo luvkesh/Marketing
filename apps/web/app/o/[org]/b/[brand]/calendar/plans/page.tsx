@@ -88,7 +88,7 @@ export default async function MonthlyPlans({
           </span>
         </span>
       </Link>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section
           aria-labelledby="plans"
           className="flex min-w-0 flex-col gap-3"

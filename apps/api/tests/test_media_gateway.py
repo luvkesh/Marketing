@@ -115,6 +115,26 @@ async def test_the_fake_draws_the_same_image_for_the_same_request() -> None:
         await fake.image(FAKE, ImageRequest("Hills [rejected]"))
 
 
+async def test_the_video_recorder_can_have_the_fake_return_sample_pictures(tmp_path: Any) -> None:
+    # tools/video sets MOS_MEDIA_FAKE_SAMPLES so a film shows a picture, not colour blocks.
+    Image.new("RGB", (400, 300), (200, 40, 40)).save(tmp_path / "misty-hill-road.jpg")
+    Image.new("RGB", (300, 300), (40, 200, 40)).save(tmp_path / "Misty hill road at sunrise.png")
+    fake = FakeMediaProvider(str(tmp_path))
+    made = await fake.image(
+        FAKE, ImageRequest("Misty hill road at sunrise, soft light", aspect_ratio="4:5")
+    )
+    with Image.open(io.BytesIO(made.content)) as decoded:
+        assert decoded.size == (896, 1120)
+        green = decoded.convert("RGB").getpixel((448, 560))
+        assert isinstance(green, tuple)
+        assert green[1] > 150  # the longer name won
+    other = await fake.image(FAKE, ImageRequest("Beach at noon", aspect_ratio="4:5"))
+    blocks = await FakeMediaProvider().image(
+        FAKE, ImageRequest("Beach at noon", aspect_ratio="4:5")
+    )
+    assert other == blocks  # no sample named in the prompt: the usual blocks
+
+
 @pytest.mark.parametrize(
     ("fields", "message"),
     [

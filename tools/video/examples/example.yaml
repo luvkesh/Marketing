@@ -1,0 +1,46 @@
+format: 1                      # this document's version
+id: example                    # = the file name; lower case, digits and dashes
+kind: explainer                # explainer | academy
+title:                         # every text field: a plain string (English only) or a
+  en: Get started with AutoGrow X   # map of language -> text
+  hi: AutoGrow X के साथ शुरुआत करें
+summary:
+  en: Sign up, tell the AI team about your business and connect your accounts.
+  hi: साइन अप करें, AI टीम को अपने व्यवसाय के बारे में बताएँ और अपने खाते जोड़ें।
+languages: [en, hi]            # tracks to build; en is required. Every line needs each one.
+fixture: demo-business         # starting state: tools/video/fixtures/<name>.mjs (or "none")
+music: calm                    # calm | bright | none
+icon: rocket                   # a picture from apps/web/public/art/icons (poster, cards)
+
+chapters:                      # shown as chapter marks in the player
+  - id: sign-up
+    title: { en: Sign up, hi: साइन अप }
+    scenes:
+      - id: open-setup         # unique within the video
+        type: app              # app | card
+        route: /setup          # see "Routes"
+        setup:                 # done before recording; not shown (same steps as below)
+          - { do: wait, ms: 300 }
+        caption: { en: Two answers to start, hi: शुरू करने के लिए दो जवाब }
+        say:                   # spoken one after another, each also a subtitle
+          - en: Start with your website and your Instagram page.
+            hi: अपनी वेबसाइट और अपने इंस्टाग्राम पेज से शुरू करें।
+          - en: Your AI team reads your site, and fills in the answers.
+            hi: आपकी AI टीम आपकी साइट पढ़ती है, और जवाब भर देती है।
+        steps:                 # recorded: the page is photographed after each step
+          - { do: type, target: { label: Website }, text: sunriseholidays.example, line: 0 }
+          - { do: click, target: { role: button, name: Read and fill in for me }, line: 1 }
+          - { do: ring, target: { text: Reading your website }, line: 1 }
+          - { do: zoom, target: { role: region, name: Your answers }, scale: 1.5, line: 1 }
+
+      - id: why-goals
+        type: card             # a title card drawn by the pipeline, no app screen
+        card:
+          title: { en: Goals first, hi: पहले लक्ष्य }
+          points:
+            - { en: One goal per result you want, hi: हर नतीजे के लिए एक लक्ष्य }
+            - { en: The AI plans around them, hi: AI उन्हीं के आसपास योजना बनाता है }
+          icon: target
+        say:
+          - en: Goals come first. Everything the AI team plans points at one.
+            hi: लक्ष्य सबसे पहले आते हैं। AI टीम की हर योजना किसी एक लक्ष्य की ओर होती है।

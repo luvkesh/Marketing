@@ -129,6 +129,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("audiences", "Audiences: the groups of customers you want to reach."),
         _d(
+            "academy",
+            "Academy: a short video course in digital marketing, channel by channel, and "
+            "videos on using AutoGrow X.",
+        ),
+        _d(
             "how-it-works",
             "How it works: the steps from connecting an account to results for each "
             "channel, and which work live.",
@@ -194,6 +199,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("studio", "Studio: briefs, writing and checking content, and getting it ready."),
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
+        _d(
+            "videos",
+            "Video maker: plan short videos with a hook first, people in them, and cuts for "
+            "Shorts, Reels and posts.",
+        ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "competitors",

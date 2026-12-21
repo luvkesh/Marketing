@@ -1,5 +1,6 @@
 "use server";
 
+import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -73,17 +74,25 @@ export async function connectWithToken(
   org: string,
   brand: string,
   platform: string,
-  keys: string[],
+  asked: { key: string; label: string }[],
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const client = await api(base(org, brand));
-  const fields = Object.fromEntries(keys.map((key) => [key, text(form, key)]));
+  const fields = Object.fromEntries(asked.map(({ key }) => [key, text(form, key)]));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/tokens", {
     params: { path: { org_id: org, brand_id: brand } },
     body: { platform, fields },
   });
   revalidatePath(base(org, brand));
+  // The API names the fields that do not look right by key; say which, by their labels.
+  if (result.error && isProblem(result.error) && result.error.code === "fields_invalid" && Array.isArray(result.error.detail)) {
+    const bad = new Set(result.error.detail.map(String));
+    const labels = asked.filter(({ key }) => bad.has(key)).map(({ label }) => label);
+    if (labels.length) {
+      return { error: `Check ${labels.join(" and ")}: it does not look like what ${platformLabel(platform)} shows. Copy it again from its settings.` };
+    }
+  }
   if (result.error) return problemState(result.error);
   const verb = result.response.status === 201 ? "connected" : "was already connected";
   return { ok: `${platformLabel(result.data.platform)} account "${result.data.display_name}" ${verb}.` };

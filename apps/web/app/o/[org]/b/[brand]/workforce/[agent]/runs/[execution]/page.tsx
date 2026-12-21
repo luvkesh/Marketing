@@ -57,7 +57,7 @@ export default async function AgentRun({
         </Link>
       </p>
       <PageHeader title={`${name} run`} description={`${when(run.created_at)} · version ${run.agent_version}`} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-4">
           <Card role="region" aria-label="Outcome" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">

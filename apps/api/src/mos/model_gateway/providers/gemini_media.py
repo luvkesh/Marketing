@@ -50,7 +50,13 @@ from typing import Any, Final
 import httpx
 from PIL import Image
 
-from mos.model_gateway.media import EditRequest, GeneratedImage, ImageRequest, MediaRoute
+from mos.model_gateway.media import (
+    EditRequest,
+    GeneratedImage,
+    ImageRequest,
+    MediaRoute,
+    Reference,
+)
 from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableError
 
 BASE_URL: Final = "https://generativelanguage.googleapis.com/v1beta"
@@ -74,6 +80,28 @@ ASPECT_RATIOS: Final = frozenset(
     {"1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16",
      "16:9", "21:9"}
 )  # fmt: skip
+# Pictures of people a model keeps the look of (Gemini image generation docs, 2026-12-21).
+MAX_CHARACTERS: Final = {NANO_BANANA_PRO: 5, NANO_BANANA_2: 4}
+
+
+def _references_note(references: tuple[Reference, ...]) -> str:
+    """Tells the model what each picture sent before the prompt is for."""
+    lines = []
+    for i, r in enumerate(references, start=1):
+        if r.role == "character":
+            lines.append(
+                f"Picture {i} shows the person to show: keep their face, skin tone, hair and "
+                "build exactly; change only pose, clothes and setting as the prompt asks."
+            )
+        else:
+            lines.append(
+                f"Picture {i} shows a thing to place in the scene exactly as it is (shape, "
+                "colours, any text or logo unchanged), lit and placed naturally, as a real part "
+                "of the scene, never pasted on top."
+            )
+    return "\n".join(lines)
+
+
 # The size the price table prices.
 IMAGE_SIZE: Final = "1K"
 # A 4K picture is 4096 pixels on its long side; anything far bigger is not an answer.
@@ -136,8 +164,17 @@ class GeminiMediaProvider:
         }
         if request.seed:
             config["seed"] = request.seed
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": config}  # fmt: skip
+        characters = sum(1 for r in request.references if r.role == "character")
+        if characters > MAX_CHARACTERS[route.model]:
+            raise ProviderUnavailableError("too_many_people", f"{characters} pictures of people")
+        parts: list[dict[str, Any]] = [
+            {"inlineData": {"mimeType": r.mime, "data": base64.b64encode(r.content).decode()}}
+            for r in request.references
+        ]
+        if request.references:
+            prompt = f"{_references_note(request.references)}\n\n{prompt}"
+        parts.append({"text": prompt})
+        body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": config}
         answer = await self._post(route.model, body)
         return await _image(answer, request.output_format)
 

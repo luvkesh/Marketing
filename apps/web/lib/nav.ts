@@ -5,8 +5,8 @@
  * Plain words for business owners as much as marketers (owner, 2026-12-17): labels use
  * everyday words, and each page keeps the words people may know it by in `aliases`, so
  * the search still finds "Integrations" or "Autonomy". Pages sit in a few groups that
- * open as needed (progressive disclosure); Home, Approvals and Ask (the chat assistant) stay
- * at the top.
+ * open as needed (progressive disclosure); Home, Approvals, Ask (the chat assistant) and the
+ * Academy (video course, owner 2026-12-20: "a new section: Academy") stay at the top.
  */
 
 /** Menu picture names; the sidebar maps them to 3D pictures (lib/art.ts NAV_ART). */
@@ -14,6 +14,7 @@ export type NavIcon =
   | "home"
   | "approvals"
   | "ask"
+  | "academy"
   | "plan"
   | "create"
   | "reach"
@@ -59,6 +60,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "home", label: "Home", icon: "home", aliases: ["dashboard", "overview"] },
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
   { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
+  {
+    segment: "academy",
+    label: "Academy",
+    icon: "academy",
+    aliases: ["course", "learn", "lessons", "videos", "tutorials", "training", "explainers"],
+  },
 
   {
     segment: "how-it-works",
@@ -86,6 +93,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "festivals", label: "Festivals & seasons", group: "plan", aliases: ["holidays", "festival planner", "travel seasons", "sales dates"] },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
+  {
+    segment: "videos",
+    label: "Video maker",
+    group: "create",
+    aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
+  },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },

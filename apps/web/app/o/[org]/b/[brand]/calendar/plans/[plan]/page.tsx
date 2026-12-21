@@ -59,7 +59,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
       </p>
       <PageHeader title={`Plan for ${month}`} description={`${p.entries_wanted} entries wanted · ${attemptsLabel(p.attempts)}`} />
       {IN_PROGRESS.includes(p.status) ? <PollRefresh seconds={5} /> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-2 text-[13px]">
             <div className="flex flex-wrap gap-1.5">

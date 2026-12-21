@@ -30,7 +30,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
         description="Checked facts about your business, such as opening hours. The AI uses only confirmed ones; suggestions wait for a person."
       />
       <KnowledgeTabs base={base} active="/facts" />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           {facts.proposals.length > 0 ? (
             <Card>

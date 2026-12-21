@@ -1,0 +1,146 @@
+format: 1
+id: academy-ads-basics
+kind: academy
+title:
+  en: "How ads work: budget, audience, bid"
+  hi: "विज्ञापन कैसे काम करते हैं: बजट, ऑडियंस, बोली"
+summary:
+  en: What you pay for, what you control and how to cap the risk.
+  hi: आप किस चीज़ के पैसे देते हैं, क्या आपके हाथ में है, और जोखिम की सीमा कैसे बाँधें।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: bella
+icon: wallet
+
+chapters:
+  - id: what-you-pay
+    title: { en: "What you pay for", hi: "आप किस चीज़ के पैसे देते हैं" }
+    scenes:
+      - id: rented-attention
+        type: card
+        card:
+          title: { en: "An ad is rented attention", hi: "विज्ञापन यानी किराये का ध्यान" }
+          points:
+            - { en: "You pay to be shown to chosen people", hi: "चुने हुए लोगों तक पहुँचने के पैसे", line: 0 }
+            - { en: "Per click or per thousand views", hi: "हर क्लिक या हर हज़ार बार दिखने पर", line: 1 }
+            - { en: "Each spot is won in a quick auction", hi: "हर जगह एक छोटी नीलामी में मिलती है", line: 2 }
+            - { en: "You set budget, audience and bid", hi: "बजट, ऑडियंस और बोली आप तय करते हैं", line: 2 }
+          icon: coins
+        say:
+          - en: Paid ads are a simple trade. You pay a platform, such as Google or Meta, to put your message in front of the people you choose.
+            hi: पेड विज्ञापन एक सीधा सौदा है। आप गूगल या मेटा जैसे प्लेटफ़ॉर्म को पैसे देते हैं, ताकि आपकी बात उन लोगों तक पहुँचे जिन्हें आप चुनते हैं।
+          - en: Depending on the setting, you pay when someone clicks, or for every thousand times the ad is shown.
+            hi: सेटिंग के हिसाब से, आप तब पैसे देते हैं जब कोई क्लिक करता है, या हर हज़ार बार विज्ञापन दिखने पर।
+          - en: Every time there's a spot to fill, the platform holds a quick auction. And you control three things, your budget, your audience and your bid.
+            hi: जब भी कोई जगह खाली होती है, प्लेटफ़ॉर्म एक छोटी सी नीलामी करता है। और तीन चीज़ें आपके हाथ में हैं, आपका बजट, आपकी ऑडियंस और आपकी बोली।
+
+  - id: three-levers
+    title: { en: "The three things you control", hi: "तीन चीज़ें जो आपके हाथ में हैं" }
+    scenes:
+      - id: budget
+        type: card
+        card:
+          title: { en: "Budget: how much, at most", hi: "बजट: ज़्यादा से ज़्यादा कितना" }
+          points:
+            - { en: "A daily or a total limit", hi: "रोज़ की या पूरी सीमा", line: 0 }
+            - { en: "Start small while you learn", hi: "सीखते समय छोटे से शुरू करें", line: 1 }
+            - { en: "Only what you can afford to test", hi: "उतना ही, जितना आज़माने के लिए ठीक हो", line: 1 }
+            - { en: "Give every campaign an end date", hi: "हर कैंपेन की आख़िरी तारीख़ रखें", line: 1 }
+          icon: wallet
+        say:
+          - en: Start with the budget. It's the most you're willing to spend, per day or over the whole campaign.
+            hi: शुरुआत बजट से करें। यह वह सबसे बड़ी रक़म है जो आप ख़र्च करने को तैयार हैं, रोज़ की या पूरे कैंपेन की।
+          - en: While you're learning, keep it small, and treat the first money as the price of finding out what works.
+            hi: जब तक आप सीख रहे हैं, इसे छोटा रखें, और पहले पैसों को यह जानने की क़ीमत समझें कि क्या काम करता है।
+      - id: audience
+        type: card
+        card:
+          title: { en: "Audience: who sees it", hi: "ऑडियंस: इसे कौन देखेगा" }
+          points:
+            - { en: "Place, age and language", hi: "जगह, उम्र और भाषा", line: 0 }
+            - { en: "Interests, or what people search for", hi: "रुचियाँ, या लोग क्या खोज रहे हैं", line: 0 }
+            - { en: "People who already know you", hi: "वे लोग जो आपको पहले से जानते हैं", line: 1 }
+            - { en: "Not too narrow, not too wide", hi: "न बहुत छोटी, न बहुत बड़ी", line: 2 }
+          icon: users
+        say:
+          - en: Next is the audience. You can choose people by place, age, language and interests, or by what they're searching for.
+            hi: अगली चीज़ है ऑडियंस। आप लोगों को जगह, उम्र, भाषा और रुचियों से चुन सकते हैं, या इससे कि वे क्या खोज रहे हैं।
+          - en: People who already know you, like past customers or visitors to your website, are often the warmest audience of all.
+            hi: जो लोग आपको पहले से जानते हैं, जैसे पुराने ग्राहक या आपकी वेबसाइट पर आए लोग, अक्सर सबसे अच्छी ऑडियंस होते हैं।
+          - en: Be careful, though. An audience that's too narrow is barely shown the ad, and one that's too wide wastes money.
+            hi: लेकिन ध्यान रखें। बहुत छोटी ऑडियंस को विज्ञापन मुश्किल से दिखता है, और बहुत बड़ी ऑडियंस पर पैसा बर्बाद होता है।
+      - id: bid
+        type: card
+        card:
+          title: { en: "Bid: what a result is worth", hi: "बोली: एक नतीजा आपके लिए कितने का है" }
+          points:
+            - { en: "Let the platform bid for your goal", hi: "प्लेटफ़ॉर्म को आपके लक्ष्य के लिए बोली लगाने दें", line: 0 }
+            - { en: "Or set a cap per click or per lead", hi: "या हर क्लिक या लीड पर सीमा रखें", line: 0 }
+            - { en: "Know what a customer is worth first", hi: "पहले जानें कि एक ग्राहक कितने का है", line: 1 }
+            - { en: "A useful ad matters, not just the bid", hi: "सिर्फ़ बोली नहीं, काम का विज्ञापन भी ज़रूरी", line: 2 }
+          icon: target
+        say:
+          - en: Then there's the bid. Most small businesses let the platform bid automatically for a goal, such as leads or sales, and add a cap if they want one.
+            say_as: { leads: to-lead }
+            hi: फिर आती है बोली। ज़्यादातर छोटे व्यवसाय प्लेटफ़ॉर्म को किसी लक्ष्य के लिए, जैसे लीड या बिक्री, अपने आप बोली लगाने देते हैं, और चाहें तो एक सीमा रख देते हैं।
+          - en: Before you choose a cap, work out what a new customer is really worth to you. That number tells you what you can afford to pay.
+            hi: सीमा तय करने से पहले यह हिसाब लगाएँ कि एक नया ग्राहक आपके लिए असल में कितने का है। वही बताता है कि आप कितना दे सकते हैं।
+          - en: And remember, the auction doesn't simply go to the biggest bid. Google and Meta also weigh how useful and relevant your ad is.
+            hi: और याद रखें, नीलामी सिर्फ़ सबसे बड़ी बोली से नहीं जीती जाती। गूगल और मेटा यह भी देखते हैं कि आपका विज्ञापन कितना काम का और कितना सही है।
+
+  - id: cap-the-risk
+    title: { en: "Cap the risk", hi: "जोखिम की सीमा बाँधें" }
+    scenes:
+      - id: safe-rules
+        type: card
+        card:
+          title: { en: "Keep ads safe", hi: "विज्ञापन सुरक्षित रखें" }
+          points:
+            - { en: "One goal and one measure per campaign", hi: "हर कैंपेन का एक लक्ष्य और एक पैमाना", line: 0 }
+            - { en: "Give a new ad a few days", hi: "नए विज्ञापन को कुछ दिन दें", line: 1 }
+            - { en: "Change one thing at a time", hi: "एक बार में एक ही बदलाव", line: 1 }
+            - { en: "Stop what does not pay back", hi: "जो पैसा वापस न लाए, उसे रोकें", line: 1 }
+          icon: shield-check
+        say:
+          - en: Here's how to keep ads safe. Give each campaign one goal, and one number that tells you whether it's working.
+            hi: विज्ञापनों को सुरक्षित रखने का तरीका यह है। हर कैंपेन का एक लक्ष्य रखें, और एक ऐसा नंबर जो बताए कि वह काम कर रहा है या नहीं।
+          - en: Give a new ad a few days before you judge it, and change one thing at a time, so you know what made the difference.
+            hi: नए विज्ञापन को परखने से पहले कुछ दिन दें, और एक बार में एक ही चीज़ बदलें, ताकि पता चले कि फ़र्क़ किससे पड़ा।
+          - en: If an ad keeps spending without bringing leads or sales, stop it. Stopping a weak ad is a good decision, not a failure!
+            say_as: { leads: to-lead }
+            hi: अगर कोई विज्ञापन लीड या बिक्री लाए बिना पैसे ख़र्च करता रहे, तो उसे रोक दें। कमज़ोर विज्ञापन रोकना अच्छा फ़ैसला है, हार नहीं!
+      - id: weekly
+        type: card
+        card:
+          title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
+          points:
+            - { en: "Check spend against your budget", hi: "ख़र्च को बजट से मिलाएँ", line: 0 }
+            - { en: "Look at the cost of each lead or sale", hi: "हर लीड या बिक्री की लागत देखें", line: 0 }
+            - { en: "Pause the weakest ad", hi: "सबसे कमज़ोर विज्ञापन रोकें", line: 1 }
+            - { en: "Try one new idea", hi: "एक नया आइडिया आज़माएँ", line: 1 }
+          icon: list-checks
+        say:
+          - en: Once a week, sit down for a few minutes. Check what you spent against your budget, and what each lead or sale cost you.
+            say_as: { lead: to-lead }
+            hi: हफ़्ते में एक बार कुछ मिनट निकालें। देखें कि आपने बजट के मुक़ाबले कितना ख़र्च किया, और हर लीड या बिक्री कितने की पड़ी।
+          - en: Then pause the weakest ad, and try one new idea in its place. Small, steady steps are safer than big bets.
+            hi: फिर सबसे कमज़ोर विज्ञापन रोकें, और उसकी जगह एक नया आइडिया आज़माएँ। छोटे, लगातार क़दम बड़े दाँव से ज़्यादा सुरक्षित हैं।
+
+  - id: try-it
+    title: { en: "Try it", hi: "आज़माकर देखें" }
+    scenes:
+      - id: budgets-page
+        type: app
+        route: /budgets
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Budgets page holds your spending limits. Nothing can be spent, not an ad and not a paid message, until a budget covers it.
+            hi: AutoGrow X में बजट पेज पर आपकी ख़र्च की सीमाएँ रहती हैं। जब तक कोई बजट उसे कवर न करे, कुछ भी ख़र्च नहीं हो सकता, न विज्ञापन, न पेड मैसेज।
+            speak: { hi: "ऑटोग्रो एक्स में बजट पेज पर आपकी ख़र्च की सीमाएँ रहती हैं। जब तक कोई बजट उसे कवर न करे, कुछ भी ख़र्च नहीं हो सकता, न विज्ञापन, न पेड मैसेज।" }
+          - en: You choose a hard limit that is never passed, or a soft one, where going over needs someone to approve. Only owners make a budget.
+            hi: आप एक पक्की सीमा चुन सकते हैं जो कभी पार नहीं होती, या एक नरम सीमा, जिसे पार करने के लिए किसी की मंज़ूरी चाहिए। बजट सिर्फ़ मालिक बनाते हैं।
+        steps:
+          - { do: ring, target: { text: No budgets yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Make a budget }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

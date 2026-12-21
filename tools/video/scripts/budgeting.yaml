@@ -1,0 +1,334 @@
+format: 1
+id: budgeting
+kind: explainer
+title:
+  en: Budgets and money in AutoGrow X
+  hi: AutoGrow X में बजट और पैसा
+summary:
+  en: Set budgets the AI can never pass, watch how fast they are spent, and see what your marketing earns back.
+  hi: ऐसे बजट बनाइए जिन्हें AI कभी पार नहीं कर सकता, देखिए वे कितनी तेज़ी से खर्च हो रहे हैं, और जानिए आपकी मार्केटिंग ने कितना कमाया।
+languages: [en, hi]
+fixture: budgets
+music: calm
+narrator: michael
+icon: coins
+
+# The demo business (fixtures/budgets.mjs): Sunrise Holidays with a simulated Meta Ads account
+# that spent over the last 30 days, sample orders, a company-wide monthly budget, a drafted ad
+# campaign (₹2,000 a day for a week) and the Growth plan's credits. All of it is demo data.
+#
+# Left out on purpose: the budget planner ("what if" scenarios). Its engine and API exist
+# (mos.budget_planner) but the app has no screen for it yet, so there is nothing to record.
+# Add a chapter here when that screen ships.
+
+chapters:
+  - id: intro
+    title: { en: "Welcome", hi: "स्वागत" }
+    scenes:
+      - id: welcome
+        type: card
+        card:
+          title: { en: "Budgets and money", hi: "बजट और पैसा" }
+          points:
+            - { en: "Limits the AI can never pass", hi: "ऐसी सीमाएँ जिन्हें AI कभी पार नहीं करता", line: 1 }
+            - { en: "Pacing you can see", hi: "खर्च की रफ़्तार, आपकी आँखों के सामने", line: 1 }
+            - { en: "Numbers you can trust", hi: "ऐसे आँकड़े जिन पर भरोसा हो", line: 1 }
+          icon: coins
+        say:
+          - en: Money is where marketing gets real.
+            hi: मार्केटिंग में असली बात पैसे की होती है।
+          - en: In a few minutes, you'll see how AutoGrow X keeps every rupee in check, from your first budget to what your marketing earns back!
+            hi: अगले कुछ मिनटों में आप देखेंगे कि AutoGrow X हर रुपये पर कैसे नज़र रखता है, पहले बजट से लेकर इस बात तक कि आपकी मार्केटिंग ने कितना कमाया!
+            speak:
+              hi: अगले कुछ मिनटों में आप देखेंगे कि ऑटोग्रो एक्स हर रुपये पर कैसे नज़र रखता है, पहले बजट से लेकर इस बात तक कि आपकी मार्केटिंग ने कितना कमाया!
+
+  - id: budgets
+    title: { en: "Make a budget", hi: "बजट बनाइए" }
+    scenes:
+      - id: the-rule
+        type: app
+        route: /budgets
+        caption: { en: "No budget, no spend", hi: "बजट नहीं, तो खर्च नहीं" }
+        say:
+          - en: First, one simple rule. Nothing that costs money can run until a budget covers it.
+            hi: पहले एक सीधा-सा नियम। जब तक कोई बजट उसे कवर न करे, पैसे वाला कोई भी काम नहीं चलता।
+          - en: No budget means no ads and no paid messages. Here, the whole company already has one.
+            hi: बजट नहीं, तो न विज्ञापन, न पेड मैसेज। यहाँ पूरी कंपनी का एक बजट पहले से है।
+        steps:
+          - { do: ring, target: { role: region, name: Active budgets }, line: 0 }
+          - { do: zoom, target: { role: listitem, name: Whole company }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+
+      - id: make-it
+        type: app
+        route: /budgets
+        setup:
+          # A fresh second factor (it lasts five minutes), so the visible form saves at the
+          # first try. The scene's voice and the form's own words say budgets ask for it.
+          - { do: goto, route: "//auth/login?step_up=1&max_age=300&returnTo=/o" }
+          - { do: type, target: { label: Authentication code }, text: "246810" }
+          - { do: click, target: { role: button, name: Confirm } }
+          - { do: wait, ms: 1500 }
+        caption: { en: "Make a budget", hi: "बजट बनाइए" }
+        say:
+          - en: Making one takes about a minute. Start by giving it a short name, so you can find it again later.
+            say_as: { minute: time }
+            hi: बजट बनाने में लगभग एक मिनट लगता है। शुरुआत उसे एक छोटा-सा नाम देकर कीजिए, ताकि बाद में आप उसे आसानी से ढूँढ सकें।
+          - en: Then choose what it covers. This one is for this brand.
+            hi: फिर चुनिए कि वह किस पर लागू होगा। यह बजट इस ब्रांड के लिए है।
+          - en: Then choose when the limit starts again. Each month, each week, or one total for a set of days.
+            hi: फिर चुनिए कि सीमा कब दोबारा शुरू हो। हर महीने, हर हफ़्ते, या कुछ तय दिनों के लिए एक कुल रकम।
+          - en: Then set the amount. This one is 75,000 rupees for two months.
+            hi: फिर रकम तय कीजिए। यह बजट दो महीने के लिए पचहत्तर हज़ार रुपये का है।
+        steps:
+          - { do: zoom, target: { role: region, name: Make a budget }, scale: 1.3, line: 0 }
+          - { do: type, target: { label: Name }, text: Paid media, line: 0 }
+          - { do: ring, target: { label: Covers }, line: 1 }
+          - { do: select, target: { label: Limit applies }, option: "In total, from the first day to the last", line: 2 }
+          - { do: type, target: { label: First day }, text: "{date:-30}", line: 2 }
+          - { do: type, target: { label: "Last day (optional)" }, text: "{date:+30}", line: 2 }
+          - { do: type, target: { label: Limit, exact: true }, text: "75000", line: 3 }
+
+      - id: hard-or-soft
+        type: app
+        caption: { en: "Hard or soft", hi: "सख़्त या लचीला" }
+        say:
+          - en: Then pick how strict it is. A hard limit is never passed, by anyone.
+            hi: फिर चुनिए कि वह कितना सख़्त हो। सख़्त सीमा को कोई भी पार नहीं कर सकता।
+          - en: A soft one can be, but only when someone approves it first.
+            hi: लचीली सीमा पार हो सकती है, लेकिन तभी जब कोई पहले उसकी मंज़ूरी दे।
+          - en: Because this is money, budgets ask you to confirm it's you with your second factor before they're saved.
+            hi: क्योंकि बात पैसे की है, बजट सेव होने से पहले आपसे दूसरे फ़ैक्टर से पुष्टि करवाते हैं कि यह आप ही हैं।
+        steps:
+          - { do: ring, target: { label: When it is reached }, line: 0 }
+          - { do: select, target: { label: When it is reached }, option: "Hard: nothing passes it", line: 0 }
+          - { do: ring, target: { text: "You confirm it's you before it is saved." }, line: 2 }
+          - { do: click, target: { role: button, name: Make budget }, line: 2 }
+          - { do: wait, target: { text: "Budget made. Spends in its currency and scope are held against it from now on." } }
+
+      - id: stack
+        type: app
+        caption: { en: "Budgets stack up", hi: "बजट एक-दूसरे के ऊपर" }
+        say:
+          - en: Your new budget already counts what your ad account spent in these days, so it's already more than half used.
+            say_as: { used: verb }
+            hi: आपका नया बजट इन दिनों में आपके विज्ञापन खाते के खर्च को पहले ही गिन लेता है, इसलिए उसका आधे से ज़्यादा हिस्सा इस्तेमाल हो चुका है।
+          - en: And budgets stack. One for the whole company, one for a brand, a channel, or a single campaign. Every rupee spent counts against all of them.
+            hi: और बजट एक-दूसरे के ऊपर काम करते हैं। पूरी कंपनी के लिए एक, किसी ब्रांड, चैनल या एक कैंपेन के लिए अलग। खर्च हुआ हर रुपया इन सब में गिना जाता है।
+        steps:
+          - { do: zoom, target: { role: region, name: Budget, exact: true }, scale: 1.4, line: 0 }
+          - { do: ring, target: { testid: budget-pace }, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: ring, target: { role: region, name: Ad campaigns }, line: 1 }
+
+  - id: set-aside
+    title: { en: "Money set aside first", hi: "पहले पैसा अलग रखा जाता है" }
+    scenes:
+      - id: campaign
+        type: app
+        route: /ads
+        caption: { en: "The most it can cost", hi: "ज़्यादा से ज़्यादा कितना खर्च" }
+        say:
+          - en: Next, a week of ads, with its daily budget shown right here.
+            hi: अब, एक हफ़्ते के विज्ञापन, और उनका रोज़ का बजट यहीं दिखता है।
+          - en: Before launch, the app works out the most it could ever cost, by the ad platform's own rules.
+            hi: लॉन्च से पहले ऐप हिसाब लगाता है कि विज्ञापन प्लेटफ़ॉर्म के अपने नियमों के हिसाब से इस पर ज़्यादा से ज़्यादा कितना खर्च हो सकता है।
+        steps:
+          - { do: click, target: { role: link, name: Long weekend in the hills }, line: 0 }
+          - { do: ring, target: { testid: ad-campaign-budget }, line: 0 }
+          - { do: zoom, target: { text: "by the platform's rules" }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+
+      - id: launch
+        type: app
+        caption: { en: "Set aside at launch", hi: "लॉन्च पर पैसा अलग" }
+        say:
+          - en: When you launch, your rules and pause switches are checked again, and that whole amount is set aside in every budget it falls under.
+            hi: लॉन्च करते ही आपके नियम और पॉज़ स्विच फिर से जाँचे जाते हैं, और वह पूरी रकम हर उस बजट में अलग रख दी जाती है जिसके दायरे में यह आता है।
+          - en: If it would pass a hard limit, it simply doesn't launch. No surprises on your bill.
+            hi: अगर इससे कोई सख़्त सीमा पार होती, तो यह लॉन्च ही नहीं होता। बिल में कोई हैरानी नहीं।
+        steps:
+          - { do: ring, target: { text: "the most it can cost is set aside in every budget it falls under" }, line: 0 }
+          - { do: click, target: { role: button, name: Launch campaign }, line: 0 }
+          - { do: ring, target: { text: "Queued: it is made on the platform next." }, line: 1 }
+
+      - id: held
+        type: app
+        route: /budgets
+        caption: { en: "Held, then used or given back", hi: "रोका गया, फिर इस्तेमाल या वापस" }
+        say:
+          - en: Back on your budget, the money is held. Once the ads spend it, it's used.
+            say_as: { used: verb }
+            hi: अपने बजट पर लौटिए, पैसा रोका हुआ दिखता है। विज्ञापन उसे खर्च करें, तो वह इस्तेमाल हुआ माना जाता है।
+          - en: If the action fails, or someone rejects it, the money comes straight back.
+            hi: अगर काम विफल हो जाए, या कोई उसे नामंज़ूर कर दे, तो पैसा सीधे वापस आ जाता है।
+        steps:
+          - { do: click, target: { role: link, name: Paid media }, line: 0 }
+          - { do: zoom, target: { role: region, name: Money set aside }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Held, exact: true }, line: 1 }
+          - { do: zoom, scale: 1 }
+
+  - id: pacing
+    title: { en: "Pacing", hi: "खर्च की रफ़्तार" }
+    scenes:
+      - id: pace
+        type: app
+        caption: { en: "How fast it goes", hi: "कितनी तेज़ी से खर्च" }
+        say:
+          - en: You always see how fast a budget is going.
+            hi: आप हमेशा देख सकते हैं कि कोई बजट कितनी तेज़ी से खर्च हो रहा है।
+          - en: A badge appears at half, at four fifths, and when it's all used. And a forecast tells you the day it runs out, at this pace.
+            say_as: { used: verb }
+            hi: आधा, पाँच में से चार हिस्से, और पूरा इस्तेमाल होने पर एक बैज दिखता है। और एक अनुमान बताता है कि इस रफ़्तार से बजट किस दिन खत्म होगा।
+          - en: It's a forecast, and it says so. Nothing is promised.
+            hi: यह एक अनुमान है, और ऐप यह साफ़ बताता है। कोई वादा नहीं किया जाता।
+        steps:
+          - { do: zoom, target: { role: region, name: Budget, exact: true }, scale: 1.4, line: 0 }
+          - { do: ring, target: { testid: budget-pace }, line: 1 }
+          - { do: ring, target: { text: "A forecast from the days so far." }, line: 2 }
+          - { do: zoom, scale: 1 }
+
+      - id: confirmed
+        type: app
+        caption: { en: "Counted, then confirmed", hi: "पहले गिना, फिर पक्का" }
+        say:
+          - en: What your ad accounts report they spent counts too, even for campaigns that started outside AutoGrow X.
+            hi: आपके विज्ञापन खाते जो खर्च बताते हैं, वह भी गिना जाता है, उन कैंपेन का भी जो AutoGrow X के बाहर शुरू हुए।
+            speak:
+              hi: आपके विज्ञापन खाते जो खर्च बताते हैं, वह भी गिना जाता है, उन कैंपेन का भी जो ऑटोग्रो एक्स के बाहर शुरू हुए।
+          - en: The latest days stay estimates until the platform confirms them.
+            say_as: { estimates: noun }
+            hi: सबसे हाल के दिन तब तक अनुमान रहते हैं, जब तक प्लेटफ़ॉर्म उन्हें पक्का न कर दे।
+        steps:
+          - { do: scroll, target: { role: region, name: By period } }
+          - { do: zoom, target: { role: region, name: Ad campaigns }, scale: 1.3, line: 0 }
+          - { do: ring, target: { text: not all confirmed }, line: 1 }
+          - { do: zoom, scale: 1 }
+
+      - id: change
+        type: app
+        caption: { en: "Every change is kept", hi: "हर बदलाव दर्ज" }
+        say:
+          - en: Lowering a budget works at once. Type the new limit, add a note if you like, and save it.
+            hi: बजट घटाना तुरंत लागू होता है। नई सीमा लिखिए, चाहें तो एक नोट जोड़िए, और उसे सेव कीजिए।
+          - en: Every change becomes a new version, with who made it and why. Raising a limit asks for your second factor, and only owners can do it.
+            hi: हर बदलाव एक नया वर्ज़न बनता है, जिसमें लिखा होता है कि किसने और क्यों बदला। सीमा बढ़ाने के लिए दूसरा फ़ैक्टर चाहिए, और यह सिर्फ़ मालिक कर सकते हैं।
+        steps:
+          - { do: scroll, target: { role: region, name: Change the budget } }
+          - { do: type, target: { label: Limit (INR) }, text: "72000", line: 0 }
+          - { do: type, target: { css: "#note" }, text: Holding back for January, line: 0 }
+          - { do: click, target: { role: button, name: Save changes }, line: 1 }
+          - { do: ring, target: { text: "Saved as version 2" }, line: 1 }
+          - { do: scroll, target: { role: region, name: History } }
+          - { do: ring, target: { role: region, name: History }, line: 1 }
+
+  - id: money
+    title: { en: "The Money page", hi: "मनी पेज" }
+    scenes:
+      - id: money-page
+        type: app
+        route: /money
+        caption: { en: "What came back", hi: "क्या वापस आया" }
+        say:
+          - en: Now, the Money page. What you spent, what you sold, and what came back.
+            hi: अब मनी पेज। आपने क्या खर्च किया, क्या बेचा, और बदले में क्या मिला।
+          - en: This business has no real orders yet, so we'll look at the sample numbers. They're always marked Demo data, and never mixed with real ones.
+            hi: इस बिज़नेस के अभी कोई असली ऑर्डर नहीं हैं, इसलिए हम सैंपल आँकड़े देखेंगे। उन पर हमेशा Demo data लिखा होता है, और वे असली आँकड़ों में कभी नहीं मिलते।
+            speak:
+              hi: इस बिज़नेस के अभी कोई असली ऑर्डर नहीं हैं, इसलिए हम सैंपल आँकड़े देखेंगे। उन पर हमेशा डेमो डेटा लिखा होता है, और वे असली आँकड़ों में कभी नहीं मिलते।
+          - en: Sales come from your own orders, after refunds, not from what the ad platforms claim.
+            hi: बिक्री आपके अपने ऑर्डर से गिनी जाती है, रिफ़ंड के बाद, न कि विज्ञापन प्लेटफ़ॉर्म के दावों से।
+        steps:
+          - { do: ring, target: { text: "Show sample numbers" }, line: 1 }
+          - { do: click, target: { role: link, name: Show sample numbers }, line: 1 }
+          - { do: ring, target: { text: Demo data, exact: true }, line: 1 }
+          - { do: zoom, target: { testid: money-sales }, scale: 1.5, line: 2 }
+          - { do: zoom, scale: 1 }
+
+      - id: ratios
+        type: app
+        caption: { en: "Every rupee, accounted for", hi: "हर रुपये का हिसाब" }
+        say:
+          - en: For every rupee you put into marketing, you see the sales it brought, what a new customer cost you, and what was left after costs.
+            hi: मार्केटिंग में लगाए हर रुपये के लिए आप देखते हैं कि उससे कितनी बिक्री हुई, एक नया ग्राहक कितने का पड़ा, और खर्च के बाद कितना बचा।
+          - en: Every number says how it was worked out, and for which days. When something is missing, it tells you why, instead of showing a zero.
+            hi: हर आँकड़ा बताता है कि उसका हिसाब कैसे लगा, और किन दिनों का है। अगर कुछ मौजूद नहीं है, तो ऐप शून्य दिखाने के बजाय उसकी वजह बताता है।
+        steps:
+          - { do: ring, target: { testid: money-mer }, line: 0 }
+          - { do: ring, target: { testid: money-cac }, line: 0 }
+          - { do: ring, target: { testid: money-contribution }, line: 0 }
+          - { do: zoom, target: { testid: provenance }, scale: 1.8, line: 1 }
+          - { do: zoom, target: { testid: money-ai }, scale: 1.6, line: 1 }
+          - { do: zoom, scale: 1 }
+
+      - id: compare
+        type: app
+        caption: { en: "Compare and download", hi: "तुलना कीजिए, डाउनलोड कीजिए" }
+        say:
+          - en: Compare with the period before, see what each campaign earned after its costs, and take it all with you as a spreadsheet.
+            hi: पिछली अवधि से तुलना कीजिए, देखिए हर कैंपेन ने खर्च के बाद कितना कमाया, और सब कुछ एक स्प्रेडशीट में साथ ले जाइए।
+        steps:
+          - { do: scroll, target: { role: region, name: Compared with the 30 days before }, line: 0 }
+          - { do: ring, target: { role: region, name: Compared with the 30 days before }, line: 0 }
+          - { do: scroll, target: { role: region, name: Profit by campaign } }
+          - { do: ring, target: { role: region, name: Profit by campaign }, line: 0 }
+          - { do: scroll, target: { testid: money-export } }
+          - { do: ring, target: { testid: money-export }, line: 0 }
+
+  - id: ai-and-credits
+    title: { en: "AI costs and credits", hi: "AI का खर्च और क्रेडिट" }
+    scenes:
+      - id: costs
+        type: app
+        route: /costs
+        caption: { en: "What the AI costs", hi: "AI का खर्च" }
+        say:
+          - en: The AI's own costs have a page too, by team, by AI team member, and by task.
+            hi: AI के अपने खर्च का भी एक पेज है, टीम के हिसाब से, AI टीम के हर सदस्य के हिसाब से, और हर काम के हिसाब से।
+          - en: It has a daily and a monthly limit. Set one to zero, and the AI stops.
+            hi: इसकी एक रोज़ की और एक महीने की सीमा होती है। किसी को शून्य कर दीजिए, और AI रुक जाता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Costs, exact: true }, line: 0 }
+          - { do: scroll, target: { role: region, name: Spend limits } }
+          - { do: zoom, target: { role: region, name: Spend limits }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "0 turns the AI off.", nth: 0 }, line: 1 }
+          - { do: zoom, scale: 1 }
+
+      - id: credits
+        type: app
+        route: /plan
+        caption: { en: "Your credits", hi: "आपके क्रेडिट" }
+        say:
+          - en: And your plan's credits. How many are left, and where they came from.
+            hi: और आपके प्लान के क्रेडिट। कितने बचे हैं, और कहाँ से आए।
+          - en: What each kind of work costs, and what used them. Publishing and reading results are free, and work that fails gives its credits back.
+            say_as: { used: verb }
+            hi: हर तरह के काम में कितने लगते हैं, और किसने उन्हें इस्तेमाल किया। पोस्ट करना और नतीजे पढ़ना मुफ़्त है, और जो काम विफल हो, उसके क्रेडिट वापस मिल जाते हैं।
+        steps:
+          - { do: ring, target: { role: region, name: Credits left }, line: 0 }
+          - { do: ring, target: { role: region, name: Where they come from }, line: 0 }
+          - { do: zoom, target: { role: region, name: What things cost }, scale: 1.4, line: 1 }
+          - { do: ring, target: { text: "Publishing and reading results are free." }, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { role: region, name: Latest activity }, line: 1 }
+
+  - id: wrap-up
+    title: { en: "In short", hi: "संक्षेप में" }
+    scenes:
+      - id: recap
+        type: card
+        card:
+          title: { en: "In short", hi: "संक्षेप में" }
+          points:
+            - { en: "Nothing is spent without a budget", hi: "बजट के बिना कोई खर्च नहीं", line: 0 }
+            - { en: "Money is set aside before anything runs", hi: "कुछ भी चलने से पहले पैसा अलग रखा जाता है", line: 0 }
+            - { en: "Pacing and forecasts on every budget", hi: "हर बजट पर रफ़्तार और अनुमान", line: 0 }
+            - { en: "Sales from your own orders", hi: "बिक्री आपके अपने ऑर्डर से", line: 0 }
+          icon: shield-check
+        say:
+          - en: So, nothing is spent without a budget, money is set aside before anything runs, and you can see the pace at a glance.
+            hi: तो, बजट के बिना कुछ खर्च नहीं होता, कुछ भी चलने से पहले पैसा अलग रखा जाता है, और खर्च की रफ़्तार एक नज़र में दिखती है।
+          - en: AutoGrow X! Marketing that runs itself, on a budget you control.
+            hi: AutoGrow X! ऐसी मार्केटिंग जो खुद चलती है, आपके तय किए बजट में।
+            speak:
+              hi: ऑटोग्रो एक्स! ऐसी मार्केटिंग जो खुद चलती है, आपके तय किए बजट में।

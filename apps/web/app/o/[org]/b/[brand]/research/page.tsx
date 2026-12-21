@@ -85,7 +85,7 @@ export default async function Research({
         title="Research"
         description="What you know about your market, competitors and customers, with the sources behind each finding. Demo data is badged and never counts as real evidence."
       />
-      <div className={canWrite ? "grid gap-6 xl:grid-cols-[1fr_24rem]" : "grid gap-6"}>
+      <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]" : "grid gap-6"}>
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <nav aria-label="Finding status" className="mos-segmented">

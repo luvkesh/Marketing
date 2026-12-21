@@ -1,0 +1,208 @@
+name: Videos
+
+# Makes the explainer and Academy videos again whenever the app changes (tools/video).
+# Each shard starts the app the way the e2e job does, records its scripts on a fresh demo
+# business and draws again only the videos whose recorded pictures or words changed since
+# the last manifest. Files go to the guide videos bucket under <id>/<fingerprint>/, so a
+# video being watched is never replaced under the viewer; the manifest is written last.
+# Without the staging environment's AWS_DEPLOY_ROLE_ARN the files are kept as an artifact.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - "apps/api/**"
+      - "packages/**"
+      - "tools/video/**"
+      - ".github/workflows/videos.yml"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Draw every video again, even if nothing changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: videos
+  cancel-in-progress: false
+
+env:
+  SHARDS: 6
+
+jobs:
+  build:
+    name: Build videos (shard ${{ matrix.shard }} of 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    environment: staging
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mos
+          POSTGRES_PASSWORD: mos
+          POSTGRES_DB: mos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mos -d mos" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      MOS_ENVIRONMENT: ci
+      MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
+      MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
+      MOS_REDIS_URL: redis://localhost:6379/0
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
+      MOSVIDEO_POLLY_REGION: ap-southeast-1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --frozen
+      - name: Migrate and create the app and platform admin roles
+        working-directory: apps/api
+        run: >-
+          uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
+          && uv run python -m mos.cli db-bootstrap --role platform
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mos/web build
+      - name: Install Chromium, ffmpeg and the fonts for Hindi and CJK titles
+        run: |
+          pnpm --filter @mos/web exec playwright install --with-deps chromium
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-core fonts-noto-cjk
+      - name: Voice model and earlier takes
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/video/.cache/models
+            tools/video/.cache/voice
+          key: video-voice-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            video-voice-${{ matrix.shard }}-
+            video-voice-
+      - name: Video tools
+        working-directory: tools/video
+        run: uv sync --extra voice --frozen && ./get-models.sh
+      - name: AWS sign-in (staging deploy role)
+        id: aws
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: The last manifest
+        if: steps.aws.outcome == 'success'
+        run: |
+          bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+          if [ -z "$bucket" ] || [ "$bucket" = "None" ]; then
+            echo "No guide videos bucket yet (apply infra/terraform/staging)." >&2
+            exit 1
+          fi
+          echo "BUCKET=$bucket" >> "$GITHUB_ENV"
+          mkdir -p tools/video/out
+          aws s3 cp "s3://$bucket/manifest.json" tools/video/out/manifest.json || echo "No manifest yet: everything is new."
+      - name: Start the app
+        run: tools/video/stack.sh start
+      - name: Build
+        working-directory: tools/video
+        run: >-
+          uv run python -m mosvideo build --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+          ${{ env.BUCKET && '--remote' || '' }} ${{ inputs.force && '--force' || '' }}
+      - name: Upload the new files
+        if: env.BUCKET != ''
+        working-directory: tools/video/out
+        run: |
+          # Every file under <id>/<fingerprint>/ is new; manifest parts are merged below.
+          find . -mindepth 3 -type f | while read -r f; do
+            case "$f" in
+              *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
+            esac
+            aws s3 cp "$f" "s3://$BUCKET/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          done
+      - name: Keep this shard's manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manifest-${{ matrix.shard }}
+          path: tools/video/out/manifest-part.json
+          if-no-files-found: ignore
+      - name: Keep the videos (no bucket)
+        if: env.BUCKET == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ matrix.shard }}
+          path: tools/video/out/
+          retention-days: 14
+      - name: Show what a failed recording saw
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-${{ matrix.shard }}
+          path: |
+            tools/video/work/*/rec/failed-*.png
+            tools/video/work/logs/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  manifest:
+    name: Publish the manifest
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      # Polly's generative Hindi voice is not offered in ap-south-1 (docs, 2026-12-20).
+      MOSVIDEO_POLLY_REGION: ap-southeast-1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manifest-*
+          path: parts
+      - uses: aws-actions/configure-aws-credentials@v4
+        id: aws
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: The last manifest
+        working-directory: tools/video
+        run: |
+          echo '{"videos": []}' > last.json
+          if [ "${{ steps.aws.outcome }}" = "success" ]; then
+            bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+            echo "BUCKET=$bucket" >> "$GITHUB_ENV"
+            aws s3 cp "s3://$bucket/manifest.json" last.json || true
+          fi
+      - name: Merge
+        working-directory: tools/video
+        run: uv run --no-dev python -m mosvideo merge last.json ../../parts/*/manifest-part.json --out manifest.json
+      - name: Upload
+        if: env.BUCKET != ''
+        working-directory: tools/video
+        run: aws s3 cp manifest.json "s3://$BUCKET/manifest.json" --content-type application/json --cache-control "no-cache"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest
+          path: tools/video/manifest.json

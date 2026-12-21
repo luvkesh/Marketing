@@ -69,8 +69,13 @@ def test_repeating_schedules_stop_at_a_count_or_an_end_day() -> None:
 
 
 def test_past_times_are_left_out_and_named() -> None:
+    # A repeating schedule asked for 3 posts gives 3: today's time has passed, so from tomorrow.
     (p,) = svc.plan([part(kind="daily", count=3, post_time=time(8, 0))], NOW)
-    assert days(p) == [date(2027, 1, 2), date(2027, 1, 3)]
+    assert days(p) == [date(2027, 1, 2), date(2027, 1, 3), date(2027, 1, 4)]
+    assert p.left_out == []
+    # Chosen dates in the past are left out and named.
+    (p,) = svc.plan([part(kind="dates", dates=[date(2026, 12, 1), date(2027, 1, 5)])], NOW)
+    assert days(p) == [date(2027, 1, 5)]
     assert p.left_out == ["Part 1: 1 post on a time already past."]
     with pytest.raises(ProblemError) as e:
         svc.plan([part(kind="dates", dates=[date(2026, 12, 1)])], NOW)

@@ -1,0 +1,159 @@
+format: 1
+id: academy-instagram
+kind: academy
+title:
+  en: Grow on Instagram
+  hi: इंस्टाग्राम पर आगे बढ़ें
+summary:
+  en: Reels, carousels, stories and the profile that turns visitors into followers.
+  hi: Reels, carousel, stories और वह प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बना दे।
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: michael
+icon: "brand:instagram"
+
+chapters:
+  - id: how-it-works
+    title: { en: How Instagram works, hi: इंस्टाग्राम कैसे काम करता है }
+    scenes:
+      - id: four-ways
+        type: card
+        card:
+          title: { en: Four ways to show up, hi: दिखने के चार तरीके }
+          points:
+            - { en: "Reels: short videos for new people", hi: "Reels: नए लोगों के लिए छोटे वीडियो", line: 1 }
+            - { en: "Carousels: up to 20 photos or videos", hi: "Carousel: 20 तक फ़ोटो या वीडियो", line: 1 }
+            - { en: "Stories: gone after 24 hours", hi: "Stories: 24 घंटे बाद गायब", line: 2 }
+            - { en: "Highlights: your best stories, kept", hi: "Highlights: आपकी सबसे अच्छी स्टोरीज़, सहेजी हुई", line: 2 }
+          icon: smartphone
+        say:
+          - en: Instagram gives you four ways to show up, and each one does a different job.
+            hi: इंस्टाग्राम आपको दिखने के चार तरीके देता है, और हर एक का काम अलग है।
+          - en: Reels are short videos that Instagram can show to people who don't follow you yet. Carousels are posts people swipe through, with up to twenty photos or videos.
+            hi: रील्स छोटे वीडियो हैं, जिन्हें इंस्टाग्राम उन लोगों को भी दिखा सकता है जो अभी आपको फ़ॉलो नहीं करते। कैरोसेल ऐसी पोस्ट है जिसे लोग स्वाइप करते हैं, इसमें बीस तक फ़ोटो या वीडियो हो सकते हैं।
+          - en: Stories disappear after twenty-four hours, unless you add them to a Highlight on your profile.
+            hi: स्टोरीज़ चौबीस घंटे बाद गायब हो जाती हैं, जब तक आप उन्हें अपनी प्रोफ़ाइल पर किसी हाइलाइट में न जोड़ें।
+      - id: what-it-rewards
+        type: card
+        card:
+          title: { en: What Instagram rewards, hi: इंस्टाग्राम किसे आगे बढ़ाता है }
+          points:
+            - { en: "Original work, made by you", hi: "ओरिजिनल काम, आपका बनाया हुआ", line: 0 }
+            - { en: Posts people save and share, hi: ऐसी पोस्ट जिन्हें लोग सेव और शेयर करें, line: 0 }
+            - { en: A clear hook in the first second, hi: पहले ही सेकंड में साफ़ हुक, line: 1 }
+            - { en: Replies to comments and messages, hi: कमेंट और मैसेज के जवाब, line: 2 }
+          icon: sparkles
+        say:
+          - en: Instagram recommends original posts. Accounts that mostly repost other people's work can stop being recommended at all.
+            hi: इंस्टाग्राम ओरिजिनल पोस्ट को आगे बढ़ाता है। जो अकाउंट ज़्यादातर दूसरों का काम दोबारा पोस्ट करते हैं, उन्हें सुझाया जाना बंद हो सकता है।
+          - en: Beyond that, think about what people do. Would someone save this, or send it to a friend? That is the post to make.
+            hi: इसके आगे, सोचिए कि लोग क्या करते हैं। क्या कोई इसे सेव करेगा, या किसी दोस्त को भेजेगा? वही पोस्ट बनाइए।
+          - en: And answer the comments you get. A real conversation shows people there is someone behind the account.
+            hi: और जो कमेंट आएँ, उनका जवाब दीजिए। असली बातचीत से लोगों को पता चलता है कि इस अकाउंट के पीछे कोई इंसान है।
+
+  - id: profile
+    title: { en: A profile that turns visitors into followers, hi: ऐसी प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बनाए }
+    scenes:
+      - id: profile-card
+        type: card
+        card:
+          title: { en: Your profile in five seconds, hi: पाँच सेकंड में आपकी प्रोफ़ाइल }
+          points:
+            - { en: A clear photo or logo, hi: साफ़ फ़ोटो या लोगो, line: 0 }
+            - { en: "One line: what you do, for whom", hi: "एक लाइन: आप क्या करते हैं, किसके लिए", line: 1 }
+            - { en: One link with a clear next step, hi: "एक लिंक, साफ़ अगले कदम के साथ", line: 2 }
+            - { en: "Highlights: prices, reviews, visas", hi: "Highlights: दाम, रिव्यू, वीज़ा", line: 2 }
+          icon: contact
+        say:
+          - en: When someone taps your name, they decide in a few seconds whether to follow. So let your profile do the work.
+            hi: जब कोई आपके नाम पर टैप करता है, तो कुछ ही सेकंड में तय कर लेता है कि फ़ॉलो करना है या नहीं। इसलिए अपनी प्रोफ़ाइल को यह काम करने दीजिए।
+          - en: Say what you do and for whom, in one line. For Sunrise Holidays, that might be family trips, planned end to end.
+            hi: एक लाइन में बताइए कि आप क्या करते हैं और किसके लिए। सनराइज़ हॉलिडेज़ के लिए, यह हो सकता है, फ़ैमिली ट्रिप, शुरू से आख़िर तक प्लान की हुई।
+          - en: Add one link with a clear next step, and use Highlights for the questions people always ask, like prices, reviews and visas.
+            say_as: { use: verb }
+            hi: साफ़ अगले कदम वाला एक लिंक जोड़िए, और उन सवालों के लिए हाइलाइट्स रखिए जो लोग हमेशा पूछते हैं, जैसे दाम, रिव्यू और वीज़ा।
+
+  - id: what-to-post
+    title: { en: What good looks like, hi: अच्छा काम कैसा दिखता है }
+    scenes:
+      - id: reels
+        type: card
+        card:
+          title: { en: Reels that get watched, hi: ऐसी रील्स जो देखी जाएँ }
+          points:
+            - { en: Open with the best moment, hi: सबसे अच्छे पल से शुरुआत, line: 0 }
+            - { en: One idea per Reel, hi: हर Reel में एक ही बात, line: 0 }
+            - { en: Text on screen for mute viewers, hi: बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट, line: 1 }
+            - { en: End with one clear ask, hi: आख़िर में एक साफ़ गुज़ारिश, line: 1 }
+          icon: clapperboard
+        say:
+          - en: A good Reel earns the next second, again and again. Open with the most interesting moment, not your logo.
+            hi: अच्छी रील हर अगला सेकंड कमाती है, बार बार। सबसे दिलचस्प पल से शुरू कीजिए, अपने लोगो से नहीं।
+          - en: Keep it to one idea, add text on screen for people watching on mute, and end with one clear ask.
+            hi: एक ही बात रखिए, बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट डालिए, और आख़िर में एक साफ़ बात कहिए कि आगे क्या करना है।
+      - id: carousels-stories
+        type: card
+        card:
+          title: { en: Carousels and Stories, hi: कैरोसेल और स्टोरीज़ }
+          points:
+            - { en: "Carousel: a tip, slide by slide", hi: "Carousel: एक टिप, स्लाइड दर स्लाइड", line: 0 }
+            - { en: The first slide makes a promise, hi: पहली स्लाइड एक वादा करती है, line: 0 }
+            - { en: "Stories: behind the scenes, polls", hi: "Stories: पर्दे के पीछे की झलक, पोल", line: 1 }
+          icon: images
+        say:
+          - en: Carousels are great for teaching. The first slide makes a promise, and every slide after it keeps that promise.
+            hi: कैरोसेल सिखाने के लिए बढ़िया है। पहली स्लाइड एक वादा करती है, और उसके बाद की हर स्लाइड वह वादा निभाती है।
+          - en: Stories are for the people who already follow you. Show what happens behind the scenes, ask a question, or run a quick poll.
+            hi: स्टोरीज़ उन लोगों के लिए हैं जो आपको पहले से फ़ॉलो करते हैं। पर्दे के पीछे की झलक दिखाइए, कोई सवाल पूछिए, या एक छोटा सा पोल चलाइए।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: Posting nothing but discounts, hi: सिर्फ़ डिस्काउंट की पोस्ट, line: 0 }
+            - { en: "A wall of hashtags, not a caption", hi: कैप्शन की जगह हैशटैग की दीवार, line: 0 }
+            - { en: Buying followers, hi: फ़ॉलोअर ख़रीदना, line: 0 }
+            - { en: Going quiet for weeks, hi: हफ़्तों तक चुप रहना, line: 1 }
+          icon: flame
+        say:
+          - en: And the mistakes to avoid? Posting nothing but discounts, stuffing captions with hashtags, and buying followers who will never buy from you.
+            hi: और किन गलतियों से बचें? सिर्फ़ डिस्काउंट पोस्ट करना, कैप्शन में हैशटैग ठूँस देना, और ऐसे फ़ॉलोअर ख़रीदना जो आपसे कभी कुछ नहीं ख़रीदेंगे।
+          - en: Going quiet for weeks hurts too. Steady beats perfect.
+            say_as: { perfect: adjective }
+            hi: हफ़्तों तक चुप रहना भी नुकसान करता है। लगातार काम, परफ़ेक्ट काम से बेहतर है।
+
+  - id: routine
+    title: { en: A simple weekly routine, hi: एक आसान हफ़्तेवार रूटीन }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: Your week on Instagram, hi: इंस्टाग्राम पर आपका हफ़्ता }
+          points:
+            - { en: "Monday: plan the week's posts", hi: "सोमवार: हफ़्ते की पोस्ट प्लान करें", line: 0 }
+            - { en: Two or three Reels or carousels, hi: दो या तीन Reels या carousel, line: 0 }
+            - { en: Stories on most days, hi: ज़्यादातर दिन Stories, line: 0 }
+            - { en: Reply to comments every day, hi: हर दिन कमेंट का जवाब, line: 1 }
+            - { en: "Friday: what got saved and shared?", hi: "शुक्रवार: क्या सेव और शेयर हुआ?", line: 1 }
+          icon: calendar
+        say:
+          - en: Here is a week you can keep. On Monday, plan what goes out. Then post two or three Reels or carousels, and Stories on most days.
+            hi: यह रहा एक ऐसा हफ़्ता जिसे आप निभा सकें। सोमवार को तय कीजिए कि क्या जाएगा। फिर दो या तीन रील्स या कैरोसेल पोस्ट कीजिए, और ज़्यादातर दिन स्टोरीज़।
+          - en: Reply to comments every day. And on Friday, look at which posts people saved and shared. Make more like those!
+            hi: हर दिन कमेंट का जवाब दीजिए। और शुक्रवार को देखिए कि लोगों ने कौन सी पोस्ट सेव और शेयर कीं। वैसी ही और बनाइए!
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+        say:
+          - en: In AutoGrow X, Studio is where your posts are made. Each one starts as a brief from an entry on your calendar, and your AI team writes a version for each channel.
+            hi: ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी पोस्ट बनती हैं। हर पोस्ट कैलेंडर की किसी एंट्री से एक ब्रीफ़ के रूप में शुरू होती है, और आपकी AI टीम हर चैनल के लिए उसका एक वर्ज़न लिखती है।
+            speak: { hi: "ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी पोस्ट बनती हैं। हर पोस्ट कैलेंडर की किसी एंट्री से एक ब्रीफ़ के रूप में शुरू होती है, और आपकी ए आई टीम हर चैनल के लिए उसका एक वर्ज़न लिखती है।" }
+          - en: Every version goes through checks, and nobody approves their own work. Your business is new, so there are no briefs yet.
+            hi: हर वर्ज़न जाँच से गुज़रता है, और कोई अपना ही काम मंज़ूर नहीं करता। आपका बिज़नेस नया है, इसलिए अभी कोई ब्रीफ़ नहीं है।
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Start a brief }, scale: 1.5, line: 0 }
+          - { do: zoom, scale: 1, line: 1 }
+          - { do: ring, target: { text: No briefs yet }, line: 1 }

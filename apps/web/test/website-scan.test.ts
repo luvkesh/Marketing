@@ -44,6 +44,9 @@ describe("website scan", () => {
 
   it("says how far a read is and why one failed", () => {
     expect(readProgress(read("reading"))).toBe("Read 4 of 10 pages");
+    const one = read("reading");
+    one.pages = { ...one.pages, captured: 1, refused: 0, failed: 0, requested: 0 };
+    expect(readProgress(one)).toBe("Read 1 of 1 page");
     expect(readFailure("robots_txt")).toMatch(/robots\.txt/);
     expect(readFailure(null)).toMatch(/Try again/);
   });

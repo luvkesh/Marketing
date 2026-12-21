@@ -1,0 +1,148 @@
+format: 1
+id: academy-numbers-that-matter
+kind: academy
+title:
+  en: The numbers that matter
+  hi: वे आँकड़े जो सच में मायने रखते हैं
+summary:
+  en: Reach, clicks, leads and sales, and why likes alone mislead.
+  hi: पहुँच, क्लिक, लीड और बिक्री, और सिर्फ़ लाइक्स क्यों गुमराह करते हैं।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: heart
+icon: chart-column
+
+chapters:
+  - id: likes
+    title: { en: Likes are not sales, hi: लाइक्स बिक्री नहीं हैं }
+    scenes:
+      - id: why-likes-mislead
+        type: card
+        card:
+          title: { en: Why likes alone mislead, hi: सिर्फ़ लाइक्स क्यों गुमराह करते हैं }
+          points:
+            - { en: A like costs the viewer nothing, hi: लाइक करने में देखने वाले का कुछ नहीं लगता, line: 0 }
+            - { en: Fun posts get likes from anyone, hi: मज़ेदार पोस्ट पर कोई भी लाइक कर देता है, line: 0 }
+            - { en: Buyers often watch and never like, hi: खरीदार अक्सर देखते हैं पर लाइक नहीं करते, line: 2 }
+            - { en: Ask what each number led to, hi: पूछिए कि हर आँकड़े से आगे क्या हुआ, line: 2 }
+          icon: chart-column
+        say:
+          - en: A post with hundreds of likes feels like a win. But did anyone book a holiday because of it?
+            hi: सैकड़ों लाइक्स वाली पोस्ट जीत जैसी लगती है। पर क्या उसकी वजह से किसी ने छुट्टी बुक की?
+          - en: Likes are easy to give, and a funny post can collect them from people who will never buy.
+            hi: लाइक देना आसान है, और एक मज़ेदार पोस्ट उन लोगों से भी लाइक्स बटोर लेती है जो कभी नहीं खरीदेंगे।
+          - en: Many real buyers watch quietly and never tap a heart. So the useful question is always, what did this lead to?
+            say_as: { lead: to-lead }
+            hi: कई असली खरीदार चुपचाप देखते हैं और कभी दिल नहीं दबाते। इसलिए काम का सवाल हमेशा यही है, इससे आगे क्या हुआ?
+
+  - id: four-numbers
+    title: { en: Four numbers in a row, hi: एक कतार में चार आँकड़े }
+    scenes:
+      - id: the-chain
+        type: card
+        card:
+          title: { en: From seen to sold, hi: दिखने से बिकने तक }
+          points:
+            - { en: "Reach: how many people saw it", hi: "पहुँच: कितने लोगों ने देखा", line: 0 }
+            - { en: "Clicks: how many wanted to know more", hi: "क्लिक: कितनों ने और जानना चाहा", line: 0 }
+            - { en: "Leads: how many asked or signed up", hi: "लीड: कितनों ने पूछा या नाम दिया", line: 0 }
+            - { en: "Sales: how many paid you", hi: "बिक्री: कितनों ने पैसे दिए", line: 0 }
+          icon: trending-up
+        say:
+          - en: Think of four numbers in a row. Reach is how many people saw you. Clicks are how many wanted to know more.
+            say_as: { row: line }
+            hi: एक कतार में चार आँकड़े सोचिए। पहुँच यानी कितने लोगों ने आपको देखा। क्लिक यानी कितनों ने और जानना चाहा।
+          - en: Leads are the people who asked a question, sent a message or left their number. Sales are the ones who paid.
+            say_as: { leads: to-lead }
+            hi: लीड वे लोग हैं जिन्होंने सवाल पूछा, मैसेज भेजा या अपना नंबर छोड़ा। बिक्री वे हैं जिन्होंने पैसे दिए।
+          - en: Each number is smaller than the one before it, and that's normal. What matters is how many make it from one step to the next.
+            hi: हर आँकड़ा पिछले से छोटा होता है, और यह स्वाभाविक है। मायने यह रखता है कि एक कदम से अगले तक कितने लोग पहुँचते हैं।
+      - id: the-gaps
+        type: card
+        card:
+          title: { en: Watch the step between, hi: बीच के कदम पर नज़र रखें }
+          points:
+            - { en: "Many see, few click? Fix the post", hi: "देखा बहुतों ने, क्लिक कम? पोस्ट सुधारें" }
+            - { en: "Many click, few ask? Fix the page", hi: "क्लिक बहुत, पूछताछ कम? पेज सुधारें" }
+            - { en: "Many ask, few buy? Fix the follow-up", hi: "पूछताछ बहुत, बिक्री कम? जवाब सुधारें" }
+          icon: search
+        say:
+          - en: The most useful part is the step between two numbers, because it shows where people drop away.
+            hi: सबसे काम की चीज़ दो आँकड़ों के बीच का कदम है, क्योंकि वहीं पता चलता है कि लोग कहाँ छूट जाते हैं।
+          - en: If many people see a post but few click, the post needs work. If many click but few ask, look at the page they land on.
+            hi: अगर बहुत लोग पोस्ट देखते हैं पर कम क्लिक करते हैं, तो पोस्ट पर काम चाहिए। अगर क्लिक बहुत हैं पर पूछताछ कम, तो उस पेज को देखिए जहाँ वे पहुँचते हैं।
+          - en: And if plenty of people ask but few buy, it's usually the reply, the price or the way to pay.
+            hi: और अगर पूछते बहुत लोग हैं पर खरीदते कम, तो वजह अक्सर जवाब, दाम या पैसे देने का तरीका होती है।
+
+  - id: read-well
+    title: { en: Read your numbers well, hi: अपने आँकड़े सही से पढ़ें }
+    scenes:
+      - id: good-habits
+        type: card
+        card:
+          title: { en: Good habits, hi: अच्छी आदतें }
+          points:
+            - { en: Pick one main number for each goal, hi: हर लक्ष्य के लिए एक मुख्य आँकड़ा चुनें, line: 0 }
+            - { en: Compare like with like, hi: बराबर की चीज़ों की तुलना करें, line: 1 }
+            - { en: Missing is not the same as zero, hi: न मिलना और शून्य होना अलग बातें हैं, line: 2 }
+            - { en: Know where each number came from, hi: जानिए हर आँकड़ा कहाँ से आया, line: 2 }
+          icon: list-checks
+        say:
+          - en: Give each goal one main number. For more bookings, that is sales, not followers.
+            hi: हर लक्ष्य को एक मुख्य आँकड़ा दीजिए। ज़्यादा बुकिंग चाहिए, तो वह आँकड़ा बिक्री है, फ़ॉलोअर्स नहीं।
+          - en: Compare like with like, this month with last month, or this festival season with the last one.
+            hi: बराबर की चीज़ों की तुलना कीजिए, इस महीने की पिछले महीने से, या इस त्योहार के मौसम की पिछले वाले से।
+          - en: And when a number is missing, treat it as unknown, not as zero. Nothing measured is not the same as nothing sold.
+            hi: और जब कोई आँकड़ा न मिले, तो उसे अनजाना मानिए, शून्य नहीं। कुछ न मापा जाना और कुछ न बिकना एक बात नहीं है।
+      - id: mistakes
+        type: card
+        card:
+          title: { en: Common mistakes, hi: आम गलतियाँ }
+          points:
+            - { en: Judging a post after one day, hi: एक दिन में ही पोस्ट को परखना }
+            - { en: "Chasing followers, not enquiries", hi: "पूछताछ नहीं, फ़ॉलोअर्स के पीछे भागना" }
+            - { en: Reading one number on its own, hi: किसी एक आँकड़े को अकेले देखना }
+          icon: lightbulb
+        say:
+          - en: A few mistakes come up again and again. The first is judging a post after a single day, when many people find it later.
+            hi: कुछ गलतियाँ बार बार होती हैं। पहली है एक ही दिन में पोस्ट को परख लेना, जबकि बहुत से लोग उसे बाद में देखते हैं।
+          - en: Another is chasing followers when the goal is enquiries. A smaller audience that asks and buys is the one that matters.
+            hi: दूसरी है लक्ष्य पूछताछ का हो, फिर भी फ़ॉलोअर्स के पीछे भागना। छोटी ऑडियंस जो पूछती और खरीदती है, असल में वही मायने रखती है।
+          - en: And the last is reading a number on its own. Ten bookings means little until you know how many people asked.
+            hi: और आख़िरी है किसी आँकड़े को अकेले पढ़ना। दस बुकिंग का मतलब तब तक कम है, जब तक आपको यह न पता हो कि कितने लोगों ने पूछा था।
+      - id: weekly
+        type: card
+        card:
+          title: { en: A ten-minute weekly look, hi: हर हफ़्ते दस मिनट }
+          points:
+            - { en: "Same day, same numbers, every week", hi: "हर हफ़्ते वही दिन, वही आँकड़े" }
+            - { en: Note the step where people drop, hi: लिखिए कि लोग किस कदम पर छूटते हैं }
+            - { en: Choose one thing to fix next, hi: अगली बार सुधारने के लिए एक चीज़ चुनें }
+          icon: calendar
+        say:
+          - en: Once a week, on the same day, look at the same four numbers. Which step lost the most people?
+            hi: हफ़्ते में एक बार, उसी दिन, वही चार आँकड़े देखिए। किस कदम पर सबसे ज़्यादा लोग छूटे?
+          - en: Keep it short. Ten minutes is enough, as long as you do it every single week.
+            hi: इसे छोटा रखिए। दस मिनट काफ़ी हैं, बस शर्त यह है कि आप यह हर हफ़्ते करें।
+          - en: Write it down, pick one thing to improve, and check again next week. That's the whole routine!
+            hi: उसे लिख लीजिए, सुधारने के लिए एक चीज़ चुनिए, और अगले हफ़्ते फिर देखिए। बस, यही पूरा तरीका है!
+
+  - id: try
+    title: { en: Try it, hi: आज़माकर देखें }
+    scenes:
+      - id: results-page
+        type: app
+        route: /analytics
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        say:
+          - en: In AutoGrow X, the Results page shows how your numbers moved, straight from your connected accounts.
+            hi: ऑटोग्रो एक्स में, रिज़ल्ट्स पेज दिखाता है कि आपके आँकड़े कैसे बदले, सीधे आपके जुड़े हुए खातों से।
+          - en: Once an account is connected, your key numbers show here, and your goal decides which come first.
+            hi: कोई खाता जुड़ते ही आपके मुख्य आँकड़े यहाँ दिखते हैं, और आपका लक्ष्य तय करता है कि कौन से पहले आएँ।
+          - en: To check one number, choose it and a period, and every figure shows where it came from.
+            hi: किसी एक आँकड़े को जाँचने के लिए, उसे और एक समय चुनिए, और हर आँकड़ा बताता है कि वह कहाँ से आया।
+        steps:
+          - { do: ring, target: { role: heading, name: Results }, line: 0 }
+          - { do: ring, target: { role: heading, name: Your key numbers }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Check a number }, scale: 1.4, line: 2 }

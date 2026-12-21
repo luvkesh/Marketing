@@ -1,0 +1,145 @@
+format: 1
+id: academy-google-ads
+kind: academy
+title:
+  en: "Google Ads: meet people who are searching"
+  hi: "गूगल ऐड्स: उन लोगों से मिलें जो खोज रहे हैं"
+summary:
+  en: Keywords, ads that match the search and a page that keeps the promise.
+  hi: कीवर्ड, खोज से मेल खाते विज्ञापन, और ऐसा पेज जो वादा निभाए।
+languages: [en, hi]
+fixture: demo-business
+music: bright
+narrator: fenrir
+icon: "brand:google_ads"
+
+chapters:
+  - id: intent
+    title: { en: "People who are searching", hi: "जो लोग खोज रहे हैं" }
+    scenes:
+      - id: searching
+        type: card
+        card:
+          title: { en: "Ads for people who search", hi: "खोजने वालों के लिए विज्ञापन" }
+          points:
+            - { en: "People type what they want", hi: "लोग वही लिखते हैं जो उन्हें चाहिए", line: 0 }
+            - { en: "Your ad shows beside the results", hi: "आपका विज्ञापन नतीजों के साथ दिखता है", line: 1 }
+            - { en: "On search you usually pay per click", hi: "सर्च पर आमतौर पर हर क्लिक के पैसे", line: 2 }
+            - { en: "The need is already there", hi: "ज़रूरत पहले से मौजूद है", line: 2 }
+          icon: search
+        say:
+          - en: Google Ads works differently from most advertising. You don't interrupt anyone, because the person has already told Google what they want.
+            hi: गूगल ऐड्स ज़्यादातर विज्ञापनों से अलग है। आप किसी को बीच में नहीं रोकते, क्योंकि वह व्यक्ति गूगल को पहले ही बता चुका है कि उसे क्या चाहिए।
+          - en: Someone types, say, family holiday in Goa, and your ad can appear right beside the search results.
+            hi: मान लीजिए कोई लिखता है, गोवा में फ़ैमिली हॉलिडे, और आपका विज्ञापन सर्च के नतीजों के ठीक साथ दिख सकता है।
+          - en: On search ads, you usually pay only when someone clicks. So the job is easy to describe. Show up for the right searches, and earn the click.
+            hi: सर्च विज्ञापनों में आमतौर पर पैसे तभी लगते हैं जब कोई क्लिक करे। तो काम समझना आसान है। सही खोजों पर दिखें, और क्लिक कमाएँ।
+
+  - id: keywords
+    title: { en: "Keywords", hi: "कीवर्ड" }
+    scenes:
+      - id: keyword-card
+        type: card
+        card:
+          title: { en: "Keywords: the searches you want", hi: "कीवर्ड: वे खोजें जिन पर आप दिखना चाहते हैं" }
+          points:
+            - { en: "Use your customers' words", hi: "ग्राहकों के अपने शब्द इस्तेमाल करें", line: 0 }
+            - { en: "Broad match: related searches", hi: "Broad match: मिलती-जुलती खोजें", line: 1 }
+            - { en: "Phrase match: includes your meaning", hi: "Phrase match: जिनमें आपका मतलब शामिल हो", line: 1 }
+            - { en: "Exact match: same meaning or intent", hi: "Exact match: वही मतलब या इरादा", line: 1 }
+            - { en: "Negative keywords block the wrong ones", hi: "Negative keywords ग़लत खोजें रोकते हैं", line: 2 }
+          icon: key
+        say:
+          - en: Keywords are the searches you want to appear for. Start from the words your customers really use, not the names you use inside the business.
+            say_as: { use: verb }
+            hi: कीवर्ड वे खोजें हैं जिन पर आप दिखना चाहते हैं। उन शब्दों से शुरू करें जो आपके ग्राहक सच में इस्तेमाल करते हैं, न कि वे नाम जो आप अंदर इस्तेमाल करते हैं।
+          - en: Match types decide how loosely Google reads them. Broad match reaches related searches, phrase match needs your meaning in the search, and exact match keeps to the same meaning or intent.
+            hi: मैच टाइप तय करते हैं कि गूगल इन्हें कितनी ढील से पढ़े। ब्रॉड मैच मिलती-जुलती खोजों तक जाता है, फ़्रेज़ मैच में खोज के अंदर आपका मतलब होना चाहिए, और एग्ज़ैक्ट मैच उसी मतलब या इरादे तक रहता है।
+          - en: Negative keywords do the opposite. They stop your ad from showing on searches you don't want, such as free, or jobs.
+            hi: नेगेटिव कीवर्ड इसका उल्टा करते हैं। वे आपके विज्ञापन को उन खोजों पर दिखने से रोकते हैं जो आपको नहीं चाहिए, जैसे फ़्री, या जॉब्स।
+
+  - id: ad-and-page
+    title: { en: "The ad and the page", hi: "विज्ञापन और पेज" }
+    scenes:
+      - id: matching-ad
+        type: card
+        card:
+          title: { en: "An ad that matches the search", hi: "खोज से मेल खाता विज्ञापन" }
+          points:
+            - { en: "Echo the words they searched", hi: "वही शब्द दोहराएँ जो उन्होंने खोजे", line: 0 }
+            - { en: "Say clearly what you offer", hi: "साफ़ बताएँ कि आप क्या देते हैं", line: 0 }
+            - { en: "Give one clear next step", hi: "आगे का एक साफ़ क़दम दें", line: 0 }
+            - { en: "Write many headlines for Google to mix", hi: "कई हेडलाइन लिखें, गूगल उन्हें मिलाएगा", line: 1 }
+          icon: megaphone
+        say:
+          - en: Your ad should feel like an answer to the search. If someone searched for Goa family packages, the headline should say Goa family packages.
+            hi: आपका विज्ञापन खोज के जवाब जैसा लगना चाहिए। अगर किसी ने गोवा फ़ैमिली पैकेज खोजा, तो हेडलाइन में भी गोवा फ़ैमिली पैकेज लिखा होना चाहिए।
+          - en: Today's search ads are responsive. You write several headlines and descriptions, up to fifteen and four, and Google tries the combinations that seem to work best.
+            hi: आजकल के सर्च विज्ञापन रिस्पॉन्सिव होते हैं। आप कई हेडलाइन और डिस्क्रिप्शन लिखते हैं, पंद्रह और चार तक, और गूगल वे जोड़ियाँ आज़माता है जो सबसे अच्छी चलती लगें।
+      - id: landing-page
+        type: card
+        card:
+          title: { en: "A page that keeps the promise", hi: "ऐसा पेज जो वादा निभाए" }
+          points:
+            - { en: "Land on the exact offer, not Home", hi: "होम नहीं, सीधे उसी ऑफ़र पर ले जाएँ", line: 0 }
+            - { en: "Same words and price as the ad", hi: "विज्ञापन वाले ही शब्द और दाम", line: 0 }
+            - { en: "Quick to load on a phone", hi: "फ़ोन पर जल्दी खुले", line: 0 }
+            - { en: "One easy way to enquire", hi: "पूछताछ का एक आसान तरीका", line: 1 }
+          icon: globe
+        say:
+          - en: Then the click lands on your website, and this is where many campaigns go wrong. Send people to the page about exactly what the ad promised, not to your home page.
+            hi: फिर क्लिक आपकी वेबसाइट पर पहुँचता है, और यहीं कई कैंपेन गड़बड़ा जाते हैं। लोगों को उसी पेज पर भेजें जिसका वादा विज्ञापन ने किया, अपने होम पेज पर नहीं।
+          - en: Google's Quality Score looks at three things, expected click-through rate, ad relevance and landing page experience. Use it as a guide to what to fix first.
+            say_as: { use: verb }
+            hi: गूगल का क्वालिटी स्कोर तीन चीज़ें देखता है, क्लिक होने की संभावना, विज्ञापन कितना मेल खाता है, और लैंडिंग पेज का अनुभव। इसे इस बात की गाइड मानें कि पहले क्या सुधारना है।
+
+  - id: put-to-work
+    title: { en: "Put it to work", hi: "काम में लाएँ" }
+    scenes:
+      - id: mistakes
+        type: card
+        card:
+          title: { en: "Common mistakes", hi: "आम ग़लतियाँ" }
+          points:
+            - { en: "Broad keywords and no negatives", hi: "ब्रॉड कीवर्ड, पर कोई नेगेटिव नहीं", line: 0 }
+            - { en: "Every ad pointing to the home page", hi: "हर विज्ञापन होम पेज पर", line: 0 }
+            - { en: "No way to see which clicks became leads", hi: "पता नहीं कौन से क्लिक लीड बने", line: 0 }
+            - { en: "Judging after a single day", hi: "एक ही दिन में फ़ैसला", line: 1 }
+          icon: flame
+        say:
+          - en: The usual mistakes are easy to avoid. Broad keywords with no negatives, every ad pointing to the home page, and no way of knowing which clicks became leads.
+            say_as: { leads: to-lead }
+            hi: आम ग़लतियों से बचना आसान है। बिना नेगेटिव के ब्रॉड कीवर्ड, हर विज्ञापन होम पेज पर, और यह पता ही न होना कि कौन से क्लिक लीड बने।
+          - en: Another one is judging an ad after a single day. Give it enough time and enough clicks to really tell you something.
+            hi: एक और ग़लती है, एक ही दिन में विज्ञापन पर फ़ैसला कर लेना। उसे इतना समय और इतने क्लिक दें कि वह सच में कुछ बता सके।
+      - id: weekly
+        type: card
+        card:
+          title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
+          points:
+            - { en: "Read the search terms report", hi: "Search terms report पढ़ें", line: 0 }
+            - { en: "Add new negative keywords", hi: "नए negative keywords जोड़ें", line: 0 }
+            - { en: "Improve the weakest headline", hi: "सबसे कमज़ोर हेडलाइन सुधारें", line: 1 }
+            - { en: "Check what each lead cost", hi: "हर लीड की लागत देखें", line: 1 }
+          icon: list-checks
+        say:
+          - en: Once a week, open the search terms report, to see what people really typed before they clicked. Add negatives for anything that doesn't fit.
+            hi: हफ़्ते में एक बार सर्च टर्म्स रिपोर्ट खोलें, ताकि दिखे कि क्लिक से पहले लोगों ने असल में क्या लिखा था। जो मेल न खाए, उसे नेगेटिव में डालें।
+          - en: Then improve your weakest headline, and check what each lead cost. Would you happily pay that again? If so, keep going!
+            say_as: { lead: to-lead }
+            hi: फिर अपनी सबसे कमज़ोर हेडलाइन सुधारें, और देखें कि हर लीड कितने की पड़ी। क्या आप ख़ुशी से फिर इतना देंगे? अगर हाँ, तो जारी रखें!
+      - id: ads-page
+        type: app
+        route: /ads
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, the Ads page holds your campaigns on Google and Meta, built from posts you approved. Every change says why, and none can pass your rules or budgets.
+            hi: AutoGrow X में ऐड्स पेज पर गूगल और मेटा के आपके कैंपेन रहते हैं, जो आपकी मंज़ूर की हुई पोस्ट से बनते हैं। हर बदलाव की वजह लिखी होती है, और कोई भी बदलाव आपके नियम या बजट पार नहीं कर सकता।
+            speak: { hi: "ऑटोग्रो एक्स में ऐड्स पेज पर गूगल और मेटा के आपके कैंपेन रहते हैं, जो आपकी मंज़ूर की हुई पोस्ट से बनते हैं। हर बदलाव की वजह लिखी होती है, और कोई भी बदलाव आपके नियम या बजट पार नहीं कर सकता।" }
+          - en: To get started, approve a post in the Studio, connect an ad account under Connected accounts, and make a budget.
+            hi: शुरू करने के लिए Studio में एक पोस्ट मंज़ूर करें, Connected accounts में अपना ऐड अकाउंट जोड़ें, और एक बजट बनाएँ।
+            speak: { hi: "शुरू करने के लिए स्टूडियो में एक पोस्ट मंज़ूर करें, कनेक्टेड अकाउंट्स में अपना ऐड अकाउंट जोड़ें, और एक बजट बनाएँ।" }
+        steps:
+          - { do: ring, target: { text: No paid campaigns yet }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Spend checks }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

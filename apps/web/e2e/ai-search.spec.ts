@@ -31,7 +31,7 @@ test("AI search: questions, a check with test data, sampled counts, sources and 
   await page.getByRole("button", { name: "Try with test data" }).click();
   const latest = page.getByRole("region", { name: "Latest check" });
   await expect(latest.getByTestId("ai-search-tally")).toHaveCount(6);
-  await expect(latest.getByText("demo", { exact: true })).toBeVisible();
+  await expect(latest.getByText("Test data", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "At a glance" })).toContainText("Where the answers come from");
   // Counts are of sampled answers: two questions, five assistants.
   await expect(latest.getByTestId("ai-search-tally").first()).toContainText(/Named you in \d of 10 sampled answers/);

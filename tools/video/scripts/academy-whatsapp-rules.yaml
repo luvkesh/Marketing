@@ -1,0 +1,139 @@
+format: 1
+id: academy-whatsapp-rules
+kind: academy
+title:
+  en: "WhatsApp done right: consent and templates"
+  hi: "व्हाट्सऐप सही तरीके से: सहमति और टेम्पलेट"
+summary:
+  en: Who you may message, what Meta approves, and the 24-hour window.
+  hi: आप किसे मैसेज कर सकते हैं, मेटा क्या मंज़ूर करता है, और चौबीस घंटे की विंडो।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: heart
+icon: "brand:whatsapp"
+
+chapters:
+  - id: how-it-works
+    title: { en: How WhatsApp works for a business, hi: बिज़नेस के लिए व्हाट्सऐप कैसे चलता है }
+    scenes:
+      - id: two-ways
+        type: card
+        card:
+          title: { en: Two ways a chat begins, hi: चैट शुरू होने के दो तरीके }
+          points:
+            - { en: The customer writes to you first, hi: ग्राहक पहले आपको लिखता है }
+            - { en: "Or you write first, with a template", hi: "या आप पहले लिखते हैं, टेम्पलेट से" }
+            - { en: Templates are messages Meta approved, hi: टेम्पलेट यानी मेटा का मंज़ूर किया मैसेज }
+          icon: "brand:whatsapp"
+        say:
+          - en: WhatsApp is where your customers already talk to family and friends. That is exactly why the rules for businesses are strict.
+            hi: व्हाट्सऐप पर आपके ग्राहक पहले से अपने परिवार और दोस्तों से बात करते हैं। इसीलिए बिज़नेस के लिए नियम सख़्त हैं।
+          - en: A business chat begins in one of two ways. Either the customer writes to you first, or you write first with a message Meta has approved, called a template.
+            hi: बिज़नेस चैट दो में से एक तरीके से शुरू होती है। या तो ग्राहक पहले आपको लिखता है, या आप मेटा के मंज़ूर किए मैसेज से पहले लिखते हैं, जिसे टेम्पलेट कहते हैं।
+          - en: Get these two ideas right, and everything else in this lesson follows.
+            hi: ये दो बातें ठीक से समझ लीजिए, बाकी पूरा पाठ इन्हीं से निकलता है।
+
+  - id: consent
+    title: { en: Consent comes first, hi: पहले सहमति }
+    scenes:
+      - id: opt-in
+        type: card
+        card:
+          title: { en: Ask before you message, hi: मैसेज से पहले पूछिए }
+          points:
+            - { en: Get a clear yes to WhatsApp messages, hi: व्हाट्सऐप मैसेज के लिए साफ़ हाँ लीजिए, line: 0 }
+            - { en: "Say your name and what you will send", hi: "अपना नाम और क्या भेजेंगे, बताइए", line: 1 }
+            - { en: Ask for offers and updates separately, hi: ऑफ़र और अपडेट की सहमति अलग लीजिए, line: 1 }
+            - { en: "Never buy or borrow a list of numbers", hi: "नंबरों की लिस्ट कभी न ख़रीदें, न माँगें", line: 2 }
+          icon: handshake
+        say:
+          - en: WhatsApp's business policy says you may message only people who gave you their number and agreed to hear from you there.
+            hi: व्हाट्सऐप की बिज़नेस पॉलिसी कहती है कि आप सिर्फ़ उन्हीं लोगों को मैसेज कर सकते हैं जिन्होंने आपको अपना नंबर दिया और वहाँ आपसे सुनने के लिए हाँ कहा।
+          - en: So ask plainly. Say your business name and what you will send, like trip updates or holiday offers. A ticked box on your booking form, worded clearly, works well.
+            hi: इसलिए सीधे पूछिए। अपने बिज़नेस का नाम बताइए और यह भी कि आप क्या भेजेंगे, जैसे ट्रिप अपडेट या हॉलिडे ऑफ़र। बुकिंग फ़ॉर्म पर साफ़ शब्दों वाला एक टिक बॉक्स अच्छा काम करता है।
+          - en: A number from a bought list, or one saved from a business card, is not consent. Keep a note of when and how each person said yes.
+            hi: ख़रीदी हुई लिस्ट का नंबर, या किसी विज़िटिंग कार्ड से सेव किया नंबर, सहमति नहीं है। हर व्यक्ति ने कब और कैसे हाँ कहा, इसका रिकॉर्ड रखिए।
+      - id: opt-out
+        type: card
+        card:
+          title: { en: Make stopping easy, hi: रोकना आसान बनाइए }
+          points:
+            - { en: Tell people how to stop messages, hi: बताइए कि मैसेज कैसे बंद करें, line: 0 }
+            - { en: Honour every stop request, hi: हर बार रोकने की बात मानिए, line: 0 }
+            - { en: Blocks and reports can limit you, hi: ब्लॉक और रिपोर्ट से रोक लग सकती है, line: 1 }
+          icon: circle-pause
+        say:
+          - en: Consent can also be taken back. When someone asks you to stop, in a chat or anywhere else, you must stop.
+            hi: सहमति वापस भी ली जा सकती है। जब कोई कहे कि रुकिए, चैट में या कहीं और, तो आपको रुकना ही है।
+          - en: People can block or report a business with one tap, and WhatsApp may then limit how many people that business can reach. Respect protects your number.
+            hi: लोग एक टैप में किसी बिज़नेस को ब्लॉक या रिपोर्ट कर सकते हैं, और फिर व्हाट्सऐप उस बिज़नेस की पहुँच सीमित कर सकता है। इज़्ज़त से पेश आना आपके नंबर को बचाता है।
+
+  - id: templates-window
+    title: { en: Templates and the 24-hour window, hi: टेम्पलेट और चौबीस घंटे की विंडो }
+    scenes:
+      - id: templates
+        type: card
+        card:
+          title: { en: "Templates, reviewed by Meta", hi: "टेम्पलेट, मेटा की जाँच के बाद" }
+          points:
+            - { en: Marketing for offers and news, hi: ऑफ़र और ख़बरों के लिए मार्केटिंग, line: 0 }
+            - { en: Utility for bookings and updates, hi: बुकिंग और अपडेट के लिए यूटिलिटी, line: 0 }
+            - { en: Authentication for login codes, hi: लॉगिन कोड के लिए ऑथेंटिकेशन, line: 0 }
+            - { en: A decision can take up to a day, hi: फ़ैसले में एक दिन तक लग सकता है, line: 1 }
+            - { en: Never ask for card or ID numbers, hi: कार्ड या आईडी नंबर कभी न माँगें, line: 1 }
+          icon: badge-check
+        say:
+          - en: Every template has a type. Marketing is for offers and news, utility is for things like a booking confirmation, and authentication is for login codes. The type also sets what Meta charges.
+            hi: हर टेम्पलेट का एक टाइप होता है। मार्केटिंग ऑफ़र और ख़बरों के लिए, यूटिलिटी बुकिंग कन्फ़र्मेशन जैसी चीज़ों के लिए, और ऑथेंटिकेशन लॉगिन कोड के लिए। यही टाइप तय करता है कि मेटा कितना चार्ज करेगा।
+          - en: Meta reviews each template, and a decision can take up to a day. Templates get turned down for broken placeholders, for copying another template word for word, or for asking for card or ID numbers.
+            hi: मेटा हर टेम्पलेट की जाँच करता है, और फ़ैसले में एक दिन तक लग सकता है। टेम्पलेट टूटे हुए प्लेसहोल्डर, किसी दूसरे टेम्पलेट की हूबहू नकल, या कार्ड और आईडी नंबर माँगने पर नामंज़ूर होते हैं।
+      - id: window
+        type: card
+        card:
+          title: { en: The 24-hour window, hi: चौबीस घंटे की विंडो }
+          points:
+            - { en: Opens when the customer writes, hi: ग्राहक के लिखते ही खुलती है, line: 0 }
+            - { en: Each new message restarts the clock, hi: हर नए मैसेज से घड़ी फिर शुरू, line: 0 }
+            - { en: "While open, reply in your own words", hi: "खुली हो तो अपने शब्दों में जवाब", line: 1 }
+            - { en: "Once closed, only a template", hi: "बंद होने पर सिर्फ़ टेम्पलेट", line: 1 }
+          icon: hourglass
+        say:
+          - en: When a customer messages you, a 24-hour window opens, and every new message from them starts it again.
+            hi: जब ग्राहक आपको मैसेज करता है, तो चौबीस घंटे की एक विंडो खुलती है, और उनका हर नया मैसेज उसे फिर से शुरू कर देता है।
+          - en: Inside the window you can reply freely, in your own words. Once it closes, you can only send an approved template. So answer while the customer is still there!
+            say_as: { closes: to-close }
+            hi: विंडो के अंदर आप खुलकर, अपने शब्दों में जवाब दे सकते हैं। बंद होने के बाद सिर्फ़ मंज़ूर टेम्पलेट भेज सकते हैं। इसलिए जवाब तभी दीजिए जब ग्राहक अभी वहीं है!
+
+  - id: routine
+    title: { en: A simple weekly routine, hi: एक आसान साप्ताहिक रूटीन }
+    scenes:
+      - id: week
+        type: card
+        card:
+          title: { en: Your WhatsApp week, hi: आपका व्हाट्सऐप हफ़्ता }
+          points:
+            - { en: Add new opt-ins from forms and chats, hi: फ़ॉर्म और चैट से नई सहमतियाँ जोड़िए, line: 0 }
+            - { en: Remove everyone who asked to stop, hi: रोकने वालों को हटाइए, line: 0 }
+            - { en: "Send one useful message, not five", hi: "पाँच नहीं, एक काम का मैसेज भेजिए", line: 1 }
+            - { en: Check template answers from Meta, hi: मेटा के टेम्पलेट जवाब देखिए, line: 1 }
+          icon: list-checks
+        say:
+          - en: Here is a calm weekly routine. Add the people who said yes this week, and remove everyone who asked to stop.
+            hi: यह रहा एक आसान साप्ताहिक रूटीन। इस हफ़्ते हाँ कहने वालों को जोड़िए, और रोकने को कहने वाले हर व्यक्ति को हटाइए।
+          - en: Send one message people will be glad to get, rather than several they did not ask for. And check which templates Meta approved or turned down.
+            hi: ऐसे कई मैसेज भेजने के बजाय जो किसी ने माँगे नहीं, एक ऐसा मैसेज भेजिए जिसे पाकर लोग ख़ुश हों। और देखिए कि मेटा ने कौन से टेम्पलेट मंज़ूर या नामंज़ूर किए।
+      - id: try-it
+        type: app
+        route: /whatsapp
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+        say:
+          - en: In AutoGrow X, the WhatsApp page holds your templates. You send them to Meta for review from here, and only an approved template is ever sent.
+            hi: ऑटोग्रो एक्स में व्हाट्सऐप पेज पर आपके टेम्पलेट रहते हैं। यहीं से आप उन्हें मेटा की जाँच के लिए भेजते हैं, और सिर्फ़ मंज़ूर टेम्पलेट ही कभी भेजा जाता है।
+          - en: First, connect your WhatsApp Business account under Connected accounts. Then a broadcast you approve in the Studio can become a template.
+            hi: पहले कनेक्टेड अकाउंट्स में अपना व्हाट्सऐप बिज़नेस अकाउंट जोड़िए। फिर स्टूडियो में मंज़ूर किया गया ब्रॉडकास्ट टेम्पलेट बन सकता है।
+        steps:
+          - { do: ring, target: { text: Only an approved template is ever sent }, line: 0 }
+          - { do: zoom, target: { text: No WhatsApp account connected }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }
+          - { do: ring, target: { text: Submit a template, exact: true }, line: 1 }

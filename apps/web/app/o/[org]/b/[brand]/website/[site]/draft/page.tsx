@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { roleIn } from "@/lib/roles";
-import { FIELD_LABEL, FIELDS, type FieldName, WRITER_ROLES, zoneText } from "@/lib/sites";
+import { FIELD_LABEL, FIELDS, type FieldName, WRITER_ROLES, zoneWhy } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -68,7 +68,7 @@ export default async function DraftChange({
         <InlineAlert tone="danger" title={problemState(page.error).error ?? "The page could not be read."} />
       ) : page?.data?.protected && page.data.zone ? (
         <InlineAlert tone="warning" title="This page is protected and never changed here.">
-          {page.data.zone.reason} ({zoneText(page.data.zone)}). Change it in your website editor itself.
+          {zoneWhy(page.data.zone)} Change it in your website editor itself.
         </InlineAlert>
       ) : (
         <Card>

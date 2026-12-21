@@ -2237,6 +2237,10 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - ChatGPT, Gemini and Perplexity each need a platform API key the project does not have, so this PR has their twins only (demo realm). A live check answers 409 `no_assistant_reachable` with what each needs; `GET /ai-search/assistants` shows the same.
   - Verified: `tests/test_ai_search.py` (5), black-box isolation (a question and a check seeded for the other tenant), org purge, import layers, mypy, ruff.
   - Not done: live readers (AS.2), what to fix (AS.3), the weekly schedule (AS.4), the page (AS.5). Owner must supply: an OpenAI API key, a Gemini API key on a paid tier, a Perplexity API key.
+- PR "Setup explainer videos" (no migration): seven scripts on the video pipeline, `tools/video/scripts/setup-*.yaml` (connect accounts, team and rights, WhatsApp, ads, email, AI controls, two-step sign-in), en + hi, with fixtures `ads-ready`, `email-ready`, `whatsapp-ready`, `team-member` and `fixtures/lib/studio.mjs`.
+  - Every visible step is tied to its spoken line, card points appear with their line, two-way words name their reading, narrators alternate (aoede, fenrir).
+  - Verified: `mosvideo check` 7 scripts, 0 problems; all seven built in English on a local stack from main, passing the screen bug scan and the listening check; stills from every line reviewed.
+  - Not done: Hindi is built in CI (Polly) and not checked by a native speaker; Google Ads sign-in is not shown until `MOS_GOOGLE_ADS_ENABLED` is on.
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

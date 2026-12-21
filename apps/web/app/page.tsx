@@ -27,7 +27,9 @@ import { JOURNEY } from "@/lib/site-story";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
 import { LandingVideo } from "@/components/landing-video";
+import { SignInLink } from "@/components/sign-in";
 import { readSession } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
@@ -49,8 +51,6 @@ export function generateMetadata(): Metadata {
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   };
 }
-
-const SIGN_IN = "/auth/login";
 
 function Logo({ id }: { id: string }) {
   return (
@@ -80,6 +80,7 @@ export default async function Landing({
   if (await readSession()) redirect("/o");
   const { error } = await searchParams;
   const { theme } = await preferences();
+  const { signInProviders } = config();
   return (
     <div className="sg">
       {/* Structured data for search engines. React writes script text as it is, and jsonLd
@@ -113,12 +114,8 @@ export default async function Landing({
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
             <LandingTheme initial={theme} />
-            <a href={SIGN_IN} className="sg-link hidden px-3 py-2 sm:inline">
-              Sign in
-            </a>
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-9 shrink-0 whitespace-nowrap px-4 text-sm">
-              Get started
-            </a>
+            <SignInLink providers={signInProviders} className="sg-link hidden px-3 py-2 sm:inline">Sign in</SignInLink>
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-primary h-9 shrink-0 whitespace-nowrap px-4 text-sm">Get started</SignInLink>
           </div>
         </div>
         <div className="sgm-progress" aria-hidden="true" />
@@ -166,9 +163,9 @@ export default async function Landing({
             className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
             style={{ "--d": "400ms" } as React.CSSProperties}
           >
-            <a href={SIGN_IN} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-primary h-12 px-7 text-[15px]">
               Switch on your AI marketing team <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
+            </SignInLink>
             <LandingTour />
           </div>
 
@@ -360,9 +357,9 @@ export default async function Landing({
               <br />
               We&apos;ll take care of the marketing.
             </h2>
-            <a href={SIGN_IN} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
+            <SignInLink providers={signInProviders} className="sg-btn sg-btn-white mt-10 h-14 px-8 text-base">
               Get started <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
+            </SignInLink>
           </div>
         </section>
       </main>

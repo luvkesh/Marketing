@@ -254,6 +254,8 @@ UNSCOPED = {
     # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
     "GET /api/v1/me/two-step",
     "POST /api/v1/me/two-step/reset",
+    # Company sign-in (mos.iam.company_sign_in): where a work email signs in, before sign-in.
+    "POST /api/v1/sign-in/company",
     # The person's own second-step methods and codes (mos.iam.second_step): row-level
     # security keeps them to their own person; tests/test_second_step.py checks it.
     "GET /api/v1/me/second-step",

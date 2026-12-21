@@ -21,6 +21,12 @@ const env = {
   MOS_GOOGLE_OAUTH_CLIENT_SECRET: "e2e-placeholder",
   // The platform operator of e2e/platform-admin.spec.ts (a dev sign-in's subject).
   MOS_PLATFORM_ADMIN_SUBJECTS: '["dev:operator@platform.test"]',
+  // Company sign-in (single sign-on): this domain's company signs in through its own
+  // identity provider; the dev sign-in stands in for it (e2e/sign-in.spec.ts).
+  MOS_COMPANY_SIGN_IN_PROVIDER: "local",
+  MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
+  // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
+  MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
   // Free stock libraries answer from the API's own stand-in (mos.creative.stock_twin).
   MOS_STOCK_TWIN: "true",
 };

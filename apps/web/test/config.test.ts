@@ -12,6 +12,15 @@ describe("readConfig", () => {
     expect(cfg.oidc).toBeNull();
   });
 
+  it("reads the sign-in providers to show, in a fixed order, and refuses unknown ones", () => {
+    expect(readConfig(base).signInProviders).toEqual([]);
+    expect(readConfig({ ...base, MOS_SIGN_IN_PROVIDERS: " Microsoft,google " }).signInProviders).toEqual([
+      "google",
+      "microsoft",
+    ]);
+    expect(() => readConfig({ ...base, MOS_SIGN_IN_PROVIDERS: "google,facebook" })).toThrow(/unknown provider/);
+  });
+
   it("requires a long session secret", () => {
     expect(() => readConfig({ MOS_SESSION_SECRET: "short" })).toThrow(/at least 32/);
   });

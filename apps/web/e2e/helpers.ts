@@ -6,6 +6,7 @@ export async function onboard(browser: Browser, email: string, org: string, bran
   const page = await (await browser.newContext()).newPage();
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/o");

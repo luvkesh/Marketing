@@ -95,7 +95,7 @@ jobs:
           TEMPORAL_NAMESPACE: ${{ vars.TEMPORAL_NAMESPACE }}
           TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -123,7 +123,7 @@ jobs:
           echo "=== services"
           aws ecs describe-services --cluster mos-staging --services api web orchestration connectors agents relay \
             --query 'services[].{name: serviceName, running: runningCount, desired: desiredCount, events: events[0:3].message}' --output json
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false

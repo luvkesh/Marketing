@@ -105,7 +105,7 @@ jobs:
       - name: AWS sign-in (staging deploy role)
         id: aws
         if: vars.AWS_DEPLOY_ROLE_ARN != ''
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -140,21 +140,21 @@ jobs:
           done
       - name: Keep this shard's manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manifest-${{ matrix.shard }}
           path: tools/video/out/manifest-part.json
           if-no-files-found: ignore
       - name: Keep the videos (no bucket)
         if: env.BUCKET == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: videos-${{ matrix.shard }}
           path: tools/video/out/
           retention-days: 14
       - name: Show what a failed recording saw
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: failed-${{ matrix.shard }}
           path: |
@@ -180,7 +180,7 @@ jobs:
         with:
           pattern: manifest-*
           path: parts
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         id: aws
         if: vars.AWS_DEPLOY_ROLE_ARN != ''
         with:
@@ -202,7 +202,7 @@ jobs:
         if: env.BUCKET != ''
         working-directory: tools/video
         run: aws s3 cp manifest.json "s3://$BUCKET/manifest.json" --content-type application/json --cache-control "no-cache"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: manifest
           path: tools/video/manifest.json

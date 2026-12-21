@@ -195,7 +195,7 @@ jobs:
         # Each failed spec leaves error-context.md (the page's accessibility tree when it
         # failed) and a screenshot, so a failure on CI can be read without a re-run.
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-failures
           path: apps/web/test-results/
@@ -239,7 +239,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.17.3
       - run: terraform fmt -check -recursive infra/terraform

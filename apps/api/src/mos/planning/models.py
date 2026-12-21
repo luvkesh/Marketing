@@ -251,6 +251,15 @@ class CalendarEntry(IdMixin, TimestampMixin, Base):
         CheckConstraint("version >= 1", name="version_positive"),
         Index("ix_calendar_entry_brand_planned", "brand_id", "planned_at"),
         Index("ix_calendar_entry_campaign", "campaign_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "series_id"],
+            ["post_series.organization_id", "post_series.brand_id", "post_series.id"],
+            name="fk_calendar_entry_series",
+        ),
+        CheckConstraint(
+            "(series_id IS NULL) = (series_number IS NULL)", name="series_names_its_number"
+        ),
+        Index("ix_calendar_entry_series", "series_id"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -279,6 +288,63 @@ class CalendarEntry(IdMixin, TimestampMixin, Base):
     created_by_id: Mapped[UUID | None]
     # The monthly plan the entry came from, if any (backlog 3.4.3).
     plan_id: Mapped[UUID | None]
+    # The post series it is part of (``planning.series``), and its place in it (1 = first).
+    series_id: Mapped[UUID | None]
+    series_number: Mapped[int | None] = mapped_column(Integer)
+
+
+# A post series (``planning.series``): how its posts are spread over the days, and the story
+# they tell together.
+SERIES_STORIES = ("theme", "build_up", "explainer", "before_events")
+SERIES_SCHEDULES = ("daily", "weekly", "every_n_days", "dates", "events")
+
+
+class PostSeries(IdMixin, Base):
+    """One part of a campaign: a run of posts on days worked out from a schedule, each with its
+    place in a story (a weekly theme, a teaser-clues-reveal build-up, explainers, a post before
+    each event). Append-only: the posts are ordinary calendar entries and change there."""
+
+    __tablename__ = "post_series"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("campaign_id", "part"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "objective_id"],
+            ["business_objective.organization_id", "business_objective.id"],
+        ),
+        CheckConstraint(_in("story", SERIES_STORIES), name="story_valid"),
+        CheckConstraint(_in("schedule_kind", SERIES_SCHEDULES), name="schedule_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("part >= 1", name="part_positive"),
+        CheckConstraint("post_count >= 1", name="has_posts"),
+        CheckConstraint("jsonb_typeof(schedule) = 'object'", name="schedule_is_object"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    campaign_id: Mapped[UUID]
+    # 1 for the campaign's first series; a follow-up series is 2, and so on.
+    part: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(200))
+    story: Mapped[str] = mapped_column(String(20))
+    theme: Mapped[str] = mapped_column(String(300))
+    notes: Mapped[str | None] = mapped_column(Text)
+    schedule_kind: Mapped[str] = mapped_column(String(20))
+    # The schedule as asked for (days of the week, dates, events, time of day, lead time).
+    schedule: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    channel: Mapped[str] = mapped_column(String(30))
+    format: Mapped[str] = mapped_column(String(30))
+    objective_id: Mapped[UUID]
+    kpi_key: Mapped[str] = mapped_column(String(60))
+    post_count: Mapped[int] = mapped_column(Integer)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class CalendarEntryRevision(IdMixin, Base):

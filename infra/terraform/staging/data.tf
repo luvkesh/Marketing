@@ -227,6 +227,7 @@ locals {
     # Supplied by you (TF_VAR_*), not generated.
     "temporal-api-key"       = var.temporal_api_key
     "anthropic-api-key"      = var.anthropic_api_key
+    "workos-api-key"         = var.workos_api_key
     "database-url"           = "postgresql+asyncpg://mos_app_user:${random_password.db_app.result}@${local.db_host}:5432/mos?ssl=require"
     "migration-database-url" = "postgresql+asyncpg://mos:${random_password.db_owner.result}@${local.db_host}:5432/mos?ssl=require"
     "app-db-password"        = random_password.db_app.result
@@ -240,10 +241,18 @@ locals {
 
 # for_each needs keys that are not sensitive, so the names are listed on their own.
 locals {
+  # The two-step sign-in card is shown once a WorkOS API key is given (only whether one is
+  # given is used here, never the key).
+  two_step = nonsensitive(var.workos_api_key != "")
+}
+
+locals {
   secret_names = toset(concat(
     ["database-url", "migration-database-url", "app-db-password", "redis-url", "session-secret",
       "execution-token-secret", "contact-hash-key", "sign-in-subject-key", "temporal-api-key",
     "anthropic-api-key"],
+    # Only once you supply one: Secrets Manager refuses an empty value.
+    local.two_step ? ["workos-api-key"] : [],
     flatten([for r in ["relay", "purge", "platform", "auditor"] : ["${r}-db-password", "${r}-database-url"]]),
     local.ai_search_key_names,
   ))

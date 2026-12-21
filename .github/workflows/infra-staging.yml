@@ -62,6 +62,8 @@ jobs:
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       TF_VAR_perplexity_api_key: ${{ secrets.PERPLEXITY_API_KEY }}
       TF_VAR_deepseek_api_key: ${{ secrets.DEEPSEEK_API_KEY }}
+      # Two-step sign-in card in Preferences (WorkOS API key, sk_...). Unset: card hidden.
+      TF_VAR_workos_api_key: ${{ secrets.WORKOS_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the environment's settings

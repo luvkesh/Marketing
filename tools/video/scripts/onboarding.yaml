@@ -24,17 +24,21 @@ chapters:
         card:
           title: { en: Get started in three parts, hi: तीन हिस्सों में शुरुआत }
           points:
-            - { en: Sign up, hi: साइन अप करें }
-            - { en: Tell us about your business, hi: अपने व्यवसाय के बारे में बताएँ }
-            - { en: Connect your accounts, hi: अपने खाते जोड़ें }
+            - { en: Sign up, hi: साइन अप करें, line: 1 }
+            - { en: Tell us about your business, hi: अपने व्यवसाय के बारे में बताएँ, line: 2 }
+            - { en: Connect your accounts, hi: अपने खाते जोड़ें, line: 3 }
           icon: rocket
         say:
           - en: Welcome to AutoGrow X! Let's get your business set up together. It only takes a few minutes.
             hi: AutoGrow X में आपका स्वागत है! आइए, मिलकर आपका व्यवसाय सेट अप करें। इसमें बस कुछ ही मिनट लगते हैं।
             speak:
               hi: ऑटोग्रो एक्स में आपका स्वागत है! आइए, मिलकर आपका व्यवसाय सेट अप करें। इसमें बस कुछ ही मिनट लगते हैं।
-          - en: There are three parts. First, you sign up. Then you tell your AI team about your business. And last, you connect your accounts.
-            hi: इसके तीन हिस्से हैं। पहले, आप साइन अप करते हैं। फिर, आप अपनी एआई टीम को अपने व्यवसाय के बारे में बताते हैं। और आख़िर में, आप अपने खाते जोड़ते हैं।
+          - en: There are three parts. First, you sign up.
+            hi: इसके तीन हिस्से हैं। पहले, आप साइन अप करते हैं।
+          - en: Then you tell your AI team about your business.
+            hi: फिर, आप अपनी एआई टीम को अपने व्यवसाय के बारे में बताते हैं।
+          - en: And last, you connect your accounts.
+            hi: और आख़िर में, आप अपने खाते जोड़ते हैं।
 
   - id: sign-up
     title: { en: Sign up, hi: साइन अप }

@@ -94,7 +94,7 @@ chapters:
             speak: { hi: "फिर संदेश का प्रकार। मार्केटिंग ऑफ़र और ख़बरों के लिए है। यूटिलिटी ग्राहक के किसी काम के बारे में है, जैसे बुकिंग। प्रकार से तय होता है कि मेटा कितना शुल्क लेता है।" }
         steps:
           - { do: ring, target: { role: region, name: "Simulated WhatsApp: Bookings line" }, line: 0 }
-          - { do: zoom, target: { role: region, name: Submit a template }, scale: 1.4, line: 1 }
+          - { do: ring, target: { role: region, name: Submit a template }, line: 1 }
           - { do: ring, target: { label: Broadcast } }
           - { do: ring, target: { label: Template name }, line: 2 }
           - { do: ring, target: { label: Language } }

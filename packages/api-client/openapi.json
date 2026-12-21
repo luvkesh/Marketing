@@ -22930,6 +22930,83 @@
         "title": "FixOut",
         "type": "object"
       },
+      "FixesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai": {
+            "default": false,
+            "description": "Also have the AI note editor handle every open note now.",
+            "title": "Ai",
+            "type": "boolean"
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Positions of the findings; all when left out.",
+            "title": "Findings"
+          }
+        },
+        "title": "FixesIn",
+        "type": "object"
+      },
+      "FixesOut": {
+        "properties": {
+          "note_ids": {
+            "description": "The notes added (one already open is not).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "note_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AI note editor's run, when asked.",
+            "title": "Note Run Id"
+          },
+          "subject_id": {
+            "description": "The version the notes are on.",
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id",
+          "note_ids",
+          "note_run_id"
+        ],
+        "title": "FixesOut",
+        "type": "object"
+      },
       "FloorOut": {
         "properties": {
           "expected": {
@@ -37893,6 +37970,21 @@
             "title": "Findings",
             "type": "array"
           },
+          "made_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ai_team",
+                  "person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made By"
+          },
           "outcome": {
             "enum": [
               "passed",
@@ -37900,6 +37992,42 @@
             ],
             "title": "Outcome",
             "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only: out of 100.",
+            "title": "Score"
+          },
+          "strengths": {
+            "description": "Content critic only.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "strictness": {
+            "anyOf": [
+              {
+                "enum": [
+                  "strict",
+                  "moderate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only: strict on the AI team's work, moderate on a person's.",
+            "title": "Strictness"
           },
           "verdict": {
             "anyOf": [
@@ -37934,6 +38062,18 @@
       },
       "QaFindingOut": {
         "properties": {
+          "advice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only: how to improve, with no exact words.",
+            "title": "Advice"
+          },
           "excerpt": {
             "anyOf": [
               {
@@ -37949,6 +38089,42 @@
             "description": "The field, e.g. \"body\" or \"claim_ids[0]\".",
             "title": "Field",
             "type": "string"
+          },
+          "lens": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only: what the issue is about (clarity, hook...).",
+            "title": "Lens"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only.",
+            "title": "Problem"
+          },
+          "replacement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Content critic only: the text to put in place of ``excerpt`` (one click).",
+            "title": "Replacement"
           },
           "rule": {
             "title": "Rule",
@@ -38152,6 +38328,167 @@
           "created_at"
         ],
         "title": "QaReviewOut",
+        "type": "object"
+      },
+      "QaReviewerOut": {
+        "properties": {
+          "active": {
+            "description": "Whether it reviews now (it needs a passing evaluation).",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "agent_id": {
+            "title": "Agent Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent_id",
+          "active"
+        ],
+        "title": "QaReviewerOut",
+        "type": "object"
+      },
+      "QaTeamOut": {
+        "properties": {
+          "reviewers": {
+            "items": {
+              "$ref": "#/components/schemas/QaReviewerOut"
+            },
+            "title": "Reviewers",
+            "type": "array"
+          },
+          "strict_score": {
+            "description": "The score the AI team's work needs to pass.",
+            "title": "Strict Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reviewers",
+          "strict_score"
+        ],
+        "title": "QaTeamOut",
+        "type": "object"
+      },
+      "QaTeamRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id"
+        ],
+        "title": "QaTeamRunIn",
+        "type": "object"
+      },
+      "QaTeamRunOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "additionalProperties": true,
+            "description": "\"checks\": \"passed\" | \"failed\", and per reviewer {\"outcome\", \"review_id\" or \"why\"}.",
+            "title": "Outcome",
+            "type": "object"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reviewers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewers",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "working",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "master_content",
+              "channel_adaptation"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          },
+          "trigger": {
+            "enum": [
+              "asked",
+              "sent_to_qa",
+              "ai_notes"
+            ],
+            "title": "Trigger",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject_type",
+          "version_id",
+          "reviewers",
+          "trigger",
+          "status",
+          "outcome",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "QaTeamRunOut",
         "type": "object"
       },
       "QueryPageOpportunityIn": {
@@ -95552,6 +95889,297 @@
           }
         ],
         "summary": "Run Qa Review",
+        "tags": [
+          "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews/{review_id}/fixes": {
+      "post": {
+        "description": "Turns findings of an AI review into notes on the version, in the asking person's name\n(``creative.write`` or ``content.approve``): a suggested change where the exact words\nare known, else a comment. With ``ai`` (``creative.write``), the version goes back to\ndraft when it is in QA and the AI note editor handles every open note; its new version\nis reviewed by the QA team again. 422 ``not_a_team_review`` or ``no_findings``; 409\n``editor_unavailable``, ``version_closed`` or ``notes_in_progress``.",
+        "operationId": "fix_qa_findings_api_v1_orgs__org_id__brands__brand_id__qa_reviews__review_id__fixes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fix Qa Findings",
+        "tags": [
+          "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team": {
+      "get": {
+        "description": "The QA team's reviewers in the order they read a version, and which are on.",
+        "operationId": "get_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaTeamOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Qa Team",
+        "tags": [
+          "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-team/runs": {
+      "get": {
+        "description": "The QA team's runs on the version, newest first (at most 5).",
+        "operationId": "list_qa_team_runs_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "master_content",
+                "channel_adaptation"
+              ],
+              "title": "Subject Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subject Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QaTeamRunOut"
+                  },
+                  "title": "Response List Qa Team Runs Api V1 Orgs  Org Id  Brands  Brand Id  Qa Team Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Qa Team Runs",
+        "tags": [
+          "qa"
+        ]
+      },
+      "post": {
+        "description": "A person who may write or approve asks the QA team to review a draft version (in\ndraft or in QA): the checks run again, then each active reviewer reads it and its\nverdict is kept as an AI review. An open run on the version is returned as it is. 409\n``qa_team_unavailable`` (no reviewer is active) or ``version_closed``.",
+        "operationId": "ask_qa_team_api_v1_orgs__org_id__brands__brand_id__qa_team_runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QaTeamRunIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaTeamRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Qa Team",
         "tags": [
           "qa"
         ]

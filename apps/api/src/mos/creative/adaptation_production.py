@@ -31,7 +31,7 @@ from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import adaptations, claims, formats, licences, qa
+from mos.creative import adaptations, claims, formats, licences, qa, qa_team
 from mos.creative.models import (
     MAX_PRODUCTION_CYCLES,
     MAX_PRODUCTION_TARGETS,
@@ -574,17 +574,20 @@ async def record_review(
     adaptation_id: UUID,
     execution_id: UUID,
 ) -> AdaptationProduction:
-    """Keeps the Brand Guardian's review of one adaptation: passed, it waits in QA for a
-    person; failed, it is to write again in the next cycle."""
+    """Keeps a QA team reviewer's review of one adaptation (the Brand Guardian's, then the
+    content critic's): passed, the next reviewer reads it, or, after the last, it waits in QA
+    for a person; failed, it is to write again in the next cycle."""
     row = await _locked(session, production_id)
     index = _reviewing(row, adaptation_id)
     if row.status != "reviewing" or index is None:
         return row
-    review = await qa.record_ai(
+    review = await qa_team.record(
         session, ctx, row.brand_id, "channel_adaptation", adaptation_id, execution_id
     )
     targets = [dict(t) for t in row.targets]
     if review.outcome == "passed":
+        if await qa_team.next_reviewer(session, "channel_adaptation", adaptation_id):
+            return row  # the next reviewer of the QA team reads it
         targets[index]["state"] = "passed"
     else:
         await _back_to_writer(session, row, targets[index], problems_of(review))

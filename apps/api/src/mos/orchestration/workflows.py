@@ -55,6 +55,7 @@ with workflow.unsafe.imports_passed_through():
         ProfileDraftActivities,
         PublishActivities,
         PublishCheckActivities,
+        QaTeamActivities,
         RecoveryActivities,
         ReleaseActivities,
         ReplyActivities,
@@ -165,6 +166,9 @@ with workflow.unsafe.imports_passed_through():
         PublicationState,
         PublishReport,
         PublishRequest,
+        QaTeamReport,
+        QaTeamRunRequest,
+        QaTeamStep,
         RecoveryReport,
         RecoveryRound,
         ReplyReport,
@@ -817,8 +821,8 @@ async def _plan_failed(request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
     return failed
 
 
-# prepare, then per cycle the copywriter and the guardian: 1 + 2 x 3 agent steps.
-PRODUCTION_STEPS = 7
+# Per cycle the copywriter and the QA team's two reviewers: 3 x 3 agent steps, and one over.
+PRODUCTION_STEPS = 10
 PRODUCTION_FAILED = "The content production workflow failed. Ask again."
 
 
@@ -826,7 +830,7 @@ PRODUCTION_FAILED = "The content production workflow failed. Ask again."
 class ContentProductionWorkflow:
     """Produces master content for one approved brief (content_production.py, backlog
     4.1.4), started by the outbox relay under ``request.workflow_id``: the copywriter
-    writes, the QA checks run, the Brand Guardian reviews, and a failed cycle goes back to
+    writes, the QA checks run, the QA team reviews, and a failed cycle goes back to
     the copywriter until the third, which escalates. The version waits in QA for a person.
     A step that fails fails the production, so a person can ask again."""
 
@@ -876,8 +880,8 @@ async def _production_failed(request: ContentProductionRunRequest) -> ContentPro
     return failed
 
 
-# Three cycles of one writing task and a review per format (at most 10 formats).
-ADAPTATION_STEPS = 3 * (1 + 10)
+# Three cycles of one writing task and two reviews per format (at most 10 formats).
+ADAPTATION_STEPS = 3 * (1 + 2 * 10)
 ADAPTATION_FAILED = "The adaptation production workflow failed. Ask again."
 
 
@@ -1153,6 +1157,49 @@ class DraftNotesWorkflow:
                 retry_policy=DB_RETRY,
             )
         return DraftNotesReport(run_id=request.run_id, status=step.status, reason=step.reason)
+
+
+QA_TEAM_FAILED = "The QA team workflow failed. Ask the QA team again."
+# The reviewers of the QA team, and one over.
+QA_TEAM_STEPS = 3
+
+
+@workflow.defn(name="QaTeam")
+class QaTeamWorkflow:
+    """Has the QA team review one draft version (qa_team.py, backlog Q.1.3), started by the
+    outbox relay under ``request.workflow_id``: the checks run again, then each reviewer
+    reads it in turn and its verdict is kept as an AI review. The version waits for people;
+    nothing changes it. A step that fails fails the run, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: QaTeamRunRequest) -> QaTeamReport:
+        try:
+            step: QaTeamStep = await workflow.execute_activity_method(
+                QaTeamActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            for _ in range(QA_TEAM_STEPS):
+                if step.next == "done" or step.task_id is None:
+                    break
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    QaTeamActivities.reviewed,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            if step.next != "done":
+                raise ApplicationError("the QA team took too many steps")
+        except (ActivityError, ChildWorkflowError, ApplicationError):
+            step = await workflow.execute_activity_method(
+                QaTeamActivities.fail,
+                args=[request, QA_TEAM_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return QaTeamReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
 
 TRANSLATION_FAILED = "The translation workflow failed. Ask the AI again."

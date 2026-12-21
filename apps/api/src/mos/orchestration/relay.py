@@ -57,6 +57,8 @@ turned into Temporal calls:
   translator draft one language version (backlog L.4).
 - ``creative.note_run_requested`` starts ``DraftNotes``, which has the note editor handle a
   draft's open notes once (a new version sent for checks, replies, or the ask fails);
+- ``creative.qa_team_requested`` starts ``QaTeam``, which has the QA team (Brand Guardian,
+  content critic) review one draft version;
 - ``publishing.publication.scheduled`` (by API) starts ``Publish``, which publishes it at its
   time, and ``publishing.publication.rescheduled`` / ``cancelled`` signal it to read the
   publication again (signal-with-start, so a rescheduled hold starts a new run);
@@ -179,6 +181,7 @@ from mos.orchestration.types import (
     ProfileDraftRunRequest,
     PublicationChangeRequest,
     PublishRequest,
+    QaTeamRunRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
     ReviewReplyRequest,
@@ -227,6 +230,7 @@ from mos.orchestration.workflows import (
     ProfileDraftWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
+    QaTeamWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
@@ -296,6 +300,7 @@ class Relay:
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
             "creative.note_run_requested": self._start_draft_notes,
+            "creative.qa_team_requested": self._start_qa_team,
             "languages.translation_run_requested": self._start_translation_draft,
             "publishing.publication.scheduled": self._start_publish,
             "publishing.publication.rescheduled": self._start_publish,
@@ -641,6 +646,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # handled once already
             await self._client.start_workflow(
                 DraftNotesWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_qa_team(self, event: OutboxEvent) -> None:
+        request = QaTeamRunRequest(org_id=event.organization_id, run_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # handled once already
+            await self._client.start_workflow(
+                QaTeamWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

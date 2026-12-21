@@ -146,6 +146,7 @@ CREDIT_FREE: Final = frozenset(
         "d4.social_writer",
         "d4.translator",
         "d5.brand_guardian",
+        "d5.content_critic",
         "d9.community_manager",
         "d2.brand_profiler",
         "d2.business_profiler",

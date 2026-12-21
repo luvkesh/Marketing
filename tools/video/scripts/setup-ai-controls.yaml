@@ -22,14 +22,17 @@ chapters:
         card:
           title: { en: "Your AI team works inside your limits", hi: "आपकी AI टीम आपकी सीमाओं में काम करती है" }
           points:
-            - { en: "AI permissions say how much it does alone", hi: "AI अनुमतियाँ बताती हैं कि वह अकेले कितना करे" }
-            - { en: "One button pauses everything", hi: "एक बटन से सब कुछ रुक जाता है" }
-            - { en: "Rules every action must pass", hi: "नियम जिनसे हर काम को गुज़रना होता है" }
+            - { en: "AI permissions say how much it does alone", hi: "AI अनुमतियाँ बताती हैं कि वह अकेले कितना करे", line: 1 }
+            - { en: "One button pauses everything", hi: "एक बटन से सब कुछ रुक जाता है", line: 2 }
+            - { en: "Rules every action must pass", hi: "नियम जिनसे हर काम को गुज़रना होता है", line: 3 }
           icon: shield-check
         say:
-          - en: Your AI team can do a lot on its own, but you decide how much! AI permissions say how much it does alone.
-            hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं! AI अनुमतियाँ बताती हैं कि यह अकेले कितना करे।
-            speak: { hi: "आपकी एआई टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं! एआई अनुमतियाँ बताती हैं कि यह अकेले कितना करे।" }
+          - en: Your AI team can do a lot on its own, but you decide how much!
+            hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं!
+            speak: { hi: "आपकी एआई टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं!" }
+          - en: First, AI permissions say how much it does alone.
+            hi: पहला, AI अनुमतियाँ बताती हैं कि यह अकेले कितना करे।
+            speak: { hi: "पहला, एआई अनुमतियाँ बताती हैं कि यह अकेले कितना करे।" }
           - en: One button pauses everything.
             hi: एक बटन सब कुछ रोक देता है।
           - en: And your own rules are checks that every action must pass. In this video, you'll set up all three.

@@ -22,17 +22,19 @@ chapters:
         card:
           title: { en: Email that people want, hi: ऐसा ईमेल जो लोग चाहते हैं }
           points:
-            - { en: An email provider to send from, hi: भेजने के लिए एक ईमेल प्रदाता }
-            - { en: Contacts who agreed to hear from you, hi: वे संपर्क जिन्होंने आपसे सुनने की सहमति दी }
-            - { en: An email you approved, hi: एक ईमेल जिसे आपने मंज़ूर किया }
+            - { en: An email provider to send from, hi: भेजने के लिए एक ईमेल प्रदाता, line: 1 }
+            - { en: Contacts who agreed to hear from you, hi: वे संपर्क जिन्होंने आपसे सुनने की सहमति दी, line: 2 }
+            - { en: An email you approved, hi: एक ईमेल जिसे आपने मंज़ूर किया, line: 3 }
           icon: mail
         say:
-          - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign. You need three things. First, an email provider to send from.
-            hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे। आपको तीन चीज़ें चाहिए। पहली, भेजने के लिए एक ईमेल प्रदाता।
-          - en: Second, contacts who agreed to hear from you.
-            hi: दूसरी, वे संपर्क जिन्होंने आपसे सुनने की सहमति दी।
-          - en: And third, an email you approved. The newsletter here was written in the Studio and approved already. So let's start with the provider.
-            hi: और तीसरी, एक ईमेल जिसे आपने मंज़ूर किया। यहाँ का न्यूज़लेटर स्टूडियो में लिखा और पहले ही मंज़ूर किया जा चुका है। तो चलिए प्रदाता से शुरू करते हैं।
+          - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign.
+            hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे।
+          - en: You need three things. First, an email provider to send from.
+            hi: आपको तीन चीज़ें चाहिए। पहली, भेजने के लिए एक ईमेल प्रदाता।
+          - en: Then, contacts who agreed to hear from you.
+            hi: फिर, वे संपर्क जिन्होंने आपसे सुनने की सहमति दी।
+          - en: And last, an email you approved. The newsletter here was written in the Studio and approved already. So let's start with the provider.
+            hi: और आख़िर में, एक ईमेल जिसे आपने मंज़ूर किया। यहाँ का न्यूज़लेटर स्टूडियो में लिखा और पहले ही मंज़ूर किया जा चुका है। तो चलिए प्रदाता से शुरू करते हैं।
 
   - id: provider
     title: { en: Connect your email provider, hi: अपना ईमेल प्रदाता जोड़ें }

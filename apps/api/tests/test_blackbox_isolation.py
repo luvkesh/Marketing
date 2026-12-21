@@ -131,6 +131,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "review-replies/": "review_reply",
     "listing-updates/": "listing_update",
     "competitor-watches/": "competitor_watch",
+    "ai-search-questions/": "ai_search_question",
+    "ai-search-checks/": "ai_search_check",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
@@ -744,6 +746,8 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     )
     assert marketed.status_code == 201, marketed.text
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
+    await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1

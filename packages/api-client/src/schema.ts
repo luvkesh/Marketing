@@ -1241,6 +1241,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checks
+         * @description Checks newest first, each with its tallies (for the trend over weeks).
+         */
+        get: operations["list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get"];
+        put?: never;
+        /**
+         * Start Check
+         * @description Asks every active question to every assistant that can be reached. One a day. A
+         *     live check is ``running`` until the worker has asked each assistant.
+         */
+        post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Check */
+        get: operations["get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions */
+        get: operations["list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get"];
+        put?: never;
+        /** Add Question */
+        post: operations["add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Question */
+        get: operations["get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Question */
+        patch: operations["change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Advice
+         * @description What to fix, found in code from the newest finished check's sampled answers, the
+         *     business's own pages read into research and its site audit's open issues.
+         */
+        get: operations["get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assistants
+         * @description Which assistants a check can ask, and what a missing one needs.
+         */
+        get: operations["list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile
+         * @description The names and domains counted as the business in an answer.
+         */
+        get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
         parameters: {
             query?: never;
@@ -12569,6 +12709,416 @@ export interface components {
              */
             currency: string;
             value: components["schemas"]["MetricValue"];
+        };
+        /** AiSearchAdviceOut */
+        AiSearchAdviceOut: {
+            /**
+             * Check Id
+             * @description The check it was found in; null before one.
+             */
+            check_id: string | null;
+            /** Checked On */
+            checked_on: string | null;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
+             * Method
+             * @default ai_search_advice@1
+             */
+            method: string;
+            /**
+             * Pages Known
+             * @description Pages of the business's own site looked at.
+             */
+            pages_known: number;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["AiSearchSuggestionOut"][];
+        };
+        /** AiSearchAnswerOut */
+        AiSearchAnswerOut: {
+            /** Answer */
+            answer: string | null;
+            /** Asked At */
+            asked_at: string | null;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /** Cited */
+            cited: boolean | null;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchCompetitorSeenOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Named
+             * @description Null until answered.
+             */
+            named: boolean | null;
+            /** Named As */
+            named_as: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Sources */
+            sources: components["schemas"]["AiSearchSourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "answered" | "failed" | "unavailable";
+            /**
+             * Suggestions Html
+             * @description Gemini's Search Suggestions markup; show it with the answer.
+             */
+            suggestions_html: string | null;
+        };
+        /** AiSearchCheckDetailOut */
+        AiSearchCheckDetailOut: {
+            /** Answers */
+            answers: components["schemas"]["AiSearchAnswerOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCheckIn */
+        AiSearchCheckIn: {
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** AiSearchCheckOut */
+        AiSearchCheckOut: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCompetitorSeenOut */
+        AiSearchCompetitorSeenOut: {
+            /** Cited */
+            cited: boolean;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+            /** Named */
+            named: boolean;
+        };
+        /** AiSearchProfileIn */
+        AiSearchProfileIn: {
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            country: string;
+            /**
+             * Domains
+             * @description The business's own domains, besides its active sites'.
+             */
+            domains?: string[];
+            /**
+             * Names
+             * @description Other spellings of the business's name to count, besides the brand's name.
+             */
+            names?: string[];
+        };
+        /** AiSearchProfileOut */
+        AiSearchProfileOut: {
+            /** Country */
+            country: string;
+            /**
+             * Domains
+             * @description Every domain counted as the business's own.
+             */
+            domains: string[];
+            /** Extra Domains */
+            extra_domains: string[];
+            /** Extra Names */
+            extra_names: string[];
+            /**
+             * Names
+             * @description Every name counted: the brand's name first.
+             */
+            names: string[];
+        };
+        /** AiSearchProviderOut */
+        AiSearchProviderOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What the platform needs before it can be asked.
+             */
+            needs: string | null;
+            /** Simulated */
+            simulated: boolean;
+        };
+        /** AiSearchQuestionChangeIn */
+        AiSearchQuestionChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** AiSearchQuestionIn */
+        AiSearchQuestionIn: {
+            /**
+             * Text
+             * @description A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.
+             */
+            text: string;
+        };
+        /** AiSearchQuestionOut */
+        AiSearchQuestionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Text */
+            text: string;
+        };
+        /** AiSearchRivalOut */
+        AiSearchRivalOut: {
+            /**
+             * Answers
+             * @description Sampled answers that named this competitor.
+             */
+            answers: number;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+        };
+        /** AiSearchSourceOut */
+        AiSearchSourceOut: {
+            /** Competitor Id */
+            competitor_id: string | null;
+            /** Domain */
+            domain: string;
+            /**
+             * Own
+             * @description On one of the business's own domains.
+             */
+            own: boolean;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** AiSearchSuggestionOut */
+        AiSearchSuggestionOut: {
+            /**
+             * Answer Ids
+             * @description The answers this suggestion rests on.
+             */
+            answer_ids: string[];
+            /** Competitors */
+            competitors: string[];
+            /** Issues */
+            issues: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "make_page" | "improve_page" | "get_listed" | "fix_cited_page";
+            /**
+             * Missing
+             * @description Assistants whose sampled answer did not name the business.
+             */
+            missing: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek")[];
+            /** Page Url */
+            page_url: string | null;
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Sources */
+            sources: components["schemas"]["AiSearchTopSourceOut"][];
+            /** Text */
+            text: string;
+        };
+        /** AiSearchTallyOut */
+        AiSearchTallyOut: {
+            answered: components["schemas"]["MetricValue"];
+            /** Asked */
+            asked: number;
+            /** @description Sampled answers that cited the business's site. */
+            cited: components["schemas"]["MetricValue"];
+            /** @description Sampled answers that named the business. */
+            named: components["schemas"]["MetricValue"];
+            /** @description Percent of the sampled answers. */
+            named_share: components["schemas"]["MetricValue"];
+            /**
+             * Provider
+             * @description Null: every assistant together.
+             */
+            provider: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek") | null;
+        };
+        /** AiSearchTopSourceOut */
+        AiSearchTopSourceOut: {
+            /**
+             * Answers
+             * @description Sampled answers that cited this site.
+             */
+            answers: number;
+            /** Domain */
+            domain: string;
         };
         /** AiToolOut */
         AiToolOut: {
@@ -28047,7 +28597,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -28118,7 +28668,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -28173,7 +28723,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Name */
             name: string;
             /**
@@ -28227,7 +28777,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -36342,6 +36892,386 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get: {
+        parameters: {
+            query?: {
+                realm?: ("live" | "demo") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "paused") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchQuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchQuestionChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchAdviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProviderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
                 };
             };
             /** @description Validation Error */

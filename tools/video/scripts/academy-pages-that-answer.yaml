@@ -69,6 +69,7 @@ chapters:
           - en: Give each important question its own page, and answer it straight away, in the first few lines. Then add the details.
             hi: हर ज़रूरी सवाल को अपना पेज दीजिए, और पहली कुछ लाइनों में ही सीधा जवाब दीजिए। ब्योरा उसके बाद।
           - en: Use what only you know. Your own photos, the hotel you actually visited, the road that floods in July.
+            say_as: { use: verb }
             hi: वह लिखिए जो सिर्फ़ आप जानते हैं। अपनी फ़ोटो, वह होटल जहाँ आप सच में गए, वह सड़क जो जुलाई में पानी से भर जाती है।
           - en: And end with one clear next step, such as a WhatsApp button or a number to call.
             hi: और आख़िर में आगे का एक साफ़ कदम रखिए, जैसे व्हाट्सऐप का बटन या कॉल करने का नंबर।

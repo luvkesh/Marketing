@@ -65,6 +65,7 @@ chapters:
           icon: contact
         say:
           - en: Then add the details that change how you talk to them. Where they live, which language they prefer, and where they spend their time online.
+            say_as: { live: to-live }
             hi: फिर वे बातें जोड़ें जिनसे आपकी बात करने का तरीका बदलता है। वे कहाँ रहते हैं, कौन-सी भाषा पसंद करते हैं, और ऑनलाइन अपना समय कहाँ बिताते हैं।
           - en: And note how much price matters to them. Someone hunting for a deal needs a different message from someone who wants comfort.
             hi: और यह भी लिखें कि कीमत उनके लिए कितनी मायने रखती है। जो सस्ता सौदा ढूँढ रहा है, उसे अलग संदेश चाहिए, और जो आराम चाहता है, उसे अलग।
@@ -103,6 +104,7 @@ chapters:
           - en: You don't need a research agency for this. Ask a few recent customers why they chose you, and what nearly made them go somewhere else.
             hi: इसके लिए किसी रिसर्च एजेंसी की ज़रूरत नहीं है। हाल के कुछ ग्राहकों से पूछें कि उन्होंने आपको क्यों चुना, और किस बात पर वे लगभग कहीं और चले गए थे।
           - en: Read your reviews and comments, and keep a list of the questions people ask in chats and calls. Their exact words make the best posts!
+            say_as: { read: present }
             hi: अपने रिव्यू और कमेंट पढ़ें, और चैट और कॉल में लोग जो सवाल पूछते हैं, उनकी एक लिस्ट बनाएँ। उन्हीं के शब्दों से सबसे अच्छी पोस्ट बनती हैं!
       - id: mistakes
         type: card
@@ -131,6 +133,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
           - en: In AutoGrow X, Customer groups is where you describe the people you serve, so your content is written for them.
+            say_as: { content: noun }
             hi: AutoGrow X में Customer groups वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।
             speak: { hi: "ऑटोग्रो एक्स में कस्टमर ग्रुप्स वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।" }
           - en: Give each group a name, their places, needs and problems. Sensitive details such as religion, caste or health are refused.

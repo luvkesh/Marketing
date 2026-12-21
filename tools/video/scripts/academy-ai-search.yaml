@@ -79,6 +79,7 @@ chapters:
           icon: badge-check
         say:
           - en: Google's guidance asks for original, first-hand content, things that go beyond what everyone already knows. Tell people what you've seen on the ground.
+            say_as: { content: noun }
             hi: गूगल की सलाह है कि कंटेंट अपना और ख़ुद के अनुभव से हो, यानी ऐसी बातें जो हर कोई पहले से नहीं जानता। लोगों को बताइए कि आपने वहाँ जाकर क्या देखा।
           - en: Make it plain who you are and how to reach you, and keep your Google Business Profile complete, since it can feed local answers too.
             hi: साफ़ बताइए कि आप कौन हैं और आपसे कैसे संपर्क करें, और अपनी गूगल बिज़नेस प्रोफ़ाइल पूरी रखिए, क्योंकि लोकल जवाबों में वह भी काम आ सकती है।
@@ -131,6 +132,7 @@ chapters:
           - en: In AutoGrow X, the Website page is where you add your site, through the tool it's edited in, such as WordPress.
             hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं, उस टूल के ज़रिए जिसमें साइट बदली जाती है, जैसे वर्डप्रेस।
           - en: Then every page you improve is drafted, checked and approved by someone who didn't write it, before it goes live.
+            say_as: { live: on-air }
             hi: फिर आप जो भी पेज सुधारते हैं, वह ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
         steps:
           - { do: ring, target: { role: heading, name: Website }, line: 0 }

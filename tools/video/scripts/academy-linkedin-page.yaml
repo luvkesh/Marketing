@@ -71,6 +71,7 @@ chapters:
           icon: lightbulb
         say:
           - en: Post what a professional would want to read. Share something useful from your work, like how to plan a visa for a group trip.
+            say_as: { read: present }
             hi: वह पोस्ट करें जो किसी प्रोफ़ेशनल को पढ़ने में अच्छा लगे। अपने काम से कुछ काम की बात बताएँ, जैसे किसी ग्रुप ट्रिप के लिए वीज़ा की तैयारी कैसे करें।
           - en: Show the people behind the business, thank a colleague by name, and tell a customer's story when they have said yes.
             hi: बिज़नेस के पीछे के लोगों को दिखाएँ, किसी साथी का नाम लेकर शुक्रिया करें, और ग्राहक की कहानी तभी बताएँ जब उन्होंने हाँ कहा हो।
@@ -107,6 +108,7 @@ chapters:
           - en: A few mistakes are easy to avoid. A Page that only posts offers feels like a notice board, and nobody follows a notice board.
             hi: कुछ गलतियों से बचना आसान है। जो पेज सिर्फ़ ऑफ़र डालता है वह नोटिस बोर्ड जैसा लगता है, और नोटिस बोर्ड को कोई फ़ॉलो नहीं करता।
           - en: Use a few hashtags that fit, not a long row. Reply when people comment, and keep a steady pace rather than bursts.
+            say_as: { use: verb, row: line }
             hi: कुछ सही हैशटैग लगाएँ, लंबी लाइन नहीं। लोग कमेंट करें तो जवाब दें, और एक जैसी रफ़्तार रखें, कभी बहुत ज़्यादा और कभी कुछ नहीं, ऐसा नहीं।
 
   - id: routine

@@ -65,6 +65,7 @@ chapters:
           icon: mail
         say:
           - en: Testing is not only for web pages. You can try two subject lines on an email, or two pictures in the same ad.
+            say_as: { subject: noun }
             hi: टेस्ट सिर्फ़ वेब पेज के लिए नहीं होते। आप एक ईमेल पर दो सब्जेक्ट लाइन आज़मा सकते हैं, या एक ही विज्ञापन में दो तस्वीरें।
           - en: Many email and ad tools can split your audience for you, so each half sees one version.
             hi: कई ईमेल और विज्ञापन टूल आपकी ऑडियंस को आपके लिए बाँट सकते हैं, ताकि हर आधे हिस्से को एक रूप दिखे।
@@ -88,6 +89,7 @@ chapters:
           - en: The most common mistake is stopping too early. One version looks ahead after two days, and it's tempting to call it.
             hi: सबसे आम गलती है जल्दी रुक जाना। दो दिन बाद एक रूप आगे दिखता है, और उसे विजेता मान लेने का मन करता है।
           - en: Early leads often fade. So decide how long the test runs before it starts, and run whole weeks, because weekend visitors behave differently.
+            say_as: { leads: to-lead }
             hi: शुरू की बढ़त अक्सर मिट जाती है। इसलिए टेस्ट शुरू होने से पहले तय कीजिए कि वह कितने दिन चलेगा, और पूरे हफ़्ते चलाइए, क्योंकि वीकेंड के विज़िटर अलग तरह से बर्ताव करते हैं।
           - en: And remember, the smaller the difference you want to find, the more visits you need to be sure of it.
             hi: और याद रखिए, आप जितना छोटा फ़र्क ढूँढना चाहते हैं, उस पर भरोसा करने के लिए उतनी ज़्यादा विज़िट चाहिए।

@@ -81,6 +81,7 @@ chapters:
           icon: target
         say:
           - en: Then there's the bid. Most small businesses let the platform bid automatically for a goal, such as leads or sales, and add a cap if they want one.
+            say_as: { leads: to-lead }
             hi: फिर आती है बोली। ज़्यादातर छोटे व्यवसाय प्लेटफ़ॉर्म को किसी लक्ष्य के लिए, जैसे लीड या बिक्री, अपने आप बोली लगाने देते हैं, और चाहें तो एक सीमा रख देते हैं।
           - en: Before you choose a cap, work out what a new customer is really worth to you. That number tells you what you can afford to pay.
             hi: सीमा तय करने से पहले यह हिसाब लगाएँ कि एक नया ग्राहक आपके लिए असल में कितने का है। वही बताता है कि आप कितना दे सकते हैं।
@@ -106,6 +107,7 @@ chapters:
           - en: Give a new ad a few days before you judge it, and change one thing at a time, so you know what made the difference.
             hi: नए विज्ञापन को परखने से पहले कुछ दिन दें, और एक बार में एक ही चीज़ बदलें, ताकि पता चले कि फ़र्क़ किससे पड़ा।
           - en: If an ad keeps spending without bringing leads or sales, stop it. Stopping a weak ad is a good decision, not a failure!
+            say_as: { leads: to-lead }
             hi: अगर कोई विज्ञापन लीड या बिक्री लाए बिना पैसे ख़र्च करता रहे, तो उसे रोक दें। कमज़ोर विज्ञापन रोकना अच्छा फ़ैसला है, हार नहीं!
       - id: weekly
         type: card
@@ -119,6 +121,7 @@ chapters:
           icon: list-checks
         say:
           - en: Once a week, sit down for a few minutes. Check what you spent against your budget, and what each lead or sale cost you.
+            say_as: { lead: to-lead }
             hi: हफ़्ते में एक बार कुछ मिनट निकालें। देखें कि आपने बजट के मुक़ाबले कितना ख़र्च किया, और हर लीड या बिक्री कितने की पड़ी।
           - en: Then pause the weakest ad, and try one new idea in its place. Small, steady steps are safer than big bets.
             hi: फिर सबसे कमज़ोर विज्ञापन रोकें, और उसकी जगह एक नया आइडिया आज़माएँ। छोटे, लगातार क़दम बड़े दाँव से ज़्यादा सुरक्षित हैं।

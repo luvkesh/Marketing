@@ -69,6 +69,16 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
     return h.hexdigest()[:24]
 
 
+def screen_problems(rec: dict[str, Any], rec_dir: Path) -> list[str]:
+    """Bugs the recorder saw on screen, and pictures that came out blank."""
+    out = [f"{g['scene']} ({g['shot']}): {g['what']}" for g in rec.get("glitches", [])]
+    for png in sorted(rec_dir.glob("s*.png")):
+        img = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE)
+        if img is not None and float(np.std(cv2.resize(img, (320, 180)))) < 2.0:
+            out.append(f"{png.name}: the picture is blank")
+    return out
+
+
 def _shape(rec: dict[str, Any]) -> Any:
     """The recording without the business ids in its addresses (new every build)."""
     out = json.loads(json.dumps(rec))
@@ -125,6 +135,8 @@ def build_one(
         log(f"{script.id}: recording")
         _node("record.mjs", str(work / "script.json"), str(rec_dir), "--web", args.web)
     rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
+    if rec is not None and rec_dir is not None and (seen := screen_problems(rec, rec_dir)):
+        raise RuntimeError(f"{script.id}: the screen shows a bug: " + "; ".join(seen))
     fp = fingerprint(script, rec_dir)
     langs = [lang for lang in script.languages if not args.languages or lang in args.languages.split(",")]
     out = args.out / script.id / fp
@@ -159,7 +171,7 @@ def build_one(
         lw.mkdir(exist_ok=True)
         log(f"{script.id}/{lang}: voice")
         title_audio = (
-            speak(script.title[lang] + ".", lang) if lang == "en" else speak(script.title[lang], lang)
+            speak(script.spoken_title(lang) + ".", lang) if lang == "en" else speak(script.title[lang], lang)
         )
         lines = {s.id: [speak(line.spoken(lang), lang) for line in s.say] for s in script.scenes()}
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
@@ -233,7 +245,10 @@ def record_only(script_id: str, web: str) -> int:
     (work / "script.json").write_text(script.model_dump_json(by_alias=True))
     _node("record.mjs", str(work / "script.json"), str(work / "rec"), "--web", web)
     print(f"recorded: {work / 'rec'}")
-    return 0
+    seen = screen_problems(json.loads((work / "rec" / "rec.json").read_text()), work / "rec")
+    for what in seen:
+        print(f"bug on screen: {what}")
+    return 1 if seen else 0
 
 
 def _poster(film: Film, p: Any, path: Path) -> None:

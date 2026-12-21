@@ -92,6 +92,7 @@ chapters:
           - en: When an ad is new, Meta goes through a learning phase, and a big edit starts that learning again. So give it a few days before you judge it.
             hi: जब विज्ञापन नया होता है, तो मेटा एक लर्निंग फ़ेज़ से गुज़रता है, और कोई बड़ा बदलाव उस सीखने को फिर से शुरू कर देता है। इसलिए परखने से पहले उसे कुछ दिन दें।
           - en: Judge it by the cost of each lead or sale, not by likes. If it keeps costing more than a customer is worth, stop it and try a fresh idea.
+            say_as: { lead: to-lead }
             hi: उसे लाइक से नहीं, हर लीड या बिक्री की लागत से परखें। अगर वह लगातार एक ग्राहक की क़ीमत से ज़्यादा ख़र्च करवाए, तो उसे रोकें और नया आइडिया आज़माएँ।
           - en: And watch for tiredness. When the same people see an ad too often, results tend to drop, and it's time for new creative.
             hi: और थकान पर नज़र रखें। जब वही लोग एक विज्ञापन बहुत बार देखते हैं, तो नतीजे अक्सर गिरने लगते हैं, और तब नए क्रिएटिव का समय होता है।
@@ -107,6 +108,7 @@ chapters:
           icon: list-checks
         say:
           - en: Once a week, check the cost per lead of each ad, pause the weakest one, and add one fresh creative.
+            say_as: { lead: to-lead }
             hi: हफ़्ते में एक बार हर विज्ञापन की प्रति लीड लागत देखें, सबसे कमज़ोर को रोकें, और एक नया क्रिएटिव जोड़ें।
           - en: And don't forget the comments under your ads. People ask real questions there, and a quick answer can turn into a booking!
             hi: और अपने विज्ञापनों के नीचे के कमेंट मत भूलिए। लोग वहाँ असली सवाल पूछते हैं, और जल्दी दिया जवाब बुकिंग में बदल सकता है!
@@ -116,6 +118,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
           - en: In AutoGrow X, your Meta campaigns live on the Ads page, next to Google, each one drafted from a post you approved.
+            say_as: { live: to-live }
             hi: AutoGrow X में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।
             speak: { hi: "ऑटोग्रो एक्स में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।" }
           - en: Spend checks compare what each day spent with what your budgets set aside, and raise an alert when a day goes over.

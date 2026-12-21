@@ -119,6 +119,18 @@ Timing: `line: N` makes the step happen as line N of the scene starts (0 is the 
 Steps without `line` are spread evenly over the scene. A scene lasts as long as its lines
 plus a short breath; give a scene at least one line.
 
+Every word read as meant (owner, 2026-12-21): the English voice guesses words it could read
+two ways (read, live, lead, use, close, content, record...; the list is `mosvideo/words.py`)
+from the grammar, and guesses wrong. So a line with one names the reading:
+`say_as: { read: past, live: on-air }`; `mosvideo check` refuses the line otherwise and lists
+the readings (`read: present = reed, past = red`). A title uses `title_say_as` at the top of
+the script. A line that uses one word both ways spells each out in `speak`: `[read](/ɹˈɛd/)`.
+
+No bugs on screen: after every picture the recorder looks for broken pictures, error pages,
+the words undefined, NaN, "[object Object]" or "Invalid Date", labels and buttons whose words
+are cut off, page errors and server errors; the build also refuses a blank picture. Any one
+stops the build, naming the scene and picture: fix the app or the script, never hide it.
+
 Words and pictures in sync (owner, 2026-12-21):
 - In a scene with two or more lines, every step the viewer sees (click, type, select,
   hover, upload, ring, and a zoom in) names its `line`; `mosvideo check` refuses it otherwise.

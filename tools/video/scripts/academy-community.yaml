@@ -30,6 +30,7 @@ chapters:
           - en: Every comment and message is a person who chose to talk to you. Answer them, and a quick scroll becomes a relationship.
             hi: हर कमेंट और मैसेज एक इंसान है, जिसने आपसे बात करना चुना। जवाब दीजिए, और एक छोटी सी झलक एक रिश्ता बन जाती है।
           - en: Remember that others read your replies too. One kind, clear answer speaks to everyone who sees it.
+            say_as: { read: present }
             hi: याद रखिए कि आपके जवाब दूसरे लोग भी पढ़ते हैं। एक प्यारा, साफ़ जवाब हर देखने वाले से बात करता है।
           - en: Silence says something too. A question left hanging tells every reader that nobody is listening.
             hi: चुप्पी भी कुछ कहती है। बिना जवाब का सवाल हर पढ़ने वाले को बताता है कि कोई सुन नहीं रहा।
@@ -50,6 +51,7 @@ chapters:
           icon: message-quote
         say:
           - en: A good reply is fast, personal and useful. Use their name, answer the question they actually asked, and add one next step.
+            say_as: { use: verb }
             hi: अच्छा जवाब जल्दी, अपनापन भरा और काम का होता है। उनका नाम लीजिए, उसी सवाल का जवाब दीजिए जो उन्होंने सच में पूछा, और एक अगला कदम बताइए।
           - en: If someone asks the price of a Goa trip, give a starting price, or tell them exactly how to get a quote. Just saying, message us, feels cold.
             hi: अगर कोई गोवा ट्रिप का दाम पूछे, तो शुरुआती दाम बताइए, या साफ़ बताइए कि कोटेशन कैसे मिलेगा। सिर्फ़ इतना कहना कि मैसेज कीजिए, रूखा लगता है।

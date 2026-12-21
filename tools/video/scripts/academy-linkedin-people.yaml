@@ -52,6 +52,7 @@ chapters:
           - en: A short story from a busy day, or a thank you to a hotel partner, says more about your company than an advert.
             hi: किसी भागदौड़ वाले दिन की छोटी सी कहानी, या किसी होटल पार्टनर का शुक्रिया, विज्ञापन से ज़्यादा आपकी कंपनी के बारे में बताता है।
           - en: Founders can share why they started and what they have learnt along the way. Staff can share what their job looks like up close.
+            say_as: { close: near }
             hi: फ़ाउंडर बता सकते हैं कि उन्होंने शुरुआत क्यों की और रास्ते में क्या सीखा। कर्मचारी बता सकते हैं कि उनका काम करीब से कैसा दिखता है।
       - id: how-to-write
         type: card
@@ -65,6 +66,7 @@ chapters:
           icon: notebook-pen
         say:
           - en: People see the first line or two before they decide to read on, so make that line count.
+            say_as: { read: present }
             hi: आगे पढ़ने का फ़ैसला करने से पहले लोग पहली एक-दो लाइन देखते हैं, इसलिए उस लाइन को दमदार बनाएँ।
           - en: Keep to one idea, in short paragraphs, the way you would tell it to a friend. Then end with a question and invite replies.
             hi: एक ही बात रखें, छोटे पैराग्राफ़ में, जैसे आप किसी दोस्त को बताते। फिर एक सवाल पूछें और जवाब देने का न्योता दें।

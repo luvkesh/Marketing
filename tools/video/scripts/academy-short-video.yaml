@@ -45,6 +45,7 @@ chapters:
           - en: Every app wants to know one thing. Do people keep watching, or do they swipe away?
             hi: हर ऐप एक ही बात जानना चाहता है। क्या लोग देखते रहते हैं, या आगे स्वाइप कर देते हैं?
           - en: YouTube now lets a Short run up to three minutes. Still, a video under a minute is easier to watch to the end.
+            say_as: { minute: time }
             hi: यूट्यूब अब शॉर्ट को तीन मिनट तक चलने देता है। फिर भी, एक मिनट से छोटा वीडियो आख़िर तक देखना आसान होता है।
 
   - id: shape
@@ -116,6 +117,7 @@ chapters:
           - en: You don't need a studio to make these. The phone in your pocket is enough.
             hi: इन्हें बनाने के लिए स्टूडियो की ज़रूरत नहीं है। आपकी जेब का फ़ोन काफ़ी है।
           - en: Face the daylight, keep the phone steady, and speak close to it, away from traffic.
+            say_as: { close: near }
             hi: रोशनी की तरफ़ मुँह कीजिए, फ़ोन स्थिर रखिए, और उसके पास से बोलिए, शोर से दूर।
           - en: Real people and real places usually feel more honest than a polished advert. Viewers can tell the difference.
             hi: असली लोग और असली जगहें, चमकदार विज्ञापन से ज़्यादा सच्चे लगते हैं। देखने वाले यह फ़र्क़ समझ जाते हैं।
@@ -159,6 +161,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
         say:
           - en: In AutoGrow X, the Media library keeps your pictures, videos and logos in one place. Every file is checked, and needs a recorded right to use.
+            say_as: { use: verb }
             hi: ऑटोग्रो एक्स में, मीडिया लाइब्रेरी आपकी तस्वीरें, वीडियो और लोगो एक जगह रखती है। हर फ़ाइल जाँची जाती है, और उसके इस्तेमाल का हक़ दर्ज होना चाहिए।
           - en: Upload your own clips and photos here, or make a short clip of five or nine seconds to start from.
             hi: अपनी क्लिप और फ़ोटो यहाँ अपलोड कीजिए, या शुरुआत के लिए पाँच या नौ सेकंड की छोटी क्लिप बनाइए।

@@ -84,6 +84,7 @@ chapters:
           - en: In videos, put the words on screen too. Many people watch with the sound off.
             hi: वीडियो में शब्द स्क्रीन पर भी लिखिए। बहुत से लोग बिना आवाज़ के देखते हैं।
           - en: And keep the first line short and clear, so it can be read at a glance.
+            say_as: { read: past }
             hi: और पहली लाइन छोटी और साफ़ रखिए, ताकि एक नज़र में पढ़ी जा सके।
 
   - id: pick-a-format

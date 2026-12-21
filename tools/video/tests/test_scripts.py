@@ -244,3 +244,44 @@ def test_card_points_appear_with_their_lines(tmp_path: Path) -> None:
         sp.lines[1].start + 0.1,
         sp.lines[2].start + 0.1,
     ]
+
+
+def test_a_two_way_word_must_name_its_reading(tmp_path: Path) -> None:
+    from mosvideo.script import Line
+    from mosvideo.words import problems
+
+    assert any('"read" can be read two ways' in p for p in problems("Once a week, read three posts.", {}))
+    assert problems("Once a week, read three posts.", {"read": "present"}) == []
+    assert any("not one of" in p for p in problems("I read it.", {"read": "yesterday"}))
+    assert any("does not use it" in p for p in problems("Hello.", {"read": "past"}))
+    # A word spelled out in speak needs no say_as.
+    assert problems("I [read](/ɹˈɛd/) it.", {}) == []
+    line = Line.model_validate(
+        {"en": "It went live, and I read it.", "say_as": {"live": "on-air", "read": "past"}}
+    )
+    assert line.spoken("en") == "It went [live](/lˈIv/), and I [read](/ɹˈɛd/) it."
+    # The check finds it in a script.
+    src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "smoke.yaml"
+    bad.write_text(
+        src.replace(
+            "en: Everything else, your AI team handles.", "en: Read on, your AI team handles the rest."
+        )
+    )
+    assert any('"read" can be read two ways' in p for p in check(bad))
+
+
+def test_the_recorder_reports_bugs_on_screen_and_blank_pictures(tmp_path: Path) -> None:
+    import cv2
+    import numpy as np
+
+    from mosvideo.build import screen_problems
+
+    cv2.imwrite(str(tmp_path / "s0001.png"), np.full((90, 160, 3), 255, np.uint8))
+    rng = np.random.default_rng(1)
+    cv2.imwrite(str(tmp_path / "s0002.png"), rng.integers(0, 255, (90, 160, 3), dtype=np.uint8))
+    rec = {"glitches": [{"scene": "home", "shot": "s0002.png", "what": 'the screen says "NaN"'}]}
+    assert screen_problems(rec, tmp_path) == [
+        'home (s0002.png): the screen says "NaN"',
+        "s0001.png: the picture is blank",
+    ]

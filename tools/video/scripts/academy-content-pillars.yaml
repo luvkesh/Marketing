@@ -44,6 +44,7 @@ chapters:
           icon: library
         say:
           - en: Marketers call them content pillars. They're three to five big themes that you come back to again and again.
+            say_as: { content: noun }
             hi: मार्केटिंग में इन्हें कंटेंट पिलर्स कहते हैं। ये तीन से पाँच बड़े विषय होते हैं, जिन पर आप बार-बार लौटते हैं।
           - en: Every post belongs to one of them. So your posts stay varied, and still feel recognisably yours.
             hi: हर पोस्ट इनमें से किसी एक विषय की होती है। इससे पोस्ट में विविधता रहती है, और फिर भी वे साफ़ तौर पर आपकी लगती हैं।
@@ -148,6 +149,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
           - en: In AutoGrow X, your themes live on the Strategy page, your marketing plan for a period and the goals it serves.
+            say_as: { live: to-live }
             hi: ऑटोग्रो एक्स में आपके विषय स्ट्रैटेजी पेज पर रहते हैं, जो किसी अवधि के लिए आपकी मार्केटिंग योजना और उसके लक्ष्यों को दिखाता है।
           - en: Write up to eight main themes in a new strategy, with a share of posts for each if you like. Someone other than the writer approves it!
             hi: नई स्ट्रैटेजी में आठ तक मुख्य विषय लिखें, और चाहें तो हर एक के लिए पोस्ट का हिस्सा भी। इसे लिखने वाले के अलावा कोई और मंज़ूर करता है!

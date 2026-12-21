@@ -175,11 +175,10 @@ def build_one(
         lw.mkdir(exist_ok=True)
         log(f"{script.id}/{lang}: voice")
         who = narrator_for(script.id, script.narrator)
-        title_audio = (
-            speak(script.spoken_title(lang) + ".", lang, who, script.music)
-            if lang == "en"
-            else speak(script.title[lang], lang, who, script.music)
-        )
+        title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
+        if lang == "en" and title_said[-1:] not in ".!?":
+            title_said += "."
+        title_audio = speak(title_said, lang, who, script.music)
         lines = {
             s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
             for s in script.scenes()
@@ -192,6 +191,8 @@ def build_one(
                 for i, line in enumerate(s.say)
                 if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
             ]
+            if m := heard_wrong(title_said, title_audio, who, script.music):
+                misheard.insert(0, f"title: {m}")
             if misheard:
                 raise RuntimeError(f"{script.id}/{lang}: " + "; ".join(misheard))
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}

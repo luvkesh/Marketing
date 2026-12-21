@@ -102,6 +102,9 @@ film shows the pointer moving to the target, the click ripple and the typing.
 
 Typed text may hold dates, filled in at record time in India time as YYYY-MM-DD:
 `{date:+30}`, `{date:-7}` (days from today), `{month-start}`, `{month-end}`.
+`{code:+919876543210}` types the newest sign-in code the app sent to that number (local and CI
+runs only: `stack.sh` turns on local codes, written to `MOS_SECOND_STEP_LOCAL_CODE_FILE`); the
+recorder waits up to 5 s for it.
 
 A scene may say `as: marketer@sunriseholidays.example` to record another person's
 browser (the fixture signs them in with `ctx.as(email)` and invites them to the business).

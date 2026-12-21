@@ -24,6 +24,12 @@ export MOS_GOOGLE_OAUTH_CLIENT_ID="${MOS_GOOGLE_OAUTH_CLIENT_ID:-video-client.ap
 export MOS_GOOGLE_OAUTH_CLIENT_SECRET="${MOS_GOOGLE_OAUTH_CLIENT_SECRET:-video-placeholder}"
 export MOS_META_APP_ID="${MOS_META_APP_ID:-000000000000000}"
 export MOS_META_APP_SECRET="${MOS_META_APP_SECRET:-video-placeholder}"
+# Two-step sign-in with local codes (refused in staging and production): the app writes
+# "<number> <code>" lines to this file, and {code:<number>} in a script types the newest one.
+export MOS_TWO_STEP_PROVIDER="${MOS_TWO_STEP_PROVIDER:-local}"
+export MOS_SECOND_STEP_SMS="${MOS_SECOND_STEP_SMS:-local}"
+export MOS_SECOND_STEP_WHATSAPP="${MOS_SECOND_STEP_WHATSAPP:-local}"
+export MOS_SECOND_STEP_LOCAL_CODE_FILE="${MOS_SECOND_STEP_LOCAL_CODE_FILE:-$LOGS/second-step-codes.txt}"
 # Recording only: the stand-in picture provider returns these files instead of colour blocks.
 export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
 

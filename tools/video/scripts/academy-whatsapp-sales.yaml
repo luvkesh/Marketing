@@ -142,4 +142,4 @@ chapters:
           - { do: ring, target: { text: most urgent first }, line: 0 }
           - { do: zoom, target: { text: All caught up }, scale: 1.5, line: 1 }
           - { do: zoom, scale: 1 }
-          - { do: hover, target: { text: How the inbox is sorted } }
+          - { do: hover, target: { text: How the inbox is sorted }, line: 1 }

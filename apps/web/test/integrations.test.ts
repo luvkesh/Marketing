@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { problemState } from "@/lib/form";
 import {
   directlyConnectable,
-  platformBrand,
   platformLabel,
+  platformLogo,
   providerLabel,
   signInMessage,
   signInOpen,
@@ -115,13 +115,13 @@ describe("platform sign-ins", () => {
     expect(signInOpen({ status: "signed_in", expires_at: "2026-12-13T09:59:59Z" }, now)).toBe(false);
     expect(signInOpen({ status: "failed", expires_at: "2026-12-13T10:30:00Z" }, now)).toBe(false);
   });
-});
 
-describe("platformBrand", () => {
-  it("names each sign-in platform's logo", () => {
-    expect(platformBrand("ga4")).toBe("google_analytics");
-    expect(platformBrand("facebook_pages")).toBe("facebook");
-    expect(platformBrand("search_console")).toBe("search_console");
-    expect(platformBrand("instagram")).toBe("instagram");
+  it("names each platform's official logo", () => {
+    expect(platformLogo("ga4")).toBe("google_analytics");
+    expect(platformLogo("meta_ads")).toBe("meta");
+    expect(platformLogo("simulated_whatsapp")).toBe("whatsapp");
+    expect(platformLogo("whatsapp_cloud")).toBe("whatsapp");
+    expect(platformLogo("search_console")).toBe("search_console");
+    expect(platformLogo("amazon_ses")).toBe("amazon_ses");
   });
 });

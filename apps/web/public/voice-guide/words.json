@@ -39,6 +39,7 @@
   "costs": "This is Costs. What the AI cost you, by team, AI team member and task.",
   "company": "This is Company profile. Who you are and how you sell, in your own words. Your AI team reads this before it plans or writes. Keep it current.",
   "catalog": "This is Products. What you sell, with prices and costs. Your AI team uses this list to write about the right things.",
+  "languages": "This is Languages and markets. The languages you write in, and the places you sell with their currency. Approved posts get a version for each, checked so no price or name changes by accident.",
   "audiences": "This is Customer groups. The kinds of people you serve, and what each group cares about. Your content is written for them.",
   "guidelines": "This is Brand guidelines. How your business should sound, and the words to use or avoid. Everything written is checked against them.",
   "claims": "This is Approved statements. The only facts and promises your content may state. Anything else is held back for a person to check.",

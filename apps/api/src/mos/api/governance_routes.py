@@ -738,12 +738,30 @@ class ApprovalOut(BaseModel):
     outcome: ApprovalOutcomeOut | None = Field(
         default=None, description="For an approved request: what became of it. Null otherwise."
     )
+    self_approved: bool = Field(
+        default=False,
+        description="Approved by the person who asked for it, which is allowed only when"
+        " nobody else on the team could approve it (ADR-030).",
+    )
+    you_may_self_approve: bool = Field(
+        default=False,
+        description="Waiting, asked for by you, and nobody else who can see the brand may"
+        " decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
+    )
 
 
 def _approval_out(
-    row: Approval, request: ActionRequest, now: datetime, outcome: approvals.Outcome | None = None
+    row: Approval,
+    request: ActionRequest,
+    now: datetime,
+    outcome: approvals.Outcome | None = None,
+    *,
+    you_may_self_approve: bool = False,
 ) -> ApprovalOut:
     return ApprovalOut(
+        self_approved=approvals.self_approved(row, request),
+        you_may_self_approve=you_may_self_approve
+        and approvals.effective_status(row, now) == "pending",
         outcome=ApprovalOutcomeOut.model_validate(outcome)
         if outcome and row.status == "approved"
         else None,
@@ -783,7 +801,21 @@ async def list_approvals(
         found = await approvals.outcomes(
             session, [request.id for row, request in rows if row.status == "approved"]
         )
-        return [_approval_out(row, request, now, found.get(request.id)) for row, request in rows]
+        alone = {
+            row.id: await approvals.may_self_approve(session, s.ctx, row, request)
+            for row, request in rows
+            if row.status == "pending" and approvals.is_own(request, s.ctx.user_id)
+        }
+        return [
+            _approval_out(
+                row,
+                request,
+                now,
+                found.get(request.id),
+                you_may_self_approve=alone.get(row.id, False),
+            )
+            for row, request in rows
+        ]
 
 
 @router.get("/brands/{brand_id}/approvals/{approval_id}", response_model=ApprovalOut)
@@ -798,7 +830,8 @@ async def get_approval(approval_id: UUID, s: BrandRead, maker: Maker) -> Approva
         ).first()
         if found is None:
             raise not_found("approval")
-        return _approval_out(found[0], found[1], datetime.now(UTC))
+        alone = await approvals.may_self_approve(session, s.ctx, found[0], found[1])
+        return _approval_out(found[0], found[1], datetime.now(UTC), you_may_self_approve=alone)
 
 
 class ApproveTogetherIn(BaseModel):
@@ -834,12 +867,21 @@ class DecisionIn(BaseModel):
     comment: str | None = Field(
         default=None, max_length=1000, description="Required when rejecting."
     )
+    self_approve: bool = Field(
+        default=False,
+        description="I asked for this myself and I'm the only one who can approve it. Only"
+        " for approving your own request when nobody else on the team may decide it"
+        " (ADR-030); recorded as self-approved.",
+    )
 
 
 @router.post("/brands/{brand_id}/approvals/{approval_id}/decision", response_model=ApprovalOut)
 async def decide_approval(
     approval_id: UUID, body: DecisionIn, s: BrandDecide, maker: Maker
 ) -> ApprovalOut:
+    """403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+    whether you may approve it yourself with ``self_approve``); 403
+    ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide."""
     async with tenant_session(s.ctx, maker) as session:
         row = await approvals.decide(
             session,
@@ -848,6 +890,7 @@ async def decide_approval(
             approve=body.decision == "approve",
             comment=body.comment,
             brand_id=s.brand_id,
+            self_approve=body.self_approve,
         )
         request = await session.get(ActionRequest, row.action_request_id)
         assert request is not None  # noqa: S101 (foreign key)

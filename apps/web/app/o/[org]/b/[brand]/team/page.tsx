@@ -2,8 +2,6 @@ import {
   Badge,
   buttonVariants,
   Card,
-  ChipChoice,
-  Disclosure,
   EmptyState,
   Field,
   InlineAlert,
@@ -16,6 +14,7 @@ import {
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { BusinessMark } from "@/components/business-mark";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
 import {
@@ -39,12 +38,13 @@ export default async function Team({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ done?: string | string[] }>;
+  searchParams: Promise<{ done?: string | string[]; edit?: string }>;
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateTime(iso, zone);
-  const done = teamMessage((await searchParams).done);
+  const query = await searchParams;
+  const done = teamMessage(query.done);
   const base = `/o/${org}/b/${brand}/team`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
@@ -55,6 +55,23 @@ export default async function Team({
     client.GET("/api/v1/orgs/{org_id}/invitations", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/roles", orgPath).then((r) => data(r, base)),
   ]);
+  // Each brand's own logo (media library, else the website scan); none shows its letter.
+  const logos = new Map(
+    await Promise.all(
+      brands.map(async (b) => {
+        const url = await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/logo", { params: { path: { org_id: org, brand_id: b.id } } })
+          .then((r) => r.data?.url ?? null)
+          .catch(() => null);
+        return [b.id, url] as const;
+      }),
+    ),
+  );
+  const brandTile = (b: (typeof brands)[number]) => ({
+    value: b.id,
+    label: b.name,
+    icon: <BusinessMark id={b.id} name={b.name} logo={logos.get(b.id) ?? null} size="lg" />,
+  });
   const myRole = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const mine = members.find((m) => m.user_id === me.id);
   // Rights, not role names, decide what shows: a business's own role may hold members.manage.
@@ -79,6 +96,15 @@ export default async function Team({
     canManage && (role !== "owner" || myRole === "owner") && canGive(held, rights);
   // A manager limited to some brands changes only members limited to brands among theirs.
   const withinMyBrands = (ids: string[] | null) => myBrands === null || (ids !== null && ids.every((id) => myBrands.includes(id)));
+  // The member whose rights are open for change (?edit=), when this person may change them.
+  const editing = members.find(
+    (m) =>
+      m.id === query.edit &&
+      m.user_id !== me.id &&
+      m.status === "active" &&
+      canChange(m.role, memberRights(m)) &&
+      withinMyBrands(m.brand_ids),
+  );
 
   return (
     <>
@@ -125,48 +151,13 @@ export default async function Team({
                     {canManage ? (
                       <td className="px-4 py-2">
                         {self || !canChange(m.role, memberRights(m)) || !withinMyBrands(m.brand_ids) ? null : m.status === "active" ? (
-                          <div className="flex flex-col items-start gap-2">
-                            <Disclosure label="Change rights" openLabel="Close" keepMounted>
-                              <ActionForm
-                                action={changeAccess.bind(null, org, brand, m.id)}
-                                submitLabel="Save rights"
-                                variant="secondary"
-                                className="mt-2 flex min-w-64 flex-col gap-3"
-                              >
-                                <Field id={`role-${m.id}`} label="Role">
-                                  <Select id={`role-${m.id}`} name="role" defaultValue={roleChoice(m)}>
-                                    {roleOptions.map((r) => (
-                                      <option key={r.value} value={r.value}>
-                                        {r.label}
-                                      </option>
-                                    ))}
-                                  </Select>
-                                </Field>
-                                <Segmented
-                                  name="brands"
-                                  legend="Brands"
-                                  defaultValue={m.brand_ids === null ? "all" : "some"}
-                                  options={[
-                                    ...(myBrands === null ? [{ value: "all", label: "All brands" }] : []),
-                                    { value: "some", label: "Only these" },
-                                  ]}
-                                />
-                                <ChipChoice
-                                  name="brand_id"
-                                  legend="Brands they work on"
-                                  hideLegend
-                                  defaultValue={m.brand_ids ?? []}
-                                  options={invitable.map((b) => ({ value: b.id, label: b.name }))}
-                                />
-                              </ActionForm>
-                            </Disclosure>
-                            <ActionForm
-                              action={setMemberStatus.bind(null, org, brand, m.id, "revoked")}
-                              submitLabel="Remove"
-                              variant="danger"
-                              className="flex items-end"
-                            />
-                          </div>
+                          <Link
+                            href={`${base}?edit=${m.id}#change-rights`}
+                            className={buttonVariants({ variant: "secondary", size: "sm" })}
+                            aria-current={editing?.id === m.id ? "true" : undefined}
+                          >
+                            Change rights
+                          </Link>
                         ) : (
                           <ActionForm
                             action={setMemberStatus.bind(null, org, brand, m.id, "active")}
@@ -183,6 +174,64 @@ export default async function Team({
             </tbody>
           </table>
         </Card>
+
+        {editing ? (
+          <Card id="change-rights" role="region" aria-label={`Change rights for ${editing.email}`} className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-medium">Change rights for {editing.name ?? editing.email}</h2>
+                <p className="text-[13px] text-fg-muted">
+                  Now: {roleLabel(editing.role, editing.custom_role_name)} on {brandSummary(editing.brand_ids, brandName).toLowerCase()}.
+                </p>
+              </div>
+              <Link href={base} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Cancel
+              </Link>
+            </div>
+            <ActionForm
+              action={changeAccess.bind(null, org, brand, editing.id)}
+              submitLabel="Save rights"
+              className="flex flex-col gap-5"
+            >
+              <Field id="edit-role" label="Role" hint="See what each role can do on Roles and rights.">
+                <Select id="edit-role" name="role" defaultValue={roleChoice(editing)}>
+                  {roleOptions.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Segmented
+                name="brands"
+                legend="Which brands"
+                defaultValue={editing.brand_ids === null && myBrands === null ? "all" : "some"}
+                options={[
+                  ...(myBrands === null
+                    ? [{ value: "all", label: "All brands, including ones added later", icon: <Art name="globe" size={24} /> }]
+                    : []),
+                  { value: "some", label: "Only the brands ticked below", icon: <Art name="building" size={24} /> },
+                ]}
+              />
+              <OptionTiles
+                multiple
+                name="brand_id"
+                legend="Brands they work on"
+                defaultValue={editing.brand_ids ?? []}
+                options={invitable.map(brandTile)}
+              />
+            </ActionForm>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <p className="text-[13px] text-fg-muted">Removing them stops their access at once. You can restore them later.</p>
+              <ActionForm
+                action={setMemberStatus.bind(null, org, brand, editing.id, "revoked")}
+                submitLabel="Remove from team"
+                variant="danger-quiet"
+                className="flex"
+              />
+            </div>
+          </Card>
+        ) : null}
 
         <Card role="region" aria-label="Open invitations" className="flex flex-col gap-3">
           <h2 className="font-medium">Open invitations</h2>
@@ -268,11 +317,7 @@ export default async function Team({
                 name="brand_id"
                 legend="Brands to share"
                 hideLegend
-                options={invitable.map((b) => ({
-                  value: b.id,
-                  label: b.name,
-                  icon: <Art name="building" size={44} />,
-                }))}
+                options={invitable.map(brandTile)}
               />
             </ActionForm>
           </Card>

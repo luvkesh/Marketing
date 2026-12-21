@@ -104,6 +104,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Costs. What the AI cost you, by team, AI team member and task.",
   company:
     "This is Company profile. Who you are and how you sell, in your own words. Your AI team reads this before it plans or writes. Keep it current.",
+  languages:
+    "This is Languages and markets. The languages you write in, and the places you sell with their currency. Approved posts get a version for each, checked so no price or name changes by accident.",
   catalog:
     "This is Products. What you sell, with prices and costs. Your AI team uses this list to write about the right things.",
   audiences:

@@ -260,7 +260,11 @@ resource "aws_ecs_task_definition" "api" {
     image        = local.api_image
     essential    = true
     portMappings = [{ name = "api", containerPort = 8000, protocol = "tcp" }]
-    environment  = local.api_environment
+    # The own sign-in screens (sign_in_mode = "own"): the API also accepts WorkOS session
+    # tokens for this client. Only this container has the WorkOS key it needs.
+    environment = concat(local.api_environment, local.own_sign_in ? [
+      { name = "MOS_AUTH_SESSION_CLIENT_ID", value = var.oidc_client_id },
+    ] : [])
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
@@ -345,8 +349,13 @@ resource "aws_ecs_task_definition" "web" {
       { name = "MOS_SIGN_IN_PROVIDERS", value = var.sign_in_providers },
       # The API presigns path-style URLs on the regional S3 endpoint.
       { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
+      # hosted: WorkOS's sign-in page. own: the app's own screens on the WorkOS API.
+      { name = "MOS_SIGN_IN_MODE", value = local.own_sign_in ? "own" : "hosted" },
+      { name = "MOS_WORKOS_CLIENT_ID", value = local.own_sign_in ? var.oidc_client_id : "" },
     ]
-    secrets          = [{ name = "MOS_SESSION_SECRET", valueFrom = local.secret["session-secret"] }]
+    secrets = concat([{ name = "MOS_SESSION_SECRET", valueFrom = local.secret["session-secret"] }], local.own_sign_in ? [
+      { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
+    ] : [])
     logConfiguration = local.logs["web"]
   }])
 }

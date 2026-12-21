@@ -36,12 +36,24 @@ const NAMES: Record<string, string> = {
   simulated_zoho_crm: "Simulated Zoho CRM",
 };
 
-// Platforms whose brand tile has another name (lib/channel-brands.ts).
-const PLATFORM_BRAND: Record<string, string> = { ga4: "google_analytics", facebook_pages: "facebook" };
+/** Platform keys whose official logo (lib/channel-brands.ts) has another key. */
+const PLATFORM_LOGO: Record<string, string> = {
+  ga4: "google_analytics",
+  analytics: "google_analytics",
+  facebook_pages: "facebook",
+  meta_ads: "meta",
+  whatsapp_cloud: "whatsapp",
+  google_business: "google",
+};
 
-/** The brand tile for a platform: "ga4" → "google_analytics"; otherwise the platform itself. */
-export function platformBrand(platform: string): string {
-  return PLATFORM_BRAND[platform] ?? platform;
+/**
+ * The channel key of a platform's official logo, for ChannelLogo: "ga4" → "google_analytics",
+ * "simulated_whatsapp" → "whatsapp". A platform with no logo of its own (Amazon SES, Shopify)
+ * gives a key ChannelLogo draws nothing for; check with hasChannelLogo.
+ */
+export function platformLogo(platform: string): string {
+  const bare = platform.replace(/^simulated_/, "");
+  return PLATFORM_LOGO[bare] ?? bare;
 }
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

@@ -94,6 +94,7 @@ from mos.orchestration.activities import (
     SiteReadActivities,
     SpendCheckActivities,
     SyncActivities,
+    TranslationDraftActivities,
     WhatsAppBroadcastActivities,
     WhatsAppBroadcastCheckActivities,
     WhatsAppTemplateActivities,
@@ -149,6 +150,7 @@ from mos.orchestration.workflows import (
     SiteReadWorkflow,
     SpendCheckWorkflow,
     TaskGraphWorkflow,
+    TranslationDraftWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
     WhatsAppBroadcastWorkflow,
@@ -217,6 +219,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         note_edits = DraftNotesActivities(deps.maker)
+        translations = TranslationDraftActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         business = BusinessDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
@@ -264,6 +267,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
             DraftNotesWorkflow,
+            TranslationDraftWorkflow,
             ProfileDraftWorkflow,
             BusinessDraftWorkflow,
             PublishWorkflow,
@@ -340,6 +344,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             note_edits.prepare,
             note_edits.record,
             note_edits.fail,
+            translations.prepare,
+            translations.record,
+            translations.fail,
             triages.prepare,
             triages.record,
             triages.fail,

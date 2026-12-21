@@ -8,8 +8,8 @@ import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
   directlyConnectable,
-  platformBrand,
   platformLabel,
+  platformLogo,
   providerLabel,
   statusLabel,
   statusTone,
@@ -192,7 +192,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                 {withSignIn.map((c) => (
                   <li key={c.platform} className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <ChannelTile channel={platformBrand(c.platform)} size={24} />
+                      <ChannelTile channel={platformLogo(c.platform)} size={24} />
                       <span className="font-medium">{platformLabel(c.platform)}</span>
                       {c.sign_in && !c.connectable ? <Badge>Sign-in not set up</Badge> : null}
                     </div>
@@ -228,7 +228,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   return (
                     <li key={c.platform} className="flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <ChannelTile channel={platformBrand(c.platform)} size={24} />
+                        <ChannelTile channel={platformLogo(c.platform)} size={24} />
                         <span className="font-medium">{platformLabel(c.platform)}</span>
                       </div>
                       <a

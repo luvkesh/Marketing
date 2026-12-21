@@ -1586,6 +1586,12 @@
             "description": "Needed to reject, and to return someone else's version to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -1757,6 +1763,12 @@
             "title": "Mode",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -1824,6 +1836,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3101,6 +3119,12 @@
             "title": "Required Permission",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who asked for it, which is allowed only when nobody else on the team could approve it (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "description": "A pending approval past expires_at shows as expired; it can no longer be decided.",
             "enum": [
@@ -3112,6 +3136,12 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6691,6 +6721,12 @@
             "description": "Needed to reject, and to send someone else's version back to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -6878,6 +6914,12 @@
             "title": "Objective Id",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -6949,6 +6991,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -17809,6 +17857,47 @@
         "title": "DownloadOut",
         "type": "object"
       },
+      "DraftAskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "title": "DraftAskIn",
+        "type": "object"
+      },
       "DraftNoteIn": {
         "additionalProperties": false,
         "properties": {
@@ -23577,11 +23666,14 @@
                 "gu-IN",
                 "kn-IN",
                 "ml-IN",
-                "pa-IN"
+                "pa-IN",
+                "or-IN",
+                "as-IN",
+                "ur-IN"
               ],
               "type": "string"
             },
-            "maxItems": 10,
+            "maxItems": 13,
             "minItems": 1,
             "title": "Languages",
             "type": "array"
@@ -23597,7 +23689,10 @@
               "gu-IN",
               "kn-IN",
               "ml-IN",
-              "pa-IN"
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
             ],
             "title": "Main Language",
             "type": "string"
@@ -25226,6 +25321,7 @@
         "type": "object"
       },
       "MarketIn": {
+        "description": "A market: a country, optionally a region's name, the states and cities in it ads and\ncontent are for (``places``, ``mos.core.places``; none: the whole country), the\nlanguages its content is in (brand language codes, such as ta-IN) and its currency.",
         "properties": {
           "country": {
             "pattern": "^[A-Z]{2}$",
@@ -25246,6 +25342,15 @@
             },
             "maxItems": 50,
             "title": "Languages",
+            "type": "array"
+          },
+          "places": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Places",
             "type": "array"
           },
           "region": {
@@ -25298,6 +25403,15 @@
             },
             "maxItems": 50,
             "title": "Languages",
+            "type": "array"
+          },
+          "places": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Places",
             "type": "array"
           },
           "region": {
@@ -25421,6 +25535,12 @@
             ],
             "description": "Needed to reject, and to return someone else's version to draft.",
             "title": "Note"
+          },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -25598,6 +25718,12 @@
             "title": "Id",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -25665,6 +25791,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -48353,10 +48485,25 @@
               "gu-IN",
               "kn-IN",
               "ml-IN",
-              "pa-IN"
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
             ],
             "title": "Language",
             "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
           }
         },
         "required": [
@@ -48373,10 +48520,29 @@
             "title": "Adaptation Id",
             "type": "string"
           },
+          "author_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Execution Id"
+          },
           "author_user_id": {
-            "format": "uuid",
-            "title": "Author User Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author User Id"
           },
           "checks": {
             "additionalProperties": true,
@@ -48441,6 +48607,18 @@
             "title": "Language",
             "type": "string"
           },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -48454,18 +48632,146 @@
           "id",
           "adaptation_id",
           "language",
+          "market_id",
           "version",
           "status",
           "copy",
           "checks",
           "data_realm",
           "author_user_id",
+          "author_execution_id",
           "decided_by",
           "decided_at",
           "decision_note",
           "created_at"
         ],
         "title": "TranslationOut",
+        "type": "object"
+      },
+      "TranslationRunOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "result_translation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Translation Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "language",
+          "market_id",
+          "status",
+          "requested_by",
+          "result_translation_id",
+          "notes",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "TranslationRunOut",
+        "type": "object"
+      },
+      "TranslationRunsOut": {
+        "properties": {
+          "ai_can_draft": {
+            "title": "Ai Can Draft",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_can_draft",
+          "runs"
+        ],
+        "title": "TranslationRunsOut",
         "type": "object"
       },
       "TrendOpportunityIn": {
@@ -53817,6 +54123,12 @@
             ],
             "title": "Decision",
             "type": "string"
+          },
+          "self_approve": {
+            "default": false,
+            "description": "I asked for this myself and I'm the only one who can approve it. Only for approving your own request when nobody else on the team may decide it (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -59910,6 +60222,152 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts": {
+      "get": {
+        "description": "The asks on an adaptation, newest first.",
+        "operationId": "list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationRunsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Translation Drafts",
+        "tags": [
+          "languages"
+        ]
+      },
+      "post": {
+        "description": "Asks the AI to draft a version in one language, or for a market. Its text becomes a\nversion checked like any other, and a person approves it. 409 ``translator_unavailable``,\n``draft_in_progress`` and the errors of writing a version.",
+        "operationId": "ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftAskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Translation Draft",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
       "get": {
         "operationId": "list_translations_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_get",
@@ -59982,7 +60440,7 @@
         ]
       },
       "post": {
-        "description": "A new version in one language, checked as written. 409 ``adaptation_not_approved``;\n422 ``language_not_used``, ``main_language``.",
+        "description": "A new version in one language, or for a market (``market_id``: in its language, its\nprices in its currency), checked as written. 409 ``adaptation_not_approved``,\n``market_exited``; 422 ``language_not_used``, ``main_language``, ``market_language``.",
         "operationId": "write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post",
         "parameters": [
           {
@@ -60995,6 +61453,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
       "post": {
+        "description": "403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says\nwhether you may approve it yourself with ``self_approve``); 403\n``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.",
         "operationId": "decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post",
         "parameters": [
           {
@@ -79449,6 +79908,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/markets/{market_id}": {
       "delete": {
+        "description": "409 ``market_in_use`` when versions are written for it: set it to ``exited``.",
         "operationId": "delete_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__delete",
         "parameters": [
           {
@@ -79508,6 +79968,7 @@
         ]
       },
       "put": {
+        "description": "Change a market. Its currency, and a language versions were written in, stay while\nthose versions are there (409 ``market_in_use``): add a new market instead.",
         "operationId": "put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put",
         "parameters": [
           {

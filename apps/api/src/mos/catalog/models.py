@@ -44,7 +44,9 @@ class Market(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         brand_fk(),
         UniqueConstraint("brand_id", "country", "region"),
+        UniqueConstraint("organization_id", "brand_id", "id"),
         CheckConstraint("country ~ '^[A-Z]{2}$'", name="country_iso"),
+        CheckConstraint("cardinality(places) <= 50", name="places_count"),
         CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_iso"),
         CheckConstraint("status IN ('active', 'planned', 'paused', 'exited')", name="status"),
     )
@@ -53,6 +55,10 @@ class Market(IdMixin, TimestampMixin, Base):
     brand_id: Mapped[UUID] = mapped_column(index=True)
     country: Mapped[str] = mapped_column(String(2))
     region: Mapped[str] = mapped_column(String(100), default="")
+    # States and cities inside the country (``mos.core.places``); none: the whole country.
+    places: Mapped[list[str]] = mapped_column(ARRAY(String(100)), default=list)
+    # The brand languages its content is written in (``mos.languages.models.LANGUAGES``, for
+    # market versions); older rows may hold other words.
     languages: Mapped[list[str]] = mapped_column(ARRAY(String(16)), default=list)
     currency: Mapped[str] = mapped_column(String(3))
     status: Mapped[str] = mapped_column(String(20), default="active")

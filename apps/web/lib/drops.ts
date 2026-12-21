@@ -56,6 +56,23 @@ export function fixArt(key: string): ArtName {
   return FIX_ART[key] ?? "lightbulb";
 }
 
+/** The brand whose official logo a fix shows instead of its 3D icon (a WhatsApp broadcast). */
+export function fixBrand(key: string): string | null {
+  return key === "whatsapp" ? "whatsapp" : null;
+}
+
+/** Channel keys whose official logo (lib/channel-brands.ts) has another key. */
+const CHANNEL_LOGO: Readonly<Record<string, string>> = {
+  organic_search: "google",
+  google_business: "google",
+  meta_ads: "meta",
+};
+
+/** The key ChannelLogo draws a drop's channel with: "meta_ads" → "meta", "organic_search" → "google". */
+export function channelLogoKey(channel: string): string {
+  return CHANNEL_LOGO[channel] ?? channel;
+}
+
 const CHANNELS: Readonly<Record<string, string>> = {
   website: "Website",
   organic_search: "Google Search",

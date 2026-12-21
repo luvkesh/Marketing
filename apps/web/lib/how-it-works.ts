@@ -181,7 +181,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     key: "listing",
     name: "Google listing",
     channels: ["google_business"],
-    logo: { art: "building" },
+    logo: { brand: "google" },
     real: null,
     practice: PRACTICE,
     words: { plan: "Offers & hours", write: "Offer post", replies: "Review replies" },

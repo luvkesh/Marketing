@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
 import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -23,7 +24,6 @@ import {
   setLanguage,
 } from "./actions";
 
-const CODE_ART = { sms: "message-circle", whatsapp: "messages-square" } as const;
 
 /**
  * Preferences (localized, backlog 9.4.1): the person's theme and language, kept in this
@@ -134,7 +134,12 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
                 const set = secondStep?.methods.find((m) => m.method === channel);
                 return (
                   <li key={channel} className="flex items-start gap-4 py-4">
-                    <Art name={CODE_ART[channel]} size={40} />
+                    {/* WhatsApp's own logo; a text message is generic, so it keeps the speech bubble. */}
+                    {channel === "whatsapp" ? (
+                      <ChannelLogo channel="whatsapp" size={40} />
+                    ) : (
+                      <Art name="message-circle" size={40} />
+                    )}
                     <div className="flex flex-1 flex-col gap-2">
                       <h3 className="pt-2 text-sm font-medium">{t(`prefs.second_step.${channel}.title`)}</h3>
                       {set ? (

@@ -2,6 +2,7 @@ import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { SelfApproveForm } from "@/components/self-approve-form";
 import { api, data } from "@/lib/api";
 import {
   askedBy as askedByLabel,
@@ -12,6 +13,7 @@ import {
   outcomeText,
   ownRequest,
   OWN_REQUEST_NOTE,
+  SELF_APPROVED_LABEL,
   reasonText,
   STATUS_LABEL,
   STATUS_TONE,
@@ -107,7 +109,10 @@ export default async function ApprovalRequest({
             {a.decided_at ? (
               <>
                 <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
-                <dd>{when(a.decided_at)}</dd>
+                <dd className="flex flex-wrap items-center gap-2">
+                  {when(a.decided_at)}
+                  {a.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
+                </dd>
               </>
             ) : null}
             {a.outcome && outcome ? (
@@ -148,6 +153,8 @@ export default async function ApprovalRequest({
             <InlineAlert tone="info" title={`This request is ${STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : !canDecide ? (
             <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+          ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
+            <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
           ) : ownRequest(request, me.id) ? (
             <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
           ) : (

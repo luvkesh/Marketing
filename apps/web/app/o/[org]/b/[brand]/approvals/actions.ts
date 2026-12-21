@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { REJECT_REASON_NEEDED, tickedApprovals, TOGETHER_MAX } from "@/lib/approvals";
+import { REJECT_REASON_NEEDED, selfApproveTicked, tickedApprovals, TOGETHER_MAX } from "@/lib/approvals";
 import { type FormState, optional, problemState } from "@/lib/form";
 import { digestPayload } from "@/lib/scheduled-tasks";
 
@@ -23,7 +23,7 @@ export async function decideApproval(
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision", {
     params: { path: { org_id: org, brand_id: brand, approval_id: approval } },
-    body: { decision, comment },
+    body: { decision, comment, self_approve: decision === "approve" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));

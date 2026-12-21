@@ -1361,7 +1361,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Approval */
+        /**
+         * Decide Approval
+         * @description 403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+         *     whether you may approve it yourself with ``self_approve``); 403
+         *     ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.
+         */
         post: operations["decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post"];
         delete?: never;
         options?: never;
@@ -11803,6 +11808,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -11870,6 +11881,12 @@ export interface components {
              */
             mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -11889,6 +11906,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** AdaptationProductionIn */
         AdaptationProductionIn: {
@@ -12444,11 +12467,23 @@ export interface components {
             /** Required Permission */
             required_permission: string;
             /**
+             * Self Approved
+             * @description Approved by the person who asked for it, which is allowed only when nobody else on the team could approve it (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @description A pending approval past expires_at shows as expired; it can no longer be decided.
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+            /**
+             * You May Self Approve
+             * @description Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /**
          * ApprovalOutcomeOut
@@ -13884,6 +13919,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -13949,6 +13990,12 @@ export interface components {
              */
             objective_id: string;
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -13970,6 +14017,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** BriefPatch */
         BriefPatch: {
@@ -21180,6 +21233,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21243,6 +21302,12 @@ export interface components {
              */
             id: string;
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21262,6 +21327,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** MatchedOut */
         MatchedOut: {
@@ -32451,6 +32522,12 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
+            /**
+             * Self Approve
+             * @description I asked for this myself and I'm the only one who can approve it. Only for approving your own request when nobody else on the team may decide it (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
         };
         /** ReasonOut */
         mos__api__governance_routes__ReasonOut: {

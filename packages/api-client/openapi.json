@@ -1586,6 +1586,12 @@
             "description": "Needed to reject, and to return someone else's version to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -1757,6 +1763,12 @@
             "title": "Mode",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -1824,6 +1836,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3101,6 +3119,12 @@
             "title": "Required Permission",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who asked for it, which is allowed only when nobody else on the team could approve it (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "description": "A pending approval past expires_at shows as expired; it can no longer be decided.",
             "enum": [
@@ -3112,6 +3136,12 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6691,6 +6721,12 @@
             "description": "Needed to reject, and to send someone else's version back to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -6878,6 +6914,12 @@
             "title": "Objective Id",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -6949,6 +6991,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -25381,6 +25429,12 @@
             "description": "Needed to reject, and to return someone else's version to draft.",
             "title": "Note"
           },
+          "self_approve": {
+            "default": false,
+            "description": "I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -25557,6 +25611,12 @@
             "title": "Id",
             "type": "string"
           },
+          "self_approved": {
+            "default": false,
+            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "title": "Self Approved",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "draft",
@@ -25624,6 +25684,12 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "you_may_self_approve": {
+            "default": false,
+            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "title": "You May Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -53671,6 +53737,12 @@
             ],
             "title": "Decision",
             "type": "string"
+          },
+          "self_approve": {
+            "default": false,
+            "description": "I asked for this myself and I'm the only one who can approve it. Only for approving your own request when nobody else on the team may decide it (ADR-030); recorded as self-approved.",
+            "title": "Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -60849,6 +60921,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
       "post": {
+        "description": "403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says\nwhether you may approve it yourself with ``self_approve``); 403\n``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.",
         "operationId": "decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post",
         "parameters": [
           {

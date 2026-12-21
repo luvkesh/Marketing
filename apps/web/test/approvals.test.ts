@@ -128,3 +128,18 @@ describe("what became of an approved request", () => {
     expect(outcomeLink({ ...base, state: "done", platform_ref: "javascript:alert(1)" })).toBeNull();
   });
 });
+
+describe("approving your own request when nobody else can (ADR-030)", () => {
+  it("reads the tick only when it is given", async () => {
+    const { selfApproveTicked } = await import("@/lib/approvals");
+    const ticked = new FormData();
+    ticked.set("self_approve", "yes");
+    expect(selfApproveTicked(ticked)).toBe(true);
+    expect(selfApproveTicked(new FormData())).toBe(false);
+  });
+
+  it("explains the refusal when someone else can approve", () => {
+    const refused = problemState({ status: 403, code: "other_approver_exists", title: "Forbidden" });
+    expect(refused.error).toBe("Someone else on your team can approve this now, so they decide it.");
+  });
+});

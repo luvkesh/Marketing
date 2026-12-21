@@ -9,6 +9,7 @@ import type { components } from "@mos/api-client";
 
 import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
+import { selfApproveTicked } from "@/lib/approvals";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
 import { plainFieldNames } from "@/lib/studio";
@@ -83,7 +84,7 @@ export async function moveBrief(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}/status", {
     params: { path: { ...path(org, brand), brief_id: brief } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -151,7 +152,7 @@ export async function moveMaster(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
     params: { path: { ...path(org, brand), master_id: master } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -200,7 +201,7 @@ export async function moveAdaptation(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
     params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");

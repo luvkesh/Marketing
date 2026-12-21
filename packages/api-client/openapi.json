@@ -10308,7 +10308,7 @@
           },
           "parts": {
             "items": {
-              "$ref": "#/components/schemas/SeriesPartIn"
+              "$ref": "#/components/schemas/PostSeriesPartIn"
             },
             "maxItems": 4,
             "minItems": 1,
@@ -10344,7 +10344,7 @@
           },
           "series": {
             "items": {
-              "$ref": "#/components/schemas/mos__api__campaign_routes__SeriesOut"
+              "$ref": "#/components/schemas/PostSeriesOut"
             },
             "title": "Series",
             "type": "array"
@@ -21244,46 +21244,6 @@
         "title": "FollowOut",
         "type": "object"
       },
-      "FollowUpIn": {
-        "additionalProperties": false,
-        "properties": {
-          "kpi_key": {
-            "anyOf": [
-              {
-                "maxLength": 60,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Left out: the campaign's.",
-            "title": "Kpi Key"
-          },
-          "objective_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Left out: the campaign's.",
-            "title": "Objective Id"
-          },
-          "part": {
-            "$ref": "#/components/schemas/SeriesPartIn"
-          }
-        },
-        "required": [
-          "part"
-        ],
-        "title": "FollowUpIn",
-        "type": "object"
-      },
       "FollowUpOut": {
         "properties": {
           "action_request_id": {
@@ -31202,46 +31162,6 @@
         "title": "PagesIn",
         "type": "object"
       },
-      "PartPreviewOut": {
-        "properties": {
-          "left_out": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Left Out",
-            "type": "array"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "posts": {
-            "items": {
-              "$ref": "#/components/schemas/PostPreviewOut"
-            },
-            "title": "Posts",
-            "type": "array"
-          },
-          "story": {
-            "enum": [
-              "theme",
-              "build_up",
-              "explainer",
-              "before_events"
-            ],
-            "title": "Story",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "story",
-          "posts",
-          "left_out"
-        ],
-        "title": "PartPreviewOut",
-        "type": "object"
-      },
       "PauseIn": {
         "additionalProperties": false,
         "properties": {
@@ -33057,7 +32977,350 @@
         "title": "PostMetricsOut",
         "type": "object"
       },
-      "PostPreviewOut": {
+      "PostSeriesEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "examples": [
+              "Mumbai Indians vs Chennai"
+            ],
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "starts_at": {
+            "description": "Wall-clock start in the brand's time zone.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "starts_at"
+        ],
+        "title": "PostSeriesEventIn",
+        "type": "object"
+      },
+      "PostSeriesFollowUpIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kpi_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the campaign's.",
+            "title": "Kpi Key"
+          },
+          "objective_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the campaign's.",
+            "title": "Objective Id"
+          },
+          "part": {
+            "$ref": "#/components/schemas/PostSeriesPartIn"
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "title": "PostSeriesFollowUpIn",
+        "type": "object"
+      },
+      "PostSeriesOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "integer"
+          },
+          "post_count": {
+            "title": "Post Count",
+            "type": "integer"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPostOut"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "schedule": {
+            "additionalProperties": true,
+            "title": "Schedule",
+            "type": "object"
+          },
+          "schedule_kind": {
+            "enum": [
+              "daily",
+              "weekly",
+              "every_n_days",
+              "dates",
+              "events"
+            ],
+            "title": "Schedule Kind",
+            "type": "string"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          },
+          "theme": {
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "part",
+          "name",
+          "story",
+          "theme",
+          "notes",
+          "schedule_kind",
+          "schedule",
+          "channel",
+          "format",
+          "objective_id",
+          "kpi_key",
+          "post_count",
+          "data_realm",
+          "created_at",
+          "posts"
+        ],
+        "title": "PostSeriesOut",
+        "type": "object"
+      },
+      "PostSeriesPartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Format",
+            "type": "string"
+          },
+          "ideas": {
+            "description": "An idea for post 1, 2 \u2026; empty ones follow the story.",
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Ideas",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "description": "Left empty: Part 1, Part 2 \u2026",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/PostSeriesScheduleIn"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          },
+          "theme": {
+            "examples": [
+              "Foodie Friday"
+            ],
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "story",
+          "theme",
+          "schedule",
+          "channel",
+          "format"
+        ],
+        "title": "PostSeriesPartIn",
+        "type": "object"
+      },
+      "PostSeriesPartPreviewOut": {
+        "properties": {
+          "left_out": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPostPreviewOut"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "story": {
+            "enum": [
+              "theme",
+              "build_up",
+              "explainer",
+              "before_events"
+            ],
+            "title": "Story",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "story",
+          "posts",
+          "left_out"
+        ],
+        "title": "PostSeriesPartPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesPostOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "planned_at": {
+            "format": "date-time",
+            "title": "Planned At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "topic",
+          "planned_at",
+          "timezone",
+          "status",
+          "version"
+        ],
+        "title": "PostSeriesPostOut",
+        "type": "object"
+      },
+      "PostSeriesPostPreviewOut": {
         "properties": {
           "brief": {
             "title": "Brief",
@@ -33096,7 +33359,145 @@
           "brief",
           "event"
         ],
-        "title": "PostPreviewOut",
+        "title": "PostSeriesPostPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesPreviewOut": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesPartPreviewOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "post_count": {
+            "title": "Post Count",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "parts",
+          "post_count"
+        ],
+        "title": "PostSeriesPreviewOut",
+        "type": "object"
+      },
+      "PostSeriesScheduleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many posts.",
+            "title": "Count"
+          },
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Dates",
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Included.",
+            "title": "End Date"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/PostSeriesEventIn"
+            },
+            "maxItems": 60,
+            "title": "Events",
+            "type": "array"
+          },
+          "every": {
+            "default": 1,
+            "description": "weekly: every N weeks. every_n_days: every N days.",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Every",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "daily",
+              "weekly",
+              "every_n_days",
+              "dates",
+              "events"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lead_hours": {
+            "default": 3,
+            "description": "events: hours before each.",
+            "maximum": 72.0,
+            "minimum": 0.0,
+            "title": "Lead Hours",
+            "type": "integer"
+          },
+          "post_time": {
+            "default": "11:00:00",
+            "description": "Time of day of each post.",
+            "format": "time",
+            "title": "Post Time",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repeating schedules: the first day. Left out: the day after the series before it ends (or today).",
+            "title": "Start Date"
+          },
+          "weekdays": {
+            "description": "weekly: 0 = Monday \u2026 6 = Sunday.",
+            "items": {
+              "maximum": 6.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PostSeriesScheduleIn",
         "type": "object"
       },
       "PostedIn": {
@@ -43595,107 +43996,113 @@
         "title": "SeoSuggestionOut",
         "type": "object"
       },
-      "SeriesEventIn": {
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "examples": [
-              "Mumbai Indians vs Chennai"
-            ],
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "starts_at": {
-            "description": "Wall-clock start in the brand's time zone.",
-            "format": "date-time",
-            "title": "Starts At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "starts_at"
-        ],
-        "title": "SeriesEventIn",
-        "type": "object"
-      },
-      "SeriesPartIn": {
-        "additionalProperties": false,
+      "SeriesOut": {
+        "description": "A KPI per calendar bucket for a trend chart. Points are not stored; store one with\n``POST \u2026/measurement/calculations`` over its period to inspect its inputs.",
         "properties": {
           "channel": {
-            "maxLength": 30,
-            "minLength": 1,
-            "title": "Channel",
-            "type": "string"
-          },
-          "format": {
-            "maxLength": 30,
-            "minLength": 1,
-            "title": "Format",
-            "type": "string"
-          },
-          "ideas": {
-            "description": "An idea for post 1, 2 \u2026; empty ones follow the story.",
-            "items": {
-              "maxLength": 200,
-              "type": "string"
-            },
-            "maxItems": 60,
-            "title": "Ideas",
-            "type": "array"
-          },
-          "name": {
-            "default": "",
-            "description": "Left empty: Part 1, Part 2 \u2026",
-            "maxLength": 200,
-            "title": "Name",
-            "type": "string"
-          },
-          "notes": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Notes"
+            "title": "Channel"
           },
-          "schedule": {
-            "$ref": "#/components/schemas/SeriesScheduleIn"
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Id"
           },
-          "story": {
+          "granularity": {
             "enum": [
-              "theme",
-              "build_up",
-              "explainer",
-              "before_events"
+              "day",
+              "week",
+              "month"
             ],
-            "title": "Story",
+            "title": "Granularity",
             "type": "string"
           },
-          "theme": {
-            "examples": [
-              "Foodie Friday"
-            ],
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Theme",
+          "kpi": {
+            "title": "Kpi",
             "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "period_end": {
+            "description": "The last bucket's last day.",
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "description": "The first bucket's first day.",
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "source_ids": {
+            "description": "Sources whose observations the points used.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
-          "story",
-          "theme",
-          "schedule",
+          "kpi",
+          "version",
+          "unit",
+          "granularity",
+          "period_start",
+          "period_end",
+          "realm",
           "channel",
-          "format"
+          "data_source_id",
+          "points",
+          "source_ids",
+          "notes"
         ],
-        "title": "SeriesPartIn",
+        "title": "SeriesOut",
         "type": "object"
       },
       "SeriesPointOut": {
@@ -43732,189 +44139,6 @@
           "days_with_data"
         ],
         "title": "SeriesPointOut",
-        "type": "object"
-      },
-      "SeriesPostOut": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "number": {
-            "title": "Number",
-            "type": "integer"
-          },
-          "planned_at": {
-            "format": "date-time",
-            "title": "Planned At",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "timezone": {
-            "title": "Timezone",
-            "type": "string"
-          },
-          "topic": {
-            "title": "Topic",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "topic",
-          "planned_at",
-          "timezone",
-          "status",
-          "version"
-        ],
-        "title": "SeriesPostOut",
-        "type": "object"
-      },
-      "SeriesPreviewOut": {
-        "properties": {
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/PartPreviewOut"
-            },
-            "title": "Parts",
-            "type": "array"
-          },
-          "post_count": {
-            "title": "Post Count",
-            "type": "integer"
-          },
-          "timezone": {
-            "title": "Timezone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "timezone",
-          "parts",
-          "post_count"
-        ],
-        "title": "SeriesPreviewOut",
-        "type": "object"
-      },
-      "SeriesScheduleIn": {
-        "additionalProperties": false,
-        "properties": {
-          "count": {
-            "anyOf": [
-              {
-                "maximum": 60.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How many posts.",
-            "title": "Count"
-          },
-          "dates": {
-            "items": {
-              "format": "date",
-              "type": "string"
-            },
-            "maxItems": 60,
-            "title": "Dates",
-            "type": "array"
-          },
-          "end_date": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Included.",
-            "title": "End Date"
-          },
-          "events": {
-            "items": {
-              "$ref": "#/components/schemas/SeriesEventIn"
-            },
-            "maxItems": 60,
-            "title": "Events",
-            "type": "array"
-          },
-          "every": {
-            "default": 1,
-            "description": "weekly: every N weeks. every_n_days: every N days.",
-            "maximum": 60.0,
-            "minimum": 1.0,
-            "title": "Every",
-            "type": "integer"
-          },
-          "kind": {
-            "enum": [
-              "daily",
-              "weekly",
-              "every_n_days",
-              "dates",
-              "events"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "lead_hours": {
-            "default": 3,
-            "description": "events: hours before each.",
-            "maximum": 72.0,
-            "minimum": 0.0,
-            "title": "Lead Hours",
-            "type": "integer"
-          },
-          "post_time": {
-            "default": "11:00:00",
-            "description": "Time of day of each post.",
-            "format": "time",
-            "title": "Post Time",
-            "type": "string"
-          },
-          "start_date": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Repeating schedules: the first day. Left out: the day after the series before it ends (or today).",
-            "title": "Start Date"
-          },
-          "weekdays": {
-            "description": "weekly: 0 = Monday \u2026 6 = Sunday.",
-            "items": {
-              "maximum": 6.0,
-              "minimum": 0.0,
-              "type": "integer"
-            },
-            "maxItems": 7,
-            "title": "Weekdays",
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "title": "SeriesScheduleIn",
         "type": "object"
       },
       "SetAsideOut": {
@@ -53524,121 +53748,6 @@
         "title": "CampaignIn",
         "type": "object"
       },
-      "mos__api__campaign_routes__SeriesOut": {
-        "properties": {
-          "channel": {
-            "title": "Channel",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "data_realm": {
-            "title": "Data Realm",
-            "type": "string"
-          },
-          "format": {
-            "title": "Format",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "kpi_key": {
-            "title": "Kpi Key",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "objective_id": {
-            "format": "uuid",
-            "title": "Objective Id",
-            "type": "string"
-          },
-          "part": {
-            "title": "Part",
-            "type": "integer"
-          },
-          "post_count": {
-            "title": "Post Count",
-            "type": "integer"
-          },
-          "posts": {
-            "items": {
-              "$ref": "#/components/schemas/SeriesPostOut"
-            },
-            "title": "Posts",
-            "type": "array"
-          },
-          "schedule": {
-            "additionalProperties": true,
-            "title": "Schedule",
-            "type": "object"
-          },
-          "schedule_kind": {
-            "enum": [
-              "daily",
-              "weekly",
-              "every_n_days",
-              "dates",
-              "events"
-            ],
-            "title": "Schedule Kind",
-            "type": "string"
-          },
-          "story": {
-            "enum": [
-              "theme",
-              "build_up",
-              "explainer",
-              "before_events"
-            ],
-            "title": "Story",
-            "type": "string"
-          },
-          "theme": {
-            "title": "Theme",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "part",
-          "name",
-          "story",
-          "theme",
-          "notes",
-          "schedule_kind",
-          "schedule",
-          "channel",
-          "format",
-          "objective_id",
-          "kpi_key",
-          "post_count",
-          "data_realm",
-          "created_at",
-          "posts"
-        ],
-        "title": "SeriesOut",
-        "type": "object"
-      },
       "mos__api__community_routes__ReplyIn": {
         "additionalProperties": false,
         "properties": {
@@ -54629,115 +54738,6 @@
           "facts"
         ],
         "title": "CheckOut",
-        "type": "object"
-      },
-      "mos__api__measurement_routes__SeriesOut": {
-        "description": "A KPI per calendar bucket for a trend chart. Points are not stored; store one with\n``POST \u2026/measurement/calculations`` over its period to inspect its inputs.",
-        "properties": {
-          "channel": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Channel"
-          },
-          "data_source_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data Source Id"
-          },
-          "granularity": {
-            "enum": [
-              "day",
-              "week",
-              "month"
-            ],
-            "title": "Granularity",
-            "type": "string"
-          },
-          "kpi": {
-            "title": "Kpi",
-            "type": "string"
-          },
-          "notes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Notes",
-            "type": "array"
-          },
-          "period_end": {
-            "description": "The last bucket's last day.",
-            "format": "date",
-            "title": "Period End",
-            "type": "string"
-          },
-          "period_start": {
-            "description": "The first bucket's first day.",
-            "format": "date",
-            "title": "Period Start",
-            "type": "string"
-          },
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/SeriesPointOut"
-            },
-            "title": "Points",
-            "type": "array"
-          },
-          "realm": {
-            "enum": [
-              "live",
-              "demo",
-              "test"
-            ],
-            "title": "Realm",
-            "type": "string"
-          },
-          "source_ids": {
-            "description": "Sources whose observations the points used.",
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "title": "Source Ids",
-            "type": "array"
-          },
-          "unit": {
-            "title": "Unit",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "kpi",
-          "version",
-          "unit",
-          "granularity",
-          "period_start",
-          "period_end",
-          "realm",
-          "channel",
-          "data_source_id",
-          "points",
-          "source_ids",
-          "notes"
-        ],
-        "title": "SeriesOut",
         "type": "object"
       },
       "mos__api__objective_routes__TargetIn": {
@@ -66542,7 +66542,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SeriesPreviewOut"
+                  "$ref": "#/components/schemas/PostSeriesPreviewOut"
                 }
               }
             },
@@ -66990,7 +66990,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/mos__api__campaign_routes__SeriesOut"
+                    "$ref": "#/components/schemas/PostSeriesOut"
                   },
                   "title": "Response List Campaign Series Api V1 Orgs  Org Id  Brands  Brand Id  Campaigns  Campaign Id  Series Get",
                   "type": "array"
@@ -67059,7 +67059,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FollowUpIn"
+                "$ref": "#/components/schemas/PostSeriesFollowUpIn"
               }
             }
           },
@@ -67137,7 +67137,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FollowUpIn"
+                "$ref": "#/components/schemas/PostSeriesFollowUpIn"
               }
             }
           },
@@ -67148,7 +67148,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SeriesPreviewOut"
+                  "$ref": "#/components/schemas/PostSeriesPreviewOut"
                 }
               }
             },
@@ -81949,7 +81949,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mos__api__measurement_routes__SeriesOut"
+                  "$ref": "#/components/schemas/SeriesOut"
                 }
               }
             },

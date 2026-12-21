@@ -60,7 +60,7 @@ KLING_3_STD: Final = "kling-video/v3.0/std"
 VIDEO_MODELS: Final = (KLING_3_STD,)
 ASPECT_RATIOS: Final = frozenset({"16:9", "9:16", "1:1"})
 MAX_PROMPT: Final = 2_500
-# The price table's price per second (media_prices.v5.yaml); a higher estimate is refused.
+# The price table's price per second (media_prices.v5.yaml and later); a higher estimate is refused.
 PRICE_PER_SECOND: Final = {KLING_3_STD: Decimal("0.112")}
 TIMEOUT: Final = httpx.Timeout(60.0, connect=10.0)
 DOWNLOAD_TIMEOUT: Final = httpx.Timeout(300.0, connect=10.0)

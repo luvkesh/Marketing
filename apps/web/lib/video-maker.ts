@@ -114,6 +114,7 @@ export function storyboardFrom(form: FormData): Storyboard {
       presenter: on(form, `scene${i}_presenter`),
       use_product_picture: on(form, `scene${i}_product`),
       logo_in_scene: on(form, `scene${i}_logo`),
+      voice: optional(form, `scene${i}_voice`),
     });
   }
   const palette = get(form, "palette")
@@ -142,6 +143,7 @@ export function storyboardFrom(form: FormData): Storyboard {
       presenter: on(form, "hook_presenter"),
       use_product_picture: on(form, "hook_product"),
       logo_in_scene: on(form, "hook_logo"),
+      voice: optional(form, "hook_voice"),
     },
     scenes,
     ending: {
@@ -153,8 +155,20 @@ export function storyboardFrom(form: FormData): Storyboard {
       use_product_picture: false,
       logo_in_scene: false,
       logo_reveal: !on(form, "ending_no_logo"),
+      voice: optional(form, "ending_voice"),
+    },
+    narration: {
+      language: get(form, "language") || "en-IN",
+      voice: optional(form, "voice"),
+      gender: null,
     },
   };
+}
+
+/** A voice as a choice: its name and the languages it speaks. */
+export function voiceLabel(voice: VideoOptions["voices"][number], languages: VideoOptions["languages"]): string {
+  const names = voice.languages.map((id) => languages.find((l) => l.id === id)?.label ?? id);
+  return `${voice.name} (${voice.gender === "female" ? "woman" : "man"}; ${names.join(", ")})`;
 }
 
 /** The sizes ticked on the form, in a fixed order. */
@@ -197,6 +211,7 @@ export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
       logo_in_scene: false,
       logo_reveal: true,
     },
+    narration: { language: "en-IN", voice: null, gender: null },
   };
 }
 

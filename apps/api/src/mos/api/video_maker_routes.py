@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
-from mos.creative import assets, video_maker, video_plan
+from mos.creative import assets, video_maker, video_plan, voices
 from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video maker"])
@@ -55,6 +55,17 @@ class VideoFontOut(VideoChoiceOut):
     serif: bool
 
 
+class VideoVoiceOut(BaseModel):
+    id: str
+    name: str
+    gender: Literal["female", "male"]
+    languages: list[str]
+
+
+class VideoLanguageOut(VideoChoiceOut):
+    voices: list[str] = Field(description="The voices that speak it.")
+
+
 class VideoOptionsOut(BaseModel):
     formats: list[VideoFormatOut]
     paces: list[VideoPaceOut]
@@ -68,11 +79,15 @@ class VideoOptionsOut(BaseModel):
     tier: str | None = Field(description="The brand's tier from its brand card, when set.")
     starting_cues: video_plan.Cues = Field(description="A starting look for the brand's tier.")
     consent_text: str
+    voice_overs: bool = Field(description="Whether voice lines can be read aloud here.")
+    languages: list[VideoLanguageOut]
+    voices: list[VideoVoiceOut]
 
 
 @router.get("/video-maker/options", response_model=VideoOptionsOut)
-async def options(s: Read, maker: Maker) -> VideoOptionsOut:
-    """What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves."""
+async def options(s: Read, maker: Maker, media: Media) -> VideoOptionsOut:
+    """What a plan may use: sizes, paces, looks, typefaces, hooks, camera moves, and the
+    languages and voices of voice-overs."""
     async with tenant_session(s.ctx, maker) as session:
         tier = await video_maker.brand_tier(session, s.brand_id)
     return VideoOptionsOut(
@@ -112,6 +127,15 @@ async def options(s: Read, maker: Maker) -> VideoOptionsOut:
         tier=tier,
         starting_cues=video_plan.defaults_for_tier(tier),
         consent_text=video_maker.CONSENT_TEXT,
+        voice_overs=bool(media is not None and media.speech_routes),
+        languages=[
+            VideoLanguageOut(id=k, label=v, voices=[x.id for x in voices.for_language(k)])
+            for k, v in voices.LANGUAGES.items()
+        ],
+        voices=[
+            VideoVoiceOut(id=v.id, name=v.name, gender=v.gender, languages=list(v.languages))
+            for v in voices.VOICES
+        ],
     )
 
 
@@ -241,7 +265,9 @@ class VideoProjectOut(BaseModel):
     product_version_id: UUID | None
     music_version_id: UUID | None
     make_count: int
-    cost_nanos: int = Field(description="What its clips and start pictures cost so far.")
+    cost_nanos: int = Field(
+        description="What its clips, start pictures and voice-overs cost so far."
+    )
     error_kind: str | None
     error_detail: str | None
     created_at: datetime
@@ -251,10 +277,14 @@ class VideoProjectOut(BaseModel):
     seconds: float = Field(description="What the shots add up to.")
     shots: int = Field(description="Shots that get a clip of their own.")
     estimate_nanos: int | None = Field(
-        description="What making the clips and start pictures is expected to cost (a clip "
-        "made already costs nothing again); none without a video provider."
+        description="What making the clips, start pictures and voice-overs is expected to "
+        "cost (a clip made already costs nothing again); none without a video provider."
     )
     currency: str | None
+    voice: str | None = Field(
+        description="Who reads the voice lines: the plan's voice, else one the brand has not "
+        "used lately. None when no shot has a voice line."
+    )
 
 
 class VideoProjectSummaryOut(BaseModel):
@@ -296,6 +326,7 @@ async def _out(session: Any, media: Any, row: VideoProject) -> VideoProjectOut:
         shots=found.shots,
         estimate_nanos=found.estimate_nanos,
         currency=found.currency,
+        voice=found.voice,
     )
 
 

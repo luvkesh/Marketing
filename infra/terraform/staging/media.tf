@@ -85,6 +85,20 @@ resource "aws_s3_bucket_lifecycle_configuration" "media_videos" {
 }
 
 data "aws_iam_policy_document" "media" {
+  # Video voice-overs (ADR-037): Amazon Polly generative voices, called in
+  # MOS_MEDIA_SPEECH_REGION (default ap-southeast-1). No lexicons are used, so there is no
+  # resource to name: "*", limited to that region.
+  statement {
+    sid       = "PollyVoices"
+    effect    = "Allow"
+    actions   = ["polly:SynthesizeSpeech"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = ["ap-southeast-1"]
+    }
+  }
   statement {
     sid       = "StabilityImages"
     effect    = "Allow"

@@ -32,6 +32,8 @@ from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.creative import read_aloud, voices
+
 Pace = Literal["slow", "comfortable", "fast"]
 Inception = Literal["direct", "indirect"]
 Look = Literal["minimal", "clean", "bold"]
@@ -238,6 +240,15 @@ class Ending(_Strict):
     voice: str | None = Field(default=None, max_length=300)
 
 
+class Narration(_Strict):
+    """Who speaks the shots' ``voice`` lines and in what language. ``voice`` left out gets
+    a voice the brand has not used lately (``mos.creative.voices.pick``)."""
+
+    language: str = Field(default="en-IN", max_length=10)
+    voice: str | None = Field(default=None, max_length=40)
+    gender: voices.Gender | None = None
+
+
 class Storyboard(_Strict):
     idea: str = Field(
         min_length=3, max_length=200, description="What the viewer should believe or feel after."
@@ -249,6 +260,7 @@ class Storyboard(_Strict):
     hook: Hook
     scenes: list[Scene] = Field(min_length=1, max_length=12)
     ending: Ending
+    narration: Narration = Field(default_factory=Narration)
     why: str | None = Field(
         default=None, max_length=600, description="The director's note on the choices."
     )
@@ -419,6 +431,47 @@ def _monotony(board: Storyboard, add: Callable[..., None]) -> None:
         )
 
 
+def spoken_lines(board: Storyboard) -> list[tuple[str, str]]:
+    """(where, line) for every shot with a voice line, in order."""
+    return [(shot.where, shot.voice) for shot in shots(board) if shot.voice]
+
+
+def _narration(board: Storyboard, add: Callable[..., None]) -> None:
+    spoken = spoken_lines(board)
+    if not spoken:
+        return
+    n = board.narration
+    if n.language not in voices.LANGUAGES:
+        add(
+            "language_not_offered",
+            "block",
+            f"Voice-overs are made in {', '.join(voices.LANGUAGES.values())}.",
+        )
+        return
+    if n.voice is not None and not voices.offered(n.voice, n.language):
+        add(
+            "voice_not_offered",
+            "block",
+            f"{n.voice} does not speak {voices.LANGUAGES[n.language]}. Choose another voice.",
+        )
+    if n.gender is not None and not voices.for_language(n.language, n.gender):
+        add(
+            "voice_not_offered",
+            "advice",
+            f"No {n.gender} voice speaks {voices.LANGUAGES[n.language]}; another is used.",
+        )
+    # A word a voice can say two ways ("read", "live", "lead") may come out wrong.
+    for where, line in spoken:
+        for found in read_aloud.found([line]):
+            add(
+                "said_two_ways",
+                "advice",
+                f"The voice may say this word the other way: {found}. Reword it if the "
+                "sentence does not make the meaning clear.",
+                where,
+            )
+
+
 def check(
     board: Storyboard,
     *,
@@ -522,7 +575,8 @@ def check(
 
         if shot.voice:
             spoken = len(words(shot.voice))
-            most = max(2, math.floor(shot.seconds * SPEAK_WPS))
+            speed = SPEAK_WPS * voices.RATE[board.pace] / 100
+            most = max(2, math.floor(shot.seconds * speed))
             if spoken > most:
                 add(
                     "voice_too_long",
@@ -539,6 +593,7 @@ def check(
                 shot.where,
             )
 
+    _narration(board, add)
     _monotony(board, add)
     if board.ending.logo_reveal and not has_logo:
         add(

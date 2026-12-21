@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: Comments are conversations, hi: कमेंट बातचीत हैं }
           points:
-            - { en: "Every comment is a person", hi: "हर कमेंट के पीछे एक इंसान है" }
-            - { en: "Others read your replies too", hi: "आपके जवाब दूसरे भी पढ़ते हैं" }
-            - { en: "A quick answer feels like care", hi: "जल्दी जवाब परवाह जैसा लगता है" }
-            - { en: "One public answer helps many", hi: "एक सार्वजनिक जवाब कई लोगों के काम आता है" }
+            - { en: "Every comment is a person", hi: "हर कमेंट के पीछे एक इंसान है", line: 0 }
+            - { en: "Others read your replies too", hi: "आपके जवाब दूसरे भी पढ़ते हैं", line: 1 }
+            - { en: "A quick answer feels like care", hi: "जल्दी जवाब परवाह जैसा लगता है", line: 1 }
+            - { en: "One public answer helps many", hi: "एक सार्वजनिक जवाब कई लोगों के काम आता है", line: 1 }
           icon: message-circle
         say:
           - en: Every comment and message is a person who chose to talk to you. Answer them, and a quick scroll becomes a relationship.
@@ -42,11 +42,11 @@ chapters:
         card:
           title: { en: A good reply, hi: एक अच्छा जवाब }
           points:
-            - { en: "Fast: the same day, sooner if you can", hi: "जल्दी: उसी दिन, हो सके तो पहले" }
-            - { en: "Use their name", hi: "उनका नाम लीजिए" }
-            - { en: "Answer the question they asked", hi: "उसी सवाल का जवाब दें जो पूछा गया" }
-            - { en: "Add one next step", hi: "एक अगला कदम बताइए" }
-            - { en: "Sound like a person, not a robot", hi: "इंसान जैसे लगिए, रोबोट जैसे नहीं" }
+            - { en: "Fast: the same day, sooner if you can", hi: "जल्दी: उसी दिन, हो सके तो पहले", line: 0 }
+            - { en: "Use their name", hi: "उनका नाम लीजिए", line: 0 }
+            - { en: "Answer the question they asked", hi: "उसी सवाल का जवाब दें जो पूछा गया", line: 0 }
+            - { en: "Add one next step", hi: "एक अगला कदम बताइए", line: 0 }
+            - { en: "Sound like a person, not a robot", hi: "इंसान जैसे लगिए, रोबोट जैसे नहीं", line: 0 }
           icon: message-quote
         say:
           - en: A good reply is fast, personal and useful. Use their name, answer the question they actually asked, and add one next step.
@@ -58,9 +58,9 @@ chapters:
         card:
           title: { en: "In public or in private?", hi: "सबके सामने या प्राइवेट में?" }
           points:
-            - { en: "Public: general questions and thanks", hi: "सबके सामने: आम सवाल और शुक्रिया" }
-            - { en: "Private: bookings, numbers, money", hi: "प्राइवेट: बुकिंग, नंबर, पैसे" }
-            - { en: "Never ask for payment details in public", hi: "सबके सामने कभी पेमेंट की जानकारी न माँगें" }
+            - { en: "Public: general questions and thanks", hi: "सबके सामने: आम सवाल और शुक्रिया", line: 0 }
+            - { en: "Private: bookings, numbers, money", hi: "प्राइवेट: बुकिंग, नंबर, पैसे", line: 1 }
+            - { en: "Never ask for payment details in public", hi: "सबके सामने कभी पेमेंट की जानकारी न माँगें", line: 1 }
           icon: key
         say:
           - en: Some answers belong in public, and some do not. General questions and thank yous can stay in the comments, where others learn from them.
@@ -72,10 +72,10 @@ chapters:
         card:
           title: { en: When it goes wrong, hi: जब कुछ गड़बड़ हो }
           points:
-            - { en: "Thank them, then say sorry plainly", hi: "शुक्रिया कहें, फिर साफ़ माफ़ी माँगें" }
-            - { en: "Move the details to a private chat", hi: "बाकी बात प्राइवेट चैट में" }
-            - { en: "Never argue in public", hi: "सबके सामने कभी बहस नहीं" }
-            - { en: "Refunds, legal, safety: a person answers", hi: "रिफ़ंड, कानूनी, सुरक्षा: इंसान जवाब दे" }
+            - { en: "Thank them, then say sorry plainly", hi: "शुक्रिया कहें, फिर साफ़ माफ़ी माँगें", line: 0 }
+            - { en: "Move the details to a private chat", hi: "बाकी बात प्राइवेट चैट में", line: 0 }
+            - { en: "Never argue in public", hi: "सबके सामने कभी बहस नहीं", line: 1 }
+            - { en: "Refunds, legal, safety: a person answers", hi: "रिफ़ंड, कानूनी, सुरक्षा: इंसान जवाब दे", line: 1 }
           icon: shield-check
         say:
           - en: A complaint is a chance, not a threat. Thank them, say sorry plainly, and move the details to a private chat.
@@ -91,10 +91,10 @@ chapters:
         card:
           title: { en: Build a community, hi: कम्युनिटी बनाइए }
           points:
-            - { en: "Ask questions in your posts", hi: "अपनी पोस्ट में सवाल पूछिए" }
-            - { en: "Reply to replies, keep it going", hi: "जवाबों का जवाब दें, बात चलती रहे" }
-            - { en: "Share customer photos, with credit", hi: "ग्राहकों की फ़ोटो, नाम के साथ शेयर करें" }
-            - { en: "Thank your regulars by name", hi: "अपने पुराने ग्राहकों को नाम से धन्यवाद" }
+            - { en: "Ask questions in your posts", hi: "अपनी पोस्ट में सवाल पूछिए", line: 0 }
+            - { en: "Reply to replies, keep it going", hi: "जवाबों का जवाब दें, बात चलती रहे", line: 0 }
+            - { en: "Share customer photos, with credit", hi: "ग्राहकों की फ़ोटो, नाम के साथ शेयर करें", line: 1 }
+            - { en: "Thank your regulars by name", hi: "अपने पुराने ग्राहकों को नाम से धन्यवाद", line: 1 }
           icon: users
         say:
           - en: A community grows when people talk to you, and to each other. Ask questions in your posts, and when someone answers, answer back.
@@ -108,10 +108,10 @@ chapters:
         card:
           title: { en: Common mistakes, hi: आम गलतियाँ }
           points:
-            - { en: "The same copied reply for everyone", hi: "सबके लिए एक ही कॉपी किया जवाब" }
-            - { en: "Deleting fair criticism", hi: "जायज़ आलोचना मिटा देना" }
-            - { en: "Letting messages wait for days", hi: "मैसेज को कई दिन तक रुकने देना" }
-            - { en: "Thanking praise, skipping questions", hi: "तारीफ़ का जवाब, सवालों को छोड़ना" }
+            - { en: "The same copied reply for everyone", hi: "सबके लिए एक ही कॉपी किया जवाब", line: 0 }
+            - { en: "Deleting fair criticism", hi: "जायज़ आलोचना मिटा देना", line: 0 }
+            - { en: "Letting messages wait for days", hi: "मैसेज को कई दिन तक रुकने देना", line: 0 }
+            - { en: "Thanking praise, skipping questions", hi: "तारीफ़ का जवाब, सवालों को छोड़ना", line: 1 }
           icon: flame
         say:
           - en: And the mistakes? The same copied reply for everyone, deleting fair criticism, and letting messages wait for days.
@@ -127,10 +127,10 @@ chapters:
         card:
           title: { en: Your daily routine, hi: आपका रोज़ का रूटीन }
           points:
-            - { en: "Morning and evening: clear the inbox", hi: "सुबह और शाम: इनबॉक्स ख़ाली करें" }
-            - { en: "Urgent and unhappy people first", hi: "पहले ज़रूरी और नाराज़ लोग" }
-            - { en: "Turn good questions into posts", hi: "अच्छे सवालों को पोस्ट बनाइए" }
-            - { en: "Friday: what did people ask most?", hi: "शुक्रवार: लोगों ने सबसे ज़्यादा क्या पूछा?" }
+            - { en: "Morning and evening: clear the inbox", hi: "सुबह और शाम: इनबॉक्स ख़ाली करें", line: 0 }
+            - { en: "Urgent and unhappy people first", hi: "पहले ज़रूरी और नाराज़ लोग", line: 0 }
+            - { en: "Turn good questions into posts", hi: "अच्छे सवालों को पोस्ट बनाइए", line: 2 }
+            - { en: "Friday: what did people ask most?", hi: "शुक्रवार: लोगों ने सबसे ज़्यादा क्या पूछा?", line: 2 }
           icon: alarm-clock
         say:
           - en: Here is a routine that works. Clear your inbox in the morning and again in the evening, with the urgent and the unhappy first.

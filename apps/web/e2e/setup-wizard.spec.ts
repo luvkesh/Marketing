@@ -5,6 +5,7 @@ test("a new business is walked through setup and its answers are saved", async (
   const page = await (await browser.newContext()).newPage();
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(`owner-setup-${run}@example.test`);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/o");

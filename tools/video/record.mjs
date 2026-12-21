@@ -197,9 +197,10 @@ async function main() {
     as: async (email) => {
       if (people[email]) return people[email];
       const p = await newPage();
-      await p.goto("/");
-      await p.getByRole("link", { name: "Sign in" }).first().click();
-      await p.getByLabel("Email").fill(email);
+      // Straight to sign-in: a local or CI stack sends /auth/login on to the dev sign-in (the
+      // landing page's "Sign in" opens a pop-up instead).
+      await p.goto("/auth/login");
+      await p.getByLabel("Email", { exact: true }).fill(email);
       await p.getByRole("button", { name: "Sign in" }).click();
       await p.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
       people[email] = p;

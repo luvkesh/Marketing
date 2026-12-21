@@ -41,10 +41,10 @@ chapters:
         card:
           title: { en: Share what you know, hi: जो जानते हैं वह शेयर करें }
           points:
-            - { en: A lesson learnt this week, hi: इस हफ़्ते सीखी एक बात }
-            - { en: The answer to a customer's question, hi: किसी ग्राहक के सवाल का जवाब }
-            - { en: A day behind the scenes, hi: पर्दे के पीछे का एक दिन }
-            - { en: Thanks to a colleague or partner, hi: किसी साथी या पार्टनर का शुक्रिया }
+            - { en: A lesson learnt this week, hi: इस हफ़्ते सीखी एक बात, line: 0 }
+            - { en: The answer to a customer's question, hi: किसी ग्राहक के सवाल का जवाब, line: 0 }
+            - { en: A day behind the scenes, hi: पर्दे के पीछे का एक दिन, line: 1 }
+            - { en: Thanks to a colleague or partner, hi: किसी साथी या पार्टनर का शुक्रिया, line: 1 }
           icon: message-quote
         say:
           - en: The easiest posts come from everyday work. What did you learn this week? Which question did a customer ask you today?
@@ -58,10 +58,10 @@ chapters:
         card:
           title: { en: How a good post reads, hi: अच्छी पोस्ट कैसी होती है }
           points:
-            - { en: A first line that makes people stop, hi: पहली लाइन जो लोगों को रोक ले }
-            - { en: "One idea, in short paragraphs", hi: "एक बात, छोटे पैराग्राफ़ में" }
-            - { en: Written in your own words, hi: अपने शब्दों में लिखी हुई }
-            - { en: "End with a question, not a sales pitch", hi: "आख़िर में सवाल, सेल्स की बात नहीं" }
+            - { en: A first line that makes people stop, hi: पहली लाइन जो लोगों को रोक ले, line: 0 }
+            - { en: "One idea, in short paragraphs", hi: "एक बात, छोटे पैराग्राफ़ में", line: 1 }
+            - { en: Written in your own words, hi: अपने शब्दों में लिखी हुई, line: 1 }
+            - { en: "End with a question, not a sales pitch", hi: "आख़िर में सवाल, सेल्स की बात नहीं", line: 1 }
           icon: notebook-pen
         say:
           - en: People see the first line or two before they decide to read on, so make that line count.
@@ -79,10 +79,10 @@ chapters:
         card:
           title: { en: Keep it real, hi: इसे असली रखें }
           points:
-            - { en: "Sharing is a choice, never a rule", hi: "शेयर करना मर्ज़ी है, नियम नहीं" }
-            - { en: No copy-paste text for everyone, hi: सबके लिए एक जैसा कॉपी-पेस्ट नहीं }
-            - { en: Say clearly where you work, hi: साफ़ बताएँ कि आप कहाँ काम करते हैं }
-            - { en: Never share customer details, hi: ग्राहकों की जानकारी कभी शेयर न करें }
+            - { en: "Sharing is a choice, never a rule", hi: "शेयर करना मर्ज़ी है, नियम नहीं", line: 1 }
+            - { en: No copy-paste text for everyone, hi: सबके लिए एक जैसा कॉपी-पेस्ट नहीं, line: 1 }
+            - { en: Say clearly where you work, hi: साफ़ बताएँ कि आप कहाँ काम करते हैं, line: 2 }
+            - { en: Never share customer details, hi: ग्राहकों की जानकारी कभी शेयर न करें, line: 2 }
           icon: shield-check
         say:
           - en: The fastest way to lose trust is ten people posting the same words on the same day. Readers notice, and it feels like an advert.
@@ -96,10 +96,10 @@ chapters:
         card:
           title: { en: Common mistakes, hi: आम गलतियाँ }
           points:
-            - { en: Every post ends with a price, hi: हर पोस्ट के आख़िर में दाम }
-            - { en: Bragging instead of helping, hi: मदद की जगह शेखी }
-            - { en: Posting and vanishing, hi: पोस्ट करके गायब हो जाना }
-            - { en: Pushing people who would rather not, hi: न चाहने वालों पर दबाव डालना }
+            - { en: Every post ends with a price, hi: हर पोस्ट के आख़िर में दाम, line: 0 }
+            - { en: Bragging instead of helping, hi: मदद की जगह शेखी, line: 0 }
+            - { en: Posting and vanishing, hi: पोस्ट करके गायब हो जाना, line: 0 }
+            - { en: Pushing people who would rather not, hi: न चाहने वालों पर दबाव डालना, line: 0 }
           icon: circle-pause
         say:
           - en: Watch out for a few habits. If every post ends with a price, people stop reading. Helping someone always lands better than showing off.
@@ -117,10 +117,10 @@ chapters:
         card:
           title: { en: Fifteen minutes a week, hi: हफ़्ते में पंद्रह मिनट }
           points:
-            - { en: Collect one story from the team, hi: टीम से एक कहानी इकट्ठा करें }
-            - { en: The founder posts once a week, hi: फ़ाउंडर हफ़्ते में एक बार पोस्ट करें }
-            - { en: Comment on colleagues' posts, hi: साथियों की पोस्ट पर कमेंट करें }
-            - { en: Reply to every comment you get, hi: मिले हर कमेंट का जवाब दें }
+            - { en: Collect one story from the team, hi: टीम से एक कहानी इकट्ठा करें, line: 0 }
+            - { en: The founder posts once a week, hi: फ़ाउंडर हफ़्ते में एक बार पोस्ट करें, line: 0 }
+            - { en: Comment on colleagues' posts, hi: साथियों की पोस्ट पर कमेंट करें, line: 1 }
+            - { en: Reply to every comment you get, hi: मिले हर कमेंट का जवाब दें, line: 1 }
           icon: alarm-clock
         say:
           - en: Here is a routine that fits a busy week. Collect one story from the team, and let the founder post once a week.

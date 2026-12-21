@@ -41,9 +41,9 @@ chapters:
         card:
           title: { en: "Three words, and what they are not", hi: "तीन शब्द, और वे क्या नहीं हैं" }
           points:
-            - { en: "Warm, but never over the top", hi: "अपनापन, पर कभी ज़रूरत से ज़्यादा नहीं" }
-            - { en: "Clear, never full of jargon", hi: "साफ़, कभी भारी-भरकम शब्दों वाला नहीं" }
-            - { en: "Expert, but never showing off", hi: "जानकार, पर कभी दिखावा नहीं" }
+            - { en: "Warm, but never over the top", hi: "अपनापन, पर कभी ज़रूरत से ज़्यादा नहीं", line: 1 }
+            - { en: "Clear, never full of jargon", hi: "साफ़, कभी भारी-भरकम शब्दों वाला नहीं", line: 1 }
+            - { en: "Expert, but never showing off", hi: "जानकार, पर कभी दिखावा नहीं", line: 1 }
           icon: sparkles
         say:
           - en: Start by picking three words for how you want to sound. Then write down what each word does not mean, because that is where it gets useful.
@@ -55,10 +55,10 @@ chapters:
         card:
           title: { en: "Two short lists", hi: "दो छोटी लिस्ट" }
           points:
-            - { en: "Words you like to use", hi: "वे शब्द जो आपको पसंद हैं" }
-            - { en: "Words you never use", hi: "वे शब्द जो आप कभी नहीं बोलते" }
-            - { en: "Your names for your products", hi: "अपने प्रोडक्ट के अपने नाम" }
-            - { en: "How you ask people to act", hi: "आप लोगों से कदम उठाने को कैसे कहते हैं" }
+            - { en: "Words you like to use", hi: "वे शब्द जो आपको पसंद हैं", line: 0 }
+            - { en: "Words you never use", hi: "वे शब्द जो आप कभी नहीं बोलते", line: 0 }
+            - { en: "Your names for your products", hi: "अपने प्रोडक्ट के अपने नाम", line: 0 }
+            - { en: "How you ask people to act", hi: "आप लोगों से कदम उठाने को कैसे कहते हैं", line: 2 }
           icon: list-checks
         say:
           - en: Next, make two short lists. The words you like to use, such as your own names for your packages, and the words you never use.
@@ -90,9 +90,9 @@ chapters:
         card:
           title: { en: "One person, different rooms", hi: "एक इंसान, अलग-अलग जगहें" }
           points:
-            - { en: "A chat reply: short and kind", hi: "चैट का जवाब: छोटा और विनम्र" }
-            - { en: "An email: a little longer", hi: "ईमेल: थोड़ा लंबा" }
-            - { en: "A post: lighter and more visual", hi: "पोस्ट: हल्की और तस्वीरों वाली" }
+            - { en: "A chat reply: short and kind", hi: "चैट का जवाब: छोटा और विनम्र", line: 1 }
+            - { en: "An email: a little longer", hi: "ईमेल: थोड़ा लंबा", line: 1 }
+            - { en: "A post: lighter and more visual", hi: "पोस्ट: हल्की और तस्वीरों वाली", line: 1 }
           icon: messages-square
         say:
           - en: Keeping one voice does not mean writing the same way everywhere. You speak differently at a wedding and in a meeting, but you are still you.
@@ -104,9 +104,9 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "Copying a famous brand's voice", hi: "किसी मशहूर ब्रांड की आवाज़ की नकल" }
-            - { en: "A different voice on each channel", hi: "हर चैनल पर अलग आवाज़" }
-            - { en: "Rules nobody has written down", hi: "ऐसे नियम जो किसी ने लिखे ही नहीं" }
+            - { en: "Copying a famous brand's voice", hi: "किसी मशहूर ब्रांड की आवाज़ की नकल", line: 0 }
+            - { en: "A different voice on each channel", hi: "हर चैनल पर अलग आवाज़", line: 0 }
+            - { en: "Rules nobody has written down", hi: "ऐसे नियम जो किसी ने लिखे ही नहीं", line: 1 }
           icon: flame
         say:
           - en: A common mistake is borrowing the voice of a famous brand. It rarely fits, and customers can tell.
@@ -118,9 +118,9 @@ chapters:
         card:
           title: { en: "A weekly voice check", hi: "हफ़्ते की वॉइस जाँच" }
           points:
-            - { en: "Read three of this week's posts aloud", hi: "इस हफ़्ते की तीन पोस्ट ज़ोर से पढ़ें" }
-            - { en: "Do they sound like one person?", hi: "क्या वे एक ही इंसान जैसी लगती हैं?" }
-            - { en: "Fix one thing in your lists", hi: "अपनी लिस्ट में एक चीज़ सुधारें" }
+            - { en: "Read three of this week's posts aloud", hi: "इस हफ़्ते की तीन पोस्ट ज़ोर से पढ़ें", line: 0 }
+            - { en: "Do they sound like one person?", hi: "क्या वे एक ही इंसान जैसी लगती हैं?", line: 0 }
+            - { en: "Fix one thing in your lists", hi: "अपनी लिस्ट में एक चीज़ सुधारें", line: 1 }
           icon: calendar
         say:
           - en: Once a week, read three of your posts aloud. Do they sound like the same person wrote them?

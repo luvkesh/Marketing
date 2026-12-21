@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: "One customer, many places", hi: "एक ग्राहक, कई जगहें" }
           points:
-            - { en: Sees a Reel on Instagram, hi: इंस्टाग्राम पर एक रील देखती है }
-            - { en: Searches your name on Google, hi: गूगल पर आपका नाम खोजती है }
-            - { en: Opens your email a week later, hi: एक हफ़्ते बाद आपका ईमेल खोलती है }
-            - { en: Books the holiday, hi: छुट्टी बुक कर लेती है }
+            - { en: Sees a Reel on Instagram, hi: इंस्टाग्राम पर एक रील देखती है, line: 0 }
+            - { en: Searches your name on Google, hi: गूगल पर आपका नाम खोजती है, line: 0 }
+            - { en: Opens your email a week later, hi: एक हफ़्ते बाद आपका ईमेल खोलती है, line: 1 }
+            - { en: Books the holiday, hi: छुट्टी बुक कर लेती है, line: 1 }
           icon: users
         say:
           - en: Picture one customer. She sees your Reel on Instagram, and a few days later she searches your name on Google.
@@ -42,10 +42,10 @@ chapters:
         card:
           title: { en: Tag every link you share, hi: हर शेयर किए लिंक पर टैग लगाएँ }
           points:
-            - { en: "utm_source: where, like instagram", hi: "utm_source: कहाँ से, जैसे instagram" }
-            - { en: "utm_medium: what kind, like email", hi: "utm_medium: किस तरह, जैसे email" }
-            - { en: "utm_campaign: which push, like diwali", hi: "utm_campaign: कौन सा अभियान, जैसे diwali" }
-            - { en: "Always lower case, always the same", hi: "हमेशा छोटे अक्षर, हमेशा एक जैसे" }
+            - { en: "utm_source: where, like instagram", hi: "utm_source: कहाँ से, जैसे instagram", line: 1 }
+            - { en: "utm_medium: what kind, like email", hi: "utm_medium: किस तरह, जैसे email", line: 1 }
+            - { en: "utm_campaign: which push, like diwali", hi: "utm_campaign: कौन सा अभियान, जैसे diwali", line: 1 }
+            - { en: "Always lower case, always the same", hi: "हमेशा छोटे अक्षर, हमेशा एक जैसे", line: 2 }
           icon: search
         say:
           - en: The first step is tracked links. You add a few short tags to the end of a link, so your analytics knows where each visit came from.
@@ -60,10 +60,10 @@ chapters:
         card:
           title: { en: Where to use tracked links, hi: ट्रैक होने वाले लिंक कहाँ लगाएँ }
           points:
-            - { en: The link in your Instagram bio, hi: इंस्टाग्राम बायो का लिंक }
-            - { en: Every email you send, hi: हर ईमेल जो आप भेजते हैं }
-            - { en: Links you share on WhatsApp, hi: व्हाट्सऐप पर भेजे गए लिंक }
-            - { en: A QR code on a poster, hi: पोस्टर पर लगा क्यू आर कोड }
+            - { en: The link in your Instagram bio, hi: इंस्टाग्राम बायो का लिंक, line: 0 }
+            - { en: Every email you send, hi: हर ईमेल जो आप भेजते हैं, line: 0 }
+            - { en: Links you share on WhatsApp, hi: व्हाट्सऐप पर भेजे गए लिंक, line: 0 }
+            - { en: A QR code on a poster, hi: पोस्टर पर लगा क्यू आर कोड, line: 1 }
           icon: plug
         say:
           - en: Put a tracked link wherever you share your site. Your Instagram bio, each email, and the links you send on WhatsApp.
@@ -97,9 +97,9 @@ chapters:
         card:
           title: { en: Which rule to look at, hi: कौन सा नियम देखें }
           points:
-            - { en: "First visit: who finds new people", hi: "पहली विज़िट: नए लोग कौन लाता है" }
-            - { en: "Last visit: who closes the sale", hi: "आख़िरी विज़िट: बिक्री कौन पक्की करता है" }
-            - { en: Check both before cutting a channel, hi: चैनल बंद करने से पहले दोनों देखें }
+            - { en: "First visit: who finds new people", hi: "पहली विज़िट: नए लोग कौन लाता है", line: 0 }
+            - { en: "Last visit: who closes the sale", hi: "आख़िरी विज़िट: बिक्री कौन पक्की करता है", line: 0 }
+            - { en: Check both before cutting a channel, hi: चैनल बंद करने से पहले दोनों देखें, line: 1 }
           icon: compass
         say:
           - en: So which rule should you use? Look at both. First visit shows who finds you new customers, and last visit shows who closes.
@@ -111,10 +111,10 @@ chapters:
         card:
           title: { en: What it cannot tell you, hi: यह क्या नहीं बता सकता }
           points:
-            - { en: A friend's tip leaves no link, hi: दोस्त की सलाह का कोई लिंक नहीं होता }
-            - { en: Seeing a post is not a visit, hi: पोस्ट देखना विज़िट नहीं है }
-            - { en: Each ad platform counts its own way, hi: हर विज्ञापन प्लेटफ़ॉर्म अपने तरीके से गिनता है }
-            - { en: Count each sale once, hi: हर बिक्री एक ही बार गिनें }
+            - { en: A friend's tip leaves no link, hi: दोस्त की सलाह का कोई लिंक नहीं होता, line: 0 }
+            - { en: Seeing a post is not a visit, hi: पोस्ट देखना विज़िट नहीं है, line: 0 }
+            - { en: Each ad platform counts its own way, hi: हर विज्ञापन प्लेटफ़ॉर्म अपने तरीके से गिनता है, line: 1 }
+            - { en: Count each sale once, hi: हर बिक्री एक ही बार गिनें, line: 2 }
           icon: lightbulb
         say:
           - en: Attribution only sees tracked visits. A friend's advice, a phone call, or a Reel someone watched and never tapped leave no trace.

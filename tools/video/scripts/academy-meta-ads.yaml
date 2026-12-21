@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: "Ads for people who scroll", hi: "स्क्रॉल करने वालों के लिए विज्ञापन" }
           points:
-            - { en: "Facebook, Instagram and more", hi: "Facebook, Instagram और भी" }
-            - { en: "Nobody is searching for you yet", hi: "अभी कोई आपको खोज नहीं रहा" }
-            - { en: "You earn attention in a moment", hi: "ध्यान एक पल में कमाना है" }
-            - { en: "Great for showing, not just telling", hi: "बताने से ज़्यादा दिखाने के लिए बढ़िया" }
+            - { en: "Facebook, Instagram and more", hi: "Facebook, Instagram और भी", line: 0 }
+            - { en: "Nobody is searching for you yet", hi: "अभी कोई आपको खोज नहीं रहा", line: 0 }
+            - { en: "You earn attention in a moment", hi: "ध्यान एक पल में कमाना है", line: 1 }
+            - { en: "Great for showing, not just telling", hi: "बताने से ज़्यादा दिखाने के लिए बढ़िया", line: 2 }
           icon: smartphone
         say:
           - en: Meta ads run on Facebook, Instagram and Meta's other apps. Unlike Google, nobody there is searching for you. They're scrolling through friends, Reels and news.
@@ -42,10 +42,10 @@ chapters:
         card:
           title: { en: "Who sees your ad", hi: "आपका विज्ञापन कौन देखेगा" }
           points:
-            - { en: "Broad: let Meta find the people", hi: "Broad: लोगों को Meta ढूँढे" }
-            - { en: "Places and languages as a start", hi: "शुरुआत जगह और भाषा से" }
-            - { en: "Custom: people who know you", hi: "Custom: जो आपको जानते हैं" }
-            - { en: "Lookalike: people like your customers", hi: "Lookalike: आपके ग्राहकों जैसे लोग" }
+            - { en: "Broad: let Meta find the people", hi: "Broad: लोगों को Meta ढूँढे", line: 0 }
+            - { en: "Places and languages as a start", hi: "शुरुआत जगह और भाषा से", line: 0 }
+            - { en: "Custom: people who know you", hi: "Custom: जो आपको जानते हैं", line: 1 }
+            - { en: "Lookalike: people like your customers", hi: "Lookalike: आपके ग्राहकों जैसे लोग", line: 1 }
           icon: users
         say:
           - en: Meta can show your ad to a very wide audience, and its system learns who responds. Many advertisers now start broad, with a place and a language, and let it find the people.
@@ -61,11 +61,11 @@ chapters:
         card:
           title: { en: "Creative that stops the thumb", hi: "अंगूठा रोक दे ऐसा क्रिएटिव" }
           points:
-            - { en: "Strongest picture in the first second", hi: "पहले सेकंड में सबसे दमदार तस्वीर" }
-            - { en: "Made for a phone, upright", hi: "फ़ोन के लिए, खड़ा फ़्रेम" }
-            - { en: "Words on screen, sound optional", hi: "स्क्रीन पर शब्द, आवाज़ ज़रूरी नहीं" }
-            - { en: "One message and one offer", hi: "एक बात और एक ऑफ़र" }
-            - { en: "Try a few versions", hi: "कुछ अलग वर्शन आज़माएँ" }
+            - { en: "Strongest picture in the first second", hi: "पहले सेकंड में सबसे दमदार तस्वीर", line: 0 }
+            - { en: "Made for a phone, upright", hi: "फ़ोन के लिए, खड़ा फ़्रेम", line: 1 }
+            - { en: "Words on screen, sound optional", hi: "स्क्रीन पर शब्द, आवाज़ ज़रूरी नहीं", line: 1 }
+            - { en: "One message and one offer", hi: "एक बात और एक ऑफ़र", line: 1 }
+            - { en: "Try a few versions", hi: "कुछ अलग वर्शन आज़माएँ", line: 2 }
           icon: clapperboard
         say:
           - en: On Meta, the creative does most of the work. The first second decides whether someone stops, so open with your strongest picture or moment.
@@ -83,10 +83,10 @@ chapters:
         card:
           title: { en: "When to stop an ad", hi: "विज्ञापन कब बंद करें" }
           points:
-            - { en: "Let a new ad learn before judging", hi: "परखने से पहले नए विज्ञापन को सीखने दें" }
-            - { en: "Big edits restart the learning", hi: "बड़े बदलाव से सीखना फिर शुरू" }
-            - { en: "Judge cost per lead, not likes", hi: "लाइक नहीं, हर लीड की लागत देखें" }
-            - { en: "Seen too often? Refresh it", hi: "बार-बार दिख रहा है? नया बनाएँ" }
+            - { en: "Let a new ad learn before judging", hi: "परखने से पहले नए विज्ञापन को सीखने दें", line: 0 }
+            - { en: "Big edits restart the learning", hi: "बड़े बदलाव से सीखना फिर शुरू", line: 0 }
+            - { en: "Judge cost per lead, not likes", hi: "लाइक नहीं, हर लीड की लागत देखें", line: 1 }
+            - { en: "Seen too often? Refresh it", hi: "बार-बार दिख रहा है? नया बनाएँ", line: 2 }
           icon: circle-pause
         say:
           - en: When an ad is new, Meta goes through a learning phase, and a big edit starts that learning again. So give it a few days before you judge it.
@@ -100,10 +100,10 @@ chapters:
         card:
           title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
           points:
-            - { en: "Check the cost per lead of each ad", hi: "हर विज्ञापन की प्रति लीड लागत देखें" }
-            - { en: "Pause the weakest one", hi: "सबसे कमज़ोर को रोकें" }
-            - { en: "Add one fresh creative", hi: "एक नया क्रिएटिव जोड़ें" }
-            - { en: "Read and answer the comments", hi: "कमेंट पढ़ें और जवाब दें" }
+            - { en: "Check the cost per lead of each ad", hi: "हर विज्ञापन की प्रति लीड लागत देखें", line: 0 }
+            - { en: "Pause the weakest one", hi: "सबसे कमज़ोर को रोकें", line: 0 }
+            - { en: "Add one fresh creative", hi: "एक नया क्रिएटिव जोड़ें", line: 0 }
+            - { en: "Read and answer the comments", hi: "कमेंट पढ़ें और जवाब दें", line: 1 }
           icon: list-checks
         say:
           - en: Once a week, check the cost per lead of each ad, pause the weakest one, and add one fresh creative.

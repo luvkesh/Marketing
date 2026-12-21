@@ -30,6 +30,19 @@ export MOS_TWO_STEP_PROVIDER="${MOS_TWO_STEP_PROVIDER:-local}"
 export MOS_SECOND_STEP_SMS="${MOS_SECOND_STEP_SMS:-local}"
 export MOS_SECOND_STEP_WHATSAPP="${MOS_SECOND_STEP_WHATSAPP:-local}"
 export MOS_SECOND_STEP_LOCAL_CODE_FILE="${MOS_SECOND_STEP_LOCAL_CODE_FILE:-$LOGS/second-step-codes.txt}"
+# The sign-in page's buttons and company sign-in, as the e2e tests set them (locally every
+# button leads to the dev sign-in, which recordings use through /auth/login).
+export MOS_SIGN_IN_PROVIDERS="${MOS_SIGN_IN_PROVIDERS:-google,apple,microsoft}"
+export MOS_COMPANY_SIGN_IN_PROVIDER="${MOS_COMPANY_SIGN_IN_PROVIDER:-local}"
+export MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS="${MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS:-[\"sso.example.test\"]}"
+export MOS_STOCK_TWIN="${MOS_STOCK_TWIN:-true}"
+# The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin; every code is
+# 123456, the QR's key is JBSWY3DPEHPK3PXP). A video that films the own sign-in screens runs
+# the stack with MOS_SIGN_IN_MODE=own; the default stays the dev sign-in.
+export MOS_AUTH_SESSION_CLIENT_ID="${MOS_AUTH_SESSION_CLIENT_ID:-client_E2E}"
+export MOS_WORKOS_CLIENT_ID="${MOS_WORKOS_CLIENT_ID:-client_E2E}"
+export MOS_WORKOS_API_KEY="${MOS_WORKOS_API_KEY:-sk_test_e2e}"
+export MOS_WORKOS_API_URL="${MOS_WORKOS_API_URL:-http://localhost:8020}"
 # Recording only: the stand-in picture provider returns these files instead of colour blocks.
 export MOS_MEDIA_FAKE_SAMPLES="${MOS_MEDIA_FAKE_SAMPLES:-$ROOT/tools/video/fixtures/assets/generated}"
 
@@ -50,6 +63,9 @@ case "${1:-start}" in
     wait_for http://localhost:9000/ moto
     uv run python -m mos.cli storage-bootstrap > "$LOGS/storage.log" 2>&1
     uv run python -m mos.cli plans-sync --actor video > "$LOGS/plans.log" 2>&1
+    uv run uvicorn mos.iam.workos_twin:app --port 8020 > "$LOGS/workos.log" 2>&1 &
+    echo $! > "$LOGS/workos.pid"
+    wait_for http://localhost:8020/sso/jwks/client_E2E "WorkOS twin"
     uv run uvicorn mos.main:app --port 8000 > "$LOGS/api.log" 2>&1 &
     echo $! > "$LOGS/api.pid"
     wait_for http://localhost:8000/healthz API
@@ -60,7 +76,7 @@ case "${1:-start}" in
     echo "app is up: http://localhost:3000"
     ;;
   stop)
-    for name in web api moto; do
+    for name in web api workos moto; do
       if [ -f "$LOGS/$name.pid" ]; then kill "$(cat "$LOGS/$name.pid")" 2>/dev/null || true; rm -f "$LOGS/$name.pid"; fi
     done
     ;;

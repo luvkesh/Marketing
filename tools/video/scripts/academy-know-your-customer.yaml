@@ -57,11 +57,11 @@ chapters:
         card:
           title: { en: "Add the details that matter", hi: "ज़रूरी बातें जोड़ें" }
           points:
-            - { en: "Where they live, which language", hi: "वे कहाँ रहते हैं, कौन-सी भाषा बोलते हैं" }
-            - { en: "What they need to get done", hi: "उन्हें क्या काम पूरा करना है" }
-            - { en: "The problems in their way", hi: "उनके रास्ते की मुश्किलें" }
-            - { en: "Where they spend their time", hi: "वे अपना समय कहाँ बिताते हैं" }
-            - { en: "How much price matters", hi: "कीमत उनके लिए कितनी मायने रखती है" }
+            - { en: "Where they live, which language", hi: "वे कहाँ रहते हैं, कौन-सी भाषा बोलते हैं", line: 0 }
+            - { en: "What they need to get done", hi: "उन्हें क्या काम पूरा करना है", line: 0 }
+            - { en: "The problems in their way", hi: "उनके रास्ते की मुश्किलें", line: 0 }
+            - { en: "Where they spend their time", hi: "वे अपना समय कहाँ बिताते हैं", line: 0 }
+            - { en: "How much price matters", hi: "कीमत उनके लिए कितनी मायने रखती है", line: 1 }
           icon: contact
         say:
           - en: Then add the details that change how you talk to them. Where they live, which language they prefer, and where they spend their time online.
@@ -73,10 +73,10 @@ chapters:
         card:
           title: { en: "What stops people buying", hi: "लोगों को खरीदने से क्या रोकता है" }
           points:
-            - { en: "Not sure it is worth the price", hi: "पक्का नहीं कि कीमत सही है" }
-            - { en: "Worried about hidden costs", hi: "छिपे हुए खर्चों की चिंता" }
-            - { en: "Do not know you well enough yet", hi: "अभी आपको अच्छी तरह नहीं जानते" }
-            - { en: "The timing is not right", hi: "अभी सही समय नहीं है" }
+            - { en: "Not sure it is worth the price", hi: "पक्का नहीं कि कीमत सही है", line: 0 }
+            - { en: "Worried about hidden costs", hi: "छिपे हुए खर्चों की चिंता", line: 1 }
+            - { en: "Do not know you well enough yet", hi: "अभी आपको अच्छी तरह नहीं जानते", line: 1 }
+            - { en: "The timing is not right", hi: "अभी सही समय नहीं है", line: 2 }
           icon: hourglass
         say:
           - en: The part people skip most often is what stops a customer. Yet that is where your best posts come from.
@@ -94,10 +94,10 @@ chapters:
         card:
           title: { en: "Where to find the answers", hi: "जवाब कहाँ मिलेंगे" }
           points:
-            - { en: "Ask a few recent customers", hi: "हाल के कुछ ग्राहकों से पूछें" }
-            - { en: "Read your reviews and comments", hi: "अपने रिव्यू और कमेंट पढ़ें" }
-            - { en: "Note the questions in chats", hi: "चैट में आए सवाल नोट करें" }
-            - { en: "Ask what nearly stopped them", hi: "पूछें कि किस बात पर वे लगभग रुक गए थे" }
+            - { en: "Ask a few recent customers", hi: "हाल के कुछ ग्राहकों से पूछें", line: 0 }
+            - { en: "Read your reviews and comments", hi: "अपने रिव्यू और कमेंट पढ़ें", line: 1 }
+            - { en: "Note the questions in chats", hi: "चैट में आए सवाल नोट करें", line: 1 }
+            - { en: "Ask what nearly stopped them", hi: "पूछें कि किस बात पर वे लगभग रुक गए थे", line: 1 }
           icon: search
         say:
           - en: You don't need a research agency for this. Ask a few recent customers why they chose you, and what nearly made them go somewhere else.
@@ -109,10 +109,10 @@ chapters:
         card:
           title: { en: "Mistakes to avoid", hi: "इन गलतियों से बचें" }
           points:
-            - { en: "Guessing instead of asking", hi: "पूछने की जगह अंदाज़ा लगाना" }
-            - { en: "One group for everybody", hi: "सबके लिए एक ही समूह" }
-            - { en: "Using sensitive personal details", hi: "निजी और संवेदनशील बातों का इस्तेमाल" }
-            - { en: "Never updating the picture", hi: "तस्वीर को कभी अपडेट न करना" }
+            - { en: "Guessing instead of asking", hi: "पूछने की जगह अंदाज़ा लगाना", line: 0 }
+            - { en: "One group for everybody", hi: "सबके लिए एक ही समूह", line: 0 }
+            - { en: "Using sensitive personal details", hi: "निजी और संवेदनशील बातों का इस्तेमाल", line: 1 }
+            - { en: "Never updating the picture", hi: "तस्वीर को कभी अपडेट न करना", line: 1 }
           icon: shield-check
         say:
           - en: Avoid one giant group that includes everybody. Two or three clear groups are plenty to start with.

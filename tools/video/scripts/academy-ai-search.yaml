@@ -37,9 +37,9 @@ chapters:
         card:
           title: { en: It's still good SEO, hi: यह अब भी अच्छा SEO ही है }
           points:
-            - { en: Google's AI answers use its usual search, hi: Google के AI जवाब उसी के सर्च पर टिके हैं }
-            - { en: No special file or code needed, hi: कोई ख़ास फ़ाइल या कोड ज़रूरी नहीं }
-            - { en: Pages must be open to search crawlers, hi: पेज सर्च क्रॉलर के लिए खुले हों }
+            - { en: Google's AI answers use its usual search, hi: Google के AI जवाब उसी के सर्च पर टिके हैं, line: 0 }
+            - { en: No special file or code needed, hi: कोई ख़ास फ़ाइल या कोड ज़रूरी नहीं, line: 0 }
+            - { en: Pages must be open to search crawlers, hi: पेज सर्च क्रॉलर के लिए खुले हों, line: 1 }
           icon: search
         say:
           - en: Here's the good news. Google says its AI answers are built on its normal search systems, so the same good practice applies. You don't need a special file or new code for them.
@@ -55,10 +55,10 @@ chapters:
         card:
           title: { en: Clear and factual, hi: साफ़ और तथ्य वाले }
           points:
-            - { en: Say the answer plainly and early, hi: जवाब सीधा और पहले कहिए }
-            - { en: "Exact details: prices, dates, places", hi: "सटीक ब्योरा: दाम, तारीख़, जगह" }
-            - { en: Clear headings for each question, hi: हर सवाल की साफ़ हेडिंग }
-            - { en: Facts kept up to date, hi: ताज़ा रखी गई जानकारी }
+            - { en: Say the answer plainly and early, hi: जवाब सीधा और पहले कहिए, line: 0 }
+            - { en: "Exact details: prices, dates, places", hi: "सटीक ब्योरा: दाम, तारीख़, जगह", line: 1 }
+            - { en: Clear headings for each question, hi: हर सवाल की साफ़ हेडिंग, line: 1 }
+            - { en: Facts kept up to date, hi: ताज़ा रखी गई जानकारी, line: 1 }
           icon: lightbulb
         say:
           - en: AI tools look for a clear statement they can rely on. So say the answer plainly, near the top, in a full sentence.
@@ -72,10 +72,10 @@ chapters:
         card:
           title: { en: Say what only you can, hi: वह कहिए जो सिर्फ़ आप कह सकते हैं }
           points:
-            - { en: Your own experience and photos, hi: अपना अनुभव और अपनी फ़ोटो }
-            - { en: "Who you are, where, how to reach you", hi: "आप कौन हैं, कहाँ हैं, कैसे मिलें" }
-            - { en: A complete Google Business Profile, hi: पूरी भरी Google Business Profile }
-            - { en: Honest mentions you have earned, hi: सच में कमाया गया ज़िक्र }
+            - { en: Your own experience and photos, hi: अपना अनुभव और अपनी फ़ोटो, line: 0 }
+            - { en: "Who you are, where, how to reach you", hi: "आप कौन हैं, कहाँ हैं, कैसे मिलें", line: 1 }
+            - { en: A complete Google Business Profile, hi: पूरी भरी Google Business Profile, line: 1 }
+            - { en: Honest mentions you have earned, hi: सच में कमाया गया ज़िक्र, line: 1 }
           icon: badge-check
         say:
           - en: Google's guidance asks for original, first-hand content, things that go beyond what everyone already knows. Tell people what you've seen on the ground.
@@ -91,10 +91,10 @@ chapters:
         card:
           title: { en: What to skip, hi: क्या न करें }
           points:
-            - { en: Hundreds of pages for every phrasing, hi: हर तरह के सवाल के लिए सैकड़ों पेज }
-            - { en: Rewriting everything "for AI", hi: सब कुछ "AI के लिए" दोबारा लिखना }
-            - { en: Fake or paid mentions, hi: नक़ली या पैसे देकर करवाया ज़िक्र }
-            - { en: Expecting a promise of placement, hi: जगह मिलने की गारंटी मानना }
+            - { en: Hundreds of pages for every phrasing, hi: हर तरह के सवाल के लिए सैकड़ों पेज, line: 0 }
+            - { en: Rewriting everything "for AI", hi: सब कुछ "AI के लिए" दोबारा लिखना, line: 0 }
+            - { en: Fake or paid mentions, hi: नक़ली या पैसे देकर करवाया ज़िक्र, line: 1 }
+            - { en: Expecting a promise of placement, hi: जगह मिलने की गारंटी मानना, line: 1 }
           icon: flame
         say:
           - en: Don't make hundreds of pages for every way a question can be asked. Google treats that as spam, and it says rewriting everything for AI isn't needed.

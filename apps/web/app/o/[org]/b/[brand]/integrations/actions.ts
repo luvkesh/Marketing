@@ -64,6 +64,31 @@ export async function connectFromSignIn(
   return { ok: `${platformLabel(result.data.platform)} account "${result.data.display_name}" ${verb}.` };
 }
 
+/**
+ * Connects an account with what the person pasted from the platform's own settings (a
+ * Mastodon access token, a Discord webhook link). The API checks it with the platform and
+ * seals it; it is never sent back or shown again.
+ */
+export async function connectWithToken(
+  org: string,
+  brand: string,
+  platform: string,
+  keys: string[],
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const fields = Object.fromEntries(keys.map((key) => [key, text(form, key)]));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/tokens", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { platform, fields },
+  });
+  revalidatePath(base(org, brand));
+  if (result.error) return problemState(result.error);
+  const verb = result.response.status === 201 ? "connected" : "was already connected";
+  return { ok: `${platformLabel(result.data.platform)} account "${result.data.display_name}" ${verb}.` };
+}
+
 export async function connectAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   // The browser's "required" lets a name of only spaces through.
   if (!text(form, "display_name")) return { error: "Give it a display name, for example Main Instagram." };

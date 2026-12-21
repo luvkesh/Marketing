@@ -150,6 +150,8 @@ function toSession(account: Account, changes: Partial<Session> = {}): Session {
     ...(account.idToken ? { idToken: account.idToken } : {}),
     ...(account.subject ? { subject: account.subject } : {}),
     ...(account.orgs ? { orgs: account.orgs } : {}),
+    ...(account.refreshToken ? { refreshToken: account.refreshToken } : {}),
+    ...(account.workosSessionId ? { workosSessionId: account.workosSessionId } : {}),
     ...changes,
   };
 }

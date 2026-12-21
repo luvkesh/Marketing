@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: Where work and trust meet, hi: जहाँ काम और भरोसा मिलते हैं }
           points:
-            - { en: People here are thinking about work, hi: यहाँ लोग काम के बारे में सोच रहे होते हैं }
-            - { en: Buyers check you before they call, hi: ग्राहक फ़ोन करने से पहले आपको परखते हैं }
-            - { en: Future staff check you too, hi: भविष्य के कर्मचारी भी आपको देखते हैं }
-            - { en: Your Page is your company's profile, hi: आपका पेज आपकी कंपनी की प्रोफ़ाइल है }
+            - { en: People here are thinking about work, hi: यहाँ लोग काम के बारे में सोच रहे होते हैं, line: 0 }
+            - { en: Buyers check you before they call, hi: ग्राहक फ़ोन करने से पहले आपको परखते हैं, line: 0 }
+            - { en: Future staff check you too, hi: भविष्य के कर्मचारी भी आपको देखते हैं, line: 0 }
+            - { en: Your Page is your company's profile, hi: आपका पेज आपकी कंपनी की प्रोफ़ाइल है, line: 2 }
           icon: handshake
         say:
           - en: LinkedIn is where people go when they are thinking about work. They look for partners, suppliers and jobs, and they check who is behind a business.
@@ -42,10 +42,10 @@ chapters:
         card:
           title: { en: Fill in every part, hi: हर हिस्सा भरें }
           points:
-            - { en: A clear logo and a cover image, hi: साफ़ लोगो और एक कवर इमेज }
-            - { en: An overview in the words people search, hi: ओवरव्यू उन शब्दों में जो लोग खोजते हैं }
-            - { en: "Website, location, industry, size", hi: "वेबसाइट, लोकेशन, इंडस्ट्री, साइज़" }
-            - { en: One button that says what to do next, hi: एक बटन जो बताए कि आगे क्या करना है }
+            - { en: A clear logo and a cover image, hi: साफ़ लोगो और एक कवर इमेज, line: 0 }
+            - { en: An overview in the words people search, hi: ओवरव्यू उन शब्दों में जो लोग खोजते हैं, line: 1 }
+            - { en: "Website, location, industry, size", hi: "वेबसाइट, लोकेशन, इंडस्ट्री, साइज़", line: 2 }
+            - { en: One button that says what to do next, hi: एक बटन जो बताए कि आगे क्या करना है, line: 2 }
           icon: badge-check
         say:
           - en: Start by filling in every part of the Page. Add a clear logo, a cover image, your website, your location and your industry.
@@ -63,11 +63,11 @@ chapters:
         card:
           title: { en: Posts worth following, hi: फ़ॉलो करने लायक पोस्ट }
           points:
-            - { en: Useful know-how from your work, hi: अपने काम से काम की जानकारी }
-            - { en: Behind the scenes of the team, hi: टीम के पर्दे के पीछे की झलक }
-            - { en: Shout-outs to colleagues, hi: साथियों की तारीफ़ }
-            - { en: "Customer stories, with permission", hi: "ग्राहकों की कहानियाँ, उनकी इजाज़त से" }
-            - { en: "A picture or a short PDF, not a wall of text", hi: "फ़ोटो या छोटी पीडीएफ़, लंबा टेक्स्ट नहीं" }
+            - { en: Useful know-how from your work, hi: अपने काम से काम की जानकारी, line: 0 }
+            - { en: Behind the scenes of the team, hi: टीम के पर्दे के पीछे की झलक, line: 1 }
+            - { en: Shout-outs to colleagues, hi: साथियों की तारीफ़, line: 1 }
+            - { en: "Customer stories, with permission", hi: "ग्राहकों की कहानियाँ, उनकी इजाज़त से", line: 1 }
+            - { en: "A picture or a short PDF, not a wall of text", hi: "फ़ोटो या छोटी पीडीएफ़, लंबा टेक्स्ट नहीं", line: 2 }
           icon: lightbulb
         say:
           - en: Post what a professional would want to read. Share something useful from your work, like how to plan a visa for a group trip.
@@ -81,10 +81,10 @@ chapters:
         card:
           title: { en: Why people reach further, hi: लोग ज़्यादा दूर तक क्यों पहुँचते हैं }
           points:
-            - { en: Many follow people before companies, hi: कई लोग कंपनियों से पहले लोगों को फ़ॉलो करते हैं }
-            - { en: Each person has their own network, hi: हर व्यक्ति का अपना नेटवर्क है }
-            - { en: A face and a name feel trustworthy, hi: चेहरा और नाम भरोसेमंद लगते हैं }
-            - { en: Let your team share the Page's best posts, hi: पेज की सबसे अच्छी पोस्ट टीम को शेयर करने दें }
+            - { en: Many follow people before companies, hi: कई लोग कंपनियों से पहले लोगों को फ़ॉलो करते हैं, line: 1 }
+            - { en: Each person has their own network, hi: हर व्यक्ति का अपना नेटवर्क है, line: 1 }
+            - { en: A face and a name feel trustworthy, hi: चेहरा और नाम भरोसेमंद लगते हैं, line: 1 }
+            - { en: Let your team share the Page's best posts, hi: पेज की सबसे अच्छी पोस्ट टीम को शेयर करने दें, line: 2 }
           icon: users
         say:
           - en: Here is the surprising part. A post from a person often reaches further than the same post from a company Page.
@@ -98,10 +98,10 @@ chapters:
         card:
           title: { en: Common mistakes, hi: आम गलतियाँ }
           points:
-            - { en: Only offers and adverts, hi: सिर्फ़ ऑफ़र और विज्ञापन }
-            - { en: A long row of hashtags, hi: हैशटैग की लंबी लाइन }
-            - { en: Posting and never replying, hi: पोस्ट करना पर कभी जवाब न देना }
-            - { en: "Busy months, then silence", hi: "कुछ महीने खूब, फिर चुप्पी" }
+            - { en: Only offers and adverts, hi: सिर्फ़ ऑफ़र और विज्ञापन, line: 0 }
+            - { en: A long row of hashtags, hi: हैशटैग की लंबी लाइन, line: 1 }
+            - { en: Posting and never replying, hi: पोस्ट करना पर कभी जवाब न देना, line: 1 }
+            - { en: "Busy months, then silence", hi: "कुछ महीने खूब, फिर चुप्पी", line: 1 }
           icon: circle-pause
         say:
           - en: A few mistakes are easy to avoid. A Page that only posts offers feels like a notice board, and nobody follows a notice board.
@@ -117,10 +117,10 @@ chapters:
         card:
           title: { en: Once a week, hi: हफ़्ते में एक बार }
           points:
-            - { en: Post at least one useful update, hi: कम से कम एक काम की पोस्ट डालें }
-            - { en: Reply to every comment, hi: हर कमेंट का जवाब दें }
-            - { en: Share one post with your team, hi: एक पोस्ट अपनी टीम से शेयर करें }
-            - { en: See which posts got real replies, hi: देखें किन पोस्ट पर सच में जवाब आए }
+            - { en: Post at least one useful update, hi: कम से कम एक काम की पोस्ट डालें, line: 0 }
+            - { en: Reply to every comment, hi: हर कमेंट का जवाब दें, line: 0 }
+            - { en: Share one post with your team, hi: एक पोस्ट अपनी टीम से शेयर करें, line: 2 }
+            - { en: See which posts got real replies, hi: देखें किन पोस्ट पर सच में जवाब आए, line: 2 }
           icon: calendar
         say:
           - en: Here is a simple routine. Once a week, post one useful update, and reply to everyone who commented.

@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
+from mos.core import prices
 from mos.creative import formats
 from mos.languages.service import check
 from tests.conftest import DbHandles
@@ -137,3 +138,122 @@ async def test_a_language_version_is_checked_and_approved_by_someone_else(
     by_version = {(r["language"], r["version"]): r["status"] for r in listed}
     assert by_version[("hi-IN", 2)] == "superseded"
     assert by_version[("hi-IN", 3)] == "approved"
+
+
+def test_prices_are_found_by_their_currency_marker() -> None:
+    found = prices.find("From ₹4,999, or Rs. 2999 a night; AED 220 and 59 USD. Room 220.")
+    assert [(p.amount, sorted(p.currencies)) for p in found] == [
+        ("4,999", ["INR"]),
+        ("2999", ["INR"]),
+        ("220", ["AED"]),
+        ("59", ["USD"]),
+    ]
+    assert [p.amount for p in prices.find("S$ 80 or $80")] == ["80", "80"]
+    assert prices.find("S$ 80")[0].currencies == {"SGD"}
+    assert "USD" in prices.find("$80")[0].currencies
+    # A word or a capitalised code that is no currency is not a price.
+    assert prices.find("the 220 BIG 10 hours 5") == []
+
+
+DUBAI_ORIGINAL = {"text": "Skyways to Dubai from ₹24,999, 3 nights"}
+
+
+def test_a_market_version_writes_its_prices_in_the_market_s_currency() -> None:
+    limits = formats.limits("instagram", "post")
+    ok = check(
+        DUBAI_ORIGINAL, {"text": "Skyways to Dubai from AED 1,099, 3 nights"}, limits, [], "AED"
+    )
+    assert ok["passed"] is True, ok
+    assert ok["checks"]["prices_set@1"] == []
+    kept = check(
+        DUBAI_ORIGINAL, {"text": "Skyways to Dubai from ₹24,999, 3 nights"}, limits, [], "AED"
+    )
+    assert kept["checks"]["prices_set@1"] == ["₹24,999: not in AED"]
+    lost = check(DUBAI_ORIGINAL, {"text": "Skyways to Dubai, 3 nights"}, limits, [], "AED")
+    assert lost["checks"]["prices_set@1"] == ["the original has 1 prices, the version 0"]
+    nights = check(
+        DUBAI_ORIGINAL, {"text": "Skyways to Dubai from AED 1,099, 4 nights"}, limits, [], "AED"
+    )
+    assert nights["checks"]["figures_kept@1"] == ["3: missing"]
+    # In the same currency the price itself must stay.
+    same = check(
+        DUBAI_ORIGINAL, {"text": "Skyways to Dubai from ₹19,999, 3 nights"}, limits, [], "INR"
+    )
+    assert same["checks"]["figures_kept@1"] == ["24,999: missing"]
+
+
+@pytest.mark.integration
+async def test_markets_take_states_cities_and_brand_languages(t: Team) -> None:
+    tn = {"country": "IN", "region": "Tamil Nadu", "places": ["in-tn"], "currency": "INR"}
+    made = await t.made("owner", "POST", "/markets", tn | {"languages": ["ta-IN", " ta-IN"]})
+    assert (made["places"], made["languages"]) == (["IN-TN"], ["ta-IN"])
+    bad = [
+        tn | {"region": "x", "places": ["AE-DU"]},
+        tn | {"region": "x", "places": ["IN", "IN-TN"]},
+        tn | {"region": "x", "places": ["IN-TN", "IN-TN/Chennai"]},
+        tn | {"region": "x", "places": ["IN-ZZ"]},
+    ]
+    for body in bad:
+        assert (await t.call("owner", "POST", "/markets", body)).status_code == 422, body
+    # A market from before keeps working with no places: the whole country.
+    gulf = await t.made("owner", "POST", "/markets", {"country": "AE", "currency": "AED"})
+    assert gulf["places"] == []
+
+
+@pytest.mark.integration
+async def test_a_market_version_is_kept_apart_and_its_market_keeps_its_currency(
+    t: Team, test_db: DbHandles
+) -> None:
+    await set_languages(t)
+    # A price with its currency needs an approved claim to pass QA, so the original here
+    # has a bare figure; finding prices is tested above.
+    a = await approved_adaptation(t, test_db, copy=ORIGINAL)
+    path = f"/adaptations/{a['id']}/translations"
+    dubai = {"country": "AE", "region": "Dubai", "places": ["AE-DU"], "currency": "AED"}
+    gulf = await t.made("owner", "POST", "/markets", dubai)
+    body = {
+        "language": "en-IN",
+        "market_id": gulf["id"],
+        "copy": {"text": "Fly with Skyways from 2,999 this Diwali"},
+    }
+    assert problem(await t.call("marketer", "POST", path, body)) == (422, "market_language")
+    dubai["languages"] = ["en-IN"]
+    assert (await t.call("owner", "PUT", f"/markets/{gulf['id']}", dubai)).status_code == 200
+    # The brand's main language is fine for a market: only its prices change.
+    v = await t.made("marketer", "POST", path, body)
+    assert (v["market_id"], v["checks"]["passed"]) == (gulf["id"], True)
+    rupees = await t.made(
+        "marketer",
+        "POST",
+        path,
+        body | {"copy": {"text": "Fly with Skyways from ₹2,999 this Diwali"}},
+    )
+    assert rupees["checks"]["checks"]["prices_set@1"] == [
+        "₹2,999: not in AED",
+        "the original has 0 prices, the version 1",
+    ]
+    assert rupees["version"] == 2
+    again = await t.made("marketer", "POST", path, body)
+    approved = await t.call(
+        "approver", "POST", f"/translations/{again['id']}/decision", {"decision": "approve"}
+    )
+    assert approved.status_code == 200, approved.text
+    # A plain Hindi version is its own line, version 1, approved beside the market's.
+    plain = await t.made("marketer", "POST", path, {"language": "hi-IN", "copy": HINDI})
+    assert (plain["version"], plain["market_id"]) == (1, None)
+    ok = await t.call(
+        "approver", "POST", f"/translations/{plain['id']}/decision", {"decision": "approve"}
+    )
+    assert ok.status_code == 200, ok.text
+    other = dubai | {"currency": "USD"}
+    assert problem(await t.call("owner", "PUT", f"/markets/{gulf['id']}", other)) == (
+        409,
+        "market_in_use",
+    )
+    assert problem(await t.call("owner", "DELETE", f"/markets/{gulf['id']}")) == (
+        409,
+        "market_in_use",
+    )
+    exited = dubai | {"status": "exited"}
+    assert (await t.call("owner", "PUT", f"/markets/{gulf['id']}", exited)).status_code == 200
+    assert problem(await t.call("marketer", "POST", path, body)) == (409, "market_exited")

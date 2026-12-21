@@ -41,10 +41,10 @@ chapters:
         card:
           title: { en: Ask before you message, hi: मैसेज से पहले पूछिए }
           points:
-            - { en: Get a clear yes to WhatsApp messages, hi: व्हाट्सऐप मैसेज के लिए साफ़ हाँ लीजिए }
-            - { en: "Say your name and what you will send", hi: "अपना नाम और क्या भेजेंगे, बताइए" }
-            - { en: Ask for offers and updates separately, hi: ऑफ़र और अपडेट की सहमति अलग लीजिए }
-            - { en: "Never buy or borrow a list of numbers", hi: "नंबरों की लिस्ट कभी न ख़रीदें, न माँगें" }
+            - { en: Get a clear yes to WhatsApp messages, hi: व्हाट्सऐप मैसेज के लिए साफ़ हाँ लीजिए, line: 0 }
+            - { en: "Say your name and what you will send", hi: "अपना नाम और क्या भेजेंगे, बताइए", line: 1 }
+            - { en: Ask for offers and updates separately, hi: ऑफ़र और अपडेट की सहमति अलग लीजिए, line: 1 }
+            - { en: "Never buy or borrow a list of numbers", hi: "नंबरों की लिस्ट कभी न ख़रीदें, न माँगें", line: 2 }
           icon: handshake
         say:
           - en: WhatsApp's business policy says you may message only people who gave you their number and agreed to hear from you there.
@@ -58,9 +58,9 @@ chapters:
         card:
           title: { en: Make stopping easy, hi: रोकना आसान बनाइए }
           points:
-            - { en: Tell people how to stop messages, hi: बताइए कि मैसेज कैसे बंद करें }
-            - { en: Honour every stop request, hi: हर बार रोकने की बात मानिए }
-            - { en: Blocks and reports can limit you, hi: ब्लॉक और रिपोर्ट से रोक लग सकती है }
+            - { en: Tell people how to stop messages, hi: बताइए कि मैसेज कैसे बंद करें, line: 0 }
+            - { en: Honour every stop request, hi: हर बार रोकने की बात मानिए, line: 0 }
+            - { en: Blocks and reports can limit you, hi: ब्लॉक और रिपोर्ट से रोक लग सकती है, line: 1 }
           icon: circle-pause
         say:
           - en: Consent can also be taken back. When someone asks you to stop, in a chat or anywhere else, you must stop.
@@ -76,11 +76,11 @@ chapters:
         card:
           title: { en: "Templates, reviewed by Meta", hi: "टेम्पलेट, मेटा की जाँच के बाद" }
           points:
-            - { en: Marketing for offers and news, hi: ऑफ़र और ख़बरों के लिए मार्केटिंग }
-            - { en: Utility for bookings and updates, hi: बुकिंग और अपडेट के लिए यूटिलिटी }
-            - { en: Authentication for login codes, hi: लॉगिन कोड के लिए ऑथेंटिकेशन }
-            - { en: A decision can take up to a day, hi: फ़ैसले में एक दिन तक लग सकता है }
-            - { en: Never ask for card or ID numbers, hi: कार्ड या आईडी नंबर कभी न माँगें }
+            - { en: Marketing for offers and news, hi: ऑफ़र और ख़बरों के लिए मार्केटिंग, line: 0 }
+            - { en: Utility for bookings and updates, hi: बुकिंग और अपडेट के लिए यूटिलिटी, line: 0 }
+            - { en: Authentication for login codes, hi: लॉगिन कोड के लिए ऑथेंटिकेशन, line: 0 }
+            - { en: A decision can take up to a day, hi: फ़ैसले में एक दिन तक लग सकता है, line: 1 }
+            - { en: Never ask for card or ID numbers, hi: कार्ड या आईडी नंबर कभी न माँगें, line: 1 }
           icon: badge-check
         say:
           - en: Every template has a type. Marketing is for offers and news, utility is for things like a booking confirmation, and authentication is for login codes. The type also sets what Meta charges.
@@ -92,10 +92,10 @@ chapters:
         card:
           title: { en: The 24-hour window, hi: चौबीस घंटे की विंडो }
           points:
-            - { en: Opens when the customer writes, hi: ग्राहक के लिखते ही खुलती है }
-            - { en: Each new message restarts the clock, hi: हर नए मैसेज से घड़ी फिर शुरू }
-            - { en: "While open, reply in your own words", hi: "खुली हो तो अपने शब्दों में जवाब" }
-            - { en: "Once closed, only a template", hi: "बंद होने पर सिर्फ़ टेम्पलेट" }
+            - { en: Opens when the customer writes, hi: ग्राहक के लिखते ही खुलती है, line: 0 }
+            - { en: Each new message restarts the clock, hi: हर नए मैसेज से घड़ी फिर शुरू, line: 0 }
+            - { en: "While open, reply in your own words", hi: "खुली हो तो अपने शब्दों में जवाब", line: 1 }
+            - { en: "Once closed, only a template", hi: "बंद होने पर सिर्फ़ टेम्पलेट", line: 1 }
           icon: hourglass
         say:
           - en: When a customer messages you, a 24-hour window opens, and every new message from them starts it again.
@@ -111,10 +111,10 @@ chapters:
         card:
           title: { en: Your WhatsApp week, hi: आपका व्हाट्सऐप हफ़्ता }
           points:
-            - { en: Add new opt-ins from forms and chats, hi: फ़ॉर्म और चैट से नई सहमतियाँ जोड़िए }
-            - { en: Remove everyone who asked to stop, hi: रोकने वालों को हटाइए }
-            - { en: "Send one useful message, not five", hi: "पाँच नहीं, एक काम का मैसेज भेजिए" }
-            - { en: Check template answers from Meta, hi: मेटा के टेम्पलेट जवाब देखिए }
+            - { en: Add new opt-ins from forms and chats, hi: फ़ॉर्म और चैट से नई सहमतियाँ जोड़िए, line: 0 }
+            - { en: Remove everyone who asked to stop, hi: रोकने वालों को हटाइए, line: 0 }
+            - { en: "Send one useful message, not five", hi: "पाँच नहीं, एक काम का मैसेज भेजिए", line: 1 }
+            - { en: Check template answers from Meta, hi: मेटा के टेम्पलेट जवाब देखिए, line: 1 }
           icon: list-checks
         say:
           - en: Here is a calm weekly routine. Add the people who said yes this week, and remove everyone who asked to stop.

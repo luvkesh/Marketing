@@ -37,10 +37,10 @@ chapters:
         card:
           title: { en: "A few big themes", hi: "कुछ बड़े विषय" }
           points:
-            - { en: "Three to five topics you return to", hi: "तीन से पाँच विषय, जिन पर आप लौटते हैं" }
-            - { en: "Each one serves your customers", hi: "हर विषय आपके ग्राहकों के काम आता है" }
-            - { en: "Each one fits what you sell", hi: "हर विषय आपके काम से जुड़ा है" }
-            - { en: "Together they sound like you", hi: "सब मिलकर आप जैसे लगते हैं" }
+            - { en: "Three to five topics you return to", hi: "तीन से पाँच विषय, जिन पर आप लौटते हैं", line: 0 }
+            - { en: "Each one serves your customers", hi: "हर विषय आपके ग्राहकों के काम आता है", line: 0 }
+            - { en: "Each one fits what you sell", hi: "हर विषय आपके काम से जुड़ा है", line: 0 }
+            - { en: "Together they sound like you", hi: "सब मिलकर आप जैसे लगते हैं", line: 0 }
           icon: library
         say:
           - en: Marketers call them content pillars. They're three to five big themes that you come back to again and again.
@@ -58,10 +58,10 @@ chapters:
         card:
           title: { en: "Where good themes come from", hi: "अच्छे विषय कहाँ से आते हैं" }
           points:
-            - { en: "Questions customers keep asking", hi: "वे सवाल जो ग्राहक बार-बार पूछते हैं" }
-            - { en: "What you know better than most", hi: "वह जो आप ज़्यादातर लोगों से बेहतर जानते हैं" }
-            - { en: "What you sell, and why it helps", hi: "आप क्या बेचते हैं, और वह कैसे काम आता है" }
-            - { en: "The people and work behind it", hi: "इसके पीछे के लोग और उनका काम" }
+            - { en: "Questions customers keep asking", hi: "वे सवाल जो ग्राहक बार-बार पूछते हैं", line: 0 }
+            - { en: "What you know better than most", hi: "वह जो आप ज़्यादातर लोगों से बेहतर जानते हैं", line: 1 }
+            - { en: "What you sell, and why it helps", hi: "आप क्या बेचते हैं, और वह कैसे काम आता है", line: 1 }
+            - { en: "The people and work behind it", hi: "इसके पीछे के लोग और उनका काम", line: 1 }
           icon: search
         say:
           - en: Start with your customers. What do they ask you on the phone, or in your messages, week after week?
@@ -75,10 +75,10 @@ chapters:
         card:
           title: { en: "Example: Sunrise Holidays", hi: "उदाहरण: सनराइज़ हॉलिडेज़" }
           points:
-            - { en: "Destinations worth the trip", hi: "घूमने लायक जगहें" }
-            - { en: "Travel tips, from visas to packing", hi: "सफ़र के टिप्स, वीज़ा से पैकिंग तक" }
-            - { en: "Stories from happy travellers", hi: "खुश यात्रियों की कहानियाँ" }
-            - { en: "Behind the scenes at the office", hi: "ऑफ़िस के पीछे की झलक" }
+            - { en: "Destinations worth the trip", hi: "घूमने लायक जगहें", line: 0 }
+            - { en: "Travel tips, from visas to packing", hi: "सफ़र के टिप्स, वीज़ा से पैकिंग तक", line: 0 }
+            - { en: "Stories from happy travellers", hi: "खुश यात्रियों की कहानियाँ", line: 0 }
+            - { en: "Behind the scenes at the office", hi: "ऑफ़िस के पीछे की झलक", line: 1 }
           icon: globe
         say:
           - en: Take Sunrise Holidays, a travel company. Its themes could be destinations, travel tips, and stories from happy travellers.
@@ -112,10 +112,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "Too many themes, none done well", hi: "बहुत सारे विषय, कोई भी ठीक से नहीं" }
-            - { en: "Every post an advert", hi: "हर पोस्ट एक विज्ञापन" }
-            - { en: "Themes your customers don't care about", hi: "ऐसे विषय जिनकी ग्राहकों को परवाह नहीं" }
-            - { en: "Never checking what works", hi: "कभी न देखना कि क्या चल रहा है" }
+            - { en: "Too many themes, none done well", hi: "बहुत सारे विषय, कोई भी ठीक से नहीं", line: 0 }
+            - { en: "Every post an advert", hi: "हर पोस्ट एक विज्ञापन", line: 0 }
+            - { en: "Themes your customers don't care about", hi: "ऐसे विषय जिनकी ग्राहकों को परवाह नहीं", line: 0 }
+            - { en: "Never checking what works", hi: "कभी न देखना कि क्या चल रहा है", line: 1 }
           icon: list-checks
         say:
           - en: The usual mistakes are simple. Too many themes, every post an advert, or themes that matter to you but not to your customers.

@@ -9,12 +9,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
-from mos.core.db import tenant_session
-from mos.creative import claims, draft_notes, photo_posts
+from mos.core.db import OrgContext, tenant_session
+from mos.creative import claims, draft_notes, own_work, photo_posts
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 from mos.website import trend_flow
@@ -53,6 +54,12 @@ class MasterContentMoveIn(BaseModel):
         max_length=2000,
         description="Needed to reject, and to return someone else's version to draft.",
     )
+    self_approve: bool = Field(
+        default=False,
+        description="I wrote this myself and I'm the only approver. Only to approve your own"
+        " version when nobody else on the team may approve content (ADR-030); recorded as"
+        " self-approved.",
+    )
 
 
 class MasterContentOut(BaseModel):
@@ -83,15 +90,47 @@ class MasterContentOut(BaseModel):
     superseded_by_id: UUID | None
     created_at: datetime
     updated_at: datetime
+    self_approved: bool = Field(
+        default=False,
+        description="Approved by the person who wrote it or sent it on, which is allowed only"
+        " when nobody else on the team could approve content (ADR-030).",
+    )
+    you_may_self_approve: bool = Field(
+        default=False,
+        description="Waiting, yours, and nobody else who can see the brand may approve"
+        " content: approve it yourself with self_approve (ADR-030). Checked in code.",
+    )
 
 
 def _out(master: MasterContent, claims: dict[UUID, ApprovedClaim]) -> MasterContentOut:
     named = [claims[i] for i in master.claim_ids if i in claims]
     return MasterContentOut(
-        **{f: getattr(master, f) for f in MasterContentOut.model_fields if f != "claims"},
+        **{f: getattr(master, f) for f in MasterContentOut.model_fields if f not in _SHOWN},
         claims=[
             BriefClaimOut(id=c.id, claim_text=c.claim_text, valid_to=c.valid_to) for c in named
         ],
+    )
+
+
+_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+
+
+async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
+    return own_work.APPROVE in ctx.permissions and await own_work.nobody_else(
+        session, ctx, brand_id
+    )
+
+
+def _own(out: MasterContentOut, ctx: OrgContext, alone: bool) -> MasterContentOut:
+    """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
+    people = (out.author_user_id, out.submitted_by_id)
+    return out.model_copy(
+        update={
+            "self_approved": own_work.self_approved(out.status, out.decided_by_id, people),
+            "you_may_self_approve": own_work.may_self_approve(
+                ctx, alone=alone, status=out.status, waiting="in_qa", people=people
+            ),
+        }
     )
 
 
@@ -115,7 +154,8 @@ async def list_master_content(
             limit=limit,
         )
         named = await claims.by_id(session, {i for m in rows for i in m.claim_ids})
-        return [_out(m, named) for m in rows]
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return [_own(_out(m, named), s.ctx, alone) for m in rows]
 
 
 @router.post("/master-content", response_model=MasterContentOut, status_code=201)
@@ -146,7 +186,8 @@ async def write_master_content(body: MasterContentIn, s: Write, maker: Maker) ->
 async def get_master_content(master_id: UUID, s: Read, maker: Maker) -> MasterContentOut:
     async with tenant_session(s.ctx, maker) as session:
         master = await svc.get(session, s.brand_id, master_id)
-        return _out(master, await claims.by_id(session, set(master.claim_ids)))
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(master, await claims.by_id(session, set(master.claim_ids))), s.ctx, alone)
 
 
 @router.post("/master-content/{master_id}/status", response_model=MasterContentOut)
@@ -165,6 +206,7 @@ async def move_master_content(
             target=body.status,
             note=body.note,
             now=datetime.now(UTC),
+            self_approve=body.self_approve,
         )
         if master.status in ("approved", "rejected"):
             # Deciding settles the notes still open on it.
@@ -175,4 +217,5 @@ async def move_master_content(
             # So does a post from a picture (backlog S.4).
             await photo_posts.after_approval(session, s.brand_id, master.calendar_entry_id)
         await session.refresh(master)
-        return _out(master, await claims.by_id(session, set(master.claim_ids)))
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(master, await claims.by_id(session, set(master.claim_ids))), s.ctx, alone)

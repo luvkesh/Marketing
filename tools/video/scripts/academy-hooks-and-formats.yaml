@@ -37,9 +37,9 @@ chapters:
         card:
           title: { en: "What a hook is", hi: "हुक क्या है" }
           points:
-            - { en: "The opening line or picture", hi: "शुरुआती लाइन या तस्वीर" }
-            - { en: "It promises something worth staying for", hi: "यह रुकने लायक कुछ देने का वादा करता है" }
-            - { en: "The post must keep that promise", hi: "पोस्ट को वह वादा निभाना होता है" }
+            - { en: "The opening line or picture", hi: "शुरुआती लाइन या तस्वीर", line: 0 }
+            - { en: "It promises something worth staying for", hi: "यह रुकने लायक कुछ देने का वादा करता है", line: 0 }
+            - { en: "The post must keep that promise", hi: "पोस्ट को वह वादा निभाना होता है", line: 1 }
           icon: magnet
         say:
           - en: That opening is called the hook. It's a promise that something useful, surprising or familiar is coming.
@@ -55,11 +55,11 @@ chapters:
         card:
           title: { en: "Five openings to try", hi: "आज़माने के लिए पाँच शुरुआतें" }
           points:
-            - { en: "A question: \"Planning Goa in May?\"", hi: "एक सवाल: \"मई में गोवा जाने का प्लान?\"" }
-            - { en: "A mistake: \"Don't book before this\"", hi: "एक गलती: \"यह देखे बिना बुक न करें\"" }
-            - { en: "A number: \"3 beaches without crowds\"", hi: "एक गिनती: \"बिना भीड़ वाले 3 बीच\"" }
-            - { en: "A before and after", hi: "पहले और बाद की तस्वीर" }
-            - { en: "A real customer's words", hi: "किसी असली ग्राहक के शब्द" }
+            - { en: "A question: \"Planning Goa in May?\"", hi: "एक सवाल: \"मई में गोवा जाने का प्लान?\"", line: 0 }
+            - { en: "A mistake: \"Don't book before this\"", hi: "एक गलती: \"यह देखे बिना बुक न करें\"", line: 1 }
+            - { en: "A number: \"3 beaches without crowds\"", hi: "एक गिनती: \"बिना भीड़ वाले 3 बीच\"", line: 1 }
+            - { en: "A before and after", hi: "पहले और बाद की तस्वीर", line: 1 }
+            - { en: "A real customer's words", hi: "किसी असली ग्राहक के शब्द", line: 1 }
           icon: sparkles
         say:
           - en: A few openings work again and again. Ask the question your customer is already asking, like, planning Goa in May?
@@ -73,10 +73,10 @@ chapters:
         card:
           title: { en: "Make it stop the thumb", hi: "अंगूठे को रोकिए" }
           points:
-            - { en: "Lead with the most interesting part", hi: "सबसे दिलचस्प बात सबसे पहले" }
-            - { en: "Speak to one kind of person", hi: "एक तरह के व्यक्ति से बात करें" }
-            - { en: "Put words on screen in videos", hi: "वीडियो में स्क्रीन पर शब्द लिखें" }
-            - { en: "Skip the logo intro", hi: "लोगो वाली शुरुआत छोड़ दें" }
+            - { en: "Lead with the most interesting part", hi: "सबसे दिलचस्प बात सबसे पहले", line: 0 }
+            - { en: "Speak to one kind of person", hi: "एक तरह के व्यक्ति से बात करें", line: 0 }
+            - { en: "Put words on screen in videos", hi: "वीडियो में स्क्रीन पर शब्द लिखें", line: 1 }
+            - { en: "Skip the logo intro", hi: "लोगो वाली शुरुआत छोड़ दें", line: 1 }
           icon: flame
         say:
           - en: Put the most interesting part first, not your logo or a long hello. Talk to one kind of person, so they feel it's for them.
@@ -94,11 +94,11 @@ chapters:
         card:
           title: { en: "Which format for which message", hi: "कौन सा फ़ॉर्मैट किस बात के लिए" }
           points:
-            - { en: "Short video: a feeling, a place", hi: "छोटा वीडियो: एक एहसास, एक जगह" }
-            - { en: "Carousel: steps, tips, a list", hi: "कैरोसेल: स्टेप, टिप्स, एक सूची" }
-            - { en: "Single photo: one strong moment", hi: "एक फ़ोटो: एक दमदार पल" }
-            - { en: "Stories: today, behind the scenes", hi: "स्टोरीज़: आज की बात, पर्दे के पीछे" }
-            - { en: "Text post: an opinion, a lesson", hi: "टेक्स्ट पोस्ट: एक राय, एक सीख" }
+            - { en: "Short video: a feeling, a place", hi: "छोटा वीडियो: एक एहसास, एक जगह", line: 0 }
+            - { en: "Carousel: steps, tips, a list", hi: "कैरोसेल: स्टेप, टिप्स, एक सूची", line: 1 }
+            - { en: "Single photo: one strong moment", hi: "एक फ़ोटो: एक दमदार पल", line: 1 }
+            - { en: "Stories: today, behind the scenes", hi: "स्टोरीज़: आज की बात, पर्दे के पीछे", line: 1 }
+            - { en: "Text post: an opinion, a lesson", hi: "टेक्स्ट पोस्ट: एक राय, एक सीख", line: 2 }
           icon: images
         say:
           - en: Then match the format to the message. Short video shows a feeling or a place, like waves on a quiet beach.
@@ -112,9 +112,9 @@ chapters:
         card:
           title: { en: "One idea, many formats", hi: "\"एक आइडिया, कई फ़ॉर्मैट\"" }
           points:
-            - { en: "A tip list becomes a carousel", hi: "टिप्स की सूची एक कैरोसेल बनती है" }
-            - { en: "The same tips become a short video", hi: "वही टिप्स एक छोटा वीडियो बनते हैं" }
-            - { en: "A customer's words become a photo post", hi: "ग्राहक के शब्द एक फ़ोटो पोस्ट बनते हैं" }
+            - { en: "A tip list becomes a carousel", hi: "टिप्स की सूची एक कैरोसेल बनती है", line: 0 }
+            - { en: "The same tips become a short video", hi: "वही टिप्स एक छोटा वीडियो बनते हैं", line: 0 }
+            - { en: "A customer's words become a photo post", hi: "ग्राहक के शब्द एक फ़ोटो पोस्ट बनते हैं", line: 0 }
           icon: clapperboard
         say:
           - en: One good idea can become several posts. A list of packing tips can be a carousel this week, and a short video next week.
@@ -126,10 +126,10 @@ chapters:
         card:
           title: { en: "Mistakes and a weekly habit", hi: "गलतियाँ और हफ़्ते की आदत" }
           points:
-            - { en: "Avoid: a hook the post can't keep", hi: "बचें: ऐसा हुक जो पोस्ट निभा न सके" }
-            - { en: "Avoid: one format for everything", hi: "बचें: हर बात के लिए एक ही फ़ॉर्मैट" }
-            - { en: "Write three hooks, pick the best", hi: "\"तीन हुक लिखें, सबसे अच्छा चुनें\"" }
-            - { en: "Note which openings people stayed for", hi: "लिखें कि किन शुरुआतों पर लोग रुके" }
+            - { en: "Avoid: a hook the post can't keep", hi: "बचें: ऐसा हुक जो पोस्ट निभा न सके", line: 0 }
+            - { en: "Avoid: one format for everything", hi: "बचें: हर बात के लिए एक ही फ़ॉर्मैट", line: 0 }
+            - { en: "Write three hooks, pick the best", hi: "\"तीन हुक लिखें, सबसे अच्छा चुनें\"", line: 1 }
+            - { en: "Note which openings people stayed for", hi: "लिखें कि किन शुरुआतों पर लोग रुके", line: 1 }
           icon: list-checks
         say:
           - en: The common mistakes? A hook the post can't keep, and the same format for every message.

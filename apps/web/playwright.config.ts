@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
+
 /**
  * End-to-end tests against the real API, Postgres and Redis (P1 exit criterion 1:
  * two organizations onboarded through the UI). Before running, migrate the database
@@ -21,8 +22,45 @@ const env = {
   MOS_GOOGLE_OAUTH_CLIENT_SECRET: "e2e-placeholder",
   // The platform operator of e2e/platform-admin.spec.ts (a dev sign-in's subject).
   MOS_PLATFORM_ADMIN_SUBJECTS: '["dev:operator@platform.test"]',
+  // Company sign-in (single sign-on): this domain's company signs in through its own
+  // identity provider; the dev sign-in stands in for it (e2e/sign-in.spec.ts).
+  MOS_COMPANY_SIGN_IN_PROVIDER: "local",
+  MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
+  // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
+  MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
   // Free stock libraries answer from the API's own stand-in (mos.creative.stock_twin).
   MOS_STOCK_TWIN: "true",
+  // The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin, every code is
+  // 123456). The API accepts its session tokens; the second web server on :3001 shows the
+  // own screens (e2e/own-sign-in.spec.ts).
+  MOS_AUTH_SESSION_CLIENT_ID: "client_E2E",
+  MOS_WORKOS_CLIENT_ID: "client_E2E",
+  MOS_WORKOS_API_KEY: "sk_test_e2e",
+  MOS_WORKOS_API_URL: "http://localhost:8020",
+};
+/** The same web app with the own sign-in screens switched on. */
+const ownEnv = { ...env, MOS_SIGN_IN_MODE: "own", MOS_WEB_URL: "http://localhost:3001" };
+/**
+ * The app's own second step (text or WhatsApp codes, MOS_SECOND_STEP=own): a second API on
+ * :8001 and web app on :3002, with a WorkOS twin on :8021 whose two-step sign-in is Optional.
+ * Codes sent are written to a file the spec reads (e2e/own-second-step.spec.ts, same path).
+ */
+const CODE_FILE = "/tmp/mos-e2e-second-step-codes.txt";
+const secondStepApiEnv = {
+  ...env,
+  MOS_SECOND_STEP: "own",
+  MOS_SECOND_STEP_SMS: "local",
+  MOS_SECOND_STEP_WHATSAPP: "local",
+  MOS_SECOND_STEP_LOCAL_CODE_FILE: CODE_FILE,
+  MOS_WORKOS_API_URL: "http://localhost:8021",
+  MOS_WEB_URL: "http://localhost:3002",
+};
+const secondStepWebEnv = {
+  ...ownEnv,
+  MOS_SECOND_STEP: "own",
+  MOS_API_URL: "http://localhost:8001",
+  MOS_WORKOS_API_URL: "http://localhost:8021",
+  MOS_WEB_URL: "http://localhost:3002",
 };
 
 export default defineConfig({
@@ -52,6 +90,44 @@ export default defineConfig({
       cwd: "../api",
       url: "http://localhost:8000/healthz",
       env: { ...process.env, ...env } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.iam.workos_twin:app --port 8020",
+      cwd: "../api",
+      url: "http://localhost:8020/sso/jwks/client_E2E",
+      env: { ...process.env, ...env } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.iam.workos_twin:app --port 8021",
+      cwd: "../api",
+      url: "http://localhost:8021/sso/jwks/client_E2E",
+      env: { ...process.env, ...env, MOS_WORKOS_API_URL: "http://localhost:8021", MOS_TWIN_MFA: "optional" } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run uvicorn mos.main:app --port 8001",
+      cwd: "../api",
+      url: "http://localhost:8001/healthz",
+      env: { ...process.env, ...secondStepApiEnv } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "pnpm start -p 3002",
+      url: "http://localhost:3002",
+      env: { ...process.env, ...secondStepWebEnv } as Record<string, string>,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "pnpm start -p 3001",
+      url: "http://localhost:3001",
+      env: { ...process.env, ...ownEnv } as Record<string, string>,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

@@ -21,7 +21,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.email import events as email_events
-from mos.integrations import service
+from mos.integrations import service, token_sign_in
 from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
@@ -88,6 +88,21 @@ class ConnectorAdsOut(BaseModel):
     )
 
 
+class TokenFieldOut(BaseModel):
+    key: str
+    label: str
+    help: str = Field(description="Where to find it on the platform, in plain words.")
+    secret: bool = Field(description="Sealed and never shown again (a token).")
+    pattern: str | None = Field(description="A pattern the value must match (Python re).")
+
+
+class TokenSignInOut(BaseModel):
+    """What a person pastes to connect it, and the platform's page on making the token."""
+
+    fields: list[TokenFieldOut]
+    how_to: str
+
+
 class ConnectorOut(BaseModel):
     platform: str
     version: str
@@ -116,6 +131,9 @@ class ConnectorOut(BaseModel):
         False, description="It reads numbers for single pages: the account's tracked pages."
     )
     ads: ConnectorAdsOut | None = Field(None, description="Set when it runs paid campaigns.")
+    token_sign_in: TokenSignInOut | None = Field(
+        None, description="Set when it connects with a pasted token instead of a sign-in."
+    )
 
 
 def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
@@ -146,10 +164,24 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             actions=list(p.actions),
             unavailable_markets=list(p.unavailable_markets),
             sign_in=p.oauth_provider,
-            connectable=p.simulated or p.deployment_access or p.oauth_provider in deps.apps,
+            connectable=p.simulated
+            or p.deployment_access
+            or p.token_sign_in is not None
+            or p.oauth_provider in deps.apps,
             web_vitals=p.web_vitals is not None,
             page_numbers=p.page_numbers is not None,
             ads=_ads_out(p.ads),
+            token_sign_in=None
+            if p.token_sign_in is None
+            else TokenSignInOut(
+                fields=[
+                    TokenFieldOut(
+                        key=f.key, label=f.label, help=f.help, secret=f.secret, pattern=f.pattern
+                    )
+                    for f in p.token_sign_in.fields
+                ],
+                how_to=p.token_sign_in.how_to,
+            ),
         )
         for p in (c.profile for c in connectors.connectors().values())
     ]
@@ -227,6 +259,53 @@ async def connect(
     if outcome.problem is None and not outcome.created:
         response.status_code = 200
     return _result(outcome)
+
+
+class TokenConnectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    platform: str = Field(min_length=1, max_length=40)
+    fields: dict[str, str] = Field(
+        max_length=10,
+        description="The connector's token_sign_in fields by key. Secrets are sealed and "
+        "never returned.",
+    )
+    idempotency_key: IdemKey | None = None
+
+
+@router.post(
+    "/brands/{brand_id}/integrations/tokens",
+    response_model=AccountOut,
+    status_code=201,
+    responses={200: {"model": AccountOut, "description": "Already connected with this token."}},
+)
+async def connect_with_token(
+    body: TokenConnectIn,
+    response: Response,
+    s: Manage,
+    maker: Maker,
+    store: Store,
+    tokens: Tokens,
+    deps: SignIns,
+) -> Any:
+    """Connect an account with a token the person pasted (a Mastodon access token, a
+    Discord webhook link): checked with the platform, sealed, then connected through the
+    Action Gateway."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await token_sign_in.connect(
+            session,
+            s.ctx,
+            store,
+            tokens,
+            deps.sealer,
+            s.brand_id,
+            platform=body.platform,
+            fields=body.fields,
+            idempotency_key=body.idempotency_key,
+            now=datetime.now(UTC),
+        )
+    if done.outcome.problem is None and not done.outcome.created:
+        response.status_code = 200
+    return _result(done.outcome)
 
 
 @router.post("/brands/{brand_id}/integrations/{account_id}/revoke", response_model=AccountOut)

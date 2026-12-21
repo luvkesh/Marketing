@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mos.brand.schemas import CompanyProfileContent
+from mos.core import places
 from mos.core.money import CurrencyCode
 
 Iso2 = Field(pattern=r"^[A-Z]{2}$")
@@ -215,13 +216,30 @@ class ImportOut(BaseModel):
 
 
 class MarketIn(BaseModel):
+    """A market: a country, optionally a region's name, the states and cities in it ads and
+    content are for (``places``, ``mos.core.places``; none: the whole country), the
+    languages its content is in (brand language codes, such as ta-IN) and its currency."""
+
     country: str = Iso2
     region: str = Field(default="", max_length=100)
+    places: list[str] = Field(default=[], max_length=50)
     languages: list[Annotated[str, Field(min_length=2, max_length=16)]] = Field(
         default=[], max_length=50
     )
     currency: CurrencyCode
     status: Literal["active", "planned", "paused", "exited"] = "active"
+
+    @model_validator(mode="after")
+    def _places_in_country(self) -> "MarketIn":
+        found = places.normalize(self.places) if self.places else []
+        outside = [c for c in found if places.parse(c).country != self.country]
+        if outside:
+            raise ValueError(f"{', '.join(outside)} is not in {self.country}")
+        if self.country in found:
+            raise ValueError("the whole country needs no places: leave them out")
+        self.places = found
+        self.languages = list(dict.fromkeys(x.strip() for x in self.languages if x.strip()))
+        return self
 
 
 class MarketOut(Orm, MarketIn):

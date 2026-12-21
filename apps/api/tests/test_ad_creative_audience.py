@@ -149,7 +149,12 @@ async def test_an_audience_change_replaces_the_ad_group_s_audience(
 ) -> None:
     await budget(t, test_db)
     account, c = await running(t, test_db, s3_store)
-    wider = {"locations": ["IN", "AE"], "age_min": 21, "age_max": 55, "genders": ["female"]}
+    wider = {
+        "locations": ["IN-MH/Pune", "AE", "IN-KL"],
+        "age_min": 21,
+        "age_max": 55,
+        "genders": ["female"],
+    }
     assert problem(await decide(t, c, kind="audience_change", audience=wider)) == (
         409,
         "learning_period",
@@ -158,6 +163,10 @@ async def test_an_audience_change_replaces_the_ad_group_s_audience(
     [group] = await ad_groups(t, c)
     same = await decide(t, c, kind="audience_change", audience=group["audience"])
     assert problem(same) == (422, "audience_unchanged")
+    overlapping = wider | {"locations": ["IN", "IN-KL"]}
+    bad = await decide(t, c, kind="audience_change", audience=overlapping)
+    assert problem(bad) == (422, "validation_failed")
+    assert "IN-KL is inside IN" in bad.text
     r = await decide(t, c, kind="audience_change", audience=wider)
     assert r.status_code == 201, r.text
     d = r.json()
@@ -167,7 +176,7 @@ async def test_an_audience_change_replaces_the_ad_group_s_audience(
     assert await run(t, test_db, s3_store, d) == "executed"
     [after] = await ad_groups(t, c)
     assert (after["audience"]["locations"], after["audience"]["genders"], after["version"]) == (
-        ["AE", "IN"],
+        ["AE", "IN-KL", "IN-MH/Pune"],
         ["female"],
         2,
     )

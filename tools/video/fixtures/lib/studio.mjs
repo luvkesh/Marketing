@@ -46,7 +46,7 @@ export async function marketer(browser, owner, email) {
   const origin = new URL(owner.url()).origin;
   await owner.goto(`${base}/team`);
   const form = owner.getByRole("region", { name: "Invite someone" });
-  await form.getByLabel("Email").fill(email);
+  await form.getByLabel("Email", { exact: true }).fill(email);
   await form.getByLabel("Role").selectOption("marketer");
   await form.getByRole("button", { name: "Create invitation" }).click();
   await form.getByText(`Invitation for ${email} created.`).waitFor();
@@ -54,7 +54,7 @@ export async function marketer(browser, owner, email) {
   const page = await (await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 900 } })).newPage();
   page.setDefaultTimeout(30_000);
   await page.goto(link);
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/invitations/**");
   await page.getByRole("button", { name: "Accept and join" }).click();

@@ -20,7 +20,7 @@ export async function fixture(ctx) {
 
   // Invite the teammate as a marketer on all brands, and copy the link the app gives.
   const form = page.getByRole("region", { name: "Invite someone" });
-  await form.getByLabel("Email").fill(TEAMMATE_EMAIL);
+  await form.getByLabel("Email", { exact: true }).fill(TEAMMATE_EMAIL);
   await form.getByRole("button", { name: "Create invitation" }).click();
   await form.getByText(`Invitation for ${TEAMMATE_EMAIL} created.`).waitFor();
   const link = await form.getByLabel("Invitation link").inputValue();
@@ -28,7 +28,7 @@ export async function fixture(ctx) {
   // The teammate opens the link in their own browser, signs in and accepts.
   const other = await (await browser.newContext({ baseURL: new URL(page.url()).origin })).newPage();
   await other.goto(link);
-  await other.getByLabel("Email").fill(TEAMMATE_EMAIL);
+  await other.getByLabel("Email", { exact: true }).fill(TEAMMATE_EMAIL);
   await other.getByRole("button", { name: "Sign in" }).click();
   await other.waitForURL("**/invitations/**");
   await other.getByRole("button", { name: "Accept and join" }).click();

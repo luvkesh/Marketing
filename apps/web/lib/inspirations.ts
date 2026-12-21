@@ -21,12 +21,30 @@ export const CAUGHT_LABEL: Record<string, string> = {
   season: "Festival or season ahead",
   trend: "Rising in your searches",
   competitor: "A competitor changed",
+  scout: "Spotted by your AI team",
 };
 export const CAUGHT_ART: Record<string, ArtName> = {
   season: "party-popper",
   trend: "flame",
   competitor: "binoculars",
+  scout: "sparkles",
 };
+
+/** How sure the trend scout was of a date it named from what it knows. */
+export const SCOUT_SURE: Record<string, string> = {
+  high: "Date well known",
+  medium: "Date may move",
+  low: "Not sure of the date",
+};
+/** "world" or a two-letter country, in words. */
+export function placeLabel(where: string | null | undefined): string {
+  if (!where || where === "world") return "Worldwide";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(where) ?? where;
+  } catch {
+    return where;
+  }
+}
 
 /** Where a post the AI team makes is, in words, with a tone and how far along it is (of 5). */
 export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: number }> = {

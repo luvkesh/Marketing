@@ -75,6 +75,8 @@ OPEN_SITE_READ = ("requested", "reading")
 # page), failed (with the reason; ask again).
 PROFILE_DRAFT_STATUSES = ("requested", "drafting", "proposed", "failed")
 OPEN_PROFILE_DRAFT = ("requested", "drafting")
+TREND_SCOUT_STATUSES = ("requested", "scouting", "found", "failed")
+OPEN_TREND_SCOUT = ("requested", "scouting")
 # A question for the research agent: requested (waiting for the workflow), researching,
 # answered (its findings are proposals people accept or reject one by one), failed (with
 # the reason; ask again).
@@ -558,6 +560,56 @@ class ResearchBusinessDraft(IdMixin, TimestampMixin, Base):
     # title and url, and "warnings": what its checks flagged, in plain words.
     proposal: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     reason: Mapped[str | None] = mapped_column(String(1000))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TrendScout(IdMixin, TimestampMixin, Base):
+    """One run of the trend scout (``mos.research.trend_scouts``): the big events and viral
+    trends ahead that the agent named from its own knowledge, with no source read. Each item
+    keeps its own id so the Studio can keep it as an inspiration; all are suggestions for a
+    person to check (classification ``estimated``)."""
+
+    __tablename__ = "trend_scout"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", TREND_SCOUT_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            "status <> 'found' OR agent_execution_id IS NOT NULL", name="found_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        Index("ix_trend_scout_brand", "brand_id", "created_at"),
+        Index(
+            "uq_trend_scout_open",
+            "organization_id",
+            "brand_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'scouting')"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    horizon_days: Mapped[int]
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    summary: Mapped[str | None] = mapped_column(String(1000))
+    knowledge_note: Mapped[str | None] = mapped_column(String(500))
+    # trend_scout.findings@1 items as kept, each with "id" (a uuid as text).
+    items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

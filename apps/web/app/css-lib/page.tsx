@@ -962,6 +962,10 @@ export default function CssLibrary() {
               <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
             </li>
           </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
           <ul className="mos-tools mt-4">
             <li className="mos-tool">
               <span className="mos-tool-name">Claude Opus 5.5</span>

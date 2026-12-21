@@ -15,6 +15,8 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(writer.getByRole("heading", { name: "Made by your AI team" })).toBeVisible();
   await expect(writer.getByRole("button", { name: "Make it for me" })).toBeVisible();
   await expect(writer.getByTestId("ai-tool").filter({ hasText: "Claude Opus 5.5" })).toBeVisible();
+  // The trend scout (no source needed) waits for its live eval before it can be asked.
+  await expect(writer.getByTestId("trend-scout")).toContainText("What's coming up");
   await writer.getByLabel("A link or an idea").fill("A GTA 6 style meme");
   await writer.getByRole("button", { name: "Add it" }).click();
   await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();

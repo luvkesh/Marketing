@@ -18,9 +18,11 @@ import {
   CAUGHT_ART,
   CAUGHT_LABEL,
   INSPIRATION_TAG,
+  SCOUT_SURE,
   SOURCES,
   TOOL_KIND,
   TOOL_STATE,
+  placeLabel,
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
@@ -29,6 +31,7 @@ import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../as
 import {
   addInspiration,
   addPictureInspiration,
+  askTrendScout,
   keepCaught,
   proceedAutoPost,
   removeInspiration,
@@ -50,7 +53,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -80,6 +83,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         params: { path, query: { kind: "image", licence: "valid", limit: 24 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", { params: { path } }).then((r) => data(r)),
   ]);
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
@@ -91,7 +95,8 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     (a) => a.current_version && a.current_version.status === "stored" && !a.tags.includes(INSPIRATION_TAG),
   );
   const kept = new Set(inspirations.map((i) => i.caught_ref).filter(Boolean));
-  const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage));
+  const scouting = scout.latest !== null && ["requested", "scouting"].includes(scout.latest.status);
+  const working = autoPosts.some((p) => AUTO_BUSY.has(p.stage)) || scouting;
 
   return (
     <>
@@ -372,9 +377,35 @@ export default async function Studio({ params }: { params: Promise<{ org: string
       <section aria-labelledby="caught" className="mp-section mt-8">
         <h2 id="caught">Caught for you</h2>
         <p>
-          What your AI team noticed by itself: festivals and seasons ahead, searches rising for you, and changes at the
-          competitors you watch. Keep one as an inspiration to make a post about it.
+          What your AI team noticed by itself: big events and viral trends coming up in the world and where you sell,
+          festivals and seasons ahead, searches rising for you, and changes at the competitors you watch. Keep one as an
+          inspiration to make a post about it.
         </p>
+        <div className="mos-scout" data-testid="trend-scout">
+          <Art name="sparkles" size={40} />
+          <div>
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <p className="text-[13px] text-fg-muted">
+              {!scout.ready
+                ? "Your AI team will soon spot big launches, award nights, films, sporting events and viral trends for you. It is being tested first."
+                : scouting
+                  ? "Your AI team is looking at big launches, award nights, films, sporting events and viral trends. It takes a minute."
+                  : scout.latest?.status === "failed"
+                    ? `It could not look this time: ${scout.latest.reason ?? "try again"}.`
+                    : scout.latest?.status === "found"
+                      ? `${scout.latest.summary ?? ""} ${scout.latest.knowledge_note ?? ""}`.trim()
+                      : "Ask your AI team which big launches, award nights, films, sporting events and viral trends are coming up for you. No setup needed."}
+            </p>
+          </div>
+          {scout.ready && !scouting ? (
+            <ActionForm
+              action={askTrendScout.bind(null, org, brand)}
+              submitLabel={scout.latest?.status === "found" ? "Look again" : "Ask what's coming up"}
+              pendingLabel="Asking…"
+              variant={scout.latest?.status === "found" ? "secondary" : "primary"}
+            />
+          ) : null}
+        </div>
         {caught.length === 0 ? (
           <p className="text-[13px] text-fg-muted">
             Nothing new right now. Add{" "}
@@ -395,8 +426,18 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                 <span className="mos-inspo-kind">{CAUGHT_LABEL[c.kind] ?? c.kind}</span>
                 <span className="mp-tile-title">{c.title}</span>
                 <span className="mp-tile-sub">
+                  {c.kind === "scout" ? `${placeLabel(c.where)} · ` : ""}
                   {dayLabel(c.day)} · {c.detail}
                 </span>
+                {c.kind === "scout" ? (
+                  <>
+                    {c.post_idea ? <span className="mp-tile-sub">Post idea: {c.post_idea}</span> : null}
+                    <span className="flex flex-wrap gap-1">
+                      <Badge tone="info">AI&apos;s suggestion: check it</Badge>
+                      {c.sure ? <Badge tone={c.sure === "high" ? "success" : "warning"}>{SCOUT_SURE[c.sure]}</Badge> : null}
+                    </span>
+                  </>
+                ) : null}
                 <span className="mt-auto">
                   {kept.has(c.ref) ? (
                     <Badge tone="success">Kept as an inspiration</Badge>

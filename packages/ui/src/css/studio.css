@@ -131,3 +131,25 @@ label.mos-inspo:has(input:checked) {
 .mos-tool-state[data-state="practice"]::before {
   background: var(--mos-warning);
 }
+
+/* The trend scout's row in "Caught for you": its art, what it found (or that it is looking)
+ * and the button to ask. One box, never inside another. */
+.mos-scout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--mos-accent) 30%, var(--mos-border));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--mos-accent-soft) 70%, transparent),
+    color-mix(in srgb, var(--mos-warning) 10%, transparent)
+  );
+}
+.mos-scout > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}

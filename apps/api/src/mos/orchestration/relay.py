@@ -19,6 +19,8 @@ turned into Temporal calls:
   into research once (or records why it could not);
 - ``research.business_draft_requested`` starts ``BusinessDraft``, which has the business
   profiler write a new business's setup answers from its site.
+- ``research.trend_scout_requested`` starts ``TrendScout``, which has the trend scout name the
+  big events and viral trends ahead, with no source read.
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -181,6 +183,7 @@ from mos.orchestration.types import (
     SiteReadRequest,
     SpendCheckRequest,
     SyncRequest,
+    TrendScoutRunRequest,
     WebCaptureRequest,
     WhatsAppBroadcastRequest,
     WhatsAppTemplateRequest,
@@ -226,6 +229,7 @@ from mos.orchestration.workflows import (
     SiteReadWorkflow,
     SpendCheckWorkflow,
     TaskGraphWorkflow,
+    TrendScoutWorkflow,
     WebCaptureWorkflow,
     WhatsAppBroadcastWorkflow,
     WhatsAppTemplateWorkflow,
@@ -268,6 +272,7 @@ class Relay:
             "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
             "research.business_draft_requested": self._start_business_draft,
+            "research.trend_scout_requested": self._start_trend_scout,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
@@ -441,6 +446,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 BusinessDraftWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_trend_scout(self, event: OutboxEvent) -> None:
+        request = TrendScoutRunRequest(org_id=event.organization_id, scout_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # started once already
+            await self._client.start_workflow(
+                TrendScoutWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

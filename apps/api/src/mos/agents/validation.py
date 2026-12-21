@@ -62,7 +62,7 @@ assistant drops it. Numbers written as words are not caught.
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any, Final, Literal
 from uuid import UUID
@@ -109,6 +109,8 @@ from mos.agents.contracts import (
     StrategyDraft,
     StrategyRequest,
     TaskGraphProposal,
+    TrendScoutFindings,
+    TrendScoutRequest,
     TriageRequest,
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
@@ -995,6 +997,38 @@ def _sales_answer(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     return issues
 
 
+def _trend_scout(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Each item happens in the window asked about (an event's days from today to the
+    horizon, a trend's too when it gives them), in the world or a country asked about, and
+    once; an event has its first day. Items the app already shows are flagged."""
+    del read
+    assert isinstance(output, TrendScoutFindings)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, TrendScoutRequest)  # noqa: S101
+    last = given.today + timedelta(days=given.horizon_days)
+    places = {"world", *given.countries}
+    known = {" ".join(k.split()).casefold() for k in given.known}
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for i, item in enumerate(output.items):
+        path = f"items[{i}]"
+        title = " ".join(item.title.split()).casefold()
+        if title in seen:
+            issues.append(Issue("duplicate_item", "block", f"{path}.title", item.title))
+        seen.add(title)
+        if item.where not in places:
+            issues.append(Issue("unknown_place", "block", f"{path}.where", item.where))
+        if item.kind == "event" and item.starts_on is None:
+            issues.append(Issue("event_without_date", "block", f"{path}.starts_on", item.title))
+        end = item.ends_on or item.starts_on
+        if end is not None and end < given.today:
+            issues.append(Issue("already_over", "block", f"{path}.ends_on", str(end)))
+        if item.starts_on is not None and item.starts_on > last:
+            issues.append(Issue("beyond_horizon", "block", f"{path}.starts_on", str(last)))
+        if title in known:
+            issues.append(Issue("already_known", "flag", f"{path}.title", item.title))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -1006,6 +1040,7 @@ CHECKS: Final[dict[str, Check]] = {
     "keyword.clusters@1": _keywords,
     "brand_profile.proposals@1": _profile,
     "business_profile.proposal@1": _business_profile,
+    "trend_scout.findings@1": _trend_scout,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
     "creative.note_answers@1": _note_answers,

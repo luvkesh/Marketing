@@ -4706,8 +4706,9 @@ export interface paths {
         };
         /**
          * List Caught
-         * @description What the app caught by itself: festivals and seasons ahead, rising search terms and
-         *     competitor changes that are still new.
+         * @description What the app caught by itself: big events and viral trends the AI team named (its
+         *     suggestions, to check), festivals and seasons ahead, rising search terms and competitor
+         *     changes that are still new.
          */
         get: operations["list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get"];
         put?: never;
@@ -9449,6 +9450,45 @@ export interface paths {
          * @description Newest first, each with its stage.
          */
         get: operations["list_trend_pages_api_v1_orgs__org_id__brands__brand_id__trend_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Trend Scout
+         * @description Asks the AI team for the big events and viral trends ahead (launches, award nights,
+         *     big films, sporting events, viral formats) for the world and the brand's countries. It
+         *     names them from what it knows, with no source; they show in caught when it is done.
+         */
+        post: operations["ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Trend Scout */
+        get: operations["latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -15545,6 +15585,12 @@ export interface components {
         /** CaughtOut */
         CaughtOut: {
             /**
+             * Classification
+             * @default measured
+             * @enum {string}
+             */
+            classification: "measured" | "estimated";
+            /**
              * Day
              * Format: date
              * @description When it was seen, or when the festival or season starts.
@@ -15556,11 +15602,20 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "trend" | "season" | "competitor";
+            kind: "trend" | "season" | "competitor" | "scout";
+            /** Post Idea */
+            post_idea?: string | null;
             /** Ref */
             ref: string;
+            /** Sure */
+            sure?: ("low" | "medium" | "high") | null;
             /** Title */
             title: string;
+            /**
+             * Where
+             * @description "world" or a two-letter country.
+             */
+            where?: string | null;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -28138,6 +28193,15 @@ export interface components {
              */
             format: string | null;
         };
+        /**
+         * ScoutState
+         * @description Whether the scout can be asked, and its latest run.
+         */
+        ScoutState: {
+            latest: components["schemas"]["TrendScoutOut"] | null;
+            /** Ready */
+            ready: boolean;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -30923,6 +30987,34 @@ export interface components {
              * @description What it waits for, in words.
              */
             waiting: string | null;
+        };
+        /** TrendScoutOut */
+        TrendScoutOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Knowledge Note */
+            knowledge_note: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "scouting" | "found" | "failed";
+            /** Summary */
+            summary: string | null;
         };
         /** TriageOut */
         TriageOut: {
@@ -53691,6 +53783,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrendPageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendScoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoutState"];
                 };
             };
             /** @description Validation Error */

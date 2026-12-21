@@ -513,6 +513,16 @@ export async function keepCaught(
   return { ok: "Kept as an inspiration." };
 }
 
+export async function askTrendScout(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts", {
+    params: { path: path(org, brand) },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Your AI team is looking at what is coming up. It takes a minute." };
+}
+
 export async function removeInspiration(
   org: string,
   brand: string,

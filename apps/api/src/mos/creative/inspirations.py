@@ -41,7 +41,8 @@ MAX_TITLE: Final = 200
 MAX_NOTE: Final = 1000
 MAX_URL: Final = 2000
 MAX_LISTED: Final = 200
-CAUGHT_KINDS: Final = ("trend", "season", "competitor")
+# "scout": an item the trend scout named (mos.research.trend_scouts), with no source.
+CAUGHT_KINDS: Final = ("trend", "season", "competitor", "scout")
 # What the app caught that is still worth a post: signals and changes from the last weeks.
 CAUGHT_DAYS: Final = 45
 MAX_CAUGHT: Final = 12

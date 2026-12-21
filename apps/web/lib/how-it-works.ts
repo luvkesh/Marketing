@@ -8,23 +8,15 @@
  * more than the app can do:
  * - real accounts: Instagram and Facebook read account numbers only (no posting, no comments),
  *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email,
- *   Mastodon, Bluesky, Telegram, Viber, LINE and Discord (a channel's webhook) post text themselves but read no numbers or
- *   replies (mos/connectors/registry.py; publishing/capabilities.py says a person posts the rest);
+ *   Mastodon, Bluesky, Telegram, Viber, LINE and Discord (a channel's webhook) post text
+ *   themselves but read no numbers or replies (mos/connectors/registry.py;
+ *   publishing/capabilities.py says a person posts the rest);
  * - everything else connects to a practice account (a simulated twin, demo data only).
  * When a live connector ships, change its channel's `real` steps here and the test with it.
  */
 import type { ArtName } from "@/lib/art";
 
-export const STEPS = [
-  "connect",
-  "plan",
-  "write",
-  "check",
-  "approve",
-  "publish",
-  "replies",
-  "results",
-] as const;
+export const STEPS = ["connect", "plan", "write", "check", "approve", "publish", "replies", "results"] as const;
 export type Step = (typeof STEPS)[number];
 
 /** live: works with the business's real account. practice: a practice account only. you: a
@@ -32,21 +24,14 @@ export type Step = (typeof STEPS)[number];
  * built. todo: waits for the business to connect an account. */
 export type StepState = "live" | "practice" | "you" | "none" | "todo";
 
-export const STEP_INFO: Record<
-  Step,
-  { label: string; hint: string; art: ArtName }
-> = {
+export const STEP_INFO: Record<Step, { label: string; hint: string; art: ArtName }> = {
   connect: { label: "Connect", hint: "once", art: "plug" },
   plan: { label: "Plan", hint: "on the calendar", art: "calendar" },
   write: { label: "AI writes", hint: "posts & pictures", art: "sparkles" },
   check: { label: "Checked", hint: "brand & rules", art: "shield-check" },
   approve: { label: "Approve", hint: "by a teammate", art: "badge-check" },
   publish: { label: "Goes out", hint: "checked it's live", art: "rocket" },
-  replies: {
-    label: "Replies",
-    hint: "AI drafts, you OK",
-    art: "messages-square",
-  },
+  replies: { label: "Replies", hint: "AI drafts, you OK", art: "messages-square" },
   results: { label: "Results", hint: "real numbers", art: "chart-column" },
 };
 
@@ -97,12 +82,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "instagram" },
     real: SOCIAL_REAL,
     practice: PRACTICE,
-    words: {
-      connect: "Meta sign-in",
-      write: "Caption + picture",
-      publish: "You post, paste link",
-      results: "Account numbers",
-    },
+    words: { connect: "Meta sign-in", write: "Caption + picture", publish: "You post, paste link", results: "Account numbers" },
     toGoLive: "Meta app review for posting",
     page: "calendar",
   },
@@ -113,11 +93,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "facebook" },
     real: SOCIAL_REAL,
     practice: PRACTICE,
-    words: {
-      connect: "Pick your Page",
-      publish: "You post, paste link",
-      results: "Page numbers",
-    },
+    words: { connect: "Pick your Page", publish: "You post, paste link", results: "Page numbers" },
     toGoLive: "Meta app review for posting",
     page: "calendar",
   },
@@ -139,10 +115,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "youtube" },
     real: null,
     practice: PRACTICE,
-    words: {
-      write: "Title + short video",
-      publish: "Uploads itself; live by you",
-    },
+    words: { write: "Title + short video", publish: "Uploads itself; live by you" },
     toGoLive: "Google approval for uploads",
     page: "calendar",
   },
@@ -182,11 +155,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "whatsapp" },
     real: null,
     practice: PRACTICE,
-    words: {
-      write: "Template",
-      check: "Cost shown first",
-      replies: "AI sales assistant",
-    },
+    words: { write: "Template", check: "Cost shown first", replies: "AI sales assistant" },
     toGoLive: "Your WhatsApp Business account",
     page: "whatsapp",
   },
@@ -216,11 +185,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { art: "building" },
     real: null,
     practice: PRACTICE,
-    words: {
-      plan: "Offers & hours",
-      write: "Offer post",
-      replies: "Review replies",
-    },
+    words: { plan: "Offers & hours", write: "Offer post", replies: "Review replies" },
     toGoLive: "Google Business Profile access",
     page: "listing",
   },
@@ -231,12 +196,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { art: "megaphone" },
     real: null,
     practice: P("practice live live live live practice none practice"),
-    words: {
-      plan: "Spend limit",
-      write: "AI media buyer",
-      check: "Can't overspend",
-      results: "Money page",
-    },
+    words: { plan: "Spend limit", write: "AI media buyer", check: "Can't overspend", results: "Money page" },
     toGoLive: "Meta ads review and a Google Ads token",
     page: "ads",
   },
@@ -248,11 +208,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: POSTS_ONLY,
     // No practice account exists for Mastodon: until one is connected, it waits.
     practice: P("todo live live live live todo none none"),
-    words: {
-      connect: "Paste a token",
-      write: "Fits 500 characters",
-      publish: "Posts itself, text only",
-    },
+    words: { connect: "Paste a token", write: "Fits 500 characters", publish: "Posts itself, text only" },
     toGoLive: "",
     page: "calendar",
   },
@@ -262,13 +218,9 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     channels: ["bluesky"],
     logo: { brand: "bluesky" },
     real: POSTS_ONLY,
-    // No practice account exists for Bluesky: until one is connected, it waits.
+    // No practice account exists for Bluesky: until an account is connected, it waits.
     practice: P("todo live live live live todo none none"),
-    words: {
-      connect: "Paste an app password",
-      write: "Fits 300 characters",
-      publish: "Posts itself, links work",
-    },
+    words: { connect: "Paste an app password", write: "Fits 300 characters", publish: "Posts itself, links work" },
     toGoLive: "",
     page: "calendar",
   },
@@ -280,11 +232,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: POSTS_ONLY,
     // No practice account exists for Telegram: until a channel is connected, it waits.
     practice: P("todo live live live live todo none none"),
-    words: {
-      connect: "Paste your bot's token",
-      write: "Channel post",
-      publish: "Posts itself, text only",
-    },
+    words: { connect: "Paste your bot's token", write: "Channel post", publish: "Posts itself, text only" },
     toGoLive: "",
     page: "calendar",
   },
@@ -296,11 +244,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: POSTS_ONLY,
     // No practice account exists for Viber: until a channel is connected, it waits.
     practice: P("todo live live live live todo none none"),
-    words: {
-      connect: "Paste your channel's token",
-      write: "Channel post",
-      publish: "Posts itself, can't undo",
-    },
+    words: { connect: "Paste your channel's token", write: "Channel post", publish: "Posts itself, can't undo" },
     toGoLive: "",
     page: "calendar",
   },
@@ -312,11 +256,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     real: POSTS_ONLY,
     // No practice account exists for LINE: until an account is connected, it waits.
     practice: P("todo live live live live todo none none"),
-    words: {
-      connect: "Paste your channel token",
-      write: "Message to friends",
-      publish: "Sends to every friend",
-    },
+    words: { connect: "Paste your channel token", write: "Message to friends", publish: "Sends to every friend" },
     toGoLive: "",
     page: "calendar",
   },
@@ -327,11 +267,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "discord" },
     real: POSTS_ONLY,
     practice: PRACTICE,
-    words: {
-      connect: "Paste a webhook link",
-      plan: "Your channel's posts",
-      publish: "Posts itself, text only",
-    },
+    words: { connect: "Paste a webhook link", plan: "Your channel's posts", publish: "Posts itself, text only" },
     toGoLive: "",
     page: "calendar",
   },
@@ -342,11 +278,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "reddit" },
     real: null,
     practice: PRACTICE,
-    words: {
-      plan: "Finds threads",
-      write: "Helpful reply",
-      replies: "Follow-ups",
-    },
+    words: { plan: "Finds threads", write: "Helpful reply", replies: "Follow-ups" },
     toGoLive: "",
     page: "conversations",
   },
@@ -366,28 +298,18 @@ export interface AccountLike {
 /** How the business is connected to a channel: a real account wins over a practice one, and
  * accounts that exist but are not connected (expired, failed) need fixing. Revoked accounts
  * do not count. */
-export function connectionOf(
-  channel: FlowChannel,
-  accounts: readonly AccountLike[],
-): Connection {
-  const mine = accounts.filter(
-    (a) => channel.channels.includes(a.channel) && a.status !== "revoked",
-  );
+export function connectionOf(channel: FlowChannel, accounts: readonly AccountLike[]): Connection {
+  const mine = accounts.filter((a) => channel.channels.includes(a.channel) && a.status !== "revoked");
   const connected = mine.filter((a) => a.status === "connected");
-  if (connected.some((a) => a.data_realm === "live") && channel.real)
-    return "real";
+  if (connected.some((a) => a.data_realm === "live") && channel.real) return "real";
   if (connected.length) return "practice";
   return mine.length ? "broken" : "none";
 }
 
 /** Each step's state for this business. Planning, writing, checks and approvals always work;
  * the rest waits for an account. */
-export function stepsFor(
-  channel: FlowChannel,
-  connection: Connection,
-): StepState[] {
-  if (connection === "real" && channel.real)
-    return STEPS.map((s) => channel.real![s]);
+export function stepsFor(channel: FlowChannel, connection: Connection): StepState[] {
+  if (connection === "real" && channel.real) return STEPS.map((s) => channel.real![s]);
   if (connection === "practice") return STEPS.map((s) => channel.practice[s]);
   return STEPS.map((s) =>
     s === "plan" || s === "write" || s === "check" || s === "approve"
@@ -406,11 +328,7 @@ export const CONNECTION_LABEL: Record<Connection, string> = {
 };
 
 /** The words under a step's picture. */
-export function stepWords(
-  channel: FlowChannel,
-  step: Step,
-  state: StepState,
-): string {
+export function stepWords(channel: FlowChannel, step: Step, state: StepState): string {
   if (state === "todo") return STATE_LABEL.todo;
   return channel.words[step] ?? STATE_LABEL[state];
 }
@@ -430,13 +348,6 @@ export function flowRows(accounts: readonly AccountLike[]): FlowRow[] {
 
 /** Rows for Home: connected channels first (real, then practice, then to fix), then the rest. */
 export function homeRows(rows: readonly FlowRow[], limit: number): FlowRow[] {
-  const rank: Record<Connection, number> = {
-    real: 0,
-    practice: 1,
-    broken: 2,
-    none: 3,
-  };
-  return [...rows]
-    .sort((a, b) => rank[a.connection] - rank[b.connection])
-    .slice(0, limit);
+  const rank: Record<Connection, number> = { real: 0, practice: 1, broken: 2, none: 3 };
+  return [...rows].sort((a, b) => rank[a.connection] - rank[b.connection]).slice(0, limit);
 }

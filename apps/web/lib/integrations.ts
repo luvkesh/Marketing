@@ -8,11 +8,11 @@ const NAMES: Record<string, string> = {
   instagram: "Instagram",
   amazon_ses: "Amazon SES",
   mastodon: "Mastodon",
-  discord: "Discord",
   bluesky: "Bluesky",
   telegram: "Telegram",
   viber: "Viber",
   line: "LINE",
+  discord: "Discord",
   simulated_instagram: "Simulated Instagram",
   simulated_facebook: "Simulated Facebook",
   simulated_linkedin: "Simulated LinkedIn",
@@ -36,6 +36,14 @@ const NAMES: Record<string, string> = {
   simulated_zoho_crm: "Simulated Zoho CRM",
 };
 
+// Platforms whose brand tile has another name (lib/channel-brands.ts).
+const PLATFORM_BRAND: Record<string, string> = { ga4: "google_analytics", facebook_pages: "facebook" };
+
+/** The brand tile for a platform: "ga4" → "google_analytics"; otherwise the platform itself. */
+export function platformBrand(platform: string): string {
+  return PLATFORM_BRAND[platform] ?? platform;
+}
+
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */
 export function platformLabel(platform: string): string {
   const named = NAMES[platform];
@@ -49,77 +57,45 @@ export function platformLabel(platform: string): string {
  * with a pasted token from the token form (`tokenConnectable`); and Core Web Vitals services
  * from the site they read (its domain is the account). */
 export function directlyConnectable<
-  T extends {
-    connectable: boolean;
-    sign_in: string | null;
-    web_vitals?: boolean;
-    token_sign_in?: unknown;
-  },
+  T extends { connectable: boolean; sign_in: string | null; web_vitals?: boolean; token_sign_in?: unknown },
 >(connectors: T[]): T[] {
-  return connectors.filter(
-    (c) =>
-      c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in,
-  );
+  return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in);
 }
 
 /** Platforms a person connects by pasting a token from the platform's own settings. */
-export function tokenConnectable<
-  T extends { connectable: boolean; token_sign_in?: unknown },
->(connectors: T[]): T[] {
+export function tokenConnectable<T extends { connectable: boolean; token_sign_in?: unknown }>(connectors: T[]): T[] {
   return connectors.filter((c) => c.connectable && Boolean(c.token_sign_in));
 }
 
 // Meta's sign-in is Facebook Login, so people see "Sign in with Facebook".
-const PROVIDERS: Record<string, string> = {
-  google: "Google",
-  meta: "Facebook",
-};
+const PROVIDERS: Record<string, string> = { google: "Google", meta: "Facebook" };
 
 export function providerLabel(provider: string): string {
-  return (
-    PROVIDERS[provider] ?? provider.charAt(0).toUpperCase() + provider.slice(1)
-  );
+  return PROVIDERS[provider] ?? provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
 /** Why a platform sign-in ended, from the API's problem code or the reason it stored. */
 const SIGN_IN_MESSAGES: Record<string, string> = {
   sign_in_declined: "You did not allow access, so nothing was connected.",
   access_denied: "You did not allow access, so nothing was connected.",
-  state_mismatch:
-    "This sign-in link was not valid, so it was stopped. Start again from Connected accounts.",
-  sign_in_expired:
-    "The sign-in took too long. Start again from Connected accounts.",
-  scope_missing:
-    "Some permissions were not allowed. Sign in again and allow all of them.",
-  no_accounts:
-    "This sign-in cannot read any accounts on the platform. Sign in with another account.",
-  platform_unavailable:
-    "The platform did not respond. Try again in a few minutes.",
+  state_mismatch: "This sign-in link was not valid, so it was stopped. Start again from Connected accounts.",
+  sign_in_expired: "The sign-in took too long. Start again from Connected accounts.",
+  scope_missing: "Some permissions were not allowed. Sign in again and allow all of them.",
+  no_accounts: "This sign-in cannot read any accounts on the platform. Sign in with another account.",
+  platform_unavailable: "The platform did not respond. Try again in a few minutes.",
   sign_in_not_configured: "Sign-in for this platform is not set up here.",
   not_configured: "Sign-in for this platform is not set up here.",
-  sign_in_lost:
-    "We could not tell which sign-in this was. Start again from Connected accounts.",
+  sign_in_lost: "We could not tell which sign-in this was. Start again from Connected accounts.",
 };
 
 /** Whether accounts can still be connected from a sign-in. */
-export function signInOpen(
-  signIn: { status: string; expires_at: string },
-  now: Date,
-): boolean {
-  return (
-    signIn.status === "signed_in" &&
-    new Date(signIn.expires_at).getTime() > now.getTime()
-  );
+export function signInOpen(signIn: { status: string; expires_at: string }, now: Date): boolean {
+  return signIn.status === "signed_in" && new Date(signIn.expires_at).getTime() > now.getTime();
 }
 
-export function signInMessage(
-  reason: string | null | undefined,
-): string | null {
+export function signInMessage(reason: string | null | undefined): string | null {
   if (!reason) return null;
-  return (
-    SIGN_IN_MESSAGES[reason] ??
-    "The sign-in did not work. Start again from Connected accounts."
-  );
+  return SIGN_IN_MESSAGES[reason] ?? "The sign-in did not work. Start again from Connected accounts.";
 }
 
 /** An account's status in words. */
@@ -130,8 +106,7 @@ const STATUS_LABEL: Record<string, string> = {
   revoked: "Disconnected",
 };
 
-export const statusLabel = (status: string): string =>
-  STATUS_LABEL[status] ?? status.replaceAll("_", " ");
+export const statusLabel = (status: string): string => STATUS_LABEL[status] ?? status.replaceAll("_", " ");
 
 export function statusTone(status: string): Tone {
   if (status === "connected") return "success";
@@ -140,59 +115,29 @@ export function statusTone(status: string): Tone {
   return "neutral";
 }
 
-const plural = (n: number, one: string, many: string): string =>
-  `${count(n)} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string): string => `${count(n)} ${n === 1 ? one : many}`;
 
 /** What a sync run did, in words. */
 export function syncSummary(
-  run: {
-    created: boolean;
-    written: number;
-    unchanged: number;
-    comments_new?: number;
-    reviews_new?: number;
-  },
+  run: { created: boolean; written: number; unchanged: number; comments_new?: number; reviews_new?: number },
   resource?: string,
 ): string {
   if (resource === "post_comments") {
-    if (!run.created)
-      return "Already synced: the platform returned exactly the same comments as last time.";
+    if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
     return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
   }
-  if (!run.created)
-    return "Already synced: the platform returned exactly the same numbers as last time.";
+  if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   // Messages (WhatsApp) and reviews are kept in the Inbox, not as numbers: say how many came in.
   const kept: string[] = [];
   if (resource === "messages" || (run.comments_new ?? 0) > 0) {
-    kept.push(
-      `read ${plural(run.comments_new ?? 0, "new message", "new messages")} into the Inbox`,
-    );
+    kept.push(`read ${plural(run.comments_new ?? 0, "new message", "new messages")} into the Inbox`);
   }
   if (resource === "reviews" || (run.reviews_new ?? 0) > 0) {
-    kept.push(
-      `read ${plural(run.reviews_new ?? 0, "new review", "new reviews")}`,
-    );
+    kept.push(`read ${plural(run.reviews_new ?? 0, "new review", "new reviews")}`);
   }
-  if (kept.length && run.written === 0 && run.unchanged === 0)
-    return `Synced: ${kept.join("; ")}.`;
-  const parts = [
-    ...kept,
-    `stored ${plural(run.written, "new or changed number", "new or changed numbers")}`,
-  ];
-  if (run.unchanged > 0)
-    parts.push(
-      `${plural(run.unchanged, "number was", "numbers were")} unchanged`,
-    );
+  if (kept.length && run.written === 0 && run.unchanged === 0) return `Synced: ${kept.join("; ")}.`;
+  const parts = [...kept, `stored ${plural(run.written, "new or changed number", "new or changed numbers")}`];
+  if (run.unchanged > 0) parts.push(`${plural(run.unchanged, "number was", "numbers were")} unchanged`);
   const text = parts.join("; ");
   return `Synced: ${text}.`;
-}
-
-/** A platform's logo key in lib/channel-brands.ts: Google Analytics' platform is "ga4",
- * Facebook Pages' is "facebook_pages"; the rest share their channel's name. */
-const PLATFORM_BRAND: Record<string, string> = {
-  ga4: "google_analytics",
-  facebook_pages: "facebook",
-};
-export function platformBrand(platform: string): string {
-  return PLATFORM_BRAND[platform] ?? platform;
 }

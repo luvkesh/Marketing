@@ -14,28 +14,20 @@ import {
 } from "@/lib/how-it-works";
 
 const channel = (key: string) => FLOW_CHANNELS.find((c) => c.key === key)!;
-const account = (c: string, data_realm = "live", status = "connected") => ({
-  channel: c,
-  data_realm,
-  status,
-});
+const account = (c: string, data_realm = "live", status = "connected") => ({ channel: c, data_realm, status });
+
+const TOKEN_ONLY = ["mastodon", "bluesky", "telegram", "viber", "line"];
 
 describe("how it works", () => {
   it("is a menu page, and every step and channel has a real picture and page", () => {
-    expect(NAV.find((i) => i.segment === "how-it-works")?.label).toBe(
-      "How it works",
-    );
+    expect(NAV.find((i) => i.segment === "how-it-works")?.label).toBe("How it works");
     for (const step of STEPS) expect(ART).toContain(STEP_INFO[step].art);
     const segments = NAV.map((i) => i.segment);
     for (const c of FLOW_CHANNELS) {
       expect(segments, c.key).toContain(c.page);
       if ("art" in c.logo) expect(ART).toContain(c.logo.art);
       // Mastodon, Bluesky, Telegram, Viber and LINE have no practice account: they connect only to the real one.
-      expect(c.practice.connect, c.key).toBe(
-        ["mastodon", "bluesky", "telegram", "viber", "line"].includes(c.key)
-          ? "todo"
-          : "practice",
-      );
+      expect(c.practice.connect, c.key).toBe(TOKEN_ONLY.includes(c.key) ? "todo" : "practice");
     }
   });
 
@@ -43,26 +35,8 @@ describe("how it works", () => {
     // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email,
     // and Mastodon, Bluesky, Telegram, Viber, LINE and Discord posts (text only, no numbers or replies).
     const live = FLOW_CHANNELS.filter((c) => c.real).map((c) => c.key);
-    expect(live).toEqual([
-      "instagram",
-      "facebook",
-      "email",
-      "website",
-      "mastodon",
-      "bluesky",
-      "telegram",
-      "viber",
-      "line",
-      "discord",
-    ]);
-    for (const key of [
-      "mastodon",
-      "bluesky",
-      "telegram",
-      "viber",
-      "line",
-      "discord",
-    ]) {
+    expect(live).toEqual(["instagram", "facebook", "email", "website", ...TOKEN_ONLY, "discord"]);
+    for (const key of [...TOKEN_ONLY, "discord"]) {
       expect(channel(key).real!.publish).toBe("live");
       expect(channel(key).real!.replies).toBe("none");
       expect(channel(key).real!.results).toBe("none");
@@ -80,49 +54,19 @@ describe("how it works", () => {
     const ig = channel("instagram");
     expect(connectionOf(ig, [])).toBe("none");
     expect(connectionOf(ig, [account("instagram", "demo")])).toBe("practice");
-    expect(
-      connectionOf(ig, [account("instagram", "demo"), account("instagram")]),
-    ).toBe("real");
-    expect(connectionOf(ig, [account("instagram", "live", "revoked")])).toBe(
-      "none",
-    );
-    expect(connectionOf(ig, [account("instagram", "live", "expired")])).toBe(
-      "broken",
-    );
-    expect(connectionOf(channel("website"), [account("organic_search")])).toBe(
-      "real",
-    );
-    expect(connectionOf(channel("ads"), [account("google_ads", "demo")])).toBe(
-      "practice",
-    );
+    expect(connectionOf(ig, [account("instagram", "demo"), account("instagram")])).toBe("real");
+    expect(connectionOf(ig, [account("instagram", "live", "revoked")])).toBe("none");
+    expect(connectionOf(ig, [account("instagram", "live", "expired")])).toBe("broken");
+    expect(connectionOf(channel("website"), [account("organic_search")])).toBe("real");
+    expect(connectionOf(channel("ads"), [account("google_ads", "demo")])).toBe("practice");
     // A channel with no real connector never reads as real.
-    expect(connectionOf(channel("linkedin"), [account("linkedin")])).toBe(
-      "practice",
-    );
+    expect(connectionOf(channel("linkedin"), [account("linkedin")])).toBe("practice");
   });
 
   it("gives each step a state: planning always works, the rest waits for an account", () => {
     const ig = channel("instagram");
-    expect(stepsFor(ig, "none")).toEqual([
-      "todo",
-      "live",
-      "live",
-      "live",
-      "live",
-      "todo",
-      "todo",
-      "todo",
-    ]);
-    expect(stepsFor(ig, "real")).toEqual([
-      "live",
-      "live",
-      "live",
-      "live",
-      "live",
-      "you",
-      "practice",
-      "live",
-    ]);
+    expect(stepsFor(ig, "none")).toEqual(["todo", "live", "live", "live", "live", "todo", "todo", "todo"]);
+    expect(stepsFor(ig, "real")).toEqual(["live", "live", "live", "live", "live", "you", "practice", "live"]);
     expect(stepsFor(channel("email"), "none")[6]).toBe("none");
     expect(stepWords(ig, "publish", "you")).toBe("You post, paste link");
     expect(stepWords(ig, "publish", "todo")).toBe("Connect first");
@@ -132,10 +76,6 @@ describe("how it works", () => {
   it("puts connected channels first on Home", () => {
     const rows = flowRows([account("email"), account("whatsapp", "demo")]);
     expect(rows).toHaveLength(FLOW_CHANNELS.length);
-    expect(homeRows(rows, 3).map((r) => r.channel.key)).toEqual([
-      "email",
-      "whatsapp",
-      "instagram",
-    ]);
+    expect(homeRows(rows, 3).map((r) => r.channel.key)).toEqual(["email", "whatsapp", "instagram"]);
   });
 });

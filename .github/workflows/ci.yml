@@ -195,7 +195,7 @@ jobs:
         # Each failed spec leaves error-context.md (the page's accessibility tree when it
         # failed) and a screenshot, so a failure on CI can be read without a re-run.
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-failures
           path: apps/web/test-results/

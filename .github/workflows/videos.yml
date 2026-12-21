@@ -140,21 +140,21 @@ jobs:
           done
       - name: Keep this shard's manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manifest-${{ matrix.shard }}
           path: tools/video/out/manifest-part.json
           if-no-files-found: ignore
       - name: Keep the videos (no bucket)
         if: env.BUCKET == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: videos-${{ matrix.shard }}
           path: tools/video/out/
           retention-days: 14
       - name: Show what a failed recording saw
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: failed-${{ matrix.shard }}
           path: |
@@ -202,7 +202,7 @@ jobs:
         if: env.BUCKET != ''
         working-directory: tools/video
         run: aws s3 cp manifest.json "s3://$BUCKET/manifest.json" --content-type application/json --cache-control "no-cache"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: manifest
           path: tools/video/manifest.json

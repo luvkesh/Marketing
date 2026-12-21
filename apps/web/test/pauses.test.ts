@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { CHANNEL_PATTERN, channelKey, forBrand, type Pause, pauseMessage, pauseStatus, scopeLabel } from "@/lib/pauses";
+import { translator } from "@/lib/i18n";
+import {
+  CHANNEL_PATTERN,
+  channelKey,
+  forBrand,
+  type Pause,
+  pauseMessage,
+  pauseState,
+  pauseStatus,
+  scopeLabel,
+} from "@/lib/pauses";
 
 const names = (id: string) => ({ "b-1": "Main", "b-2": "Second" })[id];
 
@@ -61,5 +71,18 @@ describe("a typed channel", () => {
     expect(field.test("Instagram ")).toBe(true);
     expect(field.test("insta gram")).toBe(false);
     expect(channelKey(" Instagram ")).toBe("instagram");
+  });
+});
+
+describe("the top bar's pause status in the person's language", () => {
+  it("names the same state in Hindi", () => {
+    const hi = translator("hi-IN");
+    const on = pauseState({ global_pause: false, pauses: [] }, "b-1");
+    expect(hi(on.key, { n: on.n })).toBe("AI चालू है");
+    const two = pauseState({ global_pause: false, pauses: [pause("channel", null, "a"), pause("channel", null, "b")] }, "b-1");
+    expect(two).toEqual({ tone: "warning", key: "pause.partly.many", n: 2 });
+    expect(hi(two.key, { n: two.n })).toBe("कुछ हिस्सा रुका: 2 रोक");
+    expect(hi("shell.search")).toBe("खोजें…");
+    expect(hi("shell.ask")).toBe("पूछें");
   });
 });

@@ -10,6 +10,7 @@ import {
   statusLabel,
   statusTone,
   syncSummary,
+  tokenConnectable,
 } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
@@ -84,8 +85,11 @@ describe("directlyConnectable", () => {
       { platform: "meta", connectable: false, sign_in: "meta" },
       // Connected from the site it reads instead.
       { platform: "simulated_web_vitals", connectable: true, sign_in: null, web_vitals: true },
+      // Connected by pasting a token instead.
+      { platform: "mastodon", connectable: true, sign_in: null, token_sign_in: { fields: [] } },
     ];
     expect(directlyConnectable(connectors).map((c) => c.platform)).toEqual(["simulated_social"]);
+    expect(tokenConnectable(connectors).map((c) => c.platform)).toEqual(["mastodon"]);
   });
 });
 

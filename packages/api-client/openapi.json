@@ -13741,6 +13741,36 @@
         "title": "CompanyProfileContent",
         "type": "object"
       },
+      "CompanySignInIn": {
+        "properties": {
+          "email": {
+            "description": "The person's work email.",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "CompanySignInIn",
+        "type": "object"
+      },
+      "CompanySignInOut": {
+        "properties": {
+          "organization_id": {
+            "description": "The login provider's organization to sign in at.",
+            "title": "Organization Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id"
+        ],
+        "title": "CompanySignInOut",
+        "type": "object"
+      },
       "CompareRowOut": {
         "properties": {
           "before": {
@@ -14104,6 +14134,17 @@
             },
             "title": "Sync Resources",
             "type": "array"
+          },
+          "token_sign_in": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenSignInOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when it connects with a pasted token instead of a sign-in."
           },
           "unavailable_markets": {
             "items": {
@@ -47903,6 +47944,111 @@
         "title": "TimelineOut",
         "type": "object"
       },
+      "TokenConnectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The connector's token_sign_in fields by key. Secrets are sealed and never returned.",
+            "maxProperties": 10,
+            "title": "Fields",
+            "type": "object"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 8,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
+          "platform": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Platform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "fields"
+        ],
+        "title": "TokenConnectIn",
+        "type": "object"
+      },
+      "TokenFieldOut": {
+        "properties": {
+          "help": {
+            "description": "Where to find it on the platform, in plain words.",
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A pattern the value must match (Python re).",
+            "title": "Pattern"
+          },
+          "secret": {
+            "description": "Sealed and never shown again (a token).",
+            "title": "Secret",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "help",
+          "secret",
+          "pattern"
+        ],
+        "title": "TokenFieldOut",
+        "type": "object"
+      },
+      "TokenSignInOut": {
+        "description": "What a person pastes to connect it, and the platform's page on making the token.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TokenFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "how_to": {
+            "title": "How To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "how_to"
+        ],
+        "title": "TokenSignInOut",
+        "type": "object"
+      },
       "TouchpointBody": {
         "description": "Where the customer came from before the order: the landing page's address (its UTM\nvalues and click ids are read from it) or the values themselves.",
         "properties": {
@@ -76838,6 +76984,85 @@
           }
         ],
         "summary": "Connect From Sign In",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/tokens": {
+      "post": {
+        "description": "Connect an account with a token the person pasted (a Mastodon access token, a\nDiscord webhook link): checked with the platform, sealed, then connected through the\nAction Gateway.",
+        "operationId": "connect_with_token_api_v1_orgs__org_id__brands__brand_id__integrations_tokens_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenConnectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Already connected with this token."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect With Token",
         "tags": [
           "integrations"
         ]
@@ -106036,6 +106261,48 @@
         "summary": "Payment Page Qr",
         "tags": [
           "payment links"
+        ]
+      }
+    },
+    "/api/v1/sign-in/company": {
+      "post": {
+        "description": "The company sign-in for this email's domain. 404 ``company_sign_in_not_set_up`` when\nthe company has none (or the address is not an email), 404\n``company_sign_in_not_offered`` when this deployment offers no company sign-in.",
+        "operationId": "find_company_sign_in_api_v1_sign_in_company_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanySignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanySignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Find Company Sign In",
+        "tags": [
+          "identity"
         ]
       }
     },

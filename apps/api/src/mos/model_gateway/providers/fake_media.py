@@ -20,9 +20,11 @@ from PIL import Image, ImageDraw
 from mos.model_gateway.media import (
     EditRequest,
     GeneratedImage,
+    GeneratedSpeech,
     GeneratedVideo,
     ImageRequest,
     MediaRoute,
+    SpeechRequest,
     VideoJobState,
     VideoRequest,
 )
@@ -117,6 +119,16 @@ class FakeMediaProvider:
 
     async def edit(self, route: MediaRoute, request: EditRequest) -> GeneratedImage:
         return edit(route, request)
+
+    # Speech: a tone as long as the words would take to say, as WAV. ``[unavailable]`` or
+    # ``[rejected]`` in a sentence fails the call that way.
+    async def speak(self, route: MediaRoute, request: SpeechRequest) -> GeneratedSpeech:
+        text = " ".join(request.sentences)
+        if "[unavailable]" in text:
+            raise ProviderUnavailableError("overloaded", "the fake voice is busy")
+        if "[rejected]" in text:
+            raise ProviderRejectedError("invalid_request", "the fake voice refused it")
+        return GeneratedSpeech(speech_wav(request), "audio/wav", f"fake-{request.sha256[:12]}")
 
     # Video: each job ends at its first check. A prompt with ``[unavailable]`` or
     # ``[rejected]`` fails the start that way; ``[fails]`` makes the job fail.
@@ -270,3 +282,36 @@ def edit(route: MediaRoute, request: EditRequest) -> GeneratedImage:
         made.save(out, "PNG", optimize=False)
         mime = "image/png"
     return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{digest.hex()[:12]}")
+
+
+# --- speech ------------------------------------------------------------------------------
+
+SPEECH_RATE = 24_000
+WORDS_PER_SECOND = 2.7
+
+
+def speech_wav(request: SpeechRequest) -> bytes:
+    """A 16-bit mono WAV: one short tone per word at the request's rate, a pitch from its
+    digest, silence for the pauses. Deterministic."""
+    import wave
+
+    import numpy as np
+
+    pitch = 140 + int(request.sha256[:4], 16) % 120
+    word = 1 / (WORDS_PER_SECOND * request.rate_percent / 100)
+    pieces: list[Any] = []
+    for i, sentence in enumerate(request.sentences):
+        for _ in sentence.split():
+            t = np.arange(int(SPEECH_RATE * word)) / SPEECH_RATE
+            fade = np.minimum(1, np.minimum(t, t[-1] - t) * 40)
+            pieces.append(0.3 * np.sin(2 * np.pi * pitch * t) * fade)
+        if i < len(request.sentences) - 1:
+            pieces.append(np.zeros(int(SPEECH_RATE * request.pause_ms / 1000)))
+    samples = (np.concatenate(pieces) * 32767).astype("<i2")
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SPEECH_RATE)
+        w.writeframes(samples.tobytes())
+    return out.getvalue()

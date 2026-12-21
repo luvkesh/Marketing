@@ -289,6 +289,10 @@ class Settings(BaseSettings):
     # API, routed before Stability when the chosen provider is Bedrock (owner, 2026-12-20:
     # "use top-end models"). The key must be on a project with billing on (paid tier).
     media_gemini_api_key: SecretStr | None = None
+    # Voice-overs for the video maker (ADR-037): Amazon Polly's generative voices in this
+    # region when the chosen provider is Bedrock (ap-southeast-1 is the closest region that
+    # has them). The task role needs polly:SynthesizeSpeech; None turns voice-overs off.
+    media_speech_region: str | None = "ap-southeast-1"
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key

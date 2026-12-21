@@ -10119,7 +10119,8 @@ export interface paths {
         };
         /**
          * Options
-         * @description What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves.
+         * @description What a plan may use: sizes, paces, looks, typefaces, hooks, camera moves, and the
+         *     languages and voices of voice-overs.
          */
         get: operations["options_api_v1_orgs__org_id__brands__brand_id__video_maker_options_get"];
         put?: never;
@@ -23637,6 +23638,22 @@ export interface components {
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
         };
+        /**
+         * Narration
+         * @description Who speaks the shots' ``voice`` lines and in what language. ``voice`` left out gets
+         *     a voice the brand has not used lately (``mos.creative.voices.pick``).
+         */
+        Narration: {
+            /** Gender */
+            gender?: ("female" | "male") | null;
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /** Voice */
+            voice?: string | null;
+        };
         /** NoteRunIn */
         NoteRunIn: {
             /**
@@ -31691,6 +31708,7 @@ export interface components {
              * @enum {string}
              */
             inception: "direct" | "indirect";
+            narration?: components["schemas"]["Narration"];
             /**
              * Pace
              * @default comfortable
@@ -33498,6 +33516,18 @@ export interface components {
              */
             status: "queued" | "running" | "succeeded" | "failed" | "rejected" | "unavailable" | "over_budget";
         };
+        /** VideoLanguageOut */
+        VideoLanguageOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Voices
+             * @description The voices that speak it.
+             */
+            voices: string[];
+        };
         /** VideoLimits */
         VideoLimits: {
             /** Max Bytes */
@@ -33562,6 +33592,8 @@ export interface components {
                 number,
                 number
             ];
+            /** Languages */
+            languages: components["schemas"]["VideoLanguageOut"][];
             /** Looks */
             looks: components["schemas"]["VideoLookOut"][];
             /** Max Seconds */
@@ -33577,6 +33609,13 @@ export interface components {
              * @description The brand's tier from its brand card, when set.
              */
             tier: string | null;
+            /**
+             * Voice Overs
+             * @description Whether voice lines can be read aloud here.
+             */
+            voice_overs: boolean;
+            /** Voices */
+            voices: components["schemas"]["VideoVoiceOut"][];
         };
         /** VideoOut */
         VideoOut: {
@@ -33656,7 +33695,7 @@ export interface components {
         VideoProjectOut: {
             /**
              * Cost Nanos
-             * @description What its clips and start pictures cost so far.
+             * @description What its clips, start pictures and voice-overs cost so far.
              */
             cost_nanos: number;
             /**
@@ -33674,7 +33713,7 @@ export interface components {
             error_kind: string | null;
             /**
              * Estimate Nanos
-             * @description What making the clips and start pictures is expected to cost (a clip made already costs nothing again); none without a video provider.
+             * @description What making the clips, start pictures and voice-overs is expected to cost (a clip made already costs nothing again); none without a video provider.
              */
             estimate_nanos: number | null;
             /** Findings */
@@ -33716,6 +33755,11 @@ export interface components {
             target_seconds: number;
             /** Title */
             title: string;
+            /**
+             * Voice
+             * @description Who reads the voice lines: the plan's voice, else one the brand has not used lately. None when no shot has a voice line.
+             */
+            voice: string | null;
         };
         /** VideoProjectPatch */
         VideoProjectPatch: {
@@ -33788,6 +33832,20 @@ export interface components {
             title: {
                 [key: string]: string;
             };
+        };
+        /** VideoVoiceOut */
+        VideoVoiceOut: {
+            /**
+             * Gender
+             * @enum {string}
+             */
+            gender: "female" | "male";
+            /** Id */
+            id: string;
+            /** Languages */
+            languages: string[];
+            /** Name */
+            name: string;
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {

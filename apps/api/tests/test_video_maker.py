@@ -30,8 +30,10 @@ from mos.model_gateway.media import (
     ImageRequest,
     MediaRoute,
     Reference,
+    SpeechRequest,
     build_media_gateway,
 )
+from mos.model_gateway.models import ModelUsage
 from mos.model_gateway.providers import fake_media
 from mos.model_gateway.types import ProviderUnavailableError
 from mos.orchestration import client as temporal
@@ -415,6 +417,45 @@ async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     assert (await t.call("viewer", "GET", f"/video-projects/{uuid7()}")).status_code == 404
 
 
+@pytest.mark.integration
+async def test_a_voice_over_is_in_the_ledger_within_its_limit_and_a_refusal_ends_it(
+    t: Team, test_db: DbHandles
+) -> None:
+    media = build_media_gateway(Settings(environment="ci"), ledger=test_db.app_maker)
+    assert media is not None
+    assert media.speech_routes
+    ctx = system(t)
+    said = SpeechRequest(("Made by hand.", "Four hundred hours."), "Kajal", "en-IN")
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        made = await media.speak(s, ctx, said, brand_id=UUID(t.brand))
+        too_dear = await media.speak(s, ctx, said, brand_id=UUID(t.brand), max_cost_nanos=1)
+        refused = await media.speak(
+            s, ctx, SpeechRequest(("[rejected] no.",), "Kajal", "en-IN"), brand_id=UUID(t.brand)
+        )
+    assert made.status == "succeeded"
+    assert made.speech is not None
+    assert made.speech.content.startswith(b"RIFF")
+    assert made.cost_nanos == media.speech_cost(media.speech_routes[0], said.characters)
+    assert (too_dear.status, too_dear.speech, too_dear.cost_nanos) == ("over_budget", None, 0)
+    assert (refused.status, refused.error) == ("rejected", "invalid_request")
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        rows = list(
+            await s.scalars(
+                select(ModelUsage)
+                .where(ModelUsage.task_type == "media.speech")
+                .order_by(ModelUsage.created_at)
+            )
+        )
+    assert [(u.status, u.cost_nanos) for u in rows] == [
+        ("succeeded", made.cost_nanos),
+        ("rejected", 0),
+    ]
+    options = (await t.call("viewer", "GET", "/video-maker/options")).json()
+    assert options["voice_overs"] is True
+    assert {"en-IN", "hi-IN"} <= {lang["id"] for lang in options["languages"]}
+    assert {v["id"] for v in options["voices"]} >= {"Kajal", "Arjun", "Kiara"}
+
+
 # --- the workflow --------------------------------------------------------------------------
 
 
@@ -510,7 +551,11 @@ async def test_a_video_is_made_once_and_cut_to_every_size_then_a_size_is_added_f
             {"kind": "own_photos", "name": "Asha", "photo_version_ids": [face], "consent": True},
         )
     ).json()["presenter"]
-    board = {**SHORT, "scenes": [{**SHORT["scenes"][0], "presenter": True}]}
+    board = {
+        **SHORT,
+        "hook": {**SHORT["hook"], "voice": "Silence, made by hand."},
+        "scenes": [{**SHORT["scenes"][0], "presenter": True, "voice": "Every piece takes time."}],
+    }
     created = await t.call(
         "marketer",
         "POST",
@@ -544,7 +589,35 @@ async def test_a_video_is_made_once_and_cut_to_every_size_then_a_size_is_added_f
         # The person's shot started from a picture of them made with their photo.
         assert row.shots["scene:1"]["still_version_id"]
         jobs = len(list(await s.scalars(select(VideoJob.id))))
+        voice = row.shots["_voice"]
+        said = [row.shots[w]["voice_version_id"] for w in ("hook", "scene:1")]
+        speech = list(
+            await s.scalars(select(ModelUsage).where(ModelUsage.task_type == "media.speech"))
+        )
     assert jobs == 2
+    assert (done["voice"], row.shots["_language"]) == (voice, "en-IN")
+    assert [u.status for u in speech] == ["succeeded", "succeeded"]
+    for vid in said:
+        version = (await t.call("viewer", "GET", f"/asset-versions/{vid}")).json()
+        assert (version["status"], version["origin"], version["detected_type"]) == (
+            "stored",
+            "generated",
+            "audio/wav",
+        )
+        assert version["generation"]["voice"] == voice
+    reel = next(c for c in done["cuts"] if c["format"] == "reel")
+    cut_version = (
+        await t.call("viewer", "GET", f"/asset-versions/{reel['asset_version_id']}")
+    ).json()
+    assert cut_version["generation"]["voice"] == voice
+    # The brand's next video gets another voice.
+    second = await t.call(
+        "marketer",
+        "POST",
+        "/video-projects",
+        {"title": "Second", "target_seconds": 7, "formats": ["reel"], "storyboard": board},
+    )
+    assert second.json()["voice"] not in {None, voice}
     added = await t.call(
         "marketer", "POST", f"/video-projects/{project}/sizes", {"formats": ["square"]}
     )

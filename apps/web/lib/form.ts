@@ -62,6 +62,7 @@ const MESSAGES: Record<string, string> = {
   being_made: "Wait until the video is made before changing it.",
   no_video_provider: "Video making is not turned on for this workspace yet.",
   plan_not_ready: "Fix what the checks found in the plan first.",
+  no_voice_provider: "Voice-overs are not turned on for this workspace yet. Remove the lines to say aloud, or try later.",
   music_unusable: "Choose a sound from your Media library that has a current licence.",
   not_a_picture: "Choose one of your pictures.",
   already_decided: "Someone already decided this.",

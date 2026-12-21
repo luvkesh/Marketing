@@ -25,6 +25,11 @@ brand already keeps: ``remove_background`` cuts the subject out, and ``inpaint``
 the part of the picture a mask marks from a prompt. They run on Stability AI Image Services
 on Bedrock, each priced per output image, with the same quotas, spend limit, fallback and
 ledger rows as a generated image.
+
+Speech (``MediaGateway.speak``, task type ``media.speech``) reads sentences aloud in one
+voice for a video's voice-over: Amazon Polly's generative voices (``providers/polly_speech.py``,
+ADR-037), priced per character, with the same quotas, spend limit and ledger rows. A
+voice-over is part of the video it is made for, so it spends no credits of its own.
 """
 
 import hashlib
@@ -57,7 +62,8 @@ from mos.plans import credits
 from mos.plans.price_list import Action
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v5.yaml"
+SPEECH_TASK_TYPE: Final = "media.speech"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v6.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -255,6 +261,83 @@ class VideoRequest:
             raise ValueError("resolution is 540p or 720p")
 
 
+MAX_SPEECH_CHARACTERS: Final = 3_000
+MAX_SENTENCES: Final = 60
+# Polly's generative voices take a rate of 20% to 200% (prosody docs, read 2026-12-21); a
+# voice-over stays near the voice's own pace.
+SPEECH_RATE_RANGE: Final = (80, 125)
+MAX_PAUSE_MS: Final = 2_000
+
+
+@dataclass(frozen=True)
+class SpeechRequest:
+    """Sentences said in order in one voice, with a pause after each. ``rate_percent`` is
+    the speaking rate (100 is the voice's own)."""
+
+    sentences: tuple[str, ...]
+    voice: str
+    language: str
+    rate_percent: int = 100
+    pause_ms: int = 300
+
+    def __post_init__(self) -> None:
+        if not self.sentences or len(self.sentences) > MAX_SENTENCES:
+            raise ValueError(f"give 1 to {MAX_SENTENCES} sentences")
+        if any(not s.strip() for s in self.sentences):
+            raise ValueError("a sentence has no words")
+        if self.characters > MAX_SPEECH_CHARACTERS:
+            raise ValueError(f"at most {MAX_SPEECH_CHARACTERS} characters")
+        low, high = SPEECH_RATE_RANGE
+        if not low <= self.rate_percent <= high:
+            raise ValueError(f"the rate is {low}% to {high}%")
+        if not 0 <= self.pause_ms <= MAX_PAUSE_MS:
+            raise ValueError(f"a pause is 0 to {MAX_PAUSE_MS} ms")
+        if not self.voice or not self.language:
+            raise ValueError("name the voice and the language")
+
+    @property
+    def characters(self) -> int:
+        """What is billed: the words, not the markup around them."""
+        return sum(len(s) for s in self.sentences)
+
+    @property
+    def sha256(self) -> str:
+        key = "\n".join(
+            (self.voice, self.language, str(self.rate_percent), str(self.pause_ms),
+             *self.sentences)
+        )  # fmt: skip
+        return hashlib.sha256(key.encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class GeneratedSpeech:
+    content: bytes
+    mime: str
+    provider_request_id: str | None = None
+
+
+class SpeechProvider(Protocol):
+    """A provider that reads text aloud."""
+
+    name: str
+    terms: str
+
+    async def speak(self, route: "MediaRoute", request: SpeechRequest) -> GeneratedSpeech: ...
+
+
+@dataclass(frozen=True)
+class SpeechMade:
+    """A voice-over as made: ``status`` is succeeded (``speech`` and ``route`` set),
+    rejected, unavailable or over_budget."""
+
+    generation_id: UUID
+    speech: GeneratedSpeech | None
+    route: "MediaRoute | None"
+    status: str
+    cost_nanos: int
+    error: str | None = None
+
+
 @dataclass(frozen=True)
 class VideoJobState:
     """Where a provider's job is: running, succeeded, or failed with the reason."""
@@ -310,16 +393,20 @@ class _PriceIn(BaseModel):
     provider: str
     model: str
     # An image model is priced per image; a video model per second of video at a
-    # resolution.
+    # resolution; a voice per character read.
     per_image: Decimal | None = Field(default=None, ge=0)
     per_second: Decimal | None = Field(default=None, ge=0)
+    per_character: Decimal | None = Field(default=None, ge=0)
     resolution: str | None = None
     source: str | None = None
 
     @model_validator(mode="after")
     def _one_unit(self) -> "_PriceIn":
-        if (self.per_image is None) == (self.per_second is None):
-            raise ValueError(f"{self.provider}/{self.model}: give per_image or per_second")
+        units = [self.per_image, self.per_second, self.per_character]
+        if sum(u is not None for u in units) != 1:
+            raise ValueError(
+                f"{self.provider}/{self.model}: give one of per_image, per_second, per_character"
+            )
         if (self.per_second is None) != (self.resolution is None):
             raise ValueError(f"{self.provider}/{self.model}: per_second needs a resolution")
         return self
@@ -340,6 +427,12 @@ class MediaPrices:
     per_image: dict[tuple[str, str], int]
     # (provider, model, resolution) -> nanos per second of video.
     per_second: dict[tuple[str, str, str], int] = field(default_factory=dict)
+    # (provider, model) -> nanos per character read aloud.
+    per_character: dict[tuple[str, str], int] = field(default_factory=dict)
+
+    def speech_price(self, route: "MediaRoute") -> int | None:
+        """Nanos per character read aloud."""
+        return self.per_character.get((route.provider, route.model))
 
     def price(self, route: MediaRoute) -> int | None:
         """Nanos per image."""
@@ -361,12 +454,15 @@ def parse_prices(data: object) -> MediaPrices:
     table = _PricesIn.model_validate(data)
     per_image: dict[tuple[str, str], int] = {}
     per_second: dict[tuple[str, str, str], int] = {}
+    per_character: dict[tuple[str, str], int] = {}
     for m in table.models:
         if m.per_image is not None:
             per_image[(m.provider, m.model)] = _nanos(m, m.per_image)
         elif m.per_second is not None and m.resolution is not None:
             per_second[(m.provider, m.model, m.resolution)] = _nanos(m, m.per_second)
-    return MediaPrices(table.version, table.currency, per_image, per_second)
+        elif m.per_character is not None:
+            per_character[(m.provider, m.model)] = _nanos(m, m.per_character)
+    return MediaPrices(table.version, table.currency, per_image, per_second, per_character)
 
 
 def standard_media_prices() -> MediaPrices:
@@ -438,13 +534,15 @@ class MediaGateway:
         ledger: async_sessionmaker[AsyncSession] | None = None,
         video_routes: list[MediaRoute] | None = None,
         edit_routes: dict[EditOperation, list[MediaRoute]] | None = None,
+        speech_routes: list[MediaRoute] | None = None,
     ) -> None:
         if not routes:
             raise ValueError("a media gateway needs at least one route")
         video_routes = video_routes or []
         edit_routes = {op: list(found) for op, found in (edit_routes or {}).items() if found}
         editing = [r for found in edit_routes.values() for r in found]
-        every = [*routes, *video_routes, *editing]
+        speech_routes = speech_routes or []
+        every = [*routes, *video_routes, *editing, *speech_routes]
         missing = sorted({r.provider for r in every} - set(providers))
         if missing:
             raise ValueError(f"routes use unconfigured providers: {', '.join(missing)}")
@@ -457,8 +555,12 @@ class MediaGateway:
             for res in VIDEO_RESOLUTIONS
             if prices.video_price(r, res) is None
         ]
+        unpriced += [
+            f"{r.provider}/{r.model}" for r in speech_routes if prices.speech_price(r) is None
+        ]
         if unpriced:
             raise ValueError(f"routes without a price: {', '.join(unpriced)}")
+        self._speech_routes = speech_routes
         self._video_routes = video_routes
         self._edit_routes = edit_routes
         self._providers = providers
@@ -485,6 +587,16 @@ class MediaGateway:
     @property
     def video_routes(self) -> tuple[MediaRoute, ...]:
         return tuple(self._video_routes)
+
+    @property
+    def speech_routes(self) -> tuple[MediaRoute, ...]:
+        return tuple(self._speech_routes)
+
+    def speech_cost(self, route: MediaRoute, characters: int) -> int:
+        """Nanos for reading this many characters aloud on the route."""
+        found = self._prices.speech_price(route)
+        assert found is not None  # noqa: S101 (checked for every route at construction)
+        return found * characters
 
     def edit_routes(self, operation: EditOperation) -> tuple[MediaRoute, ...]:
         """The routes that make this edit, in order; none where it is not offered."""
@@ -565,6 +677,94 @@ class MediaGateway:
             session, ctx, routes, call, EDIT_TASK_TYPE, brand_id, max_cost_nanos, attribution,
             operation=request.operation,
         )  # fmt: skip
+
+    async def speak(
+        self,
+        session: AsyncSession,
+        ctx: OrgContext,
+        request: SpeechRequest,
+        *,
+        brand_id: UUID | None = None,
+        max_cost_nanos: int | None = None,
+        attribution: Attribution = NO_ATTRIBUTION,
+    ) -> SpeechMade:
+        """Reads the sentences aloud on the first speech route that answers: quotas first,
+        the spend limit per route, every attempt in the ledger (``media.speech``), only
+        made speech billed. A refused text ends the call. No credits are spent: the
+        voice-over is part of the video it is made for."""
+        if not self._speech_routes:
+            raise ValueError("this media gateway reads nothing aloud")
+        if max_cost_nanos is not None and max_cost_nanos <= 0:
+            raise ValueError("max_cost_nanos must be positive")
+        await quota.check(session, ctx, self._quotas)
+        generation_id = uuid7()
+        attempts: list[MediaAttempt] = []
+        made: GeneratedSpeech | None = None
+        served: MediaRoute | None = None
+        status = "unavailable"
+        for route in self._speech_routes:
+            cost = self.speech_cost(route, request.characters)
+            if max_cost_nanos is not None and cost > max_cost_nanos:
+                status = "over_budget"
+                break
+            provider = self._providers[route.provider]
+            if not hasattr(provider, "speak"):
+                raise ValueError(f"{route.provider} reads nothing aloud")
+            speaker: SpeechProvider = provider  # type: ignore[assignment]
+            started = time.monotonic()
+            try:
+                made = await speaker.speak(route, request)
+            except ProviderUnavailableError as exc:
+                attempts.append(
+                    await self._record(
+                        session, ctx, brand_id, generation_id, attempts, route, started,
+                        "failed", attribution, error=(exc.kind, exc.detail),
+                        task_type=SPEECH_TASK_TYPE, cost=0,
+                    )
+                )  # fmt: skip
+                continue
+            except ProviderRejectedError as exc:
+                attempts.append(
+                    await self._record(
+                        session, ctx, brand_id, generation_id, attempts, route, started,
+                        "rejected", attribution, error=(exc.kind, exc.detail),
+                        task_type=SPEECH_TASK_TYPE, cost=0,
+                    )
+                )  # fmt: skip
+                status = "rejected"
+                break
+            attempts.append(
+                await self._record(
+                    session, ctx, brand_id, generation_id, attempts, route, started,
+                    "succeeded", attribution, provider_request_id=made.provider_request_id,
+                    task_type=SPEECH_TASK_TYPE, cost=cost,
+                )
+            )  # fmt: skip
+            served, status = route, "succeeded"
+            break
+        spent = sum(a.cost_nanos for a in attempts)
+        error = attempts[-1].error_kind if attempts and status != "succeeded" else None
+        await audit.record(
+            session,
+            ctx,
+            "media.generation",
+            "model_generation",
+            generation_id,
+            {
+                "task_type": SPEECH_TASK_TYPE,
+                "status": status,
+                "provider": served.provider if served else None,
+                "model": served.model if served else None,
+                "voice": request.voice,
+                "language": request.language,
+                "characters": request.characters,
+                "attempts": len(attempts),
+                "cost_nanos": spent,
+                "max_cost_nanos": max_cost_nanos,
+                "currency": self._prices.currency,
+            },
+        )
+        return SpeechMade(generation_id, made if served else None, served, status, spent, error)
 
     async def _make(
         self,
@@ -928,6 +1128,21 @@ def build_media_gateway(
                 *(MediaRoute("higgsfield", m) for m in higgsfield_media.VIDEO_MODELS),
                 *video_routes,
             ]
+        speech_routes: list[MediaRoute] = []
+        if settings.media_speech_region is not None:
+            from mos.model_gateway.providers import polly_speech
+
+            polly = boto3.client(
+                "polly",
+                region_name=settings.media_speech_region,
+                config=Config(
+                    read_timeout=settings.model_timeout_seconds,
+                    retries={"max_attempts": settings.model_max_retries + 1, "mode": "standard"},
+                ),
+            )
+            # The providers map holds every kind of provider; Polly only reads aloud.
+            providers["polly"] = polly_speech.PollySpeechProvider(polly)  # type: ignore[assignment]
+            speech_routes = [MediaRoute("polly", m) for m in polly_speech.SPEECH_MODELS]
         return MediaGateway(
             providers,
             image_routes,
@@ -936,6 +1151,7 @@ def build_media_gateway(
             ledger=ledger,
             video_routes=video_routes,
             edit_routes=edit_routes,
+            speech_routes=speech_routes,
         )
     if live:
         raise ValueError("the fake media provider is for local and CI only")
@@ -948,6 +1164,7 @@ def build_media_gateway(
         quotas=quotas,
         ledger=ledger,
         video_routes=[MediaRoute("fake", "fake-video-1")],
+        speech_routes=[MediaRoute("fake", "fake-voice-1")],
         edit_routes={
             "remove_background": [MediaRoute("fake", "fake-cutout-1")],
             "inpaint": [MediaRoute("fake", "fake-inpaint-1")],

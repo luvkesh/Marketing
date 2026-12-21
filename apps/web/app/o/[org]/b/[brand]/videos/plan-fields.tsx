@@ -11,6 +11,7 @@ import {
   SCENE_ROWS,
   type Storyboard,
   type VideoOptions,
+  voiceLabel,
 } from "@/lib/video-maker";
 
 type Picture = { versionId: string; title: string };
@@ -46,6 +47,8 @@ export function PlanFields({
   const cues = board.cues ?? options.starting_cues;
   const cameras = Object.entries(CAMERA_LABEL);
   const rows = Array.from({ length: SCENE_ROWS }, (_, i) => board.scenes[i] ?? null);
+  const speaks = options.voice_overs;
+  const narration = board.narration ?? { language: "en-IN", voice: null };
   return (
     <div className="flex flex-col gap-5">
       <FieldGroup title="The video" description="Its name, how long it runs and the sizes to make.">
@@ -154,6 +157,7 @@ export function PlanFields({
             </Select>
           </Field>
         </div>
+        {speaks ? <SaidAloud id="hook_voice" value={board.hook.voice} /> : null}
         <ShotTicks prefix="hook" presenter={board.hook.presenter} product={board.hook.use_product_picture} logo={board.hook.logo_in_scene} />
       </FieldGroup>
 
@@ -211,6 +215,7 @@ export function PlanFields({
                   </Select>
                 </Field>
               </div>
+              {speaks ? <SaidAloud id={`scene${n}_voice`} value={scene?.voice} /> : null}
               <ShotTicks
                 prefix={`scene${n}`}
                 presenter={scene?.presenter}
@@ -240,6 +245,7 @@ export function PlanFields({
             defaultValue={board.ending.seconds}
           />
         </Field>
+        {speaks ? <SaidAloud id="ending_voice" value={board.ending.voice} /> : null}
         <div className="flex flex-col gap-2 text-sm">
           <label className="flex items-center gap-2">
             <input type="checkbox" name="ending_presenter" defaultChecked={board.ending.presenter ?? false} /> The person is in it
@@ -249,6 +255,35 @@ export function PlanFields({
           </label>
         </div>
       </FieldGroup>
+
+      {speaks ? (
+        <FieldGroup
+          title="The voice-over"
+          description="Shots with words to say aloud are read in one voice, at the pace you chose. Leave the voice to us and each new video gets a voice you have not used lately."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="language" label="Language" hint="Write the lines in this language.">
+              <Select id="language" name="language" defaultValue={narration.language}>
+                {options.languages.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field id="voice" label="Voice">
+              <Select id="voice" name="voice" defaultValue={narration.voice ?? ""}>
+                <option value="">Pick one I have not used lately</option>
+                {options.voices.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {voiceLabel(v, options.languages)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </FieldGroup>
+      ) : null}
 
       <FieldGroup
         title="The look"
@@ -314,6 +349,14 @@ export function PlanFields({
         </Field>
       </FieldGroup>
     </div>
+  );
+}
+
+function SaidAloud({ id, value }: { id: string; value?: string | null }) {
+  return (
+    <Field id={id} label="Said aloud (optional)" hint="A short line the voice-over reads in this shot.">
+      <Input id={id} name={id} defaultValue={value ?? ""} maxLength={300} />
+    </Field>
   );
 }
 

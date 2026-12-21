@@ -232,6 +232,9 @@ bedrock-runtime = [
 kms = [
     { name = "mypy-boto3-kms" },
 ]
+polly = [
+    { name = "mypy-boto3-polly" },
+]
 s3 = [
     { name = "mypy-boto3-s3" },
 ]
@@ -1046,7 +1049,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "boto3-stubs", extra = ["bedrock-runtime", "kms", "s3", "sesv2", "sqs"] },
+    { name = "boto3-stubs", extra = ["bedrock-runtime", "kms", "polly", "s3", "sesv2", "sqs"] },
     { name = "httpx" },
     { name = "hypothesis" },
     { name = "import-linter" },
@@ -1093,7 +1096,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "boto3-stubs", extras = ["bedrock-runtime", "kms", "s3", "sesv2", "sqs"], specifier = ">=1.44.23" },
+    { name = "boto3-stubs", extras = ["bedrock-runtime", "kms", "polly", "s3", "sesv2", "sqs"], specifier = ">=1.44.23" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "hypothesis", specifier = ">=6.173.2" },
     { name = "import-linter", specifier = ">=2.0" },
@@ -1192,6 +1195,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ed/ad/937f7f7fd870ae9d765e959973a15b8f0baad40aa88c8d27fd158661247d/mypy_boto3_kms-1.44.4.tar.gz", hash = "sha256:abe8644f6fc6683ec97730da54173aef3a9e30260f0b4ec0cf75f805c2fc4bc7", size = 31426, upload-time = "2026-11-17T02:43:17.176Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/8e/5159dc8be2ec980ac0bfd1d81ff9122a2535bd8c3e2b3fbd07a10c1f6445/mypy_boto3_kms-1.44.4-py3-none-any.whl", hash = "sha256:e8636bb34c3bd50f80de1976cf5844e640600dce3dab2a1238f0fdbcfbedbc84", size = 39882, upload-time = "2026-11-17T02:43:14.871Z" },
+]
+
+[[package]]
+name = "mypy-boto3-polly"
+version = "1.44.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/01/a4e585b02ca3b3baa7b086f6dca6a0fa9eee4ee8cdedafc8cbdfc0e7f127/mypy_boto3_polly-1.44.7.tar.gz", hash = "sha256:fb36c610b41a237abe353f8ab95b5b2f6889efe1c295f5ed61e993c723e2ac84", size = 21741, upload-time = "2026-11-19T23:47:38.875Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f8/c2/87ec34999b74d02d39bd6880654d3482190dcd2bcdb6da88716e56d8cb3b/mypy_boto3_polly-1.44.7-py3-none-any.whl", hash = "sha256:9a99f2dc836efcf87451fe91b7e3304afa7e41705697f7a7ca488f0bc488c03e", size = 31239, upload-time = "2026-11-19T23:47:36.921Z" },
 ]
 
 [[package]]

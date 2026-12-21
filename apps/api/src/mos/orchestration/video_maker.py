@@ -128,6 +128,18 @@ class VideoMakerActivities:
                 self.maker, ctx, self.store, self.scanner, self.limits, brand_id, version_id
             )
 
+    @activity.defn(name="video_maker_voice_overs")
+    async def voice_overs(self, request: VideoMakerRequest) -> StillsStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                done = await video_maker.voice_overs(
+                    session, ctx, self._gateway(), self.store, request.project_id
+                )
+        except ProblemError as problem:
+            raise _problem(problem) from None
+        return StillsStep(status=done.status, to_verify=done.to_verify)
+
     @activity.defn(name="video_maker_clips")
     async def clips(self, request: VideoMakerRequest) -> str:
         ctx = _system(request.org_id)
@@ -225,6 +237,24 @@ class VideoMakerWorkflow:
                     retry_policy=_DB_RETRY,
                 )
             status = step.status
+            # Runs started before voice-overs (ADR-037) replay without the step.
+            if status == "making" and workflow.patched("video-maker-voice-overs"):
+                voiced: StillsStep = await workflow.execute_activity_method(
+                    A.voice_overs,
+                    request,
+                    task_queue=agents,
+                    start_to_close_timeout=timedelta(minutes=10),
+                    retry_policy=_DB_RETRY,
+                )
+                for version_id in voiced.to_verify:
+                    await workflow.execute_activity_method(
+                        A.verify,
+                        args=[request, version_id],
+                        task_queue=agents,
+                        start_to_close_timeout=timedelta(minutes=5),
+                        retry_policy=_DB_RETRY,
+                    )
+                status = voiced.status
             if status == "making":
                 status = await workflow.execute_activity_method(
                     A.clips,

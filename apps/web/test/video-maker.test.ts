@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatsFrom, placeOf, storyboardFrom, totalSeconds } from "@/lib/video-maker";
+import { formatsFrom, placeOf, storyboardFrom, totalSeconds, voiceLabel } from "@/lib/video-maker";
 
 function form(entries: Record<string, string | string[]>): FormData {
   const f = new FormData();
@@ -41,6 +41,32 @@ describe("video maker plan form", () => {
     expect(board.cues?.palette).toEqual(["#F5F1EA", "#000000"]);
     expect(board.ending.logo_reveal).toBe(true);
     expect(totalSeconds(board)).toBe(13);
+  });
+
+  it("keeps the lines said aloud and the voice-over's language and voice", () => {
+    const board = storyboardFrom(
+      form({
+        hook_words: "What is silence?",
+        hook_voice: "  Silence, made by hand. ",
+        scene1_visual: "A watch dial",
+        scene1_voice: "",
+        ending_words: "Visit",
+        ending_voice: "Visit the atelier.",
+        language: "hi-IN",
+        voice: "",
+      }),
+    );
+    expect(board.hook.voice).toBe("Silence, made by hand.");
+    expect(board.scenes[0]?.voice).toBeNull();
+    expect(board.ending.voice).toBe("Visit the atelier.");
+    expect(board.narration).toEqual({ language: "hi-IN", voice: null, gender: null });
+    expect(storyboardFrom(form({ voice: "Kiara" })).narration).toEqual({ language: "en-IN", voice: "Kiara", gender: null });
+    expect(
+      voiceLabel({ id: "Kiara", name: "Kiara", gender: "female", languages: ["en-IN", "hi-IN"] }, [
+        { id: "en-IN", label: "English (India)", voices: [] },
+        { id: "hi-IN", label: "Hindi", voices: [] },
+      ]),
+    ).toBe("Kiara (woman; English (India), Hindi)");
   });
 
   it("keeps sizes in a fixed order and names where a finding points", () => {

@@ -30,13 +30,13 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.creative import assets, licences
+from mos.creative import assets, audio_inspect, licences
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.model_gateway import quota
-from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute
+from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute, SpeechRequest
 from mos.model_gateway.types import Attribution
 
-GENERATED_KINDS: Final = ("image", "video")
+GENERATED_KINDS: Final = ("image", "video", "audio")
 EXTENSIONS: Final = {"image/png": "png", "image/jpeg": "jpg"}
 _REFUSALS: Final = {
     "rejected": (422, "generation_rejected", "the provider refused to make this image"),
@@ -278,6 +278,143 @@ async def generate_image(
             licences.Terms(
                 basis="generated",
                 licensor=f"{route.provider} ({route.model})",
+                terms=media.terms(route),
+            ),
+        )
+    return Generated(asset, version, False, made.cost_nanos, media.currency)
+
+
+_SPEECH_REFUSALS: Final = {
+    "rejected": (422, "speech_rejected", "the voice refused to read this line"),
+    "unavailable": (503, "speech_unavailable", "no voice could answer; try later"),
+    "over_budget": (409, "over_budget", "the voice-over costs more than the request's limit"),
+}
+
+
+def speech_hash(route: MediaRoute, request: SpeechRequest) -> str:
+    """The key of a voice-over: the same route, voice, language, rate, pauses and words."""
+    return hashlib.sha256(
+        f"speech\n{route.provider}\n{route.model}\n{request.sha256}".encode()
+    ).hexdigest()
+
+
+async def generate_speech(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway,
+    store: ObjectStore,
+    brand_id: UUID,
+    request: SpeechRequest,
+    *,
+    asset_id: UUID | None = None,
+    title: str | None = None,
+    tags: list[str] | None = None,
+    max_cost_nanos: int | None = None,
+    attribution: Attribution | None = None,
+) -> Generated:
+    """Reads the sentences aloud as a new ``verifying`` version of an audio asset (run
+    ``assets.verify`` after commit), or returns the brand's version made from the same
+    request, as ``generate_image`` does for pictures."""
+    keys = [speech_hash(route, request) for route in media.speech_routes]
+    kept = await kept_version(session, brand_id, keys)
+    if kept is not None:
+        asset = await session.get(CreativeAsset, kept.asset_id)
+        if asset is None:
+            raise not_found("asset")
+        return Generated(asset, kept, True, 0, media.currency)
+    asset = await target(session, ctx, brand_id, asset_id, title, tags or [], kind="audio")
+    try:
+        made = await media.speak(
+            session,
+            ctx,
+            request,
+            brand_id=brand_id,
+            max_cost_nanos=max_cost_nanos,
+            **({"attribution": attribution} if attribution is not None else {}),
+        )
+    except quota.QuotaExceededError as exc:
+        raise ProblemError(
+            429,
+            "quota_exceeded",
+            "the organization's model spend limit is reached",
+            {"period": exc.status.period, "resets_at": exc.status.resets_at.isoformat()},
+        ) from None
+    if made.speech is None or made.route is None:
+        status, code, title_ = _SPEECH_REFUSALS[made.status]
+        raise ProblemError(status, code, title_, {"generation_id": str(made.generation_id)})
+    speech, route = made.speech, made.route
+    if speech.mime not in audio_inspect.EXTENSIONS:
+        raise ProblemError(502, "unexpected_media", f"the provider returned {speech.mime}")
+    last = await session.scalar(
+        select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
+    )
+    actor_type, actor_id = assets.actor(ctx)
+    version_id = uuid7()
+    version = AssetVersion(
+        id=version_id,
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        asset_id=asset.id,
+        version=(last or 0) + 1,
+        origin="generated",
+        status="verifying",
+        filename=f"voice-{version_id.hex[-8:]}.{audio_inspect.EXTENSIONS[speech.mime]}",
+        declared_type=speech.mime,
+        size_bytes=len(speech.content),
+        storage_key=assets.storage_key(ctx.org_id, brand_id, asset.id, version_id),
+        similar_to=[],
+        generation={
+            "provider": route.provider,
+            "model": route.model,
+            "voice": request.voice,
+            "language": request.language,
+            "rate_percent": request.rate_percent,
+            "pause_ms": request.pause_ms,
+            "text": " ".join(request.sentences),
+            "characters": request.characters,
+            "inputs_hash": speech_hash(route, request),
+            "generation_id": str(made.generation_id),
+            "provider_request_id": speech.provider_request_id,
+            "price_version": media.price_version,
+            "currency": media.currency,
+            "ai_made": True,
+        },
+        cost_nanos=made.cost_nanos,
+        scan_status="pending",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+        created_at=datetime.now(UTC),
+    )
+    session.add(version)
+    await session.flush()
+    await store.put_once(version.storage_key, speech.content, speech.mime)
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.generated",
+        "asset_version",
+        version.id,
+        {
+            "brand_id": str(brand_id),
+            "asset_id": str(asset.id),
+            "version": version.version,
+            "provider": route.provider,
+            "model": route.model,
+            "voice": request.voice,
+            "generation_id": str(made.generation_id),
+            "cost_nanos": made.cost_nanos,
+            "currency": media.currency,
+        },
+    )
+    if asset.id not in await licences.current(session, [asset.id]):
+        await licences.record(
+            session,
+            ctx,
+            brand_id,
+            asset.id,
+            licences.Terms(
+                basis="generated",
+                licensor=f"{route.provider} ({route.model}, voice {request.voice})",
                 terms=media.terms(route),
             ),
         )

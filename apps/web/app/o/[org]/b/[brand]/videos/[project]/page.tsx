@@ -52,6 +52,7 @@ export default async function VideoProjectPage({
             <span className="text-[13px] text-fg-muted">
               {p.seconds} s planned of {p.target_seconds} s · {p.shots} shot{p.shots === 1 ? "" : "s"} to film
               {p.estimate_nanos != null && p.currency ? ` · about ${formatNanos(p.estimate_nanos, p.currency)} to make` : ""}
+              {p.voice ? ` · voice-over by ${p.voice}` : ""}
             </span>
           </span>
           {p.status === "failed" ? (

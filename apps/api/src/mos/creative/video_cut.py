@@ -1,6 +1,6 @@
 """Cuts a planned video to one size (backlog 4.2.7): the made clips, trimmed to their shots,
-filled to the frame, with the words of each shot placed inside the size's safe area, and
-the music under it.
+filled to the frame, with the words of each shot placed inside the size's safe area, each
+shot's voice-over from its start, and the music under it, lowered while a voice speaks.
 
 The same clips make every size: 9:16 for Shorts and Reels, 4:5 and 1:1 for feed posts.
 Clips are made tall (``video_plan.MASTER_ASPECT``) with their subject in the middle, so a
@@ -47,6 +47,11 @@ MUSIC_GAIN: Final = 0.6
 MUSIC_FADE_IN: Final = 0.5
 MUSIC_FADE_OUT: Final = 1.5
 SAMPLE_RATE: Final = 48_000
+# A shot's voice starts just after its first frame; the music dips under it (ADR-037).
+VOICE_LEAD: Final = 0.2
+VOICE_GAIN: Final = 1.0
+MUSIC_UNDER_VOICE: Final = 0.35
+DUCK_RAMP: Final = 0.25
 
 
 class CutError(Exception):
@@ -74,8 +79,11 @@ def job_for(
     music: Path | None,
     out: Path,
     logo: Path | None = None,
+    voices: dict[str, Path] | None = None,
 ) -> dict[str, Any]:
-    """The child's job. ``clips`` maps a shot's ``where`` to its clip file."""
+    """The child's job. ``clips`` and ``voices`` map a shot's ``where`` to its clip file
+    and its voice-over file."""
+    voices = voices or {}
     fmt = FORMATS[format_id]
     look = LOOKS[board.cues.look]
     font = FONTS[board.cues.font]
@@ -98,6 +106,7 @@ def job_for(
                 "text": s.on_screen,
                 "place": s.text_place,
                 "logo": s.role == "ending" and board.ending.logo_reveal,
+                "voice": str(voices[s.where]) if s.where in voices else None,
             }
             for s in shots(board)
         ],
@@ -127,8 +136,9 @@ async def cut(
     clips: dict[str, bytes],
     music: bytes | None = None,
     logo: bytes | None = None,
+    voices: dict[str, bytes] | None = None,
 ) -> Cut:
-    """Runs the child on the clips (keyed by shot) and returns the MP4."""
+    """Runs the child on the clips and voice-overs (keyed by shot) and returns the MP4."""
     with tempfile.TemporaryDirectory(prefix="mos-cut-") as folder:
         base = Path(folder)
         paths: dict[str, Path] = {}
@@ -144,8 +154,13 @@ async def cut(
         if logo is not None:
             logo_path = base / "logo.png"
             logo_path.write_bytes(logo)
+        voice_paths: dict[str, Path] = {}
+        for i, (where, data) in enumerate(sorted((voices or {}).items())):
+            path = base / f"voice-{i}.bin"
+            path.write_bytes(data)
+            voice_paths[where] = path
         out = base / "out.mp4"
-        job = job_for(board, format_id, paths, music_path, out, logo_path)
+        job = job_for(board, format_id, paths, music_path, out, logo_path, voice_paths)
         answer = await _run_child(job)
         if not answer.get("ok"):
             raise CutError(
@@ -476,11 +491,11 @@ def logo_layer(job: dict[str, Any], path: str, text_top: float | None) -> Overla
     return Overlay.of(layer, layer.getbbox() or (0, 0, 1, 1))
 
 
-def _music(path: str, total: float, gain: float) -> Any:
+def _decode(path: str, need: int) -> Any:
+    """Up to ``need`` stereo samples at ``SAMPLE_RATE`` (fewer when the file is shorter)."""
     import av
     import numpy as np
 
-    need = int(total * SAMPLE_RATE)
     chunks: list[Any] = []
     have = 0
     with av.open(path) as container:
@@ -495,6 +510,14 @@ def _music(path: str, total: float, gain: float) -> Any:
             if have >= need:
                 break
     samples = np.concatenate(chunks, axis=1) if chunks else np.zeros((2, 0), np.float32)
+    return samples[:, :need].astype(np.float32)
+
+
+def _music(path: str, total: float, gain: float) -> Any:
+    import numpy as np
+
+    need = int(total * SAMPLE_RATE)
+    samples = _decode(path, need)
     if samples.shape[1] < need:
         samples = np.pad(samples, ((0, 0), (0, need - samples.shape[1])))
     samples = samples[:, :need].astype(np.float32) * gain
@@ -505,6 +528,32 @@ def _music(path: str, total: float, gain: float) -> Any:
     if ramp_out:
         samples[:, need - ramp_out :] *= np.linspace(1, 0, ramp_out, dtype=np.float32)
     return np.clip(samples, -1.0, 1.0)
+
+
+def _voices(job: dict[str, Any], total: float) -> tuple[Any, Any]:
+    """The voice track over the whole video and where a voice speaks (0 to 1, ramped),
+    each shot's voice from its start plus ``VOICE_LEAD``."""
+    import numpy as np
+
+    need = int(total * SAMPLE_RATE)
+    track = np.zeros((2, need), np.float32)
+    speaking = np.zeros(need, np.float32)
+    start = 0.0
+    for shot in job["shots"]:
+        if shot.get("voice"):
+            begin = int((start + VOICE_LEAD) * SAMPLE_RATE)
+            if begin < need:
+                said = _decode(shot["voice"], need - begin) * VOICE_GAIN
+                end = begin + said.shape[1]
+                track[:, begin:end] += said
+                speaking[begin:end] = 1.0
+        start += float(shot["seconds"])
+    ramp = max(1, int(DUCK_RAMP * SAMPLE_RATE))
+    # A moving average spreads each edge over the ramp, so the music eases down and up.
+    padded = np.pad(speaking, (ramp // 2, ramp - ramp // 2), mode="edge").astype(np.float64)
+    sums = np.concatenate(([0.0], np.cumsum(padded)))
+    eased = (sums[ramp : ramp + need] - sums[:need]) / ramp
+    return track, np.clip(eased, 0.0, 1.0).astype(np.float32)
 
 
 def run(job: dict[str, Any]) -> dict[str, Any]:
@@ -518,6 +567,12 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
         music = _music(job["music"], total, float(job["music_gain"])) if job["music"] else None
     except (av.error.FFmpegError, ValueError):
         return {"ok": False, "error": "music_unreadable"}
+    voiced = None
+    if any(shot.get("voice") for shot in job["shots"]):
+        try:
+            voiced = _voices(job, total)
+        except (av.error.FFmpegError, ValueError):
+            return {"ok": False, "error": "voice_unreadable"}
     out = av.open(job["out"], "w", format="mp4", options={"movflags": "+faststart"})
     video = out.add_stream("libx264", rate=fps)
     cctx = video.codec_context
@@ -572,6 +627,10 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
     for packet in video.encode():
         out.mux(packet)
     samples = music if music is not None else np.zeros((2, int(total * SAMPLE_RATE)), np.float32)
+    if voiced is not None:
+        voice, speaking = voiced
+        duck = 1.0 - (1.0 - MUSIC_UNDER_VOICE) * speaking[: samples.shape[1]]
+        samples = np.clip(samples * duck + voice[:, : samples.shape[1]], -1.0, 1.0)
     step = 1024
     for begin in range(0, samples.shape[1], step):
         chunk = np.ascontiguousarray(samples[:, begin : begin + step])

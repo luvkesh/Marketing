@@ -14,10 +14,14 @@ it (``make``) needs a plan with no blocking finding. The ``VideoMaker`` workflow
 1. ``stills``: makes each shot's start picture when it shows the person, starts from the
    product picture or puts the logo in the scene (the picture model draws the product or
    the logo into the scene as a real part of it, never pasted on);
-2. ``clips``: asks for each shot's clip, tall (9:16), through the video jobs of
+2. ``voice_overs``: reads each shot's voice line aloud in the plan's language, in a voice
+   the brand has not used lately unless the plan names one (``mos.creative.voices``), at
+   the pace's speaking rate (ADR-037);
+3. ``clips``: asks for each shot's clip, tall (9:16), through the video jobs of
    ``mos.creative.videos`` (the same request returns the clip already made, at no cost);
-3. waits until every clip is made, then ``cut`` makes each size from the same clips, with
-   the words laid out for that size, the logo revealed in the ending, and the music.
+4. waits until every clip is made, then ``cut`` makes each size from the same clips, with
+   the words laid out for that size, the logo revealed in the ending, the voice-over, and
+   the music lowered under the voice.
 
 Adding a size later cuts it from the clips already made. Nothing here publishes: a cut is
 a video in the media library, and posting it goes through approvals and the publishing
@@ -39,7 +43,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.creative import assets, generations, licences, video_cut, video_plan, videos
+from mos.creative import assets, generations, licences, video_cut, video_plan, videos, voices
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.creative.video_maker_models import (
     FORMAT_IDS,
@@ -57,6 +61,7 @@ from mos.model_gateway.media import (
     ImageRequest,
     MediaGateway,
     Reference,
+    SpeechRequest,
     VideoRequest,
 )
 from mos.outbox import service as outbox
@@ -76,6 +81,9 @@ MAX_LIST: Final = 100
 MAX_CLIP_BYTES: Final = videos.MAX_VIDEO_BYTES
 MAX_MUSIC_BYTES: Final = 50 * 1024 * 1024
 MAX_PICTURE_BYTES: Final = 7 * 1024 * 1024
+MAX_VOICE_BYTES: Final = 20 * 1024 * 1024
+# How many of the brand's latest voiced videos a new video's voice is chosen against.
+RECENT_VOICES: Final = 12
 
 
 # --- people ---------------------------------------------------------------------------------
@@ -479,6 +487,56 @@ class Review:
     # nothing again); None when no video provider is on.
     estimate_nanos: int | None
     currency: str | None
+    # Who reads the voice lines (None when no shot has one).
+    voice: str | None = None
+
+
+async def recent_voices(
+    session: AsyncSession, brand_id: UUID, language: str, but: UUID | None = None
+) -> list[str]:
+    """The voices of the brand's latest voiced videos in ``language``, newest first."""
+    query = (
+        select(VideoProject.shots["_voice"].astext)
+        .where(
+            VideoProject.brand_id == brand_id,
+            VideoProject.shots["_voice"].astext.is_not(None),
+            VideoProject.shots["_language"].astext == language,
+        )
+        .order_by(VideoProject.created_at.desc())
+        .limit(RECENT_VOICES)
+    )
+    if but is not None:
+        query = query.where(VideoProject.id != but)
+    return [v for v in (await session.scalars(query)).all() if v]
+
+
+async def voice_for(session: AsyncSession, row: VideoProject) -> str:
+    """The plan's voice; else the one this video already speaks in; else a voice the brand
+    has not used lately in the plan's language."""
+    narration = board_of(row).narration
+    if narration.voice and voices.offered(narration.voice, narration.language):
+        return narration.voice
+    plan = row.shots or {}
+    kept = plan.get("_voice")
+    if (
+        isinstance(kept, str)
+        and plan.get("_language") == narration.language
+        and voices.offered(kept, narration.language)
+        and (narration.gender is None or voices.BY_ID[kept].gender == narration.gender)
+    ):
+        return kept
+    recent = await recent_voices(session, row.brand_id, narration.language, row.id)
+    return voices.pick(narration.language, recent, narration.gender).id
+
+
+def speech_request(board: video_plan.Storyboard, voice: str, line: str) -> SpeechRequest:
+    return SpeechRequest(
+        voices.sentences(line),
+        voice,
+        board.narration.language,
+        rate_percent=voices.RATE[board.pace],
+        pause_ms=voices.PAUSE_MS[board.pace],
+    )
 
 
 async def review(session: AsyncSession, media: MediaGateway | None, row: VideoProject) -> Review:
@@ -503,8 +561,17 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
             )
             if _needs_still(shot) and media.routes:
                 estimate += media.price(media.routes[0])
+        if media.speech_routes:
+            estimate += sum(
+                media.speech_cost(media.speech_routes[0], len(" ".join(voices.sentences(line))))
+                for _, line in video_plan.spoken_lines(board)
+            )
         currency = media.currency
-    return Review(found, video_plan.length(board), len(made), estimate, currency)
+    spoken = video_plan.spoken_lines(board)
+    voice = None
+    if spoken and board.narration.language in voices.LANGUAGES:
+        voice = await voice_for(session, row)
+    return Review(found, video_plan.length(board), len(made), estimate, currency, voice)
 
 
 def _needs_still(shot: video_plan.Shot) -> bool:
@@ -530,6 +597,10 @@ async def make(
     if row.status in OPEN_PROJECT:
         return row
     found = await review(session, media, row)
+    if video_plan.spoken_lines(board_of(row)) and not media.speech_routes:
+        raise ProblemError(
+            503, "no_voice_provider", "voice-overs are not turned on here; remove the voice lines"
+        )
     stops = video_plan.blocks(found.findings)
     if stops:
         raise ProblemError(
@@ -769,6 +840,72 @@ async def stills(
     return StillsDone(to_verify, row.status)
 
 
+async def voice_overs(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway,
+    store: ObjectStore,
+    project_id: UUID,
+) -> StillsDone:
+    """Reads each shot's voice line aloud, every line in the same voice, kept as versions of
+    one audio asset. Idempotent: a line already read the same way is reused."""
+    row = await _locked(session, project_id)
+    if row.status != "making":
+        return StillsDone([], row.status)
+    board = board_of(row)
+    spoken = video_plan.spoken_lines(board)
+    plan = dict(row.shots or {})
+    if not spoken:
+        for key, entry in plan.items():
+            if not key.startswith("_") and isinstance(entry, dict):
+                entry.pop("voice_version_id", None)
+        row.shots = plan
+        await session.flush()
+        return StillsDone([], row.status)
+    if not media.speech_routes:
+        status = await fail(session, ctx, row.id, "no_voice_provider", "voice-overs are off")
+        return StillsDone([], status)
+    voice = await voice_for(session, row)
+    plan["_voice"], plan["_language"] = voice, board.narration.language
+    to_verify: list[UUID] = []
+    said = {where for where, _ in spoken}
+    for where, line in spoken:
+        entry = dict(plan.get(where) or {})
+        made = await generations.generate_speech(
+            session, ctx, media, store, row.brand_id, speech_request(board, voice, line),
+            asset_id=_uuid(plan.get("_voice_asset")),
+            title=f"Voice-over for {row.title}", tags=["video-maker", "voice-over"],
+            max_cost_nanos=row.max_cost_nanos,
+        )  # fmt: skip
+        if not made.reused:
+            plan["_voice_asset"] = str(made.asset.id)
+        entry["voice_version_id"] = str(made.version.id)
+        plan[where] = entry
+        row.cost_nanos += made.cost_nanos
+        if made.version.status == "verifying":
+            to_verify.append(made.version.id)
+    for key, entry in plan.items():
+        if not key.startswith("_") and key not in said and isinstance(entry, dict):
+            entry.pop("voice_version_id", None)
+    row.shots = plan
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "video_project.voiced",
+        "video_project",
+        row.id,
+        {
+            "brand_id": str(row.brand_id),
+            "run": row.make_count,
+            "voice": voice,
+            "language": board.narration.language,
+            "lines": len(spoken),
+        },
+    )
+    return StillsDone(to_verify, row.status)
+
+
 def _uuid(value: object) -> UUID | None:
     return UUID(str(value)) if value else None
 
@@ -933,9 +1070,18 @@ async def cut(
         )
     logo_version = await _logo_version(session, row.brand_id) if board.ending.logo_reveal else None
     logo = await _read(store, logo_version, MAX_PICTURE_BYTES) if logo_version else None
+    said: dict[str, bytes] = {}
+    voice_ids: dict[str, str] = {}
+    for where, _ in video_plan.spoken_lines(board):
+        voice_id = (plan.get(where) or {}).get("voice_version_id")
+        voice_version = await _version(session, row.brand_id, voice_id)
+        if voice_version.status != "stored":
+            raise ProblemError(409, "voice_not_ready", f"{where}: the voice-over did not pass")
+        said[where] = await _read(store, voice_version, MAX_VOICE_BYTES)
+        voice_ids[where] = str(voice_version.id)
     target.status = "cutting"
     try:
-        made_cut = await video_cut.cut(board, format_id, data, music, logo)
+        made_cut = await video_cut.cut(board, format_id, data, music, logo, said)
     except video_cut.CutError as exc:
         target.status, target.error_kind = "failed", exc.code[:40]
         target.error_detail, target.finished_at = exc.detail or None, datetime.now(UTC)
@@ -953,6 +1099,7 @@ async def cut(
                   if not k.startswith("_")},
         "music_version_id": str(row.music_version_id) if row.music_version_id else None,
         "logo_version_id": str(logo_version.id) if logo_version else None,
+        **({"voices": voice_ids} if voice_ids else {}),
     }  # fmt: skip
     version = AssetVersion(
         id=version_id,
@@ -977,6 +1124,11 @@ async def cut(
             "duration_ms": made_cut.duration_ms,
             "ai_made": True,
             "presenter_id": str(row.presenter_id) if row.presenter_id else None,
+            **(
+                {"voice": plan.get("_voice"), "language": plan.get("_language")}
+                if voice_ids
+                else {}
+            ),
             "inputs_hash": hashlib.sha256(
                 json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest(),
@@ -1013,7 +1165,8 @@ async def cut(
                 basis="owned",
                 terms=(
                     "Cut by the video maker from AI-made clips (each under its provider's "
-                    "terms) and the brand's own music, logo and pictures; their licences apply. "
+                    "terms), AI voice-overs and the brand's own music, logo and pictures; their "
+                    "licences apply. "
                     "Mark it as AI-made where the platform asks."
                 ),
             ),

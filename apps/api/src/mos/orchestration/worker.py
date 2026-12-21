@@ -453,6 +453,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             made.discard,
             maker.stills,
             maker.verify,
+            maker.voice_overs,
             maker.clips,
             maker.clips_state,
             maker.start_cutting,

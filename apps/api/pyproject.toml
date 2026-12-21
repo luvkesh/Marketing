@@ -44,7 +44,7 @@ dev = [
   "import-linter>=2.0",
   "hypothesis>=6.173.2",
   "moto[s3,server]>=5.2.7",
-  "boto3-stubs[bedrock-runtime,kms,s3,sesv2,sqs]>=1.44.23",
+  "boto3-stubs[bedrock-runtime,kms,polly,s3,sesv2,sqs]>=1.44.23",
   "types-defusedxml>=0.7.0.20260504",
   "types-pyyaml>=6.0.12.20261206",
 ]

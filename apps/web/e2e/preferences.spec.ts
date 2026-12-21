@@ -58,6 +58,10 @@ test("preferences: theme, language and the organization's currency", async ({ br
   const menu = page.getByRole("navigation", { name: "Modules" });
   await expect(menu.getByRole("link", { name: "प्राथमिकताएँ", exact: true })).toBeVisible();
   await expect(menu.getByRole("button", { name: "सेटिंग्स", exact: true })).toBeVisible();
+  // The top bar follows too: search, Ask and the pause status.
+  await expect(page.getByRole("button", { name: /^खोजें…/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "पूछें", exact: true })).toBeVisible();
+  await expect(page.getByLabel("रोक की स्थिति: AI चालू है")).toBeVisible();
   await page.getByRole("region", { name: "भाषा" }).getByLabel("भाषा").selectOption("en-IN");
   await page.getByRole("region", { name: "भाषा" }).getByRole("button", { name: "सेव करें" }).click();
   await expect(page.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();

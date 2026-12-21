@@ -122,6 +122,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="assets/{id}",
         ),
         _d("catalog", "Products: the products and services you sell."),
+        _d(
+            "languages",
+            "Languages and markets: the languages you write in, and where you sell with "
+            "each market's currency.",
+        ),
         _d("audiences", "Audiences: the groups of customers you want to reach."),
         _d(
             "academy",

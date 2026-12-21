@@ -42,6 +42,11 @@ mentions block the output: an adaptation is never cut to fit. Figures follow the
 guard, with the master content's claims as the only support; a target left unanswered is
 flagged.
 
+The translation guard (backlog L.4): a language version answers every field of the original
+once and no other, fits each field's limit, keeps every glossary term the original uses as
+written, and takes a percentage, multiplier or price only from the original or a claim
+(prices in any currency ``mos.core.prices`` knows, so a converted price blocks).
+
 The SEO guard (backlog 6.3.4): a proposal is for a page it was given, once, changes only
 that page's fields, each once, to a value that differs from the current one, is not empty
 and fits the field's limit, and cites only evidence it was given (the page's or the
@@ -109,10 +114,13 @@ from mos.agents.contracts import (
     StrategyDraft,
     StrategyRequest,
     TaskGraphProposal,
+    TranslationDraft,
+    TranslationRequest,
     TriageRequest,
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
+from mos.core import prices
 from mos.core.disclosure import has_disclosure, links
 from mos.core.text_length import hashtags, length, mentions, youtube_tags_length
 
@@ -942,6 +950,57 @@ def _note_answers(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     return issues
 
 
+def _same_price(price: prices.Price, other: prices.Price) -> bool:
+    """The same amount in a currency both may be in (formatting aside)."""
+    return _decimal(price.amount) == _decimal(other.amount) and bool(
+        price.currencies & other.currencies
+    )
+
+
+def _translation(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """A version answers every field of the original once, and no other field; each text
+    fits the field's limit as the platform counts it; a glossary term the original uses is
+    kept as written; a percentage, multiplier or price that is neither in the original nor
+    in a claim blocks (the agent never converts or invents a price)."""
+    del read
+    assert isinstance(output, TranslationDraft)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, TranslationRequest)  # noqa: S101
+    fields = {f.name: f for f in given.fields}
+    support = [f.text for f in given.fields] + [c.text for c in given.claims]
+    mentioned = " ".join(support)
+    stated = [p for text in support for p in prices.find(text)]
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    pairs: list[tuple[str, str]] = []
+    for i, entry in enumerate(output.fields):
+        at = f"fields[{i}]"
+        field = fields.get(entry.name)
+        if field is None:
+            issues.append(Issue("unknown_field", "block", at, entry.name))
+            continue
+        if entry.name in seen:
+            issues.append(Issue("duplicate_field", "block", at, entry.name))
+            continue
+        seen.add(entry.name)
+        if not entry.text.strip():
+            issues.append(Issue("empty_field", "block", at, entry.name))
+        if field.max_length is not None and field.counting != "youtube_tags":
+            used = length(entry.text, field.counting)
+            if used > field.max_length:
+                issues.append(Issue("over_limit", "block", at, f"{used} > {field.max_length}"))
+        for term in given.glossary:
+            if term.term in field.text and term.term not in entry.text:
+                issues.append(Issue("term_changed", "block", at, term.term))
+        pairs.append((at, entry.text))
+        for price in prices.find(entry.text):
+            if not any(_same_price(price, p) for p in stated):
+                issues.append(Issue("unsupported_price", "block", at, price.text))
+    for name in fields:
+        if name not in seen:
+            issues.append(Issue("field_missing", "block", "fields", name))
+    return issues + _figure_issues(pairs, support, mentioned)
+
+
 def sales_product_text(product: SalesProduct) -> str:
     """Everything the catalog says about a product, as one text (what an answer that cites
     it may take figures from)."""
@@ -1009,6 +1068,7 @@ CHECKS: Final[dict[str, Check]] = {
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
     "creative.note_answers@1": _note_answers,
+    "creative.translation_draft@1": _translation,
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,

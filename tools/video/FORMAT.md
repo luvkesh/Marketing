@@ -126,6 +126,9 @@ Words and pictures in sync (owner, 2026-12-21):
 - When the steps before need longer than the words, the line waits for its first step, so
   the voice never runs ahead of the screen. A later step on the same line must still land
   before that line ends, or the build stops and says "give it the next line".
+- A card's points appear with the words: give a point `line: N` (`- { en: ..., hi: ..., line: 1 }`)
+  and it comes in as that line starts. A card with as many points as lines needs none (point
+  i comes with line i); any other card with two or more lines needs `line` on every point.
 - A zoom frames its target together with its label and the card it sits in (edges and
   heading included), never a slice of the page; `scale` is the most it zooms. While zoomed,
   the camera moves to keep each later step's target in view, and comes back to the whole

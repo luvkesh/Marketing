@@ -14,7 +14,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo.plan import POINTER, POINTER_MOVE, Plan, ScenePlan, typing_time
+from mosvideo.plan import POINTER, POINTER_MOVE, Plan, ScenePlan, card_reveals, typing_time
 
 W, H, FPS = 1920, 1080, 30
 VW, VH = 1600, 900  # the recorder's window in CSS pixels (16:9, like the film)
@@ -386,10 +386,7 @@ class Film:
             return end
         sp = next(s for s in plan.scenes if s.start <= t < s.end)
         if sp.scene.type == "card":
-            n = len(sp.scene.card.points) if sp.scene.card else 0
-            span = max(0.6, (sp.lines[-1].start + sp.lines[-1].dur - 0.4) - (sp.start + 0.6))
-            reveal = [sp.start + 0.6 + span * i / max(1, n) for i in range(n)]
-            frame = self._card(f"card-{sp.scene.id}", sp.start, t, reveal)
+            frame = self._card(f"card-{sp.scene.id}", sp.start, t, card_reveals(sp))
         elif sp.scene.id in self.apps:
             frame = self.apps[sp.scene.id].draw(t)
             a = ease((t - sp.start - 0.5) / 0.4) * (1 - ease((t - sp.end + 0.6) / 0.4))

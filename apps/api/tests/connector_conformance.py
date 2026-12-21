@@ -189,15 +189,33 @@ async def check_publish(connector: Publisher, account: Account) -> None:
     assert all(f.reason for f in publishing.formats if f.mode == "assisted")
     copy = {"text": "Conformance"}
     publish = approved("content.publish", key="conformance-publish", format=fmt, copy=copy)
-    assert await connector.find_published(account, publish) is None
+    resend = publishing.resend
+    before = await connector.find_published(account, publish)
+    if resend == "never":
+        # Neither searchable nor keyed: the engine must never send again after a lost answer.
+        assert before is not None
+        assert before.status == "unknown", before
+        assert before.platform_ref is None
+    else:
+        assert before is None
     first = await connector.execute(account, publish)
     assert first.status == "succeeded", first
     assert first.platform_ref is not None
     verified = await connector.verify_execution(account, publish, first)
     assert verified.verified, verified.detail
     found = await connector.find_published(account, publish)
-    assert found is not None
-    assert found.platform_ref == first.platform_ref
+    if resend == "find":
+        assert found is not None
+        assert found.platform_ref == first.platform_ref
+    elif resend == "same_key":
+        # The platform keeps our key: sending again returns the first post, not a new one.
+        assert found is None
+        resent = await connector.execute(account, publish)
+        assert resent.status == "succeeded", resent
+        assert resent.platform_ref == first.platform_ref
+    else:
+        assert found is not None
+        assert found.status == "unknown", found
     assert (await connector.read_post(account, first.platform_ref)).exists
     if "content.edit_published" in connector.profile.actions:
         edit = approved(

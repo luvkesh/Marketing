@@ -6,12 +6,13 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChangeBadge } from "@/components/change-badge";
 import { ChannelIcon } from "@/components/channel-icon";
+import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
 import { FigureValue, KindNote, PairBars, WasLine } from "@/components/figure";
 import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
 import { WINDOWS, windowOf } from "@/lib/commercial";
 import { plainReason } from "@/lib/comparisons";
-import { channelLabel, dropHref, fixArt, fixHref } from "@/lib/drops";
+import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref } from "@/lib/drops";
 import { kpiName } from "@/lib/kpi-names";
 import { formatMetric } from "@/lib/metrics";
 import { realmOf } from "@/lib/sales";
@@ -171,7 +172,11 @@ export default async function FixDrop({
                   data-first={n === 0 ? "" : undefined}
                   data-testid={`fix-${f.key}`}
                 >
-                  <Art name={fixArt(f.key)} size={56} className="mos-fix-icon" />
+                  {fixBrand(f.key) ? (
+                    <ChannelLogo channel={fixBrand(f.key) ?? ""} size={56} className="mos-fix-icon" />
+                  ) : (
+                    <Art name={fixArt(f.key)} size={56} className="mos-fix-icon" />
+                  )}
                   <span className="flex min-w-0 flex-col">
                     <span className="mos-fix-title">{f.title}</span>
                     <span className="mos-fix-why">{f.why}</span>
@@ -199,9 +204,14 @@ export default async function FixDrop({
               <ul className="mos-ledger" data-testid="channels">
                 {d.channels.map((m, n) => (
                   <li key={m.channel} className="mos-ledger-row">
-                    <span className="mos-ledger-mark" data-hue={String((n % 5) + 1)} aria-hidden="true">
-                      <ChannelIcon channel={m.channel} className="size-4" />
-                    </span>
+                    {hasChannelLogo(channelLogoKey(m.channel)) ? (
+                      // Google, Meta and the other platforms show their own logo on their own colour.
+                      <ChannelLogo channel={channelLogoKey(m.channel)} size={36} tile />
+                    ) : (
+                      <span className="mos-ledger-mark" data-hue={String((n % 5) + 1)} aria-hidden="true">
+                        <ChannelIcon channel={m.channel} className="size-4" />
+                      </span>
+                    )}
                     <span className="flex min-w-0 flex-col">
                       <Link className="mos-ledger-name hover:underline" href={here({ channel: m.channel })}>
                         {channelLabel(m.channel)}

@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: Find what people type, hi: जानिए लोग क्या टाइप करते हैं }
           points:
-            - { en: Questions customers ask on calls, hi: कॉल पर ग्राहकों के सवाल }
-            - { en: Words they use in WhatsApp chats, hi: WhatsApp चैट में उनके शब्द }
-            - { en: Google's suggestions as you type, hi: टाइप करते समय Google के सुझाव }
-            - { en: Related questions in the results, hi: रिज़ल्ट में दिखते मिलते-जुलते सवाल }
+            - { en: Questions customers ask on calls, hi: कॉल पर ग्राहकों के सवाल, line: 0 }
+            - { en: Words they use in WhatsApp chats, hi: WhatsApp चैट में उनके शब्द, line: 0 }
+            - { en: Google's suggestions as you type, hi: टाइप करते समय Google के सुझाव, line: 2 }
+            - { en: Related questions in the results, hi: रिज़ल्ट में दिखते मिलते-जुलते सवाल, line: 2 }
           icon: binoculars
         say:
           - en: The best pages start with a question a real customer asked. What do people ask you on the phone, or on WhatsApp, before they book?
@@ -38,10 +38,10 @@ chapters:
         card:
           title: { en: "What does the person want?", hi: "व्यक्ति चाहता क्या है?" }
           points:
-            - { en: "Learning: best time to visit Goa", hi: "जानकारी: गोवा जाने का सही समय" }
-            - { en: "Comparing: Goa or Kerala in December", hi: "तुलना: दिसंबर में गोवा या केरल" }
-            - { en: "Buying: Goa package from Mumbai", hi: "ख़रीदना: मुंबई से गोवा पैकेज" }
-            - { en: Each one needs a different page, hi: हर एक के लिए अलग पेज }
+            - { en: "Learning: best time to visit Goa", hi: "जानकारी: गोवा जाने का सही समय", line: 0 }
+            - { en: "Comparing: Goa or Kerala in December", hi: "तुलना: दिसंबर में गोवा या केरल", line: 0 }
+            - { en: "Buying: Goa package from Mumbai", hi: "ख़रीदना: मुंबई से गोवा पैकेज", line: 1 }
+            - { en: Each one needs a different page, hi: हर एक के लिए अलग पेज, line: 1 }
           icon: compass
         say:
           - en: Not every question means the same thing. Some people are still learning, some are comparing, and some are ready to buy.
@@ -59,11 +59,11 @@ chapters:
         card:
           title: { en: A page that answers, hi: जवाब देने वाला पेज }
           points:
-            - { en: The answer in the first lines, hi: पहली लाइनों में ही जवाब }
-            - { en: Then the details and reasons, hi: फिर ब्योरा और कारण }
-            - { en: "Prices, dates, what's included", hi: "दाम, तारीख़ें, क्या-क्या शामिल है" }
-            - { en: What only you know, hi: वह जो सिर्फ़ आप जानते हैं }
-            - { en: One clear next step, hi: आगे का एक साफ़ कदम }
+            - { en: The answer in the first lines, hi: पहली लाइनों में ही जवाब, line: 0 }
+            - { en: Then the details and reasons, hi: फिर ब्योरा और कारण, line: 0 }
+            - { en: "Prices, dates, what's included", hi: "दाम, तारीख़ें, क्या-क्या शामिल है", line: 1 }
+            - { en: What only you know, hi: वह जो सिर्फ़ आप जानते हैं, line: 1 }
+            - { en: One clear next step, hi: आगे का एक साफ़ कदम, line: 2 }
           icon: notebook-pen
         say:
           - en: Give each important question its own page, and answer it straight away, in the first few lines. Then add the details.
@@ -77,10 +77,10 @@ chapters:
         card:
           title: { en: Easy to read on a phone, hi: फ़ोन पर पढ़ने में आसान }
           points:
-            - { en: Short paragraphs and plain headings, hi: छोटे पैराग्राफ़ और सीधी हेडिंग }
-            - { en: Lists for what's included, hi: शामिल चीज़ों की लिस्ट }
-            - { en: A few follow-up questions at the end, hi: आख़िर में कुछ आगे के सवाल }
-            - { en: Links to related pages, hi: मिलते-जुलते पेजों के लिंक }
+            - { en: Short paragraphs and plain headings, hi: छोटे पैराग्राफ़ और सीधी हेडिंग, line: 0 }
+            - { en: Lists for what's included, hi: शामिल चीज़ों की लिस्ट, line: 0 }
+            - { en: A few follow-up questions at the end, hi: आख़िर में कुछ आगे के सवाल, line: 1 }
+            - { en: Links to related pages, hi: मिलते-जुलते पेजों के लिंक, line: 2 }
           icon: smartphone
         say:
           - en: Many of your visitors will be on a phone. Short paragraphs, plain headings and lists make a long answer easy to scan.
@@ -98,10 +98,10 @@ chapters:
         card:
           title: { en: Common mistakes, hi: आम ग़लतियाँ }
           points:
-            - { en: One page that tries to answer everything, hi: एक पेज जो सब कुछ बताना चाहे }
-            - { en: The same page copied for every city, hi: हर शहर के लिए वही पेज कॉपी }
-            - { en: Old prices and dates left online, hi: पुराने दाम और तारीख़ें ऑनलाइन }
-            - { en: "Writing for Google, not for people", hi: "लोगों के बजाय Google के लिए लिखना" }
+            - { en: One page that tries to answer everything, hi: एक पेज जो सब कुछ बताना चाहे, line: 0 }
+            - { en: The same page copied for every city, hi: हर शहर के लिए वही पेज कॉपी, line: 0 }
+            - { en: Old prices and dates left online, hi: पुराने दाम और तारीख़ें ऑनलाइन, line: 0 }
+            - { en: "Writing for Google, not for people", hi: "लोगों के बजाय Google के लिए लिखना", line: 1 }
           icon: flame
         say:
           - en: One common mistake is a huge page that tries to answer everything. Another is the same page made fifty times, with only the city name changed.
@@ -115,10 +115,10 @@ chapters:
         card:
           title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
           points:
-            - { en: Collect this week's customer questions, hi: इस हफ़्ते के ग्राहकों के सवाल जुटाइए }
-            - { en: Pick the one asked most, hi: सबसे ज़्यादा पूछा गया सवाल चुनिए }
-            - { en: Write or improve its page, hi: उसका पेज लिखिए या सुधारिए }
-            - { en: Link to it from related pages, hi: मिलते-जुलते पेजों से उसे लिंक कीजिए }
+            - { en: Collect this week's customer questions, hi: इस हफ़्ते के ग्राहकों के सवाल जुटाइए, line: 0 }
+            - { en: Pick the one asked most, hi: सबसे ज़्यादा पूछा गया सवाल चुनिए, line: 0 }
+            - { en: Write or improve its page, hi: उसका पेज लिखिए या सुधारिए, line: 0 }
+            - { en: Link to it from related pages, hi: मिलते-जुलते पेजों से उसे लिंक कीजिए, line: 1 }
           icon: list-checks
         say:
           - en: Here's a weekly habit. Collect the questions customers asked this week, pick the one that came up most, and write or improve its page.

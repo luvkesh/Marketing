@@ -78,10 +78,12 @@ test("team: invite someone, they accept with the link, then get their own role o
   await owner.getByRole("link", { name: "Back to Team" }).click();
 
   // ...and gives it to the new member, on one brand only.
-  const member = owner.getByRole("row", { name: invitee });
-  await member.getByRole("button", { name: "Change rights" }).click();
+  await owner.getByRole("row", { name: invitee }).getByRole("link", { name: "Change rights" }).click();
+  const member = owner.getByRole("region", { name: `Change rights for ${invitee}` });
   await member.getByLabel("Role").selectOption({ label: "Content writer" });
-  await member.getByText("Only these", { exact: true }).click();
+  await member.getByText("Only the brands ticked below", { exact: true }).click();
+  // Each brand shows its own logo, or its first letter when it has none.
+  await expect(member.getByRole("checkbox", { name: "Main" })).toBeVisible();
   await member.getByText("Main", { exact: true }).click();
   await member.getByRole("button", { name: "Save rights" }).click();
   await expect(owner.getByText("Rights and brands saved. They apply from their next click.")).toBeVisible();
@@ -96,7 +98,11 @@ test("team: invite someone, they accept with the link, then get their own role o
   await expect(held.getByRole("button", { name: "Retire role" })).toHaveCount(0);
   await owner.getByRole("link", { name: "Back to Team" }).click();
 
-  await owner.getByRole("row", { name: invitee }).getByRole("button", { name: "Remove" }).click();
+  await owner.getByRole("row", { name: invitee }).getByRole("link", { name: "Change rights" }).click();
+  await owner
+    .getByRole("region", { name: `Change rights for ${invitee}` })
+    .getByRole("button", { name: "Remove from team" })
+    .click();
   await expect(owner.getByText("Member removed. They can no longer open this organization.")).toBeVisible();
   const response = await joining.goto(home);
   expect(response?.status()).toBe(404);

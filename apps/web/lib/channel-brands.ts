@@ -187,3 +187,40 @@ export function channelBrand(channel: string): (ChannelBrand & { key: ChannelKey
 
 /** Instagram's mark is a gradient, not one colour: its stops, from the lower left to the upper right. */
 export const INSTAGRAM_GRADIENT = ["#FFD600", "#FF7A00", "#FF0069", "#D300C5", "#7638FA"] as const;
+
+/**
+ * A channel's logo as a standalone SVG document, drawn exactly as ChannelLogo draws it, for
+ * places that take a picture by URL (a page title's picture is a CSS background). A black mark
+ * stays black here, since a picture cannot follow the text colour. Null for a channel with no
+ * brand of its own.
+ */
+export function channelLogoSvg(channel: string): string | null {
+  const brand = channelBrand(channel);
+  if (!brand) return null;
+  const b: ChannelBrand = brand;
+  const gradient = brand.key === "instagram";
+  const parts: string[] = [];
+  if (gradient) {
+    const stops = INSTAGRAM_GRADIENT.map(
+      (color, i) => `<stop offset="${i / (INSTAGRAM_GRADIENT.length - 1)}" stop-color="${color}"/>`,
+    ).join("");
+    parts.push(`<defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0">${stops}</linearGradient></defs>`);
+  }
+  if (b.disc) parts.push(`<circle cx="12" cy="12" r="10.4" fill="${b.disc}"/>`);
+  if (b.under) parts.push(`<path d="${b.under}" fill="${b.color}"/>`);
+  if (b.layers) {
+    parts.push(`<g transform="scale(0.5)">${b.layers.map((l) => `<path d="${l.d}" fill="${l.fill}"/>`).join("")}</g>`);
+  } else {
+    const fill = b.fill ?? (gradient ? "url(#g)" : b.color);
+    const outline = b.outline ? ` stroke="${b.outline}" stroke-width="1.1" stroke-linejoin="round"` : "";
+    parts.push(`<path d="${b.path}" fill="${fill}"${outline}/>`);
+  }
+  if (b.over) parts.push(`<path d="${b.over}" fill="#ffffff"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${parts.join("")}</svg>`;
+}
+
+/** The logo as a data URL, for a CSS `url()` or an image's `src`. */
+export function channelLogoDataUrl(channel: string): string | null {
+  const svg = channelLogoSvg(channel);
+  return svg ? `data:image/svg+xml,${encodeURIComponent(svg)}` : null;
+}

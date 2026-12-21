@@ -24,7 +24,16 @@ interface Option {
  * document or other record of this brand by name. A modal native <dialog> with the
  * combobox pattern (WAI-ARIA APG): arrow keys move, Enter opens, Escape closes.
  */
-export function CommandPalette({ base, items }: { base: string; items: readonly NavItem[] }) {
+export function CommandPalette({
+  base,
+  items,
+  label = "Search…",
+}: {
+  base: string;
+  items: readonly NavItem[];
+  /** The button's words, in the person's language. */
+  label?: string;
+}) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -159,7 +168,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
         className="flex h-9 w-full items-center gap-2 rounded-full border border-transparent bg-fg/[0.06] px-3.5 text-sm text-fg-muted transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-left">Search…</span>
+        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
         {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
         <Kbd className="hidden sm:inline-flex">{shortcut}</Kbd>
       </button>

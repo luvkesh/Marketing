@@ -7,8 +7,9 @@
  * practice account is written here from what the code does today, so the page never claims
  * more than the app can do:
  * - real accounts: Instagram and Facebook read account numbers only (no posting, no comments),
- *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email
- *   (mos/connectors/registry.py; publishing/capabilities.py says a person posts the rest);
+ *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email,
+ *   Mastodon and Discord (a channel's webhook) post text themselves but read no numbers or
+ *   replies (mos/connectors/registry.py; publishing/capabilities.py says a person posts the rest);
  * - everything else connects to a practice account (a simulated twin, demo data only).
  * When a live connector ships, change its channel's `real` steps here and the test with it.
  */
@@ -69,6 +70,8 @@ const P = (s: string): Plan => {
 
 const PRACTICE = P("practice live live live live practice practice practice");
 const SOCIAL_REAL = P("live live live live live you practice live");
+/** Posts itself with a pasted token, but reads no replies or numbers yet. */
+const POSTS_ONLY = P("live live live live live live none none");
 
 export const FLOW_CHANNELS: readonly FlowChannel[] = [
   {
@@ -178,7 +181,7 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     key: "listing",
     name: "Google listing",
     channels: ["google_business"],
-    logo: { art: "building" },
+    logo: { brand: "google" },
     real: null,
     practice: PRACTICE,
     words: { plan: "Offers & hours", write: "Offer post", replies: "Review replies" },
@@ -197,9 +200,32 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     page: "ads",
   },
   {
+    key: "mastodon",
+    name: "Mastodon",
+    channels: ["mastodon"],
+    logo: { brand: "mastodon" },
+    real: POSTS_ONLY,
+    // No practice account exists for Mastodon: until one is connected, it waits.
+    practice: P("todo live live live live todo none none"),
+    words: { connect: "Paste a token", write: "Fits 500 characters", publish: "Posts itself, text only" },
+    toGoLive: "",
+    page: "calendar",
+  },
+  {
+    key: "discord",
+    name: "Discord",
+    channels: ["discord"],
+    logo: { brand: "discord" },
+    real: POSTS_ONLY,
+    practice: PRACTICE,
+    words: { connect: "Paste a webhook link", plan: "Your channel's posts", publish: "Posts itself, text only" },
+    toGoLive: "",
+    page: "calendar",
+  },
+  {
     key: "communities",
-    name: "Reddit & Discord",
-    channels: ["reddit", "discord"],
+    name: "Reddit",
+    channels: ["reddit"],
     logo: { brand: "reddit" },
     real: null,
     practice: PRACTICE,

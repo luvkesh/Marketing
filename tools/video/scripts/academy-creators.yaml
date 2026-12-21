@@ -41,10 +41,10 @@ chapters:
         card:
           title: { en: "What to look at", hi: "क्या देखें" }
           points:
-            - { en: "Topics close to what you sell", hi: "विषय आपके काम से जुड़े" }
-            - { en: "Followers in the places you serve", hi: "फ़ॉलोअर्स उन जगहों में जहाँ आप हैं" }
-            - { en: "Real comments, real conversations", hi: "असली कमेंट्स, असली बातचीत" }
-            - { en: "Posts you'd be proud to share", hi: "ऐसी पोस्ट जिन पर आपको गर्व हो" }
+            - { en: "Topics close to what you sell", hi: "विषय आपके काम से जुड़े", line: 0 }
+            - { en: "Followers in the places you serve", hi: "फ़ॉलोअर्स उन जगहों में जहाँ आप हैं", line: 0 }
+            - { en: "Real comments, real conversations", hi: "असली कमेंट्स, असली बातचीत", line: 1 }
+            - { en: "Posts you'd be proud to share", hi: "ऐसी पोस्ट जिन पर आपको गर्व हो", line: 2 }
           icon: binoculars
         say:
           - en: Start with fit, not follower count. Does this person talk about the things you sell, to people in the places you serve?
@@ -58,9 +58,9 @@ chapters:
         card:
           title: { en: "Warning signs", hi: "चेतावनी के संकेत" }
           points:
-            - { en: "Many followers, almost no comments", hi: "बहुत फ़ॉलोअर्स, कमेंट्स लगभग नहीं" }
-            - { en: "Comments that all sound the same", hi: "सारे कमेंट्स एक जैसे" }
-            - { en: "Paid posts with no label", hi: "बिना लेबल वाली पेड पोस्ट" }
+            - { en: "Many followers, almost no comments", hi: "बहुत फ़ॉलोअर्स, कमेंट्स लगभग नहीं", line: 0 }
+            - { en: "Comments that all sound the same", hi: "सारे कमेंट्स एक जैसे", line: 0 }
+            - { en: "Paid posts with no label", hi: "बिना लेबल वाली पेड पोस्ट", line: 1 }
           icon: shield-check
         say:
           - en: Be careful when a big account gets almost no comments, or when every comment sounds the same.
@@ -76,11 +76,11 @@ chapters:
         card:
           title: { en: "Write it all down", hi: "सब कुछ लिख लीजिए" }
           points:
-            - { en: "What they'll post, and how many", hi: "क्या पोस्ट होगा, और कितनी बार" }
-            - { en: "Dates, and who checks it first", hi: "तारीखें, और पहले कौन देखेगा" }
-            - { en: "The fee, or what you give for free", hi: "फ़ीस, या आप मुफ़्त में क्या देंगे" }
-            - { en: "Whether you may reuse the video", hi: "क्या आप वीडियो दोबारा इस्तेमाल कर सकते हैं" }
-            - { en: "How the ad label will appear", hi: "विज्ञापन का लेबल कैसे दिखेगा" }
+            - { en: "What they'll post, and how many", hi: "क्या पोस्ट होगा, और कितनी बार", line: 1 }
+            - { en: "Dates, and who checks it first", hi: "तारीखें, और पहले कौन देखेगा", line: 1 }
+            - { en: "The fee, or what you give for free", hi: "फ़ीस, या आप मुफ़्त में क्या देंगे", line: 1 }
+            - { en: "Whether you may reuse the video", hi: "क्या आप वीडियो दोबारा इस्तेमाल कर सकते हैं", line: 1 }
+            - { en: "How the ad label will appear", hi: "विज्ञापन का लेबल कैसे दिखेगा", line: 2 }
           icon: scroll-text
         say:
           - en: Before anything is filmed, agree on everything in writing. Even a short email is better than a phone call you both remember differently.
@@ -94,10 +94,10 @@ chapters:
         card:
           title: { en: "Label it as an ad, up front", hi: "शुरुआत में ही विज्ञापन का लेबल" }
           points:
-            - { en: "Free trips and gifts count too", hi: "मुफ़्त ट्रिप और गिफ़्ट भी गिने जाते हैं" }
-            - { en: "Words like Ad or Collaboration", hi: "Ad या Collaboration जैसे शब्द" }
-            - { en: "At the start, not lost in hashtags", hi: "शुरुआत में, हैशटैग में छिपा नहीं" }
-            - { en: "Plus the platform's own paid tag", hi: "साथ में प्लेटफ़ॉर्म का पेड टैग भी" }
+            - { en: "Free trips and gifts count too", hi: "मुफ़्त ट्रिप और गिफ़्ट भी गिने जाते हैं", line: 0 }
+            - { en: "Words like Ad or Collaboration", hi: "Ad या Collaboration जैसे शब्द", line: 1 }
+            - { en: "At the start, not lost in hashtags", hi: "शुरुआत में, हैशटैग में छिपा नहीं", line: 1 }
+            - { en: "Plus the platform's own paid tag", hi: "साथ में प्लेटफ़ॉर्म का पेड टैग भी", line: 1 }
           icon: badge-check
         say:
           - en: In India, the ASCI guidelines ask creators to label paid posts clearly. That includes free trips and gifts, not only money!
@@ -110,10 +110,10 @@ chapters:
         card:
           title: { en: "After the post goes live", hi: "पोस्ट लाइव होने के बाद" }
           points:
-            - { en: "Give each creator their own link", hi: "हर क्रिएटर को अपना अलग लिंक" }
-            - { en: "Ask new customers how they heard", hi: "नए ग्राहकों से पूछें, कैसे पता चला" }
-            - { en: "Answer the comments on their post", hi: "उनकी पोस्ट के कमेंट्स का जवाब दें" }
-            - { en: "Thank them, and keep in touch", hi: "धन्यवाद कहें, और जुड़े रहें" }
+            - { en: "Give each creator their own link", hi: "हर क्रिएटर को अपना अलग लिंक", line: 0 }
+            - { en: "Ask new customers how they heard", hi: "नए ग्राहकों से पूछें, कैसे पता चला", line: 0 }
+            - { en: "Answer the comments on their post", hi: "उनकी पोस्ट के कमेंट्स का जवाब दें", line: 1 }
+            - { en: "Thank them, and keep in touch", hi: "धन्यवाद कहें, और जुड़े रहें", line: 1 }
           icon: message-circle
         say:
           - en: Give each creator their own link, so you can see who sent people your way. And ask new customers how they heard of you.
@@ -128,10 +128,10 @@ chapters:
         card:
           title: { en: "An hour a week", hi: "हफ़्ते में एक घंटा" }
           points:
-            - { en: "Look at a few new creators", hi: "कुछ नए क्रिएटर्स देखें" }
-            - { en: "Shortlist the ones that fit", hi: "जो सही लगें, उन्हें शॉर्टलिस्ट करें" }
-            - { en: "Write to one or two, personally", hi: "एक-दो को खुद, निजी संदेश लिखें" }
-            - { en: "Check what earlier posts brought in", hi: "देखें पिछली पोस्ट से क्या मिला" }
+            - { en: "Look at a few new creators", hi: "कुछ नए क्रिएटर्स देखें", line: 0 }
+            - { en: "Shortlist the ones that fit", hi: "जो सही लगें, उन्हें शॉर्टलिस्ट करें", line: 0 }
+            - { en: "Write to one or two, personally", hi: "एक-दो को खुद, निजी संदेश लिखें", line: 1 }
+            - { en: "Check what earlier posts brought in", hi: "देखें पिछली पोस्ट से क्या मिला", line: 1 }
           icon: calendar
         say:
           - en: Give creators an hour a week. Look at a few new names, and shortlist the ones that really fit.

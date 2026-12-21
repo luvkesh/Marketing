@@ -193,3 +193,54 @@ def test_every_english_line_can_be_pronounced() -> None:
             _, tokens = g2p(text)
             missing |= {t.text for t in tokens if t.phonemes is None and t.text.lower() not in LEXICON}
     assert missing == set(), "add these to mosvideo.voice.LEXICON"
+
+
+CARD_TWO_LINES = """
+        say:
+          - en: Goals come first.
+            hi: लक्ष्य सबसे पहले आते हैं।
+          - en: The AI plans around them.
+            hi: AI उन्हीं के आसपास योजना बनाता है।
+          - en: And checks every week.
+            hi: और हर हफ़्ते जाँचता है।
+"""
+
+
+def _card_script(tmp_path: Path, points: str) -> Path:
+    src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
+    start = src.index("          points:\n")
+    end = src.index("      - id: calendar")
+    card = src[start:end]
+    new = "          points:\n" + points + "          icon: target\n" + CARD_TWO_LINES.lstrip("\n")
+    out = tmp_path / "smoke.yaml"
+    out.write_text(src.replace(card, new), encoding="utf-8")
+    return out
+
+
+def test_card_points_appear_with_their_lines(tmp_path: Path) -> None:
+    from mosvideo.plan import card_reveals
+
+    pts = (
+        "            - { en: One goal per result, hi: हर नतीजे के लिए एक लक्ष्य, line: 1 }\n"
+        "            - { en: Checked weekly, hi: हर हफ़्ते जाँच, line: 2 }\n"
+    )
+    path = _card_script(tmp_path, pts)
+    assert check(path) == []
+    script = load(path)
+    durations = {s.id: [2.0] * len(s.say) for s in script.scenes()}
+    p = plan(script, "en", durations, 1.5, None)
+    sp = next(s for s in p.scenes if s.scene.id == "goals-card")
+    assert card_reveals(sp) == [sp.lines[1].start + 0.1, sp.lines[2].start + 0.1]
+    # Without line: two points and three lines are refused.
+    bare = pts.replace(", line: 1", "").replace(", line: 2", "")
+    assert any("give each point line: N" in m for m in check(_card_script(tmp_path, bare)))
+    # As many points as lines: point i comes with line i.
+    three = bare + "            - { en: Weekly, hi: साप्ताहिक }\n"
+    path = _card_script(tmp_path, three)
+    assert check(path) == []
+    sp = next(s for s in plan(load(path), "en", durations, 1.5, None).scenes if s.scene.id == "goals-card")
+    assert card_reveals(sp) == [
+        max(sp.lines[0].start + 0.1, sp.start + 0.4),
+        sp.lines[1].start + 0.1,
+        sp.lines[2].start + 0.1,
+    ]

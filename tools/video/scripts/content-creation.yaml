@@ -21,9 +21,9 @@ chapters:
         card:
           title: { en: "Content, without the grind", hi: बिना थकान के कंटेंट }
           points:
-            - { en: A month planned in one click, hi: एक क्लिक में पूरे महीने की योजना }
-            - { en: Drafts written in your voice, hi: आपकी आवाज़ में लिखे ड्राफ़्ट }
-            - { en: Every word checked before it goes out, hi: बाहर जाने से पहले हर शब्द की जाँच }
+            - { en: A month planned in one click, hi: एक क्लिक में पूरे महीने की योजना, line: 1 }
+            - { en: Drafts written in your voice, hi: आपकी आवाज़ में लिखे ड्राफ़्ट, line: 1 }
+            - { en: Every word checked before it goes out, hi: बाहर जाने से पहले हर शब्द की जाँच, line: 1 }
           icon: palette
         say:
           - en: Posting every week takes ideas, words, pictures and a lot of checking.

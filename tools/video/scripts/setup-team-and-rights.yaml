@@ -71,7 +71,7 @@ chapters:
             hi: सुपर एडमिन, एडमिन या अप्रूवर के लिए, ऐप पहले आपसे दूसरे चरण से पुष्टि करवाता है कि यह आप ही हैं।
         steps:
           - { do: scroll, target: { role: region, name: Invite someone } }
-          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.3 }
+          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.3, line: 0 }
           - { do: type, target: { label: Email, exact: true }, text: aman@sunriseholidays.example, line: 0 }
           - { do: select, target: { css: "[aria-label='Invite someone'] select" }, option: "Analyst: Manages data sources and uploads, reads the activity history.", line: 1 }
           - { do: ring, target: { css: "[aria-label='Invite someone'] select" }, line: 2 }
@@ -87,7 +87,7 @@ chapters:
         steps:
           - { do: ring, target: { css: "[aria-label='Invite someone'] label:has-text('All brands')" }, line: 0 }
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
-          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" } }
+          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
       - id: invite-link
         type: app
         caption: { en: A link for you to send, hi: आपके भेजने के लिए एक लिंक }
@@ -103,7 +103,7 @@ chapters:
           - { do: ring, target: { label: Invitation link }, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { text: Open invitations, exact: true }, line: 2 }
-          - { do: ring, target: { role: listitem, name: "Invitation for aman@sunriseholidays.example" } }
+          - { do: ring, target: { role: listitem, name: "Invitation for aman@sunriseholidays.example" }, line: 2 }
 
   - id: roles
     title: { en: Roles and rights, hi: भूमिकाएँ और अधिकार }
@@ -116,14 +116,14 @@ chapters:
             hi: जानना चाहते हैं कि हर भूमिका ठीक-ठीक क्या कर सकती है? टीम पेज के ऊपर, “भूमिकाएँ और अधिकार” खोलें।
           - en: Every right is written in plain words, grouped by the kind of work. A tick means yes.
             hi: हर अधिकार आसान शब्दों में लिखा है, काम के प्रकार के हिसाब से समूहों में। टिक का मतलब है हाँ।
-          - en: A few rights belong to the Super Admin only, such as making budgets, and deleting the account.
-            hi: कुछ अधिकार सिर्फ़ सुपर एडमिन के हैं, जैसे बजट बनाना, और खाता हटाना।
+          - en: A few rights belong to the Super Admin only, such as downloading all the account's data, and deleting the account.
+            hi: कुछ अधिकार सिर्फ़ सुपर एडमिन के हैं, जैसे खाते का पूरा डेटा डाउनलोड करना, और खाता हटाना।
         steps:
           - { do: scroll, y: -4000 }
           - { do: click, target: { role: link, name: Roles and rights }, line: 0 }
           - { do: zoom, target: { role: region, name: Account, exact: true }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: Super Admin only, nth: 0 }, line: 2 }
-          - { do: zoom, scale: 1 }
+          - { do: ring, target: { text: Super Admin only, nth: 1 }, line: 2 }
 
   - id: own-role
     title: { en: Make your own role, hi: अपनी भूमिका बनाएँ }
@@ -154,10 +154,14 @@ chapters:
           - en: When it looks right, press Make role.
             hi: जब सब ठीक लगे, “भूमिका बनाएँ” दबाएँ।
         steps:
-          - { do: click, target: { text: "Make posts, pictures and videos", exact: true, nth: 0 }, line: 0 }
-          - { do: ring, target: { text: "can do" }, line: 1 }
+          - { do: scroll, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" } }
+          - { do: zoom, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, scale: 1.4, line: 0 }
+          - { do: click, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, line: 0 }
+          - { do: zoom, scale: 1 }
+          - { do: scroll, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" } }
+          - { do: ring, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, line: 1 }
           - { do: click, target: { role: button, name: Make role }, line: 2 }
-          - { do: ring, target: { text: "Role made. You can give it to people on the Team page." } }
+          - { do: ring, target: { text: "Role made. You can give it to people on the Team page." }, line: 2 }
 
   - id: change-rights
     title: { en: "Change someone's rights", hi: किसी के अधिकार बदलें }
@@ -171,19 +175,19 @@ chapters:
           - en: Riya joined as a marketer. Press Change rights on her row, and pick the Ads manager role.
             hi: रिया एक मार्केटर के रूप में जुड़ी थीं। उनकी पंक्ति में “अधिकार बदलें” दबाएँ, और “ऐड्स मैनेजर” भूमिका चुनें।
             speak: { en: "[Riya](/ɹˈiə/) joined as a marketer. Press Change rights on her row, and pick the Ads manager role." }
-          - en: She only runs ads for the holidays brand, so choose Only these brands, and tick Sunrise Holidays.
+          - en: She only runs ads for the holidays brand, so choose Only the brands ticked below, and tick Sunrise Holidays.
             hi: वे सिर्फ़ हॉलिडे ब्रांड के विज्ञापन चलाती हैं, इसलिए “सिर्फ़ ये ब्रांड” चुनें, और सनराइज़ हॉलिडेज़ पर टिक करें।
           - en: Press Save rights. The change applies from her very next click.
             hi: “अधिकार सहेजें” दबाएँ। बदलाव उनके अगले ही क्लिक से लागू हो जाता है।
         steps:
           - { do: scroll, y: -6000 }
           - { do: click, target: { role: link, name: Back to Team }, line: 0 }
-          - { do: click, target: { role: button, name: Change rights }, line: 1 }
-          - { do: select, target: { css: "tr:has-text('riya@') select" }, option: Ads manager }
-          - { do: click, target: { css: "tr:has-text('riya@') label:has-text('Only these')" }, line: 2 }
-          - { do: click, target: { css: "tr:has-text('riya@') label:has-text('Sunrise Holidays')" } }
+          - { do: click, target: { css: "tr:has-text('riya@') a:has-text('Change rights')" }, line: 1 }
+          - { do: select, target: { css: "[aria-label^='Change rights for'] select" }, option: Ads manager, line: 1 }
+          - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Only the brands ticked below')" }, line: 2 }
+          - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Sunrise Holidays')" }, line: 2 }
           - { do: click, target: { role: button, name: Save rights }, line: 3 }
-          - { do: ring, target: { text: "Rights and brands saved. They apply from their next click." } }
+          - { do: ring, target: { text: "Rights and brands saved. They apply from their next click." }, line: 3 }
 
   - id: wrap-up
     title: { en: Good to know, hi: जानने लायक बातें }

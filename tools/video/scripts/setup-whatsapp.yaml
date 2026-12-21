@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: whatsapp-ready
 music: calm
-icon: message-circle
+icon: "brand:whatsapp"
 
 chapters:
   - id: intro
@@ -24,7 +24,7 @@ chapters:
             - { en: Connect your WhatsApp Business account, hi: अपना WhatsApp Business खाता जोड़ें }
             - { en: Meta approves each message first, hi: हर संदेश को पहले Meta मंज़ूरी देता है }
             - { en: Only people who agreed get it, hi: यह सिर्फ़ उन्हें मिलता है जिन्होंने सहमति दी }
-          icon: message-circle
+          icon: "brand:whatsapp"
         say:
           - en: Your customers live on WhatsApp! In this video, you'll set up WhatsApp, so you can send them offers and news.
             hi: आपके ग्राहक WhatsApp पर ही रहते हैं! इस वीडियो में, आप WhatsApp सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।
@@ -59,19 +59,21 @@ chapters:
           - en: Go to Connected accounts. Until your real WhatsApp Business account is connected, you can practise with a simulated one.
             hi: “जुड़े हुए खाते” पर जाएँ। जब तक आपका असली WhatsApp Business खाता नहीं जुड़ता, आप एक सिम्युलेटेड खाते से अभ्यास कर सकते हैं।
             speak: { hi: "“जुड़े हुए खाते” पर जाएँ। जब तक आपका असली व्हाट्सऐप बिज़नेस खाता नहीं जुड़ता, आप एक सिम्युलेटेड खाते से अभ्यास कर सकते हैं।" }
-          - en: Choose Simulated WhatsApp, give it a name, such as Bookings line, and an ID. Then press Connect.
-            hi: “सिम्युलेटेड WhatsApp” चुनें, इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक ID। फिर “जोड़ें” दबाएँ।
-            speak: { hi: "“सिम्युलेटेड व्हाट्सऐप” चुनें, इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक आईडी। फिर “जोड़ें” दबाएँ।" }
+          - en: Choose Simulated WhatsApp, and give it a name, such as Bookings line, and an ID.
+            hi: “सिम्युलेटेड WhatsApp” चुनें, और इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक ID।
+            speak: { hi: "“सिम्युलेटेड व्हाट्सऐप” चुनें, और इसे कोई नाम दें, जैसे “बुकिंग लाइन”, और एक आईडी।" }
+          - en: Then press Connect.
+            hi: फिर “जोड़ें” दबाएँ।
           - en: A practice account never sends a real message, and its numbers are always marked as demo data.
             hi: अभ्यास खाता कभी असली संदेश नहीं भेजता, और उसके आँकड़ों पर हमेशा डेमो डेटा लिखा होता है।
         steps:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
           - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
           - { do: select, target: { label: Platform }, option: Simulated WhatsApp, line: 1 }
-          - { do: type, target: { label: Display name }, text: Bookings line }
-          - { do: type, target: { label: Account ID }, text: waba-sunrise }
-          - { do: click, target: { role: button, name: Connect, exact: true } }
-          - { do: ring, target: { text: "Simulated WhatsApp account \"Bookings line\" connected." }, line: 2 }
+          - { do: type, target: { label: Display name }, text: Bookings line, line: 1 }
+          - { do: type, target: { label: Account ID }, text: waba-sunrise, line: 1 }
+          - { do: click, target: { role: button, name: Connect, exact: true }, line: 2 }
+          - { do: ring, target: { text: "Simulated WhatsApp account \"Bookings line\" connected." }, line: 3 }
           - { do: zoom, scale: 1 }
 
   - id: template
@@ -95,9 +97,9 @@ chapters:
         steps:
           - { do: ring, target: { role: region, name: "Simulated WhatsApp: Bookings line" }, line: 0 }
           - { do: ring, target: { role: region, name: Submit a template }, line: 1 }
-          - { do: ring, target: { label: Broadcast } }
+          - { do: ring, target: { label: Broadcast }, line: 1 }
           - { do: ring, target: { label: Template name }, line: 2 }
-          - { do: ring, target: { label: Language } }
+          - { do: ring, target: { label: Language }, line: 2 }
           - { do: ring, target: { label: Message type }, line: 3 }
       - id: template-submit
         type: app
@@ -119,6 +121,7 @@ chapters:
           - { do: zoom, scale: 1 }
           - { do: ring, target: { text: "Cannot be sent: only a template Meta approved is sent." }, line: 1 }
           - { do: zoom, target: { role: region, name: What a recipient sees }, scale: 1.5, line: 2 }
+          - { do: ring, target: { role: region, name: What a recipient sees }, line: 2 }
           - { do: zoom, scale: 1 }
           - { do: ring, target: { text: Not checked with WhatsApp yet }, line: 3 }
 
@@ -140,6 +143,7 @@ chapters:
             hi: और इसकी अधिकतम लागत पहले आपके बजट में रोकी जाती है, ताकि यह कभी आपकी अनुमति से ज़्यादा ख़र्च न करे।
         steps:
           - { do: ring, target: { role: region, name: Write a broadcast }, line: 0 }
+          - { do: zoom, target: { text: "sent to contacts who agreed to WhatsApp" }, scale: 1.6, line: 1 }
           - { do: ring, target: { text: "sent to contacts who agreed to WhatsApp" }, line: 1 }
           - { do: ring, target: { text: "The most it can cost is held in your budgets first" }, line: 2 }
       - id: wrap-card

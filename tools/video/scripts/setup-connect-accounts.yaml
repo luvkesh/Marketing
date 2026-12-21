@@ -49,7 +49,7 @@ chapters:
             hi: दाईं ओर किसी खाते को जोड़ने के तरीके हैं।
         steps:
           - { do: ring, target: { text: No accounts connected }, line: 1 }
-          - { do: ring, target: { text: Sign in to connect, exact: true }, line: 2 }
+          - { do: ring, target: { role: region, name: Sign in to connect }, line: 2 }
 
   - id: sign-in
     title: { en: Sign in to connect, hi: जोड़ने के लिए साइन इन करें }
@@ -70,7 +70,7 @@ chapters:
           - en: Then you come back here, and choose which pages and accounts to connect. Only the ones you tick are added.
             hi: फिर आप यहाँ लौटते हैं, और चुनते हैं कि कौन से पेज और खाते जोड़ने हैं। सिर्फ़ वही जुड़ते हैं जिन पर आप टिक करते हैं।
         steps:
-          - { do: zoom, target: { role: region, name: Sign in to connect }, scale: 1.5 }
+          - { do: zoom, target: { role: region, name: Sign in to connect }, scale: 1.5, line: 0 }
           - { do: hover, target: { role: button, name: Sign in with Google, nth: 0 }, line: 0 }
           - { do: hover, target: { role: button, name: Sign in with Facebook, nth: 0 }, line: 1 }
           - { do: ring, target: { text: "You sign in on the platform's own page, then choose which accounts to connect." }, line: 2 }
@@ -88,17 +88,19 @@ chapters:
           - en: Under Connect an account by its ID, choose a simulated platform. Let's take Simulated Instagram.
             hi: “खाते को उसकी ID से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड Instagram” लेते हैं।
             speak: { hi: "“खाते को उसकी आईडी से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड इंस्टाग्राम” लेते हैं।" }
-          - en: Give it a name you'll recognise, and an ID. Then press Connect.
-            hi: इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक ID। फिर “जोड़ें” दबाएँ।
-            speak: { hi: "इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक आईडी। फिर “जोड़ें” दबाएँ।" }
+          - en: Give it a name you'll recognise, and an ID.
+            hi: इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक ID।
+            speak: { hi: "इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक आईडी।" }
+          - en: Then press Connect. It's added straight away.
+            hi: फिर “जोड़ें” दबाएँ। यह तुरंत जुड़ जाता है।
         steps:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
           - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
           - { do: select, target: { label: Platform }, option: Simulated Instagram, line: 1 }
           - { do: type, target: { label: Display name }, text: Main Instagram, line: 2 }
-          - { do: type, target: { label: Account ID }, text: sunriseholidays }
-          - { do: click, target: { role: button, name: Connect, exact: true } }
-          - { do: ring, target: { text: "Simulated Instagram account \"Main Instagram\" connected." } }
+          - { do: type, target: { label: Account ID }, text: sunriseholidays, line: 2 }
+          - { do: click, target: { role: button, name: Connect, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Simulated Instagram account \"Main Instagram\" connected." }, line: 3 }
           - { do: zoom, scale: 1 }
       - id: practice-card
         type: app
@@ -110,7 +112,7 @@ chapters:
             hi: अभ्यास खाता अपने आँकड़े खुद बनाता है, ताकि आप देख सकें कि सब कैसे काम करता है। ये आपके असली आँकड़ों में कभी नहीं मिलाए जाते।
         steps:
           - { do: scroll, y: -3000 }
-          - { do: zoom, target: { css: ".mos-liquid:has(:is(h2,h3,p):text-is('Main Instagram'))" }, scale: 1.5 }
+          - { do: zoom, target: { css: ".mos-liquid:has(:is(h2,h3,p):text-is('Main Instagram'))" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: Connected, exact: true, nth: 0 }, line: 0 }
           - { do: ring, target: { text: Demo data, exact: true, nth: 0 }, line: 1 }
 
@@ -130,7 +132,7 @@ chapters:
             speak: { hi: "“विवरण दिखाएँ” आपको प्लेटफ़ॉर्म, खाते की आईडी, और यह कब जोड़ा गया, बताता है।" }
         steps:
           - { do: click, target: { text: Sync numbers, exact: true, nth: 0 }, line: 1 }
-          - { do: ring, target: { role: button, name: Sync now } }
+          - { do: ring, target: { role: button, name: Sync now }, line: 1 }
           - { do: click, target: { text: Show details, exact: true }, line: 2 }
           - { do: zoom, scale: 1 }
       - id: what-reads
@@ -144,7 +146,7 @@ chapters:
         steps:
           - { do: scroll, target: { text: What each platform reads } }
           - { do: click, target: { text: What each platform reads }, line: 0 }
-          - { do: scroll, y: 500, line: 1 }
+          - { do: zoom, target: { css: ".mos-liquid:has-text('Hide the platform list') li:nth-child(3)" }, scale: 1.6, line: 1 }
 
   - id: in-control
     title: { en: You stay in control, hi: नियंत्रण आपके पास रहता है }

@@ -46,19 +46,21 @@ chapters:
             speak: { hi: "“जुड़े हुए खाते” खोलें। असली ईमेल के लिए, ऐमज़ॉन एस ई एस चुनें, और उसे अपना क्षेत्र, अपना भेजने वाला डोमेन और उसका कॉन्फ़िगरेशन सेट दें।" }
           - en: To practise first, choose Simulated email. It sends nothing real, and everything it does is marked as demo data.
             hi: पहले अभ्यास के लिए, “सिम्युलेटेड ईमेल” चुनें। यह कुछ भी असली नहीं भेजता, और इसका हर काम डेमो डेटा के रूप में दिखता है।
-          - en: Give it a name and an ID, and press Connect.
-            hi: इसे एक नाम और एक ID दें, और “जोड़ें” दबाएँ।
-            speak: { hi: "इसे एक नाम और एक आईडी दें, और “जोड़ें” दबाएँ।" }
+          - en: Give it a name and an ID.
+            hi: इसे एक नाम और एक ID दें।
+            speak: { hi: "इसे एक नाम और एक आईडी दें।" }
+          - en: Then press Connect, and it's added.
+            hi: फिर “जोड़ें” दबाएँ, और यह जुड़ जाता है।
         steps:
           - { do: scroll, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" } }
-          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4 }
+          - { do: zoom, target: { css: ".mos-liquid:has(> h2:has-text('Connect an account by its ID'))" }, scale: 1.4, line: 0 }
           - { do: select, target: { label: Platform }, option: Amazon SES, line: 0 }
-          - { do: ring, target: { text: "For Amazon SES: region:sending domain:configuration set" } }
+          - { do: ring, target: { text: "For Amazon SES: region:sending domain:configuration set" }, line: 0 }
           - { do: select, target: { label: Platform }, option: Simulated email, line: 1 }
           - { do: type, target: { label: Display name }, text: Newsletter, line: 2 }
-          - { do: type, target: { label: Account ID }, text: news-sunrise }
-          - { do: click, target: { role: button, name: Connect, exact: true } }
-          - { do: ring, target: { text: "Simulated email account \"Newsletter\" connected." } }
+          - { do: type, target: { label: Account ID }, text: news-sunrise, line: 2 }
+          - { do: click, target: { role: button, name: Connect, exact: true }, line: 3 }
+          - { do: ring, target: { text: "Simulated email account \"Newsletter\" connected." }, line: 3 }
           - { do: zoom, scale: 1 }
 
   - id: contacts
@@ -90,13 +92,13 @@ chapters:
             hi: यह रिकॉर्ड ज़रूरी है। हर बैच इसे फिर से जाँचता है, ताकि जिसने मना किया उसे कभी ईमेल न जाए।
         steps:
           - { do: click, target: { role: button, name: Add a contact }, line: 0 }
-          - { do: type, target: { label: Email, exact: true }, text: meera@example.com }
+          - { do: type, target: { label: Email, exact: true }, text: meera@example.com, line: 0 }
           - { do: click, target: { label: Agreed to marketing email }, line: 1 }
-          - { do: click, target: { role: button, name: How they agreed } }
-          - { do: type, target: { label: How we know }, text: Newsletter box on the website }
-          - { do: type, target: { label: Notice they saw }, text: "2026-12" }
+          - { do: click, target: { role: button, name: How they agreed }, line: 1 }
+          - { do: type, target: { label: How we know }, text: Newsletter box on the website, line: 1 }
+          - { do: type, target: { label: Notice they saw }, text: "2026-12", line: 1 }
           - { do: click, target: { label: "Sample contact, for trying the simulated email provider" }, line: 2 }
-          - { do: click, target: { role: button, name: Add contact } }
+          - { do: click, target: { role: button, name: Add contact }, line: 2 }
 
   - id: campaign
     title: { en: Write the campaign, hi: अभियान लिखें }
@@ -115,13 +117,13 @@ chapters:
           - en: And under Test two subject lines, write a second one. Half the people get each, and you'll see which did better.
             hi: और “दो विषय पंक्तियाँ आज़माएँ” में, दूसरी पंक्ति लिखें। आधे लोगों को एक मिलती है, आधों को दूसरी, और आप देखेंगे कि कौन बेहतर रही।
         steps:
-          - { do: zoom, target: { role: region, name: Write a campaign }, scale: 1.3 }
+          - { do: zoom, target: { role: region, name: Write a campaign }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: Ready to send, nth: 0 }, line: 0 }
           - { do: type, target: { label: Name, exact: true }, text: Monsoon newsletter, line: 1 }
           - { do: click, target: { text: Sender and who gets it }, line: 2 }
-          - { do: ring, target: { label: Only contacts tagged (optional) } }
+          - { do: ring, target: { label: Only contacts tagged (optional) }, line: 2 }
           - { do: click, target: { text: Test two subject lines }, line: 3 }
-          - { do: type, target: { label: Second subject line (optional) }, text: "Rain, hills and fares from 2,499" }
+          - { do: type, target: { label: Second subject line (optional) }, text: "Rain, hills and fares from 2,499", line: 3 }
           - { do: zoom, scale: 1 }
       - id: test-send
         type: app
@@ -147,7 +149,7 @@ chapters:
             hi: जो कोई अपने बैच के जाने से पहले अनसब्सक्राइब करता है, उसे छोड़ दिया जाता है। और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
         steps:
           - { do: scroll, target: { role: region, name: Send, exact: true } }
-          - { do: zoom, target: { role: region, name: Send, exact: true }, scale: 1.4 }
+          - { do: zoom, target: { role: region, name: Send, exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: contacts agree to email now }, line: 0 }
           - { do: ring, target: { label: "Send at (Asia/Kolkata, optional)" }, line: 1 }
           - { do: ring, target: { text: "Anyone who unsubscribes or joins the do-not-email list" }, line: 2 }

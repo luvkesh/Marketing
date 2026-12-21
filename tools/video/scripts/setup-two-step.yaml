@@ -1,0 +1,139 @@
+format: 1
+id: setup-two-step
+kind: explainer
+title:
+  en: Set up two-step sign-in
+  hi: दो-चरण साइन-इन सेट करें
+summary:
+  en: Why every sign-in asks for a code, and how to get codes by authenticator app, text message or WhatsApp so you're never locked out.
+  hi: हर साइन-इन कोड क्यों माँगता है, और ऑथेंटिकेटर ऐप, टेक्स्ट मैसेज या WhatsApp से कोड कैसे पाएँ ताकि आप कभी लॉक न हों।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+icon: shield-check
+
+chapters:
+  - id: intro
+    title: { en: Why two steps, hi: दो चरण क्यों }
+    scenes:
+      - id: intro-card
+        type: card
+        card:
+          title: { en: "A password, and a code", hi: "एक पासवर्ड, और एक कोड" }
+          points:
+            - { en: A stolen password alone can't get in, hi: सिर्फ़ चुराया हुआ पासवर्ड अंदर नहीं आ सकता }
+            - { en: "Codes by app, text or WhatsApp", hi: "कोड ऐप, टेक्स्ट या WhatsApp से" }
+            - { en: Set up more than one, hi: एक से ज़्यादा तरीके सेट करें }
+          icon: shield-check
+        say:
+          - en: Your account holds your ads, your budgets and your customers. So we keep it safe with two steps.
+            hi: आपके खाते में आपके विज्ञापन, बजट और ग्राहक हैं। इसलिए हम इसे दो चरणों से सुरक्षित रखते हैं।
+          - en: Every sign-in asks for your password, and then a six-digit code. Even if someone steals your password, they still can't get in.
+            hi: हर साइन-इन आपका पासवर्ड माँगता है, और फिर छह अंकों का एक कोड। अगर कोई आपका पासवर्ड चुरा भी ले, तब भी वह अंदर नहीं आ सकता।
+          - en: In this video, you'll choose where your codes come from.
+            hi: इस वीडियो में, आप चुनेंगे कि आपके कोड कहाँ से आएँ।
+
+  - id: where
+    title: { en: Where your codes come from, hi: आपके कोड कहाँ से आते हैं }
+    scenes:
+      - id: preferences
+        type: app
+        route: /preferences
+        caption: { en: "Settings, then Preferences", hi: "सेटिंग्स, फिर पसंद" }
+        say:
+          - en: Open Settings in the menu, and then Preferences.
+            hi: मेन्यू में “सेटिंग्स” खोलें, और फिर “पसंद”।
+          - en: The Two-step sign-in card shows every way you can get a code.
+            hi: “दो-चरण साइन-इन” कार्ड हर वह तरीका दिखाता है जिससे आप कोड पा सकते हैं।
+          - en: The first is an authenticator app on your phone. Your next sign-in walks you through setting it up.
+            hi: पहला तरीका है आपके फ़ोन पर एक ऑथेंटिकेटर ऐप। आपका अगला साइन-इन आपको इसे सेट करना सिखाएगा।
+        steps:
+          - { do: scroll, target: { role: region, name: Two-step sign-in }, line: 1 }
+          - { do: ring, target: { role: region, name: Two-step sign-in } }
+          - { do: hover, target: { role: button, name: Sign out and set it up }, line: 2 }
+
+  - id: text
+    title: { en: Codes by text message, hi: टेक्स्ट मैसेज से कोड }
+    scenes:
+      - id: text-number
+        type: app
+        route: /preferences
+        caption: { en: Add your mobile number, hi: अपना मोबाइल नंबर जोड़ें }
+        say:
+          - en: You can also get codes by text message. Type your mobile number, starting with the country code.
+            hi: आप टेक्स्ट मैसेज से भी कोड पा सकते हैं। अपना मोबाइल नंबर, देश के कोड के साथ, टाइप करें।
+          - en: Press Send a code. A code arrives on your phone at once.
+            hi: “कोड भेजें” दबाएँ। आपके फ़ोन पर तुरंत एक कोड आता है।
+          - en: Type it in, and press Confirm. That proves the number is really yours.
+            hi: उसे टाइप करें, और “पुष्टि करें” दबाएँ। इससे साबित होता है कि नंबर सच में आपका है।
+          - en: Now text codes are on, and they go to this number.
+            hi: अब टेक्स्ट कोड चालू हैं, और वे इसी नंबर पर जाते हैं।
+        steps:
+          - { do: scroll, target: { role: region, name: Two-step sign-in } }
+          - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.3 }
+          - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) input" }, text: "+91 98765 43210", line: 0 }
+          - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) button:has-text('Send a code')" }, line: 1 }
+          - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) input" }, text: "{code:+919876543210}", line: 2 }
+          - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) button:has-text('Confirm')" } }
+          - { do: ring, target: { text: "On. Codes go to" }, line: 3 }
+          - { do: zoom, scale: 1 }
+
+  - id: whatsapp
+    title: { en: Codes on WhatsApp, hi: WhatsApp पर कोड }
+    scenes:
+      - id: whatsapp-number
+        type: app
+        route: /preferences
+        setup:
+          # Adding a second way asks for the first one. The recording confirms it off camera,
+          # because the stack's stand-in confirmation page is not the real one.
+          - { do: goto, route: "//auth/dev?step_up=1&returnTo=%2F" }
+          - { do: type, target: { label: Authentication code }, text: "246810" }
+          - { do: click, target: { role: button, name: Confirm, exact: true } }
+          - { do: goto, route: /preferences }
+        caption: { en: A second way in, hi: अंदर आने का दूसरा तरीका }
+        say:
+          - en: It's wise to set up a second way, so you're never locked out. Let's add WhatsApp too.
+            hi: एक दूसरा तरीका सेट करना समझदारी है, ताकि आप कभी लॉक न हों। चलिए WhatsApp भी जोड़ते हैं।
+            speak: { hi: "एक दूसरा तरीका सेट करना समझदारी है, ताकि आप कभी लॉक न हों। चलिए व्हाट्सऐप भी जोड़ते हैं।" }
+          - en: It works the same way. Type the number, send a code, and confirm it.
+            hi: यह भी उसी तरह काम करता है। नंबर टाइप करें, कोड भेजें, और उसकी पुष्टि करें।
+          - en: If you ever want to stop codes on a number, press Stop codes here.
+            hi: अगर आप कभी किसी नंबर पर कोड बंद करना चाहें, तो “यहाँ कोड बंद करें” दबाएँ।
+        steps:
+          - { do: scroll, target: { role: region, name: Two-step sign-in } }
+          - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.3 }
+          - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) input" }, text: "+91 98765 01234", line: 0 }
+          - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) button:has-text('Send a code')" }, line: 1 }
+          - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) input" }, text: "{code:+919876501234}" }
+          - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) button:has-text('Confirm')" } }
+          - { do: hover, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) button:has-text('Stop codes here')" }, line: 2 }
+          - { do: zoom, scale: 1 }
+      - id: lost-phone
+        type: app
+        route: /preferences
+        caption: { en: "Lost your phone?", hi: "फ़ोन खो गया?" }
+        say:
+          - en: And if you lose your phone, contact support. We check it's really you, and reset it so you can set up again.
+            hi: और अगर आपका फ़ोन खो जाए, तो सहायता से संपर्क करें। हम जाँचते हैं कि यह सच में आप हैं, और उसे रीसेट कर देते हैं ताकि आप फिर से सेट कर सकें।
+        steps:
+          - { do: scroll, target: { role: region, name: Two-step sign-in } }
+          - { do: ring, target: { text: "Lost your phone?" }, line: 0 }
+
+  - id: wrap
+    title: { en: You're protected, hi: आप सुरक्षित हैं }
+    scenes:
+      - id: wrap-card
+        type: card
+        card:
+          title: { en: Your account is protected, hi: आपका खाता सुरक्षित है }
+          points:
+            - { en: Every sign-in asks for a code, hi: हर साइन-इन कोड माँगता है }
+            - { en: Text and WhatsApp codes are on, hi: टेक्स्ट और WhatsApp कोड चालू हैं }
+            - { en: Support can reset a lost phone, hi: सहायता खोया फ़ोन रीसेट कर सकती है }
+          icon: badge-check
+        say:
+          - en: That's it! Every sign-in now asks for a code, and you have more than one way to get it.
+            hi: बस इतना ही! अब हर साइन-इन एक कोड माँगता है, और उसे पाने के आपके पास एक से ज़्यादा तरीके हैं।
+          - en: Your account, and your business, stay yours.
+            hi: आपका खाता, और आपका व्यवसाय, आपका ही रहता है।

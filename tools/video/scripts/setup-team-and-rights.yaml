@@ -27,11 +27,14 @@ chapters:
             - { en: Make roles of your own, hi: अपनी खुद की भूमिकाएँ बनाएँ }
           icon: users
         say:
-          - en: Marketing is rarely a one person job! In this video, you'll set up your team in AutoGrow X.
-            hi: मार्केटिंग शायद ही कभी एक व्यक्ति का काम होता है! इस वीडियो में, आप AutoGrow X में अपनी टीम सेट करेंगे।
-            speak: { hi: "मार्केटिंग शायद ही कभी एक व्यक्ति का काम होता है! इस वीडियो में, आप ऑटोग्रो एक्स में अपनी टीम सेट करेंगे।" }
-          - en: You'll invite people, decide what each person may do, and choose which brands they work on.
-            hi: आप लोगों को बुलाएँगे, तय करेंगे कि हर व्यक्ति क्या कर सकता है, और चुनेंगे कि वे किन ब्रांड पर काम करें।
+          - en: Just one person is enough to set up and run AutoGrow X. But often, a business needs several people to run its digital marketing.
+            hi: AutoGrow X को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।
+            speak: { hi: "ऑटोग्रो एक्स को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।" }
+          - en: AutoGrow X lets you bring in your whole team, and give each person the rights they need, and only those.
+            hi: AutoGrow X आपको अपनी पूरी टीम को साथ लाने देता है, और हर व्यक्ति को वही अधिकार देने देता है जिनकी उसे ज़रूरत है, बस वही।
+            speak: { hi: "ऑटोग्रो एक्स आपको अपनी पूरी टीम को साथ लाने देता है, और हर व्यक्ति को वही अधिकार देने देता है जिनकी उसे ज़रूरत है, बस वही।" }
+          - en: In this video, you'll invite people, decide what each person may do, and choose which brands they work on.
+            hi: इस वीडियो में, आप लोगों को बुलाएँगे, तय करेंगे कि हर व्यक्ति क्या कर सकता है, और चुनेंगे कि वे किन ब्रांड पर काम करें।
 
   - id: the-team
     title: { en: The Team page, hi: टीम पेज }

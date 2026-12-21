@@ -10,7 +10,11 @@ evaluated). Every version is checked in code when written (``CHECKS_VERSION``):
 - ``glossary_kept@1``: every glossary term found in the original appears in the version
   exactly as written;
 - ``figures_kept@1``: every number in the original (prices, percentages, dates) appears in
-  the version in the same digits, so a claim's figures cannot change in translation.
+  the version in the same digits, so a claim's figures cannot change in translation;
+- ``prices_set@1`` (a version for a market, backlog L.3): each price in the original
+  (``mos.languages.prices``) has one in the version, every one in the market's currency;
+  when that currency is not the original's, the prices are left out of ``figures_kept``
+  (their amounts are the person's to write) and every other figure is still kept.
 
 A version that fails a check cannot be approved. Approving needs ``content.approve`` and a
 person who did not write it (creator is never the final reviewer); approving a new version
@@ -27,15 +31,29 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.catalog.models import Market
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import formats
 from mos.creative.models import ChannelAdaptation
+from mos.languages import prices
 from mos.languages.models import LANGUAGES, MAX_TERMS, BrandLanguage, ContentTranslation
 
-CHECKS_VERSION: Final = 1
+CHECKS_VERSION: Final = 2
 Language = Literal[
-    "en-IN", "hi-IN", "ta-IN", "te-IN", "bn-IN", "mr-IN", "gu-IN", "kn-IN", "ml-IN", "pa-IN"
+    "en-IN",
+    "hi-IN",
+    "ta-IN",
+    "te-IN",
+    "bn-IN",
+    "mr-IN",
+    "gu-IN",
+    "kn-IN",
+    "ml-IN",
+    "pa-IN",
+    "or-IN",
+    "as-IN",
+    "ur-IN",
 ]
 _NUMBER: Final = re.compile(r"\d+(?:[.,]\d+)*")
 
@@ -67,6 +85,7 @@ class LanguagesIn(BaseModel):
 class TranslationIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     language: Language
+    market_id: UUID | None = None
     copy_: dict[str, str | list[str]] = Field(alias="copy")
 
     @field_validator("copy_")
@@ -134,9 +153,14 @@ def _flat(value: Any) -> str:
 
 
 def check(
-    original: dict[str, Any], version: dict[str, Any], limits: Any, glossary: list[str]
+    original: dict[str, Any],
+    version: dict[str, Any],
+    limits: Any,
+    glossary: list[str],
+    currency: str | None = None,
 ) -> dict[str, Any]:
-    """Each check's findings: ``{"passed", "version", "checks": {name: [finding]}}``."""
+    """Each check's findings: ``{"passed", "version", "checks": {name: [finding]}}``.
+    ``currency``: the market's, for a version for a market (adds ``prices_set@1``)."""
     fields: list[str] = []
     for key in sorted(set(original) | set(version)):
         if key not in version:
@@ -157,14 +181,28 @@ def check(
     source = " ".join(_flat(v) for v in original.values())
     target = " ".join(_flat(v) for v in version.values())
     terms = [f"{t}: not kept as written" for t in glossary if t in source and t not in target]
-    have = _NUMBER.findall(target)
-    figures = [f"{n}: missing" for n in dict.fromkeys(_NUMBER.findall(source)) if n not in have]
-    found = {
+    found: dict[str, list[str]] = {
         "fields_match@1": fields,
         "format_limits@1": limit_findings,
         "glossary_kept@1": terms,
-        "figures_kept@1": figures,
     }
+    kept_source, kept_target = source, target
+    if currency is not None:
+        asked, written = prices.find(source), prices.find(target)
+        price_findings = [
+            f"{p.text}: not in {currency}" for p in written if currency not in p.currencies
+        ]
+        if len(written) != len(asked):
+            price_findings.append(
+                f"the original has {len(asked)} prices, the version {len(written)}"
+            )
+        found["prices_set@1"] = price_findings
+        if any(currency not in p.currencies for p in asked):
+            kept_source, kept_target = prices.without_prices(source), prices.without_prices(target)
+    have = _NUMBER.findall(kept_target)
+    found["figures_kept@1"] = [
+        f"{n}: missing" for n in dict.fromkeys(_NUMBER.findall(kept_source)) if n not in have
+    ]
     return {
         "passed": not any(found.values()),
         "version": CHECKS_VERSION,
@@ -203,26 +241,37 @@ async def create(
         raise ProblemError(
             422, "language_not_used", f"{body.language} is not one of the brand's languages"
         )
-    if body.language == settings.main_language:
+    target = None
+    if body.market_id is not None:
+        target = await session.get(Market, body.market_id)
+        if target is None or target.brand_id != brand_id:
+            raise not_found("market")
+        if target.status == "exited":
+            raise ProblemError(409, "market_exited", "the business no longer sells there")
+        if body.language not in target.languages:
+            raise ProblemError(
+                422,
+                "market_language",
+                f"{body.language} is not one of the market's languages: add it to the market",
+            )
+    elif body.language == settings.main_language:
         raise ProblemError(
             422, "main_language", "the original is already in the brand's main language"
         )
     await session.execute(
         select(func.pg_advisory_xact_lock(func.hashtextextended(f"tr:{adaptation.id}", 0)))
     )
-    latest = await session.scalar(
-        select(func.max(ContentTranslation.version)).where(
-            ContentTranslation.adaptation_id == adaptation.id,
-            ContentTranslation.language == body.language,
-        )
+    same = (
+        ContentTranslation.adaptation_id == adaptation.id,
+        ContentTranslation.language == body.language,
+        ContentTranslation.market_id.is_(None)
+        if body.market_id is None
+        else ContentTranslation.market_id == body.market_id,
     )
+    latest = await session.scalar(select(func.max(ContentTranslation.version)).where(*same))
     await session.execute(
         update(ContentTranslation)
-        .where(
-            ContentTranslation.adaptation_id == adaptation.id,
-            ContentTranslation.language == body.language,
-            ContentTranslation.status == "draft",
-        )
+        .where(*same, ContentTranslation.status == "draft")
         .values(status="superseded")
     )
     glossary = [str(t["term"]) for t in settings.glossary]
@@ -232,11 +281,16 @@ async def create(
         brand_id=brand_id,
         adaptation_id=adaptation.id,
         language=body.language,
+        market_id=body.market_id,
         version=(latest or 0) + 1,
         status="draft",
         copy=copy,
         checks=check(
-            adaptation.copy, copy, formats.limits(adaptation.channel, adaptation.format), glossary
+            adaptation.copy,
+            copy,
+            formats.limits(adaptation.channel, adaptation.format),
+            glossary,
+            target.currency if target else None,
         ),
         data_realm=adaptation.data_realm,
         author_user_id=ctx.user_id,
@@ -252,6 +306,7 @@ async def create(
         {
             "adaptation_id": str(adaptation.id),
             "language": row.language,
+            "market_id": str(row.market_id) if row.market_id else None,
             "version": row.version,
             "passed": row.checks["passed"],
         },
@@ -274,7 +329,11 @@ async def of_adaptation(
     rows = await session.scalars(
         select(ContentTranslation)
         .where(ContentTranslation.adaptation_id == adaptation_id)
-        .order_by(ContentTranslation.language, ContentTranslation.version.desc())
+        .order_by(
+            ContentTranslation.language,
+            ContentTranslation.market_id.nulls_first(),
+            ContentTranslation.version.desc(),
+        )
     )
     return list(rows)
 
@@ -300,6 +359,9 @@ async def decide(
             .where(
                 ContentTranslation.adaptation_id == row.adaptation_id,
                 ContentTranslation.language == row.language,
+                ContentTranslation.market_id.is_(None)
+                if row.market_id is None
+                else ContentTranslation.market_id == row.market_id,
                 ContentTranslation.status == "approved",
             )
             .values(status="superseded")
@@ -313,7 +375,25 @@ async def decide(
         f"content_translation.{row.status}",
         "content_translation",
         row.id,
-        {"adaptation_id": str(row.adaptation_id), "language": row.language},
+        {
+            "adaptation_id": str(row.adaptation_id),
+            "language": row.language,
+            "market_id": str(row.market_id) if row.market_id else None,
+        },
     )
     await session.refresh(row)
     return row
+
+
+async def market_in_use(
+    session: AsyncSession, brand_id: UUID, market_id: UUID
+) -> set[tuple[str, str]]:
+    """The (language, currency) pairs versions were written for in the market: its currency
+    and those languages stay while they are there (the market's own currency is the one)."""
+    rows = await session.execute(
+        select(ContentTranslation.language, Market.currency)
+        .join(Market, Market.id == ContentTranslation.market_id)
+        .where(ContentTranslation.market_id == market_id, Market.brand_id == brand_id)
+        .distinct()
+    )
+    return {(str(language), str(currency)) for language, currency in rows}

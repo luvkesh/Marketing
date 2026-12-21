@@ -14,11 +14,32 @@
             "title": "Guides",
             "type": "array"
           },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
           "modules": {
             "items": {
               "$ref": "#/components/schemas/ModuleOut"
             },
             "title": "Modules",
+            "type": "array"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/PathOut"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagOut"
+            },
+            "title": "Tags",
             "type": "array"
           },
           "total": {
@@ -39,6 +60,9 @@
         },
         "required": [
           "modules",
+          "levels",
+          "tags",
+          "paths",
           "guides",
           "finished",
           "total",
@@ -26626,9 +26650,20 @@
             "title": "Id",
             "type": "string"
           },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
           },
           "title": {
             "title": "Title",
@@ -26654,6 +26689,8 @@
           "title",
           "summary",
           "try_segment",
+          "level",
+          "tags",
           "video",
           "finished_at"
         ],
@@ -33755,6 +33792,37 @@
           "urls"
         ],
         "title": "PagesIn",
+        "type": "object"
+      },
+      "PathOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "lessons"
+        ],
+        "title": "PathOut",
         "type": "object"
       },
       "PauseIn": {
@@ -50655,6 +50723,32 @@
           "started_by"
         ],
         "title": "SyncRunOut",
+        "type": "object"
+      },
+      "TagOut": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "aliases"
+        ],
+        "title": "TagOut",
         "type": "object"
       },
       "TaskOut": {

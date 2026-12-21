@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { type Academy, clock, lessonOf, minutes, moduleArt, moduleBrand, pickLanguage, said, share } from "@/lib/academy";
+import {
+  type Academy,
+  clock,
+  filterHref,
+  lessonOf,
+  matches,
+  minutes,
+  moduleArt,
+  moduleBrand,
+  pickLanguage,
+  readFilter,
+  said,
+  share,
+  toggleTag,
+} from "@/lib/academy";
 import { NAV } from "@/lib/nav";
 
 const video = (id: string) => ({
@@ -22,12 +36,47 @@ const academy: Academy = {
       summary: "",
       icon: "compass",
       lessons: [
-        { id: "a", title: "A", summary: "", try_segment: "objectives", video: video("academy-a"), finished_at: null },
-        { id: "b", title: "B", summary: "", try_segment: "studio", video: null, finished_at: null },
-        { id: "c", title: "C", summary: "", try_segment: "calendar", video: video("academy-c"), finished_at: null },
+        {
+          id: "a",
+          title: "A",
+          summary: "",
+          try_segment: "objectives",
+          level: "beginner",
+          tags: ["roas", "budgets", "email"],
+          video: video("academy-a"),
+          finished_at: null,
+        },
+        {
+          id: "b",
+          title: "B",
+          summary: "",
+          try_segment: "studio",
+          level: "expert",
+          tags: ["whatsapp", "budgets", "email"],
+          video: null,
+          finished_at: null,
+        },
+        {
+          id: "c",
+          title: "C",
+          summary: "",
+          try_segment: "calendar",
+          level: "beginner",
+          tags: ["email", "whatsapp", "roas"],
+          video: video("academy-c"),
+          finished_at: null,
+        },
       ],
     },
   ],
+  levels: ["beginner", "intermediate", "expert"],
+  tags: [
+    { id: "roas", label: "ROAS", aliases: ["return on ad spend"] },
+    { id: "budgets", label: "Budgets", aliases: ["spend"] },
+    { id: "email", label: "Email", aliases: ["newsletter"] },
+    { id: "whatsapp", label: "WhatsApp", aliases: ["व्हाट्सऐप"] },
+  ],
+  paths: [],
   guides: [],
   finished: 0,
   total: 3,
@@ -36,7 +85,10 @@ const academy: Academy = {
 
 describe("Academy", () => {
   it("sits at the top of the menu", () => {
-    expect(NAV.find((i) => i.segment === "academy")).toMatchObject({ label: "Academy", icon: "academy" });
+    expect(NAV.find((i) => i.segment === "academy")).toMatchObject({
+      label: "Academy",
+      icon: "academy",
+    });
   });
 
   it("writes lengths the way a player does", () => {
@@ -73,5 +125,49 @@ describe("Academy", () => {
     expect(moduleBrand("compass")).toBeNull();
     expect(share(1, 4)).toBe(0.25);
     expect(share(0, 0)).toBe(0);
+  });
+});
+
+describe("Academy search and filters", () => {
+  const lessons = academy.modules[0]?.lessons ?? [];
+  const find = (params: Record<string, string | string[]>) => {
+    const f = readFilter(params, academy.levels, academy.tags);
+    return lessons.filter((l) => matches(l, f, academy.tags)).map((l) => l.id);
+  };
+
+  it("reads only known levels and tags from the address", () => {
+    expect(
+      readFilter(
+        { level: "guru", tag: ["roas", "nope", "roas"], q: "x" },
+        academy.levels,
+        academy.tags,
+      ),
+    ).toEqual({
+      q: "x",
+      level: null,
+      tags: ["roas"],
+    });
+  });
+
+  it("finds by an alias, a transliteration and a level, ANDed across facets and ORed within tags", () => {
+    expect(find({ q: "Return on ad spend" })).toEqual(["a", "c"]);
+    expect(find({ q: "व्हाट्सऐप" })).toEqual(["b", "c"]);
+    expect(find({ level: "beginner", tag: ["whatsapp"] })).toEqual(["c"]);
+    expect(find({ tag: ["roas", "whatsapp"] })).toEqual(["a", "b", "c"]);
+    expect(find({ q: "zzz" })).toEqual([]);
+  });
+
+  it("builds addresses that keep the rest of the filter", () => {
+    const f = readFilter(
+      { q: "roas", tag: "email" },
+      academy.levels,
+      academy.tags,
+    );
+    expect(filterHref("/o/1/b/2", f, { level: "expert" })).toBe(
+      "/o/1/b/2/academy?q=roas&level=expert&tag=email",
+    );
+    expect(
+      filterHref("/o/1/b/2", f, { tags: toggleTag(f, "email"), q: "" }),
+    ).toBe("/o/1/b/2/academy");
   });
 });

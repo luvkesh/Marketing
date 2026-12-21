@@ -4,6 +4,7 @@ has finished."""
 import contextlib
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -101,6 +102,39 @@ def test_the_course_has_a_video_script_for_every_lesson() -> None:
     assert not missing, missing
 
 
+def test_the_course_refuses_unknown_tags_levels_and_shared_tag_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mos.academy import course as c
+
+    def outline(
+        lesson: str, tags: str = "a: { label: A }\n  b: { label: B }\n  d: { label: D }"
+    ) -> None:
+        f = tmp_path / "course.yaml"
+        module = f"{{ id: m, title: M, summary: S, icon: x, lessons: [{lesson}] }}"
+        f.write_text(f"tags:\n  {tags}\nmodules:\n  - {module}\n")
+        monkeypatch.setattr(c, "COURSE_FILE", f)
+        c.course.cache_clear()
+
+    good = "{ id: l, title: T, summary: S, try: home, level: beginner, tags: [a, b, d] }"
+    try:
+        outline(good)
+        assert c.course().modules[0].lessons[0].tags == ("a", "b", "d")
+        for bad in (
+            good.replace("beginner", "guru"),
+            good.replace("[a, b, d]", "[a, b]"),
+            good.replace("[a, b, d]", "[a, b, z]"),
+        ):
+            outline(bad)
+            with pytest.raises(ValueError, match=r"level|tags"):
+                c.course()
+        outline(good, "a: { label: A, aliases: [roas] }\n  b: { label: ROAS }\n  d: { label: D }")
+        with pytest.raises(ValueError, match="share the name"):
+            c.course()
+    finally:
+        c.course.cache_clear()
+
+
 async def test_the_academy_lists_lessons_with_their_videos_and_the_explainers(t: Team) -> None:
     r = await t.call("viewer", "GET", "/academy")
     assert r.status_code == 200, r.text
@@ -111,6 +145,15 @@ async def test_the_academy_lists_lessons_with_their_videos_and_the_explainers(t:
     assert lessons[LESSON]["video"]["seconds"] == {"en": 140.5, "hi": 190.0}
     assert "X-Amz-Signature" in lessons[LESSON]["video"]["poster_url"]
     assert lessons["brand-voice"]["video"] is None  # not built yet
+    # Search facets: every lesson has a level and three or more known tags.
+    assert body["levels"] == ["beginner", "intermediate", "expert"]
+    tag_ids = {tag["id"] for tag in body["tags"]}
+    for x in lessons.values():
+        assert x["level"] in body["levels"]
+        assert len(x["tags"]) >= 3
+        assert set(x["tags"]) <= tag_ids
+    roas = next(tag for tag in body["tags"] if tag["id"] == "roas")
+    assert "return on ad spend" in roas["aliases"]
     assert [g["item"] for g in body["guides"]] == ["video:onboarding-first-day"]
     assert body["finished"] == 0
     assert body["total"] == len(course.lesson_ids()) + 1

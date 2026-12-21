@@ -1,0 +1,3380 @@
+# The Academy scope v3 lesson plan (owner's document "AutoGrow X Academy Detailed Scope",
+# 21 December 2026): 240 AI-first lessons, 24 topic families of ten, phases 1 to 3.
+# app_page is the nav segment (apps/web/lib/nav.ts) each lesson's scope destination maps to;
+# the sub-feature it names is checked against the released app when the lesson is written.
+# A lesson moves into apps/api/src/mos/academy/course.yaml once its video script exists.
+lessons:
+- ref: '01.01'
+  topic: AI native marketing and AutoGrow X
+  level: beginner
+  phase: 1
+  title: Think like a marketing director in the age of AI
+  scope_destination: Home > Guided tour
+  app_page:
+  - home
+  tags:
+  - AI fundamentals
+  - AI adoption
+  - marketing leadership
+  - human oversight
+  status: planned
+- ref: '01.02'
+  topic: AI native marketing and AutoGrow X
+  level: beginner
+  phase: 1
+  title: Meet your eleven AI marketing specialists and delegate work
+  scope_destination: Home > AI team
+  app_page:
+  - workforce
+  tags:
+  - AI fundamentals
+  - AI specialists
+  - delegation
+  - team roles
+  status: planned
+- ref: '01.03'
+  topic: AI native marketing and AutoGrow X
+  level: beginner
+  phase: 2
+  title: Explain your business to AutoGrow X in minutes
+  scope_destination: Setup > Read and fill in
+  app_page:
+  - setup
+  tags:
+  - AI fundamentals
+  - onboarding
+  - business profile
+  - context
+  status: planned
+- ref: '01.04'
+  topic: AI native marketing and AutoGrow X
+  level: beginner
+  phase: 2
+  title: Turn a business goal into an AI marketing objective
+  scope_destination: Setup > Goals
+  app_page:
+  - setup
+  tags:
+  - AI fundamentals
+  - business goals
+  - objectives
+  - briefing
+  status: planned
+- ref: '01.05'
+  topic: AI native marketing and AutoGrow X
+  level: intermediate
+  phase: 2
+  title: Review AI-discovered business information for gaps
+  scope_destination: Setup > Check answers
+  app_page:
+  - setup
+  tags:
+  - AI fundamentals
+  - onboarding
+  - data validation
+  - quality control
+  status: planned
+- ref: '01.06'
+  topic: AI native marketing and AutoGrow X
+  level: intermediate
+  phase: 2
+  title: Choose which accounts and data the AI should use
+  scope_destination: Setup > Connected accounts
+  app_page:
+  - integrations
+  tags:
+  - AI fundamentals
+  - integrations
+  - data sources
+  - access permissions
+  status: planned
+- ref: '01.07'
+  topic: AI native marketing and AutoGrow X
+  level: intermediate
+  phase: 3
+  title: Run a daily AI marketing check-in in minutes
+  scope_destination: Home > Approvals
+  app_page:
+  - approvals
+  tags:
+  - AI fundamentals
+  - daily review
+  - approvals
+  - monitoring
+  status: planned
+- ref: '01.08'
+  topic: AI native marketing and AutoGrow X
+  level: intermediate
+  phase: 3
+  title: Build a weekly routine around AI insights and decisions
+  scope_destination: Results > Weekly review
+  app_page:
+  - analytics
+  tags:
+  - AI fundamentals
+  - weekly review
+  - insights
+  - decision making
+  status: planned
+- ref: '01.09'
+  topic: AI native marketing and AutoGrow X
+  level: expert
+  phase: 3
+  title: Design a human and AI responsibility model
+  scope_destination: AI controls > Automation levels
+  app_page:
+  - autonomy
+  tags:
+  - AI fundamentals
+  - responsibility model
+  - delegation
+  - governance
+  status: planned
+- ref: '01.10'
+  topic: AI native marketing and AutoGrow X
+  level: expert
+  phase: 3
+  title: Audit readiness before delegating marketing across brands
+  scope_destination: Setup > Brand workspaces
+  app_page:
+  - setup
+  tags:
+  - AI fundamentals
+  - multi-brand
+  - readiness assessment
+  - workspace setup
+  status: planned
+- ref: '02.01'
+  topic: Briefing AI and managing AI outputs
+  level: beginner
+  phase: 1
+  title: Ask AutoGrow X for an actionable answer to a business problem
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - AI assistant
+  - question framing
+  - business problem
+  status: planned
+- ref: '02.02'
+  topic: Briefing AI and managing AI outputs
+  level: beginner
+  phase: 1
+  title: Give AI context, goals, constraints and a desired output
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - prompting
+  - context
+  - constraints
+  - objectives
+  status: planned
+- ref: '02.03'
+  topic: Briefing AI and managing AI outputs
+  level: beginner
+  phase: 2
+  title: Turn a vague request into a clear marketing brief
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - prompting
+  - briefing
+  - task definition
+  status: planned
+- ref: '02.04'
+  topic: Briefing AI and managing AI outputs
+  level: beginner
+  phase: 2
+  title: Choose the right AI specialist for each marketing task
+  scope_destination: Home > AI team
+  app_page:
+  - workforce
+  tags:
+  - AI collaboration
+  - AI specialists
+  - delegation
+  - tool selection
+  status: planned
+- ref: '02.05'
+  topic: Briefing AI and managing AI outputs
+  level: intermediate
+  phase: 2
+  title: Ask AI for alternative approaches and compare tradeoffs
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - option comparison
+  - tradeoffs
+  - decision making
+  status: planned
+- ref: '02.06'
+  topic: Briefing AI and managing AI outputs
+  level: intermediate
+  phase: 2
+  title: Refine a poor AI response using specific feedback
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - prompt refinement
+  - feedback
+  - output quality
+  status: planned
+- ref: '02.07'
+  topic: Briefing AI and managing AI outputs
+  level: intermediate
+  phase: 3
+  title: Request assumptions, evidence and confidence limitations
+  scope_destination: Ask > Assistant
+  app_page:
+  - ask
+  tags:
+  - AI collaboration
+  - evidence
+  - assumptions
+  - uncertainty
+  status: planned
+- ref: '02.08'
+  topic: Briefing AI and managing AI outputs
+  level: intermediate
+  phase: 3
+  title: Turn an AI conversation into a reusable workflow
+  scope_destination: Scheduled tasks > New task
+  app_page:
+  - schedules
+  tags:
+  - AI collaboration
+  - reusable prompts
+  - automation
+  - scheduled tasks
+  status: planned
+- ref: '02.09'
+  topic: Briefing AI and managing AI outputs
+  level: expert
+  phase: 3
+  title: Orchestrate several AI specialists around one business problem
+  scope_destination: Plans > Campaign; Ask > Assistant
+  app_page:
+  - campaigns
+  - ask
+  tags:
+  - AI collaboration
+  - multi-agent workflows
+  - orchestration
+  - campaign planning
+  status: planned
+- ref: '02.10'
+  topic: Briefing AI and managing AI outputs
+  level: expert
+  phase: 3
+  title: Diagnose unsupported AI claims and decide when to escalate
+  scope_destination: Ask > Assistant; Results > Evidence
+  app_page:
+  - ask
+  - analytics
+  tags:
+  - AI collaboration
+  - fact checking
+  - hallucinations
+  - escalation
+  status: planned
+- ref: '03.01'
+  topic: Business goals and AI led marketing strategy
+  level: beginner
+  phase: 1
+  title: Tell AI what business outcomes matter most
+  scope_destination: Plans > Goals
+  app_page:
+  - objectives
+  tags:
+  - Strategy
+  - business goals
+  - KPI selection
+  - objectives
+  status: planned
+- ref: '03.02'
+  topic: Business goals and AI led marketing strategy
+  level: beginner
+  phase: 1
+  title: Ask AI for a plan suited to your business stage
+  scope_destination: Plans > Monthly plan
+  app_page:
+  - calendar
+  tags:
+  - Strategy
+  - growth planning
+  - business stage
+  - monthly plan
+  status: planned
+- ref: '03.03'
+  topic: Business goals and AI led marketing strategy
+  level: beginner
+  phase: 2
+  title: Use AI to connect marketing actions to customer journeys
+  scope_destination: Plans > Objectives
+  app_page:
+  - objectives
+  tags:
+  - Strategy
+  - customer journey
+  - marketing funnel
+  - objectives
+  status: planned
+- ref: '03.04'
+  topic: Business goals and AI led marketing strategy
+  level: beginner
+  phase: 2
+  title: Select a plan from AI-proposed growth options
+  scope_destination: Plans > Strategy
+  app_page:
+  - strategy
+  tags:
+  - Strategy
+  - growth options
+  - decision making
+  - strategy selection
+  status: planned
+- ref: '03.05'
+  topic: Business goals and AI led marketing strategy
+  level: intermediate
+  phase: 2
+  title: Give AI a channel and resource constraint for a 30-day plan
+  scope_destination: Plans > Monthly plan
+  app_page:
+  - calendar
+  tags:
+  - Strategy
+  - 30-day plan
+  - channel selection
+  - resources
+  status: planned
+- ref: '03.06'
+  topic: Business goals and AI led marketing strategy
+  level: intermediate
+  phase: 2
+  title: Review a seasonal marketing plan before committing
+  scope_destination: Festivals & seasons > Calendar
+  app_page:
+  - festivals
+  tags:
+  - Strategy
+  - seasonality
+  - campaign planning
+  - approvals
+  status: planned
+- ref: '03.07'
+  topic: Business goals and AI led marketing strategy
+  level: intermediate
+  phase: 3
+  title: Ask AI to balance acquisition, retention and brand building
+  scope_destination: Plans > Channel strategy
+  app_page:
+  - strategy
+  tags:
+  - Strategy
+  - acquisition
+  - retention
+  - brand awareness
+  status: planned
+- ref: '03.08'
+  topic: Business goals and AI led marketing strategy
+  level: intermediate
+  phase: 3
+  title: Adapt an AI strategy when business priorities change
+  scope_destination: Plans > Strategy review
+  app_page:
+  - strategy
+  tags:
+  - Strategy
+  - strategy review
+  - prioritisation
+  - adaptation
+  status: planned
+- ref: '03.09'
+  topic: Business goals and AI led marketing strategy
+  level: expert
+  phase: 3
+  title: Compare AI-generated quarterly growth scenarios
+  scope_destination: Plans > Strategy scenarios
+  app_page:
+  - strategy
+  tags:
+  - Strategy
+  - scenario planning
+  - growth forecasting
+  - quarterly planning
+  status: planned
+- ref: '03.10'
+  topic: Business goals and AI led marketing strategy
+  level: expert
+  phase: 3
+  title: Challenge an AI strategy using evidence and capacity limits
+  scope_destination: Plans > Strategy review
+  app_page:
+  - strategy
+  tags:
+  - Strategy
+  - evidence
+  - capacity planning
+  - strategy review
+  status: planned
+- ref: '04.01'
+  topic: AI powered customer and competitor intelligence
+  level: beginner
+  phase: 1
+  title: Ask AI what customers need and why they buy
+  scope_destination: Research > Customer insights
+  app_page:
+  - research
+  tags:
+  - Research
+  - customer insights
+  - buying behaviour
+  - customer needs
+  status: planned
+- ref: '04.02'
+  topic: AI powered customer and competitor intelligence
+  level: beginner
+  phase: 1
+  title: Discover your audience using AI and existing evidence
+  scope_destination: Research > Audience
+  app_page:
+  - audiences
+  tags:
+  - Research
+  - audience research
+  - segmentation
+  - evidence
+  status: planned
+- ref: '04.03'
+  topic: AI powered customer and competitor intelligence
+  level: beginner
+  phase: 2
+  title: Ask AI to summarise your market and competitors
+  scope_destination: Research > Market study
+  app_page:
+  - research
+  tags:
+  - Research
+  - market research
+  - competitor analysis
+  - market overview
+  status: planned
+- ref: '04.04'
+  topic: AI powered customer and competitor intelligence
+  level: beginner
+  phase: 2
+  title: Review an AI-created customer persona for assumptions
+  scope_destination: Research > Customer profiles
+  app_page:
+  - audiences
+  tags:
+  - Research
+  - customer personas
+  - assumptions
+  - validation
+  status: planned
+- ref: '04.05'
+  topic: AI powered customer and competitor intelligence
+  level: intermediate
+  phase: 2
+  title: Give AI a brief for a competitive positioning study
+  scope_destination: Competitor watch > Overview
+  app_page:
+  - competitors
+  tags:
+  - Research
+  - competitor analysis
+  - positioning
+  - research brief
+  status: planned
+- ref: '04.06'
+  topic: AI powered customer and competitor intelligence
+  level: intermediate
+  phase: 2
+  title: Ask AI to compare competitor offers and explain differences
+  scope_destination: Competitor watch > Pricing
+  app_page:
+  - competitors
+  tags:
+  - Research
+  - competitor pricing
+  - offers
+  - benchmarking
+  status: planned
+- ref: '04.07'
+  topic: AI powered customer and competitor intelligence
+  level: intermediate
+  phase: 3
+  title: Use customer feedback to answer a business research question
+  scope_destination: What customers say > Themes
+  app_page:
+  - voice
+  tags:
+  - Research
+  - customer feedback
+  - research question
+  - voice of customer
+  status: planned
+- ref: '04.08'
+  topic: AI powered customer and competitor intelligence
+  level: intermediate
+  phase: 3
+  title: Turn a competitor alert into a proposed marketing response
+  scope_destination: Competitor watch > Change alerts
+  app_page:
+  - competitors
+  tags:
+  - Research
+  - competitor monitoring
+  - alerts
+  - response planning
+  status: planned
+- ref: '04.09'
+  topic: AI powered customer and competitor intelligence
+  level: expert
+  phase: 3
+  title: Test AI market hypotheses against conflicting evidence
+  scope_destination: Research > Opportunity analysis
+  app_page:
+  - research
+  tags:
+  - Research
+  - market hypotheses
+  - conflicting evidence
+  - validation
+  status: planned
+- ref: '04.10'
+  topic: AI powered customer and competitor intelligence
+  level: expert
+  phase: 3
+  title: Prioritise market opportunities without mistaking guesses for facts
+  scope_destination: Research > Opportunity analysis
+  app_page:
+  - research
+  tags:
+  - Research
+  - opportunity analysis
+  - prioritisation
+  - fact checking
+  status: planned
+- ref: '05.01'
+  topic: AI search intelligence trends and opportunities
+  level: beginner
+  phase: 1
+  title: Ask AI what customers search for before they buy
+  scope_destination: Search analyst > Keywords
+  app_page:
+  - ai-search
+  tags:
+  - Search intelligence
+  - keywords
+  - customer intent
+  - search behaviour
+  status: planned
+- ref: '05.02'
+  topic: AI search intelligence trends and opportunities
+  level: beginner
+  phase: 1
+  title: Discover emerging topics worth exploring with AI
+  scope_destination: Trends > Overview
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - trend discovery
+  - emerging topics
+  - research
+  status: planned
+- ref: '05.03'
+  topic: AI search intelligence trends and opportunities
+  level: beginner
+  phase: 2
+  title: Turn a search question into a content opportunity
+  scope_destination: Ideas scout > Ideas
+  app_page:
+  - opportunities
+  tags:
+  - Search intelligence
+  - content ideas
+  - search queries
+  - content strategy
+  status: planned
+- ref: '05.04'
+  topic: AI search intelligence trends and opportunities
+  level: beginner
+  phase: 2
+  title: Ask AI which festivals or seasons matter to your brand
+  scope_destination: Festivals & seasons > Planning
+  app_page:
+  - festivals
+  tags:
+  - Search intelligence
+  - seasonality
+  - festivals
+  - campaign ideas
+  status: planned
+- ref: '05.05'
+  topic: AI search intelligence trends and opportunities
+  level: intermediate
+  phase: 2
+  title: Ask AI to group opportunities by customer intent
+  scope_destination: Search analyst > Keyword clusters
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - keyword clusters
+  - search intent
+  - opportunity mapping
+  status: planned
+- ref: '05.06'
+  topic: AI search intelligence trends and opportunities
+  level: intermediate
+  phase: 2
+  title: Compare AI-recommended topics by relevance and evidence
+  scope_destination: Search analyst > Opportunities
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - relevance
+  - evidence
+  - topic selection
+  status: planned
+- ref: '05.07'
+  topic: AI search intelligence trends and opportunities
+  level: intermediate
+  phase: 3
+  title: Turn a rising trend into an AI campaign brief
+  scope_destination: Trends > Create brief
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - trend marketing
+  - campaign brief
+  - ideation
+  status: planned
+- ref: '05.08'
+  topic: AI search intelligence trends and opportunities
+  level: intermediate
+  phase: 3
+  title: Decide whether a trend deserves a campaign or monitoring
+  scope_destination: Trends > Evidence review
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - trend monitoring
+  - decision making
+  - prioritisation
+  status: planned
+- ref: '05.09'
+  topic: AI search intelligence trends and opportunities
+  level: expert
+  phase: 3
+  title: Evaluate AI forecasts when trend signals disagree
+  scope_destination: Trends > Evidence review
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - forecasting
+  - uncertainty
+  - trend validation
+  status: planned
+- ref: '05.10'
+  topic: AI search intelligence trends and opportunities
+  level: expert
+  phase: 3
+  title: Select a portfolio of search opportunities under constraints
+  scope_destination: Search analyst > Opportunity review
+  app_page:
+  - trends
+  tags:
+  - Search intelligence
+  - opportunity portfolio
+  - resource allocation
+  - search strategy
+  status: planned
+- ref: '06.01'
+  topic: Teaching AI your brand
+  level: beginner
+  phase: 1
+  title: Show AI what your brand should sound like
+  scope_destination: Brand profile > Voice
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - brand voice
+  - tone of voice
+  - brand identity
+  status: planned
+- ref: '06.02'
+  topic: Teaching AI your brand
+  level: beginner
+  phase: 1
+  title: Give AI rules for words, tone and approved claims
+  scope_destination: Brand rules > Language
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - brand rules
+  - approved claims
+  - messaging
+  status: planned
+- ref: '06.03'
+  topic: Teaching AI your brand
+  level: beginner
+  phase: 2
+  title: Upload or describe your visual identity for AI
+  scope_destination: Brand profile > Assets
+  app_page:
+  - assets
+  tags:
+  - Brand management
+  - visual identity
+  - brand assets
+  - design
+  status: planned
+- ref: '06.04'
+  topic: Teaching AI your brand
+  level: beginner
+  phase: 2
+  title: Ask Brand Guardian why a draft passes or fails
+  scope_destination: Brand guardian > Checklist
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - brand guardian
+  - content review
+  - quality control
+  status: planned
+- ref: '06.05'
+  topic: Teaching AI your brand
+  level: intermediate
+  phase: 2
+  title: Build channel-specific voice instructions with AI
+  scope_destination: Brand rules > Channel voice
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - channel voice
+  - brand guidelines
+  - tone adaptation
+  status: planned
+- ref: '06.06'
+  topic: Teaching AI your brand
+  level: intermediate
+  phase: 2
+  title: Fix off-brand AI content using targeted feedback
+  scope_destination: Brand guardian > Content checks
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - brand consistency
+  - feedback
+  - content revision
+  status: planned
+- ref: '06.07'
+  topic: Teaching AI your brand
+  level: intermediate
+  phase: 3
+  title: Give AI a reliable source of products, prices and offers
+  scope_destination: Brand rules > Approved statements
+  app_page:
+  - claims
+  tags:
+  - Brand management
+  - product facts
+  - price accuracy
+  - approved claims
+  status: planned
+- ref: '06.08'
+  topic: Teaching AI your brand
+  level: intermediate
+  phase: 3
+  title: Review AI adaptation of brand claims across markets
+  scope_destination: Brand guardian > Market checks
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - localisation
+  - brand claims
+  - market adaptation
+  status: planned
+- ref: '06.09'
+  topic: Teaching AI your brand
+  level: expert
+  phase: 3
+  title: Design brand approval thresholds for AI-generated campaigns
+  scope_destination: Brand guardian > Rules and approvals
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - approval rules
+  - risk management
+  - governance
+  status: planned
+- ref: '06.10'
+  topic: Teaching AI your brand
+  level: expert
+  phase: 3
+  title: Resolve recurring brand-rule failures at the source
+  scope_destination: Brand guardian > Rejected checks
+  app_page:
+  - guidelines
+  tags:
+  - Brand management
+  - brand compliance
+  - root cause
+  - quality control
+  status: planned
+- ref: '07.01'
+  topic: AI copywriting and content direction
+  level: beginner
+  phase: 1
+  title: Brief AI to write a headline that serves a clear goal
+  scope_destination: Content > Copywriter
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - headlines
+  - copy brief
+  - objectives
+  status: planned
+- ref: '07.02'
+  topic: AI copywriting and content direction
+  level: beginner
+  phase: 1
+  title: Give AI product facts and real customer benefits
+  scope_destination: Content > Copy brief
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - product facts
+  - value proposition
+  - benefits
+  status: planned
+- ref: '07.03'
+  topic: AI copywriting and content direction
+  level: beginner
+  phase: 2
+  title: Generate and review three social caption alternatives
+  scope_destination: Content > Social draft
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - social captions
+  - copy variants
+  - content review
+  status: planned
+- ref: '07.04'
+  topic: AI copywriting and content direction
+  level: beginner
+  phase: 2
+  title: Ask AI to write a purposeful email subject and preview
+  scope_destination: Email > Draft
+  app_page:
+  - email
+  tags:
+  - Copywriting
+  - email subject lines
+  - preview text
+  - email marketing
+  status: planned
+- ref: '07.05'
+  topic: AI copywriting and content direction
+  level: intermediate
+  phase: 2
+  title: Direct AI to draft a landing page from an offer brief
+  scope_destination: Website > Page draft
+  app_page:
+  - website
+  tags:
+  - Copywriting
+  - landing page copy
+  - offer
+  - conversion
+  status: planned
+- ref: '07.06'
+  topic: AI copywriting and content direction
+  level: intermediate
+  phase: 2
+  title: Ask AI to repurpose one idea without losing the message
+  scope_destination: Content > Repurpose
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - content repurposing
+  - messaging
+  - channel adaptation
+  status: planned
+- ref: '07.07'
+  topic: AI copywriting and content direction
+  level: intermediate
+  phase: 3
+  title: Compare AI messages for different customer journey stages
+  scope_destination: Content > Campaign brief
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - customer journey
+  - messaging
+  - funnel
+  status: planned
+- ref: '07.08'
+  topic: AI copywriting and content direction
+  level: intermediate
+  phase: 3
+  title: Request corrections to unsupported or unclear AI claims
+  scope_destination: Content > Draft review
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - fact checking
+  - claims
+  - content revision
+  status: planned
+- ref: '07.09'
+  topic: AI copywriting and content direction
+  level: expert
+  phase: 3
+  title: Orchestrate AI messaging across an entire campaign sequence
+  scope_destination: Campaigns > Messaging plan
+  app_page:
+  - campaigns
+  tags:
+  - Copywriting
+  - campaign sequencing
+  - messaging strategy
+  - orchestration
+  status: planned
+- ref: '07.10'
+  topic: AI copywriting and content direction
+  level: expert
+  phase: 3
+  title: Use evidence to ask AI for better-performing copy variants
+  scope_destination: Content > Performance review
+  app_page:
+  - studio
+  tags:
+  - Copywriting
+  - copy variants
+  - performance analysis
+  - optimisation
+  status: planned
+- ref: '08.01'
+  topic: AI creative direction and graphic design
+  level: beginner
+  phase: 1
+  title: Describe a creative concept to AI without design software
+  scope_destination: Creative > Image generation
+  app_page:
+  - studio
+  tags:
+  - Design
+  - creative brief
+  - image generation
+  - visual concept
+  status: planned
+- ref: '08.02'
+  topic: AI creative direction and graphic design
+  level: beginner
+  phase: 1
+  title: Give AI visual references and brand constraints responsibly
+  scope_destination: Creative > Asset generation
+  app_page:
+  - studio
+  tags:
+  - Design
+  - visual references
+  - brand assets
+  - usage rights
+  status: planned
+- ref: '08.03'
+  topic: AI creative direction and graphic design
+  level: beginner
+  phase: 2
+  title: Generate a brand-consistent image and select the best version
+  scope_destination: Creative > Image generation
+  app_page:
+  - studio
+  tags:
+  - Design
+  - image generation
+  - brand consistency
+  - creative selection
+  status: planned
+- ref: '08.04'
+  topic: AI creative direction and graphic design
+  level: beginner
+  phase: 2
+  title: Review AI graphics for hierarchy, readability and accuracy
+  scope_destination: Creative > Review
+  app_page:
+  - studio
+  tags:
+  - Design
+  - visual hierarchy
+  - readability
+  - quality control
+  status: planned
+- ref: '08.05'
+  topic: AI creative direction and graphic design
+  level: intermediate
+  phase: 2
+  title: Direct AI to produce a coordinated social carousel
+  scope_destination: Creative > Carousel
+  app_page:
+  - studio
+  tags:
+  - Design
+  - carousel design
+  - social content
+  - creative direction
+  status: planned
+- ref: '08.06'
+  topic: AI creative direction and graphic design
+  level: intermediate
+  phase: 2
+  title: Ask AI to adapt one creative for multiple placement sizes
+  scope_destination: Creative > Resize and adapt
+  app_page:
+  - studio
+  tags:
+  - Design
+  - resizing
+  - aspect ratio
+  - multi-channel creative
+  status: planned
+- ref: '08.07'
+  topic: AI creative direction and graphic design
+  level: intermediate
+  phase: 3
+  title: Generate distinct creative directions and choose one
+  scope_destination: Creative > Asset generation
+  app_page:
+  - studio
+  tags:
+  - Design
+  - creative concepts
+  - ideation
+  - option comparison
+  status: planned
+- ref: '08.08'
+  topic: AI creative direction and graphic design
+  level: intermediate
+  phase: 3
+  title: Build reusable creative instructions for recurring campaigns
+  scope_destination: Creative > Templates
+  app_page:
+  - studio
+  tags:
+  - Design
+  - creative templates
+  - reusable prompts
+  - campaign production
+  status: planned
+- ref: '08.09'
+  topic: AI creative direction and graphic design
+  level: expert
+  phase: 3
+  title: Direct AI to correct quality or accessibility problems
+  scope_destination: Creative > Review
+  app_page:
+  - studio
+  tags:
+  - Design
+  - accessibility
+  - design review
+  - feedback
+  status: planned
+- ref: '08.10'
+  topic: AI creative direction and graphic design
+  level: expert
+  phase: 3
+  title: Manage a consistent AI-generated visual system across markets
+  scope_destination: Creative > Brand templates
+  app_page:
+  - assets
+  tags:
+  - Design
+  - visual system
+  - localisation
+  - brand consistency
+  status: planned
+- ref: '09.01'
+  topic: AI video direction and motion content
+  level: beginner
+  phase: 1
+  title: Ask AI what video format suits your business objective
+  scope_destination: Creative > Video
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - video formats
+  - objectives
+  - creative strategy
+  status: planned
+- ref: '09.02'
+  topic: AI video direction and motion content
+  level: beginner
+  phase: 1
+  title: Turn a business idea into an AI video brief
+  scope_destination: Creative > Script
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - video brief
+  - scripting
+  - storytelling
+  status: planned
+- ref: '09.03'
+  topic: AI video direction and motion content
+  level: beginner
+  phase: 2
+  title: Generate a storyboard from AI and review the scenes
+  scope_destination: Creative > Storyboard
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - storyboarding
+  - scene planning
+  - visual review
+  status: planned
+- ref: '09.04'
+  topic: AI video direction and motion content
+  level: beginner
+  phase: 2
+  title: Produce and review your first AI-generated short video
+  scope_destination: Creative > Video generation
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - short-form video
+  - video generation
+  - output review
+  status: planned
+- ref: '09.05'
+  topic: AI video direction and motion content
+  level: intermediate
+  phase: 2
+  title: Direct AI to improve a video's opening and call to action
+  scope_destination: Creative > Video brief
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - video hooks
+  - call to action
+  - video editing
+  status: planned
+- ref: '09.06'
+  topic: AI video direction and motion content
+  level: intermediate
+  phase: 2
+  title: Ask AI to create vertical and landscape video versions
+  scope_destination: Creative > Format versions
+  app_page:
+  - studio
+  tags:
+  - Video marketing
+  - aspect ratio
+  - vertical video
+  - landscape video
+  status: planned
+- ref: '09.07'
+  topic: AI video direction and motion content
+  level: intermediate
+  phase: 3
+  title: Review AI voiceovers, captions and permitted media
+  scope_destination: Creative > Video editing
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - voiceovers
+  - captions
+  - usage rights
+  status: planned
+- ref: '09.08'
+  topic: AI video direction and motion content
+  level: intermediate
+  phase: 3
+  title: Use AI to plan a series of videos for different goals
+  scope_destination: Plans > Video content calendar
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - video series
+  - content calendar
+  - planning
+  status: planned
+- ref: '09.09'
+  topic: AI video direction and motion content
+  level: expert
+  phase: 3
+  title: Ask AI to diagnose likely video-retention problems
+  scope_destination: Results > Video analytics
+  app_page:
+  - analytics
+  tags:
+  - Video marketing
+  - video retention
+  - video analytics
+  - diagnostics
+  status: planned
+- ref: '09.10'
+  topic: AI video direction and motion content
+  level: expert
+  phase: 3
+  title: Set video quality rules and manage AI production at scale
+  scope_destination: Creative > Video templates
+  app_page:
+  - videos
+  tags:
+  - Video marketing
+  - video templates
+  - production scaling
+  - quality control
+  status: planned
+- ref: '10.01'
+  topic: AI organic social and content operations
+  level: beginner
+  phase: 1
+  title: Ask AI to suggest the right social channels for a brand
+  scope_destination: Plans > Channel strategy
+  app_page:
+  - strategy
+  tags:
+  - Social media
+  - channel strategy
+  - organic marketing
+  - platform selection
+  status: planned
+- ref: '10.02'
+  topic: AI organic social and content operations
+  level: beginner
+  phase: 1
+  title: Generate an Instagram and Facebook post from one brief
+  scope_destination: Social > Multi-channel drafts
+  app_page:
+  - studio
+  tags:
+  - Social media
+  - Instagram
+  - Facebook
+  - social posts
+  status: planned
+- ref: '10.03'
+  topic: AI organic social and content operations
+  level: beginner
+  phase: 2
+  title: Direct AI to adapt an idea for LinkedIn and X
+  scope_destination: Social > Multi-channel drafts
+  app_page:
+  - studio
+  tags:
+  - Social media
+  - LinkedIn
+  - X
+  - content adaptation
+  status: planned
+- ref: '10.04'
+  topic: AI organic social and content operations
+  level: beginner
+  phase: 2
+  title: Ask AI to plan YouTube, Discord and Google Business content
+  scope_destination: Social > Multi-channel drafts
+  app_page:
+  - studio
+  tags:
+  - Social media
+  - YouTube
+  - Discord
+  - Google Business Profile
+  status: planned
+- ref: '10.05'
+  topic: AI organic social and content operations
+  level: intermediate
+  phase: 2
+  title: Generate a month of AI content and review the balance
+  scope_destination: Calendar > Month view
+  app_page:
+  - calendar
+  tags:
+  - Social media
+  - content calendar
+  - monthly planning
+  - content mix
+  status: planned
+- ref: '10.06'
+  topic: AI organic social and content operations
+  level: intermediate
+  phase: 2
+  title: Approve and reschedule AI-created posts in your calendar
+  scope_destination: Home > Approvals; Calendar > Reschedule
+  app_page:
+  - approvals
+  - calendar
+  tags:
+  - Social media
+  - approvals
+  - scheduling
+  - publishing
+  status: planned
+- ref: '10.07'
+  topic: AI organic social and content operations
+  level: intermediate
+  phase: 3
+  title: Ask AI to adapt posts to different times and audiences
+  scope_destination: Calendar > Market scheduling
+  app_page:
+  - calendar
+  tags:
+  - Social media
+  - local scheduling
+  - audience adaptation
+  - time zones
+  status: planned
+- ref: '10.08'
+  topic: AI organic social and content operations
+  level: intermediate
+  phase: 3
+  title: Investigate failed AI publishing without losing control
+  scope_destination: Calendar > Publishing status
+  app_page:
+  - calendar
+  tags:
+  - Social media
+  - publishing errors
+  - troubleshooting
+  - monitoring
+  status: planned
+- ref: '10.09'
+  topic: AI organic social and content operations
+  level: expert
+  phase: 3
+  title: Use cross-channel results to refine AI's organic strategy
+  scope_destination: Results > Channel comparison
+  app_page:
+  - analytics
+  tags:
+  - Social media
+  - channel comparison
+  - social analytics
+  - optimisation
+  status: planned
+- ref: '10.10'
+  topic: AI organic social and content operations
+  level: expert
+  phase: 3
+  title: Design a governed, multi-channel organic campaign workflow
+  scope_destination: Calendar > Scheduling controls
+  app_page:
+  - calendar
+  tags:
+  - Social media
+  - multi-channel campaigns
+  - automation
+  - governance
+  status: planned
+- ref: '11.01'
+  topic: AI guided SEO and organic visibility
+  level: beginner
+  phase: 1
+  title: Ask AI why your site may not be discoverable
+  scope_destination: SEO > Overview
+  app_page:
+  - website
+  tags:
+  - SEO
+  - organic visibility
+  - discoverability
+  - diagnostics
+  status: planned
+- ref: '11.02'
+  topic: AI guided SEO and organic visibility
+  level: beginner
+  phase: 1
+  title: Request an SEO health check from AutoGrow X
+  scope_destination: SEO > Page audit
+  app_page:
+  - website
+  tags:
+  - SEO
+  - SEO audit
+  - website health
+  - website review
+  status: planned
+- ref: '11.03'
+  topic: AI guided SEO and organic visibility
+  level: beginner
+  phase: 2
+  title: Ask AI which search intent each page should address
+  scope_destination: SEO > Content recommendations
+  app_page:
+  - website
+  tags:
+  - SEO
+  - search intent
+  - on-page SEO
+  - content strategy
+  status: planned
+- ref: '11.04'
+  topic: AI guided SEO and organic visibility
+  level: beginner
+  phase: 2
+  title: Review AI title and description recommendations
+  scope_destination: SEO > Page recommendations
+  app_page:
+  - website
+  tags:
+  - SEO
+  - meta titles
+  - meta descriptions
+  - on-page SEO
+  status: planned
+- ref: '11.05'
+  topic: AI guided SEO and organic visibility
+  level: intermediate
+  phase: 2
+  title: Ask AI to prioritise website fixes by business impact
+  scope_destination: SEO > Audit backlog
+  app_page:
+  - website
+  tags:
+  - SEO
+  - technical SEO
+  - prioritisation
+  - business impact
+  status: planned
+- ref: '11.06'
+  topic: AI guided SEO and organic visibility
+  level: intermediate
+  phase: 2
+  title: Review AI recommendations for relevant internal links
+  scope_destination: SEO > Internal links
+  app_page:
+  - website
+  tags:
+  - SEO
+  - internal linking
+  - site structure
+  - content review
+  status: planned
+- ref: '11.07'
+  topic: AI guided SEO and organic visibility
+  level: intermediate
+  phase: 3
+  title: Direct AI to improve a page for people and search
+  scope_destination: SEO > Content fixes
+  app_page:
+  - website
+  tags:
+  - SEO
+  - on-page SEO
+  - usability
+  - content optimisation
+  status: planned
+- ref: '11.08'
+  topic: AI guided SEO and organic visibility
+  level: intermediate
+  phase: 3
+  title: Ask AI to explain changes in organic search results
+  scope_destination: Results > Organic search
+  app_page:
+  - analytics
+  tags:
+  - SEO
+  - organic traffic
+  - search analytics
+  - performance review
+  status: planned
+- ref: '11.09'
+  topic: AI guided SEO and organic visibility
+  level: expert
+  phase: 3
+  title: Investigate a traffic drop with AI and source evidence
+  scope_destination: SEO > Diagnostic review
+  app_page:
+  - website
+  tags:
+  - SEO
+  - traffic decline
+  - root cause
+  - evidence
+  status: planned
+- ref: '11.10'
+  topic: AI guided SEO and organic visibility
+  level: expert
+  phase: 3
+  title: Approve a realistic AI-led SEO roadmap with dependencies
+  scope_destination: SEO > Prioritised plan
+  app_page:
+  - website
+  tags:
+  - SEO
+  - SEO roadmap
+  - dependencies
+  - prioritisation
+  status: planned
+- ref: '12.01'
+  topic: AI website improvements and conversion testing
+  level: beginner
+  phase: 1
+  title: Tell AI what you want a landing page to achieve
+  scope_destination: Website > Overview
+  app_page:
+  - website
+  tags:
+  - Website optimisation
+  - landing pages
+  - objectives
+  - conversion
+  status: planned
+- ref: '12.02'
+  topic: AI website improvements and conversion testing
+  level: beginner
+  phase: 1
+  title: Ask AI to draft a landing page from a business brief
+  scope_destination: Website > Page draft
+  app_page:
+  - website
+  tags:
+  - Website optimisation
+  - landing page copy
+  - business brief
+  - page creation
+  status: planned
+- ref: '12.03'
+  topic: AI website improvements and conversion testing
+  level: beginner
+  phase: 2
+  title: Review AI recommendations for clarity and credibility
+  scope_destination: Website > Page review
+  app_page:
+  - website
+  tags:
+  - Website optimisation
+  - page review
+  - clarity
+  - credibility
+  status: planned
+- ref: '12.04'
+  topic: AI website improvements and conversion testing
+  level: beginner
+  phase: 2
+  title: Ask AI why visitors may leave without converting
+  scope_destination: Website > Performance
+  app_page:
+  - website
+  tags:
+  - Website optimisation
+  - conversion rate
+  - user experience
+  - diagnostics
+  status: planned
+- ref: '12.05'
+  topic: AI website improvements and conversion testing
+  level: intermediate
+  phase: 2
+  title: Ask AI for a testable conversion improvement hypothesis
+  scope_destination: Page tests > Hypothesis
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - CRO
+  - test hypothesis
+  - experimentation
+  status: planned
+- ref: '12.06'
+  topic: AI website improvements and conversion testing
+  level: intermediate
+  phase: 2
+  title: Generate two page variants and check what actually differs
+  scope_destination: Page tests > Variants
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - A/B testing
+  - page variants
+  - test design
+  status: planned
+- ref: '12.07'
+  topic: AI website improvements and conversion testing
+  level: intermediate
+  phase: 3
+  title: Ask AI to design a fair comparison before testing
+  scope_destination: Page tests > New test
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - A/B testing
+  - fair comparison
+  - test design
+  status: planned
+- ref: '12.08'
+  topic: AI website improvements and conversion testing
+  level: intermediate
+  phase: 3
+  title: Review AI interpretation of page-test results
+  scope_destination: Page tests > Results
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - experiment results
+  - statistical uncertainty
+  - analysis
+  status: planned
+- ref: '12.09'
+  topic: AI website improvements and conversion testing
+  level: expert
+  phase: 3
+  title: Challenge a premature AI recommendation with uncertainty
+  scope_destination: Page tests > Analysis
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - experiment interpretation
+  - uncertainty
+  - decision making
+  status: planned
+- ref: '12.10'
+  topic: AI website improvements and conversion testing
+  level: expert
+  phase: 3
+  title: Prioritise an AI-generated website experiment roadmap
+  scope_destination: Page tests > Test roadmap
+  app_page:
+  - page-tests
+  tags:
+  - Website optimisation
+  - CRO roadmap
+  - experimentation
+  - prioritisation
+  status: planned
+- ref: '13.01'
+  topic: AI assisted lead management
+  level: beginner
+  phase: 1
+  title: Tell AI what a valuable enquiry looks like
+  scope_destination: Leads > Qualification
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead qualification
+  - enquiry quality
+  - business goals
+  status: planned
+- ref: '13.02'
+  topic: AI assisted lead management
+  level: beginner
+  phase: 1
+  title: Ask AI to summarise where leads originated
+  scope_destination: Leads > Overview
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead sources
+  - attribution
+  - lead tracking
+  status: planned
+- ref: '13.03'
+  topic: AI assisted lead management
+  level: beginner
+  phase: 2
+  title: Review AI-ranked leads and the reasons for their rank
+  scope_destination: Leads > Ranked list
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead scoring
+  - explainability
+  - quality review
+  status: planned
+- ref: '13.04'
+  topic: AI assisted lead management
+  level: beginner
+  phase: 2
+  title: Ask AI which leads need attention today
+  scope_destination: Leads > Pipeline
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead pipeline
+  - prioritisation
+  - daily review
+  status: planned
+- ref: '13.05'
+  topic: AI assisted lead management
+  level: intermediate
+  phase: 2
+  title: Review AI's suggested permission-based follow-up drafts
+  scope_destination: Leads > Follow-up drafts
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - follow-up
+  - consent
+  - draft review
+  status: planned
+- ref: '13.06'
+  topic: AI assisted lead management
+  level: intermediate
+  phase: 2
+  title: Ask AI to group leads using legitimate customer needs
+  scope_destination: Leads > Segments
+  app_page:
+  - audiences
+  tags:
+  - Lead management
+  - lead segmentation
+  - customer needs
+  - fairness
+  status: planned
+- ref: '13.07'
+  topic: AI assisted lead management
+  level: intermediate
+  phase: 3
+  title: Challenge a lead ranking that lacks supporting evidence
+  scope_destination: Leads > Ranking audit
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead scoring
+  - evidence
+  - validation
+  status: planned
+- ref: '13.08'
+  topic: AI assisted lead management
+  level: intermediate
+  phase: 3
+  title: Ask AI to identify bottlenecks in the lead pipeline
+  scope_destination: Results > Lead performance
+  app_page:
+  - analytics
+  tags:
+  - Lead management
+  - pipeline bottlenecks
+  - conversion
+  - lead analytics
+  status: planned
+- ref: '13.09'
+  topic: AI assisted lead management
+  level: expert
+  phase: 3
+  title: Audit AI ranking quality and unfair or unreliable proxies
+  scope_destination: Leads > Ranking audit
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead scoring
+  - bias
+  - governance
+  status: planned
+- ref: '13.10'
+  topic: AI assisted lead management
+  level: expert
+  phase: 3
+  title: Design a human-reviewed AI lead-to-sale workflow
+  scope_destination: Leads > Pipeline review
+  app_page:
+  - leads
+  tags:
+  - Lead management
+  - lead-to-sale
+  - CRM
+  - human oversight
+  status: planned
+- ref: '14.01'
+  topic: AI email campaign management
+  level: beginner
+  phase: 1
+  title: Ask AI which email campaign would suit a business goal
+  scope_destination: Email > Campaign plan
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - campaign types
+  - objectives
+  - campaign planning
+  status: planned
+- ref: '14.02'
+  topic: AI email campaign management
+  level: beginner
+  phase: 1
+  title: Brief AI to produce a first permission-based campaign
+  scope_destination: Email > New campaign
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - email campaigns
+  - consent
+  - AI briefing
+  status: planned
+- ref: '14.03'
+  topic: AI email campaign management
+  level: beginner
+  phase: 2
+  title: Compare AI-generated subject lines and messages
+  scope_destination: Email > Composer
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - subject lines
+  - copy variants
+  - message review
+  status: planned
+- ref: '14.04'
+  topic: AI email campaign management
+  level: beginner
+  phase: 2
+  title: Review a campaign preview and opt-out handling
+  scope_destination: Email > Preview
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - email preview
+  - unsubscribe
+  - quality control
+  status: planned
+- ref: '14.05'
+  topic: AI email campaign management
+  level: intermediate
+  phase: 2
+  title: Ask AI to propose audience segments using consented data
+  scope_destination: Email > Segments
+  app_page:
+  - audiences
+  tags:
+  - Email marketing
+  - segmentation
+  - consent
+  - audience data
+  status: planned
+- ref: '14.06'
+  topic: AI email campaign management
+  level: intermediate
+  phase: 2
+  title: Direct AI to draft a welcome or retention sequence
+  scope_destination: Email > Campaign plan
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - welcome sequence
+  - retention
+  - lifecycle marketing
+  status: planned
+- ref: '14.07'
+  topic: AI email campaign management
+  level: intermediate
+  phase: 3
+  title: Use AI to propose and assess a subject-line experiment
+  scope_destination: Email > Campaign tests
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - subject lines
+  - A/B testing
+  - experimentation
+  status: planned
+- ref: '14.08'
+  topic: AI email campaign management
+  level: intermediate
+  phase: 3
+  title: Ask AI to explain delivery, click and conversion results
+  scope_destination: Results > Email
+  app_page:
+  - analytics
+  tags:
+  - Email marketing
+  - email delivery
+  - click rate
+  - conversion
+  status: planned
+- ref: '14.09'
+  topic: AI email campaign management
+  level: expert
+  phase: 3
+  title: Investigate poor email outcomes with AI and data evidence
+  scope_destination: Email > Delivery review
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - email diagnostics
+  - deliverability
+  - evidence
+  status: planned
+- ref: '14.10'
+  topic: AI email campaign management
+  level: expert
+  phase: 3
+  title: Design an AI-driven email lifecycle with contact limits
+  scope_destination: Email > Lifecycle strategy
+  app_page:
+  - email
+  tags:
+  - Email marketing
+  - lifecycle marketing
+  - frequency limits
+  - automation
+  status: planned
+- ref: '15.01'
+  topic: AI messaging and customer conversations
+  level: beginner
+  phase: 1
+  title: Ask AI to summarise unread customer conversations
+  scope_destination: One inbox > Conversations
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - unified inbox
+  - conversation summary
+  - customer service
+  status: planned
+- ref: '15.02'
+  topic: AI messaging and customer conversations
+  level: beginner
+  phase: 1
+  title: Use AI to draft a helpful response to a customer
+  scope_destination: One inbox > Reply draft
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - reply drafting
+  - customer service
+  - tone
+  status: planned
+- ref: '15.03'
+  topic: AI messaging and customer conversations
+  level: beginner
+  phase: 2
+  title: Review suggestions before a person sends a reply
+  scope_destination: AI controls > Customer replies
+  app_page:
+  - autonomy
+  tags:
+  - Customer messaging
+  - reply approval
+  - human oversight
+  - message quality
+  status: planned
+- ref: '15.04'
+  topic: AI messaging and customer conversations
+  level: beginner
+  phase: 2
+  title: Ask AI what customer questions need human attention
+  scope_destination: One inbox > Escalations
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - escalation
+  - customer service
+  - triage
+  status: planned
+- ref: '15.05'
+  topic: AI messaging and customer conversations
+  level: intermediate
+  phase: 2
+  title: Brief AI for a permission-based WhatsApp campaign
+  scope_destination: WhatsApp > Campaign draft
+  app_page:
+  - whatsapp
+  tags:
+  - Customer messaging
+  - WhatsApp
+  - consent
+  - campaign brief
+  status: planned
+- ref: '15.06'
+  topic: AI messaging and customer conversations
+  level: intermediate
+  phase: 2
+  title: Ask AI to organise messages by priority and status
+  scope_destination: One inbox > Queues
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - unified inbox
+  - queues
+  - prioritisation
+  status: planned
+- ref: '15.07'
+  topic: AI messaging and customer conversations
+  level: intermediate
+  phase: 3
+  title: Direct AI to use approved templates and market languages
+  scope_destination: WhatsApp > Templates
+  app_page:
+  - whatsapp
+  tags:
+  - Customer messaging
+  - WhatsApp templates
+  - localisation
+  - approvals
+  status: planned
+- ref: '15.08'
+  topic: AI messaging and customer conversations
+  level: intermediate
+  phase: 3
+  title: Review recurring reply errors and improve AI instructions
+  scope_destination: One inbox > Workflow review
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - reply errors
+  - feedback
+  - root cause
+  status: planned
+- ref: '15.09'
+  topic: AI messaging and customer conversations
+  level: expert
+  phase: 3
+  title: Audit AI recommendations for consent, quality and opt-outs
+  scope_destination: WhatsApp > Quality review
+  app_page:
+  - whatsapp
+  tags:
+  - Customer messaging
+  - WhatsApp
+  - opt-out
+  - consent
+  - quality audit
+  status: planned
+- ref: '15.10'
+  topic: AI messaging and customer conversations
+  level: expert
+  phase: 3
+  title: Design a human-reviewed AI customer service workflow
+  scope_destination: One inbox > Workflow review
+  app_page:
+  - inbox
+  tags:
+  - Customer messaging
+  - customer service
+  - workflow design
+  - human oversight
+  status: planned
+- ref: '16.01'
+  topic: AI reputation and customer feedback intelligence
+  level: beginner
+  phase: 1
+  title: Ask AI to summarise feedback from connected review sources
+  scope_destination: Reviews > Overview
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - reviews
+  - customer feedback
+  - summarisation
+  status: planned
+- ref: '16.02'
+  topic: AI reputation and customer feedback intelligence
+  level: beginner
+  phase: 1
+  title: Ask AI to identify the most common review topics
+  scope_destination: What customers say > Themes
+  app_page:
+  - voice
+  tags:
+  - Reputation management
+  - review themes
+  - voice of customer
+  - insights
+  status: planned
+- ref: '16.03'
+  topic: AI reputation and customer feedback intelligence
+  level: beginner
+  phase: 2
+  title: Generate a suitable review response for human approval
+  scope_destination: Reviews > Reply draft
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - review responses
+  - approvals
+  - customer service
+  status: planned
+- ref: '16.04'
+  topic: AI reputation and customer feedback intelligence
+  level: beginner
+  phase: 2
+  title: Identify an issue AI should escalate to a person
+  scope_destination: Reviews > Workflow
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - escalation
+  - customer complaints
+  - triage
+  status: planned
+- ref: '16.05'
+  topic: AI reputation and customer feedback intelligence
+  level: intermediate
+  phase: 2
+  title: Ask AI to distinguish factual complaints from sentiment
+  scope_destination: What customers say > Evidence
+  app_page:
+  - voice
+  tags:
+  - Reputation management
+  - sentiment analysis
+  - fact checking
+  - complaints
+  status: planned
+- ref: '16.06'
+  topic: AI reputation and customer feedback intelligence
+  level: intermediate
+  phase: 2
+  title: Turn recurring customer feedback into improvement proposals
+  scope_destination: What customers say > Actions
+  app_page:
+  - voice
+  tags:
+  - Reputation management
+  - customer feedback
+  - product improvement
+  - action planning
+  status: planned
+- ref: '16.07'
+  topic: AI reputation and customer feedback intelligence
+  level: intermediate
+  phase: 3
+  title: Ask AI how reputation has changed and request evidence
+  scope_destination: Results > Reputation
+  app_page:
+  - analytics
+  tags:
+  - Reputation management
+  - brand reputation
+  - evidence
+  - trend analysis
+  status: planned
+- ref: '16.08'
+  topic: AI reputation and customer feedback intelligence
+  level: intermediate
+  phase: 3
+  title: Review AI summaries of app store and Google Business reviews
+  scope_destination: Reviews > App feedback
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - app store reviews
+  - Google Business Profile
+  - customer feedback
+  status: planned
+- ref: '16.09'
+  topic: AI reputation and customer feedback intelligence
+  level: expert
+  phase: 3
+  title: Investigate unusual feedback patterns without assuming fraud
+  scope_destination: Reviews > Quality checks
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - review anomalies
+  - evidence
+  - quality checks
+  status: planned
+- ref: '16.10'
+  topic: AI reputation and customer feedback intelligence
+  level: expert
+  phase: 3
+  title: Build an AI-assisted reputation monitoring and response plan
+  scope_destination: Reviews > Workflow
+  app_page:
+  - reviews
+  tags:
+  - Reputation management
+  - reputation monitoring
+  - response plan
+  - workflow design
+  status: planned
+- ref: '17.01'
+  topic: AI creator research and partnership management
+  level: beginner
+  phase: 1
+  title: Ask AI what kind of creator fits your brand and goal
+  scope_destination: Creators > Discovery
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - influencer discovery
+  - brand fit
+  - objectives
+  status: planned
+- ref: '17.02'
+  topic: AI creator research and partnership management
+  level: beginner
+  phase: 1
+  title: Generate a creator shortlist based on relevant evidence
+  scope_destination: Creators > Shortlist
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator shortlist
+  - evidence
+  - influencer research
+  status: planned
+- ref: '17.03'
+  topic: AI creator research and partnership management
+  level: beginner
+  phase: 2
+  title: Ask AI to explain the strengths and limits of a profile
+  scope_destination: Creators > Profile
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator profiles
+  - evaluation
+  - limitations
+  status: planned
+- ref: '17.04'
+  topic: AI creator research and partnership management
+  level: beginner
+  phase: 2
+  title: Brief AI to draft a creator collaboration proposal
+  scope_destination: Creators > Brief
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator brief
+  - collaboration
+  - AI briefing
+  status: planned
+- ref: '17.05'
+  topic: AI creator research and partnership management
+  level: intermediate
+  phase: 2
+  title: Compare AI recommendations for creator suitability
+  scope_destination: Creators > Shortlist
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator comparison
+  - audience fit
+  - selection
+  status: planned
+- ref: '17.06'
+  topic: AI creator research and partnership management
+  level: intermediate
+  phase: 2
+  title: Ask AI to flag deliverable and disclosure issues for review
+  scope_destination: Creators > Collaboration
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - partnership disclosures
+  - deliverables
+  - quality review
+  status: planned
+- ref: '17.07'
+  topic: AI creator research and partnership management
+  level: intermediate
+  phase: 3
+  title: Ask AI to summarise partnership results and limitations
+  scope_destination: Results > Creator performance
+  app_page:
+  - analytics
+  tags:
+  - Creator marketing
+  - partnership results
+  - attribution
+  - performance review
+  status: planned
+- ref: '17.08'
+  topic: AI creator research and partnership management
+  level: intermediate
+  phase: 3
+  title: Compare creator costs and attributable outcomes using AI
+  scope_destination: Money > Creator campaigns
+  app_page:
+  - money
+  tags:
+  - Creator marketing
+  - creator costs
+  - ROI
+  - attribution
+  status: planned
+- ref: '17.09'
+  topic: AI creator research and partnership management
+  level: expert
+  phase: 3
+  title: Challenge AI's recommended creator portfolio and assumptions
+  scope_destination: Creators > Portfolio
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator portfolio
+  - assumptions
+  - strategy review
+  status: planned
+- ref: '17.10'
+  topic: AI creator research and partnership management
+  level: expert
+  phase: 3
+  title: Build a governed creator campaign with review milestones
+  scope_destination: Creators > Review
+  app_page:
+  - creators
+  tags:
+  - Creator marketing
+  - creator campaigns
+  - milestones
+  - governance
+  status: planned
+- ref: '18.01'
+  topic: AI managed Google advertising
+  level: beginner
+  phase: 1
+  title: Explain your objective and ask AI for a Google ad approach
+  scope_destination: Ads > Google overview
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - campaign objectives
+  - ad strategy
+  status: planned
+- ref: '18.02'
+  topic: AI managed Google advertising
+  level: beginner
+  phase: 1
+  title: Ask AI to explain the health of an existing campaign
+  scope_destination: Ads > Google campaigns
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - campaign health
+  - diagnostics
+  status: planned
+- ref: '18.03'
+  topic: AI managed Google advertising
+  level: beginner
+  phase: 2
+  title: Generate and review a Google ad from your brand brief
+  scope_destination: Ads > Google ad draft
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - ad copy
+  - brand brief
+  status: planned
+- ref: '18.04'
+  topic: AI managed Google advertising
+  level: beginner
+  phase: 2
+  title: Ask AI to explain spend, clicks and conversions simply
+  scope_destination: Results > Google ads
+  app_page:
+  - analytics
+  tags:
+  - Paid advertising
+  - Google Ads
+  - ad spend
+  - clicks
+  - conversions
+  status: planned
+- ref: '18.05'
+  topic: AI managed Google advertising
+  level: intermediate
+  phase: 2
+  title: Ask AI to propose a campaign structure and explain why
+  scope_destination: Ads > Google campaign draft
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - campaign structure
+  - AI briefing
+  status: planned
+- ref: '18.06'
+  topic: AI managed Google advertising
+  level: intermediate
+  phase: 2
+  title: Review AI suggestions on search relevance and exclusions
+  scope_destination: Ads > Google optimization
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - search relevance
+  - exclusions
+  status: planned
+- ref: '18.07'
+  topic: AI managed Google advertising
+  level: intermediate
+  phase: 3
+  title: Ask AI if the ad promise matches the landing page
+  scope_destination: Ads > Google ad review
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - landing pages
+  - message match
+  status: planned
+- ref: '18.08'
+  topic: AI managed Google advertising
+  level: intermediate
+  phase: 3
+  title: Review and approve or reject AI budget proposals
+  scope_destination: Ads > Budget approvals
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - budget approvals
+  - spend controls
+  status: planned
+- ref: '18.09'
+  topic: AI managed Google advertising
+  level: expert
+  phase: 3
+  title: Investigate weak performance with AI before changing spend
+  scope_destination: Ads > Google diagnostics
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - performance diagnostics
+  - root cause
+  status: planned
+- ref: '18.10'
+  topic: AI managed Google advertising
+  level: expert
+  phase: 3
+  title: Direct AI to propose a controlled Google ads experiment
+  scope_destination: Ads > Google experiments
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Google Ads
+  - experimentation
+  - test design
+  status: planned
+- ref: '19.01'
+  topic: AI managed Meta advertising
+  level: beginner
+  phase: 1
+  title: Translate your business goal into a Meta campaign brief
+  scope_destination: Ads > Meta overview
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - campaign brief
+  - objectives
+  status: planned
+- ref: '19.02'
+  topic: AI managed Meta advertising
+  level: beginner
+  phase: 1
+  title: Ask AI to explain how your Meta campaign is performing
+  scope_destination: Ads > Meta campaigns
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - campaign performance
+  - analytics
+  status: planned
+- ref: '19.03'
+  topic: AI managed Meta advertising
+  level: beginner
+  phase: 2
+  title: Have AI propose alternative Meta creatives and select one
+  scope_destination: Ads > Meta ad draft
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - ad creatives
+  - creative selection
+  status: planned
+- ref: '19.04'
+  topic: AI managed Meta advertising
+  level: beginner
+  phase: 2
+  title: Ask AI what reach and frequency mean for your campaign
+  scope_destination: Results > Meta ads
+  app_page:
+  - analytics
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - reach
+  - frequency
+  status: planned
+- ref: '19.05'
+  topic: AI managed Meta advertising
+  level: intermediate
+  phase: 2
+  title: Assess an AI-recommended objective and placement mix
+  scope_destination: Ads > Meta campaign draft
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - campaign objectives
+  - placements
+  status: planned
+- ref: '19.06'
+  topic: AI managed Meta advertising
+  level: intermediate
+  phase: 2
+  title: Ask AI which creative is working and what evidence exists
+  scope_destination: Ads > Meta creative analysis
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - creative analytics
+  - evidence
+  status: planned
+- ref: '19.07'
+  topic: AI managed Meta advertising
+  level: intermediate
+  phase: 3
+  title: Review AI audience recommendations for fairness and fit
+  scope_destination: Ads > Meta campaign settings
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - audience selection
+  - fairness
+  status: planned
+- ref: '19.08'
+  topic: AI managed Meta advertising
+  level: intermediate
+  phase: 3
+  title: Evaluate AI's budget-change proposal before approval
+  scope_destination: Ads > Budget approvals
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - budget approvals
+  - spend controls
+  status: planned
+- ref: '19.09'
+  topic: AI managed Meta advertising
+  level: expert
+  phase: 3
+  title: Ask AI to diagnose creative fatigue versus data gaps
+  scope_destination: Ads > Meta diagnostics
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - creative fatigue
+  - data quality
+  status: planned
+- ref: '19.10'
+  topic: AI managed Meta advertising
+  level: expert
+  phase: 3
+  title: Use AI to evaluate whether a campaign caused extra sales
+  scope_destination: Ads > Meta experiments
+  app_page:
+  - ads
+  tags:
+  - Paid advertising
+  - Meta Ads
+  - incrementality
+  - experimentation
+  status: planned
+- ref: '20.01'
+  topic: AI budgeting financial performance and efficiency
+  level: beginner
+  phase: 1
+  title: Tell AI your marketing budget and spending boundaries
+  scope_destination: AI controls > Budget limits
+  app_page:
+  - budgets
+  tags:
+  - Budgeting
+  - budget limits
+  - spend controls
+  - delegation
+  status: planned
+- ref: '20.02'
+  topic: AI budgeting financial performance and efficiency
+  level: beginner
+  phase: 1
+  title: Ask AI to explain ad spend versus AutoGrow X credits
+  scope_destination: Money > Credits and spend
+  app_page:
+  - costs
+  tags:
+  - Budgeting
+  - ad spend
+  - AI credits
+  - cost tracking
+  status: planned
+- ref: '20.03'
+  topic: AI budgeting financial performance and efficiency
+  level: beginner
+  phase: 2
+  title: Ask AI how much budget remains and whether pace is on track
+  scope_destination: Money > Budget overview
+  app_page:
+  - budgets
+  tags:
+  - Budgeting
+  - budget pacing
+  - spend monitoring
+  - remaining budget
+  status: planned
+- ref: '20.04'
+  topic: AI budgeting financial performance and efficiency
+  level: beginner
+  phase: 2
+  title: Ask AI to explain the cost of each lead or sale
+  scope_destination: Money > Unit costs
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - CPL
+  - CPA
+  - unit economics
+  status: planned
+- ref: '20.05'
+  topic: AI budgeting financial performance and efficiency
+  level: intermediate
+  phase: 2
+  title: Request alternative channel budgets and compare tradeoffs
+  scope_destination: Money > Allocation plan
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - budget allocation
+  - channel strategy
+  - tradeoffs
+  status: planned
+- ref: '20.06'
+  topic: AI budgeting financial performance and efficiency
+  level: intermediate
+  phase: 2
+  title: Ask AI to explain ROI versus ROAS using actual data
+  scope_destination: Money > Return metrics
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - ROI
+  - ROAS
+  - performance measurement
+  status: planned
+- ref: '20.07'
+  topic: AI budgeting financial performance and efficiency
+  level: intermediate
+  phase: 3
+  title: Verify AI-reported returns against costs and order evidence
+  scope_destination: Money > Order evidence
+  app_page:
+  - sales
+  tags:
+  - Budgeting
+  - ROI
+  - revenue validation
+  - cost verification
+  status: planned
+- ref: '20.08'
+  topic: AI budgeting financial performance and efficiency
+  level: intermediate
+  phase: 3
+  title: Review AI alerts and budget adjustment proposals
+  scope_destination: Money > Spend monitor
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - budget alerts
+  - approvals
+  - optimisation
+  status: planned
+- ref: '20.09'
+  topic: AI budgeting financial performance and efficiency
+  level: expert
+  phase: 3
+  title: Compare AI-generated budget scenarios and marginal returns
+  scope_destination: Money > Scenario planning
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - scenario planning
+  - marginal returns
+  - budget allocation
+  status: planned
+- ref: '20.10'
+  topic: AI budgeting financial performance and efficiency
+  level: expert
+  phase: 3
+  title: Investigate inconsistent revenue or cost data before acting
+  scope_destination: Money > Reconciliation
+  app_page:
+  - money
+  tags:
+  - Budgeting
+  - reconciliation
+  - revenue accuracy
+  - cost verification
+  status: planned
+- ref: '21.01'
+  topic: AI analytics insight and decision science
+  level: beginner
+  phase: 1
+  title: Ask AI what changed in your marketing this week
+  scope_destination: Results > Weekly review
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - weekly review
+  - trend analysis
+  - performance reporting
+  status: planned
+- ref: '21.02'
+  topic: AI analytics insight and decision science
+  level: beginner
+  phase: 1
+  title: Ask AI which metrics matter for your business objective
+  scope_destination: Results > Metrics
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - KPIs
+  - objectives
+  - measurement planning
+  status: planned
+- ref: '21.03'
+  topic: AI analytics insight and decision science
+  level: beginner
+  phase: 2
+  title: Distinguish measured, calculated and unavailable AI metrics
+  scope_destination: Results > Metric evidence
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - metric quality
+  - data availability
+  - calculations
+  status: planned
+- ref: '21.04'
+  topic: AI analytics insight and decision science
+  level: beginner
+  phase: 2
+  title: Ask AI to show the receipt behind a reported number
+  scope_destination: Results > Metric receipt
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - metric receipts
+  - source evidence
+  - data validation
+  status: planned
+- ref: '21.05'
+  topic: AI analytics insight and decision science
+  level: intermediate
+  phase: 2
+  title: Ask AI to compare channels and explain performance changes
+  scope_destination: Results > Comparisons
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - channel comparison
+  - performance analysis
+  - diagnostics
+  status: planned
+- ref: '21.06'
+  topic: AI analytics insight and decision science
+  level: intermediate
+  phase: 2
+  title: Direct AI to investigate a declining result
+  scope_destination: Results > Diagnostics
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - performance decline
+  - root cause
+  - diagnostics
+  status: planned
+- ref: '21.07'
+  topic: AI analytics insight and decision science
+  level: intermediate
+  phase: 3
+  title: Challenge AI attribution when channels overlap
+  scope_destination: Results > Attribution
+  app_page:
+  - sales
+  tags:
+  - Analytics
+  - attribution
+  - channel overlap
+  - uncertainty
+  status: planned
+- ref: '21.08'
+  topic: AI analytics insight and decision science
+  level: intermediate
+  phase: 3
+  title: Ask AI to prepare a decision-focused management report
+  scope_destination: Results > Saved reports
+  app_page:
+  - reports
+  tags:
+  - Analytics
+  - management reporting
+  - decision making
+  - insights
+  status: planned
+- ref: '21.09'
+  topic: AI analytics insight and decision science
+  level: expert
+  phase: 3
+  title: Separate correlation from causal impact with AI and tests
+  scope_destination: Results > Causal analysis
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - causal analysis
+  - correlation
+  - experimentation
+  status: planned
+- ref: '21.10'
+  topic: AI analytics insight and decision science
+  level: expert
+  phase: 3
+  title: Build a board-ready performance review and challenge its claims
+  scope_destination: Results > Executive report
+  app_page:
+  - analytics
+  tags:
+  - Analytics
+  - executive reporting
+  - KPI review
+  - evidence
+  status: planned
+- ref: '22.01'
+  topic: AI multilingual and international marketing
+  level: beginner
+  phase: 1
+  title: Give AI a new market with its language and currency
+  scope_destination: Markets > New market
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - market setup
+  - currencies
+  - languages
+  status: planned
+- ref: '22.02'
+  topic: AI multilingual and international marketing
+  level: beginner
+  phase: 1
+  title: Ask AI to adapt one message for another language
+  scope_destination: Markets > Languages
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - translation
+  - content adaptation
+  - messaging
+  status: planned
+- ref: '22.03'
+  topic: AI multilingual and international marketing
+  level: beginner
+  phase: 2
+  title: Check AI-localised prices, facts and claims
+  scope_destination: Markets > Version checks
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - localisation
+  - price accuracy
+  - claim verification
+  status: planned
+- ref: '22.04'
+  topic: AI multilingual and international marketing
+  level: beginner
+  phase: 2
+  title: Review a translated campaign before approving it
+  scope_destination: Markets > Approval
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - translation review
+  - campaign approvals
+  - quality control
+  status: planned
+- ref: '22.05'
+  topic: AI multilingual and international marketing
+  level: intermediate
+  phase: 2
+  title: Brief AI on cultural differences across markets
+  scope_destination: Markets > Localized briefs
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - cultural adaptation
+  - localised brief
+  - audience insights
+  status: planned
+- ref: '22.06'
+  topic: AI multilingual and international marketing
+  level: intermediate
+  phase: 2
+  title: Ask AI to plan campaigns around regional festivals
+  scope_destination: Festivals & seasons > Market calendar
+  app_page:
+  - festivals
+  tags:
+  - International marketing
+  - regional festivals
+  - seasonality
+  - campaign planning
+  status: planned
+- ref: '22.07'
+  topic: AI multilingual and international marketing
+  level: intermediate
+  phase: 3
+  title: Direct AI to coordinate language variants and time zones
+  scope_destination: Calendar > Market schedule
+  app_page:
+  - calendar
+  tags:
+  - International marketing
+  - language variants
+  - time zones
+  - scheduling
+  status: planned
+- ref: '22.08'
+  topic: AI multilingual and international marketing
+  level: intermediate
+  phase: 3
+  title: Ask AI why results differ across markets and currencies
+  scope_destination: Results > Market comparison
+  app_page:
+  - analytics
+  tags:
+  - International marketing
+  - market comparison
+  - currencies
+  - analytics
+  status: planned
+- ref: '22.09'
+  topic: AI multilingual and international marketing
+  level: expert
+  phase: 3
+  title: Build a governed AI workflow for multilingual campaigns
+  scope_destination: Markets > Rules and approvals
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - multilingual campaigns
+  - governance
+  - approval rules
+  status: planned
+- ref: '22.10'
+  topic: AI multilingual and international marketing
+  level: expert
+  phase: 3
+  title: Diagnose translation or market errors and improve AI rules
+  scope_destination: Markets > Quality review
+  app_page:
+  - languages
+  tags:
+  - International marketing
+  - translation quality
+  - root cause
+  - localisation
+  status: planned
+- ref: '23.01'
+  topic: Autonomous AI marketing and human oversight
+  level: beginner
+  phase: 1
+  title: Choose Suggest, Ask first or Act alone for routine work
+  scope_destination: AI controls > Automation levels
+  app_page:
+  - autonomy
+  tags:
+  - Automation
+  - automation levels
+  - delegation
+  - human oversight
+  status: planned
+- ref: '23.02'
+  topic: Autonomous AI marketing and human oversight
+  level: beginner
+  phase: 1
+  title: Learn when to pause the AI team and review its work
+  scope_destination: AI controls > Pause everything
+  app_page:
+  - pauses
+  tags:
+  - Automation
+  - pause automation
+  - human oversight
+  - monitoring
+  status: planned
+- ref: '23.03'
+  topic: Autonomous AI marketing and human oversight
+  level: beginner
+  phase: 2
+  title: Approve, reject or refine an AI recommendation
+  scope_destination: Home > Approvals
+  app_page:
+  - approvals
+  tags:
+  - Automation
+  - approvals
+  - AI recommendations
+  - feedback
+  status: planned
+- ref: '23.04'
+  topic: Autonomous AI marketing and human oversight
+  level: beginner
+  phase: 2
+  title: Give AI a recurring task with a clear outcome
+  scope_destination: Scheduled tasks > New task
+  app_page:
+  - schedules
+  tags:
+  - Automation
+  - scheduled tasks
+  - recurring workflows
+  - objectives
+  status: planned
+- ref: '23.05'
+  topic: Autonomous AI marketing and human oversight
+  level: intermediate
+  phase: 2
+  title: Set limits and instructions before delegating work
+  scope_destination: AI controls > Approval rules
+  app_page:
+  - workflows
+  tags:
+  - Automation
+  - approval rules
+  - delegation
+  - spend controls
+  status: planned
+- ref: '23.06'
+  topic: Autonomous AI marketing and human oversight
+  level: intermediate
+  phase: 2
+  title: Ask AI to explain proposed changes and likely impacts
+  scope_destination: AI controls > Change preview
+  app_page:
+  - autonomy
+  tags:
+  - Automation
+  - change preview
+  - impact assessment
+  - explainability
+  status: planned
+- ref: '23.07'
+  topic: Autonomous AI marketing and human oversight
+  level: intermediate
+  phase: 3
+  title: Monitor AI work and detect recurring failures
+  scope_destination: Scheduled tasks > Activity
+  app_page:
+  - schedules
+  tags:
+  - Automation
+  - activity monitoring
+  - workflow failures
+  - diagnostics
+  status: planned
+- ref: '23.08'
+  topic: Autonomous AI marketing and human oversight
+  level: intermediate
+  phase: 3
+  title: Handle exceptions without allowing silent live changes
+  scope_destination: AI controls > Approval rules
+  app_page:
+  - workflows
+  tags:
+  - Automation
+  - exception handling
+  - approvals
+  - human oversight
+  status: planned
+- ref: '23.09'
+  topic: Autonomous AI marketing and human oversight
+  level: expert
+  phase: 3
+  title: Design least-privilege policies for autonomous marketing
+  scope_destination: AI controls > Governance
+  app_page:
+  - policies
+  tags:
+  - Automation
+  - least privilege
+  - access permissions
+  - governance
+  status: planned
+- ref: '23.10'
+  topic: Autonomous AI marketing and human oversight
+  level: expert
+  phase: 3
+  title: Run a sandbox incident response and recovery exercise
+  scope_destination: AI controls > Recovery
+  app_page:
+  - autonomy
+  tags:
+  - Automation
+  - incident response
+  - rollback
+  - sandbox
+  status: planned
+- ref: '24.01'
+  topic: AI marketing director capstones and team workflows
+  level: beginner
+  phase: 1
+  title: Define responsibilities for your human and AI team
+  scope_destination: Settings > Team
+  app_page:
+  - team
+  tags:
+  - Team workflows
+  - team roles
+  - delegation
+  - responsibilities
+  status: planned
+- ref: '24.02'
+  topic: AI marketing director capstones and team workflows
+  level: beginner
+  phase: 1
+  title: Know when AI has incomplete or outdated connected data
+  scope_destination: Settings > Integrations
+  app_page:
+  - integrations
+  tags:
+  - Team workflows
+  - integrations
+  - stale data
+  - data quality
+  status: planned
+- ref: '24.03'
+  topic: AI marketing director capstones and team workflows
+  level: beginner
+  phase: 2
+  title: Choose AI tasks within workspace, credit and plan limits
+  scope_destination: Settings > Plan and usage
+  app_page:
+  - plan
+  tags:
+  - Team workflows
+  - workspace limits
+  - AI credits
+  - task planning
+  status: planned
+- ref: '24.04'
+  topic: AI marketing director capstones and team workflows
+  level: beginner
+  phase: 2
+  title: Complete a first-week AI marketing director routine
+  scope_destination: Home > Onboarding checklist
+  app_page:
+  - home
+  tags:
+  - Team workflows
+  - onboarding
+  - daily review
+  - marketing leadership
+  status: planned
+- ref: '24.05'
+  topic: AI marketing director capstones and team workflows
+  level: intermediate
+  phase: 2
+  title: Direct AI from market research to a reviewed campaign
+  scope_destination: Plans > Campaign; Home > Approvals
+  app_page:
+  - campaigns
+  - approvals
+  tags:
+  - Team workflows
+  - capstone
+  - research
+  - campaign planning
+  - approvals
+  status: planned
+- ref: '24.06'
+  topic: AI marketing director capstones and team workflows
+  level: intermediate
+  phase: 2
+  title: Direct AI to create a multi-market campaign in a sandbox
+  scope_destination: Markets > Draft; Calendar > Preview
+  app_page:
+  - languages
+  - calendar
+  tags:
+  - Team workflows
+  - capstone
+  - international marketing
+  - sandbox
+  - scheduling
+  status: planned
+- ref: '24.07'
+  topic: AI marketing director capstones and team workflows
+  level: intermediate
+  phase: 3
+  title: Use AI to review a demo budget and marketing results
+  scope_destination: Money > Budget; Results > Weekly review
+  app_page:
+  - money
+  - analytics
+  tags:
+  - Team workflows
+  - capstone
+  - budgeting
+  - analytics
+  - sandbox
+  status: planned
+- ref: '24.08'
+  topic: AI marketing director capstones and team workflows
+  level: intermediate
+  phase: 3
+  title: Create an AI-assisted multi-brand management report
+  scope_destination: Results > Saved reports
+  app_page:
+  - reports
+  tags:
+  - Team workflows
+  - capstone
+  - multi-brand
+  - management reporting
+  status: planned
+- ref: '24.09'
+  topic: AI marketing director capstones and team workflows
+  level: expert
+  phase: 3
+  title: Run an autonomous marketing month in a demo workspace
+  scope_destination: Home > Demo workspace
+  app_page:
+  - home
+  tags:
+  - Team workflows
+  - capstone
+  - autonomous marketing
+  - sandbox
+  status: planned
+- ref: '24.10'
+  topic: AI marketing director capstones and team workflows
+  level: expert
+  phase: 3
+  title: Audit the entire AI marketing operation and propose improvements
+  scope_destination: Settings > Team; AI controls; Results
+  app_page:
+  - team
+  - autonomy
+  - analytics
+  tags:
+  - Team workflows
+  - operational audit
+  - governance
+  - continuous improvement
+  status: planned

@@ -11972,8 +11972,14 @@ export interface components {
             finished: number;
             /** Guides */
             guides: components["schemas"]["GuideOut"][];
+            /** Levels */
+            levels: string[];
             /** Modules */
             modules: components["schemas"]["ModuleOut"][];
+            /** Paths */
+            paths: components["schemas"]["PathOut"][];
+            /** Tags */
+            tags: components["schemas"]["TagOut"][];
             /** Total */
             total: number;
             /** Videos Unavailable */
@@ -22509,8 +22515,12 @@ export interface components {
             finished_at: string | null;
             /** Id */
             id: string;
+            /** Level */
+            level: string;
             /** Summary */
             summary: string;
+            /** Tags */
+            tags: string[];
             /** Title */
             title: string;
             /** Try Segment */
@@ -25319,6 +25329,17 @@ export interface components {
         PagesIn: {
             /** Urls */
             urls: string[];
+        };
+        /** PathOut */
+        PathOut: {
+            /** Id */
+            id: string;
+            /** Lessons */
+            lessons: string[];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /** PauseIn */
         PauseIn: {
@@ -32129,6 +32150,15 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** TagOut */
+        TagOut: {
+            /** Aliases */
+            aliases: string[];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** TaskOut */
         TaskOut: {

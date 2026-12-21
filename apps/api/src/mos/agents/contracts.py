@@ -525,6 +525,61 @@ class BusinessProfileProposal(_Contract):
     confidence: Confidence
 
 
+# --- d2.trend_scout (owner's ask 2026-12-21: big events and viral trends, no source) ------
+
+TrendScoutKind = Literal["event", "trend"]
+TrendScoutSure = Literal["high", "medium", "low"]
+
+
+class TrendScoutRequest(_Contract):
+    """What the brand is and where it sells, today's date and how far ahead to look. No
+    source is read: the scout names what it knows of from its own training, for a person to
+    check, so every item it gives is shown as the AI team's suggestion."""
+
+    brand_name: str = Field(max_length=200)
+    industry: str | None = Field(default=None, max_length=200)
+    business_summary: str | None = Field(default=None, max_length=1_000)
+    # Two-letter countries the brand sells in; the scout also looks at the whole world.
+    countries: list[Annotated[str, Field(pattern=r"^[A-Z]{2}$")]] = Field(
+        default_factory=list, max_length=12
+    )
+    languages: list[Annotated[str, Field(max_length=50)]] = Field(
+        default_factory=list, max_length=10
+    )
+    today: date
+    horizon_days: int = Field(ge=7, le=180)
+    # Events the app already shows (festivals and seasons), so the scout does not repeat them.
+    known: list[Annotated[str, Field(max_length=200)]] = Field(default_factory=list, max_length=60)
+
+
+class TrendScoutItem(_Contract):
+    kind: TrendScoutKind
+    title: str = Field(min_length=3, max_length=200)
+    # An event's first and last day; a trend that is going on now may leave them out.
+    starts_on: date | None = None
+    ends_on: date | None = None
+    # "world", or one of the request's countries.
+    where: str = Field(min_length=2, max_length=5)
+    why: str = Field(min_length=3, max_length=500)
+    post_idea: str = Field(min_length=3, max_length=500)
+    # How sure the scout is that it happens on those dates (it may not know of changes).
+    sure: TrendScoutSure
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.starts_on and self.ends_on and self.ends_on < self.starts_on:
+            raise ValueError("ends_on is before starts_on")
+        return self
+
+
+class TrendScoutFindings(_Contract):
+    summary: str = Field(min_length=3, max_length=1_000)
+    items: list[TrendScoutItem] = Field(default_factory=list, max_length=12)
+    # What the scout may not know: things announced or moved after its training.
+    knowledge_note: str = Field(min_length=3, max_length=500)
+    confidence: Confidence
+
+
 # --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
 
 
@@ -738,6 +793,58 @@ class NoteAnswers(_Contract):
     """One answer per note; nothing is published or decided by the agent."""
 
     answers: list[NoteAnswer] = Field(min_length=1, max_length=50)
+    confidence: Confidence
+
+
+# --- d4.translator (backlog L.4) -----------------------------------------------------------
+
+
+class GlossaryTerm(_Contract):
+    """A word kept exactly as written in every language (a brand or product name)."""
+
+    term: str = Field(min_length=1, max_length=100)
+    note: str | None = Field(default=None, max_length=200)
+
+
+class TranslationMarket(_Contract):
+    """The market a version is for: where it sells and in which currency."""
+
+    name: str = Field(max_length=200)
+    # ISO 3166-1 alpha-2, e.g. AE.
+    country: str = Field(min_length=2, max_length=2)
+    # ISO 4217, e.g. AED. Every price of the version is written in it.
+    currency: str = Field(min_length=3, max_length=3)
+    # Its places by name ("Tamil Nadu", "Pune, Maharashtra"); none: the whole country.
+    places: list[Annotated[str, Field(max_length=120)]] = Field(default_factory=list, max_length=50)
+
+
+class TranslationRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47 codes: the original's language and the version's.
+    source_language: str = Field(max_length=20)
+    language: str = Field(max_length=20)
+    market: TranslationMarket | None = None
+    # What the copy is: the channel format, e.g. "instagram feed_post".
+    content: str = Field(max_length=80)
+    # The approved original by field; list items as ``posts[1]``.
+    fields: list[NoteField] = Field(min_length=1, max_length=60)
+    glossary: list[GlossaryTerm] = Field(default_factory=list, max_length=200)
+    # The only source of figures, prices and promises besides the original itself.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+
+
+class TranslatedField(_Contract):
+    name: str = Field(max_length=60)
+    text: str = Field(min_length=1, max_length=20_000)
+
+
+class TranslationDraft(_Contract):
+    """The version's text for every field of the original; a person reviews it."""
+
+    fields: list[TranslatedField] = Field(min_length=1, max_length=60)
+    # What a reviewer should look at: a price it could not write in the market's currency,
+    # an idiom it changed, a word it kept in English.
+    notes: str | None = Field(default=None, max_length=2_000)
     confidence: Confidence
 
 
@@ -1088,12 +1195,16 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "brand_profile.proposals@1": BrandProfileProposals,
     "business_profile.request@1": BusinessProfileRequest,
     "business_profile.proposal@1": BusinessProfileProposal,
+    "trend_scout.request@1": TrendScoutRequest,
+    "trend_scout.findings@1": TrendScoutFindings,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,
     "creative.adaptations@1": Adaptations,
     "creative.notes_request@1": NotesRequest,
     "creative.note_answers@1": NoteAnswers,
+    "creative.translation_request@1": TranslationRequest,
+    "creative.translation_draft@1": TranslationDraft,
     "community.triage_request@1": TriageRequest,
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,

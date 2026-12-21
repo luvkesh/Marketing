@@ -65,6 +65,8 @@ from mos.orchestration import (
     sales_assistant,
     seo_suggestion,
     task_graph,
+    translation_draft,
+    trend_scout,
     weekly_review,
 )
 from mos.orchestration.agent_tasks import AgentServices
@@ -135,6 +137,9 @@ from mos.orchestration.types import (
     SyncPlan,
     SyncReport,
     SyncRequest,
+    TranslationDraftRequest,
+    TranslationDraftStep,
+    TrendScoutRunRequest,
     WebCaptureReport,
     WebCaptureRequest,
 )
@@ -877,6 +882,41 @@ class DraftNotesActivities:
 
 
 @dataclass
+class TranslationDraftActivities:
+    """The translation draft's database steps (translation_draft.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="translation_draft_prepare")
+    async def prepare(self, request: TranslationDraftRequest) -> TranslationDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await translation_draft.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="translation_draft_record")
+    async def record(self, request: TranslationDraftRequest, task_id: UUID) -> TranslationDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await translation_draft.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="translation_draft_fail")
+    async def fail(self, request: TranslationDraftRequest, reason: str) -> TranslationDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await translation_draft.fail(session, ctx, request, reason)
+
+
+@dataclass
 class ProfileDraftActivities:
     """The profile draft's database steps (profile_draft.py), each its own transaction."""
 
@@ -942,6 +982,40 @@ class BusinessDraftActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await business_draft.fail(session, ctx, request, reason)
+
+
+@dataclass
+class TrendScoutActivities:
+    """The trend scout's database steps (trend_scout.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="trend_scout_prepare")
+    async def prepare(self, request: TrendScoutRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await trend_scout.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="trend_scout_record")
+    async def record(self, request: TrendScoutRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await trend_scout.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="trend_scout_fail")
+    async def fail(self, request: TrendScoutRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await trend_scout.fail(session, ctx, request, reason)
 
 
 @dataclass

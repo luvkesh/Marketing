@@ -1,7 +1,7 @@
 """Brand languages and language versions of approved content (backlog H.6.1, H.6.2,
 ``mos.languages``). Languages and the glossary need ``guidelines.write``; writing a version
-``creative.write``; deciding one ``content.approve`` and not being its writer; reading
-``brand.read``."""
+``creative.write``, as does asking the AI to draft one (backlog L.4); deciding one
+``content.approve`` and not being its writer; reading ``brand.read``."""
 
 from datetime import datetime
 from typing import Annotated, Any
@@ -12,8 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.languages import service
-from mos.languages.models import LANGUAGES, BrandLanguage, ContentTranslation
+from mos.languages import drafts, service
+from mos.languages.models import LANGUAGES, BrandLanguage, ContentTranslation, TranslationRun
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["languages"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -47,11 +47,41 @@ class TranslationOut(BaseModel):
     copy_: dict[str, Any] = Field(alias="copy")
     checks: dict[str, Any]
     data_realm: str
-    author_user_id: UUID
+    # A person wrote it, or the translator's run drafted it.
+    author_user_id: UUID | None
+    author_execution_id: UUID | None
     decided_by: UUID | None
     decided_at: datetime | None
     decision_note: str | None
     created_at: datetime
+
+
+class DraftAskIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    language: service.Language
+    market_id: UUID | None = None
+
+
+class TranslationRunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    adaptation_id: UUID
+    language: str
+    market_id: UUID | None
+    status: str
+    requested_by: UUID
+    result_translation_id: UUID | None
+    notes: str | None
+    reason: str | None
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class TranslationRunsOut(BaseModel):
+    # Whether the AI translator is switched on (it needs a passing evaluation).
+    ai_can_draft: bool
+    runs: list[TranslationRunOut]
 
 
 def languages_out(row: BrandLanguage) -> BrandLanguagesOut:
@@ -76,6 +106,7 @@ def translation_out(row: ContentTranslation) -> TranslationOut:
         checks=row.checks,
         data_realm=row.data_realm,
         author_user_id=row.author_user_id,
+        author_execution_id=row.author_execution_id,
         decided_by=row.decided_by,
         decided_at=row.decided_at,
         decision_note=row.decision_note,
@@ -140,3 +171,33 @@ async def decide_translation(
     async with tenant_session(s.ctx, maker) as session:
         row = await service.decide(session, s.ctx, s.brand_id, translation_id, body)
         return translation_out(row)
+
+
+@router.post(
+    "/adaptations/{adaptation_id}/translation-drafts",
+    response_model=TranslationRunOut,
+    status_code=202,
+)
+async def ask_translation_draft(
+    adaptation_id: UUID, body: DraftAskIn, s: Write, maker: Maker
+) -> Any:
+    """Asks the AI to draft a version in one language, or for a market. Its text becomes a
+    version checked like any other, and a person approves it. 409 ``translator_unavailable``,
+    ``draft_in_progress`` and the errors of writing a version."""
+    async with tenant_session(s.ctx, maker) as session:
+        row: TranslationRun = await drafts.ask(
+            session, s.ctx, s.brand_id, adaptation_id, body.language, body.market_id
+        )
+        return TranslationRunOut.model_validate(row)
+
+
+@router.get("/adaptations/{adaptation_id}/translation-drafts", response_model=TranslationRunsOut)
+async def list_translation_drafts(adaptation_id: UUID, s: Read, maker: Maker) -> Any:
+    """The asks on an adaptation, newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        await service.of_adaptation(session, s.brand_id, adaptation_id)
+        rows = await drafts.listed(session, s.brand_id, adaptation_id)
+        return TranslationRunsOut(
+            ai_can_draft=drafts.translator_active(),
+            runs=[TranslationRunOut.model_validate(r) for r in rows],
+        )

@@ -9,13 +9,19 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
+from mos.creative import auto_posts, own_work, photo_posts
 from mos.creative import briefs as svc
-from mos.creative import photo_posts
-from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
+from mos.creative.models import (
+    MAX_BRIEF_CLAIMS,
+    MAX_BRIEF_INSPIRATIONS,
+    MAX_KEY_MESSAGES,
+    ContentBrief,
+)
 from mos.website import trend_flow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["briefs"])
@@ -34,6 +40,11 @@ class _BriefFields(BaseModel):
         default_factory=list,
         max_length=MAX_BRIEF_CLAIMS,
         description="Approved claims of the brand, valid on the planned day and not expired.",
+    )
+    inspiration_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=MAX_BRIEF_INSPIRATIONS,
+        description="The brand's inspirations the content must cover.",
     )
     cta: str | None = Field(default=None, max_length=200)
     due_on: date | None = Field(default=None, description="On or before the planned day.")
@@ -63,6 +74,12 @@ class BriefMoveIn(BaseModel):
         max_length=2000,
         description="Needed to reject, and to send someone else's version back to draft.",
     )
+    self_approve: bool = Field(
+        default=False,
+        description="I wrote this myself and I'm the only approver. Only to approve your own"
+        " version when nobody else on the team may approve content (ADR-030); recorded as"
+        " self-approved.",
+    )
 
 
 class BriefClaimOut(BaseModel):
@@ -85,6 +102,7 @@ class BriefOut(BaseModel):
     key_messages: list[str]
     claim_ids: list[UUID]
     claims: list[BriefClaimOut] = Field(description="The named claims, in the brief's order.")
+    inspiration_ids: list[UUID]
     cta: str | None
     due_on: date | None
     notes: str | None
@@ -101,15 +119,47 @@ class BriefOut(BaseModel):
     superseded_by_id: UUID | None
     created_at: datetime
     updated_at: datetime
+    self_approved: bool = Field(
+        default=False,
+        description="Approved by the person who wrote it or sent it on, which is allowed only"
+        " when nobody else on the team could approve content (ADR-030).",
+    )
+    you_may_self_approve: bool = Field(
+        default=False,
+        description="Waiting, yours, and nobody else who can see the brand may approve"
+        " content: approve it yourself with self_approve (ADR-030). Checked in code.",
+    )
 
 
 def _out(brief: ContentBrief, claims: dict[UUID, ApprovedClaim]) -> BriefOut:
     named = [claims[i] for i in brief.claim_ids if i in claims]
     return BriefOut(
-        **{f: getattr(brief, f) for f in BriefOut.model_fields if f != "claims"},
+        **{f: getattr(brief, f) for f in BriefOut.model_fields if f not in _SHOWN},
         claims=[
             BriefClaimOut(id=c.id, claim_text=c.claim_text, valid_to=c.valid_to) for c in named
         ],
+    )
+
+
+_SHOWN = {"claims", "self_approved", "you_may_self_approve"}
+
+
+async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
+    return own_work.APPROVE in ctx.permissions and await own_work.nobody_else(
+        session, ctx, brand_id
+    )
+
+
+def _own(out: BriefOut, ctx: OrgContext, alone: bool) -> BriefOut:
+    """Whether it was self-approved, and whether the caller may self-approve it (ADR-030)."""
+    people = (out.created_by_id, out.submitted_by_id)
+    return out.model_copy(
+        update={
+            "self_approved": own_work.self_approved(out.status, out.decided_by_id, people),
+            "you_may_self_approve": own_work.may_self_approve(
+                ctx, alone=alone, status=out.status, waiting="in_review", people=people
+            ),
+        }
     )
 
 
@@ -127,7 +177,8 @@ async def list_briefs(
             session, s.brand_id, calendar_entry_id=calendar_entry_id, status=status, limit=limit
         )
         claims = await svc.claims_of(session, rows)
-        return [_out(b, claims) for b in rows]
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return [_own(_out(b, claims), s.ctx, alone) for b in rows]
 
 
 @router.post("/briefs", response_model=BriefOut, status_code=201)
@@ -151,7 +202,8 @@ async def draft_brief(body: BriefIn, s: Write, maker: Maker) -> BriefOut:
 async def get_brief(brief_id: UUID, s: Read, maker: Maker) -> BriefOut:
     async with tenant_session(s.ctx, maker) as session:
         brief = await svc.get(session, s.brand_id, brief_id)
-        return _out(brief, await svc.claims_of(session, [brief]))
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(brief, await svc.claims_of(session, [brief])), s.ctx, alone)
 
 
 @router.patch("/briefs/{brief_id}", response_model=BriefOut)
@@ -180,11 +232,15 @@ async def move_brief(
             target=body.status,
             note=body.note,
             now=datetime.now(UTC),
+            self_approve=body.self_approve,
         )
         if brief.status == "approved":
             # A trend page goes on by itself after each approval (backlog 6.9.3).
             await trend_flow.after_approval(session, store, s.brand_id, brief.calendar_entry_id)
             # So does a post from a picture (backlog S.4).
             await photo_posts.after_approval(session, s.brand_id, brief.calendar_entry_id)
+            # And a post the AI team makes (mos.creative.auto_posts).
+            await auto_posts.after_approval(session, s.brand_id, brief.calendar_entry_id)
         await session.refresh(brief)
-        return _out(brief, await svc.claims_of(session, [brief]))
+        alone = await _alone(session, s.ctx, s.brand_id)
+        return _own(_out(brief, await svc.claims_of(session, [brief])), s.ctx, alone)

@@ -128,6 +128,7 @@ const SECTIONS = [
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
 
@@ -667,7 +668,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
           <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
         </Section>
@@ -1003,6 +1004,37 @@ export default function CssLibrary() {
         </Section>
 
         <Section
+          id="studio"
+          title="Studio"
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+        >
+          <div className="mos-drop" data-over="false">
+            <strong>Drop a picture here</strong>
+            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <ul className="mos-inspos mt-4">
+            <li className="mos-inspo">
+              <span className="mos-inspo-kind">Something trending</span>
+              <span className="mos-inspo-title">A GTA 6 style meme</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+            </li>
+          </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
+          <ul className="mos-tools mt-4">
+            <li className="mos-tool">
+              <span className="mos-tool-name">Claude Opus 5.5</span>
+              <span>Writes your posts. mos-tools · mos-tool · mos-tool-name</span>
+              <span className="mos-tool-state" data-state="on">
+                On (mos-tool-state, data-state on, practice or off)
+              </span>
+            </li>
+          </ul>
+        </Section>
+
+        <Section
           id="landing"
           title="Landing page"
           intro="The public landing page's own parts: the story sections, the live examples and the scroll motion. They sit inside an sg wrapper, which brings the landing colours (light and dark), so here they are shown on the landing page's own background."
@@ -1026,7 +1058,7 @@ export default function CssLibrary() {
             sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
             sgd-cal-has-pic · sgd-cal-on · sgd-cal-pic · sgd-carousel-arrow · sgd-carousel-bar · sgd-carousel-dots ·
             sgd-carousel-note · sgd-carousel-strip · sgd-carousel-track · sgd-daily · sgd-daily-head · sgd-daily-note ·
-            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
+            sgd-daily-post · sgd-daily-text · sgd-daily-title · sgd-daily-week · sgd-mk · sgd-mk-actions · sgd-mk-ad · sgd-mk-checks · sgd-mk-done · sgd-mk-facts · sgd-mk-kicker · sgd-mk-mark · sgd-mk-market · sgd-mk-name · sgd-mk-original · sgd-mk-places · sgd-mk-text · sgd-mk-version · sgd-mk-why · sgd-plan · sgd-post · sgd-post-ad · sgd-post-art ·
             sgd-post-avatar · sgd-post-bar · sgd-post-chat · sgd-post-cta · sgd-post-dots · sgd-post-email · sgd-post-head ·
             sgd-post-headline · sgd-post-kicker · sgd-post-line · sgd-post-url · sgd-post-web · sgd-post-word · sgd-post-words ·
             sgd-reel · sgd-reel-caption · sgd-reel-foot · sgd-reel-progress · sgd-reel-rail · sgd-reel-scene · sgd-reel-stage ·
@@ -1047,7 +1079,7 @@ export default function CssLibrary() {
             sgm-chapnav · sgm-chapnav-n · sgm-chapters · sgm-expand · sgm-flow · sgm-from-left · sgm-from-right · sgm-head ·
             sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-p2-chip · sgm-p2-demand · sgm-p2-end ·
             sgm-p2-lead · sgm-p2-title · sgm-par · sgm-pin · sgm-pin-end · sgm-pin-item · sgm-pin-stage · sgm-pin-title ·
-            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
+            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-reveal · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
           </code>
         </Section>
       </main>

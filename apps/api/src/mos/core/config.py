@@ -112,6 +112,10 @@ class Settings(BaseSettings):
     # leaves only the usual sign-in.
     company_sign_in_provider: Literal["none", "workos", "local"] = "none"
     company_sign_in_local_domains: tuple[str, ...] = ()
+    # The app's own sign-in screens (the WorkOS API with our UI, owner 2026-12-20): the WorkOS
+    # environment's client id. Set, the product API also accepts WorkOS session tokens
+    # (mos.iam.auth.SessionTokenVerifier) for the same people as the hosted sign-in's.
+    auth_session_client_id: str | None = None
     # Who asks for the second step at sign-in (mos.iam.second_step). "provider": the sign-in
     # provider does (WorkOS MFA Required, app codes only). "own": this app does, on its own
     # sign-in screens, with the method each person picks (app, text or WhatsApp code).
@@ -237,6 +241,18 @@ class Settings(BaseSettings):
     model_gateway: Literal["anthropic", "fake"] = "fake"
     anthropic_api_key: SecretStr | None = None
     model_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    # AI search visibility (backlog AS.2): the platform's own keys for the assistants it
+    # asks. Without a key that assistant is unavailable; a demo check uses the twins.
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    perplexity_api_key: SecretStr | None = None
+    # Claude is asked with the Claude API key above (``anthropic_api_key``).
+    deepseek_api_key: SecretStr | None = None
+    ai_search_claude_model: str = "claude-opus-5-5"
+    ai_search_deepseek_model: str = "deepseek-flash"
+    ai_search_openai_model: str = "gpt-6.3-astra"
+    ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
+    ai_search_perplexity_effort: Literal["fast", "low", "medium", "high", "xhigh"] = "fast"
     # SDK retries per route before the gateway moves to the next route.
     model_max_retries: int = Field(default=1, ge=0, le=5)
     # Model spend limits per organization in US cents, used until an owner sets its own
@@ -258,6 +274,10 @@ class Settings(BaseSettings):
     media_video_output_uri: str | None = Field(
         default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
     )
+    # Google's Gemini image models (Nano Banana Pro, then Nano Banana 2) through the Gemini
+    # API, routed before Stability when the chosen provider is Bedrock (owner, 2026-12-20:
+    # "use top-end models"). The key must be on a project with billing on (paid tier).
+    media_gemini_api_key: SecretStr | None = None
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key
@@ -275,6 +295,9 @@ class Settings(BaseSettings):
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
+    # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
+    # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
+    media_higgsfield_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.
@@ -435,6 +458,25 @@ class Settings(BaseSettings):
             raise ValueError("MOS_STOCK_TWIN is for local and CI only")
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
+        return self
+
+    @model_validator(mode="after")
+    def _session_tokens_have_what_they_need(self) -> "Settings":
+        if self.auth_session_client_id is not None:
+            if self.workos_api_key is None:
+                raise ValueError("MOS_WORKOS_API_KEY is required with MOS_AUTH_SESSION_CLIENT_ID")
+            if not self.auth_session_client_id.startswith("client_"):
+                raise ValueError(
+                    "MOS_AUTH_SESSION_CLIENT_ID must be a WorkOS client id (client_...)"
+                )
+            hosted = self.environment in {"staging", "production"}
+            if hosted and not self.workos_api_url.startswith("https://"):
+                raise ValueError("MOS_WORKOS_API_URL must use https outside local and CI")
+        if self.second_step == "own" and self.auth_session_client_id is None:
+            # The own second step happens on the own sign-in screens; the hosted page has none.
+            raise ValueError(
+                "MOS_SECOND_STEP=own needs the own sign-in screens (MOS_AUTH_SESSION_CLIENT_ID)"
+            )
         return self
 
     @model_validator(mode="after")

@@ -36,10 +36,12 @@ In the repository settings, create two environments:
 
 | Environment | Variables | Secrets |
 |---|---|---|
-| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `SIGN_IN_PROVIDERS` (e.g. `google,apple,microsoft`: the sign-in buttons, once switched on in WorkOS), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY` |
+| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `SIGN_IN_PROVIDERS` (e.g. `google,apple,microsoft`: the sign-in buttons, once switched on in WorkOS), `SIGN_IN_MODE` (`hosted`, the default, or `own`: the app's own sign-in screens on the WorkOS API; needs the `WORKOS_API_KEY` secret, and in WorkOS the password reset link set to `https://<domain>/sign-in/reset`), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY` |
 | `staging` | `AWS_DEPLOY_ROLE_ARN` (from step 1), `STAGING_URL` = `https://<host>`; optional `AWS_REGION` | none |
 
 The Claude API key is a **repository** secret, `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, Repository secrets), because the "Live agent evals" workflow uses it too.
+
+Optional secrets for the AI search check (repository or `staging-infra` secrets): `OPENAI_API_KEY`, `GEMINI_API_KEY` (paid tier), `PERPLEXITY_API_KEY`, `DEEPSEEK_API_KEY`. Claude is asked with `ANTHROPIC_API_KEY` (web search must be on for the organization in the Claude Console). Each one that is set is stored in Secrets Manager and given to the API and the connectors worker; one that is missing leaves that assistant "not connected yet". After adding or changing one, run **Apply staging infrastructure** (`step=apply`) so the services pick it up.
 
 ## 3. Infrastructure
 Run the **Apply staging infrastructure** workflow (Actions tab) three times:

@@ -53,7 +53,9 @@ test("other languages: a Tamil version is checked, written by one person and app
   await writer.goto(url);
   const panel = writer.getByTestId("translations");
   await panel.getByText("Write a version").click();
-  await expect(panel.getByLabel("For")).toHaveValue("ta-IN|");
+  await expect(panel.getByLabel("For", { exact: true })).toHaveValue("ta-IN|");
+  // The AI translator is on, so a writer can also ask it for a first draft.
+  await expect(panel.getByLabel("AI draft for")).toHaveValue("ta-IN|");
   // A lost figure fails its check and cannot be approved.
   await panel.getByLabel("Text", { exact: true }).fill("இந்த மழைக்காலத்தில் மலைகளுக்குச் செல்லுங்கள்.");
   await panel.getByRole("button", { name: "Save version" }).click();

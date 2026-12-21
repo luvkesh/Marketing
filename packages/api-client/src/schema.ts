@@ -1141,6 +1141,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Translation Drafts
+         * @description The asks on an adaptation, newest first.
+         */
+        get: operations["list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get"];
+        put?: never;
+        /**
+         * Ask Translation Draft
+         * @description Asks the AI to draft a version in one language, or for a market. Its text becomes a
+         *     version checked like any other, and a person approves it. 409 ``translator_unavailable``,
+         *     ``draft_in_progress`` and the errors of writing a version.
+         */
+        post: operations["ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
         parameters: {
             query?: never;
@@ -1207,6 +1233,166 @@ export interface paths {
         };
         /** Execution */
         get: operations["execution_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__executions__execution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checks
+         * @description Checks newest first, each with its tallies (for the trend over weeks).
+         */
+        get: operations["list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get"];
+        put?: never;
+        /**
+         * Start Check
+         * @description Asks every active question to every assistant that can be reached. One a day. A
+         *     live check is ``running`` until the worker has asked each assistant.
+         */
+        post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Check */
+        get: operations["get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions */
+        get: operations["list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get"];
+        put?: never;
+        /** Add Question */
+        post: operations["add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search-questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Question */
+        get: operations["get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Question */
+        patch: operations["change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Advice
+         * @description What to fix, found in code from the newest finished check's sampled answers, the
+         *     business's own pages read into research and its site audit's open issues.
+         */
+        get: operations["get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/assistants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assistants
+         * @description Which assistants a check can ask, and what a missing one needs.
+         */
+        get: operations["list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-search/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile
+         * @description The names and domains counted as the business in an answer.
+         */
+        get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ai Tools
+         * @description The AI tools the Studio works with and whether each is on here.
+         */
+        get: operations["list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1362,7 +1548,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Approval */
+        /**
+         * Decide Approval
+         * @description 403 ``requester_cannot_approve`` when you asked for it (``detail.only_approver`` says
+         *     whether you may approve it yourself with ``self_approve``); 403
+         *     ``other_approver_exists`` when you tick ``self_approve`` but someone else can decide.
+         */
         post: operations["decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post"];
         delete?: never;
         options?: never;
@@ -1866,6 +2057,71 @@ export interface paths {
         post?: never;
         /** Delete Audience */
         delete: operations["delete_audience_api_v1_orgs__org_id__brands__brand_id__audiences__audience_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Auto Posts
+         * @description Newest first, each with its stage.
+         */
+        get: operations["list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get"];
+        put?: never;
+        /**
+         * Start Auto Post
+         * @description Your AI team makes the post for a calendar entry with no brief yet: code drafts the
+         *     brief (covering the inspirations named) and sends it for review; after each approval
+         *     the next writer starts by itself. 409 ``brief_exists`` when the entry has a brief.
+         */
+        post: operations["start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Auto Post */
+        get: operations["get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proceed Auto Post
+         * @description Does the next step that needs no decision, as the person asking (409 ``waiting``
+         *     while a person has to decide or a writer is at work; 422 ``picture_needed`` when the
+         *     post's format shows media and none was picked).
+         */
+        post: operations["proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4665,6 +4921,73 @@ export interface paths {
          */
         post: operations["revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inspirations
+         * @description The brand's inspirations, newest first.
+         */
+        get: operations["list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get"];
+        put?: never;
+        /**
+         * Add Inspiration
+         * @description A link, a note or an uploaded picture to take after; picking a caught item twice
+         *     returns the one kept.
+         */
+        post: operations["add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Caught
+         * @description What the app caught by itself: big events and viral trends the AI team named (its
+         *     suggestions, to check), festivals and seasons ahead, rising search terms and competitor
+         *     changes that are still new.
+         */
+        get: operations["list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Inspiration
+         * @description Takes it off the list; briefs that name it keep it.
+         */
+        delete: operations["remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -9418,6 +9741,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Trend Scout
+         * @description Asks the AI team for the big events and viral trends ahead (launches, award nights,
+         *     big films, sporting events, viral formats) for the world and the brand's countries. It
+         *     names them from what it knows, with no source; they show in caught when it is done.
+         */
+        post: operations["ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Trend Scout */
+        get: operations["latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
         parameters: {
             query?: never;
@@ -11937,6 +12299,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -12004,6 +12372,12 @@ export interface components {
              */
             mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -12023,6 +12397,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** AdaptationProductionIn */
         AdaptationProductionIn: {
@@ -12412,6 +12792,438 @@ export interface components {
             currency: string;
             value: components["schemas"]["MetricValue"];
         };
+        /** AiSearchAdviceOut */
+        AiSearchAdviceOut: {
+            /**
+             * Check Id
+             * @description The check it was found in; null before one.
+             */
+            check_id: string | null;
+            /** Checked On */
+            checked_on: string | null;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
+             * Method
+             * @default ai_search_advice@1
+             */
+            method: string;
+            /**
+             * Pages Known
+             * @description Pages of the business's own site looked at.
+             */
+            pages_known: number;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["AiSearchSuggestionOut"][];
+        };
+        /** AiSearchAnswerOut */
+        AiSearchAnswerOut: {
+            /** Answer */
+            answer: string | null;
+            /** Asked At */
+            asked_at: string | null;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /** Cited */
+            cited: boolean | null;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchCompetitorSeenOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Named
+             * @description Null until answered.
+             */
+            named: boolean | null;
+            /** Named As */
+            named_as: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Sources */
+            sources: components["schemas"]["AiSearchSourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "answered" | "failed" | "unavailable";
+            /**
+             * Suggestions Html
+             * @description Gemini's Search Suggestions markup; show it with the answer.
+             */
+            suggestions_html: string | null;
+        };
+        /** AiSearchCheckDetailOut */
+        AiSearchCheckDetailOut: {
+            /** Answers */
+            answers: components["schemas"]["AiSearchAnswerOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCheckIn */
+        AiSearchCheckIn: {
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** AiSearchCheckOut */
+        AiSearchCheckOut: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Competitors */
+            competitors: components["schemas"]["AiSearchRivalOut"][];
+            /** Country */
+            country: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domains */
+            domains: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @default ai_search@1
+             */
+            method: string;
+            /** Names */
+            names: string[];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Sampled
+             * @default true
+             */
+            sampled: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            /** Tallies */
+            tallies: components["schemas"]["AiSearchTallyOut"][];
+        };
+        /** AiSearchCompetitorSeenOut */
+        AiSearchCompetitorSeenOut: {
+            /** Cited */
+            cited: boolean;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+            /** Named */
+            named: boolean;
+        };
+        /** AiSearchProfileIn */
+        AiSearchProfileIn: {
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            country: string;
+            /**
+             * Domains
+             * @description The business's own domains, besides its active sites'.
+             */
+            domains?: string[];
+            /**
+             * Names
+             * @description Other spellings of the business's name to count, besides the brand's name.
+             */
+            names?: string[];
+        };
+        /** AiSearchProfileOut */
+        AiSearchProfileOut: {
+            /** Country */
+            country: string;
+            /**
+             * Domains
+             * @description Every domain counted as the business's own.
+             */
+            domains: string[];
+            /** Extra Domains */
+            extra_domains: string[];
+            /** Extra Names */
+            extra_names: string[];
+            /**
+             * Names
+             * @description Every name counted: the brand's name first.
+             */
+            names: string[];
+        };
+        /** AiSearchProviderOut */
+        AiSearchProviderOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek";
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What the platform needs before it can be asked.
+             */
+            needs: string | null;
+            /** Simulated */
+            simulated: boolean;
+        };
+        /** AiSearchQuestionChangeIn */
+        AiSearchQuestionChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** AiSearchQuestionIn */
+        AiSearchQuestionIn: {
+            /**
+             * Text
+             * @description A question a customer would ask an AI assistant. Leave the business's name out: the point is whether the assistant brings it up.
+             */
+            text: string;
+        };
+        /** AiSearchQuestionOut */
+        AiSearchQuestionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Text */
+            text: string;
+        };
+        /** AiSearchRivalOut */
+        AiSearchRivalOut: {
+            /**
+             * Answers
+             * @description Sampled answers that named this competitor.
+             */
+            answers: number;
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /** Name */
+            name: string;
+        };
+        /** AiSearchSourceOut */
+        AiSearchSourceOut: {
+            /** Competitor Id */
+            competitor_id: string | null;
+            /** Domain */
+            domain: string;
+            /**
+             * Own
+             * @description On one of the business's own domains.
+             */
+            own: boolean;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** AiSearchSuggestionOut */
+        AiSearchSuggestionOut: {
+            /**
+             * Answer Ids
+             * @description The answers this suggestion rests on.
+             */
+            answer_ids: string[];
+            /** Competitors */
+            competitors: string[];
+            /** Issues */
+            issues: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "make_page" | "improve_page" | "get_listed" | "fix_cited_page";
+            /**
+             * Missing
+             * @description Assistants whose sampled answer did not name the business.
+             */
+            missing: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek")[];
+            /** Page Url */
+            page_url: string | null;
+            /** Question */
+            question: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Sources */
+            sources: components["schemas"]["AiSearchTopSourceOut"][];
+            /** Text */
+            text: string;
+        };
+        /** AiSearchTallyOut */
+        AiSearchTallyOut: {
+            answered: components["schemas"]["MetricValue"];
+            /** Asked */
+            asked: number;
+            /** @description Sampled answers that cited the business's site. */
+            cited: components["schemas"]["MetricValue"];
+            /** @description Sampled answers that named the business. */
+            named: components["schemas"]["MetricValue"];
+            /** @description Percent of the sampled answers. */
+            named_share: components["schemas"]["MetricValue"];
+            /**
+             * Provider
+             * @description Null: every assistant together.
+             */
+            provider: ("chatgpt" | "gemini" | "perplexity" | "claude" | "deepseek") | null;
+        };
+        /** AiSearchTopSourceOut */
+        AiSearchTopSourceOut: {
+            /**
+             * Answers
+             * @description Sampled answers that cited this site.
+             */
+            answers: number;
+            /** Domain */
+            domain: string;
+        };
+        /** AiToolOut */
+        AiToolOut: {
+            /** Does */
+            does: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "writing" | "pictures" | "video" | "stock";
+            /** Maker */
+            maker: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @description on: answers real work; practice: a stand-in answers; off: not set up.
+             * @enum {string}
+             */
+            state: "on" | "practice" | "off";
+        };
         /** AlertsOut */
         AlertsOut: {
             /** Alerts */
@@ -12578,11 +13390,23 @@ export interface components {
             /** Required Permission */
             required_permission: string;
             /**
+             * Self Approved
+             * @description Approved by the person who asked for it, which is allowed only when nobody else on the team could approve it (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @description A pending approval past expires_at shows as expired; it can no longer be decided.
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
+            /**
+             * You May Self Approve
+             * @description Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /**
          * ApprovalOutcomeOut
@@ -13162,6 +13986,98 @@ export interface components {
             next_after_seq: number | null;
             /** Next Before Seq */
             next_before_seq?: number | null;
+        };
+        /** AutoPostIn */
+        AutoPostIn: {
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Inspiration Ids */
+            inspiration_ids?: string[];
+            /**
+             * Say
+             * @description What the owner wants said (an offer, an occasion), if anything.
+             */
+            say?: string | null;
+        };
+        /** AutoPostOut */
+        AutoPostOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /** Adaptation Status */
+            adaptation_status: string | null;
+            /** Brief Id */
+            brief_id: string | null;
+            /** Brief Status */
+            brief_status: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string | null;
+            /**
+             * Headline
+             * @description The AI's main version, once written.
+             */
+            headline: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inspirations */
+            inspirations: components["schemas"]["InspirationOut"][];
+            /** Master Content Id */
+            master_content_id: string | null;
+            /** Master Status */
+            master_status: string | null;
+            /**
+             * Needs Picture
+             * @description The format shows pictures or video: going on to the post needs them.
+             */
+            needs_picture: boolean;
+            /**
+             * Next Step
+             * @description What going on does now; null while it waits.
+             */
+            next_step: string | null;
+            /**
+             * Picture Ids
+             * @description The pictures or videos the channel post shows (asset versions).
+             */
+            picture_ids: string[];
+            /** Planned Local */
+            planned_local: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Started By
+             * Format: uuid
+             */
+            started_by: string;
+            /** Topic */
+            topic: string | null;
+            /**
+             * Waiting
+             * @description What it waits for, in words.
+             */
+            waiting: string | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -14000,6 +14916,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -14017,6 +14938,12 @@ export interface components {
              * @description Needed to reject, and to send someone else's version back to draft.
              */
             note?: string | null;
+            /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
             /**
              * Status
              * @enum {string}
@@ -14071,6 +14998,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Inspiration Ids */
+            inspiration_ids: string[];
             /** Key Messages */
             key_messages: string[];
             /** Kpi Key */
@@ -14082,6 +15011,12 @@ export interface components {
              * Format: uuid
              */
             objective_id: string;
+            /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
             /**
              * Status
              * @enum {string}
@@ -14104,6 +15039,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** BriefPatch */
         BriefPatch: {
@@ -14121,6 +15062,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -15437,6 +16383,41 @@ export interface components {
              * @description The share of the objective weights it could be scored on.
              */
             weight_covered?: string | null;
+        };
+        /** CaughtOut */
+        CaughtOut: {
+            /**
+             * Classification
+             * @default measured
+             * @enum {string}
+             */
+            classification: "measured" | "estimated";
+            /**
+             * Day
+             * Format: date
+             * @description When it was seen, or when the festival or season starts.
+             */
+            day: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trend" | "season" | "competitor" | "scout";
+            /** Post Idea */
+            post_idea?: string | null;
+            /** Ref */
+            ref: string;
+            /** Sure */
+            sure?: ("low" | "medium" | "high") | null;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @description "world" or a two-letter country.
+             */
+            where?: string | null;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -18333,6 +19314,16 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** DraftAskIn */
+        DraftAskIn: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en-IN" | "hi-IN" | "ta-IN" | "te-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "kn-IN" | "ml-IN" | "pa-IN" | "or-IN" | "as-IN" | "ur-IN";
+            /** Market Id */
+            market_id?: string | null;
+        };
         /** DraftNoteIn */
         DraftNoteIn: {
             /**
@@ -20284,6 +21275,82 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** InspirationIn */
+        InspirationIn: {
+            /**
+             * Asset Id
+             * @description A picture uploaded to the media library (kind picture).
+             */
+            asset_id?: string | null;
+            /**
+             * Caught Ref
+             * @description What the app caught, as listed by GET inspirations/caught.
+             */
+            caught_ref?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /**
+             * Note
+             * @description What to take from it.
+             */
+            note?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** InspirationOut */
+        InspirationOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Caught Ref */
+            caught_ref: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /** Note */
+            note: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Source Label */
+            source_label: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
         /** InterestIn */
         InterestIn: {
             /**
@@ -21386,6 +22453,12 @@ export interface components {
              */
             note?: string | null;
             /**
+             * Self Approve
+             * @description I wrote this myself and I'm the only approver. Only to approve your own version when nobody else on the team may approve content (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21449,6 +22522,12 @@ export interface components {
              */
             id: string;
             /**
+             * Self Approved
+             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @default false
+             */
+            self_approved: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -21468,6 +22547,12 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+            /**
+             * You May Self Approve
+             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** MatchedOut */
         MatchedOut: {
@@ -24522,6 +25607,14 @@ export interface components {
             context: string;
             /** Currency */
             currency: string;
+        };
+        /** ProceedIn */
+        ProceedIn: {
+            /**
+             * Asset Version Ids
+             * @description For the channel post: the brand's stored, licensed pictures or videos.
+             */
+            asset_version_ids?: string[];
         };
         /** ProductIn */
         ProductIn: {
@@ -27850,7 +28943,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -27921,7 +29014,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -27976,7 +29069,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Name */
             name: string;
             /**
@@ -28030,7 +29123,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -28187,6 +29280,15 @@ export interface components {
              * @description None: not one format.
              */
             format: string | null;
+        };
+        /**
+         * ScoutState
+         * @description Whether the scout can be asked, and its latest run.
+         */
+        ScoutState: {
+            latest: components["schemas"]["TrendScoutOut"] | null;
+            /** Ready */
+            ready: boolean;
         };
         /** SearchHit */
         SearchHit: {
@@ -30741,11 +31843,10 @@ export interface components {
              * Format: uuid
              */
             adaptation_id: string;
-            /**
-             * Author User Id
-             * Format: uuid
-             */
-            author_user_id: string;
+            /** Author Execution Id */
+            author_execution_id: string | null;
+            /** Author User Id */
+            author_user_id: string | null;
             /** Checks */
             checks: {
                 [key: string]: unknown;
@@ -30780,6 +31881,50 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /** TranslationRunOut */
+        TranslationRunOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Market Id */
+            market_id: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Result Translation Id */
+            result_translation_id: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TranslationRunsOut */
+        TranslationRunsOut: {
+            /** Ai Can Draft */
+            ai_can_draft: boolean;
+            /** Runs */
+            runs: components["schemas"]["TranslationRunOut"][];
         };
         /** TrendOpportunityIn */
         TrendOpportunityIn: {
@@ -31023,6 +32168,34 @@ export interface components {
              * @description What it waits for, in words.
              */
             waiting: string | null;
+        };
+        /** TrendScoutOut */
+        TrendScoutOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Knowledge Note */
+            knowledge_note: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "scouting" | "found" | "failed";
+            /** Summary */
+            summary: string | null;
         };
         /** TriageOut */
         TriageOut: {
@@ -32932,6 +34105,12 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
+            /**
+             * Self Approve
+             * @description I asked for this myself and I'm the only one who can approve it. Only for approving your own request when nobody else on the team may decide it (ADR-030); recorded as self-approved.
+             * @default false
+             */
+            self_approve: boolean;
         };
         /** ReasonOut */
         mos__api__governance_routes__ReasonOut: {
@@ -35825,6 +37004,76 @@ export interface operations {
             };
         };
     };
+    list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_translations_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_get: {
         parameters: {
             query?: never;
@@ -35989,6 +37238,418 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checks_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_get: {
+        parameters: {
+            query?: {
+                realm?: ("live" | "demo") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_check_api_v1_orgs__org_id__brands__brand_id__ai_search_checks__check_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "paused") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchQuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_question_api_v1_orgs__org_id__brands__brand_id__ai_search_questions__question_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchQuestionChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_advice_api_v1_orgs__org_id__brands__brand_id__ai_search_advice_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchAdviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assistants_api_v1_orgs__org_id__brands__brand_id__ai_search_assistants_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProviderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_orgs__org_id__brands__brand_id__ai_search_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSearchProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSearchProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiToolOut"][];
                 };
             };
             /** @description Validation Error */
@@ -37340,6 +39001,144 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProceedIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -43376,6 +45175,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestionKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaughtOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspiration_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
                 };
             };
             /** @description Validation Error */
@@ -53712,6 +55644,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrendPageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendScoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_trend_scout_api_v1_orgs__org_id__brands__brand_id__trend_scouts_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoutState"];
                 };
             };
             /** @description Validation Error */

@@ -5,7 +5,10 @@ import { adminExpiry, writeAdminSession } from "@/lib/admin";
 import { AccountsFull, writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
+import { signedIn, visitor, writePending } from "@/lib/own-sign-in";
+import { secondStepOn } from "@/lib/second-step";
 import { LOGIN_COOKIE, type LoginTransaction, unseal } from "@/lib/session";
+import { challengeApp, signInWithProviderCode } from "@/lib/workos";
 
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -15,6 +18,7 @@ export async function GET(request: NextRequest) {
     LOGIN_COOKIE,
   );
   const failed = () => NextResponse.redirect(new URL("/?error=signin_failed", cfg.webUrl));
+  if (transaction?.own && cfg.ownSignIn) return ownCallback(request, transaction);
   if (!transaction || !cfg.oidc) return failed();
   try {
     const oidc = await oidcConfiguration(transaction.admin === true);
@@ -53,4 +57,44 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(transaction.returnTo, cfg.webUrl));
   response.cookies.delete({ name: LOGIN_COOKIE, path: "/auth" });
   return response;
+}
+
+/**
+ * Back from Google, Apple, Microsoft or a company's sign-in on the own screens: the code is
+ * swapped for a session through the WorkOS API. When two-step sign-in or an email check is
+ * still to come, the sign-in page takes over where it left off.
+ */
+async function ownCallback(request: NextRequest, transaction: LoginTransaction) {
+  const cfg = config();
+  const search = request.nextUrl.searchParams;
+  const done = (path: string) => {
+    const response = NextResponse.redirect(new URL(path, cfg.webUrl));
+    response.cookies.delete({ name: LOGIN_COOKIE, path: "/auth" });
+    return response;
+  };
+  const code = search.get("code");
+  if (!code || search.get("state") !== transaction.state) return done("/?error=signin_failed");
+  try {
+    const outcome = await signInWithProviderCode(code, transaction.codeVerifier, await visitor());
+    if (outcome.ok) {
+      if (secondStepOn()) {
+        // The app's own second step is still to do, on the sign-in page.
+        await signedIn(outcome.session, "", transaction.returnTo);
+        return done(`/sign-in?${new URLSearchParams({ returnTo: transaction.returnTo }).toString()}`);
+      }
+      await writeSession(outcome.session);
+      return done(transaction.returnTo);
+    }
+    if ("error" in outcome) return done("/?error=signin_failed");
+    const { pending } = outcome;
+    let challengeId: string | undefined;
+    if (pending.kind === "challenge") {
+      challengeId = (await challengeApp(pending.factorId)) ?? undefined;
+      if (!challengeId) return done("/?error=signin_failed");
+    }
+    await writePending({ pending, returnTo: transaction.returnTo, ...(challengeId ? { challengeId } : {}) });
+    return done(`/sign-in?${new URLSearchParams({ returnTo: transaction.returnTo }).toString()}`);
+  } catch {
+    return done("/?error=signin_failed");
+  }
 }

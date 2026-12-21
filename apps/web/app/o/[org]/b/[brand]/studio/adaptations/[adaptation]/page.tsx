@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { SelfApproveTick } from "@/components/self-approve-form";
+import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
@@ -62,7 +64,7 @@ export default async function AdaptationPage({
   ]);
   const notes = noted.notes;
   // Other languages and markets of approved content (backlog H.6.4, L.3).
-  const [translations, brandLanguages, markets] =
+  const [translations, brandLanguages, markets, aiDrafts] =
     adaptation.status === "approved"
       ? await Promise.all([
           client
@@ -72,8 +74,13 @@ export default async function AdaptationPage({
             .then(data),
           client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", { params: { path } }).then(data),
           client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", { params: { path } }).then(data),
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts", {
+              params: { path: { ...path, adaptation_id: adaptation.id } },
+            })
+            .then(data),
         ])
-      : [[], null, []];
+      : [[], null, [], { ai_can_draft: false, runs: [] }];
   const openNotes = notes.filter((n) => n.status === "open").length;
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // Website content becomes a page of the brand's site, not a post (backlog 6.4.1).
@@ -281,6 +288,7 @@ export default async function AdaptationPage({
                     <Field id="approve-note" label="Note (optional)">
                       <Input id="approve-note" name="note" maxLength={2000} />
                     </Field>
+                    {adaptation.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
                   </ActionForm>
                 ) : null}
                 {canApprove ? (
@@ -303,7 +311,9 @@ export default async function AdaptationPage({
               </>
             ) : null}
             {adaptation.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">Approved for this channel.</p>
+              <p className="text-[13px] text-fg-muted">
+                Approved for this channel.{adaptation.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+              </p>
             ) : null}
             {(adaptation.status === "approved" || adaptation.status === "rejected") && !open && canWrite ? (
               <Button asChild variant="secondary">
@@ -362,6 +372,7 @@ export default async function AdaptationPage({
               languages={brandLanguages?.languages ?? []}
               mainLanguage={brandLanguages?.main_language ?? null}
               markets={markets}
+              aiDrafts={aiDrafts}
               canWrite={canWrite}
               canApprove={canApprove}
             />

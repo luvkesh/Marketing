@@ -435,6 +435,19 @@ class BusinessDraftRunRequest(BaseModel):
         return f"business-draft:{self.draft_id}"
 
 
+class TrendScoutRunRequest(BaseModel):
+    """Ask the trend scout what is coming up (``TrendScout``); its steps and report have the
+    profile draft's shapes."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    scout_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"trend-scout:{self.scout_id}"
+
+
 class ProfileDraftStep(BaseModel):
     """What runs next: the brand profiler's task, or nothing."""
 
@@ -675,6 +688,33 @@ class DraftNotesStep(BaseModel):
 
 
 class DraftNotesReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason: str | None = None
+
+
+class TranslationDraftRequest(BaseModel):
+    """Have the translator draft one language version (``TranslationDraft``, L.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"translation-draft:{self.run_id}"
+
+
+class TranslationDraftStep(BaseModel):
+    """What runs next: the translator's task, or nothing."""
+
+    next: Literal["translate", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class TranslationDraftReport(BaseModel):
     run_id: UUID
     status: str
     reason: str | None = None

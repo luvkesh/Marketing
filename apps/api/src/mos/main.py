@@ -17,6 +17,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.ai_search_routes import router as ai_search_router
 from mos.api.alert_routes import router as alert_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
@@ -38,6 +39,7 @@ from mos.api.creative_routes import router as creative_router
 from mos.api.creator_routes import router as creator_router
 from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.deps import mark_second_step_done
 from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
@@ -49,6 +51,7 @@ from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
+from mos.api.inspiration_routes import router as inspiration_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.language_routes import router as language_router
@@ -126,7 +129,7 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.creative.stock import libraries
-from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.auth import TokenVerifier, Verifier, product_verifier, verifier_from_settings
 from mos.iam.code_senders import Channel, CodeSender, build_senders
 from mos.iam.company_sign_in import CompanyDirectory, build_company_directory
 from mos.iam.second_step import SecondStep
@@ -144,7 +147,7 @@ def create_app(
     settings: Settings | None = None,
     checks: dict[str, CheckFn] | None = None,
     *,
-    verifier: TokenVerifier | None = None,
+    verifier: Verifier | None = None,
     admin_verifier: TokenVerifier | None = None,
     maker: async_sessionmaker[AsyncSession] | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
@@ -172,7 +175,7 @@ def create_app(
     )
     app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
     app.state.settings = settings
-    app.state.verifier = verifier or verifier_from_settings(settings)
+    app.state.verifier = verifier or product_verifier(settings)
     # Platform admin (backlog 1.7.1): its own audience and its own database role.
     app.state.admin_verifier = admin_verifier or verifier_from_settings(
         settings, settings.admin_audience
@@ -199,6 +202,8 @@ def create_app(
     )
     # Shared platform rate limits; the Redis client connects lazily on first use.
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
+    # When own-screens sign-ins happened (mos.iam.sessions), for step-up.
+    app.state.signin_redis = Redis.from_url(str(settings.redis_url))
     # Organization event streams for live updates; a separate client, because readers block.
     app.state.events = events or EventStream(
         reader_client(
@@ -227,7 +232,8 @@ def create_app(
         code_senders if code_senders is not None else build_senders(settings),
         app.state.second_factors,
     )
-    app.state.second_step_done = None
+    # Marks the own-screens session as past its second step (mos.api.deps).
+    app.state.second_step_done = mark_second_step_done
     # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
     if settings.stock_twin and stock_libraries is None and stock_http is None:
         from mos.creative.stock_twin import TWIN_KEYS, StockWorld
@@ -249,6 +255,7 @@ def create_app(
     app.include_router(generated_video_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
+    app.include_router(inspiration_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(draft_note_router)
@@ -261,6 +268,7 @@ def create_app(
     app.include_router(inbox_router)
     app.include_router(listing_router)
     app.include_router(competitor_router)
+    app.include_router(ai_search_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)

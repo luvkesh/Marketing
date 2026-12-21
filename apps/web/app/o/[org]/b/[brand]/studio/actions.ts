@@ -9,8 +9,10 @@ import type { components } from "@mos/api-client";
 
 import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
+import { selfApproveTicked } from "@/lib/approvals";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { withOffset } from "@/lib/publishing";
+import { isSource } from "@/lib/inspirations";
 import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
@@ -37,7 +39,11 @@ export async function startBrief(org: string, brand: string, _prev: FormState, f
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
     params: { path: path(org, brand) },
-    body: { calendar_entry_id: entry, ...briefFields(form) } as NewBrief,
+    body: {
+      calendar_entry_id: entry,
+      ...briefFields(form),
+      inspiration_ids: form.getAll("inspiration_ids").map(String),
+    } as NewBrief,
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
@@ -83,7 +89,7 @@ export async function moveBrief(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}/status", {
     params: { path: { ...path(org, brand), brief_id: brief } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -151,7 +157,7 @@ export async function moveMaster(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status", {
     params: { path: { ...path(org, brand), master_id: master } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -200,7 +206,7 @@ export async function moveAdaptation(
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status", {
     params: { path: { ...path(org, brand), adaptation_id: adaptation } },
-    body: { status, note: optional(form, "note") },
+    body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -422,6 +428,118 @@ export async function settleDraftNote(
   return { ok: status === "dismissed" ? "Set aside." : "Open again." };
 }
 
+/** Your AI team makes the post for a calendar entry: code drafts the brief (covering the
+ * inspirations ticked) and sends it for review; each approval starts the next writer. */
+export async function startAutoPost(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const entry = text(form, "calendar_entry_id");
+  if (!entry) return { error: "Choose the post from your calendar." };
+  const chosen = form.getAll("inspiration_ids").map(String);
+  if (chosen.length > 5) return { error: "Pick up to five inspirations." };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+    params: { path: path(org, brand) },
+    body: { calendar_entry_id: entry, inspiration_ids: chosen, say: optional(form, "say") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post." };
+}
+
+/** The next step of a post the AI team makes, with the pictures ticked for the channel post. */
+export async function proceedAutoPost(
+  org: string,
+  brand: string,
+  post: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed", {
+    params: { path: { ...path(org, brand), auto_post_id: post } },
+    body: { asset_version_ids: form.getAll("asset_version_ids").map(String) },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Your AI team is on it." };
+}
+
+/** A link or a note to take after. */
+export async function addInspiration(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const source = text(form, "source");
+  if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
+  const url = optional(form, "url");
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: url ? "link" : "note", source, title: text(form, "title"), note: optional(form, "note"), url },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Added. Tick it when you ask your AI team for a post." };
+}
+
+/** A picture already uploaded to the media library becomes an inspiration. */
+export async function addPictureInspiration(
+  org: string,
+  brand: string,
+  file: { assetId: string; title: string; source: string; note: string | null },
+): Promise<string | null> {
+  if (!isSource(file.source)) return "Say what kind of inspiration it is.";
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: "picture", source: file.source, title: file.title, note: file.note, asset_id: file.assetId },
+  });
+  if (result.error) return problemState(result.error).error ?? "Could not add the picture.";
+  revalidatePath(root(org, brand), "layout");
+  return null;
+}
+
+/** Something the app caught, kept as an inspiration (once). */
+export async function keepCaught(
+  org: string,
+  brand: string,
+  ref: string,
+  title: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+    params: { path: path(org, brand) },
+    body: { kind: "note", source: "caught", title: title.slice(0, 200), caught_ref: ref },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Kept as an inspiration." };
+}
+
+export async function askTrendScout(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts", {
+    params: { path: path(org, brand) },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Your AI team is looking at what is coming up. It takes a minute." };
+}
+
+export async function removeInspiration(
+  org: string,
+  brand: string,
+  id: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}", {
+    params: { path: { ...path(org, brand), inspiration_id: id } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand), "layout");
+  return { ok: "Removed." };
+}
+
 /**
  * A version of approved content in another language, or for a market (its prices in the
  * market's currency). Each field of the original is written again; list fields one item per
@@ -450,6 +568,26 @@ export async function writeTranslation(
   return made.data.checks.passed
     ? { ok: "Version saved. Someone else approves it." }
     : { error: "Saved, but some checks did not pass. Fix what they found and save again." };
+}
+
+/** Ask the AI translator for a first draft of a version (backlog L.4). */
+export async function askTranslationDraft(
+  org: string,
+  brand: string,
+  adaptation: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const [language = "", market = ""] = text(form, "target").split("|");
+  if (!language) return { error: "Choose the language, or the market, of the version." };
+  const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { language: language as components["schemas"]["DraftAskIn"]["language"], market_id: market || null },
+  });
+  if (asked.error) return problemState(asked.error);
+  revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
+  return { ok: "The AI is writing a draft. It appears here in a minute, checked, for someone to approve." };
 }
 
 /** Approve a version (every check passed) or send it back with why. */

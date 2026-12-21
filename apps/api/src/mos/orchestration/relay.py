@@ -19,6 +19,8 @@ turned into Temporal calls:
   into research once (or records why it could not);
 - ``research.business_draft_requested`` starts ``BusinessDraft``, which has the business
   profiler write a new business's setup answers from its site.
+- ``research.trend_scout_requested`` starts ``TrendScout``, which has the trend scout name the
+  big events and viral trends ahead, with no source read.
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -26,6 +28,8 @@ turned into Temporal calls:
 - ``research.site_read_finished`` starts ``SiteAudit``, which audits the brand's site at
   that domain from what the read stored (backlog 6.3.3) once, and ``BrandScan``, which
   reads the brand's name, colours, fonts, logos, images and products from it (1.4.7) once;
+- ``ai_search.check_requested`` starts ``AiSearchCheck``, which asks the live assistants of
+  an AI search visibility check;
 - ``research.brand_scan_media_requested`` starts ``BrandScanMedia``, which copies the photos
   and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
@@ -47,6 +51,8 @@ turned into Temporal calls:
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
   opportunity analyst answer once (its candidates then wait for people, or the request
   fails);
+- ``languages.translation_run_requested`` starts ``TranslationDraft``, which has the
+  translator draft one language version (backlog L.4).
 - ``creative.note_run_requested`` starts ``DraftNotes``, which has the note editor handle a
   draft's open notes once (a new version sent for checks, replies, or the ask fails);
 - ``publishing.publication.scheduled`` (by API) starts ``Publish``, which publishes it at its
@@ -131,6 +137,7 @@ from mos.core.config import Settings
 from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
+from mos.orchestration.ai_search import AiSearchCheckRequest, AiSearchCheckWorkflow
 from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
@@ -181,6 +188,8 @@ from mos.orchestration.types import (
     SiteReadRequest,
     SpendCheckRequest,
     SyncRequest,
+    TranslationDraftRequest,
+    TrendScoutRunRequest,
     WebCaptureRequest,
     WhatsAppBroadcastRequest,
     WhatsAppTemplateRequest,
@@ -226,6 +235,8 @@ from mos.orchestration.workflows import (
     SiteReadWorkflow,
     SpendCheckWorkflow,
     TaskGraphWorkflow,
+    TranslationDraftWorkflow,
+    TrendScoutWorkflow,
     WebCaptureWorkflow,
     WhatsAppBroadcastWorkflow,
     WhatsAppTemplateWorkflow,
@@ -268,6 +279,7 @@ class Relay:
             "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
             "research.business_draft_requested": self._start_business_draft,
+            "research.trend_scout_requested": self._start_trend_scout,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
             "creative.production_requested": self._start_content_production,
@@ -275,10 +287,12 @@ class Relay:
             "creative.video_requested": self._start_video_generation,
             "notices.digest.queued": self._start_approval_digest,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
+            "ai_search.check_requested": self._start_ai_search_check,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
             "creative.note_run_requested": self._start_draft_notes,
+            "languages.translation_run_requested": self._start_translation_draft,
             "publishing.publication.scheduled": self._start_publish,
             "publishing.publication.rescheduled": self._start_publish,
             "publishing.publication.cancelled": self._signal_publish,
@@ -448,6 +462,18 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_trend_scout(self, event: OutboxEvent) -> None:
+        request = TrendScoutRunRequest(org_id=event.organization_id, scout_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # started once already
+            await self._client.start_workflow(
+                TrendScoutWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_monthly_plan(self, event: OutboxEvent) -> None:
         request = MonthlyPlanRunRequest(org_id=event.organization_id, plan_id=event.entity_id)
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
@@ -493,6 +519,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # copied once already
             await self._client.start_workflow(
                 BrandScanMediaWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_ai_search_check(self, event: OutboxEvent) -> None:
+        request = AiSearchCheckRequest(org_id=event.organization_id, check_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # asked once already
+            await self._client.start_workflow(
+                AiSearchCheckWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
@@ -583,6 +621,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # handled once already
             await self._client.start_workflow(
                 DraftNotesWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_translation_draft(self, event: OutboxEvent) -> None:
+        request = TranslationDraftRequest(org_id=event.organization_id, run_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                TranslationDraftWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

@@ -79,6 +79,19 @@ variable "sign_in_providers" {
   }
 }
 
+variable "sign_in_mode" {
+  description = <<-EOT
+    hosted: people sign in on WorkOS's own page (today). own: on the app's own screens, which
+    use the WorkOS API (needs workos_api_key). Try "own" on staging before switching for real.
+  EOT
+  type        = string
+  default     = "hosted"
+  validation {
+    condition     = contains(["hosted", "own"], var.sign_in_mode)
+    error_message = "Use hosted or own."
+  }
+}
+
 variable "platform_admin_subjects" {
   description = "Login provider user ids allowed into /admin (WorkOS: user_...). Empty: nobody."
   type        = list(string)
@@ -149,6 +162,50 @@ variable "anthropic_api_key" {
   description = "Claude API key (workspace-scoped) for the agents worker's model gateway. Stored in Secrets Manager."
   type        = string
   sensitive   = true
+}
+
+# AI search visibility (backlog AS.2): each key is optional. An assistant without a key shows
+# as "not connected yet" and is never asked.
+variable "openai_api_key" {
+  description = "OpenAI API key for the AI search check (ChatGPT). Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key (paid tier) for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "perplexity_api_key" {
+  description = "Perplexity API key for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "deepseek_api_key" {
+  description = "DeepSeek API key for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "media_gemini_api_key" {
+  description = "Gemini API key for Google's Nano Banana picture models, from a Google Cloud project with billing on (on the free tier Google uses prompts to improve its products). Empty leaves pictures on Stability AI. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "media_higgsfield_api_key" {
+  description = "Higgsfield API key as '<key id>:<key secret>' for Kling 3.0 video in front of Luma Ray2. Empty leaves video on Luma. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
 }
 
 variable "api_desired_count" {

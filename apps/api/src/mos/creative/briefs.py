@@ -2,8 +2,9 @@
 
 A brief version is written from a calendar entry, or from an earlier version of the same
 entry's brief. Its objective, KPI, channel and format are the entry's; people write the
-topic, audience, key messages, the approved claims the content may use, the call to action,
-the due date and notes. Who may do what is decided here, in code (CLAUDE.md constraint 3):
+topic, audience, key messages, the approved claims the content may use, the inspirations
+it must cover (``mos.creative.inspirations``), the call to action, the due date and notes.
+Who may do what is decided here, in code (CLAUDE.md constraint 3):
 
 - ``creative.write`` writes drafts, edits them and sends them for review (draft →
   in_review), and may take a version back from review (in_review → draft).
@@ -33,7 +34,7 @@ from mos.audit import service as audit
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import claims, qa
+from mos.creative import claims, inspirations, own_work, qa
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -50,6 +51,7 @@ EDITABLE: Final = (
     "audience_segment_id",
     "key_messages",
     "claim_ids",
+    "inspiration_ids",
     "cta",
     "due_on",
     "notes",
@@ -181,6 +183,9 @@ async def _check(
             )
     if "claim_ids" in changed:
         await _check_claims(session, brief, entry, 422)
+    if "inspiration_ids" in changed:
+        brief.inspiration_ids = list(brief.inspiration_ids)
+        await inspirations.check(session, brief.brand_id, brief.inspiration_ids)
 
 
 async def _entry(session: AsyncSession, brand_id: UUID, entry_id: UUID) -> CalendarEntry:
@@ -233,6 +238,7 @@ async def create(
             "audience_segment_id": entry.audience_segment_id,
             "key_messages": [],
             "claim_ids": [],
+            "inspiration_ids": [],
             "cta": None,
             "due_on": None,
             "notes": entry.brief,
@@ -317,6 +323,7 @@ async def move(
     target: str,
     note: str | None,
     now: datetime,
+    self_approve: bool = False,
 ) -> ContentBrief:
     brief = await _locked(session, brand_id, brief_id)
     current = brief.status
@@ -334,15 +341,20 @@ async def move(
         brief.created_by_id,
         brief.submitted_by_id,
     }
+    own = False
     if target in {"approved", "rejected"}:
         if ctx.actor_type != "user":
             raise ProblemError(403, "person_required", "only a person can decide on a brief")
-        if involved:
-            raise ProblemError(
-                403,
-                "creator_cannot_approve",
-                "the person who wrote or submitted this version cannot decide on it",
-            )
+        # The writer does not decide, except a one-person team's self-approval (ADR-030).
+        own = await own_work.check(
+            session,
+            ctx,
+            brand_id,
+            own=involved,
+            target=target,
+            self_approve=self_approve,
+            refusal="the person who wrote or submitted this version cannot decide on it",
+        )
     if target == "rejected" and note is None:
         raise ProblemError(422, "note_required", "say why the brief is rejected")
     if target == "draft" and not involved and note is None:
@@ -398,7 +410,13 @@ async def move(
         EVENTS[target],
         "content_brief",
         brief.id,
-        {"brand_id": str(brand_id), "version": brief.version, "from": current, "note": note},
+        {
+            "brand_id": str(brand_id),
+            "version": brief.version,
+            "from": current,
+            "note": note,
+            **({"self_approved": True} if own else {}),
+        },
     )
     if target == "in_review":
         await qa.review(session, ctx, brand_id, "content_brief", brief.id)

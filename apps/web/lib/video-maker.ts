@@ -1,0 +1,216 @@
+import type { components } from "@mos/api-client";
+
+export type Storyboard = components["schemas"]["Storyboard"];
+export type VideoProject = components["schemas"]["VideoProjectOut"];
+export type VideoProjectSummary = components["schemas"]["VideoProjectSummaryOut"];
+export type Presenter = components["schemas"]["PresenterOut"];
+export type VideoOptions = components["schemas"]["VideoOptionsOut"];
+export type FormatId = VideoProject["formats"][number];
+type Hook = Storyboard["hook"];
+type Camera = NonNullable<Hook["camera"]>;
+type HookKind = Hook["kind"];
+type Pace = NonNullable<Storyboard["pace"]>;
+type Look = NonNullable<NonNullable<Storyboard["cues"]>["look"]>;
+type FontId = NonNullable<NonNullable<Storyboard["cues"]>["font"]>;
+
+/** Scene rows the plan form offers; empty rows are left out. */
+export const SCENE_ROWS = 6;
+
+export const FORMAT_LABEL: Record<FormatId, string> = {
+  shorts: "YouTube Shorts",
+  reel: "Instagram Reel",
+  post: "Instagram post",
+  square: "Square",
+};
+
+export const FORMAT_HINT: Record<FormatId, string> = {
+  shorts: "Tall, 1080 × 1920",
+  reel: "Tall, 1080 × 1920",
+  post: "Portrait, 1080 × 1350",
+  square: "Square, 1080 × 1080",
+};
+
+export const HOOK_LABEL: Record<HookKind, string> = {
+  question: "A question",
+  bold_claim: "A bold claim",
+  surprise: "A surprise",
+  pain_point: "A problem they know",
+  before_after: "Before and after",
+  curiosity: "Curiosity",
+  pattern_break: "Something unexpected",
+  number: "A striking number",
+};
+
+export const CAMERA_LABEL: Record<Camera, string> = {
+  static: "Still camera",
+  slow_push_in: "Slow push in",
+  pull_back: "Pull back",
+  pan: "Pan across",
+  orbit: "Circle around",
+  handheld: "Handheld",
+  top_down: "From above",
+};
+
+export const STATUS_LABEL: Record<VideoProject["status"], string> = {
+  draft: "Plan",
+  making: "Being made",
+  cutting: "Being cut to size",
+  ready: "Ready",
+  failed: "Did not finish",
+};
+
+export const STATUS_TONE: Record<VideoProject["status"], "neutral" | "info" | "success" | "danger"> = {
+  draft: "neutral",
+  making: "info",
+  cutting: "info",
+  ready: "success",
+  failed: "danger",
+};
+
+/** Where a finding points, in words ("hook", "scene:2", "ending", "plan"). */
+export function placeOf(where: string): string {
+  if (where === "hook") return "Hook";
+  if (where === "ending") return "Ending";
+  const scene = /^scene:(\d+)$/.exec(where);
+  if (scene) return `Scene ${scene[1]}`;
+  return "Whole video";
+}
+
+const get = (form: FormData, key: string): string => String(form.get(key) ?? "").trim();
+const on = (form: FormData, key: string): boolean => form.get(key) === "on";
+const seconds = (form: FormData, key: string, fallback: number): number => {
+  const n = Number(get(form, key));
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+const optional = (form: FormData, key: string): string | null => get(form, key) || null;
+
+function pick<T extends string>(value: string, allowed: readonly T[], fallback: T): T {
+  return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
+const HOOK_KINDS = Object.keys(HOOK_LABEL) as HookKind[];
+const CAMERAS = Object.keys(CAMERA_LABEL) as Camera[];
+const PACES: Pace[] = ["slow", "comfortable", "fast"];
+const LOOKS: Look[] = ["minimal", "clean", "bold"];
+const FONTS: FontId[] = ["elegant_serif", "editorial_serif", "clean_sans", "bold_display"];
+const PLACES = ["upper", "middle", "lower"] as const;
+export const FORMATS = Object.keys(FORMAT_LABEL) as FormatId[];
+
+/**
+ * The plan form's fields as a storyboard. Scene rows with no picture described are left
+ * out; the API checks everything else and says what to fix.
+ */
+export function storyboardFrom(form: FormData): Storyboard {
+  const scenes: Storyboard["scenes"] = [];
+  for (let i = 1; i <= SCENE_ROWS; i++) {
+    const visual = get(form, `scene${i}_visual`);
+    if (!visual) continue;
+    scenes.push({
+      visual,
+      on_screen: optional(form, `scene${i}_words`),
+      seconds: seconds(form, `scene${i}_seconds`, 3),
+      camera: pick(get(form, `scene${i}_camera`), CAMERAS, "static"),
+      text_place: pick(get(form, `scene${i}_place`), PLACES, "lower"),
+      presenter: on(form, `scene${i}_presenter`),
+      use_product_picture: on(form, `scene${i}_product`),
+      logo_in_scene: on(form, `scene${i}_logo`),
+    });
+  }
+  const palette = get(form, "palette")
+    .split(/[\s,]+/)
+    .filter((c) => /^#[0-9a-fA-F]{6}$/.test(c))
+    .slice(0, 4);
+  return {
+    idea: get(form, "idea"),
+    inception: get(form, "inception") === "direct" ? "direct" : "indirect",
+    feeling: get(form, "feeling"),
+    pace: pick(get(form, "pace"), PACES, "comfortable"),
+    cues: {
+      look: pick(get(form, "look"), LOOKS, "clean"),
+      font: pick(get(form, "font"), FONTS, "clean_sans"),
+      palette: palette.length ? palette : ["#FFFFFF"],
+      tonality: get(form, "tonality"),
+      music_mood: optional(form, "music_mood"),
+    },
+    hook: {
+      kind: pick(get(form, "hook_kind"), HOOK_KINDS, "question"),
+      on_screen: get(form, "hook_words"),
+      visual: get(form, "hook_visual"),
+      seconds: seconds(form, "hook_seconds", 3),
+      camera: pick(get(form, "hook_camera"), CAMERAS, "slow_push_in"),
+      text_place: "upper",
+      presenter: on(form, "hook_presenter"),
+      use_product_picture: on(form, "hook_product"),
+      logo_in_scene: on(form, "hook_logo"),
+    },
+    scenes,
+    ending: {
+      on_screen: get(form, "ending_words"),
+      seconds: seconds(form, "ending_seconds", 3),
+      visual: optional(form, "ending_visual"),
+      presenter: on(form, "ending_presenter"),
+      text_place: "middle",
+      use_product_picture: false,
+      logo_in_scene: false,
+      logo_reveal: !on(form, "ending_no_logo"),
+    },
+  };
+}
+
+/** The sizes ticked on the form, in a fixed order. */
+export function formatsFrom(form: FormData): FormatId[] {
+  const ticked = new Set(form.getAll("formats").map(String));
+  return FORMATS.filter((f) => ticked.has(f));
+}
+
+/** What the shots add up to, for the form's running total. */
+export function totalSeconds(board: Pick<Storyboard, "hook" | "scenes" | "ending">): number {
+  return board.hook.seconds + board.scenes.reduce((n, s) => n + s.seconds, 0) + board.ending.seconds;
+}
+
+/** A blank plan with a brand's starting look. */
+export function blankPlan(cues: VideoOptions["starting_cues"]): Storyboard {
+  return {
+    idea: "",
+    inception: "indirect",
+    feeling: "",
+    pace: "comfortable",
+    cues,
+    hook: {
+      kind: "question",
+      on_screen: "",
+      visual: "",
+      seconds: 3,
+      camera: "slow_push_in",
+      text_place: "upper",
+      presenter: false,
+      use_product_picture: false,
+      logo_in_scene: false,
+    },
+    scenes: [],
+    ending: {
+      on_screen: "",
+      seconds: 3,
+      text_place: "middle",
+      presenter: false,
+      use_product_picture: false,
+      logo_in_scene: false,
+      logo_reveal: true,
+    },
+  };
+}
+
+type Asset = components["schemas"]["AssetOut"];
+
+/** Checked, licensed files of one kind, as choices for a plan (product pictures, music). */
+export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
+  return assets
+    .filter(
+      (a) =>
+        a.kind === kind &&
+        a.status === "active" &&
+        a.current_version?.status === "stored" &&
+        (a.licence_state === "valid" || a.licence_state === "expiring"),
+    )
+    .map((a) => ({ versionId: a.current_version?.id ?? "", title: a.title }));
+}

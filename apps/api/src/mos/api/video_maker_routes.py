@@ -27,7 +27,7 @@ def _nanos(minor: int | None) -> int | None:
 # --- options ------------------------------------------------------------------------------
 
 
-class FormatOut(BaseModel):
+class VideoFormatOut(BaseModel):
     id: str
     label: str
     width: int
@@ -36,30 +36,30 @@ class FormatOut(BaseModel):
     max_seconds: int
 
 
-class ChoiceOut(BaseModel):
+class VideoChoiceOut(BaseModel):
     id: str
     label: str
 
 
-class PaceOut(ChoiceOut):
+class VideoPaceOut(VideoChoiceOut):
     words_per_second: float
     min_shot: float
     max_shot: float
 
 
-class LookOut(ChoiceOut):
+class VideoLookOut(VideoChoiceOut):
     max_words: int
 
 
-class FontOut(ChoiceOut):
+class VideoFontOut(VideoChoiceOut):
     serif: bool
 
 
-class OptionsOut(BaseModel):
-    formats: list[FormatOut]
-    paces: list[PaceOut]
-    looks: list[LookOut]
-    fonts: list[FontOut]
+class VideoOptionsOut(BaseModel):
+    formats: list[VideoFormatOut]
+    paces: list[VideoPaceOut]
+    looks: list[VideoLookOut]
+    fonts: list[VideoFontOut]
     hook_kinds: list[str]
     cameras: list[str]
     min_seconds: int
@@ -70,14 +70,14 @@ class OptionsOut(BaseModel):
     consent_text: str
 
 
-@router.get("/video-maker/options", response_model=OptionsOut)
-async def options(s: Read, maker: Maker) -> OptionsOut:
+@router.get("/video-maker/options", response_model=VideoOptionsOut)
+async def options(s: Read, maker: Maker) -> VideoOptionsOut:
     """What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves."""
     async with tenant_session(s.ctx, maker) as session:
         tier = await video_maker.brand_tier(session, s.brand_id)
-    return OptionsOut(
+    return VideoOptionsOut(
         formats=[
-            FormatOut(
+            VideoFormatOut(
                 id=k,
                 label=f.label,
                 width=f.width,
@@ -88,7 +88,7 @@ async def options(s: Read, maker: Maker) -> OptionsOut:
             for k, f in video_plan.FORMATS.items()
         ],
         paces=[
-            PaceOut(
+            VideoPaceOut(
                 id=k,
                 label=p.label,
                 words_per_second=p.words_per_second,
@@ -98,9 +98,12 @@ async def options(s: Read, maker: Maker) -> OptionsOut:
             for k, p in video_plan.PACES.items()
         ],
         looks=[
-            LookOut(id=k, label=v.label, max_words=v.max_words) for k, v in video_plan.LOOKS.items()
+            VideoLookOut(id=k, label=v.label, max_words=v.max_words)
+            for k, v in video_plan.LOOKS.items()
         ],
-        fonts=[FontOut(id=k, label=v.label, serif=v.serif) for k, v in video_plan.FONTS.items()],
+        fonts=[
+            VideoFontOut(id=k, label=v.label, serif=v.serif) for k, v in video_plan.FONTS.items()
+        ],
         hook_kinds=list(video_plan.HookKind.__args__),  # type: ignore[attr-defined]
         cameras=list(video_plan.CAMERA_WORDS),
         min_seconds=video_plan.MIN_SECONDS,
@@ -209,14 +212,14 @@ async def archive_presenter(presenter_id: UUID, s: Write, maker: Maker) -> Prese
 # --- projects -----------------------------------------------------------------------------
 
 
-class FindingOut(BaseModel):
+class VideoFindingOut(BaseModel):
     code: str
     severity: Literal["block", "advice"]
     message: str
     where: str
 
 
-class CutOut(BaseModel):
+class VideoCutOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     format: FormatId
@@ -227,7 +230,7 @@ class CutOut(BaseModel):
     finished_at: datetime | None
 
 
-class ProjectOut(BaseModel):
+class VideoProjectOut(BaseModel):
     id: UUID
     title: str
     status: Literal["draft", "making", "cutting", "ready", "failed"]
@@ -243,8 +246,8 @@ class ProjectOut(BaseModel):
     error_detail: str | None
     created_at: datetime
     made_at: datetime | None
-    cuts: list[CutOut]
-    findings: list[FindingOut]
+    cuts: list[VideoCutOut]
+    findings: list[VideoFindingOut]
     seconds: float = Field(description="What the shots add up to.")
     shots: int = Field(description="Shots that get a clip of their own.")
     estimate_nanos: int | None = Field(
@@ -254,7 +257,7 @@ class ProjectOut(BaseModel):
     currency: str | None
 
 
-class ProjectSummaryOut(BaseModel):
+class VideoProjectSummaryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     title: str
@@ -265,10 +268,10 @@ class ProjectSummaryOut(BaseModel):
     made_at: datetime | None
 
 
-async def _out(session: Any, media: Any, row: VideoProject) -> ProjectOut:
+async def _out(session: Any, media: Any, row: VideoProject) -> VideoProjectOut:
     found = await video_maker.review(session, media, row)
     every: list[VideoCut] = await video_maker.cuts(session, row.id)
-    return ProjectOut(
+    return VideoProjectOut(
         id=row.id,
         title=row.title,
         status=row.status,
@@ -284,9 +287,9 @@ async def _out(session: Any, media: Any, row: VideoProject) -> ProjectOut:
         error_detail=row.error_detail,
         created_at=row.created_at,
         made_at=row.made_at,
-        cuts=[CutOut.model_validate(c) for c in every],
+        cuts=[VideoCutOut.model_validate(c) for c in every],
         findings=[
-            FindingOut(code=f.code, severity=f.severity, message=f.message, where=f.where)
+            VideoFindingOut(code=f.code, severity=f.severity, message=f.message, where=f.where)
             for f in found.findings
         ],
         seconds=found.seconds,
@@ -296,7 +299,7 @@ async def _out(session: Any, media: Any, row: VideoProject) -> ProjectOut:
     )
 
 
-class ProjectIn(BaseModel):
+class VideoProjectIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(min_length=1, max_length=200)
     target_seconds: int = Field(ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS)
@@ -307,7 +310,7 @@ class ProjectIn(BaseModel):
     music_version_id: UUID | None = None
 
 
-class ProjectPatch(BaseModel):
+class VideoProjectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str | None = Field(default=None, min_length=1, max_length=200)
     target_seconds: int | None = Field(
@@ -320,19 +323,19 @@ class ProjectPatch(BaseModel):
     music_version_id: UUID | None = None
 
 
-class MakeIn(BaseModel):
+class VideoMakeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     max_cost_minor: int | None = Field(
         default=None, gt=0, description="The most any one clip may cost, in US cents."
     )
 
 
-class SizesIn(BaseModel):
+class VideoSizesIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     formats: list[FormatId] = Field(min_length=1, max_length=4)
 
 
-@router.get("/video-projects", response_model=list[ProjectSummaryOut])
+@router.get("/video-projects", response_model=list[VideoProjectSummaryOut])
 async def list_projects(
     s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=video_maker.MAX_LIST)] = 50
 ) -> list[VideoProject]:
@@ -341,8 +344,10 @@ async def list_projects(
         return await video_maker.list_projects(session, s.brand_id, limit=limit)
 
 
-@router.post("/video-projects", response_model=ProjectOut, status_code=201)
-async def create_project(body: ProjectIn, s: Write, maker: Maker, media: Media) -> ProjectOut:
+@router.post("/video-projects", response_model=VideoProjectOut, status_code=201)
+async def create_project(
+    body: VideoProjectIn, s: Write, maker: Maker, media: Media
+) -> VideoProjectOut:
     """A planned video, with its checks (``findings``) and expected cost. 422
     ``photo_unusable`` (product picture), ``music_unusable``, ``music_unlicensed``; 409
     ``presenter_archived``."""
@@ -356,17 +361,17 @@ async def create_project(body: ProjectIn, s: Write, maker: Maker, media: Media) 
         return await _out(session, media, row)
 
 
-@router.get("/video-projects/{project_id}", response_model=ProjectOut)
-async def get_project(project_id: UUID, s: Read, maker: Maker, media: Media) -> ProjectOut:
+@router.get("/video-projects/{project_id}", response_model=VideoProjectOut)
+async def get_project(project_id: UUID, s: Read, maker: Maker, media: Media) -> VideoProjectOut:
     async with tenant_session(s.ctx, maker) as session:
         row = await video_maker.get_project(session, s.brand_id, project_id)
         return await _out(session, media, row)
 
 
-@router.patch("/video-projects/{project_id}", response_model=ProjectOut)
+@router.patch("/video-projects/{project_id}", response_model=VideoProjectOut)
 async def change_project(
-    project_id: UUID, body: ProjectPatch, s: Write, maker: Maker, media: Media
-) -> ProjectOut:
+    project_id: UUID, body: VideoProjectPatch, s: Write, maker: Maker, media: Media
+) -> VideoProjectOut:
     """Changes the plan or its settings; 409 ``being_made`` while it is made. Send a field
     as null to clear the person, product picture or music."""
     changes = {k: getattr(body, k) for k in body.model_fields_set}
@@ -375,10 +380,10 @@ async def change_project(
         return await _out(session, media, row)
 
 
-@router.post("/video-projects/{project_id}/make", response_model=ProjectOut, status_code=202)
+@router.post("/video-projects/{project_id}/make", response_model=VideoProjectOut, status_code=202)
 async def make_project(
-    project_id: UUID, body: MakeIn, s: Write, maker: Maker, media: Media
-) -> ProjectOut:
+    project_id: UUID, body: VideoMakeIn, s: Write, maker: Maker, media: Media
+) -> VideoProjectOut:
     """Makes the video in every planned size (202). 422 ``plan_not_ready`` with the codes
     of the blocking findings; 503 ``no_video_provider``; 409 ``presenter_archived``."""
     async with tenant_session(s.ctx, maker) as session:
@@ -389,10 +394,10 @@ async def make_project(
         return await _out(session, media, row)
 
 
-@router.post("/video-projects/{project_id}/sizes", response_model=ProjectOut, status_code=202)
+@router.post("/video-projects/{project_id}/sizes", response_model=VideoProjectOut, status_code=202)
 async def add_sizes(
-    project_id: UUID, body: SizesIn, s: Write, maker: Maker, media: Media
-) -> ProjectOut:
+    project_id: UUID, body: VideoSizesIn, s: Write, maker: Maker, media: Media
+) -> VideoProjectOut:
     """Adds sizes; a made video is cut to them from the clips already made, at no cost."""
     async with tenant_session(s.ctx, maker) as session:
         row = await video_maker.add_formats(

@@ -86,6 +86,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "festivals", label: "Festivals & seasons", group: "plan", aliases: ["holidays", "festival planner", "travel seasons", "sales dates"] },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
+  {
+    segment: "videos",
+    label: "Video maker",
+    group: "create",
+    aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
+  },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },

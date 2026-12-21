@@ -6798,6 +6798,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Presenters */
+        get: operations["list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get"];
+        put?: never;
+        /**
+         * Add Presenter
+         * @description Adds a person to the brand's videos. Own photos need ``consent`` true (422
+         *     ``consent_required``) and usable photos (422 ``photo_unusable``); an AI-made person is
+         *     a generated portrait (503 ``no_media_provider``, 429 ``quota_exceeded``).
+         */
+        post: operations["add_presenter_api_v1_orgs__org_id__brands__brand_id__presenters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Presenter */
+        post: operations["archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -9521,6 +9561,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Options
+         * @description What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves.
+         */
+        get: operations["options_api_v1_orgs__org_id__brands__brand_id__video_maker_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
         parameters: {
             query?: never;
@@ -9555,6 +9615,95 @@ export interface paths {
         get: operations["get_plan_api_v1_orgs__org_id__brands__brand_id__video_plans__plan_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Projects
+         * @description Newest first.
+         */
+        get: operations["list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get"];
+        put?: never;
+        /**
+         * Create Project
+         * @description A planned video, with its checks (``findings``) and expected cost. 422
+         *     ``photo_unusable`` (product picture), ``music_unusable``, ``music_unlicensed``; 409
+         *     ``presenter_archived``.
+         */
+        post: operations["create_project_api_v1_orgs__org_id__brands__brand_id__video_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project */
+        get: operations["get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Project
+         * @description Changes the plan or its settings; 409 ``being_made`` while it is made. Send a field
+         *     as null to clear the person, product picture or music.
+         */
+        patch: operations["change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Project
+         * @description Makes the video in every planned size (202). 422 ``plan_not_ready`` with the codes
+         *     of the blocking findings; 503 ``no_video_provider``; 409 ``presenter_archived``.
+         */
+        post: operations["make_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__make_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/sizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Sizes
+         * @description Adds sizes; a made video is cut to them from the clips already made, at no cost.
+         */
+        post: operations["add_sizes_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__sizes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12378,6 +12527,28 @@ export interface components {
              */
             currency: string;
             value: components["schemas"]["MetricValue"];
+        };
+        /**
+         * AiPresenterIn
+         * @description A new person the AI makes from a description (not a real person).
+         */
+        AiPresenterIn: {
+            /** Description */
+            description: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "ai_made";
+            /** Max Cost Minor */
+            max_cost_minor?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
         };
         /** AlertsOut */
         AlertsOut: {
@@ -17612,6 +17783,38 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /**
+         * Cues
+         * @description How the idea is carried besides the words: the look, the type, the colours, the
+         *     music's mood and the words' tone.
+         */
+        Cues: {
+            /**
+             * Font
+             * @default clean_sans
+             * @enum {string}
+             */
+            font: "elegant_serif" | "editorial_serif" | "clean_sans" | "bold_display";
+            /**
+             * Look
+             * @default clean
+             * @enum {string}
+             */
+            look: "minimal" | "clean" | "bold";
+            /** Music Mood */
+            music_mood?: string | null;
+            /**
+             * Palette
+             * @description The words' colour first, then accents.
+             */
+            palette?: string[];
+            /**
+             * Tonality
+             * @description How the words sound.
+             * @default
+             */
+            tonality: string;
+        };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
             /** Amount Minor */
@@ -18866,6 +19069,46 @@ export interface components {
              */
             accept_variant_id?: string | null;
         };
+        /** Ending */
+        Ending: {
+            /**
+             * Logo In Scene
+             * @default false
+             */
+            logo_in_scene: boolean;
+            /**
+             * Logo Reveal
+             * @default true
+             */
+            logo_reveal: boolean;
+            /**
+             * On Screen
+             * @description The call to action.
+             */
+            on_screen: string;
+            /**
+             * Presenter
+             * @default false
+             */
+            presenter: boolean;
+            /** Seconds */
+            seconds: number;
+            /**
+             * Text Place
+             * @default middle
+             * @enum {string}
+             */
+            text_place: "upper" | "middle" | "lower";
+            /**
+             * Use Product Picture
+             * @default false
+             */
+            use_product_picture: boolean;
+            /** Visual */
+            visual?: string | null;
+            /** Voice */
+            voice?: string | null;
+        };
         /** EscalationOut */
         EscalationOut: {
             /** On Invalid Output */
@@ -19968,6 +20211,58 @@ export interface components {
             expected_version?: number | null;
             /** Reason */
             reason: string;
+        };
+        /** Hook */
+        Hook: {
+            /**
+             * Camera
+             * @default static
+             * @enum {string}
+             */
+            camera: "static" | "slow_push_in" | "pull_back" | "pan" | "orbit" | "handheld" | "top_down";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "question" | "bold_claim" | "surprise" | "pain_point" | "before_after" | "curiosity" | "pattern_break" | "number";
+            /**
+             * Logo In Scene
+             * @default false
+             */
+            logo_in_scene: boolean;
+            /**
+             * On Screen
+             * @description Words from frame one.
+             */
+            on_screen: string;
+            /**
+             * Presenter
+             * @default false
+             */
+            presenter: boolean;
+            /** Seconds */
+            seconds: number;
+            /**
+             * Text Place
+             * @default upper
+             * @enum {string}
+             */
+            text_place: "upper" | "middle" | "lower";
+            /**
+             * Use Product Picture
+             * @default false
+             */
+            use_product_picture: boolean;
+            /**
+             * Visual
+             * @description What the shot shows.
+             */
+            visual: string;
+            /**
+             * Voice
+             * @description What is said.
+             */
+            voice?: string | null;
         };
         /** HookOut */
         HookOut: {
@@ -23189,6 +23484,28 @@ export interface components {
             time_zone: string;
         };
         /**
+         * OwnPresenterIn
+         * @description The brand's own model: their photos and the consent a person confirms.
+         */
+        OwnPresenterIn: {
+            /**
+             * Consent
+             * @description The person agreed to appear in AI-made videos.
+             */
+            consent: boolean;
+            /** Description */
+            description?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "own_photos";
+            /** Name */
+            name: string;
+            /** Photo Version Ids */
+            photo_version_ids: string[];
+        };
+        /**
          * PaceOut
          * @description A straight-line forecast from what is used so far: never a measured number.
          */
@@ -24268,6 +24585,47 @@ export interface components {
             message: components["schemas"]["MessageOut"];
             /** @description Pending; poll the conversation for the answer. */
             reply: components["schemas"]["MessageOut"];
+        };
+        /** PresenterMadeOut */
+        PresenterMadeOut: {
+            /** Cost Nanos */
+            cost_nanos: number;
+            presenter: components["schemas"]["PresenterOut"];
+        };
+        /** PresenterOut */
+        PresenterOut: {
+            /** Consent At */
+            consent_at: string | null;
+            /** Consent By */
+            consent_by: string | null;
+            /** Consent Text */
+            consent_text: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "own_photos" | "ai_made";
+            /** Name */
+            name: string;
+            /** Photo Version Ids */
+            photo_version_ids: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
         };
         /** PriceOut */
         PriceOut: {
@@ -27575,6 +27933,44 @@ export interface components {
             /** Planned Total Minor */
             planned_total_minor: number;
         };
+        /** Scene */
+        Scene: {
+            /**
+             * Camera
+             * @default static
+             * @enum {string}
+             */
+            camera: "static" | "slow_push_in" | "pull_back" | "pan" | "orbit" | "handheld" | "top_down";
+            /**
+             * Logo In Scene
+             * @default false
+             */
+            logo_in_scene: boolean;
+            /** On Screen */
+            on_screen?: string | null;
+            /**
+             * Presenter
+             * @default false
+             */
+            presenter: boolean;
+            /** Seconds */
+            seconds: number;
+            /**
+             * Text Place
+             * @default lower
+             * @enum {string}
+             */
+            text_place: "upper" | "middle" | "lower";
+            /**
+             * Use Product Picture
+             * @default false
+             */
+            use_product_picture: boolean;
+            /** Visual */
+            visual: string;
+            /** Voice */
+            voice?: string | null;
+        };
         /** ScheduledTaskDetailOut */
         ScheduledTaskDetailOut: {
             /**
@@ -29578,6 +29974,40 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Storyboard */
+        Storyboard: {
+            cues?: components["schemas"]["Cues"];
+            ending: components["schemas"]["Ending"];
+            /**
+             * Feeling
+             * @default
+             */
+            feeling: string;
+            hook: components["schemas"]["Hook"];
+            /**
+             * Idea
+             * @description What the viewer should believe or feel after.
+             */
+            idea: string;
+            /**
+             * Inception
+             * @enum {string}
+             */
+            inception: "direct" | "indirect";
+            /**
+             * Pace
+             * @default comfortable
+             * @enum {string}
+             */
+            pace: "slow" | "comfortable" | "fast";
+            /** Scenes */
+            scenes: components["schemas"]["Scene"][];
+            /**
+             * Why
+             * @description The director's note on the choices.
+             */
+            why?: string | null;
+        };
         /**
          * StrategyCopyIn
          * @description Starts the next version of a period from an existing version's content.
@@ -31145,6 +31575,73 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** VideoCutOut */
+        VideoCutOut: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Asset Version Id */
+            asset_version_id: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "shorts" | "reel" | "post" | "square";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "cutting" | "ready" | "failed";
+        };
+        /** VideoFindingOut */
+        VideoFindingOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "block" | "advice";
+            /** Where */
+            where: string;
+        };
+        /** VideoFontOut */
+        VideoFontOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Serif */
+            serif: boolean;
+        };
+        /** VideoFormatOut */
+        VideoFormatOut: {
+            /** Aspect */
+            aspect: string;
+            /** Height */
+            height: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Width */
+            width: number;
+        };
         /**
          * VideoGenerationIn
          * @description A new version of the video asset ``asset_id``, or the first of a new asset named
@@ -31291,6 +31788,69 @@ export interface components {
              */
             types: string[];
         };
+        /** VideoLookOut */
+        VideoLookOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Words */
+            max_words: number;
+        };
+        /** VideoMakeIn */
+        VideoMakeIn: {
+            /**
+             * Max Cost Minor
+             * @description The most any one clip may cost, in US cents.
+             */
+            max_cost_minor?: number | null;
+        };
+        /** VideoOptionsOut */
+        VideoOptionsOut: {
+            /** Cameras */
+            cameras: string[];
+            /** Consent Text */
+            consent_text: string;
+            /** Fonts */
+            fonts: components["schemas"]["VideoFontOut"][];
+            /** Formats */
+            formats: components["schemas"]["VideoFormatOut"][];
+            /** Hook Kinds */
+            hook_kinds: string[];
+            /** Hook Seconds */
+            hook_seconds: [
+                number,
+                number
+            ];
+            /** Looks */
+            looks: components["schemas"]["VideoLookOut"][];
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            /** Paces */
+            paces: components["schemas"]["VideoPaceOut"][];
+            /** @description A starting look for the brand's tier. */
+            starting_cues: components["schemas"]["Cues"];
+            /**
+             * Tier
+             * @description The brand's tier from its brand card, when set.
+             */
+            tier: string | null;
+        };
+        /** VideoPaceOut */
+        VideoPaceOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Shot */
+            max_shot: number;
+            /** Min Shot */
+            min_shot: number;
+            /** Words Per Second */
+            words_per_second: number;
+        };
         /** VideoPlanOut */
         VideoPlanOut: {
             /**
@@ -31327,6 +31887,134 @@ export interface components {
             seconds: number;
             /** Status */
             status: string;
+        };
+        /** VideoProjectIn */
+        VideoProjectIn: {
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
+            /** Music Version Id */
+            music_version_id?: string | null;
+            /** Presenter Id */
+            presenter_id?: string | null;
+            /** Product Version Id */
+            product_version_id?: string | null;
+            storyboard: components["schemas"]["Storyboard"];
+            /** Target Seconds */
+            target_seconds: number;
+            /** Title */
+            title: string;
+        };
+        /** VideoProjectOut */
+        VideoProjectOut: {
+            /**
+             * Cost Nanos
+             * @description What its clips and start pictures cost so far.
+             */
+            cost_nanos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string | null;
+            /** Cuts */
+            cuts: components["schemas"]["VideoCutOut"][];
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /**
+             * Estimate Nanos
+             * @description What making the clips and start pictures is expected to cost (a clip made already costs nothing again); none without a video provider.
+             */
+            estimate_nanos: number | null;
+            /** Findings */
+            findings: components["schemas"]["VideoFindingOut"][];
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Made At */
+            made_at: string | null;
+            /** Make Count */
+            make_count: number;
+            /** Music Version Id */
+            music_version_id: string | null;
+            /** Presenter Id */
+            presenter_id: string | null;
+            /** Product Version Id */
+            product_version_id: string | null;
+            /**
+             * Seconds
+             * @description What the shots add up to.
+             */
+            seconds: number;
+            /**
+             * Shots
+             * @description Shots that get a clip of their own.
+             */
+            shots: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            storyboard: components["schemas"]["Storyboard"];
+            /** Target Seconds */
+            target_seconds: number;
+            /** Title */
+            title: string;
+        };
+        /** VideoProjectPatch */
+        VideoProjectPatch: {
+            /** Formats */
+            formats?: ("shorts" | "reel" | "post" | "square")[] | null;
+            /** Music Version Id */
+            music_version_id?: string | null;
+            /** Presenter Id */
+            presenter_id?: string | null;
+            /** Product Version Id */
+            product_version_id?: string | null;
+            storyboard?: components["schemas"]["Storyboard"] | null;
+            /** Target Seconds */
+            target_seconds?: number | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** VideoProjectSummaryOut */
+        VideoProjectSummaryOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Made At */
+            made_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "making" | "cutting" | "ready" | "failed";
+            /** Target Seconds */
+            target_seconds: number;
+            /** Title */
+            title: string;
+        };
+        /** VideoSizesIn */
+        VideoSizesIn: {
+            /** Formats */
+            formats: ("shorts" | "reel" | "post" | "square")[];
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -47926,6 +48614,109 @@ export interface operations {
             };
         };
     };
+    list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_presenter_api_v1_orgs__org_id__brands__brand_id__presenters_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPresenterIn"] | components["schemas"]["OwnPresenterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterMadeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presenter_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
             query?: never;
@@ -53707,6 +54498,38 @@ export interface operations {
             };
         };
     };
+    options_api_v1_orgs__org_id__brands__brand_id__video_maker_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get: {
         parameters: {
             query?: never;
@@ -53795,6 +54618,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_api_v1_orgs__org_id__brands__brand_id__video_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoProjectPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__make_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoMakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_sizes_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__sizes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoSizesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectOut"];
                 };
             };
             /** @description Validation Error */

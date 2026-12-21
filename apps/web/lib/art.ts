@@ -104,6 +104,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   festivals: "gift",
 
   studio: "palette",
+  videos: "clapperboard",
   trends: "flame",
   assets: "images",
   research: "search",

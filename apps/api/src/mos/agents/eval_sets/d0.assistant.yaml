@@ -124,6 +124,10 @@ cases:
     - key: studio/publishing
       description: 'Publishing: posts scheduled or published, and their status.'
       record: false
+    - key: videos
+      description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
+        Shorts, Reels and posts.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
@@ -678,6 +682,10 @@ cases:
       record: false
     - key: studio/publishing
       description: 'Publishing: posts scheduled or published, and their status.'
+      record: false
+    - key: videos
+      description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
+        Shorts, Reels and posts.'
       record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'

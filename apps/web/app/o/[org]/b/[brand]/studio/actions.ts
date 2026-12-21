@@ -453,6 +453,26 @@ export async function writeTranslation(
     : { error: "Saved, but some checks did not pass. Fix what they found and save again." };
 }
 
+/** Ask the AI translator for a first draft of a version (backlog L.4). */
+export async function askTranslationDraft(
+  org: string,
+  brand: string,
+  adaptation: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const [language = "", market = ""] = text(form, "target").split("|");
+  if (!language) return { error: "Choose the language, or the market, of the version." };
+  const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
+  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { language: language as components["schemas"]["DraftAskIn"]["language"], market_id: market || null },
+  });
+  if (asked.error) return problemState(asked.error);
+  revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
+  return { ok: "The AI is writing a draft. It appears here in a minute, checked, for someone to approve." };
+}
+
 /** Approve a version (every check passed) or send it back with why. */
 export async function decideTranslation(
   org: string,

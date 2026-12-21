@@ -17857,6 +17857,47 @@
         "title": "DownloadOut",
         "type": "object"
       },
+      "DraftAskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN",
+              "or-IN",
+              "as-IN",
+              "ur-IN"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "title": "DraftAskIn",
+        "type": "object"
+      },
       "DraftNoteIn": {
         "additionalProperties": false,
         "properties": {
@@ -48479,10 +48520,29 @@
             "title": "Adaptation Id",
             "type": "string"
           },
+          "author_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Execution Id"
+          },
           "author_user_id": {
-            "format": "uuid",
-            "title": "Author User Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author User Id"
           },
           "checks": {
             "additionalProperties": true,
@@ -48579,12 +48639,139 @@
           "checks",
           "data_realm",
           "author_user_id",
+          "author_execution_id",
           "decided_by",
           "decided_at",
           "decision_note",
           "created_at"
         ],
         "title": "TranslationOut",
+        "type": "object"
+      },
+      "TranslationRunOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "result_translation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Translation Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "language",
+          "market_id",
+          "status",
+          "requested_by",
+          "result_translation_id",
+          "notes",
+          "reason",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "TranslationRunOut",
+        "type": "object"
+      },
+      "TranslationRunsOut": {
+        "properties": {
+          "ai_can_draft": {
+            "title": "Ai Can Draft",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_can_draft",
+          "runs"
+        ],
+        "title": "TranslationRunsOut",
         "type": "object"
       },
       "TrendOpportunityIn": {
@@ -60032,6 +60219,152 @@
         "summary": "Move Adaptation",
         "tags": [
           "adaptations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translation-drafts": {
+      "get": {
+        "description": "The asks on an adaptation, newest first.",
+        "operationId": "list_translation_drafts_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationRunsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Translation Drafts",
+        "tags": [
+          "languages"
+        ]
+      },
+      "post": {
+        "description": "Asks the AI to draft a version in one language, or for a market. Its text becomes a\nversion checked like any other, and a person approves it. 409 ``translator_unavailable``,\n``draft_in_progress`` and the errors of writing a version.",
+        "operationId": "ask_translation_draft_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translation_drafts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftAskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Translation Draft",
+        "tags": [
+          "languages"
         ]
       }
     },

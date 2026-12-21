@@ -6,8 +6,8 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
+from mos.core import prices
 from mos.creative import formats
-from mos.languages import prices
 from mos.languages.service import check
 from tests.conftest import DbHandles
 from tests.helpers import make_client

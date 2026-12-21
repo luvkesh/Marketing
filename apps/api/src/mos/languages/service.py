@@ -12,7 +12,7 @@ evaluated). Every version is checked in code when written (``CHECKS_VERSION``):
 - ``figures_kept@1``: every number in the original (prices, percentages, dates) appears in
   the version in the same digits, so a claim's figures cannot change in translation;
 - ``prices_set@1`` (a version for a market, backlog L.3): each price in the original
-  (``mos.languages.prices``) has one in the version, every one in the market's currency;
+  (``mos.core.prices``) has one in the version, every one in the market's currency;
   when that currency is not the original's, the prices are left out of ``figures_kept``
   (their amounts are the person's to write) and every other figure is still kept.
 
@@ -32,11 +32,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.catalog.models import Market
+from mos.core import prices
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import formats
 from mos.creative.models import ChannelAdaptation
-from mos.languages import prices
 from mos.languages.models import LANGUAGES, MAX_TERMS, BrandLanguage, ContentTranslation
 
 CHECKS_VERSION: Final = 2
@@ -222,42 +222,62 @@ async def _adaptation(
     return row
 
 
-async def create(
+async def target_of(
     session: AsyncSession,
-    ctx: OrgContext,
     brand_id: UUID,
     adaptation_id: UUID,
-    body: TranslationIn,
-) -> ContentTranslation:
-    if ctx.user_id is None:
-        raise ProblemError(403, "forbidden", "a person writes a language version")
+    language: str,
+    market_id: UUID | None,
+) -> tuple[ChannelAdaptation, BrandLanguage, Market | None]:
+    """What a version would be written for: an approved adaptation, in one of the brand's
+    languages (not its main one, unless for a market), for one of its markets in one of the
+    market's languages."""
     adaptation = await _adaptation(session, brand_id, adaptation_id)
     if adaptation.status != "approved":
         raise ProblemError(
             409, "adaptation_not_approved", "only approved content gets language versions"
         )
     settings = await languages_of(session, brand_id)
-    if settings is None or body.language not in settings.languages:
+    if settings is None or language not in settings.languages:
         raise ProblemError(
-            422, "language_not_used", f"{body.language} is not one of the brand's languages"
+            422, "language_not_used", f"{language} is not one of the brand's languages"
         )
     target = None
-    if body.market_id is not None:
-        target = await session.get(Market, body.market_id)
+    if market_id is not None:
+        target = await session.get(Market, market_id)
         if target is None or target.brand_id != brand_id:
             raise not_found("market")
         if target.status == "exited":
             raise ProblemError(409, "market_exited", "the business no longer sells there")
-        if body.language not in target.languages:
+        if language not in target.languages:
             raise ProblemError(
                 422,
                 "market_language",
-                f"{body.language} is not one of the market's languages: add it to the market",
+                f"{language} is not one of the market's languages: add it to the market",
             )
-    elif body.language == settings.main_language:
+    elif language == settings.main_language:
         raise ProblemError(
             422, "main_language", "the original is already in the brand's main language"
         )
+    return adaptation, settings, target
+
+
+async def create(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    adaptation_id: UUID,
+    body: TranslationIn,
+    *,
+    drafted_by: UUID | None = None,
+) -> ContentTranslation:
+    """A new version, written by the person in ``ctx`` or, with ``drafted_by``, drafted by
+    that translator run (backlog L.4): any person who may approve then decides it."""
+    if drafted_by is None and ctx.user_id is None:
+        raise ProblemError(403, "forbidden", "a person writes a language version")
+    adaptation, settings, target = await target_of(
+        session, brand_id, adaptation_id, body.language, body.market_id
+    )
     await session.execute(
         select(func.pg_advisory_xact_lock(func.hashtextextended(f"tr:{adaptation.id}", 0)))
     )
@@ -293,7 +313,8 @@ async def create(
             target.currency if target else None,
         ),
         data_realm=adaptation.data_realm,
-        author_user_id=ctx.user_id,
+        author_user_id=None if drafted_by else ctx.user_id,
+        author_execution_id=drafted_by,
     )
     session.add(row)
     await session.flush()
@@ -309,6 +330,7 @@ async def create(
             "market_id": str(row.market_id) if row.market_id else None,
             "version": row.version,
             "passed": row.checks["passed"],
+            "drafted_by": str(drafted_by) if drafted_by else None,
         },
     )
     await session.refresh(row)

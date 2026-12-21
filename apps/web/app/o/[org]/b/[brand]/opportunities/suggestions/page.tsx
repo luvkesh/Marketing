@@ -50,7 +50,7 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
         description="Ideas from your AI analyst, each resting on your research. You choose which to keep. Scoring is done by fixed rules, never by the AI."
       />
       {working ? <PollRefresh seconds={5} /> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="requests" className="flex min-w-0 flex-col gap-3">
           <h2 id="requests" className="font-medium">
             Requests

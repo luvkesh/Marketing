@@ -143,8 +143,13 @@ def _plural(n: int, one: str, many: str) -> str:
     return f"1 {one}" if n == 1 else f"{n} {many}"
 
 
-def _slots(s: Schedule, first_day: date) -> list[tuple[datetime, str | None]]:
-    """Every wall-clock time the schedule asks for (past ones too), at most MAX_POSTS + 1."""
+def _slots(
+    s: Schedule, first_day: date, now_local: datetime | None = None
+) -> list[tuple[datetime, str | None]]:
+    """Every wall-clock time the schedule asks for, at most MAX_POSTS + 1. Dates and events
+    keep their past ones (named as left out). A repeating schedule skips times already past
+    without counting them, so "3 posts, from today" at a time today has passed is still
+    3 posts, starting tomorrow."""
     cap = MAX_POSTS + 1
     if s.kind == "dates":
         on_days: list[tuple[datetime, str | None]] = [
@@ -172,13 +177,16 @@ def _slots(s: Schedule, first_day: date) -> list[tuple[datetime, str | None]]:
         week_start = first_day - timedelta(days=first_day.weekday())
         while day <= last and len(out) < count:
             in_turn = ((day - timedelta(days=day.weekday())) - week_start).days // 7 % s.every == 0
-            if day.weekday() in days and in_turn:
-                out.append((datetime.combine(day, s.post_time), None))
+            at = datetime.combine(day, s.post_time)
+            if day.weekday() in days and in_turn and (now_local is None or at > now_local):
+                out.append((at, None))
             day += timedelta(days=1)
         return out
     step = timedelta(days=1 if s.kind == "daily" else s.every)
     while day <= last and len(out) < count:
-        out.append((datetime.combine(day, s.post_time), None))
+        at = datetime.combine(day, s.post_time)
+        if now_local is None or at > now_local:
+            out.append((at, None))
         day += step
     return out
 
@@ -276,7 +284,7 @@ def plan_part(part: Part, name: str, first_day: date, now_local: datetime) -> Pa
         raise ProblemError(
             422, "events_needed", "a post before each event needs the list of events"
         )
-    slots = _slots(part.schedule, first_day)
+    slots = _slots(part.schedule, first_day, now_local)
     left_out: list[str] = []
     if len(slots) > MAX_POSTS:
         slots = slots[:MAX_POSTS]

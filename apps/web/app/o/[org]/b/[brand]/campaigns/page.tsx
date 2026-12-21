@@ -23,7 +23,8 @@ import {
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
-import { type Series, scheduleLabel, STORY_LABEL } from "@/lib/post-series";
+import { can, roleIn } from "@/lib/roles";
+import { type Series, seriesLine } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
 import { type ActionPanel, CampaignActions } from "./campaign-actions";
@@ -56,7 +57,7 @@ export default async function Campaigns({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/campaigns`);
-  const [shown, all, objectives, kpis, strategies] = await Promise.all([
+  const [shown, all, objectives, kpis, strategies, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", {
         params: { path, query: { status: VIEW_STATUSES[current] } },
@@ -68,7 +69,10 @@ export default async function Campaigns({
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // Viewers, approvers and analysts read campaigns; only people who plan change them.
+  const canPlan = can(roleIn(me, org), "planning.write");
   // Each open campaign's post series (campaign creator), for the line on its tile.
   const seriesOf = new Map<string, Series[]>(
     await Promise.all(
@@ -147,11 +151,13 @@ export default async function Campaigns({
             </Card>
           ) : null}
           {shown.map((c) => (
-            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} series={seriesOf.get(c.id) ?? []} />
+            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} series={seriesOf.get(c.id) ?? []} canPlan={canPlan} />
           ))}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {canPlan ? (
+            <>
           <section className="camp-new" aria-labelledby="campaign-creator">
             <div className="camp-new-head">
               <Art name="calendar" size={44} />
@@ -181,6 +187,10 @@ export default async function Campaigns({
               <CampaignFields idPrefix="new" choices={choices} />
             </ActionForm>
           </section>
+            </>
+          ) : (
+            <p className="text-[13px] text-fg-muted">You can read campaigns. People who plan campaigns add and change them.</p>
+          )}
         </div>
       </div>
     </>
@@ -323,6 +333,7 @@ function CampaignCard({
   choices,
   today,
   series,
+  canPlan,
 }: {
   c: Campaign;
   org: string;
@@ -331,6 +342,7 @@ function CampaignCard({
   choices: Choices;
   today: string;
   series: Series[];
+  canPlan: boolean;
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
@@ -457,11 +469,12 @@ function CampaignCard({
             {series.map((x) => (
               <li key={x.id} className="camp-chip">
                 <CalendarPlus aria-hidden />
-                {x.name}: {STORY_LABEL[x.story].toLowerCase()}, {scheduleLabel(x)}
+                {seriesLine(x)}
               </li>
             ))}
           </ul>
         ) : null}
+        {canPlan ? (
         <CampaignActions panels={panels}>
           {isOpen(c) ? (
             <Link href={`/o/${org}/b/${brand}/campaigns/creator?campaign=${c.id}`} className="camp-pill">
@@ -480,6 +493,7 @@ function CampaignCard({
               />
             ))}
         </CampaignActions>
+        ) : null}
       </div>
     </article>
   );

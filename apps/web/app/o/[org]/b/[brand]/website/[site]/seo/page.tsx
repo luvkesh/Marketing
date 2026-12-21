@@ -51,7 +51,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
         description="Better titles and descriptions for Google, suggested from your site's health check, search data and page speed. Nothing changes until a person accepts one, and it is then reviewed and published like any other change."
       />
       {working ? <PollRefresh seconds={5} /> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="requests" className="flex min-w-0 flex-col gap-3">
           <h2 id="requests" className="font-medium">
             Requests

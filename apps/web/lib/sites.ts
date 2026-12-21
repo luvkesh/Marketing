@@ -81,6 +81,13 @@ export function zoneText(zone: Pick<Zone, "kind" | "pattern" | "source">): strin
   return `${what} (${SOURCE_LABEL[zone.source]})`;
 }
 
+/** Why a page is protected, as sentences: "Cart pages hold orders in progress. It covers every
+ * page under /cart (always protected)." (not the reason with a bracket inside a bracket). */
+export function zoneWhy(zone: Pick<Zone, "kind" | "pattern" | "source" | "reason">): string {
+  const reason = zone.reason.trim();
+  return `${reason}${/[.!?]$/.test(reason) ? "" : "."} It covers ${zoneText(zone)}.`;
+}
+
 /** What each check of a change looks at, in words (the API's keys are `html_allowed` and so on). */
 export const CHECK_LABEL: Record<string, string> = {
   html_allowed: "Only allowed HTML",

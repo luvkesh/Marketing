@@ -25,6 +25,7 @@ import {
   placeLabel,
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
+import { can, roleIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 
 import { assetVersionStatus, completeAssetUpload, startAssetUpload } from "../assets/actions";
@@ -53,7 +54,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
-  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout] = await Promise.all([
+  const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
@@ -84,7 +85,10 @@ export default async function Studio({ params }: { params: Promise<{ org: string
       })
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trend-scouts/latest", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
   ]);
+  // People who only read or approve see what is being made, without the forms that make it.
+  const canWrite = can(roleIn(me, org), "creative.write");
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
@@ -119,7 +123,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
       />
       {working ? <PollRefresh seconds={6} /> : null}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]" : "grid gap-6"}>
         <section aria-labelledby="made-by-ai" className="mp-section">
           <h2 id="made-by-ai">Made by your AI team</h2>
           <p>What your AI team is making, newest first. Each one waits for your approval before it goes anywhere.</p>
@@ -191,7 +195,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                           </Link>
                         ) : null}
                       </p>
-                      {p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
+                      {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
                         <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
                           {usable.length === 0 ? (
                             <p className="text-[13px] text-fg-muted">
@@ -250,6 +254,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
           )}
         </section>
 
+        {canWrite ? (
         <Card className="self-start">
           <div className="mb-3 flex items-center gap-3">
             <Art name="sparkles" size={48} />
@@ -298,6 +303,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
             </ActionForm>
           )}
         </Card>
+        ) : null}
       </div>
 
       <section aria-labelledby="inspirations" className="mp-section mt-8">
@@ -306,6 +312,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
           Drop in what you want your posts to take after: a competitor&apos;s post, an idea from another industry, something
           trending. Your AI team is told to cover each one you tick, in your own voice and without copying anyone.
         </p>
+        {canWrite ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <InspirationDrop
             maxBytes={MAX_BYTES}
@@ -337,6 +344,9 @@ export default async function Studio({ params }: { params: Promise<{ org: string
             </Field>
           </ActionForm>
         </div>
+        ) : inspirations.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">No inspirations yet. People who write posts add them.</p>
+        ) : null}
         {inspirations.length > 0 ? (
           <ul className="mos-inspos mt-5" aria-label="Your inspirations">
             {inspirations.map((i) => {
@@ -361,12 +371,14 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       {i.url}
                     </a>
                   ) : null}
-                  <ActionForm
-                    action={removeInspiration.bind(null, org, brand, i.id)}
-                    submitLabel="Remove"
-                    pendingLabel="Removing…"
-                    variant="secondary"
-                  />
+                  {canWrite ? (
+                    <ActionForm
+                      action={removeInspiration.bind(null, org, brand, i.id)}
+                      submitLabel="Remove"
+                      pendingLabel="Removing…"
+                      variant="secondary"
+                    />
+                  ) : null}
                 </li>
               );
             })}
@@ -397,7 +409,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       : "Ask your AI team which big launches, award nights, films, sporting events and viral trends are coming up for you. No setup needed."}
             </p>
           </div>
-          {scout.ready && !scouting ? (
+          {canWrite && scout.ready && !scouting ? (
             <ActionForm
               action={askTrendScout.bind(null, org, brand)}
               submitLabel={scout.latest?.status === "found" ? "Look again" : "Ask what's coming up"}
@@ -441,7 +453,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                 <span className="mt-auto">
                   {kept.has(c.ref) ? (
                     <Badge tone="success">Kept as an inspiration</Badge>
-                  ) : (
+                  ) : !canWrite ? null : (
                     <ActionForm
                       action={keepCaught.bind(null, org, brand, c.ref, c.title)}
                       submitLabel="Use as inspiration"
@@ -478,8 +490,8 @@ export default async function Studio({ params }: { params: Promise<{ org: string
 
       <section aria-labelledby="by-hand" className="mp-section mt-8">
         <h2 id="by-hand">Your briefs</h2>
-        <p>Every brief, whoever wrote it. You can also write one yourself.</p>
-        <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <p>{canWrite ? "Every brief, whoever wrote it. You can also write one yourself." : "Every brief, whoever wrote it."}</p>
+        <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" : "grid gap-6"}>
           <Card className="overflow-x-auto p-0">
             {briefs.length === 0 ? (
               <div className="p-5">
@@ -522,6 +534,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
               </table>
             )}
           </Card>
+          {canWrite ? (
           <Card className="self-start">
             <Disclosure label="Write a brief yourself" openLabel="Write a brief yourself">
               <p className="mb-4 text-[13px] text-fg-muted">
@@ -574,6 +587,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
               )}
             </Disclosure>
           </Card>
+          ) : null}
         </div>
       </section>
     </>

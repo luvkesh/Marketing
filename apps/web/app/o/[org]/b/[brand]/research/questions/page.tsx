@@ -56,7 +56,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
         description="Ask your AI researcher. It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it."
       />
       {working ? <PollRefresh seconds={5} /> : null}
-      <div className={canAsk ? "grid gap-6 xl:grid-cols-[1fr_24rem]" : "grid gap-6"}>
+      <div className={canAsk ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]" : "grid gap-6"}>
         <section aria-labelledby="questions" className="flex min-w-0 flex-col gap-3">
           <h2 id="questions" className="font-medium">
             Questions
@@ -101,7 +101,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
                 {sources.map((s) => (
                   <label key={s.id} className="flex items-start gap-2 text-[13px]">
                     <input type="checkbox" name="source_ids" value={s.id} className="mt-0.5" />
-                    <span>
+                    <span className="min-w-0 wrap-anywhere">
                       {s.title}
                       <span className="text-fg-muted">
                         {" "}

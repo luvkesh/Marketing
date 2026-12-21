@@ -594,10 +594,18 @@
 .mos-orbit[data-busy] .mos-orbit-centre {
   animation: mos-breathe 2.4s ease-in-out infinite;
 }
+/* The turning ring is a square, so its corners swing out by a fifth of its size and made the
+   whole page scroll sideways. This box clips those empty corners, but is wide enough
+   (half a picture and a bit) to keep every picture whole. */
+.mos-orbit-clip {
+  position: absolute;
+  inset: calc(var(--item) / -2 - 4px);
+  overflow: hidden;
+}
 /* The ring of pictures turns; each picture turns back so it stays upright. */
 .mos-orbit-ring {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--item) / 2 + 4px);
   animation: mos-spin 40s linear infinite;
 }
 .mos-orbit[data-busy] .mos-orbit-ring {

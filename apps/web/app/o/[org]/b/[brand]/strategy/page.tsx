@@ -55,7 +55,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
         title="Strategy"
         description="Your marketing plan for a period: what you'll do, why, and the goals it serves. Someone other than its writer approves each version, and an approved version never changes."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="in-force">
             <h2 id="in-force" className="mb-2 font-medium">

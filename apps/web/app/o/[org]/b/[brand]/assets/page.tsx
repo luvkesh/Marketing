@@ -133,7 +133,7 @@ export default async function AssetLibrary({
           </Link>
         ) : null}
       </form>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           {assets.length === 0 ? (
             <Card>

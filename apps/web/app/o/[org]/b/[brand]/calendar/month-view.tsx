@@ -138,7 +138,8 @@ export function MonthView({
   /** The calendar's address; an entry's page is `${base}/${id}`. */
   base: string;
   marks?: Marks;
-  reschedule: Reschedule;
+  /** Null for people who only read: no dragging and no Plan buttons. */
+  reschedule: Reschedule | null;
 }) {
   const month = anchor.slice(0, 7);
   const { shown, dragProps, dropProps, line } = useMoves(entries, reschedule);
@@ -197,15 +198,17 @@ export function MonthView({
                         className="absolute inset-0 rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:hidden"
                       />
                       <div className="mb-1 flex items-center justify-center gap-1 sm:justify-end">
-                        <button
-                          type="button"
-                          onClick={() => planOn(day)}
-                          aria-label={`Plan an entry on ${dayLabel(day)}`}
-                          title="Plan an entry on this day"
-                          className="cal-add mr-auto hidden sm:inline-flex"
-                        >
-                          <Plus aria-hidden="true" className="size-3.5" />
-                        </button>
+                        {reschedule ? (
+                          <button
+                            type="button"
+                            onClick={() => planOn(day)}
+                            aria-label={`Plan an entry on ${dayLabel(day)}`}
+                            title="Plan an entry on this day"
+                            className="cal-add mr-auto hidden sm:inline-flex"
+                          >
+                            <Plus aria-hidden="true" className="size-3.5" />
+                          </button>
+                        ) : null}
                         <span className="cal-daynum">
                           {Number(day.slice(8))}
                           {isToday ? <span className="sr-only"> (today)</span> : null}
@@ -261,13 +264,15 @@ export function MonthView({
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={() => planOn(selected)}
-          className="inline-flex items-center gap-1 self-start rounded-full px-1 py-1 text-[13px] font-medium text-accent"
-        >
-          <Plus aria-hidden="true" className="size-4" /> Plan an entry on this day
-        </button>
+        {reschedule ? (
+          <button
+            type="button"
+            onClick={() => planOn(selected)}
+            className="inline-flex items-center gap-1 self-start rounded-full px-1 py-1 text-[13px] font-medium text-accent"
+          >
+            <Plus aria-hidden="true" className="size-4" /> Plan an entry on this day
+          </button>
+        ) : null}
       </section>
     </div>
   );

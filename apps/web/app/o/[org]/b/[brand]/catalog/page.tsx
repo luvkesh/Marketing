@@ -39,7 +39,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
         title="Products and services"
         description="What you sell, with prices and costs. Profit is worked out, never guessed: a missing cost shows as not available, not zero."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {/* min-w-0: lets the wide table scroll inside its card instead of widening the page. */}
         <div className="flex min-w-0 flex-col gap-6">
           <Card className="overflow-x-auto p-0">

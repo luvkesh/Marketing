@@ -18,7 +18,7 @@ export default function HomeLoading() {
           </Card>
         ))}
       </div>
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Card className="flex flex-col gap-3">
           <Skeleton className="h-5 w-24" />
           {[0, 1, 2].map((i) => (

@@ -48,7 +48,7 @@ export default async function Objectives({
         title="Goals"
         description="What you want marketing to achieve, the number that proves it, and which goal matters most."
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Card>
             <h2 className="mb-4 font-medium">Your goals</h2>

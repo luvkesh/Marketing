@@ -220,10 +220,14 @@ class Script(Strict):
     icon: str | None = None
     # How the English voice reads a two-way word in the title (mosvideo.words).
     title_say_as: dict[str, str] = Field(default_factory=dict)
+    # What the voice reads for the title, when it must differ (like a line's `speak`).
+    title_speak: dict[str, str] = Field(default_factory=dict)
     chapters: list[Chapter] = Field(min_length=1)
 
     def spoken_title(self, lang: str) -> str:
-        return Line.model_validate({lang: self.title[lang], "say_as": self.title_say_as}).spoken(lang)
+        return Line.model_validate(
+            {lang: self.title[lang], "speak": self.title_speak, "say_as": self.title_say_as}
+        ).spoken(lang)
 
     _t = field_validator("title", "summary", mode="before")(_text)
 
@@ -305,7 +309,7 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
     # present, "live" as in "to live" read as "go live").
     if "en" in script.languages:
         title = script.title.get("en", "")
-        for m in words.problems(title, script.title_say_as):
+        for m in words.problems(script.title_speak.get("en") or title, script.title_say_as):
             problems.append(f"{path.name}: title: {m}")
         for scene in script.scenes():
             for li, line in enumerate(scene.say):

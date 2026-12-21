@@ -74,6 +74,41 @@ export function expandDates(text, now = new Date()) {
     .replace(/\{month-end\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0))));
 }
 
+/** The newest code the app sent to a phone number in a local or CI run: the app writes
+ * "<number> <code>" lines to MOS_SECOND_STEP_LOCAL_CODE_FILE (stack.sh sets it). */
+export function codeFor(
+  number,
+  file = process.env.MOS_SECOND_STEP_LOCAL_CODE_FILE ?? path.join(HERE, "work/logs/second-step-codes.txt"),
+) {
+  let lines = [];
+  try {
+    lines = readFileSync(file, "utf8").split("\n");
+  } catch {
+    return null;
+  }
+  for (const line of lines.reverse()) {
+    const [n, code] = line.trim().split(/\s+/);
+    if (n === number && code) return code;
+  }
+  return null;
+}
+
+/** Typed text with its placeholders filled: dates, and {code:+919876543210} (the code just
+ * sent to that number, waited for up to 5 s). */
+async function expandText(text) {
+  let out = expandDates(text);
+  for (const m of [...out.matchAll(/\{code:(\+?\d+)\}/g)]) {
+    let code = null;
+    for (let i = 0; i < 25 && !code; i++) {
+      code = codeFor(m[1]);
+      if (!code) await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!code) throw new Error(`no code was sent to ${m[1]} within 5 s`);
+    out = out.replace(m[0], code);
+  }
+  return out;
+}
+
 function route(base, r) {
   if (r.startsWith("//")) return r.slice(1);
   return `${base}${r.startsWith("/") ? r : `/${r}`}`;
@@ -187,7 +222,7 @@ async function main() {
         break;
       case "type": {
         await t.click();
-        const text = expandDates(step.text);
+        const text = ev.text ?? (await expandText(step.text));
         // Date and time fields take keys in the browser locale's order (DD/MM/YYYY in
         // en-IN), so typing ISO dates garbles them: fill those whole.
         const picker = await t.evaluate(
@@ -280,7 +315,7 @@ async function main() {
         const events = [];
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
-          if (step.do === "type") ev.text = expandDates(step.text);
+          if (step.do === "type") ev.text = await expandText(step.text);
           await perform(page, step, ev, true);
           learnBase(page);
           if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);

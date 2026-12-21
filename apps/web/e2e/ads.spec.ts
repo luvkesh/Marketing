@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { type Browser, expect, test, type Page } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -260,7 +260,9 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await expect(preview.getByTestId("ad-preview-host")).toHaveText("example.com");
   await expect(preview.getByTestId("ad-ready")).toBeVisible();
   await draft.getByText("Who sees the ads").click();
-  await draft.getByLabel("Languages (optional)").fill("en");
+  // Places and languages are picked by name: all of India and English to start with.
+  await expect(draft.getByTestId("place-picker").getByText("India", { exact: true })).toBeVisible();
+  await expect(draft.getByLabel("English", { exact: true })).toBeChecked();
   await fillDecision(draft, "Toy-train posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
   await draft.getByRole("button", { name: "Draft campaign" }).click();
   await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
@@ -323,25 +325,34 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   );
   await expect(decisions.last()).toContainText("Expected: Cost per click is at most 10 within 7 days");
 
-  // Who sees it: women 25 to 44 in India and the UAE.
+  // Who sees it: women 25 to 44 in Kerala and the UAE, picked by name.
   await decide.getByLabel("Decision").selectOption({ label: "Change who sees it" });
   const who = decide.getByRole("group", { name: "Who sees it (only to change who sees it)" });
-  await who.getByLabel("Places").fill("IN, AE");
+  const places = who.getByTestId("place-picker");
+  await hydrated(places);
+  await places.getByLabel("State", { exact: true }).selectOption({ label: "Kerala" });
+  await places.getByRole("button", { name: "Add place" }).click();
+  await expect(places.getByRole("alert")).toHaveText("Kerala is inside India. Keep one of them.");
+  await places.getByRole("button", { name: "Remove India" }).click();
+  await places.getByRole("button", { name: "Add place" }).click();
+  await places.getByLabel("Kind of place").selectOption("country");
+  await places.getByLabel("Country", { exact: true }).selectOption({ label: "United Arab Emirates" });
+  await places.getByRole("button", { name: "Add place" }).click();
   await who.getByLabel("Youngest").fill("25");
   await who.getByLabel("Oldest").fill("44");
   await who.getByLabel("Who", { exact: true }).selectOption({ label: "Women" });
-  await fillDecision(decide, "Women 25 to 44 saved most of the posts; reach them, in the UAE too.", "Is at most", "10");
+  await fillDecision(decide, "Women 25 to 44 in Kerala saved most of the posts; reach them, in the UAE too.", "Is at most", "10");
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
   expect(ads(writer, "decide", id)).toEqual(["executed"]);
   await writer.reload();
   // As the platform reads it back (its own order).
   await expect(group.getByTestId("ad-group-audience")).toHaveText(
-    "In United Arab Emirates, India · ages 25 to 44 · women · speaking English",
+    "In United Arab Emirates, Kerala · ages 25 to 44 · women · speaking English",
   );
   await expect(decisions.last()).toContainText("Change who sees it");
   await expect(decisions.last()).toContainText("Done");
   await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
-    "Now reaches In United Arab Emirates, India · ages 25 to 44 · women · speaking English (was In India · ages 18 to 65+ · everyone · speaking English)",
+    "Now reaches In United Arab Emirates, Kerala · ages 25 to 44 · women · speaking English (was In India · ages 18 to 65+ · everyone · speaking English)",
   );
 });

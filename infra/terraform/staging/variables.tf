@@ -81,6 +81,17 @@ variable "step_up_provider_requires_mfa" {
   default     = false
 }
 
+variable "workos_api_key" {
+  description = <<-EOT
+    WorkOS API key (sk_...) for the two-step sign-in card in Preferences: the API reads a
+    person's authenticator factors at WorkOS and removes them when they move to a new phone.
+    Empty: the card is hidden. Stored in Secrets Manager.
+  EOT
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.40.0.0/16"

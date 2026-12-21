@@ -229,8 +229,10 @@ def spend(raw: bytes, currency: str) -> tuple[SpendDay, ...]:
 # Ad groups and their audience (backlog 7.4.2 part 2). Ages are criteria of the ad group
 # (``AgeRangeInfo``), the ranges left out being negative criteria as Google's
 # demographic sample writes them; genders are positive ``GenderInfo`` criteria (none: all);
-# countries are campaign criteria (``LocationInfo.geo_target_constant``), each country's
-# geo target constant found by the connector (``GeoTargetConstantService``).
+# places (countries, states, cities: ``mos.core.places``) are campaign criteria
+# (``LocationInfo.geo_target_constant``), each place's geo target constant found by the
+# connector by name and country (``GeoTargetConstantService.SuggestGeoTargetConstants``,
+# ``location_names`` and ``country_code``; read 2026-12-20), only an ENABLED one taken.
 AD_GROUP_QUERY: Final = (
     "SELECT ad_group.resource_name, ad_group.id, ad_group.name, ad_group.status, "
     "ad_group.type, ad_group.campaign FROM ad_group WHERE ad_group.campaign = '{campaign}'"
@@ -277,17 +279,17 @@ def ad_groups(
     groups_raw: bytes,
     criteria_raw: bytes,
     locations_raw: bytes,
-    countries: Mapping[str, str],
+    places: Mapping[str, str],
 ) -> tuple[AdGroupRead, ...]:
     """A campaign's ad groups, their criteria and the campaign's locations read together.
-    ``countries`` maps a geo target constant's resource name to its country code."""
+    ``places`` maps a geo target constant's resource name to the product's place."""
     try:
         located = []
         for r in rows(locations_raw):
             constant = str(r["campaignCriterion"]["location"]["geoTargetConstant"])
-            if constant not in countries:
+            if constant not in places:
                 raise PermanentError("the campaign targets a place the product does not read")
-            located.append(countries[constant])
+            located.append(places[constant])
         excluded: dict[str, set[str]] = {}
         genders: dict[str, set[str]] = {}
         names = {v: k for k, v in GENDERS.items()}

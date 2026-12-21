@@ -275,7 +275,7 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-    ], local.media_secrets, local.two_step ? [
+      ], local.media_secrets, local.two_step ? [
       { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
     ] : [])
     healthCheck = {

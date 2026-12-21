@@ -32,7 +32,7 @@ export function ActionForm({
   submitLabel: string;
   children?: ReactNode;
   className?: string;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "danger-quiet";
   resetOnSuccess?: boolean;
   pendingLabel?: string;
   /** Called once with each successful result, e.g. to move a panel on to its next step. */

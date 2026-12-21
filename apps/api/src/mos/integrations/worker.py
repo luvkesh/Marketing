@@ -154,7 +154,7 @@ async def execute(
     if row is None:
         raise ProblemError(409, "integration_not_connected", "no connected account can do this")
     connector = connector_for(row.platform)
-    provider = connector.profile.oauth_provider
+    provider = connector.profile.credential_provider
     if provider is not None and credentials is None:
         raise ProblemError(
             409, "execute_in_worker", f"{row.platform} is reached with a sign-in, in the worker"

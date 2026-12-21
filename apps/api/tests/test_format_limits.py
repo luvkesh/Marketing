@@ -52,7 +52,7 @@ def test_every_calendar_format_has_sourced_limits_or_says_why_not() -> None:
             assert f.sources, f
         for source in f.sources:
             assert source.url.startswith("https://"), source
-            assert source.checked == date(2026, 12, 14)
+            assert source.checked >= date(2026, 12, 14), source
         for media in (f.images, f.videos, f.documents):
             if media is not None and media.max_count is not None and f.max_media is not None:
                 assert media.max_count <= f.max_media

@@ -3,9 +3,11 @@
 from functools import cache
 
 from mos.connectors.amazon_ses import AmazonSES
+from mos.connectors.discord import DiscordWebhookConnector
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.instagram import Instagram
+from mos.connectors.mastodon import MastodonConnector
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
 from mos.connectors.simulated import SimulatedSocial
@@ -30,6 +32,8 @@ def connectors() -> dict[str, Connector]:
         FacebookPages(),
         Instagram(),
         AmazonSES(),
+        MastodonConnector(),
+        DiscordWebhookConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

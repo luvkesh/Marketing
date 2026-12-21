@@ -148,3 +148,31 @@ export function PlainTile({
     </span>
   );
 }
+
+/** The plain tile a channel without a brand of its own gets. */
+function plainKind(channel: string): "web" | "mail" | "ads" | "more" {
+  if (channel === "email") return "mail";
+  if (channel === "website" || channel === "blog") return "web";
+  if (channel.includes("ads")) return "ads";
+  return "more";
+}
+
+/**
+ * Any channel as an app-style tile (library part mos-brand-tile): its official logo in white on
+ * its brand colour, or a plain picture for the website, email and the rest. Decorative unless
+ * `title` is given, since the channel's name is written or spoken beside it.
+ */
+export function ChannelTile({
+  channel,
+  size = 20,
+  className,
+  title,
+}: {
+  channel: string;
+  size?: number;
+  className?: string;
+  title?: string;
+}) {
+  if (hasChannelLogo(channel)) return <ChannelLogo channel={channel} size={size} className={className} title={title} tile />;
+  return <PlainTile kind={plainKind(channel)} size={size} className={className} />;
+}

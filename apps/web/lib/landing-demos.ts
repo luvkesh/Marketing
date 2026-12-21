@@ -528,3 +528,90 @@ export const DAILY_POST = {
   title: "Monsoon in Kerala",
   text: "The rain is on its way, and Kerala is never greener. Our monsoon trips are open. Come sit by the backwaters with a cup of chai.",
 } as const;
+
+/* ---------- Languages and markets: one post, many places ---------- */
+
+/**
+ * A market as the "Languages and markets" page holds it: places (an Indian state or a city in
+ * one, or a country), the languages people there read, and the currency prices must be in.
+ * The versions are the example business's, written by a person; the checks below are the same
+ * kind the app runs (prices in the market's currency, figures kept) before anyone may approve.
+ */
+export type MarketId = "pune" | "chennai" | "lucknow" | "dubai";
+export type Market = {
+  id: MarketId;
+  label: string;
+  places: readonly string[];
+  language: string;
+  currency: { code: string; mark: string };
+  text: string;
+};
+
+/** The approved original every version is written from. */
+export const MARKET_ORIGINAL = "Kerala's backwaters this long weekend. 3 nights on a houseboat. From ₹24,999.";
+
+export const MARKETS: readonly Market[] = [
+  {
+    id: "pune",
+    label: "Pune",
+    places: ["Pune, Maharashtra"],
+    language: "Marathi",
+    currency: { code: "INR", mark: "₹" },
+    text: "या लांब वीकेंडला केरळचे बॅकवॉटर्स. हाउसबोटवर 3 रात्री. ₹24,999 पासून.",
+  },
+  {
+    id: "chennai",
+    label: "Chennai",
+    places: ["Chennai, Tamil Nadu", "Coimbatore, Tamil Nadu"],
+    language: "Tamil",
+    currency: { code: "INR", mark: "₹" },
+    text: "இந்த நீண்ட வார இறுதியில் கேரள உப்பங்கழிகள். படகு வீட்டில் 3 இரவுகள். ₹24,999 முதல்.",
+  },
+  {
+    id: "lucknow",
+    label: "Uttar Pradesh",
+    places: ["Uttar Pradesh"],
+    language: "Hindi",
+    currency: { code: "INR", mark: "₹" },
+    text: "इस लंबे वीकेंड पर केरल के बैकवॉटर्स। हाउसबोट पर 3 रातें। ₹24,999 से शुरू।",
+  },
+  {
+    id: "dubai",
+    label: "Dubai",
+    places: ["Dubai, United Arab Emirates"],
+    language: "English",
+    currency: { code: "AED", mark: "AED" },
+    text: "Kerala's backwaters this long weekend. 3 nights on a houseboat. From AED 1,299.",
+  },
+];
+
+/** The slip the example lets a visitor try: the India price left in the Dubai version. */
+export const MARKET_SLIP = "Kerala's backwaters this long weekend. 3 nights on a houseboat. From ₹24,999.";
+
+export type MarketCheck = { id: "prices" | "figures"; label: string; ok: boolean; detail: string };
+
+/** Prices as a currency mark next to a number, in the text's order. */
+export function pricesIn(text: string): { mark: string; amount: string }[] {
+  return [...text.matchAll(/(₹|AED)\s?([0-9][0-9,]*)/g)].map((m) => ({ mark: m[1]!, amount: m[2]! }));
+}
+
+/** The two checks a version must pass, worked out from its words (nothing converts money). */
+export function checkMarketVersion(market: Market, text: string): MarketCheck[] {
+  const prices = pricesIn(text);
+  const wrong = prices.filter((p) => p.mark !== market.currency.mark);
+  const nights = /(^|\D)3(\D|$)/.test(text);
+  return [
+    {
+      id: "prices",
+      label: `Prices in ${market.currency.code}`,
+      ok: prices.length > 0 && wrong.length === 0,
+      detail:
+        prices.length === 0
+          ? "The price is missing."
+          : wrong.length > 0
+            ? `${wrong[0]!.mark}${wrong[0]!.mark === "₹" ? "" : " "}${wrong[0]!.amount} is not in ${market.currency.code}. Nothing converts it for you.`
+            : `${prices.map((p) => `${p.mark}${p.mark === "₹" ? "" : " "}${p.amount}`).join(", ")}`,
+    },
+    { id: "figures", label: "Figures kept", ok: nights, detail: nights ? "3 nights, as in the original" : "The number of nights changed." },
+  ];
+}

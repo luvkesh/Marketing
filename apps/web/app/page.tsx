@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 
 import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
-import { ControlDemo, FeatureDemo, StoryDemo } from "@/components/landing-demos";
+import { ControlDemo, FeatureDemo, MarketsDemo, StoryDemo } from "@/components/landing-demos";
 import { PricingSection } from "@/components/landing-pricing";
 import {
   Chapter,
@@ -320,6 +320,26 @@ export default async function Landing({
               <Chapter art="ads" eyebrow="Your money" title="Ads that never spend past your limit.">
                 <FeatureDemo art="ads" />
               </Chapter>
+              {/* Owner, 2026-12-20: multi-lingual, multi-currency, regional Indian content,
+                  promoted in chosen places. Same look as a feature chapter, on the blue stage. */}
+              <article className="sg-chapter" data-art="markets">
+                <header id="feature-markets" className="mx-auto max-w-4xl scroll-mt-24 text-center">
+                  <p className="sgm-head sg-eyebrow">Every language, every place</p>
+                  <h3 className="sgm-zoom sg-title mx-auto mt-4 max-w-3xl text-3xl font-semibold md:text-5xl">
+                    Their language. Their city. Their currency.
+                  </h3>
+                  <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed">
+                    Set up markets that pair a place, from a whole state to one city, with its languages and its currency.
+                    Each version of a post is checked, so a rupee price can never slip into a dirham market, and a
+                    person approves it before it goes out.
+                  </p>
+                </header>
+                <div className="sgm-tilt mx-auto mt-12 max-w-5xl md:mt-14">
+                  <div className="sg-stage sg-stage-publish sgd-stage">
+                    <MarketsDemo />
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
         </section>

@@ -281,6 +281,10 @@ class Settings(BaseSettings):
     media_video_output_uri: str | None = Field(
         default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
     )
+    # Google's Gemini image models (Nano Banana Pro, then Nano Banana 2) through the Gemini
+    # API, routed before Stability when the chosen provider is Bedrock (owner, 2026-12-20:
+    # "use top-end models"). The key must be on a project with billing on (paid tier).
+    media_gemini_api_key: SecretStr | None = None
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key
@@ -298,6 +302,9 @@ class Settings(BaseSettings):
     stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
+    # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
+    # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
+    media_higgsfield_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

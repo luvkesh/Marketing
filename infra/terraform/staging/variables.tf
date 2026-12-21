@@ -194,6 +194,20 @@ variable "deepseek_api_key" {
   default     = ""
 }
 
+variable "media_gemini_api_key" {
+  description = "Gemini API key for Google's Nano Banana picture models, from a Google Cloud project with billing on (on the free tier Google uses prompts to improve its products). Empty leaves pictures on Stability AI. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "media_higgsfield_api_key" {
+  description = "Higgsfield API key as '<key id>:<key secret>' for Kling 3.0 video in front of Luma Ray2. Empty leaves video on Luma. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "api_desired_count" {
   description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
   type        = number

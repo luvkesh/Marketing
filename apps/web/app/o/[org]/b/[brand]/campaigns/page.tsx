@@ -1,5 +1,5 @@
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
-import { ChartColumn, Megaphone, Target } from "lucide-react";
+import { CalendarPlus, ChartColumn, Megaphone, Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -23,6 +23,7 @@ import {
   VIEW_STATUSES,
 } from "@/lib/campaigns";
 import { dateRange } from "@/lib/periods";
+import { type Series, scheduleLabel, STORY_LABEL } from "@/lib/post-series";
 
 import { createCampaign, editCampaign, moveCampaign, repeatCampaign } from "./actions";
 import { type ActionPanel, CampaignActions } from "./campaign-actions";
@@ -68,6 +69,20 @@ export default async function Campaigns({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { limit: 200 } } })
       .then((r) => data(r)),
   ]);
+  // Each open campaign's post series (campaign creator), for the line on its tile.
+  const seriesOf = new Map<string, Series[]>(
+    await Promise.all(
+      shown.filter(isOpen).map(
+        async (c) =>
+          [
+            c.id,
+            await client
+              .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series", { params: { path: { ...path, campaign_id: c.id } } })
+              .then((r) => data(r)),
+          ] as const,
+      ),
+    ),
+  );
   const today = new Date().toISOString().slice(0, 10);
   const names = {
     campaign: new Map(all.map((c) => [c.id, c.name])),
@@ -132,11 +147,26 @@ export default async function Campaigns({
             </Card>
           ) : null}
           {shown.map((c) => (
-            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} />
+            <CampaignCard key={c.id} c={c} org={org} brand={brand} names={names} choices={choices} today={today} series={seriesOf.get(c.id) ?? []} />
           ))}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          <section className="camp-new" aria-labelledby="campaign-creator">
+            <div className="camp-new-head">
+              <Art name="calendar" size={44} />
+              <div>
+                <h2 id="campaign-creator" className="text-[17px] font-semibold">
+                  Campaign creator
+                </h2>
+                <p className="text-[13px] text-fg-muted">A run of posts in one go: every Friday for 8 weeks, a post before every match, a build-up to a new product.</p>
+              </div>
+            </div>
+            <Link href={`${base}/campaigns/creator`} className="camp-pill">
+              <CalendarPlus aria-hidden />
+              Plan a series of posts
+            </Link>
+          </section>
           <section className="camp-new" aria-labelledby="new-campaign">
             <div className="camp-new-head">
               <Art name="sparkles" size={44} />
@@ -292,6 +322,7 @@ function CampaignCard({
   names,
   choices,
   today,
+  series,
 }: {
   c: Campaign;
   org: string;
@@ -299,6 +330,7 @@ function CampaignCard({
   names: { campaign: Map<string, string>; objective: Map<string, string>; kpi: Map<string, string>; strategy: Map<string, string> };
   choices: Choices;
   today: string;
+  series: Series[];
 }) {
   const status = CAMPAIGN_STATUS[c.status];
   const parent = c.parent_id ? names.campaign.get(c.parent_id) : undefined;
@@ -420,7 +452,23 @@ function CampaignCard({
             ) : null}
           </dl>
         ) : null}
+        {series.length ? (
+          <ul className="camp-chips" aria-label="Series of posts">
+            {series.map((x) => (
+              <li key={x.id} className="camp-chip">
+                <CalendarPlus aria-hidden />
+                {x.name}: {STORY_LABEL[x.story].toLowerCase()}, {scheduleLabel(x)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <CampaignActions panels={panels}>
+          {isOpen(c) ? (
+            <Link href={`/o/${org}/b/${brand}/campaigns/creator?campaign=${c.id}`} className="camp-pill">
+              <CalendarPlus aria-hidden />
+              {series.length ? "Add a follow-up series" : "Add a series of posts"}
+            </Link>
+          ) : null}
           {moves
             .filter((m) => !m.reason)
             .map((m) => (

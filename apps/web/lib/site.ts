@@ -188,6 +188,16 @@ export type VideoPart = { start: number; title: string; text: string; say: strin
  * level tiles on AI permissions, the new calendar, quality checks with an icon each, and on
  * Results a number that fell going straight to its "Fix a drop" screen.
  *
+ * Seventh cut (owner, 2026-12-20: "Add an option to create multi lingual and multi currency
+ * content and regional Indian conent and promote in specific geographic locations. On the main
+ * app and also add in the presentation style and video."): a scene in the setup step adds a
+ * market on the app's "Languages and markets" page (a state of India, its language, rupees).
+ * Its words promise only what the app does now: a version of a post for that market, checked
+ * and approved by a person, and ads aimed at states and cities. The app's "Draft with AI" for
+ * those versions was switched on (PR 485) after this scene was filmed, so the film neither shows
+ * nor promises it; a later cut can film it. To stay under two minutes, the levels
+ * line is one sentence and the result goes straight to the month plan.
+ *
  * A warm, lively voice talks over quiet music, and each part's short words are written on
  * the picture, so it also works with the sound off, which is how it starts. `mp4` is the
  * sharp file, `width` by `height`, for wide screens; `small` is a lighter copy for phones,
@@ -289,106 +299,106 @@ export const VIDEO_TOUR = {
       text: "Some are suggested for you. Just tap.",
       say: "Then pick your goals, in plain words. Just tap them.",
     },
+    // Markets (owner, 2026-12-20): languages, currencies and places in India.
     {
       start: 53.75,
+      title: "Selling in more places? Add a market.",
+      text: "Each post can have its own version, checked and approved by a person. Ads can aim at states and cities.",
+      say: "Selling in more places? Add a market, with its own language and currency.",
+    },
+    {
+      start: 58.75,
       title: "Connect the accounts you already use.",
       text: "You sign in on their own pages. It never sees a password.",
       say: "Last, connect your accounts. It never sees a password.",
     },
     // Step two: how much the AI does alone.
     {
-      start: 57.5,
+      start: 62.5,
       title: "Step two: your level of control.",
       text: "Decide how much it does on its own.",
       say: "Step two: decide how much it does on its own.",
     },
     {
-      start: 60.625,
+      start: 65.625,
       title: "Start with suggestions only.",
-      text: "Or let it prepare the work, and ask you first.",
-      say: "Start with suggestions only. Let it prepare the work, and ask you first.",
+      text: "Then let it ask you first, or run routine work by itself, inside your rules.",
+      say: "Start with suggestions only. Let it ask you first, or run routine work by itself, inside your rules.",
     },
     {
-      start: 65.25,
-      title: "Or let routine work run by itself.",
-      text: "Always inside your rules and budgets.",
-      say: "Or let routine work run by itself, inside your rules and budgets.",
-    },
-    {
-      start: 69.375,
+      start: 71.875,
       title: "See what changes before you save.",
       text: "Tap a level. A preview of every change comes first.",
       say: "Before anything is saved, you see exactly what it will change.",
     },
     {
-      start: 73.75,
+      start: 76.25,
       title: "One button pauses everything.",
       text: "Nothing new goes out until you lift the pause.",
       say: "And if you ever want to stop, one button pauses everything.",
     },
     // Step three: every day.
     {
-      start: 77.5,
+      start: 80,
       title: "Step three: your daily check-in.",
       text: "For the start, or while you keep control. The top level acts on its own, within your limits.",
       say: "Step three: your daily check-in. You need it at the start, or while you keep control.",
     },
     {
-      start: 82.5,
+      start: 85,
       title: "Open Home. See what's waiting.",
       text: "Your AI team plans, writes and checks the work.",
       say: "Open Home, and see what's waiting for your yes.",
     },
     {
-      start: 85.625,
+      start: 88.125,
       title: "Approve with one click.",
       text: "Read the post exactly as it will go out.",
       say: "Read the post, exactly as it will go out. Then approve it with one click.",
     },
     {
-      start: 90.625,
+      start: 93.125,
       title: "Another day? Just drag it.",
       text: "Drop the post on a new date. It keeps its time.",
       say: "Want a post on another day? Just drag it to a new date on the calendar.",
     },
     // Step four: every week.
     {
-      start: 95,
+      start: 97.5,
       title: "Every week: look at the numbers.",
       text: "Your key numbers, and a fix for any that drop.",
       say: "And once a week, look at the numbers.",
     },
     {
-      start: 97.5,
+      start: 100,
       title: "See what's growing, and what isn't.",
       text: "Your key numbers, against the days before.",
       say: "See what's growing, and what isn't.",
     },
     {
-      start: 100,
+      start: 102.5,
       title: "A number dropped? Fix it from here.",
       text: "See where it fell, and places to start.",
       say: "And if a number drops, one click shows where it fell, and what you can do about it.",
     },
     // The result.
-    { start: 105, title: "So, what do you get?", text: "Here is the result.", say: "So, what do you get?" },
     {
-      start: 106.25,
+      start: 107.5,
       title: "A whole month, planned.",
       text: "Every week and every weekend, on your calendar.",
       say: "A whole month of posts, planned and ready.",
     },
     {
-      start: 108.75,
+      start: 110,
       title: "Every post, checked before it goes out.",
       text: "Against your own rules.",
-      say: "Every post checked, before it ever goes out.",
+      say: "Every post checked before it goes out.",
     },
     {
-      start: 111.875,
+      start: 112.5,
       title: "A quiet Home that says: all clear.",
       text: "Nothing waiting for you.",
-      say: "And a quiet Home screen that says: all clear.",
+      say: "And a quiet Home that says: all clear.",
     },
     {
       start: 115,

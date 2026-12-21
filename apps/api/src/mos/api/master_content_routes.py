@@ -15,7 +15,7 @@ from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext, tenant_session
-from mos.creative import claims, draft_notes, own_work, photo_posts
+from mos.creative import auto_posts, claims, draft_notes, own_work, photo_posts
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 from mos.website import trend_flow
@@ -216,6 +216,8 @@ async def move_master_content(
             await trend_flow.after_approval(session, store, s.brand_id, master.calendar_entry_id)
             # So does a post from a picture (backlog S.4).
             await photo_posts.after_approval(session, s.brand_id, master.calendar_entry_id)
+            # And a post the AI team makes (mos.creative.auto_posts).
+            await auto_posts.after_approval(session, s.brand_id, master.calendar_entry_id)
         await session.refresh(master)
         alone = await _alone(session, s.ctx, s.brand_id)
         return _own(_out(master, await claims.by_id(session, set(master.claim_ids))), s.ctx, alone)

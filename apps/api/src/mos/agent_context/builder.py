@@ -107,8 +107,12 @@ async def guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[C
     how to treat inspirations, occasions and platforms), then every confirmed section."""
     confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
     card = await brand_card.load(session, brand_id)
-    first = ContextItem("brand_guidelines", "confirmed", "brand_style", card.text, card.ref)
-    return [first] + [
+    first = (
+        []
+        if card.text is None
+        else [ContextItem("brand_guidelines", "confirmed", "brand_style", card.text, card.ref)]
+    )
+    return first + [
         ContextItem(
             "brand_guidelines",
             "confirmed",

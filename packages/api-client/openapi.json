@@ -6643,9 +6643,16 @@
       "BrandStyleOut": {
         "properties": {
           "card": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "What every writer and the Brand Guardian read.",
-            "title": "Card",
-            "type": "string"
+            "title": "Card"
           },
           "core_groups": {
             "description": "Confirmed customer groups marked main.",

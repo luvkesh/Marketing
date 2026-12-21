@@ -103,8 +103,13 @@ async def test_brand_tools_read_only_their_brand(
     other_org = await make_org(client)
     await seed(test_db, other_org)
     ctx = system(org)
-    for name in ("facts.read", "guidelines.read", "claims.read"):
+    for name in ("facts.read", "claims.read"):
         assert await call(test_db, ctx, org.brand_id, name) == tools.NOTHING, name
+    # Guidelines hold only this brand's own card (its quality rules, nothing set yet).
+    own = await call(test_db, ctx, org.brand_id, "guidelines.read")
+    assert own.count("<item ") == 1
+    assert 'ref="brand_card@1:profile@v0"' in own
+    assert "Second brand" not in own
     with pytest.raises(ValueError, match="need a brand"):
         await call(test_db, ctx, None, "claims.read")
 

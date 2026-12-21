@@ -25,7 +25,8 @@ ROLES: Final = ("core", "niche")
 class BrandCard:
     style: BrandStyle | None
     audiences: list[rules.AudienceNote]
-    text: str
+    # None only when the brand is not visible here (another organization's, or gone).
+    text: str | None
     look: str | None
     avoid: str | None
     # Where the card comes from, for the context item's provenance.
@@ -98,11 +99,15 @@ async def load(session: AsyncSession, brand_id: UUID) -> BrandCard:
     notes.sort(key=lambda n: ROLES.index(n.role) if n.role in ROLES else len(ROLES))
     notes = notes[:MAX_GROUPS]
     industry = (content or {}).get("industry")
-    text = rules.card_text(
-        brand.name if brand is not None else "the brand",
-        style,
-        notes,
-        industry=industry if isinstance(industry, str) else None,
+    text = (
+        None
+        if brand is None
+        else rules.card_text(
+            brand.name,
+            style,
+            notes,
+            industry=industry if isinstance(industry, str) else None,
+        )
     )
     return BrandCard(
         style=style,

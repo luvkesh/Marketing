@@ -156,7 +156,10 @@ async def test_context_is_limited_to_one_brand_and_one_organization(
     await seed(test_db, other_org)
     async with tenant_session(system(org), test_db.app_maker) as session:
         items = await build(session, system(org), scoped(*ALL_SCOPES), org.brand_id)
-    assert items == []
+    # Only this brand's own card, with the quality rules every post follows (nothing set yet).
+    assert [(i.title, i.ref) for i in items] == [("brand_style", "brand_card@1:profile@v0")]
+    assert items[0].text.startswith("Quality rules for every post of")
+    assert "Second brand" not in items[0].text
     limited = org.ctx(role="marketer", brand_ids=frozenset({other_brand}))
     async with tenant_session(limited, test_db.app_maker) as session:
         with pytest.raises(ProblemError) as refused:

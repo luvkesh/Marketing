@@ -39,6 +39,7 @@ cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootst
   && uv run python -m mos.cli db-bootstrap --role platform && cd ../..
 pnpm --filter @mos/web build
 cd tools/video && uv sync --extra voice && ./get-models.sh && cd ../..
+# Always sync with --extra voice: a plain `uv sync` removes the voice and the listening check.
 
 tools/video/stack.sh start              # moto, API and web, as the e2e tests run them
 cd tools/video

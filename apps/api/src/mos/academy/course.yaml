@@ -1,6 +1,7 @@
 # The Academy: a crash course in digital marketing, channel by channel (owner, 2026-12-20).
 # Each lesson's video is the script tools/video/scripts/academy-<lesson id>.yaml (kind
 # academy); the pipeline builds it and the app plays it from the guide videos manifest.
+# An icon is one of the app's pictures, or brand:<key> for a channel's official logo.
 # "try" is the app page (a segment of apps/web/lib/nav.ts) where the lesson is put to work.
 modules:
   - id: basics
@@ -22,7 +23,7 @@ modules:
   - id: social
     title: Instagram and Facebook
     summary: The two places most customers in India already spend their day.
-    icon: messages-square
+    icon: "brand:instagram"
     lessons:
       - { id: instagram, title: "Grow on Instagram", summary: "Reels, carousels, stories and the profile that turns visitors into followers.", try: studio }
       - { id: facebook, title: "Make Facebook work for a business", summary: "Pages, groups and posts for an audience that is often older and ready to buy.", try: calendar }
@@ -38,7 +39,7 @@ modules:
   - id: linkedin
     title: LinkedIn
     summary: Where businesses, hiring and trust in your team meet.
-    icon: handshake
+    icon: "brand:linkedin"
     lessons:
       - { id: linkedin-page, title: "A LinkedIn page people follow", summary: "What to post as a company, and why posts from people often reach further.", try: studio }
       - { id: linkedin-people, title: "Your team as your voice", summary: "Helping founders and staff share what they know, without sounding like ads.", try: team }
@@ -61,7 +62,7 @@ modules:
   - id: whatsapp
     title: WhatsApp
     summary: Where your customers already talk to the people they trust.
-    icon: message-circle
+    icon: "brand:whatsapp"
     lessons:
       - { id: whatsapp-rules, title: "WhatsApp done right: consent and templates", summary: "Who you may message, what Meta approves, and the 24-hour window.", try: whatsapp }
       - { id: whatsapp-sales, title: "Turn chats into sales", summary: "Fast, personal replies, clear prices and an easy way to pay.", try: inbox }

@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
-icon: shield-check
+icon: "brand:whatsapp"
 
 chapters:
   - id: how-it-works
@@ -24,7 +24,7 @@ chapters:
             - { en: The customer writes to you first, hi: ग्राहक पहले आपको लिखता है }
             - { en: "Or you write first, with a template", hi: "या आप पहले लिखते हैं, टेम्पलेट से" }
             - { en: Templates are messages Meta approved, hi: टेम्पलेट यानी मेटा का मंज़ूर किया मैसेज }
-          icon: message-circle
+          icon: "brand:whatsapp"
         say:
           - en: WhatsApp is where your customers already talk to family and friends. That is exactly why the rules for businesses are strict.
             hi: व्हाट्सऐप पर आपके ग्राहक पहले से अपने परिवार और दोस्तों से बात करते हैं। इसीलिए बिज़नेस के लिए नियम सख़्त हैं।

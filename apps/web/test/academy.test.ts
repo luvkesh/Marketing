@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type Academy, clock, lessonOf, minutes, moduleArt, pickLanguage, said, share } from "@/lib/academy";
+import { type Academy, clock, lessonOf, minutes, moduleArt, moduleBrand, pickLanguage, said, share } from "@/lib/academy";
 import { NAV } from "@/lib/nav";
 
 const video = (id: string) => ({
@@ -68,6 +68,9 @@ describe("Academy", () => {
   it("gives each module one of the app's pictures and measures progress safely", () => {
     expect(moduleArt("compass")).toBe("compass");
     expect(moduleArt("nothing")).toBe("library");
+    // A channel module shows the channel's official logo.
+    expect(moduleBrand("brand:whatsapp")).toBe("whatsapp");
+    expect(moduleBrand("compass")).toBeNull();
     expect(share(1, 4)).toBe(0.25);
     expect(share(0, 0)).toBe(0);
   });

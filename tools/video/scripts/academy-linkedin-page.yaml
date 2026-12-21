@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
-icon: building
+icon: "brand:linkedin"
 
 chapters:
   - id: why-linkedin

@@ -32,6 +32,7 @@ from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
+from mos.api.company_sign_in_routes import router as company_sign_in_router
 from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
@@ -39,6 +40,7 @@ from mos.api.creative_routes import router as creative_router
 from mos.api.creator_routes import router as creator_router
 from mos.api.customer_group_routes import router as customer_group_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.deps import mark_second_step_done
 from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
@@ -127,8 +129,9 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.creative.stock import libraries
-from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.auth import TokenVerifier, Verifier, product_verifier, verifier_from_settings
 from mos.iam.code_senders import Channel, CodeSender, build_senders
+from mos.iam.company_sign_in import CompanyDirectory, build_company_directory
 from mos.iam.second_step import SecondStep
 from mos.iam.two_step import SecondFactors, build_second_factors
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
@@ -144,7 +147,7 @@ def create_app(
     settings: Settings | None = None,
     checks: dict[str, CheckFn] | None = None,
     *,
-    verifier: TokenVerifier | None = None,
+    verifier: Verifier | None = None,
     admin_verifier: TokenVerifier | None = None,
     maker: async_sessionmaker[AsyncSession] | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
@@ -157,6 +160,7 @@ def create_app(
     oauth_http: httpx.AsyncClient | None = None,
     media: MediaGateway | None = None,
     second_factors: SecondFactors | None = None,
+    company_directory: CompanyDirectory | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
@@ -171,7 +175,7 @@ def create_app(
     )
     app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
     app.state.settings = settings
-    app.state.verifier = verifier or verifier_from_settings(settings)
+    app.state.verifier = verifier or product_verifier(settings)
     # Platform admin (backlog 1.7.1): its own audience and its own database role.
     app.state.admin_verifier = admin_verifier or verifier_from_settings(
         settings, settings.admin_audience
@@ -199,6 +203,8 @@ def create_app(
     )
     # Shared platform rate limits; the Redis client connects lazily on first use.
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
+    # When own-screens sign-ins happened (mos.iam.sessions), for step-up.
+    app.state.signin_redis = Redis.from_url(str(settings.redis_url))
     # Organization event streams for live updates; a separate client, because readers block.
     app.state.events = events or EventStream(
         reader_client(
@@ -217,6 +223,8 @@ def create_app(
     )
     # Optional two-step sign-in: the person's authenticator factors (mos.iam.two_step).
     app.state.second_factors = second_factors or build_second_factors(settings)
+    # Company sign-in (SSO) for the sign-in pop-up (mos.iam.company_sign_in).
+    app.state.company_directory = company_directory or build_company_directory(settings)
     # The second step by app, text or WhatsApp code (mos.iam.second_step). The own sign-in
     # screens set second_step_done to mark the session once the code is right.
     app.state.second_step = SecondStep(
@@ -225,7 +233,8 @@ def create_app(
         code_senders if code_senders is not None else build_senders(settings),
         app.state.second_factors,
     )
-    app.state.second_step_done = None
+    # Marks the own-screens session as past its second step (mos.api.deps).
+    app.state.second_step_done = mark_second_step_done
     # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
     if settings.stock_twin and stock_libraries is None and stock_http is None:
         from mos.creative.stock_twin import TWIN_KEYS, StockWorld
@@ -326,6 +335,7 @@ def create_app(
     app.include_router(usage_router)
     app.include_router(workflow_router)
     app.include_router(two_step_router)
+    app.include_router(company_sign_in_router)
     app.include_router(second_step_me_router)
     app.include_router(second_step_sign_in_router)
     app.include_router(data_rights_router)

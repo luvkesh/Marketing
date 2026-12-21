@@ -680,6 +680,33 @@ class DraftNotesReport(BaseModel):
     reason: str | None = None
 
 
+class TranslationDraftRequest(BaseModel):
+    """Have the translator draft one language version (``TranslationDraft``, L.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"translation-draft:{self.run_id}"
+
+
+class TranslationDraftStep(BaseModel):
+    """What runs next: the translator's task, or nothing."""
+
+    next: Literal["translate", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class TranslationDraftReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class CommunityTriageRequest(BaseModel):
     """Sort one person's batch of new comments (``CommunityTriage``, 5.6.1 part 2)."""
 

@@ -168,7 +168,13 @@ export const NAV: readonly NavItem[] = [
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 
   { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
-  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitor list"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "competitor list"] },
+  {
+    segment: "languages",
+    label: "Languages and markets",
+    group: "business",
+    aliases: ["markets", "translations", "regional languages", "currencies", "where you sell", "local"],
+  },
   { segment: "audiences", label: "Customer groups", group: "business", aliases: ["audiences", "segments", "personas"] },
   { segment: "guidelines", label: "Brand guidelines", group: "business", aliases: ["tone", "voice", "style"] },
   { segment: "claims", label: "Approved statements", group: "business", aliases: ["claims", "approved claims"] },

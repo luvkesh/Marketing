@@ -60,7 +60,8 @@ registries:
 | `rate_limit` | from the documented quota; shared by all workers per account (`mos.connectors.ratelimit`) |
 | `freshness_sla_hours`, `sync_interval_hours`, `settlement_days` | from the documented data delays; days that may still change are read again |
 | `oauth_provider`, `oauth_scopes` | when a person signs in (`mos.connectors.oauth`); least scopes |
-| `publishing`, `website`, `email`, `whatsapp`, `ads`, `web_vitals`, `page_numbers` | the capability blocks; each one adds its section of the kit |
+| `token_sign_in` | instead of `oauth_provider`, when a person connects by pasting what the platform's own settings give them (an access token, a webhook link): `TokenField`s (key, label, help, `secret`, a `pattern` checked before the platform is called) and the platform's how-to page. The connector is then a `TokenConnector`: `token_account(fields)` checks the fields with the platform and returns the account and the one secret to seal (`TokenGrant`). `POST …/integrations/tokens` seals it in the vault (kind `api_token`, provider = platform) and connects the account through the gateway like a sign-in; the API never sends it back. `credential_provider` names the vault provider for both kinds |
+| `publishing`, `website`, `email`, `whatsapp`, `ads`, `web_vitals`, `page_numbers` | the capability blocks; each one adds its section of the kit. `publishing.resend` says what follows a lost answer: `find` (default; `find_published` looks for the post), `same_key` (the platform takes our idempotency key, so the engine sends again with the same key; the kit checks the same post comes back) or `never` (it can't be found or deduplicated: `find_published` answers `unknown` and a person checks) |
 
 ## 4. Errors
 

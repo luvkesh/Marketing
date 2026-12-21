@@ -6,6 +6,7 @@ import {
   AiBadge,
   Badge,
   Button,
+  buttonVariants,
   ChipChoice,
   ChipInput,
   SitePicture,
@@ -45,6 +46,7 @@ import { BrandGlyph, BrandLogo, BrandMark } from "@/components/brand-mark";
 import { ChannelLogo, ChannelTile, PlainTile } from "@/components/channel-logo";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
+import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
 import { flowRows } from "@/lib/how-it-works";
@@ -117,6 +119,7 @@ const SECTIONS = [
   ["setup", "Setup kit"],
   ["carousel", "Carousel"],
   ["logo", "Logo"],
+  ["sign-in", "Sign-in"],
   ["business-mark", "Business mark"],
   ["channel-tiles", "Channel tiles"],
   ["calendar", "Calendar entries"],
@@ -255,6 +258,7 @@ export default function CssLibrary() {
               <Button variant="secondary">Secondary</Button>
               <Button variant="ghost">Ghost</Button>
               <Button variant="danger">Pause brand</Button>
+              <Button variant="danger-quiet">Remove from team</Button>
               <Button variant="link">Link</Button>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -652,10 +656,27 @@ export default function CssLibrary() {
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
         </Section>
 
+        <Section id="sign-in" title="Sign-in" intro="The sign-in pop-up: the AUTOGROWX wordmark as its heading, Continue with Google, Apple or Microsoft (those switched on) and with email, an or-rule, and company sign-in (SSO) by work email. The same panel is the /sign-in page.">
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="mos-liquid welcome-card w-full max-w-[25rem]">
+              <SignInPanel id="css-lib-signin" returnTo="/css-lib" providers={["google", "apple", "microsoft"]} titleAs="h3" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib" providers={["google", "apple", "microsoft"]}>
+                Open the pop-up
+              </SignInLink>
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] text-fg-muted">
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+          </p>
+          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
+        </Section>
+
         <Section
           id="business-mark"
           title="Business mark"
-          intro="Each business in the account menu's switcher: its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from the business's id."
+          intro="Each business in the account menu's switcher, and each brand on the Team page's brand choices (large size): its logo on a white tile when it has one, otherwise its first letter on one of eight colours that comes from its id."
         >
           <div className="flex flex-wrap items-center gap-3">
             {["0", "1", "2", "3", "4", "5", "6", "7"].map((hue) => (
@@ -667,9 +688,17 @@ export default function CssLibrary() {
               {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
               <img src="/icon.svg" alt="" />
             </span>
+            <span className="mos-business-mark mos-business-mark-lg" data-hue="1" aria-hidden="true">
+              S
+            </span>
+            <span className="mos-business-mark mos-business-mark-logo mos-business-mark-lg" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
+              <img src="/icon.svg" alt="" />
+            </span>
           </div>
           <p className="mt-3 font-mono text-[12px] text-fg-muted">
-            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside)
+            mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside) · add
+            mos-business-mark-lg for a choice tile
           </p>
         </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">

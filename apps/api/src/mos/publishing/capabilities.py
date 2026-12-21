@@ -29,6 +29,8 @@ NAMES = {
     "x": "X",
     "email": "Email",
     "website": "the website",
+    "mastodon": "Mastodon",
+    "discord": "Discord",
 }
 
 

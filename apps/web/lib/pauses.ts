@@ -6,6 +6,8 @@ import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { departmentName } from "./names";
+import { DEFAULT_LOCALE, translator } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n/en";
 
 export type Pause = components["schemas"]["PauseOut"];
 export type Pauses = components["schemas"]["PausesOut"];
@@ -55,16 +57,22 @@ export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
 
 /** The status on every page: whether the AI can act in this brand. */
 export function pauseStatus(view: Pauses, brandId: string): { tone: Tone; label: string } {
-  if (view.global_pause) return { tone: "danger", label: "Paused: whole platform" };
-  const covering = forBrand(view.pauses, brandId);
-  if (covering.some((p) => p.scope_type === "org")) return { tone: "danger", label: "Paused: whole organization" };
-  if (covering.some((p) => p.scope_type === "brand")) return { tone: "danger", label: "Paused: this brand" };
-  if (covering.length > 0) {
-    const n = covering.length;
-    return { tone: "warning", label: `Partly paused: ${n} pause${n === 1 ? "" : "s"}` };
-  }
-  return { tone: "neutral", label: "AI is on" };
+  const { tone, key, n } = pauseState(view, brandId);
+  return { tone, label: translator(DEFAULT_LOCALE)(key, { n }) };
 }
+
+/** The same status as a message key, for the top bar in the person's language. */
+export function pauseState(view: Pauses, brandId: string): { tone: Tone; key: PauseKey; n: number } {
+  const covering = forBrand(view.pauses, brandId);
+  const n = covering.length;
+  if (view.global_pause) return { tone: "danger", key: "pause.platform", n };
+  if (covering.some((p) => p.scope_type === "org")) return { tone: "danger", key: "pause.org", n };
+  if (covering.some((p) => p.scope_type === "brand")) return { tone: "danger", key: "pause.brand", n };
+  if (n > 0) return { tone: "warning", key: n === 1 ? "pause.partly.one" : "pause.partly.many", n };
+  return { tone: "neutral", key: "pause.on", n };
+}
+
+type PauseKey = Extract<MessageKey, `pause.${string}`>;
 
 /** The confirmation after pausing or releasing; anything else shows nothing. */
 export function pauseMessage(value: string | string[] | undefined): string | null {

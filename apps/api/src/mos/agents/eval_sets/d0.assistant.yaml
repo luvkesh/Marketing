@@ -59,6 +59,9 @@ cases:
     - key: catalog
       description: 'Products: the products and services you sell.'
       record: false
+    - key: languages
+      description: 'Languages and markets: the languages you write in, and where you sell with each market''s currency.'
+      record: false
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'
       record: false
@@ -613,6 +616,9 @@ cases:
       record: true
     - key: catalog
       description: 'Products: the products and services you sell.'
+      record: false
+    - key: languages
+      description: 'Languages and markets: the languages you write in, and where you sell with each market''s currency.'
       record: false
     - key: audiences
       description: 'Audiences: the groups of customers you want to reach.'

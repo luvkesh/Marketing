@@ -20,7 +20,7 @@ AI writes the code and one human reviews and merges. Keep each PR small and revi
 9. **Published means verified** by the platform response or reconciliation.
 10. **Idempotency keys** on every external action; unique indexes enforce them.
 11. **Money** is integer minor units plus an ISO currency. Never floats.
-12. **Creator ≠ final reviewer**, enforced by the workflow engine.
+12. **Creator ≠ final reviewer**, enforced by the workflow engine. One exception (ADR-030, owner 2026-12-21): a person may approve their own request or content only when no other active member who can see the brand may approve it, only with an explicit tick, and it is recorded as self-approved. Agents never get the exception.
 13. **No mock UI labelled as a working module.** A route appears in navigation only when its backend works.
 14. **Integrations**: read the official docs before writing a connector; record links and the date in the connector README. Never invent endpoints. Never scrape or browser-automate against platform terms.
 15. **Do not remove approved functionality** without documenting why in ARCHITECTURE_DECISIONS.md and getting approval.

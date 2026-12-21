@@ -1214,6 +1214,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ai-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ai Tools
+         * @description The AI tools the Studio works with and whether each is on here.
+         */
+        get: operations["list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
         parameters: {
             query?: never;
@@ -1865,6 +1885,71 @@ export interface paths {
         post?: never;
         /** Delete Audience */
         delete: operations["delete_audience_api_v1_orgs__org_id__brands__brand_id__audiences__audience_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Auto Posts
+         * @description Newest first, each with its stage.
+         */
+        get: operations["list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get"];
+        put?: never;
+        /**
+         * Start Auto Post
+         * @description Your AI team makes the post for a calendar entry with no brief yet: code drafts the
+         *     brief (covering the inspirations named) and sends it for review; after each approval
+         *     the next writer starts by itself. 409 ``brief_exists`` when the entry has a brief.
+         */
+        post: operations["start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Auto Post */
+        get: operations["get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proceed Auto Post
+         * @description Does the next step that needs no decision, as the person asking (409 ``waiting``
+         *     while a person has to decide or a writer is at work; 422 ``picture_needed`` when the
+         *     post's format shows media and none was picked).
+         */
+        post: operations["proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4582,6 +4667,72 @@ export interface paths {
          */
         post: operations["revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inspirations
+         * @description The brand's inspirations, newest first.
+         */
+        get: operations["list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get"];
+        put?: never;
+        /**
+         * Add Inspiration
+         * @description A link, a note or an uploaded picture to take after; picking a caught item twice
+         *     returns the one kept.
+         */
+        post: operations["add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/caught": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Caught
+         * @description What the app caught by itself: festivals and seasons ahead, rising search terms and
+         *     competitor changes that are still new.
+         */
+        get: operations["list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Inspiration
+         * @description Takes it off the list; briefs that name it keep it.
+         */
+        delete: operations["remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -12278,6 +12429,28 @@ export interface components {
             currency: string;
             value: components["schemas"]["MetricValue"];
         };
+        /** AiToolOut */
+        AiToolOut: {
+            /** Does */
+            does: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "writing" | "pictures" | "video" | "stock";
+            /** Maker */
+            maker: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @description on: answers real work; practice: a stand-in answers; off: not set up.
+             * @enum {string}
+             */
+            state: "on" | "practice" | "off";
+        };
         /** AlertsOut */
         AlertsOut: {
             /** Alerts */
@@ -13028,6 +13201,93 @@ export interface components {
             next_after_seq: number | null;
             /** Next Before Seq */
             next_before_seq?: number | null;
+        };
+        /** AutoPostIn */
+        AutoPostIn: {
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Inspiration Ids */
+            inspiration_ids?: string[];
+            /**
+             * Say
+             * @description What the owner wants said (an offer, an occasion), if anything.
+             */
+            say?: string | null;
+        };
+        /** AutoPostOut */
+        AutoPostOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /** Adaptation Status */
+            adaptation_status: string | null;
+            /** Brief Id */
+            brief_id: string | null;
+            /** Brief Status */
+            brief_status: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string | null;
+            /**
+             * Headline
+             * @description The AI's main version, once written.
+             */
+            headline: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inspirations */
+            inspirations: components["schemas"]["InspirationOut"][];
+            /** Master Content Id */
+            master_content_id: string | null;
+            /** Master Status */
+            master_status: string | null;
+            /**
+             * Needs Picture
+             * @description The format shows pictures or video: going on to the post needs them.
+             */
+            needs_picture: boolean;
+            /**
+             * Next Step
+             * @description What going on does now; null while it waits.
+             */
+            next_step: string | null;
+            /** Planned Local */
+            planned_local: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "ready" | "cancelled";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Started By
+             * Format: uuid
+             */
+            started_by: string;
+            /** Topic */
+            topic: string | null;
+            /**
+             * Waiting
+             * @description What it waits for, in words.
+             */
+            waiting: string | null;
         };
         /** AutonomyChangeOut */
         AutonomyChangeOut: {
@@ -13866,6 +14126,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -13937,6 +14202,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Inspiration Ids */
+            inspiration_ids: string[];
             /** Key Messages */
             key_messages: string[];
             /** Kpi Key */
@@ -13987,6 +14254,11 @@ export interface components {
              * @description On or before the planned day.
              */
             due_on?: string | null;
+            /**
+             * Inspiration Ids
+             * @description The brand's inspirations the content must cover.
+             */
+            inspiration_ids?: string[];
             /** Key Messages */
             key_messages?: string[];
             /** Notes */
@@ -15264,6 +15536,26 @@ export interface components {
              * @description The share of the objective weights it could be scored on.
              */
             weight_covered?: string | null;
+        };
+        /** CaughtOut */
+        CaughtOut: {
+            /**
+             * Day
+             * Format: date
+             * @description When it was seen, or when the festival or season starts.
+             */
+            day: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trend" | "season" | "competitor";
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -20093,6 +20385,82 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** InspirationIn */
+        InspirationIn: {
+            /**
+             * Asset Id
+             * @description A picture uploaded to the media library (kind picture).
+             */
+            asset_id?: string | null;
+            /**
+             * Caught Ref
+             * @description What the app caught, as listed by GET inspirations/caught.
+             */
+            caught_ref?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /**
+             * Note
+             * @description What to take from it.
+             */
+            note?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** InspirationOut */
+        InspirationOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Caught Ref */
+            caught_ref: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "picture" | "link" | "note";
+            /** Note */
+            note: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "competitor" | "other_industry" | "trend" | "own" | "other" | "caught";
+            /** Source Label */
+            source_label: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
         /** InterestIn */
         InterestIn: {
             /**
@@ -24091,6 +24459,14 @@ export interface components {
             context: string;
             /** Currency */
             currency: string;
+        };
+        /** ProceedIn */
+        ProceedIn: {
+            /**
+             * Asset Version Ids
+             * @description For the channel post: the brand's stored, licensed pictures or videos.
+             */
+            asset_version_ids?: string[];
         };
         /** ProductIn */
         ProductIn: {
@@ -35521,6 +35897,38 @@ export interface operations {
             };
         };
     };
+    list_ai_tools_api_v1_orgs__org_id__brands__brand_id__ai_tools_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiToolOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get: {
         parameters: {
             query?: {
@@ -36859,6 +37267,144 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proceed_auto_post_api_v1_orgs__org_id__brands__brand_id__auto_posts__auto_post_id__proceed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auto_post_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProceedIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPostOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -42716,6 +43262,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestionKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inspirations_api_v1_orgs__org_id__brands__brand_id__inspirations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_caught_api_v1_orgs__org_id__brands__brand_id__inspirations_caught_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaughtOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_inspiration_api_v1_orgs__org_id__brands__brand_id__inspirations__inspiration_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspiration_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationOut"];
                 };
             };
             /** @description Validation Error */

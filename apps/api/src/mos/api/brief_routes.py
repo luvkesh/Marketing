@@ -13,9 +13,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
+from mos.creative import auto_posts, photo_posts
 from mos.creative import briefs as svc
-from mos.creative import photo_posts
-from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
+from mos.creative.models import (
+    MAX_BRIEF_CLAIMS,
+    MAX_BRIEF_INSPIRATIONS,
+    MAX_KEY_MESSAGES,
+    ContentBrief,
+)
 from mos.website import trend_flow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["briefs"])
@@ -34,6 +39,11 @@ class _BriefFields(BaseModel):
         default_factory=list,
         max_length=MAX_BRIEF_CLAIMS,
         description="Approved claims of the brand, valid on the planned day and not expired.",
+    )
+    inspiration_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=MAX_BRIEF_INSPIRATIONS,
+        description="The brand's inspirations the content must cover.",
     )
     cta: str | None = Field(default=None, max_length=200)
     due_on: date | None = Field(default=None, description="On or before the planned day.")
@@ -85,6 +95,7 @@ class BriefOut(BaseModel):
     key_messages: list[str]
     claim_ids: list[UUID]
     claims: list[BriefClaimOut] = Field(description="The named claims, in the brief's order.")
+    inspiration_ids: list[UUID]
     cta: str | None
     due_on: date | None
     notes: str | None
@@ -186,5 +197,7 @@ async def move_brief(
             await trend_flow.after_approval(session, store, s.brand_id, brief.calendar_entry_id)
             # So does a post from a picture (backlog S.4).
             await photo_posts.after_approval(session, s.brand_id, brief.calendar_entry_id)
+            # And a post the AI team makes (mos.creative.auto_posts).
+            await auto_posts.after_approval(session, s.brand_id, brief.calendar_entry_id)
         await session.refresh(brief)
         return _out(brief, await svc.claims_of(session, [brief]))

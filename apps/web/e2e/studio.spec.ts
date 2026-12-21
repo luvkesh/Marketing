@@ -11,6 +11,14 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
 
   await openPage(writer, "Studio");
   await expect(writer.getByText("No briefs yet")).toBeVisible();
+  // AI first: what the AI team makes, then asking it, inspirations, what it caught, its tools.
+  await expect(writer.getByRole("heading", { name: "Made by your AI team" })).toBeVisible();
+  await expect(writer.getByRole("button", { name: "Make it for me" })).toBeVisible();
+  await expect(writer.getByTestId("ai-tool").filter({ hasText: "Claude Opus 5.5" })).toBeVisible();
+  await writer.getByLabel("A link or an idea").fill("A GTA 6 style meme");
+  await writer.getByRole("button", { name: "Add it" }).click();
+  await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away\nCool weather all season");
   await writer.getByLabel("What readers should do (optional)").fill("Plan your trip");
@@ -40,4 +48,33 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
   await expect(owner.getByText("Reviewer's note:")).toBeVisible();
   await expect(owner.getByText("Good to go.")).toBeVisible();
+});
+
+test("studio: the AI team makes a post that covers the inspiration ticked, and someone else approves its brief", async ({ browser }) => {
+  const stamp = Date.now();
+  const owner = await onboard(browser, `auto-owner-${stamp}@example.test`, "Auto Co", "Main");
+  await planEntry(owner, "Monsoon weekend trips", "Instagram post", dayFromNow(30));
+  const writer = await marketer(browser, owner, `auto-writer-${stamp}@example.test`);
+
+  await openPage(writer, "Studio");
+  await writer.getByLabel("A link or an idea").fill("A GTA 6 style meme");
+  await writer.getByLabel("What to take from it (optional)").fill("Bold caption over a game-style scene");
+  await writer.getByRole("button", { name: "Add it" }).click();
+  await expect(writer.getByTestId("inspiration").filter({ hasText: "A GTA 6 style meme" })).toBeVisible();
+  await writer.getByRole("checkbox", { name: /A GTA 6 style meme/ }).first().check();
+  await writer.getByRole("button", { name: "Make it for me" }).click();
+  const made = writer.getByTestId("auto-post").filter({ hasText: "Monsoon weekend trips" });
+  await expect(made.getByText("Brief to approve")).toBeVisible();
+  await expect(made.getByText("A GTA 6 style meme")).toBeVisible();
+
+  // The writer asked, so the owner approves the brief; the AI writer then starts by itself.
+  await openPage(owner, "Studio");
+  await owner.getByTestId("auto-post").filter({ hasText: "Monsoon weekend trips" }).getByRole("link", { name: "Brief", exact: true }).click();
+  await expect(owner.getByText("Inspirations it must cover")).toBeVisible();
+  await owner.getByRole("button", { name: "Approve brief" }).click();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
+  await openPage(owner, "Studio");
+  await expect(
+    owner.getByTestId("auto-post").filter({ hasText: "Monsoon weekend trips" }).getByText(/AI is writing|Post to approve|Ready to write/),
+  ).toBeVisible();
 });

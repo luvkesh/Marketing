@@ -1,0 +1,61 @@
+import type { Tone } from "@mos/ui";
+
+import type { ArtName } from "./art";
+
+/** What an inspiration is, as people choose it (mos.creative.inspirations). */
+export const SOURCES = [
+  ["competitor", "A competitor's post"],
+  ["other_industry", "From another industry"],
+  ["trend", "Something trending"],
+  ["own", "One of our own"],
+  ["other", "An idea"],
+] as const;
+export type Source = (typeof SOURCES)[number][0];
+export const isSource = (v: string): v is Source => SOURCES.some(([k]) => k === v);
+
+/** The tag an uploaded inspiration picture carries in the media library. */
+export const INSPIRATION_TAG = "inspiration";
+
+/** What the app caught, in words. */
+export const CAUGHT_LABEL: Record<string, string> = {
+  season: "Festival or season ahead",
+  trend: "Rising in your searches",
+  competitor: "A competitor changed",
+};
+export const CAUGHT_ART: Record<string, ArtName> = {
+  season: "party-popper",
+  trend: "flame",
+  competitor: "binoculars",
+};
+
+/** Where a post the AI team makes is, in words, with a tone and how far along it is (of 5). */
+export const AUTO_STAGE: Record<string, { label: string; tone: Tone; step: number }> = {
+  brief_draft: { label: "Brief drafted", tone: "neutral", step: 1 },
+  brief_review: { label: "Brief to approve", tone: "warning", step: 1 },
+  brief_rejected: { label: "Brief rejected", tone: "danger", step: 1 },
+  content_to_write: { label: "Ready to write", tone: "info", step: 2 },
+  content_writing: { label: "AI is writing", tone: "info", step: 2 },
+  content_review: { label: "Post to approve", tone: "warning", step: 3 },
+  post_to_write: { label: "Pick a picture", tone: "warning", step: 4 },
+  post_writing: { label: "AI is laying it out", tone: "info", step: 4 },
+  post_review: { label: "Channel post to approve", tone: "warning", step: 4 },
+  ready: { label: "Ready to schedule", tone: "success", step: 5 },
+  cancelled: { label: "Cancelled", tone: "neutral", step: 0 },
+};
+export const AUTO_STEPS = 5;
+
+/** Stages where the AI team is at work, so the page refreshes by itself. */
+export const AUTO_BUSY = new Set(["content_writing", "post_writing"]);
+
+/** A tool's state, in words (mos.creative.ai_tools). */
+export const TOOL_STATE: Record<string, string> = {
+  on: "On",
+  practice: "Practice mode",
+  off: "Not set up here",
+};
+export const TOOL_KIND: Record<string, string> = {
+  writing: "Writing",
+  pictures: "Pictures",
+  video: "Video",
+  stock: "Free stock library",
+};

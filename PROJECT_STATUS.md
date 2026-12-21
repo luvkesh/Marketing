@@ -2282,6 +2282,13 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
   - Verified: `tests/test_voice_overs.py` (voice rotation, sentences, SSML, Polly call and errors with a stub, narration checks, a real cut where the music measures at 35% under the voice and unchanged elsewhere), `tests/test_video_maker.py` (gateway ledger, spend limit, refusal, options; the full Temporal run now voices two lines and the next video gets another voice), media gateway, generated assets and videos, credits; web vitest 773, typecheck, lint. Not run against live Polly: the voices are not listened to, and Hindi lines are not checked by a native speaker.
   - Not done: lip-sync for a person who speaks (fal.ai, key needed), whole language versions of a made video, the QA critic reviewing voice lines, the AI director agent, music picked by mood. Owner step: apply the staging Terraform (Polly permission).
 
+- PR "Video maker: fixes from the owner's live try" (owner 2026-12-21 17:40Z "There are a lot of bugs"; no migration).
+  - Cause of the failed video: the live API role has no Polly permission yet (the staging Terraform plan shows `PollyVoices` pending), so every voice-over answered "unavailable". Needs the staging apply.
+  - Voice-overs are now made first, so a voice service that does not answer stops the run before any picture or clip is paid for; the message says so and how to make it without a voice.
+  - Voice list shows only voices that speak the chosen language; the page no longer names a voice the plan cannot use.
+  - "Shown, not said" is one finding naming the words as written ("Europe") and the shots, not a cut-off stem repeated per scene; a length within 20% of the asked length is said as a tip; the header reads "Runs 18 s (you asked for 15 s)"; estimates round to cents; a failed video says how to make it again and what happened to its sizes.
+  - Verified: `tests/test_video_maker.py`, `tests/test_voice_overs.py` (new: a voice that does not answer stops the video before any clip), web vitest, typecheck, lint.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

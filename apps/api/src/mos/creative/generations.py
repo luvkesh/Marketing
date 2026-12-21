@@ -285,8 +285,13 @@ async def generate_image(
 
 
 _SPEECH_REFUSALS: Final = {
-    "rejected": (422, "speech_rejected", "the voice refused to read this line"),
-    "unavailable": (503, "speech_unavailable", "no voice could answer; try later"),
+    "rejected": (422, "speech_rejected", "the voice-over service refused to read a line"),
+    "unavailable": (
+        503,
+        "speech_unavailable",
+        "the voice-over service did not answer. Nothing was charged for the clips; make it "
+        "again later, or remove the lines said aloud to make it without a voice",
+    ),
     "over_budget": (409, "over_budget", "the voice-over costs more than the request's limit"),
 }
 

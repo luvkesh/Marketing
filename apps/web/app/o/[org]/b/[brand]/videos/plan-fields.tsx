@@ -11,8 +11,9 @@ import {
   SCENE_ROWS,
   type Storyboard,
   type VideoOptions,
-  voiceLabel,
 } from "@/lib/video-maker";
+
+import { VoicePicker } from "./voice-picker";
 
 type Picture = { versionId: string; title: string };
 
@@ -261,27 +262,12 @@ export function PlanFields({
           title="The voice-over"
           description="Shots with words to say aloud are read in one voice, at the pace you chose. Leave the voice to us and each new video gets a voice you have not used lately."
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="language" label="Language" hint="Write the lines in this language.">
-              <Select id="language" name="language" defaultValue={narration.language}>
-                {options.languages.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="voice" label="Voice">
-              <Select id="voice" name="voice" defaultValue={narration.voice ?? ""}>
-                <option value="">Pick one I have not used lately</option>
-                {options.voices.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {voiceLabel(v, options.languages)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
+          <VoicePicker
+            languages={options.languages}
+            voices={options.voices}
+            language={narration.language}
+            voice={narration.voice ?? null}
+          />
         </FieldGroup>
       ) : null}
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { formatsFrom, placeOf, storyboardFrom, totalSeconds, voiceLabel } from "@/lib/video-maker";
+import { formatEstimateNanos } from "@/lib/costs";
+import { findingPlace, formatsFrom, placeOf, storyboardFrom, totalSeconds, voiceLabel, voicesFor } from "@/lib/video-maker";
 
 function form(entries: Record<string, string | string[]>): FormData {
   const f = new FormData();
@@ -77,5 +78,19 @@ describe("video maker plan form", () => {
       "Ending",
       "Whole video",
     ]);
+  });
+
+  it("offers only voices that speak the language, and rounds an estimate to cents", () => {
+    const voices = [
+      { id: "Kajal", name: "Kajal", gender: "female" as const, languages: ["en-IN", "hi-IN"] },
+      { id: "Amy", name: "Amy", gender: "female" as const, languages: ["en-GB"] },
+    ];
+    expect(voicesFor(voices, "en-IN").map((v) => v.id)).toEqual(["Kajal"]);
+    expect(voicesFor(voices, "en-GB").map((v) => v.id)).toEqual(["Amy"]);
+    expect(formatEstimateNanos(45_320_600_000, "USD", "en-US")).toBe("$45.32");
+    expect(formatEstimateNanos(45_325_000_000, "USD", "en-US")).toBe("$45.33");
+    expect(formatEstimateNanos(4_000_000, "USD", "en-US")).toBe("< $0.01");
+    expect(formatEstimateNanos(0, "USD", "en-US")).toBe("$0.00");
+    expect([findingPlace("plan"), findingPlace("scene:3")]).toEqual([null, "Scene 3"]);
   });
 });

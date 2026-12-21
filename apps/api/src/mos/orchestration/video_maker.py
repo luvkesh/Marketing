@@ -221,32 +221,9 @@ class VideoMakerWorkflow:
             return VideoMakerReport(status=status, reason=kind)
 
         try:
-            step: StillsStep = await workflow.execute_activity_method(
-                A.stills,
-                request,
-                task_queue=agents,
-                start_to_close_timeout=timedelta(minutes=15),
-                retry_policy=_DB_RETRY,
-            )
-            for version_id in step.to_verify:
-                await workflow.execute_activity_method(
-                    A.verify,
-                    args=[request, version_id],
-                    task_queue=agents,
-                    start_to_close_timeout=timedelta(minutes=5),
-                    retry_policy=_DB_RETRY,
-                )
-            status = step.status
-            # Runs started before voice-overs (ADR-037) replay without the step.
-            if status == "making" and workflow.patched("video-maker-voice-overs"):
-                voiced: StillsStep = await workflow.execute_activity_method(
-                    A.voice_overs,
-                    request,
-                    task_queue=agents,
-                    start_to_close_timeout=timedelta(minutes=10),
-                    retry_policy=_DB_RETRY,
-                )
-                for version_id in voiced.to_verify:
+
+            async def checked(step: StillsStep) -> str:
+                for version_id in step.to_verify:
                     await workflow.execute_activity_method(
                         A.verify,
                         args=[request, version_id],
@@ -254,7 +231,39 @@ class VideoMakerWorkflow:
                         start_to_close_timeout=timedelta(minutes=5),
                         retry_policy=_DB_RETRY,
                     )
-                status = voiced.status
+                return step.status
+
+            async def voice_overs() -> str:
+                voiced: StillsStep = await workflow.execute_activity_method(
+                    A.voice_overs,
+                    request,
+                    task_queue=agents,
+                    start_to_close_timeout=timedelta(minutes=10),
+                    retry_policy=_DB_RETRY,
+                )
+                return await checked(voiced)
+
+            # The voice-overs come first: they cost little and, when the voice service
+            # does not answer, the run stops before any picture or clip is paid for. Runs
+            # started before that replay their own order.
+            voice_first = workflow.patched("video-maker-voice-first")
+            status = await voice_overs() if voice_first else "making"
+            if status == "making":
+                step: StillsStep = await workflow.execute_activity_method(
+                    A.stills,
+                    request,
+                    task_queue=agents,
+                    start_to_close_timeout=timedelta(minutes=15),
+                    retry_policy=_DB_RETRY,
+                )
+                status = await checked(step)
+            # Runs started before voice-overs (ADR-037) replay without the step.
+            if (
+                not voice_first
+                and status == "making"
+                and workflow.patched("video-maker-voice-overs")
+            ):
+                status = await voice_overs()
             if status == "making":
                 status = await workflow.execute_activity_method(
                     A.clips,

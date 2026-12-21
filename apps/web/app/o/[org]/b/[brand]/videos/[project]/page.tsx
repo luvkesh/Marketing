@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api } from "@/lib/api";
-import { formatNanos } from "@/lib/costs";
-import { FORMAT_HINT, FORMAT_LABEL, FORMATS, STATUS_LABEL, STATUS_TONE, placeOf } from "@/lib/video-maker";
+import { formatEstimateNanos } from "@/lib/costs";
+import { FORMAT_HINT, FORMAT_LABEL, FORMATS, STATUS_LABEL, STATUS_TONE, findingPlace } from "@/lib/video-maker";
 
 import { addSizes, makeVideo, updateVideo } from "../actions";
 import { planChoices } from "../load";
@@ -50,14 +50,16 @@ export default async function VideoProjectPage({
           <span className="flex flex-wrap items-center gap-3">
             <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
             <span className="text-[13px] text-fg-muted">
-              {p.seconds} s planned of {p.target_seconds} s · {p.shots} shot{p.shots === 1 ? "" : "s"} to film
-              {p.estimate_nanos != null && p.currency ? ` · about ${formatNanos(p.estimate_nanos, p.currency)} to make` : ""}
+              {p.seconds === p.target_seconds ? `${p.seconds} s` : `Runs ${p.seconds} s (you asked for ${p.target_seconds} s)`} · {p.shots}{" "}
+              shot{p.shots === 1 ? "" : "s"} to film
+              {p.estimate_nanos != null && p.currency ? ` · about ${formatEstimateNanos(p.estimate_nanos, p.currency)} to make` : ""}
               {p.voice ? ` · voice-over by ${p.voice}` : ""}
             </span>
           </span>
           {p.status === "failed" ? (
             <InlineAlert tone="danger" title="This video did not finish.">
-              {p.error_detail ?? "Try making it again."}
+              {p.error_detail ?? "Something went wrong while making it."}{" "}
+              {blocks.length ? "Fix what the checks found below, then make it again." : "You can make it again below."}
             </InlineAlert>
           ) : null}
           {busy ? (
@@ -79,7 +81,8 @@ export default async function VideoProjectPage({
                     {f.severity === "block" ? "Fix" : "Tip"}
                   </Badge>
                   <span>
-                    <span className="font-medium">{placeOf(f.where)}:</span> {f.message}
+                    {findingPlace(f.where) ? <span className="font-medium">{findingPlace(f.where)}: </span> : null}
+                    {f.message}
                   </span>
                 </li>
               ))}
@@ -121,7 +124,11 @@ export default async function VideoProjectPage({
                       />
                     ) : (
                       <p className="text-[13px] text-fg-muted">
-                        {c.status === "failed" ? "This size did not finish." : "Waiting to be cut."}
+                        {c.status === "failed"
+                          ? p.status === "failed"
+                            ? "Not cut, because the video did not finish. It is cut when you make it again."
+                            : "This size did not finish. Make the video again to cut it."
+                          : "Waiting to be cut."}
                       </p>
                     )}
                     {c.status === "ready" ? (

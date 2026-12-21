@@ -30,6 +30,8 @@ dependencies = [
   "pillow>=13.0.0",
   "dnspython>=2.7",
   "segno>=1.6",
+  "av>=17",
+  "numpy>=2.1",
 ]
 
 [dependency-groups]

@@ -318,6 +318,14 @@ def test_a_take_must_say_its_line() -> None:
     )
     assert match("Give it 24 hours.", "Give it twenty four hours.") == 1.0
     assert match("I [read](/ɹˈɛd/) it.", "I read it") == 1.0
+    # Whisper writes numbers in digits; spelled-out lines still match.
+    assert (
+        match(
+            "Ninety-nine point five percent, one hundred and fifty million dollars.", "99.5%, $150 million."
+        )
+        == 1.0
+    )
+    assert match("Meta claims forty-two bookings.", "Meta claims 24 bookings.") < 1.0
     # A swallowed or wrong word is caught.
     assert match("Every worry you write down is a post.", "Everywhere you write down is a post.") < MIN_MATCH
     assert match("Pause the weakest ad, then try one new idea.", "Pause the ad.") < MIN_MATCH

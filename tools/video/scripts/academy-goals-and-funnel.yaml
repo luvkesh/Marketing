@@ -2,144 +2,278 @@ format: 1
 id: academy-goals-and-funnel
 kind: academy
 title:
-  en: Set goals that lead to sales
-  hi: ऐसे लक्ष्य तय करें जो बिक्री तक ले जाएँ
-title_say_as: { lead: to-lead }
+  en: "Goals: the 95 who aren't buying yet"
+  hi: "लक्ष्य: वे 95 जो अभी खरीद नहीं रहे"
 summary:
-  en: How people go from never having heard of you to buying, and the one goal to set for each step.
-  hi: लोग आपके बारे में कभी न सुनने से लेकर खरीदने तक कैसे पहुँचते हैं, और हर कदम के लिए कौन-सा एक लक्ष्य रखें।
+  en: Why only about 5 in 100 buyers are shopping right now, the budget split that wins in the long run, one number for each step to a sale, and the one-hour reply that decides most enquiries.
+  hi: क्यों सौ में से करीब 5 खरीदार ही अभी खरीदारी कर रहे होते हैं, लंबे समय में जीतने वाला बजट का बँटवारा, बिक्री के हर कदम का एक नंबर, और एक घंटे के अंदर का जवाब जो ज़्यादातर पूछताछ का फ़ैसला करता है।
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: heart
 icon: target
+sources:
+  - { title: "The 95:5 rule is the new 60:40 rule (Peter Weinberg and Jon Lombardo, LinkedIn B2B Institute, with research by John Dawes of the Ehrenberg-Bass Institute; Marketing Week)", url: "https://www.marketingweek.com/peter-weinberg-jon-lombardo-95-5-rule" }
+  - { title: "The next chapter for The Long and the Short of It (Alison Hoad, IPA, 13 Sep 2023)", url: "https://ipa.co.uk/knowledge/ipa-blog/the-next-chapter-for-the-long-and-the-short-of-it/" }
+  - { title: "The key works of Les Binet and Peter Field (IPA, The Long and the Short of It, 2013)", url: "https://ipa.co.uk/knowledge/effectiveness-research-analysis/les-binet-peter-field" }
+  - { title: "How best to balance the long and the short of marketing (Peter Field, The Irish Times, 20 Oct 2023)", url: "https://www.irishtimes.com/advertising-feature/2023/10/20/how-best-to-balance-the-long-and-the-short-of-marketing" }
+  - { title: "Airbnb CFO: We were right to shift spend from performance to brand-building (Marketing Week, Q4 2021 results, Feb 2022)", url: "https://www.marketingweek.com/airbnb-cfo-performance-brand/" }
+  - { title: "Airbnb fourth quarter and full-year 2021 financial results (Airbnb Newsroom, 15 Feb 2022)", url: "https://news.airbnb.com/airbnb-fourth-quarter-and-full-year-2021-financial-results" }
+  - { title: "Google Ads benchmarks 2025 (WordStream by LocaliQ, 16,446 US search campaigns, Apr 2024 to Mar 2025)", url: "https://www.wordstream.com/blog/2025-google-ads-benchmarks" }
+  - { title: "The Short Life of Online Sales Leads (Oldroyd, McElheran and Elkington, Harvard Business Review, 2011)", url: "https://scholarsarchive.byu.edu/facpub/9711" }
+  - { title: "Are you letting online leads go cold? (SmartCompany, 1 Jul 2011, figures from the HBR study)", url: "https://www.smartcompany.com.au/marketing/20110704-are-you-letting-online-leads-go-cold/" }
 
 chapters:
-  - id: the-path
-    title: { en: "The path to a sale", hi: "बिक्री तक का रास्ता" }
+  - id: not-buying-yet
+    title: { en: "Most buyers aren't buying yet", hi: "ज़्यादातर खरीदार अभी खरीद नहीं रहे" }
     scenes:
-      - id: stranger-to-customer
-        type: card
-        card:
-          title: { en: "From stranger to customer", hi: "अजनबी से ग्राहक तक" }
-          points:
-            - { en: "They find out about you", hi: "उन्हें आपके बारे में पता चलता है", line: 1 }
-            - { en: "They compare their options", hi: "वे अलग-अलग विकल्पों की तुलना करते हैं", line: 1 }
-            - { en: "They buy", hi: "वे खरीदते हैं", line: 1 }
-            - { en: "They come back", hi: "वे दोबारा आते हैं", line: 1 }
-            - { en: "They recommend you", hi: "वे दूसरों को आपके बारे में बताते हैं", line: 1 }
-          icon: compass
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Goals, past the basics", hi: "लक्ष्य, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Most of your future customers", hi: "आपके ज़्यादातर भावी ग्राहक" }, line: 0 }
+              - { text: { en: "are not shopping this month.", hi: "इस महीने खरीदारी नहीं कर रहे।" }, accent: { en: "not shopping", hi: "खरीदारी नहीं" }, line: 0 }
+              - { text: { en: "Set goals for both groups.", hi: "दोनों के लिए लक्ष्य रखिए।" }, accent: { en: "both groups", hi: "दोनों" }, small: true, line: 1 }
         say:
-          - en: Nobody buys from a business they have never heard of. People move through a few steps first, and marketers call that path a funnel.
-            hi: जिस बिज़नेस के बारे में कभी सुना ही नहीं, उससे कोई नहीं खरीदता। लोग पहले कुछ कदमों से गुज़रते हैं, और मार्केटिंग में इस रास्ते को फ़नल कहते हैं।
-          - en: First they find out that you exist. Then they compare you with others, and some of them buy.
-            hi: पहले उन्हें पता चलता है कि आप हैं। फिर वे आपकी तुलना दूसरों से करते हैं, और उनमें से कुछ खरीद लेते हैं।
-          - en: The best customers come back, and tell their friends about you.
-            hi: सबसे अच्छे ग्राहक दोबारा आते हैं, और अपने दोस्तों को भी आपके बारे में बताते हैं।
-      - id: fewer-at-each-step
-        type: card
-        card:
-          title: { en: "Fewer people at each step", hi: "हर कदम पर कम लोग" }
-          points:
-            - { en: "Many hear of you, fewer compare", hi: "सुनते बहुत लोग हैं, तुलना कम करते हैं", line: 0 }
-            - { en: "Fewer still buy", hi: "खरीदते उससे भी कम हैं", line: 0 }
-            - { en: "Each step needs its own message", hi: "हर कदम के लिए अलग संदेश चाहिए", line: 0 }
-          icon: magnet
+          - en: Here is a fact that changes how you set goals. Most of the people who will buy from you one day are not shopping right now.
+            hi: एक बात जो लक्ष्य तय करने का तरीका बदल देती है। जो लोग एक दिन आपसे खरीदेंगे, उनमें से ज़्यादातर अभी खरीदारी कर ही नहीं रहे।
+          - en: So a business needs goals for two groups. The few who are ready today, and the many who will be ready later.
+            hi: इसलिए बिज़नेस को दो समूहों के लिए लक्ष्य चाहिए। वे थोड़े लोग जो आज तैयार हैं, और वे बहुत सारे जो बाद में तैयार होंगे।
+      - id: ninety-five-five
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "The 95 to 5 rule", hi: "95 और 5 का नियम" }
+            title: { en: "Who is ready to buy right now?", hi: "अभी खरीदने को कौन तैयार है?" }
+            value: 5
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of business buyers are in the market at once", hi: "बिज़नेस खरीदार ही एक समय पर बाज़ार में" }
+            accent: { en: "at once", hi: "एक समय पर" }
+            line: 0
+            bars:
+              - { label: { en: "Within a year", hi: "साल भर में" }, value: 20, text: { en: "20%", hi: "20%" }, line: 1 }
+              - { label: { en: "In a month", hi: "एक महीने में" }, value: 2, text: { en: "~2%", hi: "~2%" }, line: 1 }
+              - { label: { en: "In two weeks", hi: "दो हफ़्तों में" }, value: 1, text: { en: "~1%", hi: "~1%" }, best: true, line: 2 }
+            source: "John Dawes, Ehrenberg-Bass Institute, for the LinkedIn B2B Institute (Marketing Week)"
         say:
-          - en: At every step, fewer people carry on. That is normal, and it is why a funnel is wide at the top and narrow at the bottom.
-            hi: हर कदम पर कुछ लोग पीछे छूट जाते हैं। यह आम बात है, इसीलिए फ़नल ऊपर से चौड़ा और नीचे से पतला होता है।
-          - en: So where do people drop off for you? A travel company like Sunrise Holidays might get plenty of enquiries, but too few bookings.
-            hi: तो आपके यहाँ लोग कहाँ छूट रहे हैं? सनराइज़ हॉलिडेज़ जैसी ट्रैवल कंपनी के पास पूछताछ तो खूब आ सकती है, पर बुकिंग कम।
+          - en: Research by John Dawes of the Ehrenberg-Bass Institute, for LinkedIn, found that only about five in a hundred business buyers are in the market at any one time.
+            say_as: { bass: fish }
+            hi: एरेनबर्ग-बास इंस्टीट्यूट के जॉन डॉज़ ने लिंक्डइन के लिए रिसर्च की, और पाया कि किसी एक समय पर सौ में से सिर्फ़ करीब पाँच बिज़नेस खरीदार ही बाज़ार में होते हैं।
+          - en: Their example is business banking. Most companies switch banks once in five years, so about one in five are in the market in a year, and about two in a hundred in a month.
+            hi: उनका उदाहरण है बिज़नेस बैंकिंग। ज़्यादातर कंपनियाँ पाँच साल में एक बार बैंक बदलती हैं, यानी साल भर में करीब पाँच में से एक बाज़ार में होती है, और महीने में सौ में से करीब दो।
+          - en: In any two weeks, it is about one in a hundred. That is how few buyers any sale this week can reach.
+            hi: किन्हीं दो हफ़्तों में यह सौ में से करीब एक है। इस हफ़्ते की किसी भी सेल को बस इतने ही खरीदार मिल सकते हैं।
+      - id: two-goals
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two groups need two kinds of goal", hi: "दो समूह, दो तरह के लक्ष्य" }
+            left:
+              label: { en: "The 95 not buying yet", hi: "वे 95 जो अभी नहीं खरीद रहे" }
+              text: { en: "Be the name they remember when the need comes", hi: "ज़रूरत आने पर जो नाम याद आए, वह आपका हो" }
+              accent: { en: "remember", hi: "याद" }
+              note: { en: "Count: new people reached in your market", hi: "गिनिए: आपके बाज़ार में कितने नए लोगों तक पहुँचे" }
+              line: 0
+            right:
+              label: { en: "The 5 buying now", hi: "वे 5 जो अभी खरीद रहे हैं" }
+              text: { en: "Be the easiest one to choose today", hi: "आज चुनने में सबसे आसान आप हों" }
+              accent: { en: "easiest one to choose", hi: "चुनने में सबसे आसान" }
+              note: { en: "Count: enquiries and bookings", hi: "गिनिए: पूछताछ और बुकिंग" }
+              line: 1
+            verdict: { text: { en: "Judge brand work over months, sales work over weeks", hi: "ब्रांड के काम को महीनों में परखिए, बिक्री के काम को हफ़्तों में" }, accent: { en: "over months", hi: "महीनों में" }, line: 2 }
+        say:
+          - en: For the many who are not buying yet, the goal is to be remembered. You count how many new people in your market you reach.
+            hi: जो बहुत सारे लोग अभी नहीं खरीद रहे, उनके लिए लक्ष्य है याद रहना। आप गिनते हैं कि अपने बाज़ार में कितने नए लोगों तक पहुँचे।
+          - en: For the few who are buying now, the goal is to be the easiest to choose. You count enquiries and bookings.
+            hi: जो थोड़े लोग अभी खरीद रहे हैं, उनके लिए लक्ष्य है सबसे आसानी से चुने जाना। आप पूछताछ और बुकिंग गिनते हैं।
+          - en: And you judge them on different clocks. Brand work over months, sales work over weeks.
+            hi: और दोनों को अलग घड़ी से परखते हैं। ब्रांड का काम महीनों में, बिक्री का काम हफ़्तों में।
 
-  - id: one-goal-per-step
-    title: { en: "One goal for each step", hi: "हर कदम का एक लक्ष्य" }
+  - id: two-clocks
+    title: { en: "The split that wins in the long run", hi: "वह बँटवारा जो लंबे समय में जीतता है" }
     scenes:
-      - id: goal-per-step
-        type: card
-        card:
-          title: { en: "What to count at each step", hi: "हर कदम पर क्या गिनें" }
-          points:
-            - { en: "Finding out: new people who see you", hi: "पता चलना: कितने नए लोग आपको देखते हैं", line: 1 }
-            - { en: "Comparing: visits and enquiries", hi: "तुलना: वेबसाइट विज़िट और पूछताछ", line: 1 }
-            - { en: "Buying: bookings or sales", hi: "खरीदना: बुकिंग या बिक्री", line: 2 }
-            - { en: "Coming back: customers who buy again", hi: "दोबारा आना: जो ग्राहक फिर से खरीदें", line: 2 }
-            - { en: "Recommending: reviews and referrals", hi: "सिफ़ारिश: रिव्यू और रेफ़रल", line: 2 }
-          icon: list-checks
+      - id: sixty-forty
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Share of budget for brand building", hi: "बजट का कितना हिस्सा ब्रांड बनाने में" }
+            kind: bar
+            unit: { en: "% of media budget on brand building", hi: "मीडिया बजट का % ब्रांड बनाने में" }
+            points:
+              - { x: { en: "Charities", hi: "चैरिटी" }, y: 40, label: { en: "40%", hi: "40%" } }
+              - { x: { en: "Average", hi: "औसत" }, y: 60, label: { en: "60%", hi: "60%" } }
+              - { x: { en: "Financial services", hi: "फ़ाइनेंशियल सर्विसेज़" }, y: 80, label: { en: "80%", hi: "80%" } }
+            highlight: { index: 0, text: { en: "Full brand effect: 6+ months", hi: "ब्रांड का पूरा असर: 6+ महीने" }, line: 2 }
+            source: "Les Binet and Peter Field, The Long and the Short of It (IPA, 2013); Peter Field, 2023"
+            line: 0
         say:
-          - en: Each step has its own goal, and its own number that shows whether it is working.
-            hi: हर कदम का अपना लक्ष्य होता है, और अपना एक नंबर, जो बताता है कि बात बन रही है या नहीं।
-          - en: For finding out, count how many new people see you. For comparing, count website visits and enquiries.
-            hi: पता चलने के कदम पर गिनें कि कितने नए लोग आपको देखते हैं। तुलना के कदम पर वेबसाइट विज़िट और पूछताछ गिनें।
-          - en: For buying, count bookings or sales. And for coming back, count the customers who buy from you again.
-            hi: खरीदने के कदम पर बुकिंग या बिक्री गिनें। और दोबारा आने के कदम पर वे ग्राहक गिनें जो आपसे फिर खरीदते हैं।
-      - id: good-goal
-        type: card
-        card:
-          title: { en: "What makes a good goal", hi: "अच्छा लक्ष्य कैसा होता है" }
-          points:
-            - { en: "One main number that proves it", hi: "एक मुख्य नंबर जो इसे साबित करे", line: 0 }
-            - { en: "Where that number is today", hi: "आज वह नंबर कहाँ है", line: 0 }
-            - { en: "A target and a date", hi: "एक टारगेट और एक तारीख", line: 1 }
-            - { en: "A limit, such as a monthly budget", hi: "एक सीमा, जैसे महीने का बजट", line: 1 }
-          icon: target
+          - en: Les Binet and Peter Field studied the effectiveness cases of the I P A, the advertising body in Britain. On average, the best results came from about sixty percent of the budget on brand building, and forty on sales.
+            hi: लेस बिनेट और पीटर फ़ील्ड ने ब्रिटेन की विज्ञापन संस्था आई पी ए के असरदार विज्ञापनों के केस पढ़े। औसतन, सबसे अच्छे नतीजे तब आए जब करीब साठ प्रतिशत बजट ब्रांड बनाने में गया, और चालीस बिक्री में।
+            speak: { en: "[Les](/lˈɛz/) [Binet](/bɪnˈA/) and Peter Field studied the effectiveness cases of the I.P.A., the advertising body in Britain. On average, the best results came from about sixty percent of the budget on brand building, and forty on sales." }
+          - en: Field himself calls it an average. Financial services sit nearer eighty to twenty, and charities nearer forty to sixty.
+            hi: फ़ील्ड खुद इसे एक औसत कहते हैं। फ़ाइनेंशियल सर्विसेज़ अस्सी और बीस के करीब हैं, और चैरिटी चालीस और साठ के करीब।
+          - en: And the advice that comes with it is to expect at least six months before brand work shows its full effect. Judge it in a week, and it will look like a waste.
+            hi: और इसके साथ की सलाह है कि ब्रांड के काम का पूरा असर दिखने में कम से कम छह महीने मानकर चलिए। एक हफ़्ते में परखेंगे, तो वह बेकार ही लगेगा।
+      - id: airbnb
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "A travel company that tried it: Airbnb", hi: "एक ट्रैवल कंपनी जिसने यह किया: एयरबीएनबी" }
+            title: { en: "Less search advertising, more brand", hi: "सर्च विज्ञापन कम, ब्रांड ज़्यादा" }
+            value: 90
+            prefix: { en: "~", hi: "~" }
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of Airbnb's traffic was direct or unpaid", hi: "एयरबीएनबी का ट्रैफ़िक सीधा या बिना विज्ञापन का था" }
+            accent: { en: "direct or unpaid", hi: "सीधा या बिना विज्ञापन का" }
+            line: 1
+            bars:
+              - { label: { en: "Q4 2021 revenue vs Q4 2019", hi: "Q4 2021 का रेवेन्यू, Q4 2019 के मुकाबले" }, value: 38, text: { en: "+38%", hi: "+38%" }, best: true, line: 2 }
+              - { label: { en: "Full-year 2021 revenue vs 2019", hi: "2021 का पूरे साल का रेवेन्यू, 2019 के मुकाबले" }, value: 25, text: { en: "+25%", hi: "+25%" }, line: 2 }
+            source: "Airbnb Q4 and full-year 2021 results, February 2022; traffic: Marketing Week, February 2022"
         say:
-          - en: A good goal is more than a wish. It has one main number, and you know where that number stands today.
-            hi: अच्छा लक्ष्य सिर्फ़ एक इच्छा नहीं होता। उसका एक मुख्य नंबर होता है, और आपको पता होता है कि आज वह नंबर कहाँ है।
-          - en: Then add a target and a date, such as more bookings by the end of the season. And add a limit you will not cross, like a monthly budget.
-            hi: फिर एक टारगेट और तारीख जोड़ें, जैसे सीज़न खत्म होने तक ज़्यादा बुकिंग। और एक सीमा भी तय करें जिसे आप पार नहीं करेंगे, जैसे महीने का बजट।
-          - en: Without a starting point, how would you ever know that things got better?
-            hi: अगर शुरुआत का नंबर ही नहीं पता, तो आपको कैसे पता चलेगा कि हालात बेहतर हुए?
-      - id: example-goals
-        type: card
-        card:
-          title: { en: "Goals for Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़ के लक्ष्य" }
-          points:
-            - { en: "Be seen by more families", hi: "ज़्यादा परिवारों तक पहुँचना", line: 1 }
-            - { en: "More enquiries from the website", hi: "वेबसाइट से ज़्यादा पूछताछ", line: 1 }
-            - { en: "More bookings this season", hi: "इस सीज़न में ज़्यादा बुकिंग", line: 1 }
-          icon: compass
-        say:
-          - en: Here is how that could look for Sunrise Holidays. Their real goal is more bookings this season, so that is the one that matters most.
-            hi: सनराइज़ हॉलिडेज़ के लिए यह कुछ ऐसा दिख सकता है। उनका असली लक्ष्य है इस सीज़न में ज़्यादा बुकिंग, इसलिए वही सबसे ज़रूरी है।
-          - en: But bookings only come from enquiries, and enquiries only come from people who have seen them. So they keep an eye on those two steps as well.
-            hi: पर बुकिंग पूछताछ से आती है, और पूछताछ उन्हीं लोगों से आती है जिन्होंने उन्हें देखा है। इसलिए वे इन दोनों कदमों पर भी नज़र रखते हैं।
+          - en: Airbnb is a travel company that made this bet. It cut back on performance marketing, bought less search advertising, and leaned on brand building.
+            speak: { en: "[Airbnb](/ˈɛɹbˌibˌinbˈi/) is a travel company that made this bet. It cut back on performance marketing, bought less search advertising, and leaned on brand building." }
+            hi: एयरबीएनबी एक ट्रैवल कंपनी है जिसने यही दाँव लगाया। उसने परफ़ॉर्मेंस मार्केटिंग घटाई, सर्च विज्ञापन कम खरीदे, और ब्रांड बनाने पर भरोसा किया।
+          - en: In its results for the last quarter of 2021, it said nearly ninety percent of its traffic was direct or unpaid.
+            hi: 2021 की आख़िरी तिमाही के नतीजों में उसने बताया कि उसका करीब नब्बे प्रतिशत ट्रैफ़िक सीधा या बिना विज्ञापन का था।
+          - en: And that quarter's revenue was thirty-eight percent above the same quarter of 2019, before the pandemic. The whole year was twenty-five percent above 2019.
+            hi: और उस तिमाही का रेवेन्यू 2019 की उसी तिमाही से, यानी महामारी से पहले से, अड़तीस प्रतिशत ज़्यादा था। पूरे साल का रेवेन्यू 2019 से पच्चीस प्रतिशत ज़्यादा रहा।
 
-  - id: mistakes-and-routine
-    title: { en: "Mistakes and a weekly check", hi: "आम गलतियाँ और हफ़्ते की जाँच" }
+  - id: one-number
+    title: { en: "One number for each step", hi: "हर कदम का एक नंबर" }
     scenes:
-      - id: mistakes
-        type: card
-        card:
-          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
-          points:
-            - { en: "Counting likes instead of sales", hi: "बिक्री की जगह लाइक गिनना", line: 0 }
-            - { en: "Too many goals at once", hi: "एक साथ बहुत सारे लक्ष्य", line: 1 }
-            - { en: "No starting number", hi: "शुरुआत का कोई नंबर नहीं", line: 1 }
-            - { en: "Changing goals every week", hi: "हर हफ़्ते लक्ष्य बदलना", line: 1 }
-          icon: flame
+      - id: funnel-numbers
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One number per step, with a yardstick", hi: "हर कदम का एक नंबर, एक पैमाने के साथ" }
+            steps:
+              - { icon: search, title: { en: "Clicked", hi: "क्लिक" }, note: { en: "Clicks out of people who saw the ad", hi: "विज्ञापन देखने वालों में से क्लिक" }, value: "8.73%", line: 1 }
+              - { icon: inbox, title: { en: "Enquired", hi: "पूछताछ" }, note: { en: "Enquiries out of clicks", hi: "क्लिक में से पूछताछ" }, value: "5.75%", line: 2 }
+              - { icon: users, title: { en: "Per 1,000 who saw it", hi: "देखने वाले हर 1,000 पर" }, note: { en: "Roughly 8.73% × 5.75%", hi: "मोटे तौर पर 8.73% × 5.75%" }, value: { en: "≈5 enquiries", hi: "≈5 पूछताछ" }, best: true, line: 3 }
+            source: "Median travel search ads, US, Apr 2024 to Mar 2025: WordStream by LocaliQ; ≈5 calculated from the two medians"
         say:
-          - en: The most common mistake is chasing numbers that feel good, like likes, while bookings stay flat. Likes are fine, but only as a step on the way to a sale.
-            hi: सबसे आम गलती है ऐसे नंबरों के पीछे भागना जो देखने में अच्छे लगते हैं, जैसे लाइक, जबकि बुकिंग वहीं की वहीं रहती है। लाइक ठीक हैं, पर सिर्फ़ बिक्री के रास्ते के एक कदम की तरह।
-          - en: Another is setting ten goals at once. Start with one or two, and decide which one matters most.
-            hi: दूसरी गलती है एक साथ दस लक्ष्य रख लेना। एक या दो से शुरू करें, और तय करें कि सबसे ज़रूरी कौन-सा है।
-      - id: weekly-check
-        type: card
-        card:
-          title: { en: "A simple weekly check", hi: "हफ़्ते की आसान जाँच" }
-          points:
-            - { en: "Look at each goal's number", hi: "हर लक्ष्य का नंबर देखें", line: 0 }
-            - { en: "Find the step where people drop off", hi: "वह कदम ढूँढें जहाँ लोग छूट रहे हैं", line: 0 }
-            - { en: "Change one thing there", hi: "वहाँ एक चीज़ बदलें", line: 0 }
-            - { en: "Look again next week", hi: "अगले हफ़्ते फिर देखें", line: 1 }
-          icon: calendar
+          - en: Now give each step one number, and make it a rate, not a total. Here are two yardsticks, from travel search ads.
+            hi: अब हर कदम को एक नंबर दीजिए, और वह कुल संख्या नहीं, एक दर हो। यहाँ दो पैमाने हैं, ट्रैवल के सर्च विज्ञापनों से।
+          - en: Then the share who clicked. In a study of over sixteen thousand search ad campaigns in America, the typical travel ad got clicked by about nine in a hundred people who saw it.
+            hi: फिर, कितने प्रतिशत ने क्लिक किया। अमेरिका के सोलह हज़ार से ज़्यादा सर्च विज्ञापन कैंपेन की एक स्टडी में, आम ट्रैवल विज्ञापन को देखने वाले सौ में से करीब नौ लोगों ने क्लिक किया।
+          - en: Of those clicks, about six in a hundred turned into an enquiry or another goal the advertiser counted.
+            hi: उन क्लिक में से सौ में से करीब छह, पूछताछ या किसी ऐसे काम में बदले जिसे विज्ञापन देने वाले ने गिना।
+          - en: Multiply the two, and every thousand people who see the ad bring roughly five enquiries. Track bookings and repeat customers the same way, because your own numbers are the real yardstick.
+            hi: दोनों को गुणा कीजिए, तो विज्ञापन देखने वाले हर हज़ार लोगों से मोटे तौर पर पाँच पूछताछ आती हैं। बुकिंग और दोबारा आने वाले ग्राहकों को भी ऐसे ही गिनिए, क्योंकि असली पैमाना आपके अपने नंबर हैं।
+      - id: sharp-goal
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "A wish and a goal", hi: "एक इच्छा और एक लक्ष्य" }
+            left:
+              label: { en: "A wish", hi: "इच्छा" }
+              text: { en: "Get more followers and more bookings", hi: "ज़्यादा फ़ॉलोअर्स और ज़्यादा बुकिंग पाना" }
+              note: { en: "No number, no start, no date, no limit", hi: "न नंबर, न शुरुआत, न तारीख, न सीमा" }
+              line: 0
+            right:
+              label: { en: "A goal", hi: "लक्ष्य" }
+              text: { en: "Pune family enquiries: 25 a month to 40 by 31 March, under ₹600 each", hi: "पुणे से परिवारों की पूछताछ: 31 मार्च तक हर महीने 25 से 40, हर एक ₹600 से कम में" }
+              accent: { en: "25 a month to 40", hi: "हर महीने 25 से 40" }
+              note: { en: "Number, starting point, date and a limit", hi: "नंबर, शुरुआती बिंदु, तारीख और एक सीमा" }
+              line: 1
+            verdict: { text: { en: "Without a starting point, you can't prove anything changed", hi: "शुरुआती नंबर के बिना आप साबित नहीं कर सकते कि कुछ बदला" }, line: 2 }
+            source: "Example numbers"
         say:
-          - en: Once a week, look at the number for each goal. Find the step where most people drop off, and change one thing there.
-            hi: हफ़्ते में एक बार हर लक्ष्य का नंबर देखें। वह कदम ढूँढें जहाँ सबसे ज़्यादा लोग छूट रहे हैं, और वहाँ एक चीज़ बदलें।
-          - en: Then give it a week and look again. Small, steady changes teach you more than big, sudden ones!
-            hi: फिर एक हफ़्ता रुककर दोबारा देखें। छोटे, लगातार बदलाव बड़े और अचानक बदलावों से ज़्यादा सिखाते हैं!
+          - en: Here is the difference between a wish and a goal, with example numbers. More followers and more bookings is a wish.
+            hi: यहाँ इच्छा और लक्ष्य का फ़र्क है, उदाहरण के नंबरों के साथ। ज़्यादा फ़ॉलोअर्स और ज़्यादा बुकिंग, यह एक इच्छा है।
+          - en: A goal names one number, where it is today, where it should be by a date, and the most you will pay. Family enquiries from Pune, from twenty-five a month to forty by the end of March, at under six hundred rupees each.
+            hi: लक्ष्य एक नंबर बताता है, आज वह कहाँ है, एक तारीख तक कहाँ होना चाहिए, और आप ज़्यादा से ज़्यादा कितना देंगे। पुणे से परिवारों की पूछताछ, मार्च के आख़िर तक हर महीने पच्चीस से बढ़कर चालीस, हर एक छह सौ रुपये से कम में।
+          - en: Without the starting point, there is no way to prove that anything you did made a difference.
+            hi: शुरुआती नंबर के बिना, यह साबित करने का कोई तरीका नहीं कि आपके किए किसी काम से फ़र्क पड़ा।
+
+  - id: the-leak
+    title: { en: "The leak hardly anyone measures", hi: "वह रिसाव जिसे शायद ही कोई नापता है" }
+    scenes:
+      - id: one-hour
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Harvard Business Review, 2,241 companies tested", hi: "हार्वर्ड बिज़नेस रिव्यू, 2,241 कंपनियों की जाँच" }
+            title: { en: "Reply within an hour", hi: "एक घंटे के अंदर जवाब दीजिए" }
+            value: 7
+            prefix: { en: "~", hi: "~" }
+            suffix: { en: "×", hi: "×" }
+            label: { en: "as likely to qualify the enquiry as one hour later", hi: "एक घंटे बाद वालों के मुकाबले" }
+            accent: { en: "one hour later", hi: "एक घंटे बाद" }
+            line: 0
+            bars:
+              - { label: { en: "Replied within an hour", hi: "एक घंटे के अंदर जवाब" }, value: 37, text: { en: "37%", hi: "37%" }, best: true, line: 1 }
+              - { label: { en: "After more than a day", hi: "एक दिन से ज़्यादा बाद" }, value: 24, text: { en: "24%", hi: "24%" }, line: 1 }
+              - { label: { en: "Never replied", hi: "कभी जवाब नहीं दिया" }, value: 23, text: { en: "23%", hi: "23%" }, line: 2 }
+            source: "Oldroyd, McElheran and Elkington, Harvard Business Review, 2011"
+        say:
+          - en: The most expensive leak is often after the enquiry. Researchers writing in Harvard Business Review found that firms replying within an hour were nearly seven times as likely to qualify the lead, as firms that replied an hour later.
+            speak: { en: "The most expensive leak is often after the enquiry. Researchers writing in [Harvard](/hˈɑɹvəɹd/) Business Review found that firms replying within an hour were nearly seven times as likely to qualify the [lead](/lˈid/), as firms that replied an hour later." }
+            hi: सबसे महँगा रिसाव अक्सर पूछताछ के बाद होता है। हार्वर्ड बिज़नेस रिव्यू में शोधकर्ताओं ने पाया कि एक घंटे के अंदर जवाब देने वाली कंपनियों के उस ग्राहक को आगे बढ़ाने की संभावना, एक घंटे बाद जवाब देने वालों से करीब सात गुना थी।
+          - en: They sent a test enquiry to over two thousand American companies. Only thirty-seven percent replied within an hour, and almost a quarter took more than a day.
+            hi: उन्होंने दो हज़ार से ज़्यादा अमेरिकी कंपनियों को एक टेस्ट पूछताछ भेजी। सिर्फ़ सैंतीस प्रतिशत ने एक घंटे में जवाब दिया, और करीब एक चौथाई ने एक दिन से ज़्यादा लगाया।
+          - en: And twenty-three percent never replied at all. Every one of those was money already spent on getting the enquiry.
+            hi: और तेईस प्रतिशत ने कभी जवाब ही नहीं दिया। हर ऐसी पूछताछ पर पैसा पहले ही खर्च हो चुका था।
+      - id: whatsapp-reply
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "Reply time is a goal too", hi: "जवाब का समय भी एक लक्ष्य है" }
+            title: { en: "Answer while they're still deciding", hi: "जवाब तब दीजिए जब वे अभी सोच रहे हों" }
+            platform: whatsapp
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Hi! Munnar, 3 nights, 2 adults 2 kids, in May. Rough price?", hi: "नमस्ते! मुन्नार, 3 रात, 2 बड़े 2 बच्चे, मई में। लगभग कितना?" }, time: "10:02", line: 0 }
+              - { from: us, text: { en: "Hi! From ₹38,000 for all four, stay and transfers included. Want two hotel options?", hi: "नमस्ते! चारों के लिए ₹38,000 से, ठहरना और आना-जाना शामिल। दो होटल के विकल्प भेजें?" }, button: { en: "See both options", hi: "दोनों विकल्प देखें" }, time: "10:09", line: 1 }
+              - { from: them, text: { en: "Yes please, the first one looks good", hi: "हाँ, पहला अच्छा लग रहा है" }, time: "10:15", line: 2 }
+            callouts:
+              - { icon: alarm-clock, text: { en: "Count: enquiries answered within an hour", hi: "गिनिए: एक घंटे में जवाब पाने वाली पूछताछ" }, accent: { en: "within an hour", hi: "एक घंटे में" }, line: 0 }
+              - { icon: receipt, text: { en: "A price and a next step in the first reply", hi: "पहले जवाब में ही कीमत और अगला कदम" }, line: 1 }
+            source: "Example chat"
+        say:
+          - en: So make reply time a goal of its own. Count the share of enquiries you answer within an hour, including evenings and Sundays.
+            hi: इसलिए जवाब के समय को अपना अलग लक्ष्य बनाइए। गिनिए कि कितने प्रतिशत पूछताछ का जवाब आप एक घंटे में देते हैं, शाम और रविवार को भी।
+          - en: And make the first reply useful. A real price, what it includes, and one easy next step.
+            hi: और पहला जवाब काम का हो। असली कीमत, उसमें क्या शामिल है, और एक आसान अगला कदम।
+          - en: Now the conversation keeps going, while they are still deciding.
+            hi: अब बातचीत आगे बढ़ती रहती है, जब वे अभी सोच ही रहे हैं।
+      - id: weekly-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Rules for a weekly goal check", hi: "हफ़्ते की लक्ष्य जाँच के नियम" }
+            items:
+              - { tone: do, icon: target, text: { en: "One main goal, two at most", hi: "एक मुख्य लक्ष्य, ज़्यादा से ज़्यादा दो" }, line: 0 }
+              - { tone: do, icon: chart-column, text: { en: "Find the step with the worst rate and fix only that", hi: "सबसे खराब दर वाला कदम ढूँढिए और सिर्फ़ उसे सुधारिए" }, accent: { en: "only that", hi: "सिर्फ़ उसे" }, line: 1 }
+              - { tone: dont, icon: hourglass, text: { en: "Judging brand work after one week", hi: "ब्रांड के काम को एक हफ़्ते में परखना" }, line: 2 }
+              - { tone: dont, icon: shield-check, text: { en: "Reading a missing number as zero", hi: "न मिलने वाले नंबर को शून्य समझना" }, accent: { en: "missing", hi: "न मिलने" }, line: 3 }
+        say:
+          - en: Four rules for your weekly check. Keep one main goal, two at most, so everyone knows what wins a tie.
+            hi: हफ़्ते की जाँच के चार नियम। एक मुख्य लक्ष्य रखिए, ज़्यादा से ज़्यादा दो, ताकि सबको पता हो कि टकराव में किसकी जीत होगी।
+          - en: Look for the step with the worst rate, and change only that one thing.
+            hi: सबसे खराब दर वाला कदम ढूँढिए, और सिर्फ़ वही एक चीज़ बदलिए।
+          - en: Don't judge brand work after a week. It works on the slower clock.
+            hi: ब्रांड के काम को एक हफ़्ते में मत परखिए। वह धीमी घड़ी पर चलता है।
+          - en: And when a number is missing, say it is missing. No tracking does not mean no sales!
+            hi: और जब कोई नंबर न मिले, तो कहिए कि वह नहीं मिला। ट्रैकिंग न होने का मतलब बिक्री न होना नहीं है!
 
   - id: try-it
-    title: { en: "Try it", hi: "आज़माकर देखें" }
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
     scenes:
       - id: goals-page
         type: app
@@ -151,7 +285,7 @@ chapters:
             speak: { hi: "ऑटोग्रो एक्स में गोल्स पेज पर आप लिखते हैं कि मार्केटिंग से क्या हासिल करना है, और कौन-सा लक्ष्य सबसे ज़रूरी है।" }
           - en: Add a goal with its kind, its dates and a limit to respect, and your AI team plans its work around it.
             hi: एक लक्ष्य जोड़ें, उसका प्रकार, तारीखें और एक सीमा बताएँ, और आपकी AI टीम अपना काम उसी के आसपास प्लान करती है।
-            speak: { hi: "एक लक्ष्य जोड़ें, उसका प्रकार, तारीखें और एक सीमा बताएँ, और आपकी एआई टीम अपना काम उसी के आसपास प्लान करती है।" }
+            speak: { hi: "एक लक्ष्य जोड़ें, उसका प्रकार, तारीखें और एक सीमा बताएँ, और आपकी ए आई टीम अपना काम उसी के आसपास प्लान करती है।" }
         steps:
           - { do: ring, target: { role: heading, name: Goals, exact: true }, line: 0 }
           - { do: ring, target: { text: No goals yet }, line: 0 }

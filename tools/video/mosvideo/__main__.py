@@ -33,6 +33,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="the last build's files are in the bucket, not in --out: trust the manifest",
     )
+    st = sub.add_parser("stills", help="one still of each motion scene at its end, to look at the layout")
+    st.add_argument("ids", nargs="+")
+    st.add_argument("--languages", default="en,hi")
     m = sub.add_parser("merge", help="one manifest from the shards' manifests")
     m.add_argument("parts", nargs="+", type=Path)
     m.add_argument("--out", type=Path, required=True)
@@ -50,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
         from mosvideo.build import merge
 
         return merge(args.parts, args.out)
+
+    if args.command == "stills":
+        from mosvideo.build import stills
+
+        return stills(args.ids, args.languages.split(","))
 
     if args.command == "record":
         from mosvideo.build import record_only

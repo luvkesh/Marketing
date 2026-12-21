@@ -2,141 +2,232 @@ format: 1
 id: academy-ai-search
 kind: academy
 title:
-  en: Be the answer in AI search
-  hi: AI सर्च में जवाब बनिए
+  en: "AI answers: how ChatGPT, Perplexity and Google pick sources"
+  hi: "AI जवाब: चैटजीपीटी, परप्लेक्सिटी और गूगल स्रोत कैसे चुनते हैं"
 summary:
-  en: ChatGPT, Gemini and Perplexity quote clear, factual pages. How to be one of them.
-  hi: ChatGPT, Gemini और Perplexity साफ़ और तथ्य वाले पेजों का हवाला देते हैं। उनमें से एक कैसे बनें।
+  en: Each AI search runs its own crawler with its own switch. The robots.txt line that hides you from ChatGPT answers, why llms.txt does nothing for Google, how Google's AI answers choose pages, and a monthly check of where you stand.
+  hi: हर AI सर्च का अपना क्रॉलर और अपना स्विच है। robots.txt की वह लाइन जो आपको चैटजीपीटी के जवाबों से छिपा देती है, llms.txt गूगल के लिए कुछ क्यों नहीं करती, गूगल के AI जवाब पेज कैसे चुनते हैं, और हर महीने की एक जाँच कि आप कहाँ खड़े हैं।
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: bella
 icon: sparkles
+sources:
+  - { title: "Overview of OpenAI crawlers: OAI-SearchBot, GPTBot, ChatGPT-User (OpenAI developer docs)", url: "https://developers.openai.com/api/docs/bots" }
+  - { title: "Perplexity crawlers: PerplexityBot and Perplexity-User (Perplexity docs)", url: "https://docs.perplexity.ai/docs/resources/perplexity-crawlers.md" }
+  - { title: "Optimizing your website for generative AI features on Google Search (Google Search Central, updated 2 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" }
+  - { title: "AI features and your website: eligibility, query fan-out, llms.txt (Google Search Central, Dec 2026)", url: "https://developers.google.com/search/docs/appearance/ai-features" }
+  - { title: "Latest documentation updates: llms.txt note, 15 Jun 2026 (Google Search Central)", url: "https://developers.google.com/search/updates" }
 
 chapters:
-  - id: what-changed
-    title: { en: A new kind of search, hi: सर्च का नया तरीका }
+  - id: crawlers
+    title: { en: "One company, several bots", hi: "एक कंपनी, कई बॉट" }
     scenes:
-      - id: ai-answers
-        type: card
-        card:
-          title: { en: Answers instead of links, hi: लिंक की जगह जवाब }
-          points:
-            - { en: People ask AI tools full questions, hi: लोग AI से पूरे सवाल पूछते हैं }
-            - { en: The tool writes one answer, hi: AI एक जवाब लिखकर देता है }
-            - { en: It links to the pages it used, hi: "जिन पेजों से लिया, उनके लिंक देता है" }
-          icon: sparkles
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "AI search, past the basics", hi: "AI सर्च, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Block “AI bots”, and you may vanish", hi: "“AI बॉट” रोकिए, और शायद आप ग़ायब हो जाएँ" }, line: 0 }
+              - { text: { en: from the answers your customers read., hi: उन जवाबों से जो आपके ग्राहक पढ़ते हैं। }, accent: { en: the answers your customers read, hi: उन जवाबों से जो आपके ग्राहक पढ़ते हैं }, line: 1 }
         say:
-          - en: More and more people ask an AI tool, such as ChatGPT, Gemini, Perplexity, or Google's own AI answers, instead of scrolling through links.
-            hi: अब बहुत से लोग लिंक देखते रहने के बजाय किसी एआई टूल से पूछते हैं, जैसे चैटजीपीटी, जेमिनी, परप्लेक्सिटी, या गूगल के अपने एआई जवाब।
-          - en: They type a whole question, like which hill station suits a family with small children in May. The tool writes one answer, and links to the pages it drew from.
-            hi: वे पूरा सवाल लिखते हैं, जैसे मई में छोटे बच्चों वाले परिवार के लिए कौन-सा हिल स्टेशन ठीक रहेगा। टूल एक जवाब लिखता है, और उन पेजों के लिंक देता है जिनसे उसने जानकारी ली।
-          - en: So how do you become one of those pages?
-            hi: तो आप उन पेजों में से एक कैसे बनें?
-      - id: still-seo
-        type: card
-        card:
-          title: { en: It's still good SEO, hi: यह अब भी अच्छा SEO ही है }
-          points:
-            - { en: Google's AI answers use its usual search, hi: Google के AI जवाब उसी के सर्च पर टिके हैं, line: 0 }
-            - { en: No special file or code needed, hi: कोई ख़ास फ़ाइल या कोड ज़रूरी नहीं, line: 0 }
-            - { en: Pages must be open to search crawlers, hi: पेज सर्च क्रॉलर के लिए खुले हों, line: 1 }
-          icon: search
+          - en: Blocking AI bots in your robots file sounds like one simple choice, but it isn't. Each AI company runs several bots, and they do different jobs.
+            hi: अपनी robots फ़ाइल में AI बॉट रोकना एक आसान फ़ैसला लगता है, पर ऐसा है नहीं। हर AI कंपनी कई बॉट चलाती है, और उनके काम अलग-अलग हैं।
+            speak: { hi: "अपनी रोबोट्स फ़ाइल में ए आई बॉट रोकना एक आसान फ़ैसला लगता है, पर ऐसा है नहीं। हर ए आई कंपनी कई बॉट चलाती है, और उनके काम अलग-अलग हैं।" }
+          - en: Block the wrong one, and you can disappear from the answers your customers read, while thinking you only stopped training.
+            say_as: { read: present }
+            hi: ग़लत बॉट रोकिए, और आप उन जवाबों से ग़ायब हो सकते हैं जो आपके ग्राहक पढ़ते हैं, यह सोचते हुए कि आपने बस ट्रेनिंग रोकी है।
+      - id: openai
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "OpenAI's two crawlers", hi: "OpenAI के दो क्रॉलर" }
+            left:
+              label: { en: GPTBot, hi: GPTBot }
+              text: { en: Collects pages that may train OpenAI's models, hi: ऐसे पेज जुटाता है जिनसे OpenAI के मॉडल ट्रेन हो सकते हैं }
+              note: { en: Block it and only training stops, hi: इसे रोकिए तो सिर्फ़ ट्रेनिंग रुकती है }
+              line: 0
+            right:
+              label: { en: OAI-SearchBot, hi: OAI-SearchBot }
+              text: { en: Shows websites in ChatGPT search answers, hi: चैटजीपीटी के सर्च जवाबों में वेबसाइटें दिखाता है }
+              accent: { en: ChatGPT search answers, hi: चैटजीपीटी के सर्च जवाबों }
+              note: { en: "Block it, and you are not shown in those answers", hi: "इसे रोकिए, तो आप उन जवाबों में नहीं दिखते" }
+              line: 1
+            verdict: { text: { en: "OpenAI: each setting is independent", hi: "OpenAI: हर सेटिंग अलग है" }, line: 2 }
+            source: "OpenAI developer docs, Overview of OpenAI crawlers"
         say:
-          - en: Here's the good news. Google says its AI answers are built on its normal search systems, so the same good practice applies. You don't need a special file or new code for them.
-            hi: अच्छी ख़बर यह है। गूगल कहता है कि उसके एआई जवाब उसके सामान्य सर्च सिस्टम पर बने हैं, इसलिए वही अच्छे तरीके काम आते हैं। इनके लिए किसी ख़ास फ़ाइल या नए कोड की ज़रूरत नहीं है।
-          - en: Your pages do need to be open to search crawlers. ChatGPT, for example, can't show your site in its search answers if your site blocks OpenAI's search crawler.
-            hi: लेकिन आपके पेज सर्च क्रॉलर के लिए खुले होने चाहिए। जैसे, अगर आपकी साइट ओपनएआई के सर्च क्रॉलर को रोकती है, तो चैटजीपीटी अपने सर्च जवाबों में आपकी साइट नहीं दिखा सकता।
+          - en: Take OpenAI, whose GPTBot collects pages that may be used to train its models. Blocking it tells OpenAI not to train on your site.
+            speak: { en: "Take OpenAI, whose G P T bot collects pages that may be used to train its models. Blocking it tells OpenAI not to train on your site.", hi: "ओपनएआई को लीजिए। जीपीटी बॉट ऐसे पेज जुटाता है जिनसे उसके मॉडल ट्रेन हो सकते हैं। इसे रोकने का मतलब है, ओपनएआई से कहना कि आपकी साइट पर ट्रेनिंग न करे।" }
+            say_as: { used: verb }
+            hi: OpenAI को लीजिए। GPTBot ऐसे पेज जुटाता है जिनसे उसके मॉडल ट्रेन हो सकते हैं। इसे रोकने का मतलब है, OpenAI से कहना कि आपकी साइट पर ट्रेनिंग न करे।
+          - en: OAI-SearchBot is the one that shows websites in ChatGPT search. OpenAI says sites opted out of it will not be shown in ChatGPT search answers.
+            speak: { en: "O A I search bot is the one that shows websites in ChatGPT search. OpenAI says sites opted out of it will not be shown in ChatGPT search answers.", hi: "ओ ए आई सर्च बॉट वह है जो चैटजीपीटी सर्च में वेबसाइटें दिखाता है। ओपनएआई कहता है कि जिन साइटों ने इसे रोका है, वे चैटजीपीटी के सर्च जवाबों में नहीं दिखेंगी।" }
+            hi: OAI-SearchBot वह है जो चैटजीपीटी सर्च में वेबसाइटें दिखाता है। OpenAI कहता है कि जिन साइटों ने इसे रोका है, वे चैटजीपीटी के सर्च जवाबों में नहीं दिखेंगी।
+          - en: And each setting is independent. So you can say no to training, and still say yes to being found.
+            hi: और हर सेटिंग अलग है। यानी आप ट्रेनिंग को ना कह सकते हैं, और फिर भी मिल जाने को हाँ कह सकते हैं।
+      - id: bot-map
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Which bot does what, by their own docs", hi: "कौन-सा बॉट क्या करता है, उन्हीं के डॉक्स के मुताबिक" }
+            items:
+              - { icon: search, text: { en: "OAI-SearchBot: allow it to appear in ChatGPT search", hi: "OAI-SearchBot: चैटजीपीटी सर्च के लिए इजाज़त दीजिए" }, accent: { en: allow it, hi: इजाज़त दीजिए }, line: 0 }
+              - { icon: binoculars, text: { en: "PerplexityBot: Perplexity search, not training", hi: "PerplexityBot: परप्लेक्सिटी सर्च, ट्रेनिंग नहीं" }, line: 1 }
+              - { icon: users, text: { en: "ChatGPT-User, Perplexity-User: a person's request", hi: "ChatGPT-User, Perplexity-User: किसी के पूछने पर" }, line: 2 }
+              - { icon: hourglass, text: { en: A robots.txt change takes about 24 hours, hi: robots.txt का बदलाव करीब 24 घंटे में लागू होता है }, line: 3 }
+            source: "OpenAI and Perplexity crawler docs, 2026"
+        say:
+          - en: Here is the map, from each company's own documentation. To appear in ChatGPT search, allow OAI-SearchBot.
+            speak: { en: "Here is the map, from each company's own documentation. To appear in ChatGPT search, allow O A I search bot.", hi: "यह रहा नक्शा, हर कंपनी के अपने डॉक्यूमेंटेशन से। चैटजीपीटी सर्च में दिखना है, तो ओ ए आई सर्च बॉट को इजाज़त दीजिए।" }
+            hi: यह रहा नक्शा, हर कंपनी के अपने डॉक्यूमेंटेशन से। चैटजीपीटी सर्च में दिखना है, तो OAI-SearchBot को इजाज़त दीजिए।
+          - en: Perplexity says its PerplexityBot surfaces and links websites in its search results, and is not used to train AI models.
+            speak: { en: "Perplexity says its Perplexity bot surfaces and links websites in its search results, and is not used to train AI models.", hi: "परप्लेक्सिटी कहता है कि उसका परप्लेक्सिटी बॉट उसके सर्च रिज़ल्ट में वेबसाइटें दिखाता और लिंक करता है, और ए आई मॉडल ट्रेन करने के काम नहीं आता।" }
+            say_as: { used: verb }
+            hi: परप्लेक्सिटी कहता है कि उसका PerplexityBot उसके सर्च रिज़ल्ट में वेबसाइटें दिखाता और लिंक करता है, और AI मॉडल ट्रेन करने के काम नहीं आता।
+          - en: ChatGPT-User and Perplexity-User are different. They open a page because a person asked a question, so both companies say robots rules may not apply to them.
+            hi: ChatGPT-User और Perplexity-User अलग हैं। वे पेज इसलिए खोलते हैं क्योंकि किसी व्यक्ति ने सवाल पूछा, इसलिए दोनों कंपनियाँ कहती हैं कि robots के नियम उन पर शायद लागू न हों।
+            speak: { en: "Chat G P T user and Perplexity user are different. They open a page because a person asked a question, so both companies say robots rules may not apply to them.", hi: "चैटजीपीटी यूज़र और परप्लेक्सिटी यूज़र अलग हैं। वे पेज इसलिए खोलते हैं क्योंकि किसी व्यक्ति ने सवाल पूछा, इसलिए दोनों कंपनियाँ कहती हैं कि रोबोट्स के नियम उन पर शायद लागू न हों।" }
+          - en: And after you change your robots file, give it about a day. Both say a change can take about a day to show.
+            hi: और robots फ़ाइल बदलने के बाद करीब एक दिन दीजिए। दोनों कहते हैं कि बदलाव दिखने में करीब एक दिन लग सकता है।
+            speak: { hi: "और रोबोट्स फ़ाइल बदलने के बाद करीब एक दिन दीजिए। दोनों कहते हैं कि बदलाव दिखने में करीब एक दिन लग सकता है।" }
 
-  - id: pages-worth-quoting
-    title: { en: Pages worth quoting, hi: हवाला देने लायक पेज }
+  - id: google
+    title: { en: "Google: no new files needed", hi: "गूगल: किसी नई फ़ाइल की ज़रूरत नहीं" }
     scenes:
-      - id: clear-facts
-        type: card
-        card:
-          title: { en: Clear and factual, hi: साफ़ और तथ्य वाले }
-          points:
-            - { en: Say the answer plainly and early, hi: जवाब सीधा और पहले कहिए, line: 0 }
-            - { en: "Exact details: prices, dates, places", hi: "सटीक ब्योरा: दाम, तारीख़, जगह", line: 1 }
-            - { en: Clear headings for each question, hi: हर सवाल की साफ़ हेडिंग, line: 1 }
-            - { en: Facts kept up to date, hi: ताज़ा रखी गई जानकारी, line: 1 }
-          icon: lightbulb
+      - id: no-files
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google
+            text: { en: "You don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search.", hi: "गूगल सर्च में दिखने के लिए आपको नई मशीन-रीडेबल फ़ाइलें, AI टेक्स्ट फ़ाइलें, मार्कअप या मार्कडाउन बनाने की ज़रूरत नहीं है।" }
+            accent: { en: "AI text files", hi: "AI टेक्स्ट फ़ाइलें" }
+            who: Google Search Central
+            role: { en: "On AI features and your website", hi: "AI फ़ीचर और आपकी वेबसाइट के बारे में" }
+            source: "Google Search Central, December 2026"
+            line: 0
         say:
-          - en: AI tools look for a clear statement they can rely on. So say the answer plainly, near the top, in a full sentence.
-            hi: एआई टूल ऐसी साफ़ बात ढूँढते हैं जिस पर भरोसा कर सकें। इसलिए जवाब सीधे, ऊपर ही, पूरे वाक्य में लिखिए।
-          - en: Be exact. What's included, how many nights, which months, and the price from. Then keep those facts current.
-            hi: सटीक रहिए। क्या-क्या शामिल है, कितनी रातें, कौन-से महीने, और दाम कहाँ से शुरू होता है। फिर इन बातों को ताज़ा रखिए।
-          - en: A short list of common questions with direct answers helps both people and AI tools find what they need.
-            hi: आम सवालों की एक छोटी लिस्ट, सीधे जवाबों के साथ, लोगों और एआई टूल दोनों को ज़रूरी बात ढूँढने में मदद करती है।
-      - id: first-hand
-        type: card
-        card:
-          title: { en: Say what only you can, hi: वह कहिए जो सिर्फ़ आप कह सकते हैं }
-          points:
-            - { en: Your own experience and photos, hi: अपना अनुभव और अपनी फ़ोटो, line: 0 }
-            - { en: "Who you are, where, how to reach you", hi: "आप कौन हैं, कहाँ हैं, कैसे मिलें", line: 1 }
-            - { en: A complete Google Business Profile, hi: पूरी भरी Google Business Profile, line: 1 }
-            - { en: Honest mentions you have earned, hi: सच में कमाया गया ज़िक्र, line: 1 }
-          icon: badge-check
+          - en: Then there is llms.txt, a file many guides now tell you to add. For Google, the answer is in writing.
+            speak: { en: "Then there is L L M S dot T X T, a file many guides now tell you to add. For Google, the answer is in writing.", hi: "फिर आती है एल एल एम एस डॉट टी एक्स टी, एक फ़ाइल जिसे जोड़ने की सलाह आजकल कई गाइड देती हैं। गूगल के लिए जवाब लिखित में है।" }
+            hi: फिर आती है llms.txt, एक फ़ाइल जिसे जोड़ने की सलाह आजकल कई गाइड देती हैं। गूगल के लिए जवाब लिखित में है।
+          - en: You don't need new AI text files to appear in Google Search, and Google Search doesn't use llms.txt. It neither helps nor hurts there, though other services may read it.
+            speak: { en: "You don't need new AI text files to appear in Google Search, and Google Search doesn't use L L M S dot T X T. It neither helps nor hurts there, though other services may read it.", hi: "गूगल सर्च में दिखने के लिए नई ए आई टेक्स्ट फ़ाइलों की ज़रूरत नहीं है, और गूगल सर्च एल एल एम एस डॉट टी एक्स टी का इस्तेमाल नहीं करता। वहाँ इससे न फ़ायदा है न नुकसान, हालाँकि दूसरी सेवाएँ इसे पढ़ सकती हैं।" }
+            say_as: { read: present, use: verb }
+            hi: गूगल सर्च में दिखने के लिए नई AI टेक्स्ट फ़ाइलों की ज़रूरत नहीं है, और गूगल सर्च llms.txt का इस्तेमाल नहीं करता। वहाँ इससे न फ़ायदा है न नुकसान, हालाँकि दूसरी सेवाएँ इसे पढ़ सकती हैं।
+      - id: how-google-picks
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "How Google's AI answers pick pages", hi: "गूगल के AI जवाब पेज कैसे चुनते हैं" }
+            steps:
+              - { icon: message-circle, title: { en: A question, hi: एक सवाल }, note: { en: In AI Overviews or AI Mode, hi: AI ओवरव्यू या AI मोड में }, line: 0 }
+              - { icon: search, title: { en: Fan-out, hi: फ़ैन-आउट }, note: { en: The model adds related searches, hi: मॉडल मिलती-जुलती खोजें जोड़ता है }, line: 0 }
+              - { icon: list-checks, title: { en: Core ranking finds pages, hi: मुख्य रैंकिंग पेज ढूँढती है }, note: { en: "Indexed, with a snippet allowed", hi: "इंडेक्स, और स्निपेट की इजाज़त" }, best: true, line: 1 }
+              - { icon: sparkles, title: { en: Answer with links, hi: लिंक के साथ जवाब }, note: { en: Links that support it are shown, hi: उसे सहारा देने वाले लिंक दिखते हैं }, line: 2 }
+            source: "Google Search Central, AI optimization guide, December 2026"
         say:
-          - en: Google's guidance asks for original, first-hand content, things that go beyond what everyone already knows. Tell people what you've seen on the ground.
-            say_as: { content: noun }
-            hi: गूगल की सलाह है कि कंटेंट अपना और ख़ुद के अनुभव से हो, यानी ऐसी बातें जो हर कोई पहले से नहीं जानता। लोगों को बताइए कि आपने वहाँ जाकर क्या देखा।
-          - en: Make it plain who you are and how to reach you, and keep your Google Business Profile complete, since it can feed local answers too.
-            hi: साफ़ बताइए कि आप कौन हैं और आपसे कैसे संपर्क करें, और अपनी गूगल बिज़नेस प्रोफ़ाइल पूरी रखिए, क्योंकि लोकल जवाबों में वह भी काम आ सकती है।
+          - en: Google explains how its AI answers find sources. A question comes in, and the model fans it out into related searches.
+            hi: गूगल बताता है कि उसके AI जवाब स्रोत कैसे ढूँढते हैं। सवाल आता है, और मॉडल उसे कई मिलती-जुलती खोजों में फैला देता है।
+            speak: { hi: "गूगल बताता है कि उसके ए आई जवाब स्रोत कैसे ढूँढते हैं। सवाल आता है, और मॉडल उसे कई मिलती-जुलती खोजों में फैला देता है।" }
+          - en: Its core ranking systems find the pages, the same ones behind normal results. Your page must be indexed, and allowed to show a snippet.
+            hi: उसकी मुख्य रैंकिंग प्रणाली पेज ढूँढती है, वही जो सामान्य रिज़ल्ट के पीछे है। आपका पेज इंडेक्स होना चाहिए, और उसे स्निपेट दिखाने की इजाज़त होनी चाहिए।
+          - en: Then the answer is written, with links to the pages that support it.
+            hi: फिर जवाब लिखा जाता है, उन पेजों के लिंक के साथ जो उसे सहारा देते हैं।
+      - id: snippet
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Ways to hide yourself from AI answers by accident, hi: AI जवाबों से अनजाने में ख़ुद को छिपाने के तरीके }
+            items:
+              - { tone: dont, icon: shield-check, text: { en: A nosnippet tag on pages you want quoted, hi: जिन पेजों का हवाला चाहिए उन पर nosnippet टैग }, accent: { en: nosnippet, hi: nosnippet }, line: 0 }
+              - { tone: dont, icon: archive, text: { en: Prices and dates only inside images, hi: दाम और तारीख़ें सिर्फ़ तस्वीरों के अंदर }, line: 1 }
+              - { tone: dont, icon: key, text: { en: Answers behind a login or a form, hi: लॉगिन या फ़ॉर्म के पीछे छिपे जवाब }, line: 2 }
+              - { icon: badge-check, text: { en: "Plain text, indexed, snippet allowed", hi: "सादा टेक्स्ट, इंडेक्स, स्निपेट की इजाज़त" }, line: 3 }
+            source: "Google Search Central, AI optimization guide: indexed and eligible for a snippet"
+        say:
+          - en: That snippet rule has a sharp edge. A nosnippet tag, added once to keep a page's text out of results, also keeps it out of AI Overviews.
+            speak: { en: "That snippet rule has a sharp edge. A no snippet tag, added once to keep a page's text out of results, also keeps it out of AI Overviews.", hi: "स्निपेट वाले इस नियम की एक धार है। नो स्निपेट टैग, जो कभी किसी पेज के टेक्स्ट को रिज़ल्ट से बाहर रखने के लिए लगाया गया, उसे ए आई ओवरव्यू से भी बाहर रखता है।" }
+            hi: स्निपेट वाले इस नियम की एक धार है। nosnippet टैग, जो कभी किसी पेज के टेक्स्ट को रिज़ल्ट से बाहर रखने के लिए लगाया गया, उसे AI ओवरव्यू से भी बाहर रखता है।
+          - en: A price that only exists inside a picture gives the answer no text to quote.
+            hi: जो दाम सिर्फ़ किसी तस्वीर के अंदर लिखा है, वह जवाब को हवाला देने के लिए कोई टेक्स्ट नहीं देता।
+          - en: And an answer behind a login or a form can't be crawled at all.
+            hi: और लॉगिन या फ़ॉर्म के पीछे छिपा जवाब तो क्रॉल ही नहीं हो सकता।
+          - en: So keep the facts that matter in plain text, on pages that are indexed and allowed a snippet.
+            hi: इसलिए ज़रूरी बातें सादे टेक्स्ट में रखिए, ऐसे पेजों पर जो इंडेक्स हों और जिन्हें स्निपेट की इजाज़त हो।
 
-  - id: mistakes-and-routine
-    title: { en: Mistakes and a routine, hi: ग़लतियाँ और एक रूटीन }
+  - id: check
+    title: { en: Check where you stand, hi: जाँचिए आप कहाँ खड़े हैं }
     scenes:
-      - id: mistakes
-        type: card
-        card:
-          title: { en: What to skip, hi: क्या न करें }
-          points:
-            - { en: Hundreds of pages for every phrasing, hi: हर तरह के सवाल के लिए सैकड़ों पेज, line: 0 }
-            - { en: Rewriting everything "for AI", hi: सब कुछ "AI के लिए" दोबारा लिखना, line: 0 }
-            - { en: Fake or paid mentions, hi: नक़ली या पैसे देकर करवाया ज़िक्र, line: 1 }
-            - { en: Expecting a promise of placement, hi: जगह मिलने की गारंटी मानना, line: 1 }
-          icon: flame
+      - id: monthly
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A monthly AI answer check, hi: हर महीने AI जवाबों की जाँच }
+            steps:
+              - { icon: clipboard-list, title: { en: Ten real customer questions, hi: ग्राहकों के दस असली सवाल }, note: { en: In their words, hi: उन्हीं के शब्दों में }, line: 0 }
+              - { icon: messages-square, title: { en: Ask each AI the same way, hi: हर AI से एक ही तरह पूछिए }, note: { en: "ChatGPT, Gemini, Perplexity", hi: "चैटजीपीटी, जेमिनी, परप्लेक्सिटी" }, line: 0 }
+              - { icon: binoculars, title: { en: "Named? Cited?", hi: "नाम आया? हवाला मिला?" }, note: { en: Two different things, hi: दो अलग बातें }, best: true, line: 1 }
+              - { icon: trending-up, title: { en: Read the trend, hi: रुझान देखिए }, note: { en: One answer is a sample, hi: एक जवाब बस एक नमूना है }, line: 2 }
         say:
-          - en: Don't make hundreds of pages for every way a question can be asked. Google treats that as spam, and it says rewriting everything for AI isn't needed.
-            hi: किसी सवाल को पूछने के हर तरीके के लिए सैकड़ों पेज मत बनाइए। गूगल इसे स्पैम मानता है, और वह कहता है कि सब कुछ एआई के लिए दोबारा लिखने की ज़रूरत नहीं है।
-          - en: Skip paid or fake mentions too. And remember that no one can promise you'll be quoted. You can only be the clearest, most useful page on the topic.
-            hi: पैसे देकर या नक़ली ज़िक्र से भी बचिए। और याद रखिए, कोई गारंटी नहीं दे सकता कि आपका हवाला दिया ही जाएगा। आप बस उस विषय का सबसे साफ़ और काम का पेज बन सकते हैं।
-          - en: Your time is better spent on one really good page.
-            hi: आपका समय एक सच में अच्छे पेज पर लगाना बेहतर है।
-      - id: routine
-        type: card
-        card:
-          title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
-          points:
-            - { en: Ask an AI tool a customer's question, hi: AI से ग्राहक वाला सवाल पूछिए }
-            - { en: See which pages it quotes, hi: देखिए वह किन पेजों का हवाला देता है }
-            - { en: Improve your page on that question, hi: उस सवाल पर अपना पेज सुधारिए }
-          icon: list-checks
+          - en: Once a month, take ten questions your customers really ask, and put them to each AI the same way.
+            hi: महीने में एक बार, दस ऐसे सवाल लीजिए जो आपके ग्राहक सच में पूछते हैं, और हर AI से उसी तरह पूछिए।
+            speak: { hi: "महीने में एक बार, दस ऐसे सवाल लीजिए जो आपके ग्राहक सच में पूछते हैं, और हर ए आई से उसी तरह पूछिए।" }
+          - en: For each answer, note whether you were named, and whether your site was one of the sources. They are not the same, and they need different fixes.
+            hi: हर जवाब के लिए लिखिए कि आपका नाम आया या नहीं, और आपकी साइट स्रोतों में थी या नहीं। ये एक बात नहीं हैं, और इनके इलाज भी अलग हैं।
+          - en: The same question can get a different answer tomorrow. So read the trend across the month, not one answer.
+            say_as: { read: present }
+            hi: वही सवाल कल अलग जवाब पा सकता है। इसलिए एक जवाब नहीं, पूरे महीने का रुझान देखिए।
+      - id: fixes
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: When an AI names a rival, hi: जब AI किसी प्रतियोगी का नाम ले }
+            left:
+              label: { en: The usual reaction, hi: आम प्रतिक्रिया }
+              text: { en: Rewrite the whole site “for AI”, hi: पूरी साइट “AI के लिए” दोबारा लिखना }
+              note: { en: Google says no special writing is needed, hi: गूगल कहता है किसी ख़ास लेखन की ज़रूरत नहीं }
+              line: 0
+            right:
+              label: { en: Open its sources, hi: उसके स्रोत खोलिए }
+              text: { en: "No page? Write one. Not on the list? Get listed. Old price? Fix it.", hi: "पेज नहीं? लिखिए। लिस्ट में नहीं? शामिल होइए। पुराना दाम? ठीक कीजिए।" }
+              accent: { en: "Get listed.", hi: "शामिल होइए।" }
+              note: { en: The sources tell you which fix it needs, hi: स्रोत बताते हैं कि किस इलाज की ज़रूरत है }
+              line: 1
+            verdict: { text: { en: The sources show the fix. Read them., hi: स्रोत इलाज बताते हैं। उन्हें पढ़िए। }, accent: { en: Read them., hi: उन्हें पढ़िए। }, line: 2 }
         say:
-          - en: Here's a routine. Each week, ask an AI tool one question your customers really ask, and look at which pages it quotes.
-            hi: यह रहा एक रूटीन। हर हफ़्ते किसी एआई टूल से एक ऐसा सवाल पूछिए जो आपके ग्राहक सच में पूछते हैं, और देखिए वह किन पेजों का हवाला देता है।
-          - en: What do those pages say that yours doesn't? Add it to your page, in your own words, with your own facts.
-            hi: वे पेज ऐसा क्या कहते हैं जो आपका पेज नहीं कहता? वह अपने पेज पर जोड़िए, अपने शब्दों में, अपनी जानकारी के साथ।
-          - en: Then check that your own pages are still correct, because an old price quoted by an AI tool is still your old price.
-            hi: फिर देखिए कि आपके अपने पेज अब भी सही हैं, क्योंकि एआई टूल ने अगर पुराना दाम बताया, तो वह आपका ही पुराना दाम है।
+          - en: When an AI names a competitor instead of you, the usual reaction is to rewrite everything for AI. Google says that kind of special writing is not needed.
+            hi: जब कोई AI आपकी जगह किसी प्रतियोगी का नाम लेता है, तो आम प्रतिक्रिया होती है सब कुछ AI के लिए दोबारा लिखना। गूगल कहता है कि ऐसे ख़ास लेखन की ज़रूरत नहीं है।
+            speak: { hi: "जब कोई ए आई आपकी जगह किसी प्रतियोगी का नाम लेता है, तो आम प्रतिक्रिया होती है सब कुछ ए आई के लिए दोबारा लिखना। गूगल कहता है कि ऐसे ख़ास लेखन की ज़रूरत नहीं है।" }
+          - en: Open the sources instead, because each one points to a fix. No page on that question means write one, a list you are not on means get listed, and your own old price means fix that page.
+            hi: इसके बजाय स्रोत खोलिए, क्योंकि हर स्रोत एक इलाज बताता है। उस सवाल पर आपका पेज नहीं, तो एक लिखिए; किसी लिस्ट में नहीं हैं, तो उसमें शामिल होइए; और आपका ही पुराना दाम दिख रहा है, तो वह पेज ठीक कीजिए।
+          - en: Most AI search answers show their sources. They tell you what to do next.
+            hi: ज़्यादातर AI सर्च जवाब अपने स्रोत दिखाते हैं। वही बताते हैं कि आगे क्या करना है।
+            speak: { hi: "ज़्यादातर ए आई सर्च जवाब अपने स्रोत दिखाते हैं। वही बताते हैं कि आगे क्या करना है।" }
 
   - id: try-it
-    title: { en: Try it, hi: आज़माइए }
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
     scenes:
-      - id: website-page
+      - id: ai-search-page
         type: app
-        route: /website
-        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        route: /ai-search
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, the Website page is where you add your site, through the tool it's edited in, such as WordPress.
-            hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं, उस टूल के ज़रिए जिसमें साइट बदली जाती है, जैसे वर्डप्रेस।
-          - en: Then every page you improve is drafted, checked and approved by someone who didn't write it, before it goes live.
-            say_as: { live: on-air }
-            hi: फिर आप जो भी पेज सुधारते हैं, वह ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
+          - en: In AutoGrow X, the AI search page runs that check for you. It asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek your customers' questions, and shows whether they name you.
+            hi: ऑटोग्रो एक्स में, AI सर्च पेज आपके लिए यही जाँच करता है। यह चैटजीपीटी, जेमिनी, परप्लेक्सिटी, क्लॉड और डीपसीक से आपके ग्राहकों के सवाल पूछता है, और दिखाता है कि वे आपका नाम लेते हैं या नहीं।
+            speak: { hi: "ऑटोग्रो एक्स में, ए आई सर्च पेज आपके लिए यही जाँच करता है। यह चैटजीपीटी, जेमिनी, परप्लेक्सिटी, क्लॉड और डीपसीक से आपके ग्राहकों के सवाल पूछता है, और दिखाता है कि वे आपका नाम लेते हैं या नहीं।" }
+          - en: Add the questions in your customers' words, and leave your name out. Each answer is a sample, so read the counts as a signal, not a score.
+            say_as: { read: present }
+            hi: सवाल अपने ग्राहकों के शब्दों में जोड़िए, और उनमें अपना नाम मत डालिए। हर जवाब एक नमूना है, इसलिए गिनती को इशारा समझिए, स्कोर नहीं।
         steps:
-          - { do: ring, target: { role: heading, name: Website }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Add a site }, scale: 1.5, line: 0 }
-          - { do: zoom, scale: 1, line: 1 }
-          - { do: ring, target: { text: Every change is drafted }, line: 1 }
+          - { do: ring, target: { role: heading, name: AI search, exact: true }, line: 0 }
+          - { do: ring, target: { text: No check yet }, line: 0 }
+          - { do: click, target: { role: link, name: Your questions }, line: 1 }
+          - { do: ring, target: { label: A question customers ask }, line: 1 }

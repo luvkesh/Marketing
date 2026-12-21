@@ -2,146 +2,234 @@ format: 1
 id: academy-community
 kind: academy
 title:
-  en: Reply, engage and build a community
-  hi: जवाब दें, जुड़ें और कम्युनिटी बनाएँ
+  en: "Replies that sell: reviews, messages and groups, by the rules"
+  hi: "जवाब जो बिक्री लाएँ: रिव्यू, मैसेज और ग्रुप, नियमों के साथ"
 summary:
-  en: Answer fast, answer kindly, and turn comments into conversations.
-  hi: "जल्दी जवाब दें, प्यार से जवाब दें, और कमेंट को बातचीत में बदलें।"
+  en: What a study of hotel reviews found when managers began replying, the real clocks on Facebook and Instagram messages, comment-to-message automation inside Meta's rules, and a group that runs with Meta's own admin tools.
+  hi: होटल रिव्यू की एक स्टडी में क्या मिला जब मैनेजर जवाब देने लगे, फ़ेसबुक और इंस्टाग्राम मैसेज की असली समय सीमा, मेटा के नियमों के अंदर कमेंट से मैसेज की ऑटोमेशन, और ऐसा ग्रुप जो मेटा के अपने एडमिन टूल से चले।
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: fenrir
 icon: messages-square
+sources:
+  - { title: "Respond to reviews: hotels got 12% more reviews and 0.12 more stars (INFORMS, 8 September 2017, on Proserpio and Zervas in Marketing Science)", url: "https://www.informs.org/News-Room/INFORMS-Releases/News-Releases/Want-to-improve-your-business-s-online-ratings-Make-sure-to-respond-to-reviews" }
+  - { title: "Messenger Platform and Instagram Messaging API policy: 30-second rule for automated bots, 7-day window after click-to-Messenger and click-to-Direct ads (Meta for Developers, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/messenger-platform/policy" }
+  - { title: "New tools to help group admins protect, manage and grow their Facebook groups (Meta, 9 March 2022)", url: "https://about.fb.com/news/2022/03/new-tools-for-facebook-group-admins/" }
+  - { title: "Group admins can switch a private group to public (Meta, 3 November 2025)", url: "https://about.fb.com/news/2025/11/facebook-update-group-admins-flexibility-protecting-member-privacy/" }
+  - { title: "Engagement bait: asking for help, advice or recommendations is not affected (Meta Newsroom, 2017, updated 2019)", url: "https://about.fb.com/news/2017/12/news-feed-fyi-fighting-engagement-bait-on-facebook/" }
 
 chapters:
-  - id: why-replies
-    title: { en: Why replies matter, hi: जवाब क्यों ज़रूरी हैं }
+  - id: replies-sell
+    title: { en: A reply is for the next reader, hi: जवाब अगले पढ़ने वाले के लिए है }
     scenes:
-      - id: conversations
-        type: card
-        card:
-          title: { en: Comments are conversations, hi: कमेंट बातचीत हैं }
-          points:
-            - { en: "Every comment is a person", hi: "हर कमेंट के पीछे एक इंसान है", line: 0 }
-            - { en: "Others read your replies too", hi: "आपके जवाब दूसरे भी पढ़ते हैं", line: 1 }
-            - { en: "A quick answer feels like care", hi: "जल्दी जवाब परवाह जैसा लगता है", line: 1 }
-            - { en: "One public answer helps many", hi: "एक सार्वजनिक जवाब कई लोगों के काम आता है", line: 1 }
-          icon: message-circle
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Community, past the basics", hi: "कम्युनिटी, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: You reply to one person., hi: आप एक इंसान को जवाब देते हैं। }, line: 0 }
+              - { text: { en: Everyone after them reads it., hi: उसके बाद आने वाला हर कोई उसे पढ़ता है। }, accent: { en: Everyone after them, hi: उसके बाद आने वाला हर कोई }, line: 1 }
         say:
-          - en: Every comment and message is a person who chose to talk to you. Answer them, and a quick scroll becomes a relationship.
-            hi: हर कमेंट और मैसेज एक इंसान है, जिसने आपसे बात करना चुना। जवाब दीजिए, और एक छोटी सी झलक एक रिश्ता बन जाती है।
-          - en: Remember that others read your replies too. One kind, clear answer speaks to everyone who sees it.
-            say_as: { read: present }
-            hi: याद रखिए कि आपके जवाब दूसरे लोग भी पढ़ते हैं। एक प्यारा, साफ़ जवाब हर देखने वाले से बात करता है।
-          - en: Silence says something too. A question left hanging tells every reader that nobody is listening.
-            hi: चुप्पी भी कुछ कहती है। बिना जवाब का सवाल हर पढ़ने वाले को बताता है कि कोई सुन नहीं रहा।
+          - en: Most businesses think a reply is for the person who wrote. It is only partly for them.
+            hi: ज़्यादातर बिज़नेस सोचते हैं कि जवाब सिर्फ़ लिखने वाले के लिए होता है। वह उनके लिए बस थोड़ा सा ही है।
+          - en: It is for every future customer who reads the thread before they decide. And it even changes what they write.
+            hi: यह हर उस आने वाले ग्राहक के लिए है जो फ़ैसला करने से पहले वह बातचीत पढ़ता है। और यह यहाँ तक बदल देता है कि वे क्या लिखते हैं।
+      - id: hotel-study
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: A study of TripAdvisor hotels, hi: ट्रिपएडवाइज़र होटलों की एक स्टडी }
+            title: { en: What happened when managers began replying, hi: जब मैनेजर जवाब देने लगे तब क्या हुआ }
+            value: 12
+            suffix: { en: "%", hi: "%" }
+            label: { en: more reviews once hotels started responding, hi: जवाब देना शुरू करने के बाद होटलों को ज़्यादा रिव्यू मिले }
+            accent: { en: more reviews, hi: ज़्यादा रिव्यू }
+            line: 0
+            source: "Proserpio and Zervas, Marketing Science, via INFORMS, September 2017"
+        say:
+          - en: Two researchers, from the University of Southern California and Boston University, studied tens of thousands of hotel reviews on TripAdvisor. Hotels that began replying got twelve percent more reviews.
+            hi: यूनिवर्सिटी ऑफ़ सदर्न कैलिफ़ोर्निया और बोस्टन यूनिवर्सिटी के दो रिसर्चरों ने ट्रिपएडवाइज़र पर होटलों के हज़ारों रिव्यू की स्टडी की। जिन होटलों ने जवाब देना शुरू किया, उन्हें बारह प्रतिशत ज़्यादा रिव्यू मिले।
+          - en: Their average rating rose by about a tenth of a star. Small, but ratings barely move, so it matters.
+            hi: उनकी औसत रेटिंग करीब एक स्टार का दसवाँ हिस्सा बढ़ी। छोटी बात लगती है, लेकिन रेटिंग मुश्किल से हिलती है, इसलिए यह मायने रखता है।
+          - en: And the surprise. Negative reviews became rarer, but longer and more detailed. Unhappy guests became less likely to post complaints with nothing behind them.
+            hi: और चौंकाने वाली बात। बुरे रिव्यू कम हुए, लेकिन लंबे और ज़्यादा ठोस हो गए। नाराज़ मेहमान बेबुनियाद शिकायतें कम लिखने लगे।
+      - id: complaint-reply
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Answer a bad review for the next reader, hi: बुरे रिव्यू का जवाब अगले पढ़ने वाले के लिए दीजिए }
+            left:
+              label: { en: The usual reply, hi: आम जवाब }
+              text: { en: "Sorry for the inconvenience. Please DM us.", hi: "असुविधा के लिए खेद है। कृपया हमें DM करें।" }
+              note: { en: "Says nothing to the next customer", hi: "अगले ग्राहक से कुछ नहीं कहता" }
+              line: 0
+            right:
+              label: { en: A reply that sells, hi: जवाब जो बिक्री लाए }
+              text: { en: "Ravi, the Kochi wait was our miss. Every pickup now has a backup driver.", hi: "रवि जी, कोच्चि में इंतज़ार हमारी गलती थी। अब हर पिकअप के लिए बैकअप ड्राइवर है।" }
+              accent: { en: Every pickup now has a backup driver, hi: हर पिकअप के लिए बैकअप ड्राइवर }
+              note: { en: "Name, the fact, the fix, then money in private", hi: "नाम, सच, सुधार, और पैसे की बात प्राइवेट में" }
+              line: 1
+            verdict: { text: { en: The fix is what the next reader remembers, hi: अगले पढ़ने वाले को सुधार याद रहता है }, line: 2 }
+        say:
+          - en: Here is the reply most businesses post. Sorry for the inconvenience, please message us. A future customer learns nothing from it.
+            hi: ज़्यादातर बिज़नेस यही जवाब डालते हैं। असुविधा के लिए खेद है, कृपया हमें मैसेज करें। आने वाला ग्राहक इससे कुछ नहीं सीखता।
+          - en: This one uses his name, admits the fact, and says what changed. Then the money part goes private.
+            say_as: { uses: verb }
+            hi: यह जवाब उनका नाम लेता है, सच मानता है, और बताता है कि क्या बदला। फिर पैसे की बात प्राइवेट में जाती है।
+          - en: The next family reading it does not remember the delay. They remember the backup driver.
+            hi: इसे पढ़ने वाले अगले परिवार को देरी याद नहीं रहती। उन्हें बैकअप ड्राइवर याद रहता है।
 
-  - id: reply-well
-    title: { en: How to reply well, hi: अच्छा जवाब कैसे दें }
-    scenes:
-      - id: good-reply
-        type: card
-        card:
-          title: { en: A good reply, hi: एक अच्छा जवाब }
-          points:
-            - { en: "Fast: the same day, sooner if you can", hi: "जल्दी: उसी दिन, हो सके तो पहले", line: 0 }
-            - { en: "Use their name", hi: "उनका नाम लीजिए", line: 0 }
-            - { en: "Answer the question they asked", hi: "उसी सवाल का जवाब दें जो पूछा गया", line: 0 }
-            - { en: "Add one next step", hi: "एक अगला कदम बताइए", line: 0 }
-            - { en: "Sound like a person, not a robot", hi: "इंसान जैसे लगिए, रोबोट जैसे नहीं", line: 0 }
-          icon: message-quote
+      - id: public-private
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: What stays public and what goes private, hi: क्या सबके सामने रहे और क्या प्राइवेट में जाए }
+            items:
+              - { icon: message-circle, text: { en: "Public: the answer others need too, like visa timing", hi: "सबके सामने: वह जवाब जो दूसरों के भी काम आए, जैसे वीज़ा का समय" }, line: 0 }
+              - { icon: badge-check, text: { en: "Public: the fix you made, in one line", hi: "सबके सामने: आपका किया सुधार, एक लाइन में" }, line: 0 }
+              - { icon: key, text: { en: "Private: bookings, phone numbers, refunds", hi: "प्राइवेट: बुकिंग, फ़ोन नंबर, रिफ़ंड" }, line: 1 }
+              - { tone: dont, icon: wallet, text: { en: Never ask for payment details or a code in a comment, hi: कमेंट में कभी पेमेंट की जानकारी या कोड मत माँगिए }, accent: { en: Never, hi: कभी }, line: 2 }
         say:
-          - en: A good reply is fast, personal and useful. Use their name, answer the question they actually asked, and add one next step.
-            say_as: { use: verb }
-            hi: अच्छा जवाब जल्दी, अपनापन भरा और काम का होता है। उनका नाम लीजिए, उसी सवाल का जवाब दीजिए जो उन्होंने सच में पूछा, और एक अगला कदम बताइए।
-          - en: If someone asks the price of a Goa trip, give a starting price, or tell them exactly how to get a quote. Just saying, message us, feels cold.
-            hi: अगर कोई गोवा ट्रिप का दाम पूछे, तो शुरुआती दाम बताइए, या साफ़ बताइए कि कोटेशन कैसे मिलेगा। सिर्फ़ इतना कहना कि मैसेज कीजिए, रूखा लगता है।
-      - id: public-or-private
-        type: card
-        card:
-          title: { en: "In public or in private?", hi: "सबके सामने या प्राइवेट में?" }
-          points:
-            - { en: "Public: general questions and thanks", hi: "सबके सामने: आम सवाल और शुक्रिया", line: 0 }
-            - { en: "Private: bookings, numbers, money", hi: "प्राइवेट: बुकिंग, नंबर, पैसे", line: 1 }
-            - { en: "Never ask for payment details in public", hi: "सबके सामने कभी पेमेंट की जानकारी न माँगें", line: 1 }
-          icon: key
-        say:
-          - en: Some answers belong in public, and some do not. General questions and thank yous can stay in the comments, where others learn from them.
-            hi: कुछ जवाब सबके सामने ठीक हैं, कुछ नहीं। आम सवाल और शुक्रिया कमेंट में रह सकते हैं, जहाँ दूसरे भी उनसे सीखते हैं।
-          - en: Anything about a booking, a phone number or money should move to a private message. Never ask anyone for payment details in a comment.
-            hi: बुकिंग, फ़ोन नंबर या पैसे से जुड़ी हर बात प्राइवेट मैसेज में ले जाइए। कमेंट में कभी किसी से पेमेंट की जानकारी मत माँगिए।
-      - id: complaints
-        type: card
-        card:
-          title: { en: When it goes wrong, hi: जब कुछ गड़बड़ हो }
-          points:
-            - { en: "Thank them, then say sorry plainly", hi: "शुक्रिया कहें, फिर साफ़ माफ़ी माँगें", line: 0 }
-            - { en: "Move the details to a private chat", hi: "बाकी बात प्राइवेट चैट में", line: 0 }
-            - { en: "Never argue in public", hi: "सबके सामने कभी बहस नहीं", line: 1 }
-            - { en: "Refunds, legal, safety: a person answers", hi: "रिफ़ंड, कानूनी, सुरक्षा: इंसान जवाब दे", line: 1 }
-          icon: shield-check
-        say:
-          - en: A complaint is a chance, not a threat. Thank them, say sorry plainly, and move the details to a private chat.
-            hi: शिकायत एक मौका है, ख़तरा नहीं। उनका शुक्रिया कीजिए, साफ़ शब्दों में माफ़ी माँगिए, और बाकी बात प्राइवेट चैट में ले जाइए।
-          - en: Never argue in public. And anything about refunds, legal matters or safety should be answered by a person, carefully.
-            hi: सबके सामने कभी बहस मत कीजिए। और रिफ़ंड, कानूनी मामले या सुरक्षा से जुड़ी किसी भी बात का जवाब एक इंसान को, ध्यान से देना चाहिए।
+          - en: So split every answer in two. What helps the next reader stays public, like how early to apply for a visa, and the fix you made.
+            hi: इसलिए हर जवाब को दो हिस्सों में बाँटिए। जो अगले पढ़ने वाले के काम आए, वह सबके सामने रहे, जैसे वीज़ा के लिए कितना पहले अप्लाई करें, और आपका किया सुधार।
+          - en: Bookings, phone numbers and refunds move to a private message.
+            hi: बुकिंग, फ़ोन नंबर और रिफ़ंड की बात प्राइवेट मैसेज में जाए।
+          - en: And never ask anyone for payment details or a one-time code in a comment. Your customers should know you never will.
+            hi: और कमेंट में कभी किसी से पेमेंट की जानकारी या वन-टाइम कोड मत माँगिए। आपके ग्राहकों को पता होना चाहिए कि आप ऐसा कभी नहीं करेंगे।
 
-  - id: community
-    title: { en: From replies to a community, hi: जवाबों से कम्युनिटी तक }
+  - id: the-clock
+    title: { en: The clock on every message, hi: हर मैसेज की घड़ी }
     scenes:
-      - id: build
-        type: card
-        card:
-          title: { en: Build a community, hi: कम्युनिटी बनाइए }
-          points:
-            - { en: "Ask questions in your posts", hi: "अपनी पोस्ट में सवाल पूछिए", line: 0 }
-            - { en: "Reply to replies, keep it going", hi: "जवाबों का जवाब दें, बात चलती रहे", line: 0 }
-            - { en: "Share customer photos, with credit", hi: "ग्राहकों की फ़ोटो, नाम के साथ शेयर करें", line: 1 }
-            - { en: "Thank your regulars by name", hi: "अपने पुराने ग्राहकों को नाम से धन्यवाद", line: 1 }
-          icon: users
+      - id: windows
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Meta's messaging windows, for Facebook and Instagram", hi: "फ़ेसबुक और इंस्टाग्राम के लिए मेटा की मैसेजिंग समय सीमा" }
+            steps:
+              - { icon: message-circle, title: { en: They message you, hi: वे आपको मैसेज करते हैं }, value: { en: 24 hours, hi: 24 घंटे }, note: { en: "To reply freely, offers allowed", hi: "खुलकर जवाब, ऑफ़र भी चलेंगे" }, line: 0, best: true }
+              - { icon: megaphone, title: { en: They came from a chat ad, hi: वे चैट वाले विज्ञापन से आए }, value: { en: up to 7 days, hi: 7 दिन तक }, note: { en: "Click-to-Messenger or Instagram Direct ad", hi: "मैसेंजर या इंस्टाग्राम डायरेक्ट वाला विज्ञापन" }, line: 1 }
+              - { icon: users, title: { en: A person replies by hand, hi: कोई इंसान खुद जवाब देता है }, value: { en: 7 days, hi: 7 दिन }, note: { en: "With the human agent tag, through a tool", hi: "ह्यूमन एजेंट टैग के साथ, किसी टूल से" }, line: 2 }
+              - { icon: hourglass, title: { en: After that, hi: उसके बाद }, note: { en: Only approved message types, hi: सिर्फ़ मंज़ूर किस्म के मैसेज }, line: 3 }
+            source: "Meta for Developers, Messenger Platform and Instagram Messaging API policy"
         say:
-          - en: A community grows when people talk to you, and to each other. Ask questions in your posts, and when someone answers, answer back.
-            hi: कम्युनिटी तब बढ़ती है जब लोग आपसे, और आपस में बात करते हैं। अपनी पोस्ट में सवाल पूछिए, और जब कोई जवाब दे, तो आप भी जवाब दीजिए।
-          - en: Share customer photos with their permission and credit, and thank your regulars by name. People love to be seen.
-            hi: ग्राहकों की फ़ोटो उनकी इजाज़त और नाम के साथ शेयर कीजिए, और अपने पुराने ग्राहकों को नाम लेकर धन्यवाद कहिए। लोगों को पहचाना जाना अच्छा लगता है।
-          - en: Over time, your regulars start answering each other. That is when you know a community has formed.
-            hi: धीरे धीरे, आपके पुराने ग्राहक एक दूसरे को जवाब देने लगते हैं। तभी समझिए कि कम्युनिटी बन गई है।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: Common mistakes, hi: आम गलतियाँ }
-          points:
-            - { en: "The same copied reply for everyone", hi: "सबके लिए एक ही कॉपी किया जवाब", line: 0 }
-            - { en: "Deleting fair criticism", hi: "जायज़ आलोचना मिटा देना", line: 0 }
-            - { en: "Letting messages wait for days", hi: "मैसेज को कई दिन तक रुकने देना", line: 0 }
-            - { en: "Thanking praise, skipping questions", hi: "तारीफ़ का जवाब, सवालों को छोड़ना", line: 1 }
-          icon: flame
+          - en: Every message to your Page or your Instagram starts a clock. For most messages, you have twenty-four hours to reply freely, and offers are allowed.
+            hi: आपके पेज या इंस्टाग्राम पर हर मैसेज के साथ एक घड़ी चलने लगती है। ज़्यादातर मैसेज के लिए, आपके पास खुलकर जवाब देने के लिए चौबीस घंटे होते हैं, और ऑफ़र भी भेज सकते हैं।
+          - en: If they came from an ad that opens a Messenger or Instagram chat, that window can last up to seven days from their first message. WhatsApp has its own rules.
+            hi: अगर वे ऐसे विज्ञापन से आए जो मैसेंजर या इंस्टाग्राम चैट खोलता है, तो यह समय उनके पहले मैसेज से सात दिन तक चल सकता है। व्हाट्सऐप के नियम अलग हैं।
+          - en: Using a messaging tool, a person on your team can still answer by hand for seven days, with what Meta calls the human agent tag.
+            hi: मैसेजिंग टूल से, आपकी टीम का कोई इंसान सात दिन तक खुद जवाब दे सकता है, उस चीज़ के साथ जिसे मेटा ह्यूमन एजेंट टैग कहता है।
+          - en: After that, only a few approved kinds of message. So the first day is when the sale is easiest.
+            hi: उसके बाद, सिर्फ़ कुछ मंज़ूर किस्म के मैसेज। इसलिए बिक्री सबसे आसान पहले दिन होती है।
+      - id: comment-to-message
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: Comment to message, hi: कमेंट से मैसेज }
+            title: { en: One private reply to a comment, hi: किसी कमेंट का एक प्राइवेट जवाब }
+            platform: messenger
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "(Comment on your Munnar post) Price for 4 of us in January?", hi: "(आपकी मुन्नार पोस्ट पर कमेंट) जनवरी में हम 4 लोगों का दाम?" }, time: "10:02", line: 0 }
+              - { from: us, text: { en: "Hi Priya, thanks for asking on our Munnar post! 3 days for 4 starts at ₹48,000. Want the day-by-day plan?", hi: "नमस्ते प्रिया जी, मुन्नार पोस्ट पर पूछने के लिए शुक्रिया! 4 लोगों के लिए 3 दिन ₹48,000 से शुरू। दिन-ब-दिन का प्लान भेजें?" }, button: { en: Send me the plan, hi: प्लान भेजिए }, time: "10:02", line: 1 }
+              - { from: them, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, time: "10:05", line: 2 }
+            callouts:
+              - { text: { en: "One private reply per comment, within 7 days", hi: "हर कमेंट पर एक प्राइवेट जवाब, 7 दिन के अंदर" }, accent: { en: One private reply, hi: एक प्राइवेट जवाब }, line: 0 }
+              - { text: { en: "Answer what they asked, by name, with a price", hi: "जो पूछा उसका जवाब, नाम लेकर, दाम के साथ" }, line: 1 }
+              - { text: { en: Their reply opens the full 24 hours, hi: उनका जवाब पूरे 24 घंटे खोल देता है }, line: 2 }
+            source: "Meta Messenger Platform policy; price is an example"
         say:
-          - en: And the mistakes? The same copied reply for everyone, deleting fair criticism, and letting messages wait for days.
-            hi: और गलतियाँ क्या हैं? सबके लिए एक ही कॉपी किया जवाब, जायज़ आलोचना मिटा देना, और मैसेज को कई दिन तक रुकने देना।
-          - en: Another one is easy to miss. Thanking people for praise, while their questions go unanswered.
-            hi: एक गलती आसानी से छूट जाती है। तारीफ़ के लिए शुक्रिया कहना, जबकि लोगों के सवाल बिना जवाब के रह जाएँ।
+          - en: Someone asks a price in your comments. Meta's rules let your Page send one private message in reply to that comment, within seven days.
+            hi: कोई आपके कमेंट में दाम पूछता है। मेटा के नियम आपके पेज को उस कमेंट के जवाब में एक प्राइवेट मैसेज भेजने देते हैं, सात दिन के अंदर।
+          - en: Make that one message count. Their name, the post they asked on, a real starting price, here an example, and one easy next step.
+            hi: उस एक मैसेज को काम का बनाइए। उनका नाम, वह पोस्ट जिस पर उन्होंने पूछा, एक असली शुरुआती दाम, यहाँ एक उदाहरण, और एक आसान अगला कदम।
+          - en: When they answer, a normal conversation opens, with its twenty-four hours.
+            hi: जब वे जवाब देते हैं, तो एक आम बातचीत खुल जाती है, अपने चौबीस घंटों के साथ।
+      - id: automation-rules
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Automating replies inside the rules, hi: नियमों के अंदर जवाबों की ऑटोमेशन }
+            items:
+              - { icon: alarm-clock, text: { en: A fully automated bot must answer within 30 seconds, hi: पूरी तरह ऑटोमेटेड बॉट 30 सेकंड में जवाब दे }, accent: { en: 30 seconds, hi: 30 सेकंड }, line: 0 }
+              - { icon: bot, text: { en: "Say it's a bot: at the start, after a gap, at handover", hi: "बताइए कि यह बॉट है: शुरू में, अंतराल के बाद, हैंडओवर पर" }, line: 1 }
+              - { tone: dont, icon: flame, text: { en: Message tags used outside their approved purpose, hi: मैसेज टैग का मंज़ूर काम से बाहर इस्तेमाल }, line: 2 }
+              - { icon: users, text: { en: "Your rule: a person handles refunds, safety, complaints", hi: "आपका नियम: रिफ़ंड, सुरक्षा, शिकायत एक इंसान देखे" }, line: 3 }
+            source: "Meta for Developers, Messenger Platform and Instagram Messaging API policy"
+        say:
+          - en: If you automate, know the rules. A chat that Meta treats as fully automated must answer within thirty seconds.
+            hi: अगर आप ऑटोमेट करते हैं, तो नियम जानिए। जिस चैट को मेटा पूरी तरह ऑटोमेटेड मानता है, उसे तीस सेकंड में जवाब देना होगा।
+          - en: Where the law asks for it, say the chat is automated at the start, after a long gap, and when a person hands over to the bot. Meta recommends it even where the law does not.
+            hi: जहाँ कानून माँगे, वहाँ बताइए कि चैट ऑटोमेटेड है, शुरू में, लंबे अंतराल के बाद, और जब कोई इंसान बॉट को बात सौंपे। मेटा कहता है कि जहाँ कानून न माँगे, वहाँ भी बताइए।
+          - en: Using message tags outside what they are approved for can get your sending restricted.
+            hi: मैसेज टैग को उनकी मंज़ूरी से बाहर इस्तेमाल करने पर आपका मैसेज भेजना रोका जा सकता है।
+          - en: And one rule Meta does not make, but you should. Refunds, safety and angry customers go to a person.
+            hi: और एक नियम जो मेटा नहीं बनाता, पर आपको बनाना चाहिए। रिफ़ंड, सुरक्षा और नाराज़ ग्राहक, ये एक इंसान के पास जाएँ।
 
-  - id: routine
-    title: { en: A simple daily routine, hi: एक आसान रोज़ का रूटीन }
+  - id: run-a-group
+    title: { en: A group that runs itself, hi: ऐसा ग्रुप जो खुद चले }
     scenes:
-      - id: daily
-        type: card
-        card:
-          title: { en: Your daily routine, hi: आपका रोज़ का रूटीन }
-          points:
-            - { en: "Morning and evening: clear the inbox", hi: "सुबह और शाम: इनबॉक्स ख़ाली करें", line: 0 }
-            - { en: "Urgent and unhappy people first", hi: "पहले ज़रूरी और नाराज़ लोग", line: 0 }
-            - { en: "Turn good questions into posts", hi: "अच्छे सवालों को पोस्ट बनाइए", line: 2 }
-            - { en: "Friday: what did people ask most?", hi: "शुक्रवार: लोगों ने सबसे ज़्यादा क्या पूछा?", line: 2 }
-          icon: alarm-clock
+      - id: admin-tools
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Meta's admin tools, set up once", hi: "मेटा के एडमिन टूल, एक बार सेट कीजिए" }
+            steps:
+              - { icon: list-checks, title: { en: Member questions, hi: सदस्यों के सवाल }, note: { en: "Where are you travelling next?", hi: "आप अगली बार कहाँ घूमने जा रहे हैं?" }, line: 0 }
+              - { icon: bot, title: { en: Admin Assist approves, hi: एडमिन असिस्ट मंज़ूर करता है }, note: { en: Requests that answered every question, hi: जिन अनुरोधों ने हर सवाल का जवाब दिया }, line: 1, best: true }
+              - { icon: shield-check, title: { en: False information declined, hi: झूठी जानकारी नामंज़ूर }, note: { en: Posts identified as false info, hi: झूठी पहचानी गई पोस्ट }, line: 2 }
+              - { icon: search, title: { en: A QR code to join, hi: जॉइन करने के लिए QR कोड }, note: { en: "On tickets, vouchers, the bus", hi: "टिकट, वाउचर, बस पर" }, line: 3 }
+            source: "Meta, New tools for Facebook group admins, March 2022"
         say:
-          - en: Here is a routine that works. Clear your inbox in the morning and again in the evening, with the urgent and the unhappy first.
-            hi: यह रूटीन काम करता है। सुबह और फिर शाम को अपना इनबॉक्स ख़ाली कीजिए, सबसे पहले ज़रूरी और नाराज़ लोग।
-          - en: Keep the answers you give again and again. They become quick replies that you adjust for each person.
-            hi: जो जवाब आप बार बार देते हैं, उन्हें संभालकर रखिए। वे ऐसे तैयार जवाब बन जाते हैं जिन्हें आप हर इंसान के हिसाब से बदल सकें।
-          - en: On Friday, look at what people asked most. Those questions are your next posts!
-            hi: शुक्रवार को देखिए कि लोगों ने सबसे ज़्यादा क्या पूछा। वही सवाल आपकी अगली पोस्ट हैं!
+          - en: A group needs less work than you think, if you set it up once. Ask every new member a question, like where they are travelling next. Their answers are free research.
+            hi: अगर आप एक बार सेट कर दें, तो ग्रुप सोच से कम मेहनत माँगता है। हर नए सदस्य से एक सवाल पूछिए, जैसे वे अगली बार कहाँ घूमने जा रहे हैं। उनके जवाब मुफ़्त की रिसर्च हैं।
+          - en: Then let Admin Assist, Meta's own tool, approve requests automatically, for example only those that answered every question.
+            hi: फिर मेटा का अपना टूल, एडमिन असिस्ट, अनुरोध अपने आप मंज़ूर करे, जैसे सिर्फ़ वे जिन्होंने हर सवाल का जवाब दिया।
+          - en: It can also decline posts that have been identified as false information, before anyone sees them.
+            hi: यह उन पोस्ट को भी नामंज़ूर कर सकता है जिन्हें झूठी जानकारी के रूप में पहचाना गया हो, किसी के देखने से पहले।
+          - en: And every group has a QR code. Print it on your tickets and vouchers, so travellers join while they are still on the trip.
+            hi: और हर ग्रुप का एक QR कोड होता है। इसे अपने टिकट और वाउचर पर छापिए, ताकि यात्री ट्रिप पर रहते हुए ही जुड़ जाएँ।
+      - id: group-prompts
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: A weekly post that members answer, hi: हफ़्ते की पोस्ट जिसका जवाब सदस्य दें }
+            left:
+              label: { en: Bait, hi: लाइक बटोरने वाली पोस्ट }
+              text: { en: "Like if you love the mountains!", hi: "पहाड़ पसंद हैं तो लाइक कीजिए!" }
+              note: { en: Meta demotes posts that ask for likes for their own sake, hi: मेटा उन पोस्ट को नीचे करता है जो बस लाइक माँगती हैं }
+              line: 0
+            right:
+              label: { en: A question members want to answer, hi: सवाल जिसका जवाब सदस्य देना चाहें }
+              text: { en: "Best hill station for under-fives, and one thing you'd pack again?", hi: "पाँच साल से छोटे बच्चों के साथ सबसे अच्छा हिल स्टेशन, और एक चीज़ जो आप फिर पैक करेंगे?" }
+              accent: { en: "one thing you'd pack again", hi: एक चीज़ जो आप फिर पैक करेंगे }
+              note: { en: Asking for advice and recommendations is fine, hi: सलाह और सुझाव माँगना ठीक है }
+              line: 1
+            verdict: { text: { en: "When members answer each other, the group is working", hi: "जब सदस्य एक-दूसरे को जवाब देने लगें, तो ग्रुप काम कर रहा है" }, line: 2 }
+            source: "Meta, Fighting engagement bait, 2017, updated 2019"
+        say:
+          - en: Every week, post one prompt. Not a like-if post. Meta shows those less.
+            hi: हर हफ़्ते एक सवाल पोस्ट कीजिए। लाइक बटोरने वाली पोस्ट नहीं। मेटा उन्हें कम दिखाता है।
+          - en: Ask for real advice, like the best hill station with small kids, and the one thing worth packing again. Meta says asking for recommendations is fine.
+            hi: असली सलाह माँगिए, जैसे छोटे बच्चों के साथ सबसे अच्छा हिल स्टेशन, और एक चीज़ जो फिर से पैक करने लायक हो। मेटा कहता है कि सुझाव माँगना ठीक है।
+          - en: You will know it is working the day members start answering each other, before you do!
+            hi: जिस दिन सदस्य आपसे पहले एक-दूसरे को जवाब देने लगें, समझिए ग्रुप काम कर रहा है!
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    scenes:
       - id: try-inbox
         type: app
         route: /inbox
@@ -149,10 +237,14 @@ chapters:
         say:
           - en: In AutoGrow X, the Inbox brings comments, WhatsApp messages, reviews and community threads into one place, most urgent first.
             hi: ऑटोग्रो एक्स में, इनबॉक्स कमेंट, व्हाट्सऐप मैसेज, रिव्यू और कम्युनिटी थ्रेड को एक जगह ले आता है, सबसे ज़रूरी सबसे पहले।
-          - en: Your AI team can draft a reply, and you edit it before it goes out as you. Nothing is waiting yet, so you are all caught up.
-            hi: आपकी AI टीम जवाब का ड्राफ़्ट बना सकती है, और आप उसे भेजने से पहले बदल सकते हैं, वह आपके नाम से जाता है। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।
-            speak: { hi: "आपकी ए आई टीम जवाब का ड्राफ़्ट बना सकती है, और आप उसे भेजने से पहले बदल सकते हैं, वह आपके नाम से जाता है। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।" }
+            speak: { hi: "ऑटोग्रो एक्स में, इनबॉक्स कमेंट, व्हाट्सऐप मैसेज, रिव्यू और कम्युनिटी थ्रेड को एक जगह ले आता है, सबसे ज़रूरी सबसे पहले।" }
+          - en: Anything about legal, press, safety or refunds goes to the top, as needing a person. Then complaints, then questions.
+            hi: कानूनी, प्रेस, सुरक्षा या रिफ़ंड से जुड़ी कोई भी बात सबसे ऊपर जाती है, इस निशान के साथ कि इसे इंसान देखे। फिर शिकायतें, फिर सवाल।
+          - en: Your AI team can draft a reply for you to edit, and what you send goes out as you, once your rules allow it. Nothing is waiting yet, so you are all caught up.
+            hi: आपकी AI टीम जवाब का ड्राफ़्ट बना सकती है जिसे आप बदल सकें, और आप जो भेजते हैं वह आपके नाम से जाता है, जब आपके नियम इजाज़त दें। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।
+            speak: { hi: "आपकी ए आई टीम जवाब का ड्राफ़्ट बना सकती है जिसे आप बदल सकें, और आप जो भेजते हैं वह आपके नाम से जाता है, जब आपके नियम इजाज़त दें। अभी कुछ इंतज़ार में नहीं है, तो सब निपट गया है।" }
         steps:
           - { do: ring, target: { role: heading, name: Inbox, exact: true }, line: 0 }
-          - { do: hover, target: { text: How the inbox is sorted }, line: 0 }
-          - { do: ring, target: { text: All caught up }, line: 1 }
+          - { do: click, target: { role: button, name: How the inbox is sorted }, line: 1 }
+          - { do: ring, target: { text: Needs a person comes first }, line: 1 }
+          - { do: ring, target: { text: All caught up }, line: 2 }

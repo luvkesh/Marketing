@@ -2,131 +2,256 @@ format: 1
 id: academy-know-your-customer
 kind: academy
 title:
-  en: Know who you are talking to
-  hi: जानिए आप किससे बात कर रहे हैं
+  en: "Know the moment, not just the customer"
+  hi: "सिर्फ़ ग्राहक नहीं, वह पल जानिए"
 summary:
-  en: Write down who buys, why they buy and what stops them, so every post speaks to someone.
-  hi: लिखिए कि कौन खरीदता है, क्यों खरीदता है और उसे क्या रोकता है, ताकि हर पोस्ट किसी खास इंसान से बात करे।
+  en: "The milkshake study that made jobs to be done famous, the four forces behind every switch, a customer interview you can run on WhatsApp, and the buying moments that decide which brand comes to mind."
+  hi: "मिल्कशेक की वह स्टडी जिसने जॉब्स टू बी डन को मशहूर किया, हर बदलाव के पीछे की चार ताक़तें, ग्राहक से बातचीत जो आप व्हाट्सऐप पर कर सकते हैं, और ख़रीद के वे पल जो तय करते हैं कि कौन-सा ब्रांड याद आए।"
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: michael
 icon: users
+sources:
+  - { title: "Clay Christensen's milkshake marketing (Carmen Nobel, Harvard Business School Working Knowledge, 14 Feb 2011)", url: "https://www.library.hbs.edu/working-knowledge/clay-christensens-milkshake-marketing" }
+  - { title: "The four forces (Bob Moesta and Chris Spiek's model, jobstobedone.org)", url: "https://jobstobedone.org/the-four-forces/" }
+  - { title: "Does your brand measure up when it comes to mental availability? (Lindsay Rapacchi, Marketing Week)", url: "https://www.marketingweek.com/does-your-brand-measure-up-when-it-comes-to-mental-availability/" }
+  - { title: "Category entry points in B2B (LinkedIn B2B Institute with Jenni Romaniuk and the Ehrenberg-Bass Institute)", url: "https://business.linkedin.com/marketing-solutions/b2b-institute/cep-in-b2b" }
 
 chapters:
-  - id: someone-not-everyone
-    title: { en: "Someone, not everyone", hi: "हर कोई नहीं, कोई एक" }
+  - id: the-milkshake
+    title: { en: "The milkshake lesson", hi: "मिल्कशेक का सबक" }
     scenes:
-      - id: talk-to-someone
-        type: card
-        card:
-          title: { en: "Talk to someone, not everyone", hi: "सबसे नहीं, किसी एक से बात करें" }
-          points:
-            - { en: "Everyone is not a customer", hi: "हर कोई आपका ग्राहक नहीं है" }
-            - { en: "One clear picture per group", hi: "हर समूह की एक साफ़ तस्वीर" }
-            - { en: "Their words, not yours", hi: "उनके शब्द, आपके नहीं" }
-          icon: users
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Know your customer, past the basics", hi: "ग्राहक को जानना, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Age, city and income", hi: "उम्र, शहर और आमदनी" }, line: 0 }
+              - { text: { en: "never bought anything.", hi: "ने कभी कुछ नहीं ख़रीदा।" }, line: 0 }
+              - { text: { en: "A moment does.", hi: "ख़रीदता है एक पल।" }, accent: { en: "A moment", hi: "एक पल" }, line: 1 }
         say:
-          - en: When a post tries to speak to everyone, it usually speaks to no one. The posts that work feel as if they were written for one person.
-            hi: जब कोई पोस्ट सबसे बात करने की कोशिश करती है, तो अक्सर किसी से बात नहीं कर पाती। जो पोस्ट असर करती हैं, वे ऐसी लगती हैं जैसे किसी एक इंसान के लिए लिखी गई हों।
-          - en: So before you post anything, ask yourself one simple question. Who exactly is this for?
-            hi: इसलिए कुछ भी पोस्ट करने से पहले खुद से एक आसान सवाल पूछें। यह असल में किसके लिए है?
-          - en: Most businesses have a few different kinds of customer. Each kind is a customer group, and each group gets its own picture.
-            hi: ज़्यादातर बिज़नेस के कुछ अलग-अलग तरह के ग्राहक होते हैं। हर तरह के ग्राहक एक समूह हैं, और हर समूह की अपनी एक तस्वीर होती है।
+          - en: Most customer profiles describe a person. Age, city, income. But the same person buys very differently on different days.
+            hi: ज़्यादातर ग्राहक प्रोफ़ाइल एक इंसान के बारे में होती हैं। उम्र, शहर, आमदनी। पर वही इंसान अलग-अलग दिन बिल्कुल अलग तरह से ख़रीदता है।
+          - en: What makes someone buy is a moment in their life. Find the moment, and you know what to say.
+            hi: किसी को ख़रीदने पर मजबूर करता है उसकी ज़िंदगी का एक पल। वह पल ढूँढ लीजिए, तो आपको पता होगा कि क्या कहना है।
+      - id: forty-percent
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "A fast food chain, studied with Clayton Christensen", hi: "एक फ़ास्ट फ़ूड चेन, क्लेटन क्रिस्टेनसन के साथ" }
+            title: { en: "Who was buying the milkshakes?", hi: "मिल्कशेक कौन ख़रीद रहा था?" }
+            value: 40
+            suffix: { en: "%", hi: "%" }
+            label: { en: "of milkshakes were bought first thing in the morning, to go", hi: "मिल्कशेक सुबह-सुबह ख़रीदे गए, साथ ले जाने के लिए" }
+            accent: { en: "first thing in the morning", hi: "सुबह-सुबह" }
+            line: 1
+            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
+        say:
+          - en: A fast food chain wanted to sell more milkshakes. It asked its target customers what the ideal shake would be, and that did nothing for sales.
+            hi: एक फ़ास्ट फ़ूड चेन ज़्यादा मिल्कशेक बेचना चाहती थी। उसने अपने ग्राहकों से पूछा कि सबसे अच्छा शेक कैसा हो, और इससे बिक्री में कोई फ़र्क नहीं पड़ा।
+          - en: Then a researcher working with Clayton Christensen spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away.
+            speak: { en: "Then a researcher working with Clayton [Christensen](/kɹˈɪstənsən/) spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away." }
+            hi: फिर क्लेटन क्रिस्टेनसन के साथ काम करने वाले एक शोधकर्ता ने पूरा दिन एक रेस्टोरेंट में बैठकर बस देखा। चालीस प्रतिशत मिल्कशेक सुबह-सुबह ऑफ़िस जाने वाले लोग साथ ले जाने के लिए ख़रीद रहे थे।
+      - id: the-job
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "The job the milkshake was hired for", hi: "मिल्कशेक को किस काम के लिए रखा गया" }
+            steps:
+              - { icon: clipboard-list, title: { en: "Asked opinions", hi: "राय पूछी" }, note: { en: "What would a better shake be? It did not help sales", hi: "बेहतर शेक कैसा हो? बिक्री में कोई मदद नहीं" }, line: 0 }
+              - { icon: binoculars, title: { en: "Watched instead", hi: "फिर बस देखा" }, note: { en: "Who buys, at what time, and takes it where", hi: "कौन, किस समय ख़रीदता है, और कहाँ ले जाता है" }, line: 0 }
+              - { icon: lightbulb, title: { en: "Found the job", hi: "काम मिल गया" }, note: { en: "Fill a long, boring drive, last till lunch, one hand free", hi: "लंबी, उबाऊ ड्राइव भरना, दोपहर तक पेट भरा रखना, एक हाथ खाली" }, best: true, line: 1 }
+              - { icon: sparkles, title: { en: "Do that job better", hi: "वह काम बेहतर करें" }, note: { en: "Such as a thicker morning shake, with fruit pieces", hi: "जैसे सुबह के लिए गाढ़ा शेक, फल के टुकड़ों के साथ" }, line: 2 }
+            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
+        say:
+          - en: The next morning, he asked those buyers a different question. What job did you hire this milkshake to do?
+            hi: अगली सुबह उसने उन ख़रीदारों से एक अलग सवाल पूछा। आपने इस मिल्कशेक को किस काम के लिए रखा?
+          - en: Most had a long, boring drive to work, and only one hand free. They weren't hungry yet, but knew they would be by ten, so they wanted something to fill the drive and last till lunch. A bagel or a doughnut did that job worse.
+            hi: ज़्यादातर की ऑफ़िस तक लंबी, उबाऊ ड्राइव थी, और सिर्फ़ एक हाथ खाली। उन्हें अभी भूख नहीं थी, पर पता था कि दस बजे तक लगेगी, इसलिए उन्हें कुछ ऐसा चाहिए था जो ड्राइव का वक़्त भरे और दोपहर तक पेट भरा रखे। बेगल या डोनट यह काम ठीक से नहीं कर पाते थे।
+          - en: Now the way to sell more is clear. Do that job even better, for example with a thicker morning shake that has pieces of fruit in it.
+            hi: अब ज़्यादा बेचने का रास्ता साफ़ है। वही काम और अच्छे से कीजिए, जैसे सुबह के लिए एक गाढ़ा शेक, जिसमें फल के टुकड़े हों।
 
-  - id: write-it-down
-    title: { en: "Write it down", hi: "इसे लिख लें" }
+  - id: jobs
+    title: { en: "Write the job, not the persona", hi: "पर्सोना नहीं, काम लिखिए" }
     scenes:
-      - id: three-things
-        type: card
-        card:
-          title: { en: "Write down three things", hi: "तीन बातें लिखें" }
-          points:
-            - { en: "Who buys from you", hi: "आपसे कौन खरीदता है" }
-            - { en: "Why they buy", hi: "वे क्यों खरीदते हैं" }
-            - { en: "What stops them from buying", hi: "उन्हें खरीदने से क्या रोकता है" }
-          icon: notebook-pen
+      - id: persona-vs-job
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "A persona, then a job", hi: "एक पर्सोना, फिर एक काम" }
+            left:
+              label: { en: "A persona", hi: "पर्सोना" }
+              text: { en: "Priya, 34, Pune, IT manager, loves travel", hi: "प्रिया, 34, पुणे, आईटी मैनेजर, घूमने की शौक़ीन" }
+              note: { en: "True, but it tells you nothing to say", hi: "सच है, पर कुछ कहने को नहीं देता" }
+              line: 0
+            right:
+              label: { en: "A job", hi: "काम" }
+              text: { en: "An April trip kids and my parents love, without me doing all the work", hi: "अप्रैल की एक ट्रिप जो बच्चों और मेरे माता-पिता को पसंद आए, और सारा काम मुझे न करना पड़े" }
+              accent: { en: "without me doing all the work", hi: "सारा काम मुझे न करना पड़े" }
+              note: { en: "A moment, a goal and a worry: three posts already", hi: "एक पल, एक लक्ष्य और एक चिंता: तीन पोस्ट तैयार" }
+              line: 1
+            verdict: { text: { en: "Your real rival is anything else that does the job", hi: "आपका असली मुकाबला हर वह चीज़ है जो यही काम करे" }, accent: { en: "anything else", hi: "हर वह चीज़" }, line: 2 }
+            source: "Illustrative example"
         say:
-          - en: For each kind of customer, write down three things. Who they are, why they buy, and what stops them.
-            hi: हर तरह के ग्राहक के लिए तीन बातें लिखें। वे कौन हैं, क्यों खरीदते हैं, और उन्हें क्या रोकता है।
-          - en: For Sunrise Holidays, one group might be young couples in Pune planning a honeymoon. They want something special, and they worry about hidden costs.
-            hi: सनराइज़ हॉलिडेज़ के लिए एक समूह हो सकता है पुणे के नए जोड़े, जो हनीमून प्लान कर रहे हैं। उन्हें कुछ खास चाहिए, और उन्हें छिपे हुए खर्चों की चिंता रहती है।
-          - en: Another group might be families in Mumbai looking for a short trip during the school holidays. Same company, but a very different conversation.
-            hi: दूसरा समूह हो सकता है मुंबई के परिवार, जो स्कूल की छुट्टियों में एक छोटी ट्रिप ढूँढ रहे हैं। कंपनी वही, पर बातचीत बिल्कुल अलग।
-      - id: the-details
-        type: card
-        card:
-          title: { en: "Add the details that matter", hi: "ज़रूरी बातें जोड़ें" }
-          points:
-            - { en: "Where they live, which language", hi: "वे कहाँ रहते हैं, कौन-सी भाषा बोलते हैं", line: 0 }
-            - { en: "What they need to get done", hi: "उन्हें क्या काम पूरा करना है", line: 0 }
-            - { en: "The problems in their way", hi: "उनके रास्ते की मुश्किलें", line: 0 }
-            - { en: "Where they spend their time", hi: "वे अपना समय कहाँ बिताते हैं", line: 0 }
-            - { en: "How much price matters", hi: "कीमत उनके लिए कितनी मायने रखती है", line: 1 }
-          icon: contact
+          - en: Here is an example for a travel company. A persona says Priya, thirty-four, from Pune, loves travel. It is true, and it tells you nothing to say.
+            speak: { en: "Here is an example for a travel company. A persona says [Priya](/pɹˈiə/), thirty-four, from Pune, loves travel. It is true, and it tells you nothing to say." }
+            hi: एक ट्रैवल कंपनी का उदाहरण लीजिए। पर्सोना कहता है प्रिया, चौंतीस साल, पुणे से, घूमने की शौक़ीन। यह सच है, पर इससे आपको कहने के लिए कुछ नहीं मिलता।
+          - en: A job says, when school ends in April, one trip the kids and my parents both love, without me doing all the work. That is a moment, a goal and a worry.
+            hi: काम कहता है, अप्रैल में स्कूल ख़त्म होने पर एक ऐसी ट्रिप, जो बच्चों और मेरे माता-पिता दोनों को पसंद आए, और सारा काम मुझे न करना पड़े। इसमें एक पल है, एक लक्ष्य है और एक चिंता है।
+          - en: And just like the milkshake, your real rival is anything else that does that job. Here, maybe a cousin's wedding, or a cheaper trip they plan themselves.
+            hi: और मिल्कशेक की तरह, आपका असली मुकाबला हर वह चीज़ है जो यही काम करे। यहाँ शायद किसी कज़िन की शादी, या खुद से प्लान की हुई सस्ती ट्रिप।
+      - id: four-forces
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Four forces in every switch", hi: "हर बदलाव में चार ताक़तें" }
+            steps:
+              - { icon: flame, title: { en: "Push", hi: "धक्का" }, note: { en: "Something in their life isn't working", hi: "ज़िंदगी में कुछ ठीक नहीं चल रहा" }, line: 0 }
+              - { icon: magnet, title: { en: "Pull", hi: "खिंचाव" }, note: { en: "The better life they picture", hi: "बेहतर ज़िंदगी जिसकी वे कल्पना करते हैं" }, line: 0 }
+              - { icon: shield-check, title: { en: "Anxiety", hi: "चिंता" }, note: { en: "Will it work? What if it goes wrong?", hi: "क्या यह चलेगा? गड़बड़ हुई तो?" }, best: true, line: 1 }
+              - { icon: history, title: { en: "Habit", hi: "आदत" }, note: { en: "What they have always done", hi: "जो वे हमेशा से करते आए हैं" }, line: 2 }
+            source: "Bob Moesta and Chris Spiek, jobstobedone.org"
         say:
-          - en: Then add the details that change how you talk to them. Where they live, which language they prefer, and where they spend their time online.
-            say_as: { live: to-live }
-            hi: फिर वे बातें जोड़ें जिनसे आपकी बात करने का तरीका बदलता है। वे कहाँ रहते हैं, कौन-सी भाषा पसंद करते हैं, और ऑनलाइन अपना समय कहाँ बिताते हैं।
-          - en: And note how much price matters to them. Someone hunting for a deal needs a different message from someone who wants comfort.
-            hi: और यह भी लिखें कि कीमत उनके लिए कितनी मायने रखती है। जो सस्ता सौदा ढूँढ रहा है, उसे अलग संदेश चाहिए, और जो आराम चाहता है, उसे अलग।
-      - id: what-stops-them
-        type: card
-        card:
-          title: { en: "What stops people buying", hi: "लोगों को खरीदने से क्या रोकता है" }
-          points:
-            - { en: "Not sure it is worth the price", hi: "पक्का नहीं कि कीमत सही है", line: 0 }
-            - { en: "Worried about hidden costs", hi: "छिपे हुए खर्चों की चिंता", line: 1 }
-            - { en: "Do not know you well enough yet", hi: "अभी आपको अच्छी तरह नहीं जानते", line: 1 }
-            - { en: "The timing is not right", hi: "अभी सही समय नहीं है", line: 2 }
-          icon: hourglass
-        say:
-          - en: The part people skip most often is what stops a customer. Yet that is where your best posts come from.
-            hi: लोग जिस हिस्से को सबसे ज़्यादा छोड़ देते हैं, वह है कि ग्राहक को क्या रोकता है। जबकि आपकी सबसे अच्छी पोस्ट वहीं से निकलती हैं।
-          - en: If couples worry about hidden costs, show them exactly what a package includes. If they don't know you yet, share what past travellers have said.
-            hi: अगर जोड़ों को छिपे हुए खर्चों की चिंता है, तो उन्हें साफ़ दिखाएँ कि पैकेज में क्या-क्या शामिल है। अगर वे आपको अभी नहीं जानते, तो पहले के यात्रियों की बातें शेयर करें।
-          - en: Every worry you write down is a post waiting to be made.
-            hi: आप जो भी चिंता लिखते हैं, वह एक पोस्ट है जो बनने का इंतज़ार कर रही है।
+          - en: Bob Moesta and Chris Spiek describe four forces behind every switch. Two move people forward. The push of a situation that isn't working, and the pull of a better one.
+            hi: बॉब मोएस्टा और क्रिस स्पीक हर बदलाव के पीछे चार ताक़तें बताते हैं। दो लोगों को आगे बढ़ाती हैं। ऐसे हालात का धक्का जो ठीक नहीं चल रहे, और बेहतर हालात का खिंचाव।
+            speak: { en: "Bob [Moesta](/mOˈɛstə/) and Chris [Spiek](/spˈik/) describe four forces behind every switch. Two move people forward. The push of a situation that isn't working, and the pull of a better one." }
+          - en: Two hold them back. The first is anxiety about the new. Will it be worth it, and what if it goes wrong?
+            hi: दो उन्हें रोकती हैं। पहली है नई चीज़ की चिंता। क्या यह इसके लायक होगी, और अगर गड़बड़ हुई तो?
+          - en: The second is the habit of the present. Most marketing only adds pull. Ask which anxiety you could take away.
+            say_as: { present: noun }
+            hi: दूसरी है मौजूदा आदत। ज़्यादातर मार्केटिंग सिर्फ़ खिंचाव बढ़ाती है। सोचिए कि आप कौन-सी चिंता दूर कर सकते हैं।
 
-  - id: find-out
-    title: { en: "Find out, don't guess", hi: "अंदाज़ा नहीं, पता करें" }
+  - id: the-interview
+    title: { en: "An interview on WhatsApp", hi: "व्हाट्सऐप पर एक बातचीत" }
     scenes:
-      - id: where-to-look
-        type: card
-        card:
-          title: { en: "Where to find the answers", hi: "जवाब कहाँ मिलेंगे" }
-          points:
-            - { en: "Ask a few recent customers", hi: "हाल के कुछ ग्राहकों से पूछें", line: 0 }
-            - { en: "Read your reviews and comments", hi: "अपने रिव्यू और कमेंट पढ़ें", line: 1 }
-            - { en: "Note the questions in chats", hi: "चैट में आए सवाल नोट करें", line: 1 }
-            - { en: "Ask what nearly stopped them", hi: "पूछें कि किस बात पर वे लगभग रुक गए थे", line: 1 }
-          icon: search
+      - id: interview-chat
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "Ask about what happened", hi: "जो हुआ उसके बारे में पूछिए" }
+            title: { en: "Five minutes with a recent customer", hi: "हाल के ग्राहक के साथ पाँच मिनट" }
+            platform: whatsapp
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: us, text: { en: "Welcome back! What was going on when you first started looking for this trip?", hi: "वापसी पर स्वागत है! जब आपने यह ट्रिप ढूँढनी शुरू की, तब क्या चल रहा था?" }, time: "11:02", line: 0 }
+              - { from: them, text: { en: "My parents' 40th anniversary was in March and we'd never taken them anywhere", hi: "मार्च में मम्मी-पापा की 40वीं सालगिरह थी, और हम उन्हें कभी कहीं नहीं ले गए थे" }, time: "11:05", line: 0 }
+              - { from: us, text: { en: "What nearly stopped you booking?", hi: "किस बात ने आपको बुक करने से लगभग रोक दिया था?" }, time: "11:06", line: 1 }
+              - { from: them, text: { en: "Papa's knees. I wasn't sure he could manage the hill walks", hi: "पापा के घुटने। पक्का नहीं था कि वे पहाड़ी रास्ते चल पाएँगे" }, time: "11:09", line: 1 }
+            callouts:
+              - { icon: flame, text: { en: "The push: a date that mattered", hi: "धक्का: एक ख़ास तारीख" }, line: 0 }
+              - { icon: search, text: { en: "Ask what nearly stopped them", hi: "पूछिए कि किस बात ने लगभग रोका" }, accent: { en: nearly stopped, hi: लगभग रोका }, line: 1 }
+              - { icon: shield-check, text: { en: "The anxiety: your next post", hi: "चिंता: आपकी अगली पोस्ट" }, accent: { en: "your next post", hi: "आपकी अगली पोस्ट" }, line: 2 }
+            source: "Illustrative example"
         say:
-          - en: You don't need a research agency for this. Ask a few recent customers why they chose you, and what nearly made them go somewhere else.
-            hi: इसके लिए किसी रिसर्च एजेंसी की ज़रूरत नहीं है। हाल के कुछ ग्राहकों से पूछें कि उन्होंने आपको क्यों चुना, और किस बात पर वे लगभग कहीं और चले गए थे।
-          - en: Read your reviews and comments, and keep a list of the questions people ask in chats and calls. Their exact words make the best posts!
-            say_as: { read: present }
-            hi: अपने रिव्यू और कमेंट पढ़ें, और चैट और कॉल में लोग जो सवाल पूछते हैं, उनकी एक लिस्ट बनाएँ। उन्हीं के शब्दों से सबसे अच्छी पोस्ट बनती हैं!
+          - en: Run this interview with five recent customers. Ask about what happened, not what they think. What was going on when you first started looking?
+            hi: यह बातचीत हाल के पाँच ग्राहकों से कीजिए। जो हुआ उसके बारे में पूछिए, उनकी राय नहीं। जब आपने ढूँढना शुरू किया, तब क्या चल रहा था?
+          - en: Then ask what nearly stopped them. That answer is the anxiety you have to take away.
+            hi: फिर पूछिए कि किस बात ने उन्हें लगभग रोक दिया था। वही जवाब वह चिंता है जिसे आपको दूर करना है।
+          - en: Here it is a father's knees. So your next post answers it, with hill stays that need no long walks.
+            hi: यहाँ वह चिंता है पिता के घुटने। तो आपकी अगली पोस्ट इसी का जवाब देती है, ऐसे पहाड़ी ठिकाने जहाँ लंबा पैदल नहीं चलना पड़ता।
+
+  - id: buying-moments
+    title: { en: "Buying moments decide who is remembered", hi: "ख़रीद के पल तय करते हैं कि कौन याद आए" }
+    scenes:
+      - id: thought-of
+        type: motion
+        motion:
+          template: quote
+          data:
+            text: { en: "To be bought, a brand must first be thought of.", hi: "ख़रीदे जाने के लिए, ब्रांड को पहले याद आना होगा।" }
+            accent: { en: "first be thought of", hi: "पहले याद आना" }
+            who: Jenni Romaniuk and Byron Sharp
+            role: { en: "Ehrenberg-Bass Institute", hi: "एरेनबर्ग-बास इंस्टीट्यूट" }
+            source: "Quoted in Marketing Week"
+            line: 0
+        say:
+          - en: Researchers at the Ehrenberg-Bass Institute put it in one line. To be bought, a brand must first be thought of. They call that mental availability, the chance you come to mind in a buying situation.
+            say_as: { bass: fish }
+            hi: एरेनबर्ग-बास इंस्टीट्यूट के शोधकर्ता इसे एक लाइन में कहते हैं। ख़रीदे जाने के लिए, ब्रांड को पहले याद आना होगा। वे इसे मेंटल अवेलेबिलिटी कहते हैं, यानी ख़रीद के किसी मौके पर आपके याद आने की संभावना।
+      - id: entry-points
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Buying moments for a travel company", hi: "एक ट्रैवल कंपनी के लिए ख़रीद के पल" }
+            items:
+              - { icon: calendar, text: { en: "When: a long weekend is coming", hi: "कब: लंबा वीकेंड आने वाला है" }, accent: { en: "When", hi: "कब" }, line: 1 }
+              - { icon: party-popper, text: { en: "Why: a parents' anniversary", hi: "क्यों: माता-पिता की सालगिरह" }, accent: { en: "Why", hi: "क्यों" }, line: 1 }
+              - { icon: users, text: { en: "With whom: the kids, right after exams", hi: "किसके साथ: बच्चे, परीक्षा ख़त्म होते ही" }, accent: { en: "With whom", hi: "किसके साथ" }, line: 2 }
+              - { icon: compass, text: { en: "Where from: escaping the May heat in Delhi", hi: "कहाँ से: दिल्ली की मई की गर्मी से बचना" }, accent: { en: "Where from", hi: "कहाँ से" }, line: 2 }
+              - { icon: coins, text: { en: "With what: the Diwali bonus has arrived", hi: "किससे: दिवाली बोनस आ गया है" }, accent: { en: "With what", hi: "किससे" }, line: 2 }
+            source: "Example moments; method from the LinkedIn B2B Institute and Ehrenberg-Bass"
+        say:
+          - en: The cues that bring a brand to mind are called category entry points. Not places you buy from, but the situations people are in when they need you.
+            hi: जिन इशारों से कोई ब्रांड याद आता है, उन्हें कैटेगरी एंट्री पॉइंट्स कहते हैं। वे जगहें नहीं जहाँ से लोग ख़रीदते हैं, बल्कि वे हालात जिनमें लोगों को आपकी ज़रूरत पड़ती है।
+          - en: Find them with the W questions. When does the need start, and why?
+            hi: इन्हें “क” वाले सवालों से ढूँढिए। ज़रूरत कब शुरू होती है, और क्यों?
+          - en: With whom, from where, and with what money? LinkedIn's research with Ehrenberg-Bass says brands linked to more of these moments win and keep more customers.
+            say_as: { bass: fish }
+            hi: किसके साथ, कहाँ से, और किस पैसे से? लिंक्डइन और एरेनबर्ग-बास की रिसर्च कहती है कि जो ब्रांड ऐसे ज़्यादा पलों से जुड़े हों, वे ज़्यादा ग्राहक पाते और बनाए रखते हैं।
+      - id: moment-search
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "One moment, one piece of work", hi: "एक पल, एक काम" }
+            title: { en: "Be the answer for the moment", hi: "उस पल का जवाब बनिए" }
+            platform: google
+            format: search
+            query: { en: "long weekend trip from pune with parents", hi: "पुणे से माता-पिता के साथ लंबे वीकेंड की ट्रिप" }
+            results:
+              - { url: "sunriseholidays.example › long-weekends", title: { en: "Parents coming? 3 hill stays, no long walks", hi: "माता-पिता साथ हैं? 3 पहाड़ी ठिकाने, लंबे रास्ते नहीं" }, snippet: { en: "Lifts, short drives, ground floor rooms…", hi: "लिफ़्ट, छोटी ड्राइव, ग्राउंड फ़्लोर के कमरे…" }, best: true, line: 1 }
+              - { url: "travelguide.example › maharashtra", title: { en: "Best places in Maharashtra", hi: "महाराष्ट्र की सबसे अच्छी जगहें" }, snippet: { en: "A complete guide…", hi: "पूरी गाइड…" } }
+            callouts:
+              - { icon: search, text: { en: "People search in moments, not in package names", hi: "लोग पलों में खोजते हैं, पैकेज के नामों में नहीं" }, line: 0 }
+              - { icon: shield-check, text: { en: "The interview's anxiety, answered in the title", hi: "बातचीत वाली चिंता का जवाब, शीर्षक में ही" }, accent: { en: "answered in the title", hi: "शीर्षक में ही" }, line: 2 }
+            source: "Illustrative example"
+        say:
+          - en: People search in moments, not in package names. Nobody types Sunrise deluxe hill package.
+            hi: लोग पलों में खोजते हैं, पैकेज के नामों में नहीं। कोई सनराइज़ डीलक्स हिल पैकेज टाइप नहीं करता।
+          - en: They type, long weekend trip from Pune with parents. Give each moment its own page or post.
+            hi: वे टाइप करते हैं, पुणे से माता-पिता के साथ लंबे वीकेंड की ट्रिप। हर पल को उसका अपना पेज या पोस्ट दीजिए।
+          - en: And put the anxiety you heard in the interview right in the title. No long walks.
+            hi: और बातचीत में सुनी चिंता को सीधे शीर्षक में रखिए। लंबे रास्ते नहीं।
+
+  - id: the-line
+    title: { en: "Mistakes, and a line not to cross", hi: "गलतियाँ, और एक हद जो पार नहीं करनी" }
+    scenes:
       - id: mistakes
-        type: card
-        card:
-          title: { en: "Mistakes to avoid", hi: "इन गलतियों से बचें" }
-          points:
-            - { en: "Guessing instead of asking", hi: "पूछने की जगह अंदाज़ा लगाना", line: 0 }
-            - { en: "One group for everybody", hi: "सबके लिए एक ही समूह", line: 0 }
-            - { en: "Using sensitive personal details", hi: "निजी और संवेदनशील बातों का इस्तेमाल", line: 1 }
-            - { en: "Never updating the picture", hi: "तस्वीर को कभी अपडेट न करना", line: 1 }
-          icon: shield-check
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "What good customer research avoids", hi: "अच्छी ग्राहक रिसर्च किन बातों से बचती है" }
+            items:
+              - { tone: dont, icon: clipboard-list, text: { en: "Asking what people would like, instead of what they did", hi: "यह पूछना कि लोग क्या चाहेंगे, बजाय इसके कि उन्होंने क्या किया" }, line: 0 }
+              - { tone: dont, icon: users, text: { en: "Describing a person and skipping the moment", hi: "इंसान का ब्यौरा देना और पल को छोड़ देना" }, line: 1 }
+              - { tone: dont, icon: magnet, text: { en: "Adding more pull, and never removing the anxiety", hi: "बस खिंचाव बढ़ाते जाना, चिंता कभी दूर न करना" }, accent: { en: "never removing the anxiety", hi: "चिंता कभी दूर न करना" }, line: 2 }
+              - { tone: do, icon: target, text: { en: "Speaking to the situation they are in", hi: "उस हालात से बात करना जिसमें वे हैं" }, line: 3 }
+            source: "Harvard Business School Working Knowledge, Feb 2011; jobstobedone.org; LinkedIn B2B Institute"
         say:
-          - en: Avoid one giant group that includes everybody. Two or three clear groups are plenty to start with.
-            hi: ऐसा एक बड़ा समूह न बनाएँ जिसमें सब शामिल हों। शुरुआत के लिए दो या तीन साफ़ समूह काफ़ी हैं।
-          - en: Never pick people out by sensitive details such as religion, caste or health. Speak to their needs and their situation instead.
-            hi: लोगों को धर्म, जाति या सेहत जैसी संवेदनशील बातों के आधार पर कभी न चुनें। इसकी जगह उनकी ज़रूरतों और उनके हालात की बात करें।
-          - en: A small habit keeps the picture fresh. Each week, add one new thing a customer told you to the right group.
-            hi: एक छोटी-सी आदत इस तस्वीर को ताज़ा रखती है। हर हफ़्ते, किसी ग्राहक से सीखी एक नई बात सही समूह में जोड़ दें।
+          - en: Three mistakes to avoid. Asking people what they would like. The milkshake chain did exactly that, and nothing changed.
+            hi: तीन गलतियों से बचिए। लोगों से पूछना कि उन्हें क्या चाहिए। मिल्कशेक वाली चेन ने ठीक यही किया, और कुछ नहीं बदला।
+          - en: Describing a person and skipping the moment that makes them buy.
+            hi: इंसान का ब्यौरा देना, और उस पल को छोड़ देना जो उसे ख़रीदने पर मजबूर करता है।
+          - en: And adding more and more pull, while ignoring what holds people back. Often the cheapest win is taking one anxiety away, like a father's knees.
+            hi: और बस खिंचाव बढ़ाते जाना, उस बात को अनदेखा करके जो लोगों को रोकती है। अक्सर सबसे सस्ती जीत एक चिंता दूर करना होती है, जैसे पापा के घुटने।
+          - en: Instead, speak to the situation people are in, and the right people recognise themselves.
+            hi: इसके बजाय, लोगों के हालात से बात कीजिए, और सही लोग खुद को पहचान लेंगे।
 
   - id: try-it
-    title: { en: "Try it", hi: "आज़माकर देखें" }
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
     scenes:
       - id: customer-groups-page
         type: app
@@ -137,8 +262,8 @@ chapters:
             say_as: { content: noun }
             hi: AutoGrow X में Customer groups वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।
             speak: { hi: "ऑटोग्रो एक्स में कस्टमर ग्रुप्स वह जगह है जहाँ आप उन लोगों के बारे में लिखते हैं जिनके लिए आप काम करते हैं, ताकि आपका कंटेंट उन्हीं के लिए लिखा जाए।" }
-          - en: Give each group a name, their places, needs and problems. Sensitive details such as religion, caste or health are refused.
-            hi: हर समूह को एक नाम दें, और उनकी जगहें, ज़रूरतें और मुश्किलें लिखें। धर्म, जाति या सेहत जैसी संवेदनशील बातें यहाँ स्वीकार नहीं की जातीं।
+          - en: Give each group a name. Write its needs as the job they are trying to get done, and its problems as the worries in their way. Sensitive details such as religion, caste or health are refused.
+            hi: हर समूह को एक नाम दें। उनकी ज़रूरतें उस काम की तरह लिखें जो वे पूरा करना चाहते हैं, और मुश्किलें उन चिंताओं की तरह जो रास्ते में आती हैं। धर्म, जाति या सेहत जैसी संवेदनशील बातें यहाँ स्वीकार नहीं की जातीं।
         steps:
           - { do: ring, target: { role: heading, name: Customer groups, exact: true }, line: 0 }
           - { do: ring, target: { text: No customer groups yet }, line: 0 }

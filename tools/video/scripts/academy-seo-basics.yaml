@@ -2,146 +2,262 @@ format: 1
 id: academy-seo-basics
 kind: academy
 title:
-  en: How search engines choose pages
-  hi: सर्च इंजन पेज कैसे चुनते हैं
+  en: "Google search in 2026: what really ranks"
+  hi: "2026 में गूगल सर्च: असल में क्या रैंक करता है"
 summary:
-  en: Search engines reward pages that answer a question well, load fast and are trusted.
-  hi: सर्च इंजन उन पेजों को आगे रखते हैं जो सवाल का अच्छा जवाब दें, जल्दी खुलें और भरोसेमंद हों।
+  en: Why Google ranks trust over word count, the tap speed that lifted redBus sales by about 7%, the rich results Google has switched off, and the shortcuts that now work against you.
+  hi: गूगल शब्दों की गिनती से ज़्यादा भरोसे को क्यों आगे रखता है, टैप की वह रफ़्तार जिससे redBus की बिक्री करीब 7% बढ़ी, कौन-से रिच रिज़ल्ट गूगल ने बंद कर दिए, और कौन-से शॉर्टकट अब उल्टे पड़ते हैं।
 languages: [en, hi]
 fixture: demo-business
 music: calm
 narrator: aoede
 icon: search
+sources:
+  - { title: "Creating helpful, reliable, people-first content (Google Search Central, updated 5 Oct 2026)", url: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content" }
+  - { title: "Interaction to Next Paint becomes a Core Web Vital on March 12 (web.dev, 2024)", url: "https://web.dev/blog/inp-cwv-march-12" }
+  - { title: "Interaction to Next Paint (INP): thresholds and how it is measured (web.dev)", url: "https://web.dev/articles/inp" }
+  - { title: "How redBus improved INP and increased sales by 7% (web.dev case study)", url: "https://web.dev/case-studies/redbus-inp" }
+  - { title: "Economic Times quest for fixing INP (web.dev case study)", url: "https://web.dev/case-studies/economic-times-inp" }
+  - { title: "Latest documentation updates: rich results removed 2025 and 2026 (Google Search Central)", url: "https://developers.google.com/search/updates" }
+  - { title: "Structured data markup that Google Search supports (Google Search Central, updated 16 Oct 2026)", url: "https://developers.google.com/structured-data/gallery/" }
+  - { title: "Google stops showing FAQ rich results (Search Engine Land, 8 May 2026)", url: "https://searchengineland.com/google-to-no-longer-support-faq-rich-results-476957" }
+  - { title: "Optimizing your website for generative AI features on Google Search (Google Search Central, updated 2 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" }
 
 chapters:
-  - id: how-search-works
-    title: { en: How search works, hi: सर्च कैसे काम करता है }
+  - id: trust
+    title: { en: "Trust, not word count", hi: "भरोसा, शब्दों की गिनती नहीं" }
     scenes:
-      - id: crawl-index-answer
-        type: card
-        card:
-          title: { en: "Find, store, answer", hi: "ढूँढना, सहेजना, जवाब देना" }
-          points:
-            - { en: Google finds pages by following links, hi: Google लिंक के सहारे पेज ढूँढता है }
-            - { en: It stores what each page is about, hi: "हर पेज किस बारे में है, यह सहेज लेता है" }
-            - { en: It shows the pages that answer best, hi: सबसे अच्छा जवाब देने वाले पेज दिखाता है }
-          icon: search
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Google search, past the myths", hi: "गूगल सर्च, मिथकों से आगे" }
+            lines:
+              - { text: { en: Google has no favourite word count., hi: गूगल की कोई पसंदीदा शब्द-संख्या नहीं है। }, accent: { en: no favourite word count, hi: कोई पसंदीदा शब्द-संख्या नहीं }, line: 0 }
+              - { text: { en: It says so in writing., hi: यह उसने लिखकर कहा है। }, small: true, line: 1 }
         say:
-          - en: When someone types a question into Google, it doesn't read the whole web at that moment. It has already visited your pages by following links, and stored what each one is about.
-            say_as: { read: present }
-            hi: जब कोई गूगल में सवाल लिखता है, तो वह उसी पल पूरा वेब नहीं पढ़ता। वह लिंक के सहारे आपके पेज पहले ही देख चुका होता है, और याद रखता है कि हर पेज किस बारे में है।
-          - en: Then, in a moment, it picks the pages that answer that question best.
-            hi: फिर पल भर में वह उन पेजों को चुनता है जो उस सवाल का सबसे अच्छा जवाब देते हैं।
-          - en: So the real question is simple. When it looks at your page, does it find a clear answer?
-            hi: तो असली सवाल आसान है। जब वह आपका पेज देखता है, तो क्या उसे साफ़ जवाब मिलता है?
-      - id: what-google-wants
-        type: card
-        card:
-          title: { en: What search engines look for, hi: सर्च इंजन क्या देखते हैं }
-          points:
-            - { en: A page that answers the question, hi: ऐसा पेज जो सवाल का जवाब दे, line: 1 }
-            - { en: "Written for people, not robots", hi: "लोगों के लिए लिखा, मशीन के लिए नहीं", line: 1 }
-            - { en: Accurate and kept up to date, hi: सही और ताज़ा जानकारी, line: 1 }
-            - { en: Quick and easy to use on a phone, hi: फ़ोन पर जल्दी खुले और आसानी से चले, line: 1 }
-          icon: lightbulb
+          - en: Plenty of pages are padded out to two thousand words, because someone said Google likes long pages.
+            hi: बहुत-से पेज दो हज़ार शब्दों तक खींचे जाते हैं, क्योंकि किसी ने कहा था कि गूगल को लंबे पेज पसंद हैं।
+          - en: Google's own guide asks site owners, are you writing to a word count? And answers, no, we don't have a preferred one.
+            hi: गूगल की अपनी गाइड साइट मालिकों से पूछती है, क्या आप किसी तय शब्द-संख्या के लिए लिख रहे हैं? और जवाब देती है, नहीं, हमारी कोई पसंदीदा संख्या नहीं है।
+      - id: trust-quote
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: google
+            text: { en: "Of these aspects, trust is most important.", hi: "इन पहलुओं में, भरोसा सबसे अहम है।" }
+            accent: { en: trust is most important, hi: भरोसा सबसे अहम है }
+            who: Google Search Central
+            role: { en: "On experience, expertise, authoritativeness and trust", hi: "अनुभव, विशेषज्ञता, अधिकार और भरोसे के बारे में" }
+            source: "Google Search Central, Creating helpful content, 2026"
+            line: 1
         say:
-          - en: Google's own advice for site owners comes down to one idea. Write helpful, reliable pages for people, not pages made to please a search engine.
-            hi: साइट मालिकों के लिए गूगल की अपनी सलाह एक ही बात पर आती है। लोगों के लिए काम के और भरोसेमंद पेज लिखिए, सर्च इंजन को खुश करने के लिए नहीं।
-          - en: That means real answers, facts you keep up to date, and a page that opens quickly and reads well on a phone.
-            hi: यानी असली जवाब, ताज़ा रखी गई जानकारी, और ऐसा पेज जो फ़ोन पर जल्दी खुले और आसानी से पढ़ा जा सके।
+          - en: What Google does describe is E-E-A-T. Experience, expertise, authority and trust.
+            speak: { en: "What Google does describe is E, E, A, T. Experience, expertise, authority and trust.", hi: "गूगल जिस चीज़ के बारे में बताता है, वह है ई ई ए टी। अनुभव, विशेषज्ञता, अधिकार और भरोसा।" }
+            hi: गूगल जिस चीज़ के बारे में बताता है, वह है E-E-A-T। अनुभव, विशेषज्ञता, अधिकार और भरोसा।
+          - en: Then it adds one line that most people skip. Of these, trust is most important.
+            hi: फिर वह एक लाइन जोड़ता है, जिसे ज़्यादातर लोग छोड़ देते हैं। इनमें, भरोसा सबसे अहम है।
+          - en: And it is not one score you can game. Google says E-E-A-T itself isn't a ranking factor, but what a mix of signals points to.
+            speak: { en: "And it is not one score you can game. Google says E, E, A, T itself isn't a ranking factor. It is what a mix of signals points to.", hi: "और यह कोई एक स्कोर नहीं जिसे आप चालाकी से बढ़ा लें। गूगल कहता है कि ई ई ए टी अपने आप में रैंकिंग फ़ैक्टर नहीं है। यह वह है जिसकी ओर कई सिग्नल मिलकर इशारा करते हैं।" }
+            hi: और यह कोई एक स्कोर नहीं जिसे आप चालाकी से बढ़ा लें। गूगल कहता है कि E-E-A-T अपने आप में रैंकिंग फ़ैक्टर नहीं है। यह वह है जिसकी ओर कई सिग्नल मिलकर इशारा करते हैं।
+      - id: who-how-why
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Google's test: who, how and why", hi: "गूगल की जाँच: कौन, कैसे और क्यों" }
+            items:
+              - { icon: contact, text: { en: "Who: a real byline where readers expect one", hi: "कौन: जहाँ पाठक उम्मीद करें, वहाँ असली लेखक का नाम" }, accent: { en: a real byline, hi: असली लेखक का नाम }, line: 0 }
+              - { icon: sparkles, text: { en: "How: say how it was made, AI included", hi: "कैसे: बताइए कि यह कैसे बना, AI समेत" }, line: 1 }
+              - { icon: users, text: { en: "Why: made to help people, not to rank", hi: "क्यों: लोगों की मदद के लिए, रैंक के लिए नहीं" }, line: 2 }
+              - { tone: dont, icon: calendar, text: { en: A new date on a page that has not changed, hi: बिना बदले पेज पर नई तारीख़ }, line: 3 }
+            source: "Google Search Central, Creating helpful content"
+        say:
+          - en: Google gives you a three-part test, starting with who made this. It strongly encourages an accurate byline, where readers would expect one.
+            hi: गूगल तीन हिस्सों की एक जाँच देता है। इसे किसने बनाया? उसकी गाइड ज़ोर देकर कहती है कि जहाँ पाठक उम्मीद करें, वहाँ लेखक का सही नाम हो।
+          - en: How was it made? If automation or AI helped, say so where a reader might wonder.
+            hi: यह कैसे बना? अगर ऑटोमेशन या AI ने मदद की, तो जहाँ पाठक के मन में सवाल उठे, वहाँ बता दीजिए।
+            speak: { hi: "यह कैसे बना? अगर ऑटोमेशन या ए आई ने मदद की, तो जहाँ पाठक के मन में सवाल उठे, वहाँ बता दीजिए।" }
+          - en: And why was it made? Google wants the answer to be to help people, not to rank.
+            hi: और इसे क्यों बनाया गया? गूगल चाहता है कि जवाब हो लोगों की मदद के लिए, रैंक पाने के लिए नहीं।
+          - en: One trick it names directly. Changing a page's date to look fresh, when nothing much has changed.
+            hi: एक चाल का वह सीधे नाम लेता है। पेज की तारीख़ बदलना ताकि वह ताज़ा लगे, जबकि उसमें कुछ ख़ास बदला ही नहीं।
 
-  - id: parts-of-a-page
-    title: { en: The parts of a page that matter, hi: पेज के ज़रूरी हिस्से }
+  - id: speed
+    title: { en: The speed people feel, hi: वह रफ़्तार जो लोग महसूस करते हैं }
     scenes:
-      - id: title-and-headings
-        type: card
-        card:
-          title: { en: "Titles, descriptions, headings", hi: "टाइटल, डिस्क्रिप्शन, हेडिंग" }
-          points:
-            - { en: A clear title for every page, hi: हर पेज का अपना साफ़ टाइटल, line: 0 }
-            - { en: A short description of what's inside, hi: "अंदर क्या है, इसका छोटा विवरण", line: 1 }
-            - { en: Headings that say what each part covers, hi: हर हिस्से की बात बताती हेडिंग, line: 1 }
-            - { en: Readable words in the page address, hi: पेज के पते में पढ़ने लायक शब्द, line: 1 }
-            - { en: A few words describing each photo, hi: हर फ़ोटो का छोटा-सा विवरण, line: 1 }
-          icon: notebook-pen
+      - id: inp
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Since 12 March 2024", hi: "12 मार्च 2024 से" }
+            title: { en: INP replaced FID in Core Web Vitals, hi: कोर वेब वाइटल्स में INP ने FID की जगह ली }
+            accent: { en: INP, hi: INP }
+            value: 200
+            suffix: { en: " ms", hi: " ms" }
+            label: { en: or less is a good INP score, hi: "या उससे कम, अच्छा INP स्कोर है" }
+            line: 1
+            bars:
+              - { label: { en: Good, hi: अच्छा }, value: 200, text: { en: "≤ 200 ms", hi: "≤ 200 ms" }, best: true, line: 1 }
+              - { label: { en: Needs improvement, hi: सुधार चाहिए }, value: 500, text: { en: "200–500 ms", hi: "200–500 ms" }, line: 1 }
+              - { label: { en: Poor, hi: ख़राब }, value: 650, text: { en: "> 500 ms", hi: "> 500 ms" }, line: 2 }
+            source: "web.dev, Interaction to Next Paint"
         say:
-          - en: Every page has a title, and it's usually the blue link people see in the results. Give each page its own clear one, like Kerala family holiday, five nights in Munnar and Alleppey.
-            hi: हर पेज का एक टाइटल होता है, और अक्सर यही नीला लिंक लोग रिज़ल्ट में देखते हैं। हर पेज को अपना साफ़ टाइटल दीजिए, जैसे केरल फ़ैमिली हॉलिडे, मुन्नार और एलेप्पी में पाँच रातें।
-          - en: Then add a short description of what's on the page, use headings that say what each part covers, and describe your photos in a few words.
-            say_as: { use: verb }
-            hi: फिर पेज पर क्या है इसका छोटा विवरण जोड़िए, ऐसी हेडिंग रखिए जो बताएँ कि हर हिस्सा किस बारे में है, और अपनी फ़ोटो को कुछ शब्दों में समझाइए।
-          - en: Use readable words in the page address too, like kerala family holiday, rather than a string of numbers.
-            say_as: { use: verb, address: noun }
-            hi: पेज के पते में भी पढ़ने लायक शब्द रखिए, जैसे केरल फ़ैमिली हॉलिडे, नंबरों की लंबी लाइन नहीं।
-      - id: trust
-        type: card
-        card:
-          title: { en: Trust is earned, hi: भरोसा कमाया जाता है }
-          points:
-            - { en: "Show who you are and where", hi: "बताइए आप कौन हैं और कहाँ हैं", line: 0 }
-            - { en: "Prices, contacts and policies in view", hi: "दाम, संपर्क और नियम साफ़ दिखें", line: 0 }
-            - { en: Links from respected sites, hi: भरोसेमंद साइटों से लिंक, line: 1 }
-            - { en: Your own words and photos, hi: अपने शब्द और अपनी फ़ोटो, line: 2 }
-          icon: shield-check
+          - en: In March 2024, Google swapped one of its page experience measures. Interaction to Next Paint, or INP, took the place of First Input Delay.
+            hi: मार्च 2024 में गूगल ने पेज अनुभव का अपना एक पैमाना बदल दिया। फ़र्स्ट इनपुट डिले की जगह आया इंटरैक्शन टू नेक्स्ट पेंट, यानी INP।
+            speak: { hi: "मार्च 2024 में गूगल ने पेज अनुभव का अपना एक पैमाना बदल दिया। फ़र्स्ट इनपुट डिले की जगह आया इंटरैक्शन टू नेक्स्ट पेंट, यानी आई एन पी।" }
+          - en: INP times every tap, click and key press on a visit, until the screen shows a response. Two hundred milliseconds or less is good.
+            hi: INP किसी विज़िट में हर टैप, क्लिक और की-प्रेस का समय नापता है, जब तक स्क्रीन जवाब न दिखा दे। दो सौ मिलीसेकंड या उससे कम अच्छा है।
+            speak: { hi: "आई एन पी किसी विज़िट में हर टैप, क्लिक और की-प्रेस का समय नापता है, जब तक स्क्रीन जवाब न दिखा दे। दो सौ मिलीसेकंड या उससे कम अच्छा है।" }
+          - en: Over five hundred is poor. And it is judged on real visits, at the seventy-fifth percentile, so your slow visitors count, not just your fast ones.
+            hi: पाँच सौ से ऊपर ख़राब है। और यह असली विज़िट पर, पचहत्तरवें पर्सेंटाइल पर परखा जाता है, इसलिए धीमे विज़िटर भी गिने जाते हैं, सिर्फ़ तेज़ वाले नहीं।
+      - id: redbus
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "redBus: INP on its search results", hi: "redBus: सर्च रिज़ल्ट पेज पर INP" }
+            kind: bar
+            unit: { en: milliseconds, hi: मिलीसेकंड }
+            points:
+              - { x: { en: Before, hi: पहले }, y: 900, label: { en: "870–900 ms", hi: "870–900 ms" } }
+              - { x: { en: After, hi: बाद में }, y: 370, label: { en: "350–370 ms", hi: "350–370 ms" } }
+            highlight: { index: 1, text: { en: "Sales up about 7% overall", hi: "कुल बिक्री करीब 7% ऊपर" }, line: 2 }
+            source: "web.dev case study, redBus"
+            line: 0
         say:
-          - en: Search engines want to send people somewhere they can trust. So show who you are, where you are, and how to reach you.
-            hi: सर्च इंजन लोगों को किसी भरोसेमंद जगह भेजना चाहते हैं। इसलिए बताइए कि आप कौन हैं, कहाँ हैं, और आपसे कैसे संपर्क करें।
-          - en: Links from other respected sites, such as a local news story about your tours, show that people vouch for you.
-            hi: दूसरी भरोसेमंद साइटों से आए लिंक, जैसे आपके टूर पर किसी लोकल न्यूज़ की ख़बर, दिखाते हैं कि लोग आप पर भरोसा करते हैं।
-          - en: And use your own words and photos. Text copied from other sites gives a search engine no reason to show yours.
-            say_as: { use: verb }
-            hi: और अपने शब्द और अपनी फ़ोटो इस्तेमाल कीजिए। दूसरी साइटों से कॉपी किया टेक्स्ट सर्च इंजन को आपका पेज दिखाने की कोई वजह नहीं देता।
+          - en: Here is a real case from India. On redBus, the bus search results slowed down every tap, while more buses loaded below.
+            hi: यह रहा भारत का एक असली मामला। redBus पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।
+            speak: { hi: "यह रहा भारत का एक असली मामला। रेडबस पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।" }
+          - en: The team loaded ten results at a time instead of thirty. INP fell from about nine hundred milliseconds to under four hundred.
+            hi: टीम ने तीस की जगह एक बार में दस रिज़ल्ट लोड किए। INP करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आ गया।
+            speak: { hi: "टीम ने तीस की जगह एक बार में दस रिज़ल्ट लोड किए। आई एन पी करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आ गया।" }
+          - en: With that, and a fix to how its forms handled typing, sales rose about seven percent overall.
+            hi: इसके साथ, और फ़ॉर्म में टाइपिंग वाले एक सुधार के साथ, कुल बिक्री करीब सात प्रतिशत बढ़ी।
+      - id: economic-times
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: The Economic Times, hi: द इकोनॉमिक टाइम्स }
+            title: { en: "INP from over 1,000 ms to 257 ms", hi: "INP 1,000 ms से ज़्यादा था, अब 257 ms" }
+            value: 50
+            suffix: { en: "%", hi: "%" }
+            label: { en: lower bounce rate on its topic pages, hi: टॉपिक पेजों पर कम बाउंस रेट }
+            accent: { en: lower bounce rate, hi: कम बाउंस रेट }
+            line: 1
+            bars:
+              - { label: { en: INP before, hi: पहले INP }, value: 1000, text: { en: "> 1,000 ms", hi: "> 1,000 ms" }, line: 0 }
+              - { label: { en: INP after, hi: बाद में INP }, value: 257, text: { en: "257 ms", hi: "257 ms" }, best: true, line: 0 }
+            source: "web.dev case study, Economic Times"
+        say:
+          - en: The Economic Times started with an INP of over one second. Its team brought it down to two hundred and fifty-seven milliseconds.
+            hi: द इकोनॉमिक टाइम्स का INP शुरू में एक सेकंड से ज़्यादा था। उसकी टीम ने इसे दो सौ सत्तावन मिलीसेकंड तक ला दिया।
+            speak: { hi: "द इकोनॉमिक टाइम्स का आई एन पी शुरू में एक सेकंड से ज़्यादा था। उसकी टीम ने इसे दो सौ सत्तावन मिलीसेकंड तक ला दिया।" }
+          - en: On its topic pages, the bounce rate fell by half, and page views rose forty-three percent. Slow taps were costing readers.
+            hi: उसके टॉपिक पेजों पर बाउंस रेट आधा हो गया, और पेज व्यूज़ तैंतालीस प्रतिशत बढ़े। धीमे टैप पाठक छीन रहे थे।
 
-  - id: mistakes-and-routine
-    title: { en: Mistakes and a routine, hi: ग़लतियाँ और एक रूटीन }
+  - id: rich-results
+    title: { en: Rich results that still show, hi: रिच रिज़ल्ट जो अब भी दिखते हैं }
     scenes:
-      - id: mistakes
-        type: card
-        card:
-          title: { en: What to avoid, hi: किन बातों से बचें }
-          points:
-            - { en: Repeating a keyword again and again, hi: एक ही keyword बार-बार दोहराना, line: 0 }
-            - { en: Many thin pages that say the same, hi: एक जैसी बात कहते कई हल्के पेज, line: 1 }
-            - { en: Text copied from other sites, hi: दूसरी साइटों से कॉपी किया टेक्स्ट, line: 1 }
-            - { en: Judging results after a few days, hi: कुछ ही दिनों में नतीजे परखना, line: 2 }
-          icon: flame
+      - id: switched-off
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Structured data in 2026", hi: "2026 में स्ट्रक्चर्ड डेटा" }
+            items:
+              - { tone: dont, icon: archive, text: { en: "FAQ rich results: gone since 7 May 2026", hi: "FAQ रिच रिज़ल्ट: 7 मई 2026 से बंद" }, accent: { en: gone, hi: बंद }, line: 0 }
+              - { tone: dont, icon: archive, text: { en: "Course, salary and vehicle results: removed in 2025", hi: "कोर्स, सैलरी और वाहन रिज़ल्ट: 2025 में हटाए गए" }, line: 1 }
+              - { icon: shopping-bag, text: { en: "Product and review snippet: still shown", hi: "प्रोडक्ट और रिव्यू स्निपेट: अब भी दिखते हैं" }, line: 2 }
+              - { icon: building, text: { en: "Local business, event, vacation rental: still shown", hi: "लोकल बिज़नेस, इवेंट, वेकेशन रेंटल: अब भी दिखते हैं" }, line: 2 }
+              - { icon: sparkles, text: { en: "AI Overviews: no special markup needed", hi: "AI ओवरव्यू: किसी ख़ास मार्कअप की ज़रूरत नहीं" }, line: 3 }
+            source: "Google Search Central, documentation updates and search gallery, 2026"
         say:
-          - en: Now, a few traps. Repeating a keyword over and over is against Google's spam rules, and it reads badly too.
-            hi: अब कुछ जाल जिनसे बचना है। एक ही कीवर्ड बार-बार दोहराना गूगल के स्पैम नियमों के ख़िलाफ़ है, और पढ़ने में भी बुरा लगता है।
-          - en: Ten thin pages that all say the same thing help no one. One good page does more.
-            hi: एक जैसी बात कहने वाले दस हल्के पेज किसी के काम नहीं आते। एक अच्छा पेज ज़्यादा काम करता है।
-          - en: And be patient. Google says a change can take anywhere from hours to months to show, so give it a few weeks before you judge.
-            hi: और धीरज रखिए। गूगल कहता है कि किसी बदलाव का असर दिखने में कुछ घंटों से लेकर कई महीने लग सकते हैं, इसलिए परखने से पहले कुछ हफ़्ते दीजिए।
-      - id: routine
-        type: card
-        card:
-          title: { en: A simple weekly routine, hi: हर हफ़्ते का आसान रूटीन }
-          points:
-            - { en: Pick one important page, hi: एक ज़रूरी पेज चुनिए, line: 0 }
-            - { en: Make its answer clearer and current, hi: उसका जवाब और साफ़ और ताज़ा कीजिए, line: 0 }
-            - { en: Check its title and description, hi: उसका टाइटल और विवरण जाँचिए, line: 1 }
-            - { en: Open it on your phone, hi: उसे अपने फ़ोन पर खोलकर देखिए, line: 1 }
-          icon: list-checks
+          - en: Many sites still put FAQ markup, the structured data that labels questions for Google, on every page. But since the seventh of May 2026, FAQ rich results no longer appear in Google at all.
+            hi: कई साइटें अब भी हर पेज पर FAQ मार्कअप लगाती हैं, यानी वह स्ट्रक्चर्ड डेटा जो गूगल के लिए सवालों पर लेबल लगाता है। लेकिन सात मई 2026 से FAQ रिच रिज़ल्ट गूगल में दिखते ही नहीं।
+            speak: { hi: "कई साइटें अब भी हर पेज पर एफ़ ए क्यू मार्कअप लगाती हैं, यानी वह स्ट्रक्चर्ड डेटा जो गूगल के लिए सवालों पर लेबल लगाता है। लेकिन सात मई 2026 से एफ़ ए क्यू रिच रिज़ल्ट गूगल में दिखते ही नहीं।" }
+          - en: Course info, estimated salary and vehicle listings were dropped from the docs in September 2025.
+            hi: कोर्स इन्फ़ो, अनुमानित सैलरी और वाहन लिस्टिंग सितंबर 2025 में डॉक्यूमेंटेशन से हटा दिए गए।
+          - en: What Google still lists includes product, review snippet, local business, event and vacation rental. Mark up those, and keep them true to the page.
+            hi: गूगल की सूची में अब भी प्रोडक्ट, रिव्यू स्निपेट, लोकल बिज़नेस, इवेंट और वेकेशन रेंटल हैं। इन्हें मार्कअप कीजिए, और पेज से बिल्कुल मेल खाता रखिए।
+          - en: And for AI Overviews, Google is clear. There is no special schema markup you need to add.
+            hi: और AI ओवरव्यू के लिए गूगल साफ़ कहता है। कोई ख़ास स्कीमा मार्कअप जोड़ने की ज़रूरत नहीं है।
+            speak: { hi: "और ए आई ओवरव्यू के लिए गूगल साफ़ कहता है। कोई ख़ास स्कीमा मार्कअप जोड़ने की ज़रूरत नहीं है।" }
+
+  - id: shortcuts
+    title: { en: Shortcuts that work against you, hi: शॉर्टकट जो उल्टे पड़ते हैं }
+    scenes:
+      - id: result
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "Two results, one search", hi: "एक खोज, दो रिज़ल्ट" }
+            title: { en: "Which one gets the click?", hi: "क्लिक किसे मिलता है?" }
+            platform: google
+            format: search
+            query: { en: alleppey houseboat price, hi: एलेप्पी हाउसबोट का दाम }
+            results:
+              - { url: "sunriseholidays.example › kerala › houseboat", title: { en: "Alleppey houseboat: what one night costs and includes", hi: "एलेप्पी हाउसबोट: एक रात का ख़र्च और क्या शामिल है" }, snippet: { en: "From ₹8,500 a night for two, meals included. Photos from our December trip…", hi: "दो लोगों के लिए ₹8,500 प्रति रात से, खाना शामिल। हमारी दिसंबर की ट्रिप की फ़ोटो…" }, best: true, line: 1 }
+              - { url: "cheap-trips.example › houseboat", title: { en: "Best houseboat Kerala cheap houseboat Kerala 2026", hi: "बेस्ट हाउसबोट केरल सस्ता हाउसबोट केरल 2026" }, snippet: { en: "Houseboat Kerala is the best houseboat in Kerala…", hi: "हाउसबोट केरल केरल का सबसे अच्छा हाउसबोट है…" }, line: 0 }
+            callouts:
+              - { text: { en: Repeated phrases say nothing new, hi: दोहराए शब्द कुछ नया नहीं कहते }, line: 0 }
+              - { text: { en: "A price, what's included and first-hand photos", hi: "दाम, क्या शामिल है, और अपनी खींची फ़ोटो" }, accent: { en: first-hand, hi: अपनी खींची }, line: 1 }
+              - { text: { en: No need for a page per phrasing, hi: हर तरह के शब्दों के लिए अलग पेज की ज़रूरत नहीं }, line: 2 }
+            source: "Example search. Guidance: Google Search Central, 2026"
         say:
-          - en: Here's a routine you can keep. Each week, pick one important page and make its answer a little clearer and more current.
-            hi: यह रहा एक रूटीन जिसे आप निभा सकते हैं। हर हफ़्ते एक ज़रूरी पेज चुनिए और उसका जवाब थोड़ा और साफ़ और ताज़ा कीजिए।
-          - en: Check its title and description, then open it on your phone. Does it load quickly, and is it easy to read?
-            say_as: { read: present }
-            hi: उसका टाइटल और विवरण जाँचिए, फिर उसे अपने फ़ोन पर खोलिए। क्या वह जल्दी खुलता है, और पढ़ने में आसान है?
-          - en: Small, steady improvements like this add up, and they make the site better for your customers too.
-            hi: ऐसे छोटे-छोटे लगातार सुधार जुड़ते जाते हैं, और आपके ग्राहकों के लिए भी साइट बेहतर बनाते हैं।
+          - en: Look at the second result. It repeats the search words, and tells the reader nothing they did not already type.
+            hi: दूसरा रिज़ल्ट देखिए। वह खोज के शब्द दोहराता है, और पाठक को ऐसा कुछ नहीं बताता जो उसने पहले से टाइप न किया हो।
+          - en: The first one gives a price, what is included, and photos from a real trip. That is the experience part of E-E-A-T, made visible.
+            speak: { en: "The first one gives a price, what is included, and photos from a real trip. That is the experience part of E, E, A, T, made visible.", hi: "पहला दाम बताता है, क्या शामिल है बताता है, और असली ट्रिप की फ़ोटो दिखाता है। यही ई ई ए टी का अनुभव वाला हिस्सा है, सामने दिखता हुआ।" }
+            hi: पहला दाम बताता है, क्या शामिल है बताता है, और असली ट्रिप की फ़ोटो दिखाता है। यही E-E-A-T का अनुभव वाला हिस्सा है, सामने दिखता हुआ।
+          - en: And skip the page for every way of asking. Google says its systems understand synonyms, so long-tail variations are not needed.
+            hi: और हर तरह से पूछे गए सवाल के लिए अलग पेज मत बनाइए। गूगल कहता है कि उसके सिस्टम समानार्थी शब्द समझते हैं, इसलिए हर छोटे बदलाव वाले पेज की ज़रूरत नहीं।
+      - id: mass-produced
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Using AI on your pages, hi: अपने पेजों पर AI का इस्तेमाल }
+            left:
+              label: { en: Against the spam rules, hi: स्पैम नियमों के ख़िलाफ़ }
+              text: { en: Hundreds of AI pages made to move rankings, hi: रैंकिंग बदलने के लिए बनाए सैकड़ों AI पेज }
+              note: { en: Google calls this a violation of its spam policies, hi: गूगल इसे अपनी स्पैम नीतियों का उल्लंघन कहता है }
+              line: 0
+            right:
+              label: { en: Fine by Google, hi: गूगल को मंज़ूर }
+              text: { en: AI helps draft. A person adds what they saw and checks it., hi: AI ड्राफ़्ट में मदद करे। इंसान अपना देखा हुआ जोड़े और जाँचे। }
+              accent: { en: what they saw, hi: अपना देखा हुआ }
+              note: { en: Say how it was made where readers would wonder, hi: "जहाँ पाठक सोचें, वहाँ बताइए कि यह कैसे बना" }
+              line: 1
+            verdict: { text: { en: The tool is not the problem. The purpose is., hi: टूल समस्या नहीं है। मक़सद है। }, accent: { en: The purpose is., hi: मक़सद है। }, line: 2 }
+            source: "Google Search Central, Creating helpful content"
+        say:
+          - en: Google does not ban AI writing. It bans using it to churn out pages whose main purpose is to manipulate rankings.
+            hi: गूगल AI से लिखने पर रोक नहीं लगाता। वह रोक लगाता है ऐसे पेजों की भरमार पर, जिनका मुख्य मक़सद रैंकिंग से छेड़छाड़ हो।
+            speak: { hi: "गूगल ए आई से लिखने पर रोक नहीं लगाता। वह रोक लगाता है ऐसे पेजों की भरमार पर, जिनका मुख्य मक़सद रैंकिंग से छेड़छाड़ हो।" }
+          - en: Let AI help with a first draft. Then a person who knows the place adds what they saw, and checks every fact.
+            hi: AI को पहले ड्राफ़्ट में मदद करने दीजिए। फिर वह इंसान, जो उस जगह को जानता है, अपना देखा हुआ जोड़े, और हर बात जाँचे।
+            speak: { hi: "ए आई को पहले ड्राफ़्ट में मदद करने दीजिए। फिर वह इंसान, जो उस जगह को जानता है, अपना देखा हुआ जोड़े, और हर बात जाँचे।" }
+          - en: The tool is not the problem. The purpose is.
+            hi: टूल समस्या नहीं है। मक़सद है।
 
   - id: try-it
-    title: { en: Try it, hi: आज़माइए }
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
     scenes:
       - id: website-page
         type: app
         route: /website
-        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माइए }
+        caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, the Website page is where you add your site. Connect the tool it's edited in, such as WordPress, under Connected accounts.
+          - en: In AutoGrow X, the Website page is where you add your site. Connect the tool it is edited in, such as WordPress, under Connected accounts.
             hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं। जिस टूल में साइट बदली जाती है, जैसे वर्डप्रेस, उसे कनेक्टेड अकाउंट्स में जोड़िए।
-          - en: Every change to your site is drafted, checked and approved by someone who didn't write it, before it goes live.
+          - en: Every change to your site is drafted, checked and approved by someone who did not write it, before it goes live.
             say_as: { live: on-air }
             hi: आपकी साइट का हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
         steps:

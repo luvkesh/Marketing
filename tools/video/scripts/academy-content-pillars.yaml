@@ -2,159 +2,269 @@ format: 1
 id: academy-content-pillars
 kind: academy
 title:
-  en: Plan around a few big themes
-  hi: कुछ बड़े विषयों के इर्द-गिर्द योजना बनाएँ
+  en: "Content pillars: the 70-20-10 system"
+  hi: "कंटेंट पिलर्स: 70-20-10 का तरीका"
+title_say_as: { content: noun }
 summary:
-  en: Three to five themes keep your posts varied and still recognisably you.
-  hi: तीन से पाँच विषय आपकी पोस्ट में विविधता रखते हैं, और फिर भी वे साफ़ तौर पर आपकी लगती हैं।
+  en: "Pillars built from what buyers actually ask, Coca-Cola's split between safe bets and planned experiments, pillars people recognise on sight, and how to judge one by rates instead of totals."
+  hi: "ख़रीदार असल में जो पूछते हैं उनसे बने पिलर्स, कोका-कोला का पक्के दांव और सोचे-समझे प्रयोगों का बँटवारा, ऐसे पिलर्स जिन्हें लोग देखते ही पहचान लें, और किसी पिलर को कुल गिनती की जगह दर से कैसे परखें।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: fenrir
 icon: library
+sources:
+  - { title: "7 content marketing lessons from Coke: the 70/20/10 model of Content 2020 (Smart Insights, 16 Nov 2012)", url: "https://www.smartinsights.com/content-management/content-marketing-strategy/coke-case-study-content-marketing/" }
+  - { title: "Instagram adds retention insights for Reels, skip rate replaces view rate (Social Media Today, 24 Aug 2025)", url: "https://www.socialmediatoday.com/news/instagram-adds-retention-insights-reels/758464/" }
 
 chapters:
-  - id: what-themes-are
-    title: { en: "What a theme is", hi: "विषय क्या होता है" }
+  - id: a-system
+    title: { en: "A pillar is a plan, not a topic", hi: "पिलर एक योजना है, विषय नहीं" }
     scenes:
-      - id: blank-page
-        type: card
-        card:
-          title: { en: "The blank page problem", hi: "खाली पन्ने की मुश्किल" }
-          points:
-            - { en: "\"What do we post today?\"", hi: "\"आज क्या पोस्ट करें?\"" }
-            - { en: "Random posts blur who you are", hi: "बेतरतीब पोस्ट आपकी पहचान धुंधली करती हैं" }
-            - { en: "A few themes answer it every time", hi: "कुछ विषय हर बार इसका जवाब देते हैं" }
-          icon: lightbulb
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Content pillars, past the basics", hi: "कंटेंट पिलर्स, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Coca-Cola planned 10% of its content to be risky.", hi: "कोका-कोला ने अपने 10% कंटेंट को जोखिम भरा रखने की योजना बनाई।" }, accent: { en: "10%", hi: "10%" }, line: 0 }
+              - { text: { en: "On purpose.", hi: "जानबूझकर।" }, accent: { en: "On purpose.", hi: "जानबूझकर।" }, line: 1 }
         say:
-          - en: Have you ever opened your phone and wondered what to post today? Almost every business has.
-            hi: क्या आपने कभी फ़ोन खोलकर सोचा है कि आज क्या पोस्ट करें? लगभग हर व्यवसाय के साथ ऐसा होता है।
-          - en: When each post starts from nothing, the feed ends up random, and people can't tell what you stand for.
-            hi: जब हर पोस्ट शून्य से शुरू होती है, तो फ़ीड बेतरतीब हो जाती है, और लोग समझ नहीं पाते कि आप किस बात के लिए जाने जाते हैं।
-          - en: A few big themes solve exactly this. Let's see how.
-            hi: कुछ बड़े विषय ठीक इसी मुश्किल को हल करते हैं। चलिए देखते हैं कैसे।
-      - id: what-a-pillar-is
-        type: card
-        card:
-          title: { en: "A few big themes", hi: "कुछ बड़े विषय" }
-          points:
-            - { en: "Three to five topics you return to", hi: "तीन से पाँच विषय, जिन पर आप लौटते हैं", line: 0 }
-            - { en: "Each one serves your customers", hi: "हर विषय आपके ग्राहकों के काम आता है", line: 0 }
-            - { en: "Each one fits what you sell", hi: "हर विषय आपके काम से जुड़ा है", line: 0 }
-            - { en: "Together they sound like you", hi: "सब मिलकर आप जैसे लगते हैं", line: 0 }
-          icon: library
-        say:
-          - en: Marketers call them content pillars. They're three to five big themes that you come back to again and again.
+          - en: Most businesses treat content pillars as a list of topics. Coca-Cola treated its content like an investment portfolio.
             say_as: { content: noun }
-            hi: मार्केटिंग में इन्हें कंटेंट पिलर्स कहते हैं। ये तीन से पाँच बड़े विषय होते हैं, जिन पर आप बार-बार लौटते हैं।
-          - en: Every post belongs to one of them. So your posts stay varied, and still feel recognisably yours.
-            hi: हर पोस्ट इनमें से किसी एक विषय की होती है। इससे पोस्ट में विविधता रहती है, और फिर भी वे साफ़ तौर पर आपकी लगती हैं।
-          - en: Think of them as the shelves in a shop. Every new post simply goes on one of the shelves.
-            hi: इन्हें किसी दुकान की अलमारियों की तरह समझिए। हर नई पोस्ट बस किसी एक अलमारी में रखी जाती है।
+            hi: ज़्यादातर बिज़नेस कंटेंट पिलर्स को विषयों की एक लिस्ट समझते हैं। कोका-कोला ने अपने कंटेंट को निवेश के पोर्टफ़ोलियो की तरह देखा।
+          - en: In its plan called Content 2020, it set aside about ten percent for high risk, brand new ideas. On purpose, because that is where the next safe bets come from.
+            say_as: { content: noun }
+            hi: कंटेंट 2020 नाम की अपनी योजना में उसने करीब दस प्रतिशत हिस्सा जोखिम भरे, बिल्कुल नए आइडिया के लिए रखा। जानबूझकर, क्योंकि अगले पक्के दांव वहीं से निकलते हैं।
+      - id: list-vs-system
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Two ways to plan the same feed", hi: "एक ही फ़ीड की योजना के दो तरीके" }
+            left:
+              label: { en: "A list of topics", hi: "विषयों की लिस्ट" }
+              text: { en: "Destinations, tips, offers, our team", hi: "जगहें, टिप्स, ऑफ़र, हमारी टीम" }
+              note: { en: "Says what to talk about, not what each post must do", hi: "बताती है किस बारे में बोलना है, यह नहीं कि हर पोस्ट को क्या करना है" }
+              line: 0
+            right:
+              label: { en: "A pillar system", hi: "पिलर का तरीका" }
+              text: { en: "Each pillar has a job, a format and a share of the month", hi: "हर पिलर का एक काम, एक फ़ॉर्मैट और महीने में एक हिस्सा" }
+              accent: { en: "a job, a format and a share", hi: "एक काम, एक फ़ॉर्मैट और महीने में एक हिस्सा" }
+              note: { en: "Every post knows why it exists", hi: "हर पोस्ट जानती है कि वह क्यों है" }
+              line: 1
+            verdict: { text: { en: "A topic is a label. A pillar is a plan.", hi: "विषय एक नाम है। पिलर एक योजना है।" }, line: 2 }
+        say:
+          - en: A list of topics tells you what to talk about. It doesn't tell a single post what it is for.
+            hi: विषयों की लिस्ट बताती है कि किस बारे में बात करनी है। यह किसी भी पोस्ट को नहीं बताती कि वह किसलिए है।
+          - en: A pillar system gives each pillar three things. A job, a format, and a share of the month.
+            hi: पिलर का तरीका हर पिलर को तीन चीज़ें देता है। एक काम, एक फ़ॉर्मैट, और महीने में एक हिस्सा।
+          - en: A topic is a label. A pillar is a plan.
+            hi: विषय एक नाम है। पिलर एक योजना है।
 
-  - id: find-your-themes
-    title: { en: "Find your themes", hi: "अपने विषय खोजें" }
+  - id: from-demand
+    title: { en: "Build pillars from real questions", hi: "असली सवालों से पिलर बनाइए" }
     scenes:
-      - id: where-themes-come-from
-        type: card
-        card:
-          title: { en: "Where good themes come from", hi: "अच्छे विषय कहाँ से आते हैं" }
-          points:
-            - { en: "Questions customers keep asking", hi: "वे सवाल जो ग्राहक बार-बार पूछते हैं", line: 0 }
-            - { en: "What you know better than most", hi: "वह जो आप ज़्यादातर लोगों से बेहतर जानते हैं", line: 1 }
-            - { en: "What you sell, and why it helps", hi: "आप क्या बेचते हैं, और वह कैसे काम आता है", line: 1 }
-            - { en: "The people and work behind it", hi: "इसके पीछे के लोग और उनका काम", line: 1 }
-          icon: search
+      - id: questions
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "Your best research is in your chats", hi: "आपकी सबसे अच्छी रिसर्च आपकी चैट में है" }
+            title: { en: "Questions buyers ask, again and again", hi: "ख़रीदार जो सवाल बार-बार पूछते हैं" }
+            platform: whatsapp
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Do we need a visa for Bali?", hi: "क्या बाली के लिए वीज़ा चाहिए?" }, time: "10:02", line: 0 }
+              - { from: them, text: { en: "Is Kerala okay in the monsoon?", hi: "क्या मानसून में केरल ठीक रहेगा?" }, time: "11:47", line: 0 }
+              - { from: them, text: { en: "Can we pay in two parts?", hi: "क्या हम दो हिस्सों में पैसे दे सकते हैं?" }, time: "13:15", line: 1 }
+              - { from: them, text: { en: "Which hill station is best with kids?", hi: "बच्चों के साथ कौन सा हिल स्टेशन सबसे अच्छा है?" }, time: "16:30", line: 1 }
+            callouts:
+              - { text: { en: "A question asked twice is a post", hi: "दो बार पूछा गया सवाल एक पोस्ट है" }, line: 0 }
+              - { text: { en: "Group them: paperwork, when to go, how to pay, who it suits", hi: "इन्हें समूह में बाँटिए: काग़ज़ात, कब जाएँ, कैसे भुगतान करें, किसके लिए सही" }, line: 1 }
+              - { text: { en: "The groups are your pillars, in your buyers' words", hi: "ये समूह ही आपके पिलर हैं, आपके ख़रीदारों के शब्दों में" }, accent: { en: "in your buyers' words", hi: "आपके ख़रीदारों के शब्दों में" }, line: 2 }
         say:
-          - en: Start with your customers. What do they ask you on the phone, or in your messages, week after week?
-            hi: शुरुआत अपने ग्राहकों से करें। वे फ़ोन पर या मैसेज में हर हफ़्ते आपसे क्या पूछते हैं?
-          - en: Then add what you know better than most, what you sell, and the people behind your business.
-            hi: फिर उसमें जोड़ें जो आप ज़्यादातर लोगों से बेहतर जानते हैं, जो आप बेचते हैं, और आपके व्यवसाय के पीछे के लोग।
-          - en: Write all of these down as a list. The subjects that keep coming up are your themes.
-            hi: इन सबकी एक सूची बना लीजिए। जो बातें बार-बार सामने आती हैं, वही आपके विषय हैं।
-      - id: sunrise-example
-        type: card
-        card:
-          title: { en: "Example: Sunrise Holidays", hi: "उदाहरण: सनराइज़ हॉलिडेज़" }
-          points:
-            - { en: "Destinations worth the trip", hi: "घूमने लायक जगहें", line: 0 }
-            - { en: "Travel tips, from visas to packing", hi: "सफ़र के टिप्स, वीज़ा से पैकिंग तक", line: 0 }
-            - { en: "Stories from happy travellers", hi: "खुश यात्रियों की कहानियाँ", line: 0 }
-            - { en: "Behind the scenes at the office", hi: "ऑफ़िस के पीछे की झलक", line: 1 }
-          icon: globe
+          - en: Don't invent pillars in a meeting. Open your chats. The same questions arrive every week.
+            hi: पिलर किसी मीटिंग में मत गढ़िए। अपनी चैट खोलिए। हर हफ़्ते वही सवाल आते हैं।
+          - en: Group them. Paperwork, when to go, how to pay, and who a trip suits.
+            hi: उन्हें समूहों में बाँटिए। काग़ज़ात, कब जाएँ, कैसे भुगतान करें, और कौन सी ट्रिप किसके लिए सही है।
+          - en: Those groups are your pillars, already named in the words your buyers use.
+            say_as: { use: verb }
+            hi: यही समूह आपके पिलर हैं, उन्हीं शब्दों में जो आपके ख़रीदार बोलते हैं।
+      - id: question-to-pillar
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "From questions to pillars", hi: "सवालों से पिलर तक" }
+            steps:
+              - { icon: messages-square, title: { en: "Collect 50 real questions", hi: "50 असली सवाल जमा कीजिए" }, note: { en: "Chats, calls, reviews, comments", hi: "चैट, कॉल, रिव्यू, कमेंट" }, line: 0 }
+              - { icon: library, title: { en: "Group into 3 to 5", hi: "3 से 5 समूह बनाइए" }, note: { en: "More than five, and none get done well", hi: "पाँच से ज़्यादा, तो कोई भी ठीक से नहीं होता" }, line: 1 }
+              - { icon: target, title: { en: "Give each a job", hi: "हर एक को एक काम दीजिए" }, note: { en: "Inspire, help, prove or sell", hi: "प्रेरित करना, मदद करना, साबित करना या बेचना" }, best: true, line: 2 }
+              - { icon: clapperboard, title: { en: "Give each a format", hi: "हर एक को एक फ़ॉर्मैट दीजिए" }, note: { en: "The one that suits the job", hi: "जो उस काम के लिए सही हो" }, line: 3 }
         say:
-          - en: Take Sunrise Holidays, a travel company. Its themes could be destinations, travel tips, and stories from happy travellers.
-            hi: सनराइज़ हॉलिडेज़ को लीजिए, एक ट्रैवल कंपनी। इसके विषय हो सकते हैं घूमने की जगहें, सफ़र के टिप्स, और खुश यात्रियों की कहानियाँ।
-          - en: A fourth theme could show the team behind the trips. Can you see how each one gives you dozens of ideas?
-            hi: चौथा विषय यात्राओं के पीछे की टीम को दिखा सकता है। क्या आप देख पा रहे हैं कि हर विषय से दर्जनों आइडिया निकलते हैं?
-          - en: Travel tips alone could fill months, from monsoon getaways to hill stations for a long weekend.
-            hi: अकेले सफ़र के टिप्स से महीनों की पोस्ट बन सकती हैं, मानसून की छुट्टियों से लेकर लंबे वीकेंड के हिल स्टेशन तक।
+          - en: Here's the method. Collect fifty real questions from chats, calls, reviews and comments.
+            hi: तरीका यह है। चैट, कॉल, रिव्यू और कमेंट से पचास असली सवाल जमा कीजिए।
+          - en: Group them into three to five pillars. With more than five, none of them gets done well.
+            hi: उन्हें तीन से पाँच पिलर में बाँटिए। पाँच से ज़्यादा हों, तो कोई भी ठीक से नहीं हो पाता।
+          - en: Then give each pillar one job. To inspire, to help, to prove, or to sell.
+            hi: फिर हर पिलर को एक काम दीजिए। प्रेरित करना, मदद करना, साबित करना, या बेचना।
+          - en: And give it the format that suits that job. A step by step answer is a carousel. A place you want people to feel is a Reel.
+            hi: और उसे वह फ़ॉर्मैट दीजिए जो उस काम के लिए सही हो। कदम दर कदम जवाब एक कैरोसेल है। ऐसी जगह जिसे लोग महसूस करें, वह एक रील है।
 
-  - id: keep-the-mix
-    title: { en: "Keep a healthy mix", hi: "सही मेल बनाए रखें" }
+  - id: the-split
+    title: { en: "Split safe bets from experiments", hi: "पक्के दांव और प्रयोग अलग कीजिए" }
     scenes:
-      - id: the-mix
-        type: card
-        card:
-          title: { en: "Mostly help, some selling", hi: "ज़्यादातर मदद, थोड़ी बिक्री" }
-          points:
-            - { en: "Give each theme a rough share", hi: "हर विषय को मोटा-मोटा हिस्सा दें" }
-            - { en: "Useful posts earn attention", hi: "काम की पोस्ट ध्यान खींचती हैं" }
-            - { en: "Offers work better after trust", hi: "भरोसे के बाद ऑफ़र बेहतर चलते हैं" }
-          icon: target
+      - id: seventy-twenty-ten
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Coca-Cola, Content 2020", hi: "कोका-कोला, कंटेंट 2020" }
+            title: { en: "The 70-20-10 split", hi: "70-20-10 का बँटवारा" }
+            value: 70
+            suffix: { en: "%", hi: "%" }
+            label: { en: "Low risk: content that already works", hi: "कम जोखिम: जो कंटेंट चलता है" }
+            accent: { en: "Low risk", hi: "कम जोखिम" }
+            bars:
+              - { label: { en: "Proven", hi: "आज़माया हुआ" }, value: 70, text: { en: "70%", hi: "70%" }, line: 0 }
+              - { label: { en: "Bolder", hi: "थोड़ा जोखिम" }, value: 20, text: { en: "20%", hi: "20%" }, line: 1 }
+              - { label: { en: "New", hi: "नया" }, value: 10, text: { en: "10%", hi: "10%" }, best: true, line: 1 }
+            source: "Coca-Cola Content 2020, as described by Smart Insights, November 2012"
+            line: 0
         say:
-          - en: Give each theme a rough share of your posts. Most of them should help or inspire, and only some should sell.
-            hi: हर विषय को अपनी पोस्ट का एक मोटा-मोटा हिस्सा दें। ज़्यादातर पोस्ट मदद करें या प्रेरित करें, और कुछ ही बेचें।
-          - en: People who learn something from you are far more ready to listen when you do make an offer.
-            hi: जो लोग आपसे कुछ सीखते हैं, वे आपके ऑफ़र को सुनने के लिए कहीं ज़्यादा तैयार रहते हैं।
-          - en: For example, most weeks could share tips and places, with just one post about a package or an offer.
-            hi: जैसे, ज़्यादातर हफ़्तों में टिप्स और जगहों की पोस्ट हों, और बस एक पोस्ट किसी पैकेज या ऑफ़र के बारे में।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
-          points:
-            - { en: "Too many themes, none done well", hi: "बहुत सारे विषय, कोई भी ठीक से नहीं", line: 0 }
-            - { en: "Every post an advert", hi: "हर पोस्ट एक विज्ञापन", line: 0 }
-            - { en: "Themes your customers don't care about", hi: "ऐसे विषय जिनकी ग्राहकों को परवाह नहीं", line: 0 }
-            - { en: "Never checking what works", hi: "कभी न देखना कि क्या चल रहा है", line: 1 }
-          icon: list-checks
+          - en: Here is the split. Seventy percent is low risk, the bread and butter content that keeps you in the game.
+            say_as: { content: noun }
+            hi: बँटवारा यह है। सत्तर प्रतिशत कम जोखिम वाला, रोज़ी-रोटी वाला कंटेंट, जो आपको खेल में बनाए रखता है।
+          - en: Twenty percent is more inventive, and works harder to win people over. Ten percent is high risk, brand new ideas.
+            hi: बीस प्रतिशत ज़्यादा नया होता है, और लोगों को जोड़ने में ज़्यादा मेहनत करता है। दस प्रतिशत जोखिम भरा, बिल्कुल नए आइडिया।
+          - en: And the ten percent is where tomorrow's seventy and twenty come from. Today's experiment is the base of next year's plan.
+            hi: और कल के सत्तर और बीस प्रतिशत, इसी दस प्रतिशत से निकलते हैं। आज का प्रयोग अगले साल की योजना की नींव है।
+      - id: example-month
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Example: 10 posts a month for a travel company", hi: "उदाहरण: एक ट्रैवल कंपनी के लिए महीने में 10 पोस्ट" }
+            items:
+              - { icon: star, text: { en: "7 proven: the weekend escape guides people already save", hi: "7 आज़माई हुई: वीकेंड गाइड जिन्हें लोग पहले से सेव करते हैं" }, accent: { en: "7 proven", hi: "7 आज़माई हुई" }, line: 0 }
+              - { icon: sparkles, text: { en: "2 bolder: the same guide as a Reel, or for families", hi: "2 थोड़ा जोखिम वाली: वही गाइड रील में, या परिवारों के लिए" }, accent: { en: "2 bolder", hi: "2 थोड़ा जोखिम वाली" }, line: 1 }
+              - { icon: flask-conical, text: { en: "1 new: a trip nobody is selling yet", hi: "1 नई: ऐसी ट्रिप जिसे अभी कोई नहीं बेच रहा" }, accent: { en: "1 new", hi: "1 नई" }, line: 2 }
+              - { tone: dont, icon: megaphone, text: { en: "Ten offers: nothing to learn, nothing to share", hi: "दस ऑफ़र: न कुछ सीखने को, न कुछ भेजने को" }, line: 3 }
+            source: "Example numbers"
         say:
-          - en: The usual mistakes are simple. Too many themes, every post an advert, or themes that matter to you but not to your customers.
-            hi: आम गलतियाँ सीधी-सी हैं। बहुत सारे विषय, हर पोस्ट एक विज्ञापन, या ऐसे विषय जो आपके लिए ज़रूरी हैं पर ग्राहकों के लिए नहीं।
-          - en: And keep an eye on which themes people respond to. Your themes can change as you learn.
-            hi: और नज़र रखें कि लोग किन विषयों पर जवाब देते हैं। जैसे-जैसे आप सीखते हैं, आपके विषय बदल सकते हैं।
+          - en: Say you post ten times a month. Seven are proven, like the weekend escape guides your buyers already save.
+            hi: मान लीजिए आप महीने में दस बार पोस्ट करते हैं। सात आज़माई हुई हों, जैसे वीकेंड गाइड जिन्हें आपके ख़रीदार पहले से सेव करते हैं।
+          - en: Two are bolder takes on what works. The same guide as a Reel, or rewritten for families.
+            hi: दो पोस्ट थोड़ा जोखिम वाली हों, जो चल रहा है उसी का नया रूप। वही गाइड रील में, या परिवारों के लिए दोबारा लिखी हुई।
+          - en: One is a real experiment, a trip nobody is selling yet. If it fails, you lost one post. If it wins, you found a pillar.
+            hi: एक असली प्रयोग हो, ऐसी ट्रिप जिसे अभी कोई नहीं बेच रहा। अगर वह नहीं चली, तो एक पोस्ट गई। अगर चली, तो आपको एक नया पिलर मिल गया।
+          - en: What doesn't work is ten offers. Nobody learns anything from them, and nobody sends them to a friend.
+            hi: जो काम नहीं करता, वह है दस ऑफ़र। उनसे कोई कुछ नहीं सीखता, और कोई उन्हें दोस्त को नहीं भेजता।
 
-  - id: put-it-to-work
-    title: { en: "Put it to work", hi: "इसे काम में लाएँ" }
+  - id: recognisable
+    title: { en: "Make a pillar recognisable", hi: "पिलर को पहचानने लायक बनाइए" }
     scenes:
-      - id: weekly-routine
-        type: card
-        card:
-          title: { en: "A simple weekly routine", hi: "हर हफ़्ते का आसान तरीका" }
-          points:
-            - { en: "Pick the themes for the week's posts", hi: "हफ़्ते की पोस्ट के लिए विषय चुनें" }
-            - { en: "Note one idea for each theme", hi: "हर विषय के लिए एक आइडिया लिखें" }
-            - { en: "See which themes people answered", hi: "देखें किन विषयों पर लोगों ने जवाब दिया" }
-          icon: notebook-pen
+      - id: series
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: right
+            kicker: { en: "A pillar as a series", hi: "एक सीरीज़ के रूप में पिलर" }
+            title: { en: "Known before it's read", hi: "पढ़ने से पहले पहचानी गई" }
+            platform: instagram
+            format: carousel
+            handle: sunrise.holidays
+            likes: "3,410"
+            caption: { en: "Paperwork in 60 seconds, part 4. Save it before you book.", hi: "60 सेकंड में काग़ज़ात, भाग 4। बुक करने से पहले सेव कीजिए।" }
+            slides:
+              - { image: beach, text: { en: "Paperwork in 60 seconds · Part 4", hi: "60 सेकंड में काग़ज़ात · भाग 4" }, accent: { en: "Part 4", hi: "भाग 4" }, line: 0 }
+              - { image: city, text: { en: "What to carry, in one list", hi: "क्या साथ ले जाएँ, एक लिस्ट में" }, line: 1 }
+              - { image: hills, text: { en: "Part 5 next Friday", hi: "भाग 5 अगले शुक्रवार" }, accent: { en: "next Friday", hi: "अगले शुक्रवार" }, line: 2 }
+            callouts:
+              - { text: { en: "Same name and look every time", hi: "हर बार वही नाम और वही रूप" }, line: 0 }
+              - { text: { en: "One question answered per part", hi: "हर भाग में एक सवाल का जवाब" }, line: 1 }
+              - { text: { en: "A fixed day turns a pillar into a habit", hi: "तय दिन पिलर को आदत बना देता है" }, accent: { en: "a habit", hi: "आदत" }, line: 2 }
         say:
-          - en: Once a week, decide which themes this week's posts will cover, and jot down one idea for each.
-            hi: हफ़्ते में एक बार तय करें कि इस हफ़्ते की पोस्ट किन विषयों पर होंगी, और हर विषय के लिए एक आइडिया लिख लें।
-          - en: Then look back at last week. Which themes got people talking? That's your guide for the next one.
-            hi: फिर पिछले हफ़्ते पर नज़र डालें। किन विषयों पर लोग बात करने लगे? वही अगले हफ़्ते के लिए आपका रास्ता है।
-          - en: Over a few months, this small habit shows you clearly what your customers want more of.
-            hi: कुछ महीनों में यह छोटी-सी आदत साफ़ दिखा देती है कि आपके ग्राहक और क्या देखना चाहते हैं।
+          - en: A pillar works best when people know it on sight. Give it a name and a look that never change, like Paperwork in sixty seconds.
+            hi: पिलर सबसे अच्छा तब काम करता है जब लोग उसे देखते ही पहचान लें। उसे ऐसा नाम और रूप दीजिए जो कभी न बदले, जैसे साठ सेकंड में काग़ज़ात।
+          - en: Each part answers one question from your list. That's fifty questions, fifty parts.
+            hi: हर भाग आपकी लिस्ट के एक सवाल का जवाब देता है। यानी पचास सवाल, पचास भाग।
+          - en: And end with when the next part comes. A fixed day turns a pillar into a habit, for you and for them.
+            hi: और आख़िर में बताइए कि अगला भाग कब आएगा। तय दिन पिलर को आदत बना देता है, आपके लिए भी और उनके लिए भी।
+
+  - id: judge
+    title: { en: "Judge pillars by rates, not totals", hi: "पिलर को कुल गिनती से नहीं, दर से परखिए" }
+    scenes:
+      - id: rates
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Which pillar is really winning?", hi: "असल में कौन सा पिलर जीत रहा है?" }
+            left:
+              label: { en: "By totals", hi: "कुल गिनती से" }
+              text: { en: "Paperwork: 2,400 likes this month", hi: "काग़ज़ात: इस महीने 2,400 लाइक्स" }
+              note: { en: "But it had 12 posts", hi: "लेकिन इसकी 12 पोस्ट थीं" }
+              line: 0
+            right:
+              label: { en: "Per post, per reach", hi: "हर पोस्ट, हर पहुँच पर" }
+              text: { en: "Monsoon trips: 3 posts, twice the saves per reach", hi: "मानसून ट्रिप: 3 पोस्ट, हर पहुँच पर दोगुने सेव" }
+              accent: { en: "twice the saves per reach", hi: "हर पहुँच पर दोगुने सेव" }
+              note: { en: "The small pillar earns more from each person", hi: "छोटा पिलर हर व्यक्ति से ज़्यादा कमाता है" }
+              line: 1
+            verdict: { text: { en: "Divide by posts and reach before you decide", hi: "फ़ैसले से पहले पोस्ट और पहुँच से भाग दीजिए" }, line: 2 }
+            source: "Example numbers"
+        say:
+          - en: Here's an example with made-up numbers. The paperwork pillar has the most likes this month. But it also had twelve posts.
+            hi: बनाए हुए नंबरों के साथ एक उदाहरण। इस महीने काग़ज़ात वाले पिलर को सबसे ज़्यादा लाइक्स मिले। लेकिन उसकी बारह पोस्ट भी थीं।
+          - en: Monsoon trips had three posts, and twice the saves for every person reached.
+            hi: मानसून ट्रिप की तीन पोस्ट थीं, और हर पहुँचे व्यक्ति पर दोगुने सेव।
+          - en: Totals reward the pillar you posted most. Rates show the pillar people want more of.
+            hi: कुल गिनती उस पिलर को इनाम देती है जिसकी आपने सबसे ज़्यादा पोस्ट कीं। दर दिखाती है कि लोग किस पिलर को और चाहते हैं।
+      - id: keep-fix-retire
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Keep, fix or retire", hi: "रखिए, ठीक कीजिए या हटाइए" }
+            items:
+              - { icon: trending-up, text: { en: "Keep: high saves and sends for its reach", hi: "रखिए: पहुँच के हिसाब से ज़्यादा सेव और सेंड" }, accent: { en: "Keep", hi: "रखिए" }, line: 0 }
+              - { icon: clapperboard, text: { en: "Fix: a high skip rate? Fix the opening, not the pillar", hi: "ठीक कीजिए: स्किप रेट ज़्यादा? पिलर नहीं, शुरुआत सुधारिए" }, accent: { en: "the opening", hi: "शुरुआत" }, line: 1 }
+              - { tone: dont, icon: archive, text: { en: "Retire: low on every rate after a fair run", hi: "हटाइए: ठीक-ठाक समय के बाद भी हर दर में कमज़ोर" }, accent: { en: "Retire", hi: "हटाइए" }, line: 2 }
+              - { icon: flask-conical, text: { en: "Then promote your best experiment into its place", hi: "फिर अपने सबसे अच्छे प्रयोग को उसकी जगह दीजिए" }, line: 3 }
+            source: "Skip rate: Instagram, reported by Social Media Today, August 2025"
+        say:
+          - en: Then decide, pillar by pillar. Keep the ones people save and send, for the reach they get.
+            hi: फिर एक-एक पिलर पर फ़ैसला कीजिए। वे पिलर रखिए जिन्हें, उनकी पहुँच के हिसाब से, लोग ज़्यादा सेव करते हैं और आगे भेजते हैं।
+          - en: If a pillar has a high skip rate on its Reels, the share of views that skip in the first three seconds, fix the opening before you blame the idea.
+            hi: अगर किसी पिलर की रील्स का स्किप रेट ज़्यादा है, यानी कितने व्यूज़ पहले तीन सेकंड में स्किप हुए, तो आइडिया को दोष देने से पहले शुरुआत ठीक कीजिए।
+          - en: Retire a pillar only when it stays low on every rate after a fair run.
+            hi: किसी पिलर को तभी हटाइए जब ठीक-ठाक समय तक चलने के बाद भी वह हर दर में कमज़ोर रहे।
+          - en: And put your best ten percent experiment in its place. That is the system working.
+            hi: और उसकी जगह अपना सबसे अच्छा दस प्रतिशत वाला प्रयोग लाइए। सिस्टम ऐसे ही चलता है।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+    scenes:
       - id: try-strategy
         type: app
         route: /strategy
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
-          - en: In AutoGrow X, your themes live on the Strategy page, your marketing plan for a period and the goals it serves.
-            say_as: { live: to-live }
-            hi: ऑटोग्रो एक्स में आपके विषय स्ट्रैटेजी पेज पर रहते हैं, जो किसी अवधि के लिए आपकी मार्केटिंग योजना और उसके लक्ष्यों को दिखाता है।
-          - en: Write up to eight main themes in a new strategy, with a share of posts for each if you like. Someone other than the writer approves it!
-            hi: नई स्ट्रैटेजी में आठ तक मुख्य विषय लिखें, और चाहें तो हर एक के लिए पोस्ट का हिस्सा भी। इसे लिखने वाले के अलावा कोई और मंज़ूर करता है!
+          - en: In AutoGrow X, your pillars go on the Strategy page, the plan for a period and the goals it serves.
+            hi: ऑटोग्रो एक्स में आपके पिलर स्ट्रैटेजी पेज पर जाते हैं, जो किसी अवधि की योजना और उसके लक्ष्यों को दिखाता है।
+          - en: Write up to eight main themes, one per line, each with its share of posts. If you give shares, they must add up to one hundred, so seventy, twenty and ten fits.
+            hi: आठ तक मुख्य विषय लिखिए, हर लाइन में एक, और हर एक के साथ पोस्ट का हिस्सा। हिस्से दें, तो वे जुड़कर सौ होने चाहिए, इसलिए सत्तर, बीस और दस ठीक बैठते हैं।
+          - en: It's saved as a draft, then sent for review, and someone other than its writer approves it.
+            hi: यह ड्राफ़्ट के रूप में सेव होती है, फिर जाँच के लिए जाती है, और इसे लिखने वाले के अलावा कोई और मंज़ूर करता है।
         steps:
           - { do: ring, target: { role: heading, name: Strategy, exact: true }, line: 0 }
           - { do: zoom, target: { label: Main themes }, scale: 1.5, line: 1 }
-          - { do: zoom, scale: 1 }
+          - { do: type, target: { label: Main themes }, text: "Weekend escapes | 70", line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: ring, target: { role: heading, name: New strategy }, line: 2 }

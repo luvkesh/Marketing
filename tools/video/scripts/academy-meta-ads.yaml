@@ -2,128 +2,266 @@ format: 1
 id: academy-meta-ads
 kind: academy
 title:
-  en: "Meta ads: reach people while they scroll"
-  hi: "मेटा ऐड्स: स्क्रॉल करते लोगों तक पहुँचें"
+  en: "Meta ads: your creative is your targeting"
+  hi: "मेटा ऐड्स: आपका क्रिएटिव ही आपकी टार्गेटिंग है"
 summary:
-  en: Audiences, creative that stops the thumb, and when to stop an ad.
-  hi: ऑडियंस, अंगूठा रोक दे ऐसा क्रिएटिव, और विज्ञापन कब बंद करें।
+  en: "Why Meta says creative is targeting, what Advantage+ now switches on, how not to restart learning, the bookings your Pixel never sees, and two reports that fool most advertisers."
+  hi: "मेटा क्यों कहता है कि क्रिएटिव ही टार्गेटिंग है, Advantage+ अब क्या-क्या चालू करता है, लर्निंग को दोबारा शुरू होने से कैसे बचाएँ, वे बुकिंग जो आपका पिक्सेल कभी नहीं देखता, और दो रिपोर्ट जो ज़्यादातर विज्ञापनदाताओं को धोखा देती हैं।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: aoede
 icon: "brand:meta"
+sources:
+  - { title: "Creative is the new targeting: 5 tips from Meta (B&T, 16 Oct 2023)", url: "https://www.bandt.com.au/creative-is-the-new-targeting-5-tips-from-meta-to-maximise-ad-performance/" }
+  - { title: "Creative differentiation (Meta for Business, read 21 Dec 2026)", url: "https://www.facebook.com/business/m/small-business/creative-differentiation#prevent-fatigue" }
+  - { title: "Meta's creative diversity metric in Ads Manager (Search Engine Land, 26 Aug 2026)", url: "https://searchengineland.com/meta-ads-creative-diversity-485751" }
+  - { title: "Advantage+ campaign experience for sales and app (Meta for Developers, 3 Jun 2025)", url: "https://developers.facebook.com/blog/post/2025/06/03/advantage-plus-campaign-experience-for-sales-and-app/" }
+  - { title: "Peak Season 2026: You Don't Beat the Auction. You Brief It. (Meta for Business, 21 Oct 2026)", url: "https://business.meta.com/news/you-dont-beat-the-auction-you-brief-it/?locale=en_US" }
+  - { title: "Ad campaign learning stage info (Meta Marketing API reference, read 21 Dec 2026)", url: "https://developers.facebook.com/docs/marketing-api/reference/ad-campaign-learning-stage-info" }
+  - { title: "Conversions API best practices (Meta for Developers, read 21 Dec 2026)", url: "https://developers.facebook.com/documentation/ads-commerce/conversions-api/best-practices.md" }
+  - { title: "Meta's breakdown effect, explaining Meta's Help Center example (Jon Loomer, read 21 Dec 2026)", url: "https://www.jonloomer.com/breakdown-effect/" }
+  - { title: "About the breakdown effect (Meta Business Help Center)", url: "https://www.facebook.com/business/help/770303663944673" }
+  - { title: "Creative fatigue in Meta ads: the Creative Fatigue and Creative Limited labels (Jon Loomer, 15 Sep 2025)", url: "https://www.jonloomer.com/creative-fatigue-meta-ads/" }
 
 chapters:
-  - id: scrolling
-    title: { en: "People who are scrolling", hi: "जो लोग स्क्रॉल कर रहे हैं" }
+  - id: creative-targets
+    title: { en: The ad picks the audience, hi: विज्ञापन ख़ुद ऑडियंस चुनता है }
     scenes:
-      - id: scroll-card
-        type: card
-        card:
-          title: { en: "Ads for people who scroll", hi: "स्क्रॉल करने वालों के लिए विज्ञापन" }
-          points:
-            - { en: "Facebook, Instagram and more", hi: "Facebook, Instagram और भी", line: 0 }
-            - { en: "Nobody is searching for you yet", hi: "अभी कोई आपको खोज नहीं रहा", line: 0 }
-            - { en: "You earn attention in a moment", hi: "ध्यान एक पल में कमाना है", line: 1 }
-            - { en: "Great for showing, not just telling", hi: "बताने से ज़्यादा दिखाने के लिए बढ़िया", line: 2 }
-          icon: smartphone
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Meta ads, past the basics", hi: "मेटा ऐड्स, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Stop polishing your audience., hi: ऑडियंस को बारीकी से चुनना छोड़िए। }, line: 0 }
+              - { text: { en: Your ad finds its own people., hi: आपका विज्ञापन अपने लोग ख़ुद ढूँढता है। }, accent: { en: finds its own people, hi: अपने लोग ख़ुद ढूँढता है }, line: 1 }
         say:
-          - en: Meta ads run on Facebook, Instagram and Meta's other apps. Unlike Google, nobody there is searching for you. They're scrolling through friends, Reels and news.
-            hi: मेटा के विज्ञापन फ़ेसबुक, इंस्टाग्राम और मेटा के दूसरे ऐप्स पर चलते हैं। गूगल के उलट, वहाँ कोई आपको खोज नहीं रहा। लोग दोस्तों की पोस्ट, रील्स और ख़बरें स्क्रॉल कर रहे होते हैं।
-          - en: So your ad has to earn attention in a moment. It suits things that look good, like a beach at sunrise or a happy family on holiday.
-            hi: इसलिए आपके विज्ञापन को एक पल में ध्यान खींचना होता है। यह उन चीज़ों के लिए बढ़िया है जो देखने में अच्छी लगें, जैसे सूरज उगते समय समंदर का किनारा, या छुट्टी पर ख़ुश परिवार।
-          - en: The good news is that Meta can put you in front of people who have never heard of you. For a new business, that's often how the first customers find you.
-            hi: अच्छी बात यह है कि मेटा आपको उन लोगों के सामने ला सकता है जिन्होंने आपके बारे में कभी सुना ही नहीं। नए व्यवसाय के लिए अक्सर पहले ग्राहक ऐसे ही मिलते हैं।
+          - en: Many advertisers still spend hours choosing interests, ages and places, and minutes on the ad itself.
+            hi: बहुत से विज्ञापनदाता अब भी रुचियाँ, उम्र और जगह चुनने में घंटों लगाते हैं, और विज्ञापन पर बस कुछ मिनट।
+          - en: On Meta today, that is backwards. What your ad shows is a big part of who it reaches.
+            hi: आज मेटा पर यह उल्टा तरीका है। आपका विज्ञापन क्या दिखाता है, उसी से बहुत हद तक तय होता है कि वह किस तक पहुँचे।
+      - id: kelly
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: meta
+            text: { en: "“Creative is targeting. It gives you the opportunity to start building content and stories...”", hi: "“क्रिएटिव ही टार्गेटिंग है। यह आपको कंटेंट और कहानियाँ बनाना शुरू करने का मौका देता है...”" }
+            accent: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग है }
+            who: Henry Kelly
+            role: { en: "Head of e-commerce at Meta, October 2023", hi: "मेटा में ई-कॉमर्स के प्रमुख, अक्टूबर 2023" }
+            source: "B&T, 16 October 2023"
+            line: 0
+        say:
+          - en: Meta has said this out loud. Its head of e-commerce, Henry Kelly, put it in three words. Creative is targeting.
+            hi: मेटा यह खुलकर कह चुका है। उसके ई-कॉमर्स प्रमुख, हेनरी केली ने इसे तीन शब्दों में कहा। क्रिएटिव ही टार्गेटिंग है।
+      - id: different-ideas
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Five copies, or three ideas?", hi: "पाँच कॉपी, या तीन आइडिया?" }
+            left:
+              label: { en: Five versions of one ad, hi: एक ही विज्ञापन के पाँच रूप }
+              text: { en: "Same beach photo, five headline colours", hi: "वही बीच की फ़ोटो, पाँच रंगों की हेडलाइन" }
+              note: { en: "They overlap: Creative limited, then Creative fatigue", hi: "ये आपस में टकराते हैं: पहले Creative limited, फिर Creative fatigue" }
+              line: 0
+            right:
+              label: { en: Three different ideas, hi: तीन अलग आइडिया }
+              text: { en: "A family beach day. A couple in the Munnar mist. Four friends on a road trip.", hi: "परिवार का बीच वाला दिन। मुन्नार की धुंध में एक जोड़ा। रोड ट्रिप पर चार दोस्त।" }
+              accent: { en: Three different ideas, hi: तीन अलग आइडिया }
+              note: { en: Each one finds a different buyer, hi: हर एक अलग ख़रीदार ढूँढता है }
+              line: 1
+            verdict: { text: { en: "Meta now rates how visually diverse your images and videos are", hi: "मेटा अब आँकता है कि आपकी फ़ोटो और वीडियो देखने में कितने अलग हैं" }, accent: { en: visually diverse, hi: देखने में कितने अलग }, line: 2 }
+            source: "Meta for Business, Creative differentiation; Search Engine Land, August 2026"
+        say:
+          - say_as: { leads: to-lead }
+            en: So five copies of one ad are really one ad. Meta warns that when ads look too similar, they overlap, which limits your reach and leads to a Creative limited or Creative fatigue status.
+            hi: इसलिए एक विज्ञापन की पाँच कॉपी असल में एक ही विज्ञापन हैं। मेटा चेतावनी देता है कि जब विज्ञापन बहुत मिलते-जुलते दिखते हैं, तो वे आपस में टकराते हैं, जिससे पहुँच घटती है और Creative limited या Creative fatigue का स्टेटस आता है।
+          - en: Three truly different ideas do more. A family beach day, a couple in the mist of Munnar, friends on a road trip. Each one speaks to a different buyer, and the system learns who.
+            hi: तीन सच में अलग आइडिया ज़्यादा काम करते हैं। परिवार का बीच वाला दिन, मुन्नार की धुंध में एक जोड़ा, रोड ट्रिप पर दोस्त। हर एक अलग ख़रीदार से बात करता है, और सिस्टम सीखता है कि किससे।
+          - en: Meta now even tests a creative diversity rating in Ads Manager, low, medium or high, for how visually different your images and videos are.
+            hi: मेटा अब ऐड्स मैनेजर में एक क्रिएटिव डाइवर्सिटी रेटिंग भी आज़मा रहा है, लो, मीडियम या हाई, कि आपकी फ़ोटो और वीडियो देखने में कितने अलग हैं।
+      - id: diversity-stat
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Meta, October 2023", hi: "मेटा, अक्टूबर 2023" }
+            title: { en: What diversified creative did, hi: अलग-अलग क्रिएटिव से क्या हुआ }
+            value: 32
+            suffix: { en: "%", hi: "%" }
+            label: { en: "better cost per action at best, and 9% more incremental reach", hi: "तक बेहतर प्रति ऐक्शन लागत, और 9% ज़्यादा नई पहुँच" }
+            accent: { en: better cost per action, hi: बेहतर प्रति ऐक्शन लागत }
+            source: "Meta, as reported by B&T, 16 October 2023"
+            line: 0
+        say:
+          - en: Meta has put a number on it. Ads with truly varied creative showed up to thirty two percent better cost per action, and nine percent more incremental reach.
+            hi: मेटा ने इस पर एक नंबर भी दिया है। अलग-अलग क्रिएटिव से प्रति ऐक्शन लागत बत्तीस प्रतिशत तक बेहतर हुई, और नई पहुँच नौ प्रतिशत बढ़ी।
+          - en: So the cheapest targeting upgrade you can make is not a new audience. It is a genuinely new idea for an ad.
+            hi: इसलिए टार्गेटिंग का सबसे सस्ता सुधार कोई नई ऑडियंस नहीं। वह है विज्ञापन का एक सच में नया आइडिया।
 
-  - id: audiences
-    title: { en: "Audiences", hi: "ऑडियंस" }
+  - id: advantage
+    title: { en: What Advantage+ switches on, hi: Advantage+ क्या-क्या चालू करता है }
     scenes:
-      - id: audience-card
-        type: card
-        card:
-          title: { en: "Who sees your ad", hi: "आपका विज्ञापन कौन देखेगा" }
-          points:
-            - { en: "Broad: let Meta find the people", hi: "Broad: लोगों को Meta ढूँढे", line: 0 }
-            - { en: "Places and languages as a start", hi: "शुरुआत जगह और भाषा से", line: 0 }
-            - { en: "Custom: people who know you", hi: "Custom: जो आपको जानते हैं", line: 1 }
-            - { en: "Lookalike: people like your customers", hi: "Lookalike: आपके ग्राहकों जैसे लोग", line: 1 }
-          icon: users
+      - id: advantage-levers
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: An Advantage+ sales campaign, hi: एक Advantage+ सेल्स कैंपेन }
+            steps:
+              - { icon: wallet, title: { en: Advantage+ campaign budget, hi: Advantage+ कैंपेन बजट }, note: { en: Moves money between ad sets, hi: पैसा ऐड सेट के बीच घुमाता है }, line: 0 }
+              - { icon: users, title: { en: Advantage+ audience, hi: Advantage+ ऑडियंस }, note: { en: The system finds the people, hi: लोग सिस्टम ढूँढता है }, line: 1 }
+              - { icon: smartphone, title: { en: Advantage+ placements, hi: Advantage+ प्लेसमेंट }, note: { en: "The most cost effective places, across Meta's apps", hi: "मेटा के ऐप्स में सबसे किफ़ायती जगहें" }, line: 2 }
+              - { icon: badge-check, title: { en: Advantage+ on, hi: Advantage+ चालू }, note: { en: The campaign is marked as fully automated, hi: कैंपेन पूरी तरह ऑटोमेटेड दिखता है }, best: true, line: 3 }
+            source: "Meta for Developers, 3 June 2025"
         say:
-          - en: Meta can show your ad to a very wide audience, and its system learns who responds. Many advertisers now start broad, with a place and a language, and let it find the people.
-            hi: मेटा आपका विज्ञापन बहुत बड़ी ऑडियंस को दिखा सकता है, और उसका सिस्टम सीखता है कि कौन जवाब देता है। आजकल कई विज्ञापनदाता जगह और भाषा के साथ खुली ऑडियंस से शुरू करते हैं, और लोगों को ढूँढने का काम मेटा पर छोड़ते हैं।
-          - en: You can also reach people who already know you, such as visitors to your website. That's a custom audience. A lookalike audience finds new people who are similar to them.
-            hi: आप उन लोगों तक भी पहुँच सकते हैं जो आपको पहले से जानते हैं, जैसे आपकी वेबसाइट पर आए लोग। इसे कस्टम ऑडियंस कहते हैं। लुकअलाइक ऑडियंस उनके जैसे नए लोग ढूँढती है।
+          - say_as: { use: verb }
+            en: Since mid 2025, Meta's sales and app campaigns use one streamlined Advantage+ setup, built on three levers. First, the campaign budget, which moves money between your ad sets.
+            hi: 2025 के बीच से मेटा के सेल्स और ऐप कैंपेन एक ही आसान Advantage+ सेटअप पर चलते हैं, जो तीन लीवर पर टिका है। पहला, कैंपेन बजट, जो पैसा आपके ऐड सेट के बीच घुमाता है।
+            speak: { en: "Since mid 2025, Meta's sales and app campaigns use one streamlined Advantage plus setup, built on three levers. First, the campaign budget, which moves money between your ad sets.", hi: "2025 के बीच से मेटा के सेल्स और ऐप कैंपेन एक ही आसान एडवांटेज प्लस सेटअप पर चलते हैं, जो तीन लीवर पर टिका है। पहला, कैंपेन बजट, जो पैसा आपके ऐड सेट के बीच घुमाता है।" }
+          - en: Second, Advantage+ audience, where Meta's system finds the people for you.
+            hi: दूसरा, Advantage+ ऑडियंस, जिसमें लोगों को ढूँढने का काम मेटा का सिस्टम करता है।
+            speak: { en: "Second, Advantage plus audience, where Meta's system finds the people for you.", hi: "दूसरा, एडवांटेज प्लस ऑडियंस, जिसमें लोगों को ढूँढने का काम मेटा का सिस्टम करता है।" }
+          - en: Third, Advantage+ placements, which Meta says finds the most cost effective places for your ads across its apps.
+            hi: तीसरा, Advantage+ प्लेसमेंट, जिसके बारे में मेटा कहता है कि यह उसके ऐप्स में आपके विज्ञापनों के लिए सबसे किफ़ायती जगहें ढूँढता है।
+            speak: { en: "Third, Advantage plus placements, which Meta says finds the most cost effective places for your ads across its apps.", hi: "तीसरा, एडवांटेज प्लस प्लेसमेंट, जिसके बारे में मेटा कहता है कि यह उसके ऐप्स में आपके विज्ञापनों के लिए सबसे किफ़ायती जगहें ढूँढता है।" }
+          - en: With them on, Meta marks the campaign as Advantage+ on. From then, your creative is the main thing you still steer.
+            hi: इन्हें चालू करने पर मेटा कैंपेन को Advantage+ चालू के रूप में दिखाता है। तब से आपका क्रिएटिव ही वह मुख्य चीज़ है जो अब भी आपके हाथ में है।
+            speak: { en: "With them on, Meta marks the campaign as Advantage plus on. From then, your creative is the main thing you still steer.", hi: "इन्हें चालू करने पर मेटा कैंपेन को एडवांटेज प्लस चालू के रूप में दिखाता है। तब से आपका क्रिएटिव ही वह मुख्य चीज़ है जो अब भी आपके हाथ में है।" }
 
-  - id: creative
-    title: { en: "Creative that stops the thumb", hi: "अंगूठा रोक दे ऐसा क्रिएटिव" }
+  - id: learning
+    title: { en: Stop restarting the learning, hi: लर्निंग को बार-बार शुरू करना बंद कीजिए }
     scenes:
-      - id: creative-card
-        type: card
-        card:
-          title: { en: "Creative that stops the thumb", hi: "अंगूठा रोक दे ऐसा क्रिएटिव" }
-          points:
-            - { en: "Strongest picture in the first second", hi: "पहले सेकंड में सबसे दमदार तस्वीर", line: 0 }
-            - { en: "Made for a phone, upright", hi: "फ़ोन के लिए, खड़ा फ़्रेम", line: 1 }
-            - { en: "Words on screen, sound optional", hi: "स्क्रीन पर शब्द, आवाज़ ज़रूरी नहीं", line: 1 }
-            - { en: "One message and one offer", hi: "एक बात और एक ऑफ़र", line: 1 }
-            - { en: "Try a few versions", hi: "कुछ अलग वर्शन आज़माएँ", line: 2 }
-          icon: clapperboard
+      - id: brief-it
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: meta
+            text: { en: "“Group your changes. If you're going to rebrief, do it all at once. Take one learning phase instead of five.”", hi: "“अपने बदलाव एक साथ कीजिए। अगर दोबारा ब्रीफ़ करना है, तो सब एक बार में कीजिए। पाँच की जगह एक लर्निंग फ़ेज़ लीजिए।”" }
+            accent: { en: one learning phase instead of five, hi: पाँच की जगह एक लर्निंग फ़ेज़ }
+            who: Meta for Business
+            role: { en: "Peak season guide, October 2026", hi: "पीक सीज़न गाइड, अक्टूबर 2026" }
+            source: "Meta for Business, 21 October 2026"
+            line: 0
         say:
-          - en: On Meta, the creative does most of the work. The first second decides whether someone stops, so open with your strongest picture or moment.
-            hi: मेटा पर ज़्यादातर काम क्रिएटिव करता है। पहला सेकंड तय करता है कि कोई रुकेगा या नहीं, इसलिए अपनी सबसे दमदार तस्वीर या पल से शुरू करें।
-          - en: Make it for a phone, upright, and put words on the screen, because many people watch without sound. Keep to one message and one offer.
-            hi: इसे फ़ोन के लिए बनाएँ, खड़े फ़्रेम में, और स्क्रीन पर शब्द लिखें, क्योंकि बहुत से लोग बिना आवाज़ के देखते हैं। एक ही बात और एक ही ऑफ़र रखें।
-          - en: Make a few versions, too. Meta's auction weighs ad quality and how likely people are to respond, so a better ad can cost less to show.
-            hi: कुछ अलग वर्शन भी बनाएँ। मेटा की नीलामी विज्ञापन की क्वालिटी और लोगों के जवाब देने की संभावना को तौलती है, इसलिए बेहतर विज्ञापन दिखाने में कम ख़र्च आ सकता है।
+          - en: Every significant edit sends an ad set back into the learning phase. Meta's own advice for this season is blunt. Group your changes, and take one learning phase instead of five.
+            hi: हर बड़ा बदलाव ऐड सेट को वापस लर्निंग फ़ेज़ में भेज देता है। इस सीज़न के लिए मेटा की अपनी सलाह सीधी है। अपने बदलाव एक साथ कीजिए, और पाँच की जगह एक लर्निंग फ़ेज़ लीजिए।
+      - id: learning-limited
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "Learning limited? Read it like this", hi: "Learning limited? इसे ऐसे समझिए" }
+            items:
+              - { tone: dont, icon: hourglass, text: { en: "It means: not enough results to finish learning", hi: "मतलब: लर्निंग पूरी करने लायक नतीजे नहीं" }, line: 0 }
+              - { tone: do, icon: archive, text: { en: "Merge thin ad sets until each gets roughly fifty results a week", hi: "पतले ऐड सेट तब तक मिलाइए जब तक हर एक को हफ़्ते में करीब पचास नतीजे न मिलें" }, accent: { en: roughly fifty, hi: करीब पचास }, line: 1 }
+              - { tone: dont, icon: history, text: { en: A new edit every day, hi: रोज़ एक नया बदलाव }, line: 2 }
+            source: "Meta Marketing API reference; Meta for Business, October 2026"
+        say:
+          - en: When Ads Manager says Learning limited, Meta's own reference spells it out. The ad set isn't getting enough results to leave the learning phase.
+            hi: जब ऐड्स मैनेजर Learning limited कहता है, तो मेटा का अपना रेफ़रेंस साफ़ बताता है। ऐड सेट को लर्निंग फ़ेज़ से निकलने लायक नतीजे नहीं मिल रहे।
+          - en: The fix is rarely a cleverer setting. It is fewer ad sets, each fed enough for roughly fifty results a week.
+            hi: इसका इलाज शायद ही कभी कोई चालाक सेटिंग होता है। इलाज है कम ऐड सेट, हर एक को इतना पैसा कि हफ़्ते में करीब पचास नतीजे मिलें।
+          - en: And drop the daily tweak. Each significant edit can start the clock again.
+            hi: और रोज़ का छोटा-मोटा बदलाव छोड़िए। हर बड़ा बदलाव घड़ी को फिर से शुरू कर सकता है।
 
-  - id: when-to-stop
-    title: { en: "When to stop an ad", hi: "विज्ञापन कब बंद करें" }
+  - id: real-numbers
+    title: { en: Numbers that fool advertisers, hi: वे नंबर जो विज्ञापनदाताओं को धोखा देते हैं }
     scenes:
-      - id: stop-card
-        type: card
-        card:
-          title: { en: "When to stop an ad", hi: "विज्ञापन कब बंद करें" }
-          points:
-            - { en: "Let a new ad learn before judging", hi: "परखने से पहले नए विज्ञापन को सीखने दें", line: 0 }
-            - { en: "Big edits restart the learning", hi: "बड़े बदलाव से सीखना फिर शुरू", line: 0 }
-            - { en: "Judge cost per lead, not likes", hi: "लाइक नहीं, हर लीड की लागत देखें", line: 1 }
-            - { en: "Seen too often? Refresh it", hi: "बार-बार दिख रहा है? नया बनाएँ", line: 2 }
-          icon: circle-pause
+      - id: capi
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: The Conversions API, hi: कन्वर्ज़न्स API }
+            title: { en: The booking your Pixel never saw, hi: वह बुकिंग जो आपके पिक्सेल ने कभी नहीं देखी }
+            side: left
+            platform: whatsapp
+            format: chat
+            handle: Sunrise Holidays
+            messages:
+              - { from: them, text: { en: "Saw your Munnar ad. Is the 3 night package free for 14 Feb?", hi: "आपका मुन्नार वाला ऐड देखा। क्या 14 फ़रवरी के लिए 3 रात का पैकेज ख़ाली है?" }, time: "10:02", line: 0 }
+              - { from: us, text: { en: "Yes! Two rooms left. Here is the payment link.", hi: "हाँ! दो कमरे बचे हैं। यह रहा पेमेंट लिंक।" }, time: "10:04", line: 0 }
+              - { from: them, text: { en: "Paid on UPI. See you in Munnar!", hi: "UPI से पेमेंट कर दिया। मुन्नार में मिलते हैं!" }, time: "10:11", line: 1 }
+            callouts:
+              - { text: { en: The sale happened in a chat. The Pixel saw nothing., hi: बिक्री चैट में हुई। पिक्सेल ने कुछ नहीं देखा। }, line: 0 }
+              - { text: { en: The Conversions API sends it from your side, hi: कन्वर्ज़न्स API इसे आपकी तरफ़ से भेजता है }, accent: { en: Conversions API, hi: कन्वर्ज़न्स API }, line: 1 }
+              - { text: { en: "Same event name and event ID as the Pixel, so it counts once", hi: "पिक्सेल वाला ही इवेंट नाम और इवेंट ID, ताकि एक बार गिना जाए" }, line: 2 }
+              - { text: { en: "More customer details, a higher Event Match Quality, out of 10", hi: "ग्राहक की ज़्यादा जानकारी, बेहतर इवेंट मैच क्वालिटी, 10 में से" }, line: 3 }
+            source: "Meta for Developers, Conversions API best practices"
         say:
-          - en: When an ad is new, Meta goes through a learning phase, and a big edit starts that learning again. So give it a few days before you judge it.
-            hi: जब विज्ञापन नया होता है, तो मेटा एक लर्निंग फ़ेज़ से गुज़रता है, और कोई बड़ा बदलाव उस सीखने को फिर से शुरू कर देता है। इसलिए परखने से पहले उसे कुछ दिन दें।
-          - en: Judge it by the cost of each lead or sale, not by likes. If it keeps costing more than a customer is worth, stop it and try a fresh idea.
-            say_as: { lead: to-lead }
-            hi: उसे लाइक से नहीं, हर लीड या बिक्री की लागत से परखें। अगर वह लगातार एक ग्राहक की क़ीमत से ज़्यादा ख़र्च करवाए, तो उसे रोकें और नया आइडिया आज़माएँ।
-          - en: And watch for tiredness. When the same people see an ad too often, results tend to drop, and it's time for new creative.
-            hi: और थकान पर नज़र रखें। जब वही लोग एक विज्ञापन बहुत बार देखते हैं, तो नतीजे अक्सर गिरने लगते हैं, और तब नए क्रिएटिव का समय होता है।
-      - id: weekly
-        type: card
-        card:
-          title: { en: "A weekly routine", hi: "हर हफ़्ते का काम" }
-          points:
-            - { en: "Check the cost per lead of each ad", hi: "हर विज्ञापन की प्रति लीड लागत देखें", line: 0 }
-            - { en: "Pause the weakest one", hi: "सबसे कमज़ोर को रोकें", line: 0 }
-            - { en: "Add one fresh creative", hi: "एक नया क्रिएटिव जोड़ें", line: 0 }
-            - { en: "Read and answer the comments", hi: "कमेंट पढ़ें और जवाब दें", line: 1 }
-          icon: list-checks
+          - en: Here is a sale many businesses never report back. Someone sees your ad, asks on WhatsApp, and pays by UPI. Your website Pixel saw none of it.
+            hi: यह वह बिक्री है जिसकी ख़बर बहुत से बिज़नेस मेटा को कभी नहीं देते। किसी ने आपका ऐड देखा, व्हाट्सऐप पर पूछा, और UPI से पेमेंट किया। आपकी वेबसाइट के पिक्सेल ने इसमें से कुछ नहीं देखा।
+          - en: The Conversions API lets you send events from your side, the ones the Pixel loses and the offline ones too. Meta's advice is to use it in addition to the Pixel.
+            say_as: { use: verb }
+            hi: कन्वर्ज़न्स API आपको अपनी तरफ़ से इवेंट भेजने देता है, वे जो पिक्सेल से छूट जाते हैं और ऑफ़लाइन वाले भी। मेटा की सलाह है कि इसे पिक्सेल के साथ-साथ इस्तेमाल करें।
+          - en: When both send the same event, give them the same event name and the same event ID, so Meta counts it once.
+            hi: जब दोनों एक ही इवेंट भेजें, तो दोनों में वही इवेंट नाम और वही इवेंट ID रखिए, ताकि मेटा उसे एक बार गिने।
+          - en: And send more customer details where you can. That can raise your Event Match Quality, scored out of ten, so the system learns from real buyers.
+            hi: और जहाँ हो सके, ग्राहक की ज़्यादा जानकारी भेजिए। इससे आपकी इवेंट मैच क्वालिटी, जो दस में से आँकी जाती है, बढ़ सकती है, ताकि सिस्टम असली ख़रीदारों से सीखे।
+      - id: breakdown
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "The breakdown effect: Meta's own example", hi: "ब्रेकडाउन इफ़ेक्ट: मेटा का अपना उदाहरण" }
+            left:
+              label: { en: What the report seems to say, hi: रिपोर्ट क्या कहती लगती है }
+              text: { en: "Facebook Stories was cheaper early on, yet got only $50 of the $500", hi: "शुरू में Facebook Stories सस्ता था, फिर भी उसे $500 में से सिर्फ़ $50 मिले" }
+              note: { en: Looks like wasted money, hi: पैसे की बर्बादी जैसा लगता है }
+              line: 0
+            right:
+              label: { en: What the system saw, hi: सिस्टम ने क्या देखा }
+              text: { en: "Instagram Stories overtook it by day 4, so it got $450", hi: "चौथे दिन तक Instagram Stories आगे निकल गया, इसलिए उसे $450 मिले" }
+              accent: { en: overtook it by day 4, hi: चौथे दिन तक }
+              note: { en: Costs rise as you spend more in one place, hi: एक जगह ज़्यादा ख़र्च करने पर लागत बढ़ती है }
+              line: 1
+            verdict: { text: { en: "Judge the total results of the ad set, not one row of a breakdown", hi: "ब्रेकडाउन की एक लाइन नहीं, ऐड सेट के कुल नतीजे देखिए" }, accent: { en: total results, hi: कुल नतीजे }, line: 2 }
+            source: "Meta Business Help Center example, as explained by Jon Loomer"
         say:
-          - en: Once a week, check the cost per lead of each ad, pause the weakest one, and add one fresh creative.
-            say_as: { lead: to-lead }
-            hi: हफ़्ते में एक बार हर विज्ञापन की प्रति लीड लागत देखें, सबसे कमज़ोर को रोकें, और एक नया क्रिएटिव जोड़ें।
-          - en: And don't forget the comments under your ads. People ask real questions there, and a quick answer can turn into a booking!
-            hi: और अपने विज्ञापनों के नीचे के कमेंट मत भूलिए। लोग वहाँ असली सवाल पूछते हैं, और जल्दी दिया जवाब बुकिंग में बदल सकता है!
+          - en: Now the report that fools people most. Meta's help centre gives this example. Five hundred dollars, two placements. Facebook Stories is cheaper early on, yet ends up with only fifty dollars.
+            hi: अब वह रिपोर्ट जो लोगों को सबसे ज़्यादा धोखा देती है। मेटा का हेल्प सेंटर यह उदाहरण देता है। पाँच सौ डॉलर, दो प्लेसमेंट। शुरू में Facebook Stories सस्ता है, फिर भी उसे आख़िर में सिर्फ़ पचास डॉलर मिलते हैं।
+          - en: That looks like a mistake, but it is not. Costs rise as more money goes to one place, and the system expected Instagram Stories to stay cheaper as it grew. By day four it did.
+            hi: यह ग़लती लगती है, पर है नहीं। एक जगह ज़्यादा पैसा जाने पर लागत बढ़ती है, और सिस्टम को उम्मीद थी कि बढ़ने पर भी Instagram Stories सस्ता रहेगा। चौथे दिन तक ऐसा ही हुआ।
+          - en: Meta calls this the breakdown effect. So judge the whole ad set's results. Turning off the placement that looked dearer can make the total worse.
+            hi: मेटा इसे ब्रेकडाउन इफ़ेक्ट कहता है। इसलिए पूरे ऐड सेट के नतीजे देखिए। जो प्लेसमेंट महँगा लगा, उसे बंद करने से कुल नतीजे और बिगड़ सकते हैं।
+      - id: fatigue
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Reading fatigue in Ads Manager, hi: ऐड्स मैनेजर में थकान को पढ़ना }
+            items:
+              - { tone: dont, icon: flame, text: { en: "Creative fatigue: cost per result at least double its past level", hi: "Creative fatigue: प्रति नतीजा लागत पहले से कम से कम दोगुनी" }, accent: { en: at least double, hi: कम से कम दोगुनी }, line: 0 }
+              - { tone: dont, icon: trending-up, text: { en: "Creative limited: higher than before, but less than double", hi: "Creative limited: पहले से ज़्यादा, पर दोगुनी से कम" }, line: 1 }
+              - { tone: do, icon: lightbulb, text: { en: "Replace it with a new idea, not a new colour", hi: "इसकी जगह नया आइडिया लाइए, नया रंग नहीं" }, accent: { en: a new idea, hi: नया आइडिया }, line: 2 }
+            source: "Meta Ads Manager labels, as summarised by Jon Loomer, September 2025"
+        say:
+          - en: Last, fatigue. Ads Manager can label an ad Creative fatigue, when its cost per result is at least twice what it has been.
+            hi: आख़िर में, थकान। ऐड्स मैनेजर किसी विज्ञापन पर Creative fatigue लिख सकता है, जब उसकी प्रति नतीजा लागत पहले से कम से कम दोगुनी हो जाए।
+          - en: Or Creative limited, when it is higher than before, but less than double.
+            hi: या Creative limited, जब लागत पहले से ज़्यादा हो, पर दोगुनी से कम।
+          - en: Either way, the cure is a genuinely new idea. A fresh colour on the same photo is, to the system, the same ad again.
+            hi: दोनों में इलाज है एक सच में नया आइडिया। उसी फ़ोटो पर नया रंग, सिस्टम के लिए फिर वही विज्ञापन है।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
+    scenes:
       - id: ads-page
         type: app
         route: /ads
-        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        caption: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माइए" }
         say:
-          - en: In AutoGrow X, your Meta campaigns live on the Ads page, next to Google, each one drafted from a post you approved.
-            say_as: { live: to-live }
+          - en: In AutoGrow X, your Meta campaigns sit on the Ads page, next to Google, each one drafted from a post you approved.
             hi: AutoGrow X में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।
             speak: { hi: "ऑटोग्रो एक्स में आपके मेटा कैंपेन ऐड्स पेज पर, गूगल के साथ रहते हैं, और हर कैंपेन आपकी मंज़ूर की हुई किसी पोस्ट से बनता है।" }
-          - en: Spend checks compare what each day spent with what your budgets set aside, and raise an alert when a day goes over.
-            hi: स्पेंड चेक हर दिन के ख़र्च को आपके बजट में रखी रक़म से मिलाते हैं, और किसी दिन ज़्यादा ख़र्च हो तो अलर्ट देते हैं।
+          - en: Spend checks compare what each day spent with what your budgets set aside. And Draft a campaign is where a new one starts, from an approved post.
+            hi: स्पेंड चेक हर दिन के ख़र्च को आपके बजट में रखी रक़म से मिलाते हैं। और ड्राफ़्ट अ कैंपेन वाले हिस्से में नया कैंपेन शुरू होता है, किसी मंज़ूर पोस्ट से।
         steps:
           - { do: ring, target: { text: No paid campaigns yet }, line: 0 }
           - { do: zoom, target: { role: heading, name: Spend checks }, scale: 1.5, line: 1 }

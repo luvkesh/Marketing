@@ -341,11 +341,53 @@ def _rounded(
         cv2.ellipse(img, (cx, cy), (r, r), a0, 0, 90, color, th, cv2.LINE_AA)
 
 
+class MotionScene:
+    """A motion graphics scene: its clip (motion.mjs), filmed at the plan's own times."""
+
+    def __init__(self, sp: ScenePlan, clip: Path):
+        self.sp, self.clip = sp, clip
+        self.cap: Any = None
+        self.at = -1
+        self.frame: np.ndarray | None = None
+
+    def draw(self, t: float) -> np.ndarray:
+        want = max(0, round((t - self.sp.start) * FPS))
+        if self.cap is None or want < self.at:
+            if self.cap is not None:
+                self.cap.release()
+            self.cap = cv2.VideoCapture(str(self.clip))
+            if want:
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, want)
+            self.at = want - 1
+        while self.at < want:
+            ok, img = self.cap.read()
+            if not ok:
+                break  # past the clip's end: hold its last frame
+            self.at += 1
+            self.frame = (
+                img if img.shape[:2] == (H, W) else cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+            )
+        if self.frame is None:
+            raise RuntimeError(f"no frames in {self.clip}")
+        return self.frame
+
+
 class Film:
     def __init__(
-        self, plan: Plan, rec_dir: Path | None, ov_dir: Path, layout: dict[str, Any], dsf: float = 2
+        self,
+        plan: Plan,
+        rec_dir: Path | None,
+        ov_dir: Path,
+        layout: dict[str, Any],
+        dsf: float = 2,
+        motion_dir: Path | None = None,
     ):
         self.plan, self.ov, self.layout = plan, ov_dir, layout
+        self.motions = {
+            sp.scene.id: MotionScene(sp, motion_dir / f"{sp.scene.id}.mp4")
+            for sp in plan.scenes
+            if sp.scene.type == "motion" and motion_dir is not None
+        }
         self.apps = {
             sp.scene.id: AppScene(sp, rec_dir, dsf)
             for sp in plan.scenes
@@ -387,6 +429,8 @@ class Film:
         sp = next(s for s in plan.scenes if s.start <= t < s.end)
         if sp.scene.type == "card":
             frame = self._card(f"card-{sp.scene.id}", sp.start, t, card_reveals(sp))
+        elif sp.scene.id in self.motions:
+            frame = self.motions[sp.scene.id].draw(t)
         elif sp.scene.id in self.apps:
             frame = self.apps[sp.scene.id].draw(t)
             a = ease((t - sp.start - 0.5) / 0.4) * (1 - ease((t - sp.end + 0.6) / 0.4))

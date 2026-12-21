@@ -2,140 +2,259 @@ format: 1
 id: academy-posting-rhythm
 kind: academy
 title:
-  en: Post on a steady rhythm
-  hi: एक तय लय में पोस्ट करें
+  en: "Rhythm: what millions of posts say about how often"
+  hi: "लय: लाखों पोस्ट बताती हैं कि कितनी बार पोस्ट करें"
 summary:
-  en: A rhythm you can keep beats bursts of effort. How to plan a month.
-  hi: "जो लय आप निभा सकें, वह कभी-कभार की भागदौड़ से बेहतर है। एक महीने की योजना कैसे बनाएँ।"
+  en: "What Buffer's studies of millions of posts found about frequency and consistency, the two waves of India's festival shoppers, and a real festival post that gets it right."
+  hi: "लाखों पोस्ट पर बफ़र की स्टडी ने कितनी बार और कितनी नियमितता से पोस्ट करने के बारे में क्या पाया, भारत के त्योहारी ख़रीदारों की दो लहरें, और त्योहार की एक असली पोस्ट जो सही काम करती है।"
 languages: [en, hi]
 fixture: demo-business
 music: bright
 narrator: heart
 icon: calendar
+sources:
+  - { title: "Consistent posting means 5x more likes, comments and shares: study of 100,000+ Buffer users (Buffer, 29 Jan 2025)", url: "https://buffer.com/resources/consistent-posting-study" }
+  - { title: "How often should you post on Instagram? Data from 2.1 million posts from 102,000 accounts (Buffer, 13 Aug 2025)", url: "https://buffer.com/library/how-often-to-post-on-instagram/" }
+  - { title: "List of holidays for 2027 in central government offices, DoPT O.M. dated 16 July 2026 (StaffNews)", url: "https://www.staffnews.in/2026/07/list-of-holidays-for-the-year-2027-gazetted.html" }
+  - { title: "Decoding India's two-speed festive shopper: Ipsos Shopping Moments Study for Google (Google India blog, 8 Oct 2026)", url: "https://blog.google/intl/en-in/products/google-companies/decoding-indias-two-speed-festive-shopper-how-ai-search-and-youtube-drive-the-cart/" }
 
 chapters:
-  - id: why-rhythm
-    title: { en: "Why rhythm beats bursts", hi: "लय भागदौड़ से बेहतर क्यों है" }
+  - id: the-numbers
+    title: { en: "What the data says", hi: "डेटा क्या कहता है" }
     scenes:
-      - id: bursts
-        type: card
-        card:
-          title: { en: "The burst and the silence", hi: "भागदौड़ और फिर चुप्पी" }
-          points:
-            - { en: "Ten posts one week, none the next", hi: "एक हफ़्ते दस पोस्ट, अगले हफ़्ते एक भी नहीं" }
-            - { en: "Followers forget you in the gaps", hi: "बीच की चुप्पी में लोग आपको भूल जाते हैं" }
-            - { en: "You burn out before it pays off", hi: "नतीजा आने से पहले ही आप थक जाते हैं" }
-          icon: flame
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Posting rhythm, past the basics", hi: "पोस्ट करने की लय, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: "Posting more is not the trick.", hi: "ज़्यादा पोस्ट करना असली राज़ नहीं है।" }, line: 0 }
+              - { text: { en: "Not missing a week is.", hi: "कोई हफ़्ता न छोड़ना है।" }, accent: { en: "Not missing a week", hi: "कोई हफ़्ता न छोड़ना" }, line: 1 }
         say:
-          - en: Many businesses post in bursts. Ten posts in a busy week of energy, and then nothing for a month.
-            hi: कई व्यवसाय एक साथ बहुत सारी पोस्ट करते हैं। जोश वाले एक हफ़्ते में दस पोस्ट, और फिर महीने भर कुछ नहीं।
-          - en: In the quiet weeks, people forget you. And all that effort rarely has time to build into anything.
-            hi: चुप्पी वाले हफ़्तों में लोग आपको भूल जाते हैं। और उस सारी मेहनत को कुछ बनने का वक़्त ही नहीं मिलता।
-          - en: Does that sound familiar? It happens to most people who do their own marketing at first.
-            hi: जाना-पहचाना लगता है? ख़ुद मार्केटिंग करने वाले ज़्यादातर लोगों के साथ ऐसा होता है।
-      - id: steady
-        type: card
-        card:
-          title: { en: "A rhythm you can keep", hi: "ऐसी लय जो आप निभा सकें" }
-          points:
-            - { en: "Fewer posts, every single week", hi: "कम पोस्ट, पर हर हफ़्ते" }
-            - { en: "People learn when to expect you", hi: "लोग जान जाते हैं कि आप कब आएँगे" }
-            - { en: "You learn faster from steady posting", hi: "लगातार पोस्ट करने से आप जल्दी सीखते हैं" }
-          icon: sprout
+          - en: Everyone asks how often they should post. Buffer studied over a hundred thousand of its users and found a better question.
+            hi: हर कोई पूछता है कि कितनी बार पोस्ट करें। बफ़र ने अपने एक लाख से ज़्यादा यूज़र्स को देखा और एक बेहतर सवाल पाया।
+          - en: In how many weeks do you show up at all? That number mattered more than any burst of effort.
+            hi: कितने हफ़्तों में आप दिखते ही हैं? यह नंबर किसी भी अचानक की भागदौड़ से ज़्यादा मायने रखता था।
+      - id: consistency
+        type: motion
+        motion:
+          template: stat
+          data:
+            kicker: { en: "Buffer, six months of posting", hi: "बफ़र, छह महीने की पोस्टिंग" }
+            title: { en: "Engagement per post", hi: "हर पोस्ट पर एंगेजमेंट" }
+            value: 5.5
+            decimals: 1
+            suffix: { en: "x", hi: "x" }
+            label: { en: "for accounts that posted in 20 or more of 26 weeks", hi: "26 में से 20+ हफ़्ते पोस्ट करने वाले अकाउंट" }
+            accent: { en: "20 or more of 26 weeks", hi: "26 में से 20+ हफ़्ते" }
+            bars:
+              - { label: { en: "4 weeks or fewer", hi: "4 या कम हफ़्ते" }, value: 1, text: { en: "1x", hi: "1x" }, line: 0 }
+              - { label: { en: "5 to 19 weeks", hi: "5 से 19 हफ़्ते" }, value: 4.4, text: { en: "4.4x", hi: "4.4x" }, line: 1 }
+              - { label: { en: "20 weeks or more", hi: "20 या ज़्यादा हफ़्ते" }, value: 5.5, text: { en: "5.5x", hi: "5.5x" }, best: true, line: 1 }
+            source: "Buffer, 100,000+ users, 26 weeks, January 2025"
+            line: 0
         say:
-          - en: A steady rhythm works better. It's fine to post less, as long as you keep going week after week.
-            hi: एक तय लय बेहतर काम करती है। कम पोस्ट करना ठीक है, बस हर हफ़्ते करते रहिए।
-          - en: People start to expect you, and you learn faster, because each week you can compare like with like.
-            hi: लोग आपका इंतज़ार करने लगते हैं, और आप जल्दी सीखते हैं, क्योंकि हर हफ़्ते आप एक जैसी चीज़ों की तुलना कर पाते हैं।
-          - en: Think of a shop that opens at the same hours every day. People trust what they can rely on.
-            hi: उस दुकान के बारे में सोचिए जो रोज़ एक ही समय पर खुलती है। लोग उसी पर भरोसा करते हैं जिस पर वे निर्भर रह सकें।
+          - en: Buffer sorted accounts by how many weeks out of twenty-six they posted at least once.
+            hi: बफ़र ने अकाउंट को इस हिसाब से बाँटा कि छब्बीस में से कितने हफ़्तों में उन्होंने कम से कम एक बार पोस्ट किया।
+          - en: Those who showed up in twenty weeks or more got four hundred and fifty percent more engagement per post than those who posted in four weeks or fewer. Five and a half times as much.
+            hi: जो बीस या ज़्यादा हफ़्तों में दिखे, उन्हें चार या कम हफ़्तों में पोस्ट करने वालों से हर पोस्ट पर चार सौ पचास प्रतिशत ज़्यादा एंगेजमेंट मिला। साढ़े पाँच गुना।
+          - en: It is a pattern Buffer saw across its users, not a promise. But it is a big one.
+            hi: यह वह पैटर्न है जो बफ़र ने अपने यूज़र्स में देखा, कोई वादा नहीं। लेकिन यह बड़ा पैटर्न है।
+      - id: frequency
+        type: motion
+        motion:
+          template: chart
+          data:
+            title: { en: "Instagram: follower growth by posts a week", hi: "इंस्टाग्राम: हफ़्ते की पोस्ट के हिसाब से फ़ॉलोअर्स की बढ़त" }
+            kind: bar
+            unit: { en: "Rise in follower growth rate vs a week with no posts", hi: "बिना पोस्ट वाले हफ़्ते के मुकाबले फ़ॉलोअर बढ़त की दर में उछाल" }
+            points:
+              - { x: { en: "1-2", hi: "1-2" }, y: 0.12, label: { en: "+0.12%", hi: "+0.12%" } }
+              - { x: { en: "3-5", hi: "3-5" }, y: 0.26, label: { en: "+0.26%", hi: "+0.26%" } }
+              - { x: { en: "6-9", hi: "6-9" }, y: 0.44, label: { en: "+0.44%", hi: "+0.44%" } }
+              - { x: { en: "10+", hi: "10+" }, y: 0.66, label: { en: "+0.66%", hi: "+0.66%" } }
+            highlight: { index: 1, text: { en: "3-5 a week: ~12% more reach per post than 1-2", hi: "हफ़्ते में 3-5: 1-2 के मुकाबले हर पोस्ट की पहुँच ~12% ज़्यादा" }, line: 2 }
+            source: "Buffer, 2.1 million posts from 102,000 Instagram accounts, August 2025"
+            line: 0
+        say:
+          - en: Then Buffer looked at two point one million Instagram posts. Every step up in posts a week came with faster follower growth.
+            hi: फिर बफ़र ने इंस्टाग्राम की इक्कीस लाख पोस्ट देखीं। हफ़्ते में पोस्ट का हर अगला स्तर फ़ॉलोअर्स की तेज़ बढ़त के साथ आया।
+          - en: And posting more did not water each post down. Reach per post went up too.
+            hi: और ज़्यादा पोस्ट करने से हर पोस्ट कमज़ोर नहीं हुई। हर पोस्ट की पहुँच भी बढ़ी।
+          - en: The biggest jump in reach was from one or two posts a week to three to five. That gave about twelve percent more reach per post.
+            hi: पहुँच में सबसे बड़ी छलांग हफ़्ते में एक या दो पोस्ट से तीन से पाँच पोस्ट पर थी। इससे हर पोस्ट की पहुँच करीब बारह प्रतिशत बढ़ी।
 
-  - id: choose-your-rhythm
-    title: { en: "Choose your rhythm", hi: "अपनी लय चुनें" }
+  - id: a-rhythm
+    title: { en: "Pick a rhythm you can hold", hi: "ऐसी लय चुनिए जिसे आप निभा सकें" }
     scenes:
-      - id: how-often
-        type: card
-        card:
-          title: { en: "How often is right?", hi: "कितनी बार सही है?" }
-          points:
-            - { en: "Start with what you can make well", hi: "उतना ही, जितना आप अच्छे से बना सकें", line: 0 }
-            - { en: "Pick one or two main channels", hi: "एक या दो मुख्य चैनल चुनें", line: 0 }
-            - { en: "Same days each week", hi: "हर हफ़्ते वही दिन", line: 1 }
-            - { en: "Add more only once it feels easy", hi: "आसान लगने पर ही और जोड़ें", line: 1 }
-          icon: alarm-clock
+      - id: burst-vs-rhythm
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same effort, two shapes", hi: "मेहनत वही, दो तरीके" }
+            left:
+              label: { en: "The burst", hi: "अचानक की भागदौड़" }
+              text: { en: "12 posts in festival week, then a month of silence", hi: "त्योहार के हफ़्ते में 12 पोस्ट, फिर महीने भर चुप्पी" }
+              note: { en: "Few weeks with a post: the low group", hi: "पोस्ट वाले हफ़्ते कम: सबसे नीचे वाला समूह" }
+              line: 0
+            right:
+              label: { en: "The rhythm", hi: "लय" }
+              text: { en: "3 posts a week, every week", hi: "हर हफ़्ते 3 पोस्ट, हर हफ़्ते" }
+              accent: { en: "every week", hi: "हर हफ़्ते" }
+              note: { en: "Lands on the biggest jump in reach, and you can keep it", hi: "पहुँच की सबसे बड़ी छलांग पर, और आप इसे निभा सकते हैं" }
+              line: 1
+            verdict: { text: { en: "Choose the number you can keep for 20 weeks", hi: "वह नंबर चुनिए जिसे आप 20 हफ़्ते निभा सकें" }, line: 2 }
         say:
-          - en: So how often should you post? There's no magic number. Start with what you can make well, on one or two main channels.
-            hi: तो कितनी बार पोस्ट करें? कोई जादुई गिनती नहीं है। उतने से शुरू कीजिए जितना आप अच्छे से बना सकें, एक या दो मुख्य चैनलों पर।
-          - en: Pick the same days each week, and only add more once that feels easy.
-            hi: हर हफ़्ते वही दिन चुनिए, और जब यह आसान लगने लगे, तभी और जोड़िए।
-          - en: For a small team, a few good posts a week, every week, is a fine place to start.
-            hi: छोटी टीम के लिए हर हफ़्ते कुछ अच्छी पोस्ट, बिना रुके, एक बढ़िया शुरुआत है।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: "Common mistakes", hi: "आम गलतियाँ" }
-          points:
-            - { en: "Promising more than you can make", hi: "जितना बना सकें, उससे ज़्यादा का वादा", line: 0 }
-            - { en: "Posting just to fill a day", hi: "बस दिन भरने के लिए पोस्ट", line: 0 }
-            - { en: "Forgetting festivals and seasons", hi: "त्योहार और मौसम भूल जाना", line: 1 }
-            - { en: "Planning only one day ahead", hi: "सिर्फ़ एक दिन आगे की योजना", line: 1 }
-          icon: list-checks
+          - en: Picture the same effort in two shapes. A burst of twelve posts in festival week, then a month of silence.
+            hi: एक ही मेहनत को दो रूपों में सोचिए। त्योहार के हफ़्ते में बारह पोस्ट की भागदौड़, फिर महीने भर चुप्पी।
+          - en: Or three posts a week, every week. That lands right on the biggest jump in reach in Buffer's data.
+            hi: या हर हफ़्ते तीन पोस्ट, हर हफ़्ते। यह ठीक बफ़र के डेटा में पहुँच की सबसे बड़ी छलांग पर बैठता है।
+          - en: So don't pick the number that sounds impressive. Pick the one you can keep for twenty weeks.
+            hi: इसलिए वह नंबर मत चुनिए जो सुनने में बड़ा लगे। वह चुनिए जिसे आप बीस हफ़्ते निभा सकें।
+      - id: week-shape
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "A week you can repeat", hi: "ऐसा हफ़्ता जिसे दोहरा सकें" }
+            steps:
+              - { icon: lightbulb, title: { en: "Monday: help", hi: "सोमवार: मदद" }, note: { en: "A carousel that answers a question", hi: "एक कैरोसेल जो सवाल का जवाब दे" }, line: 0 }
+              - { icon: clapperboard, title: { en: "Wednesday: inspire", hi: "बुधवार: प्रेरणा" }, note: { en: "A Reel that makes them want to go", hi: "ऐसी रील जो वहाँ जाने का मन करा दे" }, line: 0 }
+              - { icon: library, title: { en: "Friday: the series", hi: "शुक्रवार: सीरीज़" }, note: { en: "The next part, same name", hi: "अगला भाग, वही नाम" }, line: 1 }
+              - { icon: party-popper, title: { en: "A spare slot", hi: "एक खाली जगह" }, note: { en: "Kept free for festivals and news", hi: "त्योहारों और ख़बरों के लिए खाली" }, best: true, line: 2 }
         say:
-          - en: Watch out for a few traps. Promising more posts than you can make, or posting something weak just to fill a day.
-            hi: कुछ जाल से बचिए। जितनी पोस्ट बना सकें उससे ज़्यादा का वादा, या बस दिन भरने के लिए कोई कमज़ोर पोस्ट।
-          - en: And planning only a day ahead, which is how festivals and the holiday season sneak up on you.
-            hi: और सिर्फ़ एक दिन आगे की योजना बनाना, इसी तरह त्योहार और छुट्टियों का मौसम अचानक सामने आ जाता है।
-          - en: A plan made a few weeks ahead takes the panic out of busy seasons.
-            hi: कुछ हफ़्ते पहले बनी योजना व्यस्त मौसम की घबराहट दूर कर देती है।
+          - en: Make the week a shape you can repeat without thinking. A helpful carousel on Monday. On Wednesday, a Reel of a place that makes people want to go.
+            hi: हफ़्ते को ऐसा रूप दीजिए जिसे बिना सोचे दोहरा सकें। सोमवार को मदद करने वाला कैरोसेल। बुधवार को किसी जगह की ऐसी रील, जो वहाँ जाने का मन करा दे।
+          - en: On Friday, the next part of your series.
+            hi: शुक्रवार को आपकी सीरीज़ का अगला भाग।
+          - en: And one slot kept free on purpose, for festivals and news. That's how the rhythm survives a busy month.
+            hi: और एक जगह जानबूझकर खाली, त्योहारों और ख़बरों के लिए। इसी से व्यस्त महीने में भी लय बनी रहती है।
 
-  - id: plan-a-month
-    title: { en: "Plan a month", hi: "एक महीने की योजना" }
+  - id: moments
+    title: { en: "Plan around India's big moments", hi: "भारत के बड़े मौक़ों के आसपास योजना" }
     scenes:
-      - id: month-plan
-        type: card
-        card:
-          title: { en: "Plan a month in one sitting", hi: "एक बार बैठकर महीने की योजना" }
-          points:
-            - { en: "Mark festivals, offers and events", hi: "\"त्योहार, ऑफ़र और इवेंट लिख लें\"", line: 0 }
-            - { en: "Spread your themes across the weeks", hi: "अपने विषय हफ़्तों में बाँटें", line: 1 }
-            - { en: "Give every post a goal", hi: "हर पोस्ट को एक लक्ष्य दें", line: 1 }
-            - { en: "Leave room for what's new", hi: "नई बातों के लिए जगह छोड़ें", line: 1 }
-          icon: calendar
+      - id: dates-2027
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: "India 2027: dates worth planning around", hi: "भारत 2027: योजना लायक तारीख़ें" }
+            items:
+              - { icon: party-popper, text: { en: "Holi: Tuesday 23 March", hi: "होली: मंगलवार 23 मार्च" }, line: 0 }
+              - { icon: calendar, text: { en: "Good Friday 26 March: a long weekend", hi: "गुड फ़्राइडे 26 मार्च: लंबा वीकेंड" }, accent: { en: "a long weekend", hi: "लंबा वीकेंड" }, line: 1 }
+              - { icon: party-popper, text: { en: "Dussehra: Saturday 9 October", hi: "दशहरा: शनिवार 9 अक्टूबर" }, line: 2 }
+              - { icon: calendar, text: { en: "Diwali Friday 29 October: a long weekend", hi: "दिवाली शुक्रवार 29 अक्टूबर: लंबा वीकेंड" }, accent: { en: "a long weekend", hi: "लंबा वीकेंड" }, line: 2 }
+              - { icon: gift, text: { en: "Christmas: Saturday 25 December", hi: "क्रिसमस: शनिवार 25 दिसंबर" }, line: 3 }
+            source: "DoPT holiday list for 2027, central government offices, 16 July 2026"
         say:
-          - en: Once a month, sit down with a calendar. First mark the dates that matter, like festivals, offers and events.
-            hi: महीने में एक बार कैलेंडर लेकर बैठिए। पहले ज़रूरी तारीख़ें लिखिए, जैसे त्योहार, ऑफ़र और इवेंट।
-          - en: Then spread your main themes across the weeks, and give every post a goal. Leave a little room for news and surprises.
-            hi: फिर अपने मुख्य विषयों को हफ़्तों में बाँटिए, और हर पोस्ट को एक लक्ष्य दीजिए। ख़बरों और अचानक आने वाली बातों के लिए थोड़ी जगह छोड़िए।
-      - id: batch-your-work
-        type: card
-        card:
-          title: { en: "Make posts in batches", hi: "पोस्ट एक साथ बनाइए" }
-          points:
-            - { en: "Make a week's posts in one go", hi: "एक बार में पूरे हफ़्ते की पोस्ट", line: 0 }
-            - { en: "Write, shoot and edit in blocks", hi: "लिखना, शूट करना और एडिट, एक साथ", line: 0 }
-            - { en: "Schedule them ahead", hi: "उन्हें पहले से शेड्यूल करें", line: 1 }
-          icon: clipboard-list
+          - en: Now the moments. The central government's holiday list for 2027 is already out. Holi falls on Tuesday the twenty-third of March.
+            hi: अब मौक़ों की बात। 2027 के लिए केंद्र सरकार की छुट्टियों की सूची आ चुकी है। होली मंगलवार, तेईस मार्च को है।
+          - en: Read the weekdays, not just the dates. Good Friday that same week gives many people a long weekend. Plan for it as a moment of its own.
+            say_as: { read: present }
+            hi: सिर्फ़ तारीख़ें नहीं, दिन भी पढ़िए। उसी हफ़्ते गुड फ़्राइडे बहुत से लोगों को लंबा वीकेंड देता है। उसे अपने आप में एक मौक़ा मानकर योजना बनाइए।
+          - en: Dussehra is on Saturday the ninth of October, and Diwali on Friday the twenty-ninth. Another long weekend.
+            hi: दशहरा शनिवार, नौ अक्टूबर को है, और दिवाली शुक्रवार, उनतीस अक्टूबर को। एक और लंबा वीकेंड।
+            speak: { en: "[Dussehra](/dəsˈɛɹə/) is on Saturday the ninth of October, and Diwali on Friday the twenty-ninth. Another long weekend." }
+          - en: Christmas is a Saturday. Add your own state's festivals too, because regional dates differ.
+            hi: क्रिसमस शनिवार को है। अपने राज्य के त्योहार भी जोड़िए, क्योंकि क्षेत्रीय तारीख़ें अलग होती हैं।
+      - id: two-waves
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "India's festive shopper moves at two speeds", hi: "भारत का त्योहारी ख़रीदार दो रफ़्तार से चलता है" }
+            left:
+              label: { en: "Wave one: the planners", hi: "पहली लहर: योजना बनाने वाले" }
+              text: { en: "Research ~2 weeks before Diwali: 8+ searches, nearly 8 videos", hi: "दिवाली से ~2 हफ़्ते पहले रिसर्च: 8+ सर्च, लगभग 8 वीडियो" }
+              note: { en: "Give them guides and comparisons", hi: "उन्हें गाइड और तुलना दीजिए" }
+              line: 0
+            right:
+              label: { en: "Wave two: the last minute", hi: "दूसरी लहर: आख़िरी समय वाले" }
+              text: { en: "61% of quick buyers with no prior research used YouTube Shorts", hi: "बिना पहले रिसर्च के जल्दी ख़रीदने वालों में 61% ने यूट्यूब शॉर्ट्स देखे" }
+              accent: { en: "61%", hi: "61%" }
+              note: { en: "Give them short video and a clear offer", hi: "उन्हें छोटा वीडियो और साफ़ ऑफ़र दीजिए" }
+              line: 1
+            verdict: { text: { en: "Plan two waves, not one post on the day", hi: "दो लहरों की योजना बनाइए, सिर्फ़ त्योहार के दिन की एक पोस्ट नहीं" }, line: 2 }
+            source: "Google India, Ipsos Shopping Moments Study, October 2026"
         say:
-          - en: It also helps to make posts in batches. Set aside one block of time to write, shoot and edit a whole week's posts.
-            hi: पोस्ट एक साथ बनाना भी मदद करता है। पूरे हफ़्ते की पोस्ट लिखने, शूट करने और एडिट करने के लिए एक समय तय कीजिए।
-          - en: Then schedule them ahead, so a busy day never breaks your rhythm.
-            hi: फिर उन्हें पहले से शेड्यूल कर दीजिए, ताकि कोई व्यस्त दिन आपकी लय न तोड़े।
-      - id: weekly-routine
-        type: card
-        card:
-          title: { en: "A simple weekly routine", hi: "हर हफ़्ते का आसान तरीका" }
-          points:
-            - { en: "Check next week's posts are ready", hi: "देखें कि अगले हफ़्ते की पोस्ट तैयार हैं" }
-            - { en: "Fill any empty days", hi: "खाली दिन भरें" }
-            - { en: "Look at last week, and adjust", hi: "\"पिछला हफ़्ता देखें, और बदलाव करें\"" }
-          icon: notebook-pen
+          - en: Google and Ipsos found India's festive shopper moves at two speeds. Planners start researching about two weeks before Diwali, across many searches and videos.
+            hi: गूगल और इप्सोस ने पाया कि भारत का त्योहारी ख़रीदार दो रफ़्तार से चलता है। योजना बनाने वाले दिवाली से करीब दो हफ़्ते पहले रिसर्च शुरू करते हैं, कई सर्च और वीडियो के साथ।
+            speak: { en: "Google and [Ipsos](/ˈɪpsˌOs/) found India's festive shopper moves at two speeds. Planners start researching about two weeks before Diwali, across many searches and videos." }
+          - en: Others buy in Diwali week on impulse. Sixty-one percent of the quick buyers who did no research beforehand used YouTube Shorts.
+            say_as: { used: verb }
+            hi: बाकी लोग दिवाली के हफ़्ते में अचानक ख़रीदते हैं। बिना पहले रिसर्च के जल्दी ख़रीदने वालों में इकसठ प्रतिशत ने यूट्यूब शॉर्ट्स देखे।
+          - en: So plan two waves. Guides and comparisons for the planners, then short video with a clear offer for the last week.
+            hi: इसलिए दो लहरों की योजना बनाइए। योजना बनाने वालों के लिए गाइड और तुलना, फिर आख़िरी हफ़्ते के लिए साफ़ ऑफ़र वाला छोटा वीडियो।
+      - id: aertrip-dussehra
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            kicker: { en: "A real festival post", hi: "त्योहार की एक असली पोस्ट" }
+            title: { en: "Aertrip, for Dussehra", hi: "एयरट्रिप, दशहरे के लिए" }
+            platform: instagram
+            format: post
+            handle: aertrip
+            image: aertrip-dussehra
+            callouts:
+              - { text: { en: "One striking image that stops the scroll", hi: "एक दमदार तस्वीर जो स्क्रॉल रोक दे" }, accent: { en: "One striking image", hi: "एक दमदार तस्वीर" }, line: 1 }
+              - { text: { en: "A short headline that ties the festival to the product", hi: "छोटी हेडलाइन जो त्योहार को प्रोडक्ट से जोड़ती है" }, accent: { en: "ties the festival to the product", hi: "त्योहार को प्रोडक्ट से जोड़ती है" }, line: 2 }
+              - { text: { en: "The brand mark small, in the corner", hi: "ब्रांड का निशान छोटा, कोने में" }, line: 3 }
         say:
-          - en: Then each week takes a few minutes. Are next week's posts ready? Are there empty days to fill?
-            hi: फिर हर हफ़्ते बस कुछ मिनट लगते हैं। क्या अगले हफ़्ते की पोस्ट तैयार हैं? क्या कोई खाली दिन भरना है?
-          - en: And look back at last week, so the rest of the month gets a little better.
-            hi: और पिछले हफ़्ते पर नज़र डालिए, ताकि महीने का बाकी हिस्सा थोड़ा और बेहतर हो।
-          - en: Small, regular checks like these keep the whole month's plan alive and working.
-            hi: ऐसी छोटी, नियमित जाँच पूरी योजना को ज़िंदा रखती है।
+          - en: Here's a real festival post, by the travel company Aertrip, for Dussehra. Look at what it does.
+            hi: यह त्योहार की एक असली पोस्ट है, ट्रैवल कंपनी एयरट्रिप की, दशहरे के लिए। देखिए यह क्या करती है।
+            speak: { en: "Here's a real festival post, by the travel company [Aertrip](/ˈɛɹtɹˌɪp/), for [Dussehra](/dəsˈɛɹə/). Look at what it does." }
+          - en: One striking image. An aerial beach, with a speedboat's wake pulling your eye down the frame.
+            hi: एक दमदार तस्वीर। ऊपर से दिखता एक बीच, जहाँ स्पीडबोट की लकीर आपकी नज़र को नीचे तक खींच ले जाती है।
+          - en: A short headline that ties the festival to what it sells. Dussehra celebrates victory, and the line turns that into exploring new destinations.
+            hi: छोटी हेडलाइन जो त्योहार को उससे जोड़ती है जो कंपनी बेचती है। दशहरा जीत का त्योहार है, और यह लाइन उसे नई जगहें घूमने से जोड़ देती है।
+            speak: { en: "A short headline that ties the festival to what it sells. [Dussehra](/dəsˈɛɹə/) celebrates victory, and the line turns that into exploring new destinations." }
+          - en: And the brand mark is small, up in the corner. The picture does the work, and the name is still there.
+            hi: और ब्रांड का निशान छोटा है, ऊपर कोने में। काम तस्वीर करती है, और नाम फिर भी मौजूद है।
+
+  - id: hold-it
+    title: { en: "Work backwards from the day", hi: "त्योहार के दिन से पीछे की ओर योजना" }
+    scenes:
+      - id: backwards
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "One festival, planned backwards", hi: "एक त्योहार, पीछे से योजना" }
+            steps:
+              - { icon: notebook-pen, title: { en: "4 to 6 weeks out", hi: "4 से 6 हफ़्ते पहले" }, note: { en: "Pick the idea and the offer", hi: "आइडिया और ऑफ़र तय कीजिए" }, line: 0 }
+              - { icon: search, title: { en: "About 2 weeks out", hi: "करीब 2 हफ़्ते पहले" }, note: { en: "Wave one: guides for planners", hi: "पहली लहर: योजना वालों के लिए गाइड" }, line: 1 }
+              - { icon: clapperboard, title: { en: "The last week", hi: "आख़िरी हफ़्ता" }, note: { en: "Wave two: Shorts and Reels with the offer", hi: "दूसरी लहर: ऑफ़र के साथ शॉर्ट्स और रील्स" }, line: 2 }
+              - { icon: party-popper, title: { en: "On the day", hi: "त्योहार के दिन" }, note: { en: "One striking greeting post", hi: "एक दमदार बधाई पोस्ट" }, best: true, line: 3 }
+        say:
+          - en: So work backwards from the day. Four to six weeks out, pick the idea and the offer, so nothing is rushed.
+            hi: तो त्योहार के दिन से पीछे की ओर चलिए। चार से छह हफ़्ते पहले आइडिया और ऑफ़र तय कीजिए, ताकि कुछ भी जल्दबाज़ी में न हो।
+          - en: About two weeks out, start wave one, the guides and comparisons for planners.
+            hi: करीब दो हफ़्ते पहले पहली लहर शुरू कीजिए, योजना बनाने वालों के लिए गाइड और तुलना।
+          - en: In the last week, wave two. Short video with the offer, for people deciding fast.
+            hi: आख़िरी हफ़्ते में दूसरी लहर। ऑफ़र के साथ छोटा वीडियो, जल्दी फ़ैसला करने वालों के लिए।
+          - en: And on the day itself, one striking greeting, like the post you just saw. All of it fits inside your normal week, in the spare slot.
+            hi: और त्योहार के दिन, एक दमदार बधाई, जैसी पोस्ट अभी आपने देखी। यह सब आपके आम हफ़्ते में, उसी खाली जगह में, फ़िट हो जाता है।
+      - id: rule
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            lines:
+              - { text: { en: "Judge a rhythm in months,", hi: "लय को महीनों में परखिए," }, line: 0 }
+              - { text: { en: "not in days.", hi: "दिनों में नहीं।" }, accent: { en: "not in days.", hi: "दिनों में नहीं।" }, line: 1 }
+        say:
+          - en: One last thing. In Buffer's study, engagement per post kept climbing until about twenty-one weeks of steady posting.
+            hi: एक आख़िरी बात। बफ़र की स्टडी में लगातार पोस्ट करने पर हर पोस्ट का एंगेजमेंट करीब इक्कीस हफ़्तों तक बढ़ता रहा।
+          - en: So don't judge a rhythm after two quiet weeks. Judge it in months.
+            hi: इसलिए दो शांत हफ़्तों के बाद लय को मत परखिए। उसे महीनों में परखिए।
+
+  - id: try-it
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+    scenes:
       - id: try-calendar
         type: app
         route: /calendar
@@ -143,9 +262,14 @@ chapters:
         say:
           - en: In AutoGrow X, the Calendar shows what goes out, where and when, and every entry serves a goal.
             hi: ऑटोग्रो एक्स में कैलेंडर दिखाता है कि क्या, कहाँ और कब जाएगा, और हर एंट्री किसी लक्ष्य के लिए होती है।
-          - en: Plan an entry yourself with the form, or let your AI team draft a whole month of entries for you to approve. Your rhythm, made easy!
-            hi: फ़ॉर्म से ख़ुद एक एंट्री जोड़िए, या अपनी एआई टीम से पूरे महीने की एंट्री तैयार करवाइए, जिन्हें आप मंज़ूर करें। आपकी लय, आसान तरीके से!
+          - en: Plan an entry yourself, or let the AI planner draft a whole month of entries for you to approve.
+            hi: ख़ुद एक एंट्री जोड़िए, या AI प्लानर से पूरे महीने की एंट्री तैयार करवाइए, जिन्हें आप मंज़ूर करें।
+            speak: { hi: "ख़ुद एक एंट्री जोड़िए, या ए आई प्लानर से पूरे महीने की एंट्री तैयार करवाइए, जिन्हें आप मंज़ूर करें।" }
+          - en: And under Festivals and seasons, add the dates that matter to you, with how many days ahead to start planning each one.
+            hi: और फ़ेस्टिवल्स एंड सीज़न्स में अपने लिए ज़रूरी तारीख़ें जोड़िए, और यह भी कि हर एक की योजना कितने दिन पहले शुरू करनी है।
         steps:
           - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
           - { do: ring, target: { text: Nothing is planned for this month }, line: 1 }
           - { do: zoom, target: { role: heading, name: Monthly plans }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: ring, target: { role: link, name: "Festivals & seasons" }, line: 2 }

@@ -2,158 +2,275 @@ format: 1
 id: academy-instagram
 kind: academy
 title:
-  en: Grow on Instagram
-  hi: इंस्टाग्राम पर आगे बढ़ें
+  en: "Instagram: grow past your followers"
+  hi: "इंस्टाग्राम: फ़ॉलोअर्स से आगे बढ़िए"
 summary:
-  en: Reels, carousels, stories and the profile that turns visitors into followers.
-  hi: Reels, carousel, stories और वह प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बना दे।
+  en: The signal Instagram's head calls one of the most important, posts made to be sent, testing hooks on strangers, and the reach you lose without knowing.
+  hi: वह सिग्नल जिसे इंस्टाग्राम के प्रमुख सबसे अहम में गिनते हैं, भेजने लायक पोस्ट, अजनबियों पर हुक की जाँच, और वह पहुँच जो आप बिना जाने खो देते हैं।
 languages: [en, hi]
 fixture: demo-business
 music: upbeat
 narrator: michael
 icon: "brand:instagram"
+sources:
+  - { title: "Instagram shares its 2025 ranking signals (Social Media Today, 22 Jan 2025)", url: "https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/" }
+  - { title: "Mosseri with Colin and Samir on sends and carousels (Uppbeat, Nov 2026)", url: "https://uppbeat.io/blog/creator-news/whats-working-on-instagram-right-now-carousels-and-sends-says-adam-mosseri" }
+  - { title: "Trial reels: try content with non-followers first (Meta, 10 Dec 2024)", url: "https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first/" }
+  - { title: "Helping creators find new audiences: originality (Instagram, 30 Apr 2024)", url: "https://creators.instagram.com/blog/recommendations-and-originality" }
+  - { title: "Instagram posts appear in Google from 10 July 2025 (PPC Land)", url: "https://ppc.land/instagram-content-becomes-searchable-on-google-starting-july-10/" }
 
 chapters:
-  - id: how-it-works
-    title: { en: How Instagram works, hi: इंस्टाग्राम कैसे काम करता है }
+  - id: the-signal
+    title: { en: The signal that finds new people, hi: वह सिग्नल जो नए लोग लाता है }
     scenes:
-      - id: four-ways
-        type: card
-        card:
-          title: { en: Four ways to show up, hi: दिखने के चार तरीके }
-          points:
-            - { en: "Reels: short videos for new people", hi: "Reels: नए लोगों के लिए छोटे वीडियो", line: 1 }
-            - { en: "Carousels: up to 20 photos or videos", hi: "Carousel: 20 तक फ़ोटो या वीडियो", line: 1 }
-            - { en: "Stories: gone after 24 hours", hi: "Stories: 24 घंटे बाद गायब", line: 2 }
-            - { en: "Highlights: your best stories, kept", hi: "Highlights: आपकी सबसे अच्छी स्टोरीज़, सहेजी हुई", line: 2 }
-          icon: smartphone
+      - id: hook
+        type: motion
+        motion:
+          template: kinetic
+          data:
+            kicker: { en: "Instagram, past the basics", hi: "इंस्टाग्राम, बुनियादी बातों से आगे" }
+            lines:
+              - { text: { en: Likes keep your fans., hi: लाइक्स फ़ैन्स को जोड़े रखते हैं। }, line: 0 }
+              - { text: { en: Sends find new ones., hi: सेंड्स नए फ़ैन्स लाते हैं। }, accent: { en: Sends, hi: सेंड्स }, line: 1 }
         say:
-          - en: Instagram gives you four ways to show up, and each one does a different job.
-            hi: इंस्टाग्राम आपको दिखने के चार तरीके देता है, और हर एक का काम अलग है।
-          - en: Reels are short videos that Instagram can show to people who don't follow you yet. Carousels are posts people swipe through, with up to twenty photos or videos.
-            hi: रील्स छोटे वीडियो हैं, जिन्हें इंस्टाग्राम उन लोगों को भी दिखा सकता है जो अभी आपको फ़ॉलो नहीं करते। कैरोसेल ऐसी पोस्ट है जिसे लोग स्वाइप करते हैं, इसमें बीस तक फ़ोटो या वीडियो हो सकते हैं।
-          - en: Stories disappear after twenty-four hours, unless you add them to a Highlight on your profile.
-            hi: स्टोरीज़ चौबीस घंटे बाद गायब हो जाती हैं, जब तक आप उन्हें अपनी प्रोफ़ाइल पर किसी हाइलाइट में न जोड़ें।
-      - id: what-it-rewards
-        type: card
-        card:
-          title: { en: What Instagram rewards, hi: इंस्टाग्राम किसे आगे बढ़ाता है }
-          points:
-            - { en: "Original work, made by you", hi: "ओरिजिनल काम, आपका बनाया हुआ", line: 0 }
-            - { en: Posts people save and share, hi: ऐसी पोस्ट जिन्हें लोग सेव और शेयर करें, line: 0 }
-            - { en: A clear hook in the first second, hi: पहले ही सेकंड में साफ़ हुक, line: 1 }
-            - { en: Replies to comments and messages, hi: कमेंट और मैसेज के जवाब, line: 2 }
-          icon: sparkles
+          - en: Most accounts chase likes. But likes mostly decide how far a post goes with people who already follow you.
+            hi: ज़्यादातर अकाउंट लाइक्स के पीछे भागते हैं। लेकिन लाइक्स ज़्यादातर यह तय करते हैं कि पोस्ट उन लोगों तक कितनी जाए जो पहले से आपको फ़ॉलो करते हैं।
+          - en: To reach strangers, Instagram leans on something else. How often people send your post to a friend.
+            hi: अजनबियों तक पहुँचने के लिए इंस्टाग्राम किसी और चीज़ पर भरोसा करता है। कितनी बार लोग आपकी पोस्ट किसी दोस्त को भेजते हैं।
+      - id: three-signals
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: "Same signals, different weight", hi: "सिग्नल वही, वज़न अलग" }
+            left:
+              label: { en: With your followers, hi: आपके फ़ॉलोअर्स के बीच }
+              text: { en: Likes per reach weigh a little more, hi: हर पहुँच पर लाइक्स थोड़ा ज़्यादा मायने रखते हैं }
+              note: { en: Watch time matters on both sides, hi: वॉच टाइम दोनों तरफ़ मायने रखता है }
+              line: 0
+            right:
+              label: { en: With people who don't follow you, hi: जो आपको फ़ॉलो नहीं करते }
+              text: { en: Sends per reach weigh a little more, hi: हर पहुँच पर सेंड्स थोड़ा ज़्यादा मायने रखते हैं }
+              accent: { en: Sends per reach, hi: हर पहुँच पर सेंड्स }
+              line: 1
+            verdict: { text: { en: "So watch sends per reach in your insights, not just likes", hi: "इसलिए इनसाइट्स में सिर्फ़ लाइक्स नहीं, हर पहुँच पर सेंड्स देखिए" }, line: 2 }
+            source: "Adam Mosseri, head of Instagram, January 2025"
         say:
-          - en: Instagram recommends original posts. Accounts that mostly repost other people's work can stop being recommended at all.
-            hi: इंस्टाग्राम ओरिजिनल पोस्ट को आगे बढ़ाता है। जो अकाउंट ज़्यादातर दूसरों का काम दोबारा पोस्ट करते हैं, उन्हें सुझाया जाना बंद हो सकता है।
-          - en: Beyond that, think about what people do. Would someone save this, or send it to a friend? That is the post to make.
-            hi: इसके आगे, सोचिए कि लोग क्या करते हैं। क्या कोई इसे सेव करेगा, या किसी दोस्त को भेजेगा? वही पोस्ट बनाइए।
-          - en: And answer the comments you get. A real conversation shows people there is someone behind the account.
-            hi: और जो कमेंट आएँ, उनका जवाब दीजिए। असली बातचीत से लोगों को पता चलता है कि इस अकाउंट के पीछे कोई इंसान है।
+          - en: In January 2025, the head of Instagram, Adam Mosseri, named the three signals that matter most. Watch time, likes and sends.
+            hi: जनवरी 2025 में इंस्टाग्राम के प्रमुख, एडम मोसेरी ने तीन सबसे अहम सिग्नल बताए। वॉच टाइम, लाइक्स और सेंड्स।
+          - en: Likes count a little more with your followers. Sends count a little more with people who have never seen you.
+            hi: फ़ॉलोअर्स के बीच लाइक्स थोड़ा ज़्यादा गिने जाते हैं। और जिन्होंने आपको कभी नहीं देखा, उनके बीच सेंड्स।
+          - en: So the number to watch is sends per reach. Out of everyone who saw a post, how many sent it on?
+            hi: इसलिए देखने वाला नंबर है हर पहुँच पर सेंड्स। जितने लोगों ने पोस्ट देखी, उनमें से कितनों ने उसे आगे भेजा?
+      - id: mosseri
+        type: motion
+        motion:
+          template: quote
+          data:
+            brand: instagram
+            text: { en: "If you're a new creator, that's probably one of the most important metrics you could follow.", hi: "अगर आप नए क्रिएटर हैं, तो शायद यह सबसे अहम मेट्रिक्स में से एक है जिसे आप देख सकते हैं।" }
+            accent: { en: one of the most important metrics, hi: सबसे अहम मेट्रिक्स में से एक }
+            who: Adam Mosseri
+            role: { en: "Head of Instagram, on sends per reach", hi: "इंस्टाग्राम के प्रमुख, हर पहुँच पर सेंड्स के बारे में" }
+            source: "Adam Mosseri with Colin and Samir, as quoted by Uppbeat, 3 November 2026"
+            line: 0
+        say:
+          - en: Asked about sends per reach in a recent interview, he put it plainly. If you are new, it is probably one of the most important numbers you can follow.
+            hi: हाल के एक इंटरव्यू में हर पहुँच पर सेंड्स के बारे में पूछे जाने पर उन्होंने साफ़ कहा। अगर आप नए हैं, तो शायद यह सबसे अहम नंबरों में से एक है जिसे आप देख सकते हैं।
 
-  - id: profile
-    title: { en: A profile that turns visitors into followers, hi: ऐसी प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बनाए }
+  - id: made-to-send
+    title: { en: Make posts people send, hi: ऐसी पोस्ट बनाइए जिन्हें लोग भेजें }
     scenes:
-      - id: profile-card
-        type: card
-        card:
-          title: { en: Your profile in five seconds, hi: पाँच सेकंड में आपकी प्रोफ़ाइल }
-          points:
-            - { en: A clear photo or logo, hi: साफ़ फ़ोटो या लोगो, line: 0 }
-            - { en: "One line: what you do, for whom", hi: "एक लाइन: आप क्या करते हैं, किसके लिए", line: 1 }
-            - { en: One link with a clear next step, hi: "एक लिंक, साफ़ अगले कदम के साथ", line: 2 }
-            - { en: "Highlights: prices, reviews, visas", hi: "Highlights: दाम, रिव्यू, वीज़ा", line: 2 }
-          icon: contact
+      - id: hook-rewrite
+        type: motion
+        motion:
+          template: compare
+          data:
+            title: { en: Write the opening for the send, hi: ऐसी शुरुआत लिखिए जिसे लोग आगे भेजें }
+            left:
+              label: { en: About you, hi: आपके बारे में }
+              text: { en: "Our new Goa package is here!", hi: "हमारा नया गोवा पैकेज आ गया है!" }
+              note: { en: Nobody sends an advert to a friend, hi: कोई दोस्त को विज्ञापन नहीं भेजता }
+              line: 0
+            right:
+              label: { en: About them, hi: उनके बारे में }
+              text: { en: "Send this to the friend who still owes you a Goa trip", hi: "यह उस दोस्त को भेजिए जिसने गोवा ट्रिप का वादा अब तक नहीं निभाया" }
+              accent: { en: Send this, hi: भेजिए }
+              note: { en: The post gives people a reason to pass it on, hi: पोस्ट लोगों को आगे भेजने की वजह देती है }
+              line: 1
         say:
-          - en: When someone taps your name, they decide in a few seconds whether to follow. So let your profile do the work.
-            hi: जब कोई आपके नाम पर टैप करता है, तो कुछ ही सेकंड में तय कर लेता है कि फ़ॉलो करना है या नहीं। इसलिए अपनी प्रोफ़ाइल को यह काम करने दीजिए।
-          - en: Say what you do and for whom, in one line. For Sunrise Holidays, that might be family trips, planned end to end.
-            hi: एक लाइन में बताइए कि आप क्या करते हैं और किसके लिए। सनराइज़ हॉलिडेज़ के लिए, यह हो सकता है, फ़ैमिली ट्रिप, शुरू से आख़िर तक प्लान की हुई।
-          - en: Add one link with a clear next step, and use Highlights for the questions people always ask, like prices, reviews and visas.
-            say_as: { use: verb }
-            hi: साफ़ अगले कदम वाला एक लिंक जोड़िए, और उन सवालों के लिए हाइलाइट्स रखिए जो लोग हमेशा पूछते हैं, जैसे दाम, रिव्यू और वीज़ा।
+          - en: A post about you rarely travels. Nobody sends an advert to a friend.
+            hi: आपके बारे में पोस्ट शायद ही आगे जाती है। कोई अपने दोस्त को विज्ञापन नहीं भेजता।
+          - en: A post about them does. Name the friend it is for, and people do the rest.
+            hi: उनके बारे में पोस्ट आगे जाती है। बताइए कि यह किस दोस्त के लिए है, बाकी लोग खुद कर देते हैं।
+      - id: send-triggers
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: Four common reasons people press send, hi: चार आम वजहें जिनसे लोग भेजते हैं }
+            items:
+              - { icon: users, text: { en: "It's about us: a shared plan or joke", hi: "यह हमारे बारे में है: साथ का प्लान या मज़ाक" }, line: 0 }
+              - { icon: lightbulb, text: { en: "It's useful: a list worth keeping", hi: "यह काम का है: रखने लायक लिस्ट" }, line: 1 }
+              - { icon: flame, text: { en: "It's surprising: a number nobody expected", hi: "यह चौंकाता है: ऐसा नंबर जिसकी उम्मीद नहीं थी" }, line: 2 }
+              - { icon: message-circle, text: { en: "It says what they feel, better than they could", hi: "यह वह कहती है जो वे महसूस करते हैं, उनसे बेहतर" }, line: 3 }
+        say:
+          - en: Here are four common reasons people send a post. It is about the two of them, like a trip they keep planning.
+            hi: लोग अक्सर इन चार वजहों से पोस्ट भेजते हैं। यह उन दोनों के बारे में हो, जैसे कोई ट्रिप जिसकी वे प्लानिंग करते रहते हैं।
+          - en: It is useful, like a packing list they will want later.
+            hi: यह काम की हो, जैसे पैकिंग की लिस्ट जो बाद में चाहिए होगी।
+          - en: It is surprising, like a beach with no crowds two hours from a busy one.
+            hi: यह चौंकाए, जैसे भीड़ वाले बीच से दो घंटे दूर एक खाली बीच।
+          - en: Or it says what they feel, better than they could say it themselves.
+            hi: या यह वह कहे जो वे महसूस करते हैं, उनसे भी बेहतर।
+      - id: carousel
+        type: motion
+        motion:
+          template: phone
+          data:
+            side: left
+            platform: instagram
+            format: carousel
+            handle: sunrise.holidays
+            likes: "4,812"
+            caption: { en: "Munnar in 3 days. Save it for the trip, send it to who's coming.", hi: "तीन दिन में मुन्नार। ट्रिप के लिए सेव कीजिए, साथ जाने वाले को भेजिए।" }
+            slides:
+              - { image: hills, text: { en: "Munnar in 3 days: the plan locals use", hi: "तीन दिन में मुन्नार: लोकल लोगों वाला प्लान" }, line: 0 }
+              - { image: hills, text: { en: "Day 1: tea trails before 7 am, no crowds", hi: "पहला दिन: सुबह सात से पहले चाय के बाग़, बिना भीड़" }, line: 1 }
+              - { image: hills, text: { en: "Send this to whoever is coming", hi: "जो साथ आ रहा है, उसे यह भेजिए" }, accent: { en: Send this, hi: भेजिए }, line: 2 }
+            callouts:
+              - { text: { en: Slide one promises a plan, hi: पहली स्लाइड एक प्लान का वादा करती है }, line: 0 }
+              - { text: { en: Every swipe keeps people on your post, hi: हर स्वाइप लोगों को आपकी पोस्ट पर रोके रखता है }, line: 1 }
+              - { text: { en: The last slide asks for the send, hi: आख़िरी स्लाइड भेजने को कहती है }, accent: { en: the send, hi: भेजने }, line: 2 }
+        say:
+          - en: Carousels are made for this. Mosseri calls them a deeper, richer format. Slide one makes a promise, here a three day plan.
+            hi: कैरोसेल इसी के लिए बने हैं। मोसेरी इन्हें ज़्यादा गहरा और भरपूर फ़ॉर्मैट कहते हैं। पहली स्लाइड एक वादा करती है, यहाँ तीन दिन का प्लान।
+          - en: Each slide keeps that promise, one useful detail at a time, so people keep swiping.
+            hi: हर स्लाइड वह वादा निभाती है, एक-एक काम की बात के साथ, ताकि लोग स्वाइप करते रहें।
+          - en: And the last slide asks for exactly what you want. Send this to whoever is coming with you.
+            hi: और आख़िरी स्लाइड ठीक वही माँगती है जो आप चाहते हैं। जो साथ आ रहा है, उसे यह भेजिए।
 
-  - id: what-to-post
-    title: { en: What good looks like, hi: अच्छा काम कैसा दिखता है }
+  - id: test-first
+    title: { en: Test a hook on strangers first, hi: पहले अजनबियों पर हुक आज़माइए }
     scenes:
-      - id: reels
-        type: card
-        card:
-          title: { en: Reels that get watched, hi: ऐसी रील्स जो देखी जाएँ }
-          points:
-            - { en: Open with the best moment, hi: सबसे अच्छे पल से शुरुआत, line: 0 }
-            - { en: One idea per Reel, hi: हर Reel में एक ही बात, line: 0 }
-            - { en: Text on screen for mute viewers, hi: बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट, line: 1 }
-            - { en: End with one clear ask, hi: आख़िर में एक साफ़ गुज़ारिश, line: 1 }
-          icon: clapperboard
+      - id: trial-reel
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: Trial reels, hi: ट्रायल रील्स }
+            title: { en: Strangers see it first, hi: पहले अजनबी देखते हैं }
+            platform: instagram
+            format: reel
+            handle: sunrise.holidays
+            image: beach
+            caption: { en: "Skip Baga. Go here instead.", hi: "बागा छोड़िए। यहाँ जाइए।" }
+            overlays:
+              - { text: { en: "Skip Baga. Go here instead.", hi: "बागा छोड़िए। यहाँ जाइए।" }, accent: { en: here instead, hi: यहाँ जाइए }, big: true, line: 0, top: 14 }
+            likes: "12.4k"
+            comments_count: "318"
+            shares: "2,140"
+            callouts:
+              - { text: { en: Shown to non-followers only, hi: सिर्फ़ उन्हें दिखती है जो फ़ॉलो नहीं करते }, line: 0 }
+              - { text: { en: "Views, likes and shares after about 24 hours", hi: "करीब 24 घंटे बाद व्यूज़, लाइक्स और शेयर" }, line: 1 }
+              - { text: { en: "Doing well in 72 hours? It can go to your followers", hi: "72 घंटे में अच्छी चली? फ़ॉलोअर्स तक जा सकती है" }, accent: { en: 72 hours, hi: 72 घंटे }, line: 2 }
+            source: "Meta, Trial reels, December 2024"
         say:
-          - en: A good Reel earns the next second, again and again. Open with the most interesting moment, not your logo.
-            hi: अच्छी रील हर अगला सेकंड कमाती है, बार बार। सबसे दिलचस्प पल से शुरू कीजिए, अपने लोगो से नहीं।
-          - en: Keep it to one idea, add text on screen for people watching on mute, and end with one clear ask.
-            hi: एक ही बात रखिए, बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट डालिए, और आख़िर में एक साफ़ बात कहिए कि आगे क्या करना है।
-      - id: carousels-stories
-        type: card
-        card:
-          title: { en: Carousels and Stories, hi: कैरोसेल और स्टोरीज़ }
-          points:
-            - { en: "Carousel: a tip, slide by slide", hi: "Carousel: एक टिप, स्लाइड दर स्लाइड", line: 0 }
-            - { en: The first slide makes a promise, hi: पहली स्लाइड एक वादा करती है, line: 0 }
-            - { en: "Stories: behind the scenes, polls", hi: "Stories: पर्दे के पीछे की झलक, पोल", line: 1 }
-          icon: images
+          - en: Instagram lets you try a Reel on strangers before your followers ever see it. It is called a trial reel.
+            hi: इंस्टाग्राम आपको किसी रील को फ़ॉलोअर्स के देखने से पहले अजनबियों पर आज़माने देता है। इसे ट्रायल रील कहते हैं।
+          - en: After about a day, you see its views, likes and shares.
+            hi: करीब एक दिन बाद आपको उसके व्यूज़, लाइक्स और शेयर दिखते हैं।
+          - en: If it does well within seventy-two hours, you can have it shared with your followers too, by hand or on its own.
+            hi: अगर वह बहत्तर घंटे में अच्छी चलती है, तो आप उसे फ़ॉलोअर्स के साथ भी शेयर करवा सकते हैं, खुद या अपने आप।
+      - id: test-loop
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: A weekly hook test, hi: हर हफ़्ते हुक की जाँच }
+            steps:
+              - { icon: clapperboard, title: { en: "One Reel, two openings", hi: "एक रील, दो शुरुआत" }, note: { en: "Same video, only the first two seconds change", hi: "वीडियो वही, सिर्फ़ पहले दो सेकंड बदलें" }, line: 0 }
+              - { icon: users, title: { en: Trial both, hi: दोनों को ट्रायल कीजिए }, note: { en: Strangers judge them fairly, hi: अजनबी बिना पक्षपात के परखते हैं }, line: 1 }
+              - { icon: chart-column, title: { en: Keep the one sent more, hi: ज़्यादा भेजी गई रखिए }, note: { en: Sends per reach decides, hi: हर पहुँच पर सेंड्स तय करते हैं }, line: 2, best: true }
+              - { icon: rocket, title: { en: Reuse the winning opening, hi: जीती हुई शुरुआत दोहराइए }, note: { en: In your next three posts, hi: अगली तीन पोस्ट में }, line: 3 }
         say:
-          - en: Carousels are great for teaching. The first slide makes a promise, and every slide after it keeps that promise.
-            hi: कैरोसेल सिखाने के लिए बढ़िया है। पहली स्लाइड एक वादा करती है, और उसके बाद की हर स्लाइड वह वादा निभाती है।
-          - en: Stories are for the people who already follow you. Show what happens behind the scenes, ask a question, or run a quick poll.
-            hi: स्टोरीज़ उन लोगों के लिए हैं जो आपको पहले से फ़ॉलो करते हैं। पर्दे के पीछे की झलक दिखाइए, कोई सवाल पूछिए, या एक छोटा सा पोल चलाइए।
-      - id: mistakes
-        type: card
-        card:
-          title: { en: Common mistakes, hi: आम गलतियाँ }
-          points:
-            - { en: Posting nothing but discounts, hi: सिर्फ़ डिस्काउंट की पोस्ट, line: 0 }
-            - { en: "A wall of hashtags, not a caption", hi: कैप्शन की जगह हैशटैग की दीवार, line: 0 }
-            - { en: Buying followers, hi: फ़ॉलोअर ख़रीदना, line: 0 }
-            - { en: Going quiet for weeks, hi: हफ़्तों तक चुप रहना, line: 1 }
-          icon: flame
-        say:
-          - en: And the mistakes to avoid? Posting nothing but discounts, stuffing captions with hashtags, and buying followers who will never buy from you.
-            hi: और किन गलतियों से बचें? सिर्फ़ डिस्काउंट पोस्ट करना, कैप्शन में हैशटैग ठूँस देना, और ऐसे फ़ॉलोअर ख़रीदना जो आपसे कभी कुछ नहीं ख़रीदेंगे।
-          - en: Going quiet for weeks hurts too. Steady beats perfect.
-            say_as: { perfect: adjective }
-            hi: हफ़्तों तक चुप रहना भी नुकसान करता है। लगातार काम, परफ़ेक्ट काम से बेहतर है।
+          - en: So test openings, not whole ideas. Make one Reel with two different first seconds.
+            hi: इसलिए पूरे आइडिया नहीं, शुरुआत आज़माइए। एक रील बनाइए, जिसके पहले दो सेकंड अलग हों।
+          - en: Post both as trial reels, so strangers judge them side by side.
+            hi: दोनों को ट्रायल रील के रूप में पोस्ट कीजिए, ताकि अजनबी उन्हें साथ-साथ परखें।
+          - en: Keep the one people sent more often.
+            hi: वह रखिए जिसे लोगों ने ज़्यादा बार भेजा।
+          - en: Then open your next three posts the same way. One test a week adds up fast.
+            hi: फिर अगली तीन पोस्ट भी उसी तरह शुरू कीजिए। हर हफ़्ते एक जाँच, जल्दी असर दिखाती है।
 
-  - id: routine
-    title: { en: A simple weekly routine, hi: एक आसान हफ़्तेवार रूटीन }
+  - id: lost-reach
+    title: { en: Reach you lose without knowing, hi: वह पहुँच जो आप बिना जाने खोते हैं }
     scenes:
-      - id: week
-        type: card
-        card:
-          title: { en: Your week on Instagram, hi: इंस्टाग्राम पर आपका हफ़्ता }
-          points:
-            - { en: "Monday: plan the week's posts", hi: "सोमवार: हफ़्ते की पोस्ट प्लान करें", line: 0 }
-            - { en: Two or three Reels or carousels, hi: दो या तीन Reels या carousel, line: 0 }
-            - { en: Stories on most days, hi: ज़्यादातर दिन Stories, line: 0 }
-            - { en: Reply to comments every day, hi: हर दिन कमेंट का जवाब, line: 1 }
-            - { en: "Friday: what got saved and shared?", hi: "शुक्रवार: क्या सेव और शेयर हुआ?", line: 1 }
-          icon: calendar
+      - id: lost
+        type: motion
+        motion:
+          template: checklist
+          data:
+            title: { en: What stops Instagram recommending you, hi: किन बातों से इंस्टाग्राम आपको सुझाना बंद करता है }
+            items:
+              - { tone: dont, icon: images, text: { en: Another app's watermark on your video, hi: आपके वीडियो पर किसी दूसरे ऐप का वॉटरमार्क }, line: 0 }
+              - { tone: dont, icon: archive, text: { en: "Reposting others' posts without adding anything", hi: "दूसरों की पोस्ट बिना कुछ जोड़े दोबारा डालना" }, line: 1 }
+              - { tone: dont, icon: history, text: { en: A copy of a post that is already out there, hi: पहले से मौजूद पोस्ट की नकल }, line: 2 }
+              - { tone: do, icon: sparkles, text: { en: "Your own footage, edited your way", hi: "अपनी फ़ुटेज, अपने तरीके से एडिट की हुई" }, line: 3 }
+            source: "Instagram, Recommendations and originality, April 2024"
         say:
-          - en: Here is a week you can keep. On Monday, plan what goes out. Then post two or three Reels or carousels, and Stories on most days.
-            hi: यह रहा एक ऐसा हफ़्ता जिसे आप निभा सकें। सोमवार को तय कीजिए कि क्या जाएगा। फिर दो या तीन रील्स या कैरोसेल पोस्ट कीजिए, और ज़्यादातर दिन स्टोरीज़।
-          - en: Reply to comments every day. And on Friday, look at which posts people saved and shared. Make more like those!
-            hi: हर दिन कमेंट का जवाब दीजिए। और शुक्रवार को देखिए कि लोगों ने कौन सी पोस्ट सेव और शेयर कीं। वैसी ही और बनाइए!
+          - en: Some reach is lost before anyone sees the post. A visible watermark from another app makes a video ineligible for recommendations.
+            hi: कुछ पहुँच तो किसी के देखने से पहले ही खो जाती है। किसी दूसरे ऐप का दिखता हुआ वॉटरमार्क वीडियो को सुझाव के लायक नहीं रहने देता।
+          - en: Accounts that keep reposting other people's work, without adding to it, stop being recommended.
+            hi: जो अकाउंट दूसरों का काम बिना कुछ जोड़े बार-बार पोस्ट करते हैं, उन्हें सुझाया जाना बंद हो जाता है।
+          - en: And when two posts are the same, Instagram recommends only the original.
+            hi: और जब दो पोस्ट एक जैसी हों, तो इंस्टाग्राम सिर्फ़ ओरिजिनल को सुझाता है।
+          - en: So film it yourself and edit it yourself. Original work is the cheapest reach there is.
+            hi: इसलिए खुद शूट कीजिए और खुद एडिट कीजिए। ओरिजिनल काम सबसे सस्ती पहुँच है।
+      - id: google
+        type: motion
+        motion:
+          template: phone
+          data:
+            kicker: { en: Since July 2025, hi: जुलाई 2025 से }
+            title: { en: Your posts show up on Google, hi: आपकी पोस्ट गूगल पर दिखती हैं }
+            platform: google
+            format: search
+            query: { en: munnar 3 day itinerary, hi: मुन्नार 3 दिन का प्लान }
+            results:
+              - { url: "instagram.com › sunrise.holidays", title: { en: "Munnar in 3 days: the plan locals use", hi: "तीन दिन में मुन्नार: लोकल लोगों वाला प्लान" }, snippet: { en: "Day 1: tea trails before 7 am, no crowds…", hi: "पहला दिन: सुबह सात से पहले चाय के बाग़…" }, best: true, line: 1 }
+              - { url: "travelguide.example › kerala", title: { en: "Kerala travel guide", hi: "केरल ट्रैवल गाइड" }, snippet: { en: "Everything about Kerala…", hi: "केरल के बारे में सब कुछ…" } }
+            callouts:
+              - { text: { en: Public posts of business and creator accounts, hi: बिज़नेस और क्रिएटर अकाउंट की पब्लिक पोस्ट }, line: 0 }
+              - { text: { en: "Write the first line of a caption the way people search", hi: "कैप्शन की पहली लाइन वैसे लिखिए जैसे लोग खोजते हैं" }, accent: { en: the way people search, hi: जैसे लोग खोजते हैं }, line: 2 }
+            source: "Instagram notice, from 10 July 2025"
+        say:
+          - en: One more thing most accounts miss. Since July 2025, public posts from business and creator accounts can appear in Google.
+            hi: एक बात और, जो ज़्यादातर अकाउंट चूक जाते हैं। जुलाई 2025 से बिज़नेस और क्रिएटर अकाउंट की पब्लिक पोस्ट गूगल में दिख सकती हैं।
+          - en: Someone planning a trip types a question, and your carousel can be the answer.
+            hi: ट्रिप की प्लानिंग करने वाला कोई सवाल टाइप करता है, और आपका कैरोसेल उसका जवाब बन सकता है।
+          - en: So start a caption with the words people search for, like Munnar three day plan, not with a pun.
+            hi: इसलिए कैप्शन उन शब्दों से शुरू कीजिए जो लोग खोजते हैं, जैसे मुन्नार तीन दिन का प्लान, किसी चुटकुले से नहीं।
+
+  - id: try-it
+    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    scenes:
       - id: try-studio
         type: app
         route: /studio
         caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, Studio is where your posts are made. Each one starts as a brief from an entry on your calendar, and your AI team writes a version for each channel.
-            hi: ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी पोस्ट बनती हैं। हर पोस्ट कैलेंडर की किसी एंट्री से एक ब्रीफ़ के रूप में शुरू होती है, और आपकी AI टीम हर चैनल के लिए उसका एक वर्ज़न लिखती है।
-            speak: { hi: "ऑटोग्रो एक्स में, स्टूडियो वह जगह है जहाँ आपकी पोस्ट बनती हैं। हर पोस्ट कैलेंडर की किसी एंट्री से एक ब्रीफ़ के रूप में शुरू होती है, और आपकी ए आई टीम हर चैनल के लिए उसका एक वर्ज़न लिखती है।" }
-          - en: Every version goes through checks, and nobody approves their own work. Your business is new, so there are no briefs yet.
-            hi: हर वर्ज़न जाँच से गुज़रता है, और कोई अपना ही काम मंज़ूर नहीं करता। आपका बिज़नेस नया है, इसलिए अभी कोई ब्रीफ़ नहीं है।
+          - en: In AutoGrow X, open Studio. Your AI team writes each post, checks it and lays it out for Instagram, and you approve it.
+            hi: ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी AI टीम हर पोस्ट लिखती है, उसकी जाँच करती है और इंस्टाग्राम के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।
+            speak: { hi: "ऑटोग्रो एक्स में स्टूडियो खोलिए। आपकी ए आई टीम हर पोस्ट लिखती है, उसकी जाँच करती है और इंस्टाग्राम के लिए तैयार करती है, और आप उसे मंज़ूर करते हैं।" }
+          - en: Under Make a post for me, add the line you want in the post, such as send this to the friend who still owes you a Goa trip.
+            hi: “मेक अ पोस्ट फ़ॉर मी” में वह लाइन जोड़िए जो आप पोस्ट में चाहते हैं, जैसे, यह उस दोस्त को भेजिए जिसने गोवा ट्रिप का वादा अब तक नहीं निभाया।
+          - en: Saw a post that everyone was sending? Add it under Inspirations. Your AI team is told to cover the ones you tick, in your own voice and without copying.
+            hi: कोई ऐसी पोस्ट देखी जिसे सब भेज रहे थे? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी AI टीम को उन्हें आपकी अपनी आवाज़ में, बिना नकल किए अपनाने को कहा जाता है।
+            speak: { hi: "कोई ऐसी पोस्ट देखी जिसे सब भेज रहे थे? उसे इंस्पिरेशन्स में जोड़िए। आप जिन्हें चुनें, आपकी ए आई टीम को उन्हें आपकी अपनी आवाज़ में, बिना नकल किए अपनाने को कहा जाता है।" }
         steps:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Start a brief }, scale: 1.5, line: 0 }
-          - { do: zoom, scale: 1, line: 1 }
-          - { do: ring, target: { text: No briefs yet }, line: 1 }
+          - { do: zoom, target: { role: heading, name: Make a post for me }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
+          - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }

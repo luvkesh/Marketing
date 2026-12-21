@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from mosvideo import words
+from mosvideo import motion, words
 
 FORMAT_VERSION = 1
 LANGUAGES = ("en", "hi", "es", "fr", "it", "pt", "ja", "zh")
@@ -171,15 +171,23 @@ class Card(Strict):
         return [_text(p) for p in v] if isinstance(v, list) else v
 
 
+class Motion(Strict):
+    """A motion graphics scene (mosvideo.motion, motion/motion.js)."""
+
+    template: str
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
 class Scene(Strict):
     id: str
-    type: Literal["app", "card"]
+    type: Literal["app", "card", "motion"]
     route: str | None = None
     as_: str | None = Field(default=None, alias="as")
     setup: list[Step] = Field(default_factory=list)
     steps: list[Step] = Field(default_factory=list)
     caption: Text | None = None
     card: Card | None = None
+    motion: Motion | None = None
     say: list[Line] = Field(min_length=1)
 
     _c = field_validator("caption", mode="before")(_text)
@@ -190,8 +198,12 @@ class Scene(Strict):
             raise ValueError(f"scene id {self.id!r}: lower case, digits and dashes")
         if self.type == "card" and (self.card is None or self.steps or self.route):
             raise ValueError(f"scene {self.id}: a card scene has a card and no route or steps")
-        if self.type == "app" and self.card is not None:
-            raise ValueError(f"scene {self.id}: an app scene has no card")
+        if self.type == "app" and (self.card is not None or self.motion is not None):
+            raise ValueError(f"scene {self.id}: an app scene has no card or motion")
+        if self.type == "motion" and (self.motion is None or self.steps or self.route or self.card):
+            raise ValueError(f"scene {self.id}: a motion scene has motion and no route, steps or card")
+        if self.type == "card" and self.motion is not None:
+            raise ValueError(f"scene {self.id}: a card scene has no motion")
         for step in self.steps:
             if step.line is not None and step.line >= len(self.say):
                 raise ValueError(f"scene {self.id}: step at line {step.line}, but it has {len(self.say)}")
@@ -223,6 +235,8 @@ class Script(Strict):
     # What the voice reads for the title, when it must differ (like a line's `speak`).
     title_speak: dict[str, str] = Field(default_factory=dict)
     chapters: list[Chapter] = Field(min_length=1)
+    # What the lesson was written from: [{title, url}] (official docs, studies, the platform).
+    sources: list[dict[str, str]] = Field(default_factory=list)
 
     def spoken_title(self, lang: str) -> str:
         return Line.model_validate(
@@ -272,6 +286,9 @@ class Script(Strict):
                     need(f"scene {scene.id} card title", scene.card.title)
                     for i, p in enumerate(scene.card.points):
                         need(f"scene {scene.id} card point {i}", p)
+                if scene.motion:
+                    for where, t in motion.text_fields(scene.motion.data):
+                        need(f"scene {scene.id} motion {where}", t)
                 for i, line in enumerate(scene.say):
                     need(f"scene {scene.id} line {i}", line.texts())
         return out
@@ -279,7 +296,10 @@ class Script(Strict):
     def icons(self) -> list[str]:
         names = [self.icon] if self.icon else []
         names += [s.card.icon for s in self.scenes() if s.card and s.card.icon]
-        return names
+        for s in self.scenes():
+            if s.motion:
+                names += motion.icons(s.motion.template, s.motion.data)
+        return list(dict.fromkeys(names))
 
 
 def load(path: Path) -> Script:
@@ -337,6 +357,14 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                         problems.append(
                             f"{path.name}: card {scene.id} has a point at line {n}, past its lines"
                         )
+    for scene in script.scenes():
+        if scene.motion:
+            for m in motion.problems(scene.motion.template, scene.motion.data, len(scene.say)):
+                problems.append(f"{path.name}: motion {scene.id}: {m}")
+    # An Academy lesson teaches from sources (owner, 2026-12-21: no generic content): every
+    # number it shows says where it is from, and the lesson lists what it was written from.
+    if script.kind == "academy" and any(s.type == "motion" for s in script.scenes()) and not script.sources:
+        problems.append(f"{path.name}: an Academy lesson lists its sources (sources: [{{title, url}}])")
     no_fixture = fixtures is not None and not (fixtures / f"{script.fixture}.mjs").exists()
     if script.fixture != "none" and no_fixture:
         problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")

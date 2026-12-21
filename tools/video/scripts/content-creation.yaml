@@ -4,12 +4,14 @@ kind: explainer
 title:
   en: Make your content with AutoGrow X
   hi: AutoGrow X के साथ अपना कंटेंट बनाएँ
+title_say_as: { content: noun }
 summary:
   en: Plan a month in one click, write with your AI team, add pictures, check every word and approve it all from one place.
   hi: एक क्लिक में महीने की योजना बनाएँ, अपनी AI टीम के साथ लिखें, तस्वीरें जोड़ें, हर शब्द जाँचें और सब कुछ एक जगह से मंज़ूर करें।
 languages: [en, hi]
 fixture: content-studio
 music: bright
+narrator: bella
 icon: palette
 
 chapters:
@@ -92,8 +94,8 @@ chapters:
             hi: हमारी मार्केटर प्रिया कैलेंडर से एक पोस्ट चुनती है। उसका विषय, लक्ष्य और चैनल अपने आप साथ आ जाते हैं।
           - en: She adds the key messages, the things the post should say.
             hi: वह मुख्य संदेश जोड़ती है, यानी वे बातें जो पोस्ट को कहनी हैं।
-          - en: Then what readers should do next. And she starts the brief.
-            hi: फिर यह कि पढ़ने वालों को आगे क्या करना है। और वह ब्रीफ़ शुरू करती है।
+          - en: Then what readers should do next, like booking a weekend trip. And with one click, she starts the brief.
+            hi: फिर यह कि पढ़ने वालों को आगे क्या करना है, जैसे वीकेंड ट्रिप बुक करना। और एक क्लिक से वह ब्रीफ़ शुरू करती है।
         steps:
           - { do: ring, target: { role: heading, name: Start a brief }, line: 0 }
           - { do: select, target: { label: Calendar entry }, option: Five hill stations for a cool weekend, line: 1 }
@@ -154,10 +156,12 @@ chapters:
         caption: { en: Checked before you see it, hi: आपके देखने से पहले जाँचा गया }
         say:
           - en: Here's the draft. A headline, the main message, and the text, ready to read.
+            say_as: { read: present }
             hi: यह रहा ड्राफ़्ट। एक हेडलाइन, मुख्य संदेश, और पूरा टेक्स्ट, पढ़ने के लिए तैयार।
           - en: Before anyone sees it, the checks have run. No banned words, no numbers without proof, nothing missing.
             hi: किसी के देखने से पहले ही जाँच हो चुकी है। कोई मना किया गया शब्द नहीं, बिना सबूत के कोई आँकड़ा नहीं, कुछ भी छूटा नहीं।
           - en: And a second AI read it for your brand's tone. It passed.
+            say_as: { read: past }
             hi: और एक दूसरे AI ने इसे आपके ब्रांड के अंदाज़ के लिए पढ़ा। यह पास हो गया।
             speak: { hi: "और एक दूसरे एआई ने इसे आपके ब्रांड के अंदाज़ के लिए पढ़ा। यह पास हो गया।" }
         steps:
@@ -244,11 +248,12 @@ chapters:
         caption: { en: The Media library, hi: मीडिया लाइब्रेरी }
         say:
           - en: Posts need pictures. Your Media library keeps them all, with the right to use each one recorded.
+            say_as: { use: verb }
             hi: पोस्ट को तस्वीरें चाहिए। आपकी मीडिया लाइब्रेरी उन सबको रखती है, और हर एक के इस्तेमाल का अधिकार भी दर्ज रहता है।
           - en: Need a new one? Describe it in plain words, and the AI makes it.
             hi: नई चाहिए? उसे आसान शब्दों में बताइए, और AI उसे बना देता है।
             speak: { hi: "नई चाहिए? उसे आसान शब्दों में बताइए, और एआई उसे बना देता है।" }
-          - en: It's checked like any upload, and its cost is shown before you ask.
+          - en: It's checked like any upload, and you see the price before you ask.
             hi: इसे किसी भी अपलोड की तरह जाँचा जाता है, और इसकी क़ीमत पूछने से पहले ही दिख जाती है।
           - en: Tap Generate, and it's ready in moments.
             hi: जनरेट दबाइए, और यह कुछ ही पलों में तैयार हो जाती है।
@@ -315,6 +320,7 @@ chapters:
           - en: And here's how it will look on Instagram, under your name, before it ever goes out!
             hi: और यह रहा कि इंस्टाग्राम पर यह कैसा दिखेगा, आपके नाम के साथ, बाहर जाने से भी पहले!
           - en: The checks run once more, this time for the format, the pictures and their rights to use.
+            say_as: { use: verb }
             hi: जाँच एक बार और चलती है, इस बार फ़ॉर्मैट, तस्वीरों और उनके इस्तेमाल के अधिकार के लिए।
         steps:
           - { do: zoom, target: { role: region, name: Preview }, scale: 1.35, line: 0 }
@@ -335,6 +341,7 @@ chapters:
           - en: You approve the Instagram version, and schedule it.
             hi: आप इंस्टाग्राम वर्ज़न को मंज़ूर करते हैं, और उसका समय तय करते हैं।
           - en: Leave the time empty to use the calendar's. At that moment, the checks and your AI permissions are applied again.
+            say_as: { use: verb }
             hi: समय ख़ाली छोड़ें तो कैलेंडर वाला समय लगेगा। उसी पल जाँच और आपकी AI अनुमतियाँ दोबारा लागू होती हैं।
             speak: { hi: "समय ख़ाली छोड़ें तो कैलेंडर वाला समय लगेगा। उसी पल जाँच और आपकी एआई अनुमतियाँ दोबारा लागू होती हैं।" }
         steps:
@@ -354,6 +361,7 @@ chapters:
             hi: जब आपकी AI टीम ख़ुद से कुछ पोस्ट करना चाहती है, तो वह यहाँ आपका इंतज़ार करती है।
             speak: { hi: "जब आपकी एआई टीम ख़ुद से कुछ पोस्ट करना चाहती है, तो वह यहाँ आपका इंतज़ार करती है।" }
           - en: Read it, then approve or reject. Got a few waiting? Tick them, and approve them together.
+            say_as: { read: present }
             hi: पढ़िए, फिर मंज़ूर या नामंज़ूर कीजिए। कई इंतज़ार में हैं? उन पर टिक कीजिए, और एक साथ मंज़ूर कीजिए।
           - en: And if you're on the move, get the list by email each morning, and approve from your phone.
             hi: और अगर आप सफ़र में हैं, तो हर सुबह यह सूची ईमेल पर पाइए, और फ़ोन से मंज़ूरी दीजिए।

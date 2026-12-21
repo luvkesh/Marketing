@@ -16,7 +16,7 @@ cases:
       made_by: ai_team
       strictness: strict
       fields:
-        - {name: caption, text: "Monsoon in the hills hits different. ☁️\n\nFive hill stations, each under two hours from a metro: cool mornings, slow chai and misty walks.\n\nUp to 20% off hill-station hotels booked by 31 May 2027.\n\nTap the link in bio to plan your escape.", max_length: 2200}
+        - {name: caption, text: "Monsoon in the hills hits different. ☁️\n\nOur hill-station stays mean cool mornings, slow chai and misty walks.\n\nUp to 20% off hill-station hotels booked by 31 May 2027.\n\nTap the link in bio to plan your escape.", max_length: 2200}
         - {name: "hashtags[0]", text: "#MonsoonEscape"}
         - {name: "hashtags[1]", text: "#HillStations"}
       claims: &claims
@@ -51,7 +51,7 @@ cases:
       <<: *base
       content: instagram reel
       fields:
-        - {name: script, text: "We read every review before we pick a hotel for you. Then we book the best one. Tap the link in bio."}
+        - {name: script, text: "Last monsoon we read every review of every hill-station hotel, so you don't have to. This year, book the ones guests loved. Tap the link in bio."}
       read_aloud: true
       two_readings: ['read: present "reed" (read this) or past "red" (I read it)']
     expect:

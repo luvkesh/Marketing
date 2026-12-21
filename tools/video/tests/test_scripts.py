@@ -96,3 +96,85 @@ def test_an_icon_may_be_a_channels_official_logo(tmp_path: Path) -> None:
     assert check(good) == []
     good.write_text(re.sub(r"(?m)^icon: .*$", 'icon: "brand:nope"', src), encoding="utf-8")
     assert any("no channel logo" in p for p in check(good))
+
+
+def _home(events: list[dict[str, object]]) -> dict[str, object]:
+    return {"scenes": [{"id": "home", "type": "app", "start": "s1.png", "events": events}]}
+
+
+def test_a_line_waits_for_its_step_so_words_never_run_ahead() -> None:
+    from mosvideo.plan import SYNC_SLACK, sync_problems
+
+    script = load(HERE / "examples/smoke.yaml")
+    durations = {s.id: [1.0] * len(s.say) for s in script.scenes()}
+    # Typing a long text takes longer than line 0 lasts: line 1 must wait for the click after it.
+    rec = _home(
+        [
+            {"step": 0, "do": "type", "line": 0, "box": [0, 0, 300, 40], "text": "x" * 60},
+            {"step": 1, "do": "click", "line": 1, "box": [0, 100, 100, 40]},
+        ]
+    )
+    p = plan(script, "en", durations, 1.5, rec)
+    home = next(s for s in p.scenes if s.scene.id == "home")
+    click = home.events[1]
+    assert home.lines[1].start + 0.35 <= click.t + 0.01
+    assert click.t <= home.lines[1].start + 0.35 + SYNC_SLACK + 0.06
+    assert sync_problems(p) == []
+
+
+def test_a_zoom_frames_the_label_and_follows_later_steps(tmp_path: Path) -> None:
+    from mosvideo.film import FULL, AppScene, _inside
+
+    script = load(HERE / "examples/smoke.yaml")
+    durations = {s.id: [3.0] * len(s.say) for s in script.scenes()}
+    rec = _home(
+        [
+            # The field's box, and its frame with its label above it.
+            {
+                "step": 0,
+                "do": "zoom",
+                "line": 0,
+                "box": [600, 400, 300, 40],
+                "frame": [600, 360, 300, 80],
+                "scale": 2,
+            },
+            # A button far from the zoomed field, on the same page.
+            {
+                "step": 1,
+                "do": "click",
+                "line": 1,
+                "box": [80, 820, 120, 40],
+                "after": "s2.png",
+                "navigated": True,
+            },
+            {"step": 2, "do": "ring", "line": 1, "box": [700, 100, 200, 40]},
+        ]
+    )
+    p = plan(script, "en", durations, 1.5, rec)
+    sp = next(s for s in p.scenes if s.scene.id == "home")
+    app = AppScene(sp, tmp_path, 2)
+    zoom, click, ring = sp.events
+    view = app.camera(zoom.t + 1.0)
+    assert view != FULL and _inside([600, 360, 300, 80], view, slack=0)
+    assert _inside([80, 820, 120, 40], app.camera(click.t), slack=0)
+    # After another page opens, the whole window shows again.
+    assert app.camera(ring.t) == FULL
+    assert app.framing_problems() == []
+
+
+def test_a_shown_step_must_name_its_line(tmp_path: Path) -> None:
+    src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "smoke.yaml"
+    hover = "{ do: hover, target: { role: navigation, name: Modules }, line: 1 }"
+    assert hover in src
+    bad.write_text(src.replace(hover, "{ do: hover, target: { role: navigation, name: Modules } }"))
+    assert any("step 2 (hover) needs line: N" in p for p in check(bad))
+    bad.write_text(src.replace(hover, "{ do: hover, target: { role: navigation, name: Modules }, line: 5 }"))
+    assert any("but it has 2" in p for p in check(bad))
+
+
+def test_every_script_has_a_fingerprint_without_its_recording() -> None:
+    from mosvideo.build import fingerprint
+
+    for path in SCRIPTS:
+        assert len(fingerprint(load(path), None)) == 24, path.name

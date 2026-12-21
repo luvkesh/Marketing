@@ -59,7 +59,47 @@ async function box(loc) {
   const after = await loc.page().evaluate(() => [scrollX, scrollY]);
   const b = await loc.boundingBox();
   if (!b) throw new Error("the target has no box on screen");
-  return { rect: [b.x, b.y, b.width, b.height], scrolled: before[0] !== after[0] || before[1] !== after[1] };
+  // What the viewer needs to see with the target: the target, its label, and the heading of
+  // the small section it sits in. A zoom frames all of it, so it never cuts the words that
+  // say what the target is (owner, 2026-12-21: zooms "at the centre" cut the main labels).
+  const frame = await loc.evaluate((el, [vw, vh]) => {
+    const rects = [el.getBoundingClientRect()];
+    const labels = el.labels ? [...el.labels] : [];
+    for (const id of (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean)) {
+      const l = document.getElementById(id);
+      if (l) labels.push(l);
+    }
+    for (const l of labels) rects.push(l.getBoundingClientRect());
+    // The card the target sits in, when it is small enough to show whole: a zoom on a line
+    // of text shows the card around it, edges and all, not a slice of the page.
+    for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+      const r = up.getBoundingClientRect();
+      if (r.width > vw * 0.8 || r.height > vh * 0.6) break;
+      const css = getComputedStyle(up);
+      const boxed = parseFloat(css.borderTopLeftRadius) > 0 && (css.boxShadow !== "none" || css.backgroundColor !== "rgba(0, 0, 0, 0)" || css.backgroundImage !== "none");
+      if (boxed) {
+        rects.push(r);
+        break;
+      }
+    }
+    const section = el.parentElement?.closest("fieldset, section, article, form, dialog, [role=region], [role=dialog], li, .mos-card, .mos-tile");
+    if (section) {
+      const s = section.getBoundingClientRect();
+      const head = section.querySelector("legend, h1, h2, h3, h4, [role=heading]");
+      if (head && s.height < vh * 0.7 && s.width < vw * 0.9) rects.push(head.getBoundingClientRect());
+    }
+    const seen = rects.filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw);
+    const x1 = Math.max(0, Math.min(...seen.map((r) => r.left)));
+    const y1 = Math.max(0, Math.min(...seen.map((r) => r.top)));
+    const x2 = Math.min(vw, Math.max(...seen.map((r) => r.right)));
+    const y2 = Math.min(vh, Math.max(...seen.map((r) => r.bottom)));
+    return [x1, y1, x2 - x1, y2 - y1];
+  }, [VIEWPORT.width, VIEWPORT.height]);
+  return {
+    rect: [b.x, b.y, b.width, b.height],
+    frame,
+    scrolled: before[0] !== after[0] || before[1] !== after[1],
+  };
 }
 
 /** Dates in typed text, in India time, so a rebuild months later still types sensible days:
@@ -201,6 +241,7 @@ async function main() {
     if (t && step.do !== "wait") {
       const b = await box(t);
       ev.box = b.rect;
+      ev.frame = b.frame;
       if (b.scrolled && record) ev.before = await shoot(page);
     }
     switch (step.do) {

@@ -61,6 +61,7 @@ DO = Literal[
     "goto", "click", "type", "select", "hover", "scroll", "press", "wait", "ring", "zoom", "upload", "py"
 ]
 NEEDS_TARGET = {"click", "type", "select", "hover", "ring", "upload"}
+SHOWN = {"click", "type", "select", "hover", "ring", "upload"}
 
 
 class Step(Strict):
@@ -258,6 +259,16 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                 problems.append(f"{path.name}: no channel logo {name!r} in apps/web/lib/channel-brands.ts")
         elif not (ICONS_DIR / f"{name}.webp").exists():
             problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
+    # Words and pictures in sync (owner, 2026-12-21): in a scene with more than one line, each
+    # step the viewer is shown (a click, typing, a ring, a zoom in) says which line it goes with.
+    for chapter in script.chapters:
+        for scene in chapter.scenes:
+            if scene.type != "app" or len(scene.say) < 2:
+                continue
+            for i, step in enumerate(scene.steps or []):
+                shown = step.do in SHOWN or (step.do == "zoom" and step.scale not in (None, 1))
+                if shown and step.line is None:
+                    problems.append(f"{path.name}: scene {scene.id} step {i} ({step.do}) needs line: N")
     no_fixture = fixtures is not None and not (fixtures / f"{script.fixture}.mjs").exists()
     if script.fixture != "none" and no_fixture:
         problems.append(f"{path.name}: no fixture {script.fixture!r} in tools/video/fixtures")

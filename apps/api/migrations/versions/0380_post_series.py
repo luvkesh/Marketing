@@ -8,7 +8,7 @@ channel and format, and how many posts it planned. Append-only.
 place in it. Nullable; nothing existing changes.
 
 Revision ID: 0380
-Revises: 0365
+Revises: 0376
 """
 
 import sqlalchemy as sa
@@ -18,7 +18,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0380"
-down_revision = "0365"
+down_revision = "0376"
 branch_labels = None
 depends_on = None
 

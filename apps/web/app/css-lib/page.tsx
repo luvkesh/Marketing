@@ -1014,6 +1014,34 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+          <p className="mt-6 text-[13px] font-medium">Campaign creator: starting points and the posts it would plan</p>
+          <div className="camp-starters mt-2">
+            <button type="button" className="camp-starter" aria-pressed="true">
+              <Art name="calendar" size={44} />
+              <span>
+                <span className="camp-starter-name">A weekly theme</span>
+                <span className="camp-starter-hint">camp-starters · camp-starter (aria-pressed)</span>
+              </span>
+            </button>
+            <button type="button" className="camp-starter" aria-pressed="false">
+              <Art name="sparkles" size={44} />
+              <span>
+                <span className="camp-starter-name">Reveal a new product</span>
+                <span className="camp-starter-hint">camp-starter-name · camp-starter-hint</span>
+              </span>
+            </button>
+          </div>
+          <ol className="camp-posts mt-4 max-w-md">
+            <li className="camp-post">
+              <span className="camp-post-number">1</span>
+              <span className="camp-post-when">Fri, 25 Dec, 12:00 pm (camp-post-when)</span>
+              <span className="camp-post-topic">Foodie Friday: 1 of 8 (camp-posts · camp-post · camp-post-topic)</span>
+              <details>
+                <summary>What the AI writer is told</summary>
+                <p>camp-post-number, then details and summary inside camp-post.</p>
+              </details>
+            </li>
+          </ol>
         </Section>
 
         <Section

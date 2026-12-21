@@ -229,6 +229,13 @@ class Settings(BaseSettings):
     notice_email_region: str | None = None
     notice_email_name: str = "AutoGrow X"
     notice_email_configuration_set: str | None = None
+    # The product's own WhatsApp number for the same notices (backlog I.1.4): the Cloud API
+    # phone number id, a system user's token, and the approved utility template's name and
+    # language. Unset: no WhatsApp notice is offered or sent in staging and production.
+    notice_whatsapp_phone_number_id: str | None = None
+    notice_whatsapp_token: SecretStr | None = None
+    notice_whatsapp_template: str = "approval_digest"
+    notice_whatsapp_language: str = "en"
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -255,6 +262,23 @@ class Settings(BaseSettings):
     media_video_output_uri: str | None = Field(
         default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
     )
+    # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
+    # library without its key is off. Openverse and Wikimedia Commons need no key.
+    # Freesound's API terms allow free use only for non-commercial purposes: set its key
+    # only once Freesound has agreed to commercial use. stock_contact goes in the
+    # User-Agent Wikimedia asks for (a page or address that reaches the operator).
+    stock_pexels_key: SecretStr | None = None
+    stock_unsplash_key: SecretStr | None = None
+    stock_unsplash_app: str = Field(default="autogrowx", pattern=r"^[a-z0-9_-]{1,50}$")
+    stock_pixabay_key: SecretStr | None = None
+    stock_coverr_key: SecretStr | None = None
+    stock_freesound_key: SecretStr | None = None
+    stock_openverse: bool = True
+    stock_openverse_token: SecretStr | None = None
+    stock_wikimedia: bool = True
+    stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
+    # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
+    stock_twin: bool = False
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.
@@ -315,6 +339,24 @@ class Settings(BaseSettings):
             address,
             self.notice_email_name,
             self.notice_email_configuration_set,
+        )
+
+    @property
+    def notice_whatsapp(self) -> tuple[str, str, str, str] | None:
+        """Phone number id, token, template and language of the WhatsApp notice sender."""
+        number, token = self.notice_whatsapp_phone_number_id, self.notice_whatsapp_token
+        if number is None and token is None:
+            return None
+        if not number or not number.isdigit() or token is None or not token.get_secret_value():
+            raise ValueError(
+                "MOS_NOTICE_WHATSAPP_PHONE_NUMBER_ID (digits) and MOS_NOTICE_WHATSAPP_TOKEN "
+                "are set together"
+            )
+        return (
+            number,
+            token.get_secret_value(),
+            self.notice_whatsapp_template,
+            self.notice_whatsapp_language,
         )
 
     @property
@@ -393,6 +435,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _research_fetches_public_pages_only(self) -> "Settings":
+        if self.stock_twin and self.environment in {"staging", "production"}:
+            raise ValueError("MOS_STOCK_TWIN is for local and CI only")
         if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
             raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
         return self

@@ -27,8 +27,8 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
 from mos.core.storage import ObjectStore, PresignedUpload
+from mos.creative import audio_inspect, licences, video_inspect
 from mos.creative import inspect as images
-from mos.creative import licences, video_inspect
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.knowledge.documents import UploadLimits
 
@@ -321,6 +321,7 @@ class _Outcome:
     facts: images.ImageFacts | None = None
     scan: ScanResult | None = None
     video: video_inspect.VideoFacts | None = None
+    audio: audio_inspect.AudioFacts | None = None
 
 
 async def _check(
@@ -336,6 +337,8 @@ async def _check(
     data = await store.read(version.storage_key, limits.max_bytes)
     if version.declared_type == video_inspect.MP4:
         return await _check_video(scanner, data)
+    if version.declared_type in audio_inspect.AUDIO_TYPES:
+        return await _check_audio(scanner, version.declared_type, data)
     try:
         detected = images.resolve(version.declared_type, data)
     except images.InspectError as exc:
@@ -373,6 +376,25 @@ async def _check_video(scanner: Scanner, data: bytes) -> _Outcome:
         return _Outcome("rejected", exc.code, scan=scan)
     digest = hashlib.sha256(data).hexdigest()
     return _Outcome("stored", None, video_inspect.MP4, digest, scan=scan, video=facts)
+
+
+async def _check_audio(scanner: Scanner, declared: str, data: bytes) -> _Outcome:
+    """Sounds from free libraries: the type from the bytes (it must be the declared one),
+    malware scan, and the length where the header gives it."""
+    try:
+        facts = audio_inspect.inspect(data)
+    except images.InspectError as exc:
+        return _Outcome("rejected", exc.code)
+    if facts.mime != declared:
+        return _Outcome("rejected", "type_mismatch")
+    try:
+        scan = await scanner.scan(data)
+    except ScanError:
+        return _Outcome("failed", "scan_unavailable")
+    if scan.verdict == "infected":
+        return _Outcome("quarantined", "malware_detected", scan=scan)
+    digest = hashlib.sha256(data).hexdigest()
+    return _Outcome("stored", None, facts.mime, digest, scan=scan, audio=facts)
 
 
 async def _similar(
@@ -453,6 +475,11 @@ async def verify(
             version.width, version.height = outcome.video.width, outcome.video.height
             version.duration_ms = outcome.video.duration_ms
             version.verified_at = datetime.now(UTC)
+        if status == "stored" and outcome.audio is not None:
+            version.detected_type, version.sha256 = outcome.detected_type, outcome.sha256
+            if outcome.audio.duration_ms is not None:
+                version.duration_ms = outcome.audio.duration_ms
+            version.verified_at = datetime.now(UTC)
         await session.flush()
         await audit.record(
             session,
@@ -469,8 +496,45 @@ async def verify(
                 "similar_to": version.similar_to,
             },
         )
-    if status in {"rejected", "quarantined", "duplicate"}:
+        if status in NOT_KEPT:
+            await _archive_if_empty(session, ctx, brand_id, version)
+    if status in NOT_KEPT:
         await store.delete(key)
+
+
+#: Version outcomes whose bytes are deleted: nothing of them stays to show or use.
+NOT_KEPT: Final = frozenset({"rejected", "quarantined", "duplicate"})
+
+
+async def _archive_if_empty(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, version: AssetVersion
+) -> None:
+    """A new asset whose only file was refused or was a copy has nothing in it: archive it,
+    so the library does not list an empty card. An asset with another kept (or still
+    arriving) version stays as it is."""
+    other = await session.scalar(
+        select(AssetVersion.id).where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.asset_id == version.asset_id,
+            AssetVersion.id != version.id,
+            AssetVersion.status.in_(("stored", "awaiting_upload", "verifying")),
+        )
+    )
+    if other is not None:
+        return
+    asset = await get_asset(session, brand_id, version.asset_id)
+    if asset.status != "active":
+        return
+    asset.status = "archived"
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "creative_asset.archived",
+        "creative_asset",
+        asset.id,
+        {"brand_id": str(brand_id), "reason": f"first_version_{version.status}"},
+    )
 
 
 async def set_status(

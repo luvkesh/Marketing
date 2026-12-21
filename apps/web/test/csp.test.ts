@@ -23,6 +23,36 @@ describe("content security policy", () => {
     expect(await directive("img-src")).toBe("img-src 'self' data: blob:");
   });
 
+  it("lets every app page show pictures from the business's own website, and no other page", async () => {
+    const img = async (path: string) =>
+      ((await proxy(new NextRequest(`http://localhost:3000${path}`)))
+        .headers.get("Content-Security-Policy") ?? "")
+        .split("; ")
+        .find((d) => d.startsWith("img-src ")) ?? "";
+    // Moving from Home to setup keeps Home's document, and so Home's policy.
+    expect(await img("/o/acme/b/main/home")).toContain(" https:");
+    expect(await img("/o/acme/b/main/setup")).toContain(" https:");
+    expect(await img("/o")).toContain(" https:");
+    expect(await img("/")).not.toContain("https:");
+    expect(await img("/organic")).not.toContain("https:");
+    const csp = (await proxy(new NextRequest("http://localhost:3000/o/acme/b/main/setup"))).headers.get("Content-Security-Policy") ?? "";
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).toContain("default-src 'self'");
+  });
+
+  it("plays free library previews from their own addresses only on that page", async () => {
+    const on = async (path: string, name: string) =>
+      ((await proxy(new NextRequest(`http://localhost:3000${path}`)))
+        .headers.get("Content-Security-Policy") ?? "")
+        .split("; ")
+        .find((d) => d.startsWith(`${name} `)) ?? "";
+    expect(await on("/o/1/b/2/assets/stock", "img-src")).toContain(" https:");
+    expect(await on("/o/1/b/2/assets/stock", "media-src")).toContain(" https:");
+    expect(await on("/o/1/b/2/assets", "media-src")).not.toContain(" https:");
+    expect(await on("/o/1/b/2/assets/stock/x", "media-src")).not.toContain(" https:");
+    expect(await on("/o/1/b/2/assets/stock", "connect-src")).toBe("connect-src 'self'");
+  });
+
   it("asks browsers to stay on HTTPS only where the site is served over HTTPS", async () => {
     const hsts = async () => (await proxy(new NextRequest("http://localhost:3000/"))).headers.get("Strict-Transport-Security");
     vi.stubEnv("MOS_WEB_URL", "http://localhost:3000");

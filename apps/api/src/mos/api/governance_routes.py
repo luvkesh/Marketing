@@ -19,6 +19,7 @@ from mos.api.deps import (
 )
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
+from mos.core.money import known_currency
 from mos.governance import approvals, autonomy, demotion, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.models import ActionRequest, Approval, PolicySet
@@ -502,6 +503,11 @@ class PolicyIn(BaseModel):
     @model_validator(mode="after")
     def _valid_set(self) -> "PolicyIn":
         policy.RuleSet(rules=tuple(self.rules))  # unique ids
+        # A made-up currency would make a cost rule match every cost (another currency
+        # counts as above). Checked when saving only, so a stored version always loads.
+        for rule in self.rules:
+            if isinstance(rule.when, policy.CostAbove):
+                known_currency(rule.when.currency)
         return self
 
 

@@ -18,10 +18,10 @@ export const en = {
   "unsubscribe.ask.pending": "Unsubscribing…",
   "unsubscribe.error.later": "We could not unsubscribe you just now. Try again in a few minutes.",
   "theme.label": "Theme",
-  "theme.auto": "Auto",
+  "theme.auto": "System",
   "theme.light": "Light",
   "theme.dark": "Dark",
-  "theme.auto.hint": "Auto follows your device's light or dark setting.",
+  "theme.auto.hint": "System follows your device's light or dark setting.",
   "shell.preferences": "Preferences",
   "prefs.title": "Preferences",
   "prefs.description":

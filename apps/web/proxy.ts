@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { PATH_HEADER } from "@/lib/page-title";
-import { SESSION_COOKIE } from "@/lib/session";
+import { ACCOUNT_SLOTS, accountCookie } from "@/lib/accounts";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
@@ -13,9 +13,15 @@ export async function proxy(request: NextRequest) {
   // Only a bare origin may enter the policy; anything else is ignored rather than injected.
   const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
   const uploadOrigin = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(configured) ? configured : "";
-  // The setup page shows the logos and photos found on the business's own website
-  // (backlog 1.4.7), wherever that site keeps them: images only, and only on that page.
-  const siteImages = /^\/o\/[^/]+\/b\/[^/]+\/setup$/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The setup page and the website's scan results show the logos and photos found on the
+  // business's own website (backlog 1.4.7), wherever that site keeps them. A policy belongs to
+  // the document, and moving between app pages keeps the first page's document, so a setup page
+  // reached from Home would keep Home's policy: every app page allows https pictures (images
+  // only; scripts, frames and fetches stay on this site).
+  const siteImages = /^\/o(\/|$)/.test(request.nextUrl.pathname) ? " https:" : "";
+  // The free libraries page plays sound and video previews from each library's own address:
+  // only on that page (it is opened with a full page load, so its own policy applies).
+  const stockPage = /^\/o\/[^/]+\/b\/[^/]+\/assets\/stock$/.test(request.nextUrl.pathname) ? " https:" : "";
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.
@@ -24,7 +30,7 @@ export async function proxy(request: NextRequest) {
     // Pictures in the media library and on ads are short-lived links to object storage;
     // setup also shows the pictures found on the business's own website.
     `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}`,
-    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     "frame-ancestors 'none'",
@@ -33,24 +39,33 @@ export async function proxy(request: NextRequest) {
   ].join("; ");
   // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
   // Set here, so whatever a client sends under this name is replaced.
-  // A sign-in on the own screens: new tokens just before the old ones end, for this request's
-  // pages and for the browser (lib/session-refresh.ts).
-  const refreshed = await refreshSessionCookie(request.cookies.get(SESSION_COOKIE)?.value);
-  if (refreshed.kind === "refreshed") request.cookies.set(SESSION_COOKIE, refreshed.value);
-  if (refreshed.kind === "ended") request.cookies.delete(SESSION_COOKIE);
+  // Sign-ins on the own screens: new tokens just before the old ones end, for every account
+  // signed in here, for this request's pages and for the browser (lib/session-refresh.ts).
+  const refreshed = await Promise.all(
+    ACCOUNT_SLOTS.map(async (slot) => {
+      const name = accountCookie(slot);
+      return { name, result: await refreshSessionCookie(request.cookies.get(name)?.value, name) };
+    }),
+  );
+  for (const { name, result } of refreshed) {
+    if (result.kind === "refreshed") request.cookies.set(name, result.value);
+    if (result.kind === "ended") request.cookies.delete(name);
+  }
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, request.nextUrl.pathname);
   const response = NextResponse.next({ request: { headers } });
-  if (refreshed.kind === "refreshed") {
-    response.cookies.set(SESSION_COOKIE, refreshed.value, {
-      httpOnly: true,
-      secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
-      sameSite: "lax",
-      path: "/",
-      expires: new Date(refreshed.until * 1000),
-    });
+  for (const { name, result } of refreshed) {
+    if (result.kind === "refreshed") {
+      response.cookies.set(name, result.value, {
+        httpOnly: true,
+        secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
+        sameSite: "lax",
+        path: "/",
+        expires: new Date(result.until * 1000),
+      });
+    }
+    if (result.kind === "ended") response.cookies.delete(name);
   }
-  if (refreshed.kind === "ended") response.cookies.delete(SESSION_COOKIE);
   response.headers.set("Content-Security-Policy", csp);
   // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
   if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {

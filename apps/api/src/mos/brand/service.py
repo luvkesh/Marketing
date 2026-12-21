@@ -158,6 +158,17 @@ async def confirm_section(
     _check_section(section)
     _require_human(ctx)
     await _lock_brand(session, brand_id)
+    current = await session.scalar(
+        select(GuidelineSectionVersion).where(
+            GuidelineSectionVersion.brand_id == brand_id,
+            GuidelineSectionVersion.section == section,
+            GuidelineSectionVersion.is_current,
+            GuidelineSectionVersion.status == "confirmed",
+        )
+    )
+    if current is not None and current.content == content:
+        # Confirming the same words again changes nothing: no new version.
+        return current
     await _retire_confirmed(session, brand_id, section)
     now = datetime.now(UTC)
     row = GuidelineSectionVersion(
@@ -323,9 +334,18 @@ async def get_claim(session: AsyncSession, brand_id: UUID, claim_id: UUID) -> Ap
     return claim
 
 
+def _check_period(valid_from: Any, valid_to: Any) -> None:
+    """A statement cannot stop applying before it starts."""
+    if valid_from is not None and valid_to is not None and valid_to < valid_from:
+        raise ProblemError(
+            422, "invalid_period", "the statement's last valid day is before its first"
+        )
+
+
 async def create_claim(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, fields: dict[str, Any]
 ) -> ApprovedClaim:
+    _check_period(fields.get("valid_from"), fields.get("valid_to"))
     claim = ApprovedClaim(organization_id=ctx.org_id, brand_id=brand_id, status="draft", **fields)
     session.add(claim)
     await session.flush()
@@ -341,6 +361,9 @@ async def update_claim(
     claim = await get_claim(session, brand_id, claim_id)
     if claim.status not in ("draft", "rejected"):
         raise ProblemError(409, "claim_locked", f"a {claim.status} claim cannot be edited")
+    _check_period(
+        fields.get("valid_from", claim.valid_from), fields.get("valid_to", claim.valid_to)
+    )
     for key, value in fields.items():
         setattr(claim, key, value)
     await session.flush()

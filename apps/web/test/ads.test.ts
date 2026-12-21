@@ -8,6 +8,7 @@ import {
   creativeLabel,
   decisionBody,
   decisionKinds,
+  changeBody,
   draftBody,
   expectedLine,
   interestsValue,
@@ -126,10 +127,39 @@ describe("ads", () => {
     });
     expect("objective" in body).toBe(false);
     expect("destination_url" in body).toBe(false);
-    const linked = draftBody(form({ budget: "2000", currency: "INR", destination_url: " https://example.com/hills ", ...why("launch_") }));
+    const linked = draftBody(form({ budget: "2000", currency: "INR", locations: "IN", destination_url: " https://example.com/hills ", ...why("launch_") }));
     expect(linked).toMatchObject({ destination_url: "https://example.com/hills" });
     expect(draftBody(form({ budget: "20.123", currency: "INR" }))).toEqual({
       error: "Write the budget as an amount in INR, such as 2000.",
+    });
+  });
+
+  it("says what is wrong with a draft in plain words before the API sees it", () => {
+    const base = { budget: "2000", currency: "INR", locations: "IN", first_day: "2090-01-01", last_day: "2090-01-14", ...why("launch_") };
+    expect(draftBody(form({ ...base, age_min: "60", age_max: "20" }))).toEqual({
+      error: "The youngest age must be at most the oldest.",
+    });
+    expect(draftBody(form({ ...base, locations: "India, XX1" }))).toEqual({
+      error: "“India” is not a place. Pick a country, a state or a city.",
+    });
+    expect(draftBody(form({ ...base, destination_url: "http://example.com" }))).toEqual({
+      error: "The link must start with https:// and have no spaces.",
+    });
+    expect(draftBody(form({ ...base, budget: "999999999999.99" }))).toEqual({
+      error: "That is more than any budget can hold (₹1,00,00,00,00,00,000.00). Write a smaller amount.",
+    });
+  });
+
+  it("changes a draft with only what was filled in", () => {
+    expect(changeBody(form({ version: "4", destination_url: " https://example.com/x ", budget: "" }), "INR")).toEqual({
+      version: 4,
+      destination_url: "https://example.com/x",
+    });
+    expect(changeBody(form({ version: "4", budget: "1,0" }), "INR")).toEqual({
+      error: "Write the budget as an amount in INR, such as 2000.",
+    });
+    expect(changeBody(form({ version: "4", first_day: "2090-02-01", last_day: "2090-01-01" }), "INR")).toEqual({
+      error: "The last day is before the first.",
     });
   });
 
@@ -171,7 +201,7 @@ describe("ads", () => {
     expect(change).toMatchObject({ audience: { locations: ["IN", "AE"], age_min: 25, age_max: 44, genders: ["female"], languages: [] } });
     expect("adaptation_id" in change).toBe(false);
     expect(decisionBody(form({ kind: "audience_change", version: "3", aud_locations: " ", ...why() }), "INR")).toEqual({
-      error: "Name at least one country, such as IN.",
+      error: "Pick at least one place, such as India.",
     });
   });
 

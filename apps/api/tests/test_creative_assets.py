@@ -259,6 +259,10 @@ async def test_the_same_bytes_are_kept_once_and_lookalikes_are_named(
     assert await s3_store.head(key(b, asset["id"], again["id"])) is None
     shown = (await client.get(f"{b['base']}/assets/{asset['id']}", headers=auth(b["owner"]))).json()
     assert shown["current_version"] is None
+    # A new asset whose only file was a copy is empty: it leaves the library's default view.
+    assert shown["status"] == "archived"
+    listed = (await client.get(f"{b['base']}/assets", headers=auth(b["owner"]))).json()
+    assert asset["id"] not in {a["id"] for a in listed}
 
     # A slightly different rendering of the picture is kept, naming the lookalike.
     _, near = await upload(client, b, picture(shade=3), title="Banner, warmer")
@@ -299,6 +303,8 @@ async def test_disguised_and_broken_images_are_rejected(
     asset, version = await upload(client, brand, data, content_type)
     assert (version["status"], version["status_reason"]) == ("rejected", reason)
     assert version["sha256"] is None
+    shown = await client.get(f"{brand['base']}/assets/{asset['id']}", headers=auth(brand["owner"]))
+    assert shown.json()["status"] == "archived"
     assert await s3_store.head(key(brand, asset["id"], version["id"])) is None
     refused = await client.get(
         f"{brand['base']}/asset-versions/{version['id']}/download", headers=auth(brand["owner"])
@@ -338,6 +344,7 @@ async def test_limits_kinds_and_sizes(client: AsyncClient, brand: dict[str, str]
         ({**base, "content_type": "image/png", "kind": "video"}, 422, "validation_failed"),
         ({**base, "content_type": "image/png", "size_bytes": 10**12}, 413, "file_too_large"),
         ({**base, "content_type": "image/png", "tags": ["t"] * 21}, 422, "validation_failed"),
+        ({**base, "content_type": "image/png", "title": "   "}, 422, "validation_failed"),
     ):
         r = await client.post(f"{b['base']}/assets", json=body, headers=auth(b["owner"]))
         assert (r.status_code, r.json()["code"]) == (status, code), r.text

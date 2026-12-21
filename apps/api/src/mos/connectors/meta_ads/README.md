@@ -115,3 +115,18 @@ ad creative updates only its name, status and labels, `ads.creative_swap` makes 
 creative and a new ad in the same ad set (paused, read back, turned on) and pauses the old
 ad (`POST /{ad_id}` with `status` PAUSED); `ads.audience_change` updates the ad set's
 `targeting` (`POST /{ad_set_id}`, as in the ad set page's update example) and reads it back.
+
+States and cities (backlog L.1, read 2026-12-20):
+
+- Basic Targeting: https://developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting
+  (`geo_locations.regions` "State, province, or region" keys, "Limit: 200"; `cities` each
+  a `key` with an optional `radius` "from 10 to 50 miles or 17 to 80 kilometers" and
+  `distance_unit`, "Limit: 250"; a radius over several places can fail with code 100,
+  subcode 1815946).
+- Targeting Search: https://developers.facebook.com/documentation/ads-commerce/marketing-api/audiences/reference/targeting-search
+  (`type=adgeolocation` with `location_types` `region` or `city`; results carry `key`,
+  `name`, `country_code` and, for cities, `region` and `region_id`; "key is a fixed number
+  unique per category", other fields "are subject to change").
+- The product's places (`mos.core.places`) are found by name and country when the live
+  connector sends: a state's ISO 3166-2 name, a city's name in its state. Countries stay in
+  `countries`; the product sends no radius and reads one back as unreadable.

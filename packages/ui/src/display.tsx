@@ -120,7 +120,7 @@ export function InlineAlert({
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0">
         <p className="text-sm font-medium wrap-anywhere">{title}</p>
-        {children ? <div className="mt-1 text-sm text-fg">{children}</div> : null}
+        {children ? <div className="mt-1 text-sm text-fg wrap-anywhere">{children}</div> : null}
       </div>
     </div>
   );

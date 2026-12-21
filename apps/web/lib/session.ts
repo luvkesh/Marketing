@@ -14,6 +14,10 @@ export interface Session {
   refreshToken?: string;
   /** The WorkOS session, to sign out of it. */
   workosSessionId?: string;
+  /** The provider's id for the person (`sub`), to tell accounts apart. */
+  subject?: string;
+  /** Businesses the account belonged to when last checked, as `orgKey`s (lib/accounts.ts). */
+  orgs?: string[];
 }
 
 export interface LoginTransaction {
@@ -25,6 +29,8 @@ export interface LoginTransaction {
   admin?: boolean;
   /** A sign-in with Google, Apple, Microsoft or a company through the WorkOS API (own screens). */
   own?: boolean;
+  /** Adding another account beside those already signed in (the provider asks again). */
+  add?: boolean;
 }
 
 /** A platform sign-in under way: which brand and sign-in the provider's answer is for. */

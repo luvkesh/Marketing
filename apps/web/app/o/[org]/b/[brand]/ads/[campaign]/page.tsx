@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { KpiName } from "@/components/kpi-name";
+import { LanguageChips } from "@/components/language-chips";
+import { PlacePicker } from "@/components/place-picker";
 import { PollRefresh } from "@/components/poll-refresh";
 import {
   type AdCampaign,
@@ -41,9 +43,9 @@ import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
-import { formatMinor } from "@/lib/money";
+import { formatMinor, minorToDecimal } from "@/lib/money";
 
-import { cancelCampaign, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
+import { cancelCampaign, changeDraft, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
 import { AgentProposals } from "./agent-proposals";
 
@@ -490,6 +492,50 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               </ActionForm>
             </div>
           ) : null}
+          {manager ? (
+            <Disclosure label="Change the draft" openLabel="Hide the change form">
+              {/* Fill in only what changes; the checks run again when it is saved. */}
+              <ActionForm
+                action={changeDraft.bind(null, org, brand, campaign, c.currency)}
+                submitLabel="Save and check again"
+                className="grid gap-3 pt-2 sm:grid-cols-2"
+              >
+                <Version c={c} />
+                <div className="sm:col-span-2">
+                  <Field id="draft-destination" label="Where the ad links to" hint="An https:// address.">
+                    <Input
+                      id="draft-destination"
+                      name="destination_url"
+                      type="url"
+                      maxLength={2000}
+                      placeholder="https://"
+                      defaultValue={c.destination_url ?? ""}
+                    />
+                  </Field>
+                </div>
+                <Field
+                  id="draft-budget"
+                  label={`Budget (${c.budget_kind === "daily" ? "each day" : "in total"}, ${c.currency})`}
+                >
+                  <Input
+                    id="draft-budget"
+                    name="budget"
+                    inputMode="decimal"
+                    maxLength={20}
+                    defaultValue={minorToDecimal(c.budget_minor, c.currency)}
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field id="draft-first" label="First day">
+                    <Input id="draft-first" name="first_day" type="date" defaultValue={c.first_day} />
+                  </Field>
+                  <Field id="draft-last" label="Last day">
+                    <Input id="draft-last" name="last_day" type="date" defaultValue={c.last_day} />
+                  </Field>
+                </div>
+              </ActionForm>
+            </Disclosure>
+          ) : null}
         </Card>
       ) : null}
 
@@ -574,10 +620,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                   Who sees it (only to change who sees it)
                 </legend>
                 <input type="hidden" name="aud_interests" value={interestsValue(current)} />
-                <div className="grid gap-3 sm:grid-cols-5">
-                  <Field id="aud_locations" label="Places" hint="Country codes, comma separated, such as IN, AE.">
-                    <Input id="aud_locations" name="aud_locations" maxLength={200} defaultValue={(current.locations ?? []).join(", ")} />
-                  </Field>
+                <PlacePicker name="aud_locations" legend="Places" defaultValues={current.locations ?? []} />
+                <LanguageChips name="aud_languages" legend="Languages they speak (Meta only)" defaultValues={current.languages ?? []} />
+                <div className="grid gap-3 sm:grid-cols-3">
                   <Field id="aud_age_min" label="Youngest">
                     <Input id="aud_age_min" name="aud_age_min" type="number" min={13} max={65} defaultValue={String(current.age_min ?? 18)} />
                   </Field>
@@ -590,9 +635,6 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                       <option value="female">Women</option>
                       <option value="male">Men</option>
                     </Select>
-                  </Field>
-                  <Field id="aud_languages" label="Languages (Meta only)" hint="Two-letter codes.">
-                    <Input id="aud_languages" name="aud_languages" maxLength={100} defaultValue={(current.languages ?? []).join(", ")} />
                   </Field>
                 </div>
                 {current.interests?.length ? (

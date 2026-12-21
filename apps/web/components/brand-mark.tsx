@@ -43,7 +43,8 @@ export function BrandLogo({ id, className = "mos-logo" }: { id: string; classNam
 
 /**
  * The app icon: the logo's X with its gold arrow on a forest green square. app/icon.svg and the
- * PNG icons in public/ are this drawing (scripts in project files autogrow-x/).
+ * PNG icons in public/ are this drawing (scripts in project files autogrow-x/). Its colours are
+ * library tokens (--mos-glyph-*, packages/ui/src/css/brand.css).
  */
 export function BrandGlyph({ id, size = 28 }: { id: string; size?: number }) {
   return (
@@ -52,13 +53,13 @@ export function BrandGlyph({ id, size = 28 }: { id: string; size?: number }) {
       <clipPath id={`${id}-clip`}>
         <rect x="-20" y="0" width="220" height="100" />
       </clipPath>
-      <rect width="64" height="64" rx="15" fill="#0b5a37" />
+      <rect width="64" height="64" rx="15" fill="currentColor" className="mos-glyph-tile" />
       <g transform="translate(12.5 20.3) scale(0.26)">
         <g clipPath={`url(#${id}-clip)`}>
-          <path d="M-12 -11.3 L58 38 M92 62 L162 111.3" stroke="#ffffff" strokeWidth="21" />
-          <path d="M-13 110 L142 6" stroke="#f0b545" strokeWidth="18" />
+          <path d="M-12 -11.3 L58 38 M92 62 L162 111.3" stroke="currentColor" strokeWidth="21" className="mos-glyph-x" />
+          <path d="M-13 110 L142 6" stroke="currentColor" strokeWidth="18" className="mos-glyph-arrow" />
         </g>
-        <path d="M116 4 L166 -10 L148 38 Z" fill="#f0b545" />
+        <path d="M116 4 L166 -10 L148 38 Z" fill="currentColor" className="mos-glyph-arrow" />
       </g>
     </svg>
   );

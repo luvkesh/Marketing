@@ -25,10 +25,12 @@ export function sessionFrom(body: unknown): Session | null {
   if (!b || typeof b.access_token !== "string" || typeof b.refresh_token !== "string") return null;
   let exp: number | undefined;
   let sid: string | undefined;
+  let subject: string | undefined;
   try {
     const claims = decodeJwt(b.access_token);
     exp = claims.exp;
     sid = typeof claims.sid === "string" ? claims.sid : undefined;
+    subject = claims.sub;
   } catch {
     return null;
   }
@@ -39,6 +41,8 @@ export function sessionFrom(body: unknown): Session | null {
     email: typeof b.user?.email === "string" ? b.user.email : "",
     refreshToken: b.refresh_token,
     workosSessionId: sid,
+    // The WorkOS user id, as in the hosted sign-in's tokens: tells accounts apart (lib/accounts.ts).
+    ...(subject ? { subject } : {}),
   };
 }
 
@@ -54,6 +58,7 @@ export type RefreshResult =
  */
 export async function refreshSessionCookie(
   value: string | undefined,
+  name: string = SESSION_COOKIE,
   env: Record<string, string | undefined> = process.env,
   now = Math.floor(Date.now() / 1000),
   fetcher: typeof fetch = fetch,
@@ -63,7 +68,7 @@ export async function refreshSessionCookie(
   const apiKey = env.MOS_WORKOS_API_KEY ?? "";
   const clientId = env.MOS_WORKOS_CLIENT_ID ?? "";
   if (!secret || !apiKey || !clientId) return { kind: "same" };
-  const session = await unseal<Session>(value, secret, SESSION_COOKIE);
+  const session = await unseal<Session>(value, secret, name);
   if (!session?.refreshToken || session.expiresAt > now + REFRESH_AHEAD_SECONDS) return { kind: "same" };
   const apiUrl = (env.MOS_WORKOS_API_URL ?? "https://api.workos.com").replace(/\/$/, "");
   let response: Response;
@@ -87,7 +92,8 @@ export async function refreshSessionCookie(
   if (response.status >= 300) return { kind: "ended" };
   const fresh = sessionFrom(await response.json().catch(() => null));
   if (!fresh) return { kind: "same" };
-  const next: Session = { ...fresh, email: fresh.email || session.email };
+  // The account's other details (who it is, its businesses) stay as they were.
+  const next: Session = { ...session, ...fresh, email: fresh.email || session.email };
   const until = sessionUntil(next, now);
-  return { kind: "refreshed", value: await seal(next, secret, SESSION_COOKIE, until), until };
+  return { kind: "refreshed", value: await seal(next, secret, name, until), until };
 }

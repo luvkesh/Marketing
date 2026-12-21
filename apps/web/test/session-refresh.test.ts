@@ -40,7 +40,7 @@ describe("own sign-in sessions", () => {
   it("swap the refresh token for new tokens just before the old ones end", async () => {
     const access = await token(NOW + 300, "session_1");
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ access_token: access, refresh_token: "r2" }), { status: 200 }));
-    const result = await refreshSessionCookie(await cookie(own), ENV, NOW, fetcher as unknown as typeof fetch);
+    const result = await refreshSessionCookie(await cookie(own), SESSION_COOKIE, ENV, NOW, fetcher as unknown as typeof fetch);
     expect(result.kind).toBe("refreshed");
     const sent = JSON.parse(String((fetcher.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(sent).toMatchObject({ grant_type: "refresh_token", refresh_token: "r1", client_id: "client_1" });
@@ -52,19 +52,19 @@ describe("own sign-in sessions", () => {
   it("leave a session alone while its token is good, or on the hosted sign-in", async () => {
     const fetcher = vi.fn();
     const fresh = await cookie({ ...own, expiresAt: NOW + 600 });
-    expect(await refreshSessionCookie(fresh, ENV, NOW, fetcher as unknown as typeof fetch)).toEqual({ kind: "same" });
-    expect(await refreshSessionCookie(await cookie(own), { ...ENV, MOS_SIGN_IN_MODE: "hosted" }, NOW, fetcher as unknown as typeof fetch)).toEqual({ kind: "same" });
+    expect(await refreshSessionCookie(fresh, SESSION_COOKIE, ENV, NOW, fetcher as unknown as typeof fetch)).toEqual({ kind: "same" });
+    expect(await refreshSessionCookie(await cookie(own), SESSION_COOKIE, { ...ENV, MOS_SIGN_IN_MODE: "hosted" }, NOW, fetcher as unknown as typeof fetch)).toEqual({ kind: "same" });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("end when WorkOS refuses the refresh, and keep going when it is down", async () => {
     const refused = vi.fn(async () => new Response("{}", { status: 400 }));
-    expect(await refreshSessionCookie(await cookie(own), ENV, NOW, refused as unknown as typeof fetch)).toEqual({ kind: "ended" });
+    expect(await refreshSessionCookie(await cookie(own), SESSION_COOKIE, ENV, NOW, refused as unknown as typeof fetch)).toEqual({ kind: "ended" });
     const down = vi.fn(async () => new Response("", { status: 503 }));
-    expect(await refreshSessionCookie(await cookie(own), ENV, NOW, down as unknown as typeof fetch)).toEqual({ kind: "same" });
+    expect(await refreshSessionCookie(await cookie(own), SESSION_COOKIE, ENV, NOW, down as unknown as typeof fetch)).toEqual({ kind: "same" });
     const unreachable = vi.fn(async () => {
       throw new TypeError("fetch failed");
     });
-    expect(await refreshSessionCookie(await cookie(own), ENV, NOW, unreachable as unknown as typeof fetch)).toEqual({ kind: "same" });
+    expect(await refreshSessionCookie(await cookie(own), SESSION_COOKIE, ENV, NOW, unreachable as unknown as typeof fetch)).toEqual({ kind: "same" });
   });
 });

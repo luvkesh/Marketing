@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
 import { isOrganizationId } from "@/lib/company-sign-in";
+import { canAddAccount } from "@/lib/accounts";
+import { readAccounts } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { isSignInProvider, SIGN_IN_PROVIDERS } from "@/lib/sign-in-providers";
 import { providerUrl } from "@/lib/workos";
@@ -21,6 +23,10 @@ import { parseMaxAge } from "@/lib/step-up";
  * straight to their company's identity provider. Never for the admin sign-in.
  * `provider=google|apple|microsoft` (one switched on in MOS_SIGN_IN_PROVIDERS) asks AuthKit
  * to go straight to that provider; where it shows its own page instead, the button is there.
+ * `add=1` adds another account beside those already signed in (at most five, like Google's
+ * account switcher): the provider is asked to sign someone in afresh. `hint=<email>` names
+ * the account to sign in again; with more than one account here the provider asks afresh too,
+ * since its own session may belong to another of them.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
@@ -35,6 +41,13 @@ export async function GET(request: NextRequest) {
     !admin && !organization && isSignInProvider(rawProvider) && cfg.signInProviders.includes(rawProvider)
       ? SIGN_IN_PROVIDERS[rawProvider].workos
       : undefined;
+  const add = !admin && search.get("add") === "1";
+  const rawHint = (search.get("hint") ?? "").trim();
+  const hint = !admin && rawHint.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(rawHint) ? rawHint : undefined;
+  const accounts = admin ? [] : await readAccounts();
+  if (add && !canAddAccount(accounts)) {
+    return NextResponse.redirect(new URL("/o?notice=accounts_full", cfg.webUrl));
+  }
   if (cfg.ownSignIn && !admin && !stepUp && (provider || organization)) {
     // The own screens: Google, Apple, Microsoft or a company through the WorkOS API.
     const transaction: LoginTransaction = {
@@ -59,6 +72,8 @@ export async function GET(request: NextRequest) {
     if (cfg.devAuthSecret) {
       const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
       if (stepUp && !admin) dev.set("step_up", "1");
+      if (add) dev.set("add", "1");
+      if (hint) dev.set("hint", hint);
       return NextResponse.redirect(new URL(`/auth/dev?${dev.toString()}`, cfg.webUrl));
     }
     return new NextResponse("Sign-in is not configured.", { status: 503 });
@@ -73,6 +88,7 @@ export async function GET(request: NextRequest) {
     codeVerifier: client.randomPKCECodeVerifier(),
     returnTo,
     ...(admin ? { admin: true } : {}),
+    ...(add ? { add: true } : {}),
   };
   const params: Record<string, string> = {
     redirect_uri: callbackUrl(),
@@ -86,6 +102,8 @@ export async function GET(request: NextRequest) {
   if (audience) params.audience = audience;
   if (organization) params.organization_id = organization;
   if (provider) params.provider = provider;
+  if (hint) params.login_hint = hint;
+  if (add || (hint && accounts.length > 1)) params.prompt = "login";
   if (stepUp) {
     params.prompt = "login";
     params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));

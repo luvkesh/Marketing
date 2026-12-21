@@ -47,13 +47,18 @@ export const ACTION_NAMES: Record<string, string> = {
   "content.listing_photo": "Add a photo on Google",
   "community.reply": "Reply to a comment",
   "community.hide_comment": "Hide a comment",
+  "community.review_reply": "Reply to a review",
+  "community.external_reply": "Reply in an outside community",
   "email.send": "Send an email campaign",
   "email.test_send": "Send a test email to yourself",
+  "email.approval_digest": "Email the list of approvals waiting",
   "whatsapp.broadcast": "Send a WhatsApp broadcast",
   "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
   "whatsapp.reply": "Reply on WhatsApp",
   "website.content_update": "Change a website page",
   "website.publish_new_page": "Publish a new website page",
+  "website.sitemap_submit": "Send your sitemap to search engines",
+  "website.indexnow_notify": "Tell search engines about a page",
   "ads.create_campaign": "Launch an ad campaign",
   "ads.pause": "Pause ads",
   "ads.resume": "Restart paused ads",
@@ -66,7 +71,18 @@ export const ACTION_NAMES: Record<string, string> = {
   "calendar.plan_month": "Plan a month of content",
   "integration.connect": "Connect an account",
   "integration.revoke": "Disconnect an account",
+  "integration.crm_sync": "Sync contacts with your CRM",
 };
 
 /** "content.publish" → "Publish content"; an action not listed reads "Content · publish". */
 export const actionName = (key: string): string => ACTION_NAMES[key] ?? words(key);
+
+/**
+ * The first letter of a name, for an avatar: a whole character (an emoji or an accented letter
+ * stays whole, never half of a surrogate pair), in capitals; "?" for an empty name.
+ */
+export function initial(name: string): string {
+  const text = name.trim();
+  const first = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)[Symbol.iterator]().next().value;
+  return first ? first.segment.toUpperCase() : "?";
+}

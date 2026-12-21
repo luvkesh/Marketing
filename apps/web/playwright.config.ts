@@ -28,6 +28,8 @@ const env = {
   MOS_COMPANY_SIGN_IN_LOCAL_DOMAINS: '["sso.example.test"]',
   // Sign in with Google, Apple and Microsoft buttons (locally they lead to the dev sign-in).
   MOS_SIGN_IN_PROVIDERS: "google,apple,microsoft",
+  // Free stock libraries answer from the API's own stand-in (mos.creative.stock_twin).
+  MOS_STOCK_TWIN: "true",
   // The own sign-in screens' WorkOS API: a twin on :8020 (mos.iam.workos_twin, every code is
   // 123456). The API accepts its session tokens; the second web server on :3001 shows the
   // own screens (e2e/own-sign-in.spec.ts).

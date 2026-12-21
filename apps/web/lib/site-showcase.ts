@@ -1,7 +1,7 @@
 /**
  * The landing page's showcase copy: the AI team, the wider set of tools, the old way against
  * the new, and how to start. The same honesty rule as lib/site.ts applies: every line names
- * something the app does today. No customer counts, ratings, prices or results. Counts shown
+ * something the app does today. No customer counts, ratings or results; prices only in lib/site-pricing.ts, from the approved list. Counts shown
  * on the page are worked out from this file and the app's own menu, never typed in.
  */
 import { NAV } from "@/lib/nav";

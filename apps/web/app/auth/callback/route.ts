@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
 import { adminExpiry, writeAdminSession } from "@/lib/admin";
-import { writeSession } from "@/lib/auth";
+import { AccountsFull, writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
 import { signedIn, visitor, writePending } from "@/lib/own-sign-in";
@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
       expiresAt: now + (tokens.expiresIn() ?? 3600),
       email: typeof claims?.email === "string" ? claims.email : "",
       idToken: tokens.id_token,
+      ...(typeof claims?.sub === "string" ? { subject: claims.sub } : {}),
     };
     if (transaction.admin) {
       // The operator's own cookie; the product session is left as it is.
@@ -48,7 +49,9 @@ export async function GET(request: NextRequest) {
     } else {
       await writeSession(session);
     }
-  } catch {
+  } catch (error) {
+    // Five other accounts are signed in here: one has to sign out before another is added.
+    if (error instanceof AccountsFull) return NextResponse.redirect(new URL("/o?notice=accounts_full", cfg.webUrl));
     return failed();
   }
   const response = NextResponse.redirect(new URL(transaction.returnTo, cfg.webUrl));

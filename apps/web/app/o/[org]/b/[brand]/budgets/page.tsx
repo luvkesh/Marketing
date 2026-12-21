@@ -97,7 +97,7 @@ export default async function Budgets({
                 <li
                   key={b.id}
                   aria-label={b.name}
-                  className="flex flex-col gap-2 rounded-md border border-border p-3"
+                  className="flex flex-col gap-2 border-b border-border pb-3 last:border-0"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <Link

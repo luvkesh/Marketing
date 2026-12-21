@@ -60,11 +60,13 @@ chapters:
             hi: आप गूगल, ऐपल या माइक्रोसॉफ़्ट से आगे बढ़ सकते हैं।
           - en: Or just type your email, and continue with email.
             hi: या बस अपना ईमेल लिखें, और ईमेल से आगे बढ़ें।
+          - en: Then click Continue with email.
+            hi: फिर कंटिन्यू विद ईमेल पर क्लिक करें।
         steps:
           - { do: zoom, target: { role: dialog, name: Welcome to AutoGrow X }, scale: 1.4, line: 0 }
-          - { do: ring, target: { role: link, name: Continue with Google } }
+          - { do: ring, target: { role: link, name: Continue with Google }, line: 0 }
           - { do: type, target: { label: Email, exact: true }, text: asha@sunriseholidays.example, line: 1 }
-          - { do: click, target: { role: button, name: Continue with email } }
+          - { do: click, target: { role: button, name: Continue with email }, line: 2 }
 
       - id: password
         type: app
@@ -74,11 +76,13 @@ chapters:
             hi: अगर आप पासवर्ड नहीं रखना चाहते, तो हम हर बार आपको ईमेल पर एक कोड भेज सकते हैं।
           - en: New here? Create an account, and choose a password.
             hi: नए हैं? एक खाता बनाएँ, और एक पासवर्ड चुनें।
+          - en: Then click Create account.
+            hi: फिर क्रिएट अकाउंट पर क्लिक करें।
         steps:
           - { do: ring, target: { role: button, name: Email me a code instead }, line: 0 }
           - { do: click, target: { role: button, name: "New here? Create an account" }, line: 1 }
-          - { do: type, target: { label: Choose a password }, text: a long secret 1 }
-          - { do: click, target: { role: button, name: Create account } }
+          - { do: type, target: { label: Choose a password }, text: a long secret 1, line: 1 }
+          - { do: click, target: { role: button, name: Create account }, line: 2 }
 
       - id: check-email
         type: app
@@ -101,8 +105,8 @@ chapters:
             hi: अपने फ़ोन के ऑथेंटिकेटर ऐप से यह कोड स्कैन करें। फिर उसमें दिखने वाले छह अंक लिखें।
         steps:
           - { do: ring, target: { role: img, name: QR code to add AutoGrow X to your authenticator app }, line: 1 }
-          - { do: type, target: { label: Code from your authenticator app }, text: "123456" }
-          - { do: click, target: { role: button, name: Turn on two-step and sign in } }
+          - { do: type, target: { label: Code from your authenticator app }, text: "123456", line: 1 }
+          - { do: click, target: { role: button, name: Turn on two-step and sign in }, line: 1 }
           - { do: wait, target: { label: Company name } }
 
       - id: company
@@ -115,7 +119,7 @@ chapters:
             hi: बाद में आप और ब्रांड जोड़ सकते हैं, हर एक का अपना सेट अप होता है।
         steps:
           - { do: type, target: { label: Company name }, text: Sunrise Holidays, line: 0 }
-          - { do: type, target: { label: First brand }, text: Sunrise Holidays }
+          - { do: type, target: { label: First brand }, text: Sunrise Holidays, line: 0 }
           - { do: click, target: { role: button, name: Create organization }, line: 1 }
           - { do: wait, target: { role: heading, name: "Where can we find you online?" } }
 
@@ -132,10 +136,10 @@ chapters:
             hi: यह बताने के लिए बॉक्स पर टिक करें कि साइट आपकी अपनी है। फिर रीड एंड फ़िल इन फ़ॉर मी पर क्लिक करें।
         steps:
           - { do: ring, target: { role: link, name: Start here }, line: 0 }
-          - { do: type, target: { label: Your website }, text: sunriseholidays.example }
-          - { do: type, target: { label: Your Instagram page }, text: sunriseholidays.demo }
+          - { do: type, target: { label: Your website }, text: sunriseholidays.example, line: 0 }
+          - { do: type, target: { label: Your Instagram page }, text: sunriseholidays.demo, line: 0 }
           - { do: click, target: { label: "This is our own website, and the AI may read it" }, line: 1 }
-          - { do: click, target: { role: button, name: Read and fill in for me } }
+          - { do: click, target: { role: button, name: Read and fill in for me }, line: 1 }
 
       - id: reading
         type: app
@@ -150,10 +154,10 @@ chapters:
         steps:
           - { do: ring, target: { role: heading, name: Reading sunriseholidays.example }, line: 0 }
           - { do: py, script: tests/e2e_demo_site.py, args: ["{org}", "{brand}", sunriseholidays.example, read] }
-          - { do: zoom, target: { role: list, name: What your AI team is doing }, scale: 1.5 }
+          - { do: zoom, target: { role: list, name: What your AI team is doing }, scale: 1.25, line: 0 }
           - { do: py, script: tests/e2e_demo_site.py, args: ["{org}", "{brand}", sunriseholidays.example, scan], line: 1 }
           - { do: zoom, scale: 1, line: 2 }
-          - { do: click, target: { role: link, name: "Don't wait, carry on" } }
+          - { do: click, target: { role: link, name: "Don't wait, carry on" }, line: 2 }
           - { do: wait, target: { role: heading, name: "What kind of business are you?" } }
 
       - id: check-answers
@@ -169,7 +173,7 @@ chapters:
           - { do: scroll, target: { role: heading, name: "Who buys from you?" } }
           - { do: click, target: { css: "label:has(input):has-text('Time and expertise')" }, line: 1 }
           - { do: scroll, target: { role: button, name: Save and continue } }
-          - { do: click, target: { role: button, name: Save and continue } }
+          - { do: click, target: { role: button, name: Save and continue }, line: 1 }
           - { do: wait, target: { role: heading, name: Your look } }
 
       - id: your-look
@@ -184,8 +188,8 @@ chapters:
           - { do: ring, target: { label: Main colour, exact: false }, line: 0 }
           - { do: scroll, target: { label: "These pictures are our own, and we may use them in our marketing" } }
           - { do: click, target: { label: "These pictures are our own, and we may use them in our marketing" }, line: 1 }
-          - { do: click, target: { role: button, name: "Keep what's ticked" } }
-          - { do: click, target: { role: link, name: Continue } }
+          - { do: click, target: { role: button, name: "Keep what's ticked" }, line: 1 }
+          - { do: click, target: { role: link, name: Continue }, line: 1 }
           - { do: wait, target: { role: heading, name: "What would make this a great year?" } }
 
       - id: goals
@@ -198,9 +202,9 @@ chapters:
             hi: सटीक आँकड़े बाद में तय हो सकते हैं। आपकी एआई टीम अपना काम इन्हीं के आसपास तय करती है।
         steps:
           - { do: click, target: { label: More website visitors, exact: false }, line: 0 }
-          - { do: click, target: { label: Show up in Google search, exact: false } }
+          - { do: click, target: { label: Show up in Google search, exact: false }, line: 0 }
           - { do: ring, target: { role: heading, name: "What would make this a great year?" }, line: 1 }
-          - { do: click, target: { role: button, name: Save and continue } }
+          - { do: click, target: { role: button, name: Save and continue }, line: 1 }
           - { do: wait, target: { role: heading, name: "Who else do your customers look at?" } }
 
       - id: competitors
@@ -213,9 +217,9 @@ chapters:
             hi: आपकी एआई टीम उन पर नज़र रखती है, और पता लगाती है कि आप कहाँ आगे निकल सकते हैं।
         steps:
           - { do: type, target: { label: Name }, text: Blue Lagoon Trips, line: 0 }
-          - { do: type, target: { label: Website (optional) }, text: bluelagoontrips.example }
+          - { do: type, target: { label: Website (optional) }, text: bluelagoontrips.example, line: 0 }
           - { do: click, target: { role: button, name: Add competitor }, line: 1 }
-          - { do: click, target: { role: link, name: Continue } }
+          - { do: click, target: { role: link, name: Continue }, line: 1 }
           - { do: wait, target: { role: heading, name: "Do you run ads?" } }
 
       - id: ads
@@ -228,9 +232,9 @@ chapters:
             hi: सिर्फ़ नंबर, पासवर्ड कभी नहीं। और जब तक आप खाता नहीं जोड़ते और बजट तय नहीं करते, तब तक कुछ भी ख़र्च नहीं होता।
         steps:
           - { do: ring, target: { role: heading, name: "Do you run ads?" }, line: 0 }
-          - { do: zoom, target: { label: Ad account ID }, scale: 1.4 }
+          - { do: zoom, target: { label: Ad account ID }, scale: 1.25, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
-          - { do: click, target: { role: link, name: Continue } }
+          - { do: click, target: { role: link, name: Continue }, line: 1 }
           - { do: wait, target: { role: heading, name: Connect your accounts } }
 
   - id: accounts
@@ -251,9 +255,9 @@ chapters:
         steps:
           - { do: ring, target: { role: heading, name: Connect your accounts }, line: 0 }
           - { do: hover, target: { role: button, name: Connect, nth: 0 }, line: 1 }
-          - { do: ring, target: { role: button, name: Connect, nth: 0 } }
+          - { do: ring, target: { role: button, name: Connect, nth: 0 }, line: 1 }
           - { do: ring, target: { role: link, name: Connected accounts }, line: 2 }
-          - { do: click, target: { role: link, name: Continue } }
+          - { do: click, target: { role: link, name: Continue }, line: 2 }
 
   - id: done
     title: { en: All set, hi: सब तैयार }

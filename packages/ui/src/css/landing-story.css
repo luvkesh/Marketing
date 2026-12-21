@@ -1319,3 +1319,142 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Languages and markets (owner, 2026-12-20: multi-lingual, multi-currency, regional Indian
+   content promoted in chosen places): the market on one side, its checked version on the
+   other, split by a line rather than boxed. */
+.sgd-mk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 18px 20px 22px;
+  text-align: left;
+}
+@media (min-width: 820px) {
+  .sgd-mk {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 28px;
+  }
+  .sgd-mk-version {
+    padding-left: 28px;
+    border-left: 1px solid var(--sg-line);
+  }
+}
+.sgd-mk-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sg-muted);
+}
+.sgd-mk-name {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sg-fg);
+}
+.sgd-mk-facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 14.5px;
+}
+.sgd-mk-facts div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.sgd-mk-facts dt {
+  color: var(--sg-muted);
+}
+.sgd-mk-facts dd {
+  font-weight: 600;
+  color: var(--sg-fg);
+}
+.sgd-mk-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sgd-mk-ad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+.sgd-mk-ad b {
+  color: var(--sg-fg);
+}
+.sgd-mk-text {
+  margin-top: 8px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--sg-fg);
+}
+.sgd-mk-original {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--sg-muted);
+}
+.sgd-mk-checks {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sgd-mk-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.sgd-mk-checks b,
+.sgd-mk-checks small {
+  display: block;
+}
+.sgd-mk-checks b {
+  color: var(--sg-fg);
+}
+.sgd-mk-checks small {
+  font-size: 13px;
+  color: var(--sg-muted);
+}
+.sgd-mk-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #d93025;
+}
+[data-ok] > .sgd-mk-mark {
+  background: #1e8e3e;
+}
+.sgd-mk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.sgd-mk-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: #1e8e3e;
+}
+.sgd-mk-why {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #d93025;
+}

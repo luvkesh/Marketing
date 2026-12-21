@@ -4,12 +4,14 @@ kind: academy
 title:
   en: Emails that get opened and read
   hi: ऐसे ईमेल जो खोले और पढ़े जाएँ
+title_say_as: { read: past }
 summary:
   en: Subject lines, one clear message and one button per email.
   hi: सब्जेक्ट लाइन, एक साफ़ संदेश और हर ईमेल में एक बटन।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: aoede
 icon: mail
 
 chapters:
@@ -29,6 +31,7 @@ chapters:
           - en: Before anyone reads your email, they decide whether to open it. And they decide in a moment, from three things.
             hi: कोई आपका ईमेल पढ़े, उससे पहले वह तय करता है कि उसे खोले या नहीं। और यह फ़ैसला एक पल में होता है, तीन चीज़ों से।
           - en: Who it's from, the subject line, and the short preview text that follows it.
+            say_as: { subject: noun }
             hi: ईमेल किसका है, सब्जेक्ट लाइन, और उसके बाद दिखने वाला छोटा सा प्रीव्यू।
       - id: sender
         type: card
@@ -59,6 +62,7 @@ chapters:
           icon: lightbulb
         say:
           - en: A good subject line is short, specific, and honest about what's inside. Put the important words first, because phones cut long subjects off.
+            say_as: { subject: noun }
             hi: अच्छी सब्जेक्ट लाइन छोटी, साफ़, और अंदर की बात के बारे में ईमानदार होती है। ज़रूरी शब्द पहले रखें, क्योंकि फ़ोन पर लंबा सब्जेक्ट कट जाता है।
           - en: Compare "Our December newsletter" with "Three quiet hill towns for your winter break". Which one would you open?
             hi: '"हमारा दिसंबर न्यूज़लेटर" और "सर्दियों की छुट्टी के लिए तीन शांत पहाड़ी शहर", इन दोनों की तुलना करें। आप कौन सा खोलेंगे?'
@@ -75,8 +79,10 @@ chapters:
           icon: flask-conical
         say:
           - en: Not sure which subject is better? Send one to half your list and the other to the rest, and change nothing else.
+            say_as: { subject: noun }
             hi: पक्का नहीं कि कौन सा सब्जेक्ट बेहतर है? एक को आधी लिस्ट पर भेजें और दूसरे को बाक़ी पर, और कुछ और न बदलें।
           - en: Give it a day or so before you decide, then keep the lesson for next time. One test won't settle everything, but a few in a row will teach you what your readers like.
+            say_as: { row: line }
             hi: फ़ैसला करने से पहले एक दिन के आसपास रुकें, फिर जो सीखा, उसे अगली बार के लिए याद रखें। एक टेस्ट से सब तय नहीं होता, पर लगातार कुछ टेस्ट बता देंगे कि आपके पाठकों को क्या पसंद है।
 
   - id: the-email
@@ -96,6 +102,7 @@ chapters:
           - en: Give each email one job. One message, said in the first few lines, and one button that tells people what happens next.
             hi: हर ईमेल को एक ही काम दें। एक संदेश, शुरू की कुछ लाइनों में, और एक बटन जो बताए कि आगे क्या होगा।
           - en: Most people read on their phones, so keep paragraphs short and the button easy to tap. One email, one thing to do!
+            say_as: { read: present }
             hi: ज़्यादातर लोग फ़ोन पर पढ़ते हैं, इसलिए पैराग्राफ़ छोटे रखें और बटन ऐसा जिसे आसानी से दबाया जा सके। एक ईमेल, करने के लिए एक काम!
       - id: respect
         type: card
@@ -140,6 +147,7 @@ chapters:
           icon: list-checks
         say:
           - en: Each week, pick the one message for your next email and write two subject lines for it. Then read the replies from the last one, and answer them.
+            say_as: { subject: noun, read: present }
             hi: हर हफ़्ते, अगले ईमेल का एक संदेश चुनें और उसके लिए दो सब्जेक्ट लाइन लिखें। फिर पिछले ईमेल के जवाब पढ़ें, और उनका जवाब दें।
       - id: try-email
         type: app
@@ -149,6 +157,7 @@ chapters:
           - en: In AutoGrow X, the Email page sends approved emails to the people who agreed to hear from you, and each email carries its own unsubscribe link.
             hi: ऑटोग्रो एक्स में, ईमेल पेज आपके अप्रूव किए गए ईमेल उन लोगों को भेजता है जिन्होंने सहमति दी है, और हर ईमेल में उसका अपना अनसब्सक्राइब लिंक होता है।
           - en: Approve an email in the Studio and connect your email provider under Connected accounts. Then you write the campaign here, and you can test two subject lines.
+            say_as: { subject: noun }
             hi: स्टूडियो में एक ईमेल अप्रूव करें और कनेक्टेड अकाउंट्स में अपना ईमेल प्रोवाइडर जोड़ें। फिर आप यहीं कैंपेन लिखते हैं, और दो सब्जेक्ट लाइन आज़मा सकते हैं।
         steps:
           - { do: ring, target: { text: No campaigns yet }, line: 0 }

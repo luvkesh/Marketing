@@ -9,7 +9,8 @@ summary:
   hi: Reels, carousel, stories और वह प्रोफ़ाइल जो आने वालों को फ़ॉलोअर बना दे।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: michael
 icon: "brand:instagram"
 
 chapters:
@@ -70,6 +71,7 @@ chapters:
           - en: Say what you do and for whom, in one line. For Sunrise Holidays, that might be family trips, planned end to end.
             hi: एक लाइन में बताइए कि आप क्या करते हैं और किसके लिए। सनराइज़ हॉलिडेज़ के लिए, यह हो सकता है, फ़ैमिली ट्रिप, शुरू से आख़िर तक प्लान की हुई।
           - en: Add one link with a clear next step, and use Highlights for the questions people always ask, like prices, reviews and visas.
+            say_as: { use: verb }
             hi: साफ़ अगले कदम वाला एक लिंक जोड़िए, और उन सवालों के लिए हाइलाइट्स रखिए जो लोग हमेशा पूछते हैं, जैसे दाम, रिव्यू और वीज़ा।
 
   - id: what-to-post
@@ -118,6 +120,7 @@ chapters:
           - en: And the mistakes to avoid? Posting nothing but discounts, stuffing captions with hashtags, and buying followers who will never buy from you.
             hi: और किन गलतियों से बचें? सिर्फ़ डिस्काउंट पोस्ट करना, कैप्शन में हैशटैग ठूँस देना, और ऐसे फ़ॉलोअर ख़रीदना जो आपसे कभी कुछ नहीं ख़रीदेंगे।
           - en: Going quiet for weeks hurts too. Steady beats perfect.
+            say_as: { perfect: adjective }
             hi: हफ़्तों तक चुप रहना भी नुकसान करता है। लगातार काम, परफ़ेक्ट काम से बेहतर है।
 
   - id: routine

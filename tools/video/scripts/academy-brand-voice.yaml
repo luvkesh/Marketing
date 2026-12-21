@@ -10,6 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
+narrator: bella
 icon: message-quote
 
 chapters:
@@ -62,6 +63,7 @@ chapters:
           icon: list-checks
         say:
           - en: Next, make two short lists. The words you like to use, such as your own names for your packages, and the words you never use.
+            say_as: { use: verb }
             hi: इसके बाद दो छोटी लिस्ट बनाएँ। एक उन शब्दों की जो आपको पसंद हैं, जैसे आपके पैकेजों के अपने नाम, और दूसरी उन शब्दों की जो आप कभी नहीं बोलते।
           - en: Maybe you never say cheap, and you always say good value. Maybe you never push people with words like hurry or last chance.
             hi: हो सकता है आप कभी सस्ता न कहें, बल्कि हमेशा किफ़ायती कहें। हो सकता है आप जल्दी करें या आख़िरी मौका जैसे शब्दों से कभी दबाव न डालें।
@@ -124,6 +126,7 @@ chapters:
           icon: calendar
         say:
           - en: Once a week, read three of your posts aloud. Do they sound like the same person wrote them?
+            say_as: { read: present }
             hi: हफ़्ते में एक बार अपनी तीन पोस्ट ज़ोर से पढ़ें। क्या ऐसा लगता है कि उन्हें एक ही इंसान ने लिखा है?
           - en: If something feels off, update your lists. Over time, your voice becomes something people recognise anywhere!
             hi: अगर कुछ ठीक न लगे, तो अपनी लिस्ट अपडेट करें। धीरे-धीरे आपकी आवाज़ ऐसी बन जाती है जिसे लोग कहीं भी पहचान लें!
@@ -137,6 +140,7 @@ chapters:
         caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
         say:
           - en: In AutoGrow X, Brand guidelines keeps your voice section by section, such as the words you use and how you ask people to act.
+            say_as: { use: verb }
             hi: AutoGrow X में Brand guidelines आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपके पसंदीदा शब्द और लोगों से कदम उठाने को कहने का आपका तरीका।
             speak: { hi: "ऑटोग्रो एक्स में ब्रांड गाइडलाइंस आपकी आवाज़ को अलग-अलग हिस्सों में रखता है, जैसे आपके पसंदीदा शब्द और लोगों से कदम उठाने को कहने का आपका तरीका।" }
           - en: Your AI team follows only the sections a person has confirmed, and its suggestions wait for you.

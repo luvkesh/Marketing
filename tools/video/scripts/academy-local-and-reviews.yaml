@@ -9,7 +9,8 @@ summary:
   hi: पूरी भरी हुई Google Business Profile और लगातार मिलते सच्चे रिव्यू लोकल सर्च में आगे रखते हैं।
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: bright
+narrator: michael
 icon: "brand:google"
 
 chapters:
@@ -67,6 +68,7 @@ chapters:
           - en: Start by verifying your business, so Google knows it's really yours. Then choose the category that best describes what you do.
             hi: सबसे पहले अपना बिज़नेस वेरिफ़ाई कीजिए, ताकि गूगल जाने कि यह सच में आपका है। फिर वह कैटेगरी चुनिए जो आपके काम को सबसे सही बताती है।
           - en: Add your full address, phone, website and opening hours, and update the hours for festivals and holidays.
+            say_as: { address: noun }
             hi: अपना पूरा पता, फ़ोन, वेबसाइट और खुलने का समय भरिए, और त्योहारों और छुट्टियों पर समय बदलना न भूलिए।
           - en: Then add real photos and videos of your office, your team and your trips. An incomplete profile may not show up at all.
             hi: फिर अपने ऑफ़िस, अपनी टीम और अपनी यात्राओं की असली फ़ोटो और वीडियो डालिए। अधूरी प्रोफ़ाइल शायद दिखे ही नहीं।
@@ -101,6 +103,7 @@ chapters:
           icon: message-quote
         say:
           - en: The best time to ask for a review is right after a good trip. Send a short message with a direct link, so it takes a minute.
+            say_as: { minute: time }
             hi: रिव्यू माँगने का सबसे अच्छा समय एक अच्छी यात्रा के ठीक बाद होता है। सीधे लिंक के साथ एक छोटा मैसेज भेजिए, ताकि बस एक मिनट लगे।
           - en: Ask every customer, not only the ones you think are happy. Google's rules don't allow picking only the positive ones, or offering a discount or a gift for a review.
             hi: हर ग्राहक से पूछिए, सिर्फ़ उनसे नहीं जिन्हें आप ख़ुश समझते हैं। गूगल के नियम सिर्फ़ अच्छे रिव्यू चुन-चुनकर माँगने, या रिव्यू के बदले छूट या तोहफ़ा देने की इजाज़त नहीं देते।
@@ -122,6 +125,7 @@ chapters:
           - en: With a complaint, stay calm, say sorry for what went wrong, and offer to sort it out by phone. Future customers are reading how you handle it.
             hi: शिकायत हो तो शांत रहिए, जो ग़लत हुआ उसके लिए माफ़ी माँगिए, और फ़ोन पर हल करने की पेशकश कीजिए। आगे के ग्राहक पढ़ रहे हैं कि आप इसे कैसे संभालते हैं।
           - en: Make it a weekly habit. Read the new reviews, reply to each one, and fix anything that has changed in your profile.
+            say_as: { read: present }
             hi: इसे हर हफ़्ते की आदत बनाइए। नए रिव्यू पढ़िए, हर एक का जवाब दीजिए, और प्रोफ़ाइल में जो बदला है उसे ठीक कीजिए।
 
   - id: try-it

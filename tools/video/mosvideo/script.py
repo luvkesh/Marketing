@@ -9,12 +9,16 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from mosvideo import words
+
 FORMAT_VERSION = 1
 LANGUAGES = ("en", "hi", "es", "fr", "it", "pt", "ja", "zh")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
 BRANDS_FILE = Path(__file__).resolve().parents[3] / "apps/web/lib/channel-brands.ts"
 BRAND_PREFIX = "brand:"
+# mosvideo.voice.NARRATORS (named here so check needs no voice models).
+NARRATOR_NAMES = ("aoede", "bella", "fenrir", "heart", "michael")
 
 
 def brand_keys() -> set[str]:
@@ -107,6 +111,8 @@ class Line(Strict):
 
     model_config = ConfigDict(extra="allow", frozen=True)
     speak: dict[str, str] = Field(default_factory=dict)
+    # How the English voice reads a word it could read two ways (mosvideo.words).
+    say_as: dict[str, str] = Field(default_factory=dict)
 
     def texts(self) -> dict[str, str]:
         extra = self.model_extra or {}
@@ -122,7 +128,16 @@ class Line(Strict):
         return self
 
     def spoken(self, lang: str) -> str:
-        return self.speak.get(lang) or self.texts()[lang]
+        """What the voice reads: `speak` if given, else the text; in English, each word named
+        in say_as is spelled out in the voice's phonemes, so it is read only that way."""
+        text = self.speak.get(lang) or self.texts()[lang]
+        if lang != "en" or not self.say_as:
+            return text
+        phon = words.forced(self.say_as)
+        pattern = r"(?<![\[\w])(" + "|".join(re.escape(w) for w in phon) + r")(?![\w\]])"
+        return re.sub(
+            pattern, lambda m: f"[{m.group(1)}](/{phon[m.group(1).lower()]}/)", text, flags=re.IGNORECASE
+        )
 
 
 class Card(Strict):
@@ -199,9 +214,16 @@ class Script(Strict):
     summary: Text
     languages: list[str] = Field(min_length=1)
     fixture: str = "demo-business"
-    music: Literal["calm", "bright", "none"] = "calm"
+    music: Literal["calm", "bright", "upbeat", "none"] = "calm"
+    # Who narrates (mosvideo.voice.NARRATORS); empty picks one from the id, so videos vary.
+    narrator: str = ""
     icon: str | None = None
+    # How the English voice reads a two-way word in the title (mosvideo.words).
+    title_say_as: dict[str, str] = Field(default_factory=dict)
     chapters: list[Chapter] = Field(min_length=1)
+
+    def spoken_title(self, lang: str) -> str:
+        return Line.model_validate({lang: self.title[lang], "say_as": self.title_say_as}).spoken(lang)
 
     _t = field_validator("title", "summary", mode="before")(_text)
 
@@ -277,6 +299,19 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                 problems.append(f"{path.name}: no channel logo {name!r} in apps/web/lib/channel-brands.ts")
         elif not (ICONS_DIR / f"{name}.webp").exists():
             problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
+    if script.narrator and script.narrator not in NARRATOR_NAMES:
+        problems.append(f"{path.name}: no narrator {script.narrator!r}: one of {', '.join(NARRATOR_NAMES)}")
+    # Every word read the way it is meant (owner, 2026-12-21: past-tense "read" read as the
+    # present, "live" as in "to live" read as "go live").
+    if "en" in script.languages:
+        title = script.title.get("en", "")
+        for m in words.problems(title, script.title_say_as):
+            problems.append(f"{path.name}: title: {m}")
+        for scene in script.scenes():
+            for li, line in enumerate(scene.say):
+                if "en" in line.texts():
+                    for m in words.problems(line.speak.get("en") or line.texts()["en"], line.say_as):
+                        problems.append(f"{path.name}: scene {scene.id} line {li}: {m}")
     # Words and pictures in sync (owner, 2026-12-21): in a scene with more than one line, each
     # step the viewer is shown (a click, typing, a ring, a zoom in) says which line it goes with.
     for chapter in script.chapters:

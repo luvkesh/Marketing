@@ -1,7 +1,8 @@
 """Background music made by this script alone (no samples, no outside rights).
 
 A warm, grown-up bed under the voice: soft pads on seventh and ninth chords, a round low
-bass, a quiet mallet pattern and, for "bright", a soft pulse. Nothing above C6, no noise
+bass, a quiet mallet pattern; "bright" adds a soft pulse, "upbeat" a faster four-on-the-floor
+groove with off-beat plucks (owner 2026-12-21: "use the right energy music"). Nothing above C6, no noise
 swooshes (the owner disliked both on the landing film). Any length; deterministic per seed.
 """
 
@@ -24,8 +25,12 @@ PROGRESSIONS = {
         [43, 55, 60, 62, 67],
     ],
     "bright": [[48, 55, 60, 64, 67], [45, 57, 60, 64, 71], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67]],
+    # D major, I-V-vi-IV with added ninths: lifting, one chord a bar.
+    "upbeat": [[38, 57, 62, 66, 69], [45, 57, 61, 64, 71], [47, 54, 59, 62, 66], [43, 55, 59, 62, 69]],
 }
-BPM = {"calm": 84.0, "bright": 98.0}
+BPM = {"calm": 84.0, "bright": 98.0, "upbeat": 112.0}
+# How each mood suits a video (FORMAT.md): calm for thinking and rules, bright for showing the
+# app, upbeat for channels, ideas and making things.
 
 
 def hz(note: float) -> float:
@@ -57,7 +62,7 @@ def generate(seconds: float, mood: str = "calm", seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed)
     beat = 60.0 / BPM.get(mood, 84.0)
     bar = 4 * beat
-    chord_len = 2 * bar
+    chord_len = bar if mood == "upbeat" else 2 * bar
     n = int((seconds + 2) * RATE)
     left = np.zeros(n, dtype=np.float32)
     right = np.zeros(n, dtype=np.float32)
@@ -92,7 +97,7 @@ def generate(seconds: float, mood: str = "calm", seed: int = 0) -> np.ndarray:
                 )
                 add(x * _env(len(x), 0.012, 0.25), t + b * beat, 0.0, 0.16)
         # Mallet: chord tones in a gentle pattern (eighths for bright, quarters for calm).
-        step = beat / 2 if mood == "bright" else beat
+        step = beat / 2 if mood in ("bright", "upbeat") else beat
         pattern = [1, 3, 2, 4, 3, 2, 4, 1]
         for k in range(int(chord_len / step)):
             if mood == "calm" and k % 4 == 3:
@@ -110,6 +115,30 @@ def generate(seconds: float, mood: str = "calm", seed: int = 0) -> np.ndarray:
                 float(rng.uniform(-0.5, 0.5)),
                 0.045 if mood == "calm" else 0.05,
             )
+        if mood == "upbeat":
+            # A soft four-on-the-floor kick, an off-beat chord pluck and a bass that pushes on
+            # the "and" of two: energy without anything sharp or loud above the voice.
+            for b in range(int(chord_len / beat)):
+                d = 0.30
+                tt = np.arange(int(d * RATE), dtype=np.float32) / RATE
+                f = 50 + 80 * np.exp(-tt * 30)
+                kick = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-tt * 10)
+                add(kick.astype(np.float32), t + b * beat, 0.0, 0.11)
+                d = 0.22
+                pluck = sum(_tone(hz(nt), d, (1.0, 0.25, 0.06)) for nt in chord[2:]) * np.exp(
+                    -np.arange(int(d * RATE)) / RATE * 14
+                ).astype(np.float32)
+                add(
+                    pluck * _env(len(pluck), 0.003, 0.08),
+                    t + b * beat + beat / 2,
+                    0.2 if b % 2 else -0.2,
+                    0.030,
+                )
+            d = beat * 0.9
+            push = _tone(root, d, (1.0, 0.35, 0.08)) * np.exp(-np.arange(int(d * RATE)) / RATE * 2.5).astype(
+                np.float32
+            )
+            add(push * _env(len(push), 0.01, 0.15), t + 1.5 * beat, 0.0, 0.12)
         if mood == "bright":
             for b in range(int(chord_len / beat)):
                 d = 0.32

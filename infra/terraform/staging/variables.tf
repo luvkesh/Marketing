@@ -164,6 +164,36 @@ variable "anthropic_api_key" {
   sensitive   = true
 }
 
+# AI search visibility (backlog AS.2): each key is optional. An assistant without a key shows
+# as "not connected yet" and is never asked.
+variable "openai_api_key" {
+  description = "OpenAI API key for the AI search check (ChatGPT). Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key (paid tier) for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "perplexity_api_key" {
+  description = "Perplexity API key for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "deepseek_api_key" {
+  description = "DeepSeek API key for the AI search check. Empty: not connected."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "api_desired_count" {
   description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
   type        = number

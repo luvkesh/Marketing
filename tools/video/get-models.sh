@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Downloads the Kokoro v1.0 voice model (Apache-2.0) from the kokoro-onnx release on GitHub.
+# Downloads the Kokoro v1.0 voice model (Apache-2.0) from the kokoro-onnx release on GitHub,
+# and Whisper base.en from sherpa-onnx's releases (the take check).
 set -euo pipefail
 dir="${MOSVIDEO_MODELS:-$(dirname "$0")/.cache/models}"
 mkdir -p "$dir"
@@ -7,4 +8,14 @@ base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "$dir/$f" ] || curl -fsSL -o "$dir/$f" "$base/$f"
 done
+# Whisper base.en (MIT) for listening to every English take (mosvideo/hear.py), int8 files only.
+asr="$dir/whisper-base.en"
+if [ ! -s "$asr/base.en-encoder.int8.onnx" ]; then
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/w.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2
+  tar xjf "$tmp/w.tar.bz2" -C "$tmp"
+  mkdir -p "$asr"
+  cp "$tmp"/sherpa-onnx-whisper-base.en/base.en-{encoder.int8.onnx,decoder.int8.onnx,tokens.txt} "$asr/"
+  rm -rf "$tmp"
+fi
 echo "models in $dir"

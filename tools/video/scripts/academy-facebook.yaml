@@ -9,7 +9,8 @@ summary:
   hi: "Page, group और पोस्ट, ऐसे दर्शकों के लिए जो अक्सर उम्र में बड़े हैं और ख़रीदने को तैयार।"
 languages: [en, hi]
 fixture: demo-business
-music: calm
+music: upbeat
+narrator: bella
 icon: "brand:facebook"
 
 chapters:
@@ -43,6 +44,7 @@ chapters:
           icon: building
         say:
           - en: Facebook gives a business its own Page. Use that for your company, not a personal profile.
+            say_as: { use: verb }
             hi: फ़ेसबुक बिज़नेस को उसका अपना पेज देता है। अपनी कंपनी के लिए वही इस्तेमाल कीजिए, पर्सनल प्रोफ़ाइल नहीं।
           - en: Groups are different. They are for conversations between members, and your Page can create a group of its own.
             hi: ग्रुप अलग होते हैं। वे सदस्यों के बीच बातचीत के लिए हैं, और आपका पेज अपना एक ग्रुप भी बना सकता है।

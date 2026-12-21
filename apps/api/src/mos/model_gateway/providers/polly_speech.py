@@ -27,7 +27,7 @@ voice, and its pace by ``rate`` around each sentence and the pauses between them
 
 import asyncio
 from typing import TYPE_CHECKING, Any, Final
-from xml.sax.saxutils import escape
+from xml.etree import ElementTree
 
 import botocore.exceptions
 
@@ -54,14 +54,14 @@ TERMS: Final = (
 
 def ssml(request: SpeechRequest) -> str:
     """The sentences as SSML a generative voice takes: each whole sentence in a ``rate``
-    prosody, a pause after each but the last."""
-    rate = f"{request.rate_percent}%"
-    parts: list[str] = []
+    prosody, a pause after each but the last. Built as XML, so the words are escaped."""
+    root = ElementTree.Element("speak")
     for i, sentence in enumerate(request.sentences):
-        parts.append(f'<prosody rate="{rate}">{escape(sentence.strip())}</prosody>')
+        said = ElementTree.SubElement(root, "prosody", rate=f"{request.rate_percent}%")
+        said.text = sentence.strip()
         if i < len(request.sentences) - 1 and request.pause_ms:
-            parts.append(f'<break time="{request.pause_ms}ms"/>')
-    return "<speak>" + "".join(parts) + "</speak>"
+            ElementTree.SubElement(root, "break", time=f"{request.pause_ms}ms")
+    return ElementTree.tostring(root, encoding="unicode", short_empty_elements=True)
 
 
 class PollySpeechProvider:

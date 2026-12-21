@@ -52,7 +52,7 @@ def test_a_line_is_split_into_sentences_and_read_at_the_pace() -> None:
 def test_polly_gets_ssml_a_generative_voice_takes() -> None:
     request = SpeechRequest(("Made <by> hand.", "Four & more."), "Kajal", "en-IN", 92, 450)
     assert polly_speech.ssml(request) == (
-        '<speak><prosody rate="92%">Made &lt;by&gt; hand.</prosody><break time="450ms"/>'
+        '<speak><prosody rate="92%">Made &lt;by&gt; hand.</prosody><break time="450ms" />'
         '<prosody rate="92%">Four &amp; more.</prosody></speak>'
     )
     # Billed characters are the words, not the markup.

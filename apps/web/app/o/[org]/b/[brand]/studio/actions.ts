@@ -421,3 +421,55 @@ export async function settleDraftNote(
   revalidatePath(versionPage(org, brand, subject, version));
   return { ok: status === "dismissed" ? "Set aside." : "Open again." };
 }
+
+/**
+ * A version of approved content in another language, or for a market (its prices in the
+ * market's currency). Each field of the original is written again; list fields one item per
+ * line. The API checks it as written (backlog H.6.2, L.3).
+ */
+export async function writeTranslation(
+  org: string,
+  brand: string,
+  adaptation: string,
+  fields: string[],
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const choice = text(form, "target");
+  const [language = "", market = ""] = choice.split("|");
+  if (!language) return { error: "Choose the language, or the market, of the version." };
+  const copy = copyOf(fields, (field) => String(form.get(`copy_${field}`) ?? ""));
+  if (!Object.keys(copy).length) return { error: "Write the version's text." };
+  const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
+  const made = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations", {
+    params: { path: { ...path(org, brand), adaptation_id: adaptation } },
+    body: { language: language as components["schemas"]["TranslationIn"]["language"], market_id: market || null, copy },
+  });
+  if (made.error) return problemState(made.error);
+  revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
+  return made.data.checks.passed
+    ? { ok: "Version saved. Someone else approves it." }
+    : { error: "Saved, but some checks did not pass. Fix what they found and save again." };
+}
+
+/** Approve a version (every check passed) or send it back with why. */
+export async function decideTranslation(
+  org: string,
+  brand: string,
+  adaptation: string,
+  translation: string,
+  decision: "approve" | "reject",
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const note = optional(form, "note");
+  if (decision === "reject" && !note) return { error: "Say what to change." };
+  const client = await api(`${root(org, brand)}/adaptations/${adaptation}`);
+  const done = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}/decision", {
+    params: { path: { ...path(org, brand), translation_id: translation } },
+    body: { decision, note },
+  });
+  if (done.error) return problemState(done.error);
+  revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
+  return { ok: decision === "approve" ? "Approved." : "Sent back." };
+}

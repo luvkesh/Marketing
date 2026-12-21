@@ -164,6 +164,8 @@ locals {
     { name = "MOS_ADMIN_CLIENT_IDS", value = jsonencode(var.admin_oidc_client_id != "" ? [var.admin_oidc_client_id] : []) },
     { name = "MOS_PLATFORM_ADMIN_SUBJECTS", value = jsonencode(var.platform_admin_subjects) },
     { name = "MOS_STEP_UP_PROVIDER_REQUIRES_MFA", value = tostring(var.step_up_provider_requires_mfa) },
+    # Two-step sign-in card (mos.iam.two_step): shown once a WorkOS API key is given.
+    { name = "MOS_TWO_STEP_PROVIDER", value = local.two_step ? "workos" : "none" },
     { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
     { name = "MOS_GUIDE_VIDEOS_BUCKET", value = aws_s3_bucket.guide_videos.bucket },
     { name = "MOS_S3_REGION", value = var.region },
@@ -262,7 +264,9 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat(local.app_secrets, [
       { name = "MOS_PLATFORM_DATABASE_URL", valueFrom = local.secret["platform-database-url"] },
       { name = "MOS_SIGN_IN_SUBJECT_KEY", valueFrom = local.secret["sign-in-subject-key"] },
-    ])
+      ], local.two_step ? [
+      { name = "MOS_WORKOS_API_KEY", valueFrom = lookup(local.secret, "workos-api-key", "") },
+    ] : [])
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval    = 30

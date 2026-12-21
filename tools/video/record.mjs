@@ -59,7 +59,47 @@ async function box(loc) {
   const after = await loc.page().evaluate(() => [scrollX, scrollY]);
   const b = await loc.boundingBox();
   if (!b) throw new Error("the target has no box on screen");
-  return { rect: [b.x, b.y, b.width, b.height], scrolled: before[0] !== after[0] || before[1] !== after[1] };
+  // What the viewer needs to see with the target: the target, its label, and the heading of
+  // the small section it sits in. A zoom frames all of it, so it never cuts the words that
+  // say what the target is (owner, 2026-12-21: zooms "at the centre" cut the main labels).
+  const frame = await loc.evaluate((el, [vw, vh]) => {
+    const rects = [el.getBoundingClientRect()];
+    const labels = el.labels ? [...el.labels] : [];
+    for (const id of (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean)) {
+      const l = document.getElementById(id);
+      if (l) labels.push(l);
+    }
+    for (const l of labels) rects.push(l.getBoundingClientRect());
+    // The card the target sits in, when it is small enough to show whole: a zoom on a line
+    // of text shows the card around it, edges and all, not a slice of the page.
+    for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+      const r = up.getBoundingClientRect();
+      if (r.width > vw * 0.8 || r.height > vh * 0.6) break;
+      const css = getComputedStyle(up);
+      const boxed = parseFloat(css.borderTopLeftRadius) > 0 && (css.boxShadow !== "none" || css.backgroundColor !== "rgba(0, 0, 0, 0)" || css.backgroundImage !== "none");
+      if (boxed) {
+        rects.push(r);
+        break;
+      }
+    }
+    const section = el.parentElement?.closest("fieldset, section, article, form, dialog, [role=region], [role=dialog], li, .mos-card, .mos-tile");
+    if (section) {
+      const s = section.getBoundingClientRect();
+      const head = section.querySelector("legend, h1, h2, h3, h4, [role=heading]");
+      if (head && s.height < vh * 0.7 && s.width < vw * 0.9) rects.push(head.getBoundingClientRect());
+    }
+    const seen = rects.filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw);
+    const x1 = Math.max(0, Math.min(...seen.map((r) => r.left)));
+    const y1 = Math.max(0, Math.min(...seen.map((r) => r.top)));
+    const x2 = Math.min(vw, Math.max(...seen.map((r) => r.right)));
+    const y2 = Math.min(vh, Math.max(...seen.map((r) => r.bottom)));
+    return [x1, y1, x2 - x1, y2 - y1];
+  }, [VIEWPORT.width, VIEWPORT.height]);
+  return {
+    rect: [b.x, b.y, b.width, b.height],
+    frame,
+    scrolled: before[0] !== after[0] || before[1] !== after[1],
+  };
 }
 
 /** Dates in typed text, in India time, so a rebuild months later still types sensible days:
@@ -72,6 +112,41 @@ export function expandDates(text, now = new Date()) {
     .replace(/\{date:([+-]\d+)\}/g, (_, n) => fmt(new Date(today.getTime() + Number(n) * 86_400_000)))
     .replace(/\{month-start\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))))
     .replace(/\{month-end\}/g, () => fmt(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0))));
+}
+
+/** The newest code the app sent to a phone number in a local or CI run: the app writes
+ * "<number> <code>" lines to MOS_SECOND_STEP_LOCAL_CODE_FILE (stack.sh sets it). */
+export function codeFor(
+  number,
+  file = process.env.MOS_SECOND_STEP_LOCAL_CODE_FILE ?? path.join(HERE, "work/logs/second-step-codes.txt"),
+) {
+  let lines = [];
+  try {
+    lines = readFileSync(file, "utf8").split("\n");
+  } catch {
+    return null;
+  }
+  for (const line of lines.reverse()) {
+    const [n, code] = line.trim().split(/\s+/);
+    if (n === number && code) return code;
+  }
+  return null;
+}
+
+/** Typed text with its placeholders filled: dates, and {code:+919876543210} (the code just
+ * sent to that number, waited for up to 5 s). */
+async function expandText(text) {
+  let out = expandDates(text);
+  for (const m of [...out.matchAll(/\{code:(\+?\d+)\}/g)]) {
+    let code = null;
+    for (let i = 0; i < 25 && !code; i++) {
+      code = codeFor(m[1]);
+      if (!code) await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!code) throw new Error(`no code was sent to ${m[1]} within 5 s`);
+    out = out.replace(m[0], code);
+  }
+  return out;
 }
 
 function route(base, r) {
@@ -166,6 +241,7 @@ async function main() {
     if (t && step.do !== "wait") {
       const b = await box(t);
       ev.box = b.rect;
+      ev.frame = b.frame;
       if (b.scrolled && record) ev.before = await shoot(page);
     }
     switch (step.do) {
@@ -187,7 +263,7 @@ async function main() {
         break;
       case "type": {
         await t.click();
-        const text = expandDates(step.text);
+        const text = ev.text ?? (await expandText(step.text));
         // Date and time fields take keys in the browser locale's order (DD/MM/YYYY in
         // en-IN), so typing ISO dates garbles them: fill those whole.
         const picker = await t.evaluate(
@@ -280,7 +356,7 @@ async function main() {
         const events = [];
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null };
-          if (step.do === "type") ev.text = expandDates(step.text);
+          if (step.do === "type") ev.text = await expandText(step.text);
           await perform(page, step, ev, true);
           learnBase(page);
           if (!["ring", "zoom", "wait", "py"].includes(step.do)) ev.after = await shoot(page);

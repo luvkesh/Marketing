@@ -738,7 +738,9 @@ class SimulatedMetaAds(_SimulatedAds):
         objectives=tuple(sorted(META_OBJECTIVES)),
         day_most=(5, 4),
         spend_cap=True,
-        audience_fields=frozenset({"locations", "ages", "genders", "languages", "interests"}),
+        audience_fields=frozenset(
+            {"locations", "local_places", "ages", "genders", "languages", "interests"}
+        ),
         ad_group_objectives=frozenset(meta.AD_SET_GOALS),
         ad_objectives=frozenset(meta.AD_SET_GOALS),
     )
@@ -855,8 +857,19 @@ class SimulatedMetaAds(_SimulatedAds):
             )
         return a.locales
 
+    @staticmethod
+    def _keys(audience: ads.Audience) -> dict[str, str]:
+        """Targeting Search (``type=adgeolocation``) as the twin answers it: its own keys
+        for states and cities, found by name, never Meta's."""
+        return {
+            code: str(200_000 + int(hashlib.sha256(code.casefold().encode()).hexdigest()[:6], 16))
+            for code in audience.locations
+            if "-" in code
+        }
+
     def _groups_read(self, a: _AdAccount, c: _Campaign) -> tuple[AdGroupRead, ...]:
         sets, listed = [], []
+        keys: dict[str, str] = {}
         status = {"active": "ACTIVE", "paused": "PAUSED", "removed": "DELETED"}
         goal = meta.AD_SET_GOALS.get(c.objective, "LINK_CLICKS")
         for g in c.groups:
@@ -866,7 +879,9 @@ class SimulatedMetaAds(_SimulatedAds):
                     "name": g.name,
                     "campaign_id": c.ref,
                     "status": status[g.status],
-                    "targeting": meta.targeting(g.audience, self._locales(a, g.audience)),
+                    "targeting": meta.targeting(
+                        g.audience, self._locales(a, g.audience), self._keys(g.audience)
+                    ),
                     "billing_event": meta.BILLING_EVENT,
                     "optimization_goal": goal,
                     "bid_strategy": meta.BID_STRATEGY,
@@ -895,8 +910,12 @@ class SimulatedMetaAds(_SimulatedAds):
                         },
                     }
                 )
+            keys |= self._keys(g.audience)
         return meta.ad_sets(
-            _dump({"data": sets, "paging": {}}), _dump({"data": listed, "paging": {}}), a.locales
+            _dump({"data": sets, "paging": {}}),
+            _dump({"data": listed, "paging": {}}),
+            a.locales,
+            keys,
         )
 
 
@@ -909,7 +928,7 @@ class SimulatedGoogleAds(_SimulatedAds):
         objectives=("SEARCH", *sorted(GOOGLE_TYPES - {"SEARCH"})),
         day_most=(2, 1),
         month_most=(152, 5),
-        audience_fields=frozenset({"locations", "ages", "genders"}),
+        audience_fields=frozenset({"locations", "local_places", "ages", "genders"}),
         age_steps=google.AGE_STEPS,
         ad_group_objectives=frozenset({"SEARCH"}),
     )
@@ -1044,14 +1063,18 @@ class SimulatedGoogleAds(_SimulatedAds):
         return google.mutated(raw)[0]
 
     @staticmethod
-    def _constant(country: str) -> str:
-        """GeoTargetConstantService as the twin answers it: its own ids, not Google's."""
-        return f"geoTargetConstants/{90_000 + (ord(country[0]) - 65) * 26 + ord(country[1]) - 65}"
+    def _constant(place: str) -> str:
+        """GeoTargetConstantService as the twin answers it: its own ids, not Google's
+        (a country by its code, a state or city as if suggested by its name)."""
+        if len(place) == 2:
+            return f"geoTargetConstants/{90_000 + (ord(place[0]) - 65) * 26 + ord(place[1]) - 65}"
+        digest = int(hashlib.sha256(place.casefold().encode()).hexdigest()[:6], 16)
+        return f"geoTargetConstants/{3_000_000 + digest}"
 
     def _groups_read(self, a: _AdAccount, c: _Campaign) -> tuple[AdGroupRead, ...]:
         status = {"active": "ENABLED", "paused": "PAUSED", "removed": "REMOVED"}
         groups, criteria, located = [], [], []
-        countries: dict[str, str] = {}
+        places: dict[str, str] = {}
         for g in c.groups:
             groups.append(
                 {
@@ -1099,12 +1122,12 @@ class SimulatedGoogleAds(_SimulatedAds):
                 }
                 for x in aud.locations
             ]
-            countries |= {self._constant(x): x for x in aud.locations}
+            places |= {self._constant(x): x for x in aud.locations}
 
         def stream(results: list[dict[str, Any]]) -> bytes:
             return _dump([{"results": results, "fieldMask": "ad_group.id", "requestId": "sim"}])
 
-        return google.ad_groups(stream(groups), stream(criteria), stream(located), countries)
+        return google.ad_groups(stream(groups), stream(criteria), stream(located), places)
 
 
 def _major(minor: int, currency: str) -> str:

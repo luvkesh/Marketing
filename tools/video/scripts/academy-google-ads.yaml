@@ -10,7 +10,7 @@ summary:
 languages: [en, hi]
 fixture: demo-business
 music: calm
-icon: search
+icon: "brand:google_ads"
 
 chapters:
   - id: intent

@@ -28,6 +28,8 @@ bearer = HTTPBearer(auto_error=False)
 class Principal:
     user_id: UUID
     email: str
+    # The sign-in provider's id for the person (the token's ``sub``).
+    subject: str = ""
     authentication: step_up.Authentication = step_up.UNKNOWN
 
 
@@ -77,7 +79,12 @@ async def get_principal(
     )
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
-    return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)
+    return Principal(
+        user_id=user.id,
+        email=user.email,
+        subject=claims.subject,
+        authentication=claims.authentication,
+    )
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]

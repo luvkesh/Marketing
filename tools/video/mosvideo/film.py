@@ -102,12 +102,35 @@ def _to_screen(p: tuple[float, float], rect: tuple[float, float, float, float]) 
 
 
 def _zoom_rect(box: list[float], scale: float) -> tuple[float, float, float, float]:
+    # Never zoom so far that the target itself is cut: its whole box, with a margin, stays on
+    # screen (owner, 2026-12-21, of a zoomed form: "The screen is not displaying the content").
+    margin = 48
+    scale = max(1.0, min(scale, VW / (box[2] + 2 * margin), VH / (box[3] + 2 * margin)))
     w, h = VW / scale, VH / scale
     cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
     x = min(max(0.0, cx - w / 2), VW - w)
     y = min(max(0.0, cy - h / 2), VH - h)
     return (x, y, w, h)
 
+
+def _union(a: list[float], b: list[float]) -> list[float]:
+    x1, y1 = min(a[0], b[0]), min(a[1], b[1])
+    x2, y2 = max(a[0] + a[2], b[0] + b[2]), max(a[1] + a[3], b[1] + b[3])
+    return [x1, y1, x2 - x1, y2 - y1]
+
+
+def _inside(box: list[float], rect: tuple[float, float, float, float], slack: float = -24) -> bool:
+    """Whether box is wholly in rect; a negative slack asks for that much room around it."""
+    x, y, w, h = rect
+    return (
+        box[0] >= x - slack
+        and box[1] >= y - slack
+        and box[0] + box[2] <= x + w + slack
+        and box[1] + box[3] <= y + h + slack
+    )
+
+
+CAMERA_MOVE = 0.95  # how long the camera takes to move
 
 # How long the chapter pill shows at the start of a chapter, before the caption comes in.
 CHAPTER_SHOWN = 4.1
@@ -120,7 +143,10 @@ class AppScene:
         self.sp, self.dir, self.dsf = sp, rec_dir, dsf
         rec = sp.rec or {}
         self.pictures: list[tuple[float, str]] = [(sp.start - 1, rec.get("start", ""))]
-        self.cameras: list[tuple[float, tuple[float, float, float, float]]] = [(sp.start - 1, FULL)]
+        # When the camera starts to move, where to, and how long it takes (0 is a cut).
+        self.cameras: list[tuple[float, tuple[float, float, float, float], float]] = [
+            (sp.start - 1, FULL, 0.0)
+        ]
         self.moves: list[tuple[float, float, tuple[float, float]]] = []  # t0, t1, to
         self.ripples: list[tuple[float, tuple[float, float]]] = []
         self.rings: list[tuple[float, list[float]]] = []
@@ -162,12 +188,62 @@ class AppScene:
                 self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
-            if ev["do"] == "zoom":
-                scale = ev.get("scale") or 1.6
-                rect = FULL if scale <= 1 or not box else _zoom_rect(box, scale)
-                self.cameras.append((t, rect))
         self.pictures.sort(key=lambda p: p[0])
         self.has_pointer = bool(self.moves)
+        self._follow()
+
+    def _move_camera(self, t: float, rect: tuple[float, float, float, float], cut: bool = False) -> None:
+        last_t, last, took = self.cameras[-1]
+        if rect == last:
+            return
+        self.cameras.append((max(t, last_t + took), rect, 0.0 if cut else CAMERA_MOVE))
+
+    def _follow(self) -> None:
+        """The camera: a zoom frames its target with its label and heading, and while zoomed
+        in, the camera keeps every later step's target (and its label) in view. A scroll or
+        another page brings the whole window back first, since the zoom was framed on the page
+        as it was. The owner, 2026-12-21: zooms cut the main labels, and "the user cannot
+        fully see what's being spoken about"."""
+        zoomed: tuple[list[float], float] | None = None  # the frame zoomed on, and the scale
+        for cue in self.sp.events:
+            ev, t = cue.ev, cue.t
+            frame = ev.get("frame") or ev.get("box")
+            if ev.get("before") and zoomed:
+                # The page scrolled before this step: show the whole window as it scrolls.
+                self._move_camera(t - POINTER_MOVE - 0.35 - CAMERA_MOVE, FULL)
+                zoomed = None
+            if ev["do"] == "zoom":
+                scale = ev.get("scale") or 1.6
+                if scale <= 1 or not frame:
+                    self._move_camera(t, FULL)
+                    zoomed = None
+                else:
+                    self._move_camera(t, _zoom_rect(frame, scale))
+                    zoomed = (frame, scale)
+            elif zoomed and frame and not _inside(frame, self.cameras[-1][1]):
+                both = _union(zoomed[0], frame)
+                self._move_camera(t - POINTER_MOVE - CAMERA_MOVE, _zoom_rect(both, zoomed[1]))
+                zoomed = (both, zoomed[1])
+            if ev.get("navigated") and zoomed:
+                # Another page: it shows whole from its first picture.
+                shown = cue.t + (typing_time(ev.get("text", "")) if ev["do"] == "type" else 0.12)
+                self._move_camera(shown, FULL, cut=True)
+                zoomed = None
+
+    def framing_problems(self) -> list[str]:
+        """Steps whose target (with its label) is not wholly on screen when it happens."""
+        problems = []
+        for cue in self.sp.events:
+            ev = cue.ev
+            frame = ev.get("frame") or ev.get("box")
+            if not frame or (ev["do"] not in POINTER and ev["do"] not in ("ring", "zoom")):
+                continue
+            at = cue.t + (CAMERA_MOVE if ev["do"] == "zoom" else 0.0)
+            if not _inside(frame, self.camera(at), slack=2):
+                problems.append(
+                    f"{self.sp.scene.id}: step {ev.get('step')} ({ev['do']}) is cut off by the camera"
+                )
+        return problems
 
     def caption_room(self, t: float) -> float:
         """1, or less while a step works near the bottom of the screen, where the caption sits."""
@@ -176,7 +252,7 @@ class AppScene:
         if self.leave is not None and t > self.leave - 0.3:
             room = 1 - ease((t - self.leave + 0.3) / 0.3)
         for cue in self.sp.events:
-            box = cue.ev.get("box")
+            box = cue.ev.get("frame") or cue.ev.get("box")
             if not box:
                 continue
             _, bottom = _to_screen((box[0], box[1] + box[3]), rect)
@@ -186,11 +262,11 @@ class AppScene:
 
     def camera(self, t: float) -> tuple[float, float, float, float]:
         cur = self.cameras[0][1]
-        for i, (tc, rect) in enumerate(self.cameras[1:], start=1):
+        for i, (tc, rect, took) in enumerate(self.cameras[1:], start=1):
             if t < tc:
                 break
-            prev = self.cameras[i - 1][1]
-            k = ease((t - tc) / 0.95)
+            prev = cur if i == 1 else self.cameras[i - 1][1]
+            k = ease((t - tc) / took) if took else 1.0
             cur = lerp(prev, rect, k) if k < 1 else rect
         return cur
 

@@ -1,9 +1,11 @@
 """The campaign tree (backlog 3.4.1). Reading needs ``knowledge.read``; creating, editing and
 moving a campaign need ``planning.write``. The rules (tree, dates, links, status moves) are
 in ``mos.planning.campaigns``. Repeating a campaign on new dates, with its posts planned again
-(``mos.planning.repeat``), needs ``planning.write`` and sends nothing."""
+(``mos.planning.repeat``), needs ``planning.write`` and sends nothing. So does the campaign
+creator (``mos.planning.series``): a campaign of post series, every post planned on the
+Calendar, with a preview that plans nothing."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -15,7 +17,8 @@ from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.planning import campaigns as svc
 from mos.planning import repeat as repeats
-from mos.planning.models import Campaign
+from mos.planning import series as series_svc
+from mos.planning.models import CalendarEntry, Campaign, PostSeries
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["campaigns"])
@@ -206,3 +209,300 @@ async def repeat_campaign(
             posts_planned=made.posts_planned,
             left_out=made.left_out,
         )
+
+
+# The campaign creator: post series (``mos.planning.series``).
+Story = Literal["theme", "build_up", "explainer", "before_events"]
+ScheduleKind = Literal["daily", "weekly", "every_n_days", "dates", "events"]
+MAX = series_svc.MAX_POSTS
+
+
+class PostSeriesEventIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=120, examples=["Mumbai Indians vs Chennai"])
+    starts_at: datetime = Field(description="Wall-clock start in the brand's time zone.")
+
+
+class PostSeriesScheduleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: ScheduleKind
+    start_date: date | None = Field(
+        default=None,
+        description="Repeating schedules: the first day. Left out: the day after the series "
+        "before it ends (or today).",
+    )
+    end_date: date | None = Field(default=None, description="Included.")
+    count: int | None = Field(default=None, ge=1, le=MAX, description="How many posts.")
+    weekdays: list[Annotated[int, Field(ge=0, le=6)]] = Field(
+        default_factory=list, max_length=7, description="weekly: 0 = Monday … 6 = Sunday."
+    )
+    every: int = Field(
+        default=1, ge=1, le=60, description="weekly: every N weeks. every_n_days: every N days."
+    )
+    dates: list[date] = Field(default_factory=list, max_length=MAX)
+    events: list[PostSeriesEventIn] = Field(default_factory=list, max_length=MAX)
+    post_time: time = Field(default=time(11, 0), description="Time of day of each post.")
+    lead_hours: int = Field(
+        default=3, ge=0, le=series_svc.MAX_LEAD_HOURS, description="events: hours before each."
+    )
+
+
+class PostSeriesPartIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(default="", max_length=200, description="Left empty: Part 1, Part 2 …")
+    story: Story
+    theme: str = Field(min_length=1, max_length=200, examples=["Foodie Friday"])
+    notes: str | None = Field(default=None, max_length=2000)
+    ideas: list[Annotated[str, Field(max_length=200)]] = Field(
+        default_factory=list,
+        max_length=MAX,
+        description="An idea for post 1, 2 …; empty ones follow the story.",
+    )
+    schedule: PostSeriesScheduleIn
+    channel: str = Field(min_length=1, max_length=30)
+    format: str = Field(min_length=1, max_length=30)
+
+
+class CampaignSeriesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=200)
+    campaign_type: CampaignType = "other"
+    description: str | None = Field(default=None, max_length=5000)
+    objective_id: UUID = Field(description="The goal every post serves.")
+    kpi_key: KpiKey = Field(description="The number that judges every post.")
+    parts: list[PostSeriesPartIn] = Field(min_length=1, max_length=series_svc.MAX_PARTS)
+
+
+class PostSeriesFollowUpIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    part: PostSeriesPartIn
+    objective_id: UUID | None = Field(default=None, description="Left out: the campaign's.")
+    kpi_key: KpiKey | None = Field(default=None, description="Left out: the campaign's.")
+
+
+class PostSeriesPostPreviewOut(BaseModel):
+    number: int
+    planned_local: datetime = Field(description="Wall-clock time in the brand's time zone.")
+    topic: str
+    brief: str
+    event: str | None
+
+
+class PostSeriesPartPreviewOut(BaseModel):
+    name: str
+    story: Story
+    posts: list[PostSeriesPostPreviewOut]
+    left_out: list[str]
+
+
+class PostSeriesPreviewOut(BaseModel):
+    timezone: str
+    parts: list[PostSeriesPartPreviewOut]
+    post_count: int
+
+
+class PostSeriesPostOut(BaseModel):
+    id: UUID
+    number: int
+    topic: str
+    planned_at: datetime
+    timezone: str
+    status: str
+    version: int
+
+
+class PostSeriesOut(BaseModel):
+    id: UUID
+    part: int
+    name: str
+    story: Story
+    theme: str
+    notes: str | None
+    schedule_kind: ScheduleKind
+    schedule: dict[str, Any]
+    channel: str
+    format: str
+    objective_id: UUID
+    kpi_key: str
+    post_count: int
+    data_realm: str
+    created_at: datetime
+    posts: list[PostSeriesPostOut]
+
+
+class CampaignSeriesOut(BaseModel):
+    campaign: CampaignOut
+    series: list[PostSeriesOut]
+    posts_planned: int
+    left_out: list[str] = Field(description="Posts that could not be planned, each with why.")
+
+
+def _part(body: PostSeriesPartIn) -> series_svc.Part:
+    s = body.schedule
+    return series_svc.Part(
+        name=body.name,
+        story=body.story,
+        theme=body.theme.strip(),
+        notes=body.notes,
+        ideas=body.ideas,
+        channel=body.channel,
+        format=body.format,
+        schedule=series_svc.Schedule(
+            kind=s.kind,
+            start_date=s.start_date,
+            end_date=s.end_date,
+            count=s.count,
+            weekdays=s.weekdays,
+            every=s.every,
+            dates=s.dates,
+            events=[
+                series_svc.Event(e.name.strip(), e.starts_at.replace(tzinfo=None)) for e in s.events
+            ],
+            post_time=s.post_time.replace(tzinfo=None),
+            lead_hours=s.lead_hours,
+        ),
+    )
+
+
+def _preview_out(brand: Brand, plans: list[series_svc.PartPlan]) -> PostSeriesPreviewOut:
+    return PostSeriesPreviewOut(
+        timezone=brand.timezone,
+        parts=[
+            PostSeriesPartPreviewOut(
+                name=p.part.name.strip() or f"Part {i}",
+                story=p.part.story,
+                posts=[
+                    PostSeriesPostPreviewOut(
+                        number=x.number,
+                        planned_local=x.planned_local,
+                        topic=x.topic,
+                        brief=x.brief,
+                        event=x.event,
+                    )
+                    for x in p.posts
+                ],
+                left_out=p.left_out,
+            )
+            for i, p in enumerate(plans, start=1)
+        ],
+        post_count=sum(len(p.posts) for p in plans),
+    )
+
+
+def _series_out(s: PostSeries, entries: list[CalendarEntry]) -> PostSeriesOut:
+    return PostSeriesOut.model_validate(
+        {
+            **{k: getattr(s, k) for k in PostSeriesOut.model_fields if k != "posts"},
+            "posts": [
+                PostSeriesPostOut(
+                    id=e.id,
+                    number=e.series_number or 0,
+                    topic=e.topic,
+                    planned_at=e.planned_at,
+                    timezone=e.timezone,
+                    status=e.status,
+                    version=e.version,
+                )
+                for e in entries
+            ],
+        }
+    )
+
+
+async def _made_out(session: Any, s: BrandScope, made: series_svc.Made) -> CampaignSeriesOut:
+    await session.refresh(made.campaign)
+    rows = await series_svc.of_campaign(session, s.brand_id, made.campaign.id)
+    new = {x.id for x in made.series}
+    return CampaignSeriesOut(
+        campaign=CampaignOut.model_validate(made.campaign),
+        series=[_series_out(x, entries) for x, entries in rows if x.id in new],
+        posts_planned=made.posts_planned,
+        left_out=made.left_out,
+    )
+
+
+async def _brand_of(session: Any, brand_id: UUID) -> Brand:
+    brand: Brand | None = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return brand
+
+
+@router.post("/campaign-series/preview", response_model=PostSeriesPreviewOut)
+async def preview_campaign_series(
+    body: CampaignSeriesIn, s: Write, maker: Maker
+) -> PostSeriesPreviewOut:
+    """The days, topics and notes the campaign's posts would get. Plans nothing."""
+    async with tenant_session(s.ctx, maker) as session:
+        brand = await _brand_of(session, s.brand_id)
+        plans = await series_svc.preview(
+            session, s.brand_id, [_part(p) for p in body.parts], now=datetime.now(UTC)
+        )
+        return _preview_out(brand, plans)
+
+
+@router.post("/campaign-series", response_model=CampaignSeriesOut, status_code=201)
+async def create_campaign_series(
+    body: CampaignSeriesIn, s: Write, maker: Maker
+) -> CampaignSeriesOut:
+    """A new planned campaign of post series, every post a planned calendar entry with notes
+    for the AI writer. Nothing is written, published or sent."""
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_of(session, s.brand_id)
+        made = await series_svc.create(
+            session,
+            s.ctx,
+            s.brand_id,
+            name=body.name,
+            campaign_type=body.campaign_type,
+            description=body.description,
+            objective_id=body.objective_id,
+            kpi_key=body.kpi_key,
+            parts=[_part(p) for p in body.parts],
+            now=datetime.now(UTC),
+        )
+        return await _made_out(session, s, made)
+
+
+@router.get("/campaigns/{campaign_id}/series", response_model=list[PostSeriesOut])
+async def list_campaign_series(campaign_id: UUID, s: Read, maker: Maker) -> list[PostSeriesOut]:
+    """The campaign's series in order, each with its posts in order."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await series_svc.of_campaign(session, s.brand_id, campaign_id)
+        return [_series_out(x, entries) for x, entries in rows]
+
+
+@router.post("/campaigns/{campaign_id}/series/preview", response_model=PostSeriesPreviewOut)
+async def preview_follow_up(
+    campaign_id: UUID, body: PostSeriesFollowUpIn, s: Write, maker: Maker
+) -> PostSeriesPreviewOut:
+    async with tenant_session(s.ctx, maker) as session:
+        brand = await _brand_of(session, s.brand_id)
+        await svc.get(session, s.brand_id, campaign_id)
+        plans = await series_svc.preview(
+            session,
+            s.brand_id,
+            [_part(body.part)],
+            now=datetime.now(UTC),
+            campaign_id=campaign_id,
+        )
+        return _preview_out(brand, plans)
+
+
+@router.post("/campaigns/{campaign_id}/series", response_model=CampaignSeriesOut, status_code=201)
+async def add_follow_up(
+    campaign_id: UUID, body: PostSeriesFollowUpIn, s: Write, maker: Maker
+) -> CampaignSeriesOut:
+    """A further series on the campaign, by default from the day after its last series."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await series_svc.add(
+            session,
+            s.ctx,
+            s.brand_id,
+            campaign_id,
+            _part(body.part),
+            objective_id=body.objective_id,
+            kpi_key=body.kpi_key,
+            now=datetime.now(UTC),
+        )
+        return await _made_out(session, s, made)

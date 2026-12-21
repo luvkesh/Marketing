@@ -1,0 +1,159 @@
+format: 1
+id: academy-hooks-and-formats
+kind: academy
+title:
+  en: Hooks, formats and the first three seconds
+  hi: "हुक, फ़ॉर्मैट और पहले तीन सेकंड"
+summary:
+  en: Why the opening line decides everything, and which format suits which message.
+  hi: "शुरुआती लाइन ही सब कुछ क्यों तय करती है, और कौन सा फ़ॉर्मैट किस बात के लिए सही है।"
+languages: [en, hi]
+fixture: demo-business
+music: upbeat
+narrator: aoede
+icon: magnet
+
+chapters:
+  - id: why-hooks
+    title: { en: "Why the opening matters", hi: "शुरुआत क्यों ज़रूरी है" }
+    scenes:
+      - id: the-scroll
+        type: card
+        card:
+          title: { en: "The first three seconds", hi: "पहले तीन सेकंड" }
+          points:
+            - { en: "People scroll fast", hi: "लोग तेज़ी से स्क्रॉल करते हैं" }
+            - { en: "The opening decides if they stop", hi: "शुरुआत तय करती है कि वे रुकेंगे या नहीं" }
+            - { en: "A great post after a weak start is lost", hi: "कमज़ोर शुरुआत के बाद अच्छी पोस्ट भी खो जाती है" }
+          icon: hourglass
+        say:
+          - en: Think about how you scroll through your own feed. You decide in a moment whether to stop or keep going.
+            hi: सोचिए आप अपनी फ़ीड कैसे स्क्रॉल करते हैं। एक पल में तय कर लेते हैं कि रुकना है या आगे बढ़ना है।
+          - en: Your customers do the same. So the first line, or the first three seconds of a video, decide whether the rest is seen at all.
+            hi: आपके ग्राहक भी यही करते हैं। इसलिए पहली लाइन, या वीडियो के पहले तीन सेकंड, तय करते हैं कि बाकी हिस्सा देखा भी जाएगा या नहीं।
+          - en: So let's make those first seconds count.
+            hi: तो चलिए, उन पहले पलों का पूरा फ़ायदा उठाते हैं।
+      - id: what-a-hook-is
+        type: card
+        card:
+          title: { en: "What a hook is", hi: "हुक क्या है" }
+          points:
+            - { en: "The opening line or picture", hi: "शुरुआती लाइन या तस्वीर", line: 0 }
+            - { en: "It promises something worth staying for", hi: "यह रुकने लायक कुछ देने का वादा करता है", line: 0 }
+            - { en: "The post must keep that promise", hi: "पोस्ट को वह वादा निभाना होता है", line: 1 }
+          icon: magnet
+        say:
+          - en: That opening is called the hook. It's a promise that something useful, surprising or familiar is coming.
+            hi: इसी शुरुआत को हुक कहते हैं। यह एक वादा है कि आगे कुछ काम का, हैरान करने वाला या अपना-सा आने वाला है।
+          - en: And the rest of the post has to keep that promise. A hook that tricks people only teaches them to skip you.
+            hi: और बाकी पोस्ट को वह वादा निभाना होता है। जो हुक लोगों को धोखा देता है, वह उन्हें बस आपको छोड़ देना सिखाता है।
+
+  - id: hooks-that-work
+    title: { en: "Hooks that work", hi: "काम करने वाले हुक" }
+    scenes:
+      - id: hook-patterns
+        type: card
+        card:
+          title: { en: "Five openings to try", hi: "आज़माने के लिए पाँच शुरुआतें" }
+          points:
+            - { en: "A question: \"Planning Goa in May?\"", hi: "एक सवाल: \"मई में गोवा जाने का प्लान?\"", line: 0 }
+            - { en: "A mistake: \"Don't book before this\"", hi: "एक गलती: \"यह देखे बिना बुक न करें\"", line: 1 }
+            - { en: "A number: \"3 beaches without crowds\"", hi: "एक गिनती: \"बिना भीड़ वाले 3 बीच\"", line: 1 }
+            - { en: "A before and after", hi: "पहले और बाद की तस्वीर", line: 1 }
+            - { en: "A real customer's words", hi: "किसी असली ग्राहक के शब्द", line: 1 }
+          icon: sparkles
+        say:
+          - en: A few openings work again and again. Ask the question your customer is already asking, like, planning Goa in May?
+            hi: कुछ शुरुआतें बार-बार काम करती हैं। वही सवाल पूछिए जो आपका ग्राहक पहले से पूछ रहा है, जैसे, मई में गोवा जाने का प्लान है?
+          - en: Or name a mistake to avoid, promise a short list, show a before and after, or open with a real customer's words.
+            hi: या कोई गलती बताइए जिससे बचना है, एक छोटी सूची का वादा कीजिए, पहले और बाद की तस्वीर दिखाइए, या किसी असली ग्राहक के शब्दों से शुरू कीजिए।
+          - en: Each one makes a person think, that's me, or, I need to know this.
+            hi: हर शुरुआत इंसान को सोचने पर मजबूर करती है, यह तो मेरी बात है, या, यह मुझे जानना है।
+      - id: hook-tips
+        type: card
+        card:
+          title: { en: "Make it stop the thumb", hi: "अंगूठे को रोकिए" }
+          points:
+            - { en: "Lead with the most interesting part", hi: "सबसे दिलचस्प बात सबसे पहले", line: 0 }
+            - { en: "Speak to one kind of person", hi: "एक तरह के व्यक्ति से बात करें", line: 0 }
+            - { en: "Put words on screen in videos", hi: "वीडियो में स्क्रीन पर शब्द लिखें", line: 1 }
+            - { en: "Skip the logo intro", hi: "लोगो वाली शुरुआत छोड़ दें", line: 1 }
+          icon: flame
+        say:
+          - en: Put the most interesting part first, not your logo or a long hello. Talk to one kind of person, so they feel it's for them.
+            hi: सबसे दिलचस्प बात पहले रखिए, अपना लोगो या लंबा नमस्ते नहीं। एक तरह के व्यक्ति से बात कीजिए, ताकि उसे लगे कि यह उसी के लिए है।
+          - en: In videos, put the words on screen too. Many people watch with the sound off.
+            hi: वीडियो में शब्द स्क्रीन पर भी लिखिए। बहुत से लोग बिना आवाज़ के देखते हैं।
+          - en: And keep the first line short and clear, so it can be read at a glance.
+            say_as: { read: past }
+            hi: और पहली लाइन छोटी और साफ़ रखिए, ताकि एक नज़र में पढ़ी जा सके।
+
+  - id: pick-a-format
+    title: { en: "Pick the right format", hi: "सही फ़ॉर्मैट चुनें" }
+    scenes:
+      - id: formats
+        type: card
+        card:
+          title: { en: "Which format for which message", hi: "कौन सा फ़ॉर्मैट किस बात के लिए" }
+          points:
+            - { en: "Short video: a feeling, a place", hi: "छोटा वीडियो: एक एहसास, एक जगह", line: 0 }
+            - { en: "Carousel: steps, tips, a list", hi: "कैरोसेल: स्टेप, टिप्स, एक सूची", line: 1 }
+            - { en: "Single photo: one strong moment", hi: "एक फ़ोटो: एक दमदार पल", line: 1 }
+            - { en: "Stories: today, behind the scenes", hi: "स्टोरीज़: आज की बात, पर्दे के पीछे", line: 1 }
+            - { en: "Text post: an opinion, a lesson", hi: "टेक्स्ट पोस्ट: एक राय, एक सीख", line: 2 }
+          icon: images
+        say:
+          - en: Then match the format to the message. Short video shows a feeling or a place, like waves on a quiet beach.
+            hi: फिर बात के हिसाब से फ़ॉर्मैट चुनिए। छोटा वीडियो एक एहसास या जगह दिखाता है, जैसे किसी शांत बीच पर लहरें।
+          - en: A carousel of slides suits steps and tips, a single photo suits one strong moment, and stories suit what's happening today.
+            hi: स्लाइड वाला कैरोसेल स्टेप और टिप्स के लिए अच्छा है, एक फ़ोटो किसी एक दमदार पल के लिए, और स्टोरीज़ आज की बात के लिए।
+          - en: On LinkedIn and Facebook, a plain text post with a clear opinion can work well too.
+            hi: लिंक्डइन और फ़ेसबुक पर साफ़ राय वाली सादी टेक्स्ट पोस्ट भी अच्छा काम कर सकती है।
+      - id: one-idea-many-formats
+        type: card
+        card:
+          title: { en: "One idea, many formats", hi: "\"एक आइडिया, कई फ़ॉर्मैट\"" }
+          points:
+            - { en: "A tip list becomes a carousel", hi: "टिप्स की सूची एक कैरोसेल बनती है", line: 0 }
+            - { en: "The same tips become a short video", hi: "वही टिप्स एक छोटा वीडियो बनते हैं", line: 0 }
+            - { en: "A customer's words become a photo post", hi: "ग्राहक के शब्द एक फ़ोटो पोस्ट बनते हैं", line: 0 }
+          icon: clapperboard
+        say:
+          - en: One good idea can become several posts. A list of packing tips can be a carousel this week, and a short video next week.
+            hi: एक अच्छा आइडिया कई पोस्ट बन सकता है। पैकिंग टिप्स की सूची इस हफ़्ते कैरोसेल बन सकती है, और अगले हफ़्ते एक छोटा वीडियो।
+          - en: Each format reaches people in a slightly different way, so reuse your best ideas without feeling guilty.
+            hi: हर फ़ॉर्मैट लोगों तक थोड़े अलग तरीके से पहुँचता है, इसलिए अपने सबसे अच्छे आइडिया बेझिझक दोबारा इस्तेमाल कीजिए।
+      - id: mistakes-and-routine
+        type: card
+        card:
+          title: { en: "Mistakes and a weekly habit", hi: "गलतियाँ और हफ़्ते की आदत" }
+          points:
+            - { en: "Avoid: a hook the post can't keep", hi: "बचें: ऐसा हुक जो पोस्ट निभा न सके", line: 0 }
+            - { en: "Avoid: one format for everything", hi: "बचें: हर बात के लिए एक ही फ़ॉर्मैट", line: 0 }
+            - { en: "Write three hooks, pick the best", hi: "\"तीन हुक लिखें, सबसे अच्छा चुनें\"", line: 1 }
+            - { en: "Note which openings people stayed for", hi: "लिखें कि किन शुरुआतों पर लोग रुके", line: 1 }
+          icon: list-checks
+        say:
+          - en: The common mistakes? A hook the post can't keep, and the same format for every message.
+            hi: आम गलतियाँ क्या हैं? ऐसा हुक जो पोस्ट निभा न सके, और हर बात के लिए एक ही फ़ॉर्मैट।
+          - en: Here's a weekly habit. For each post, write three different openings and keep the best one. Then notice which openings people stayed for.
+            hi: हर हफ़्ते की एक आदत बनाइए। हर पोस्ट के लिए तीन अलग शुरुआतें लिखिए और सबसे अच्छी रखिए। फिर देखिए कि किन शुरुआतों पर लोग रुके।
+          - en: Over time, you'll learn the openings your own customers love.
+            hi: धीरे-धीरे आप जान जाएँगे कि आपके अपने ग्राहकों को कौन सी शुरुआतें पसंद हैं।
+
+  - id: put-it-to-work
+    title: { en: "Put it to work", hi: "इसे काम में लाएँ" }
+    scenes:
+      - id: try-studio
+        type: app
+        route: /studio
+        caption: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
+        say:
+          - en: In AutoGrow X, posts are made in the Studio, from a brief, to a main version, to a version for each channel.
+            hi: ऑटोग्रो एक्स में पोस्ट स्टूडियो में बनती हैं, ब्रीफ़ से मुख्य वर्ज़न तक, और फिर हर चैनल के लिए एक वर्ज़न।
+          - en: You start a brief from an entry on your calendar, and it takes the topic, goal, channel and format from that entry. Every version is checked!
+            hi: आप कैलेंडर की किसी एंट्री से ब्रीफ़ शुरू करते हैं, और वह विषय, लक्ष्य, चैनल और फ़ॉर्मैट उसी एंट्री से ले लेता है। हर वर्ज़न की जाँच होती है!
+        steps:
+          - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Start a brief }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1 }

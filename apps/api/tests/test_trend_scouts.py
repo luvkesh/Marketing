@@ -110,8 +110,8 @@ def test_items_fall_in_the_window_in_a_place_asked_about_once() -> None:
 def test_the_definition_reads_nothing_costs_a_report_and_the_eval_set_fits() -> None:
     definition = registry.registry().get(SCOUT, 1)
     assert definition is not None
-    # Draft until its live eval passes on main.
-    assert definition.status == "draft"
+    # Active since its live eval of 2026-12-21.
+    assert definition.status == "active"
     assert definition.tools_allowed == ()
     assert definition.actions_prohibited == ("*",)
     assert CREDIT_ACTION[SCOUT] == "report"

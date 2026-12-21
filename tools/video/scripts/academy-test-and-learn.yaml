@@ -1,0 +1,144 @@
+format: 1
+id: academy-test-and-learn
+kind: academy
+title:
+  en: Test, learn and do more of what works
+  hi: आज़माइए, सीखिए और जो चले उसे ज़्यादा कीजिए
+summary:
+  en: Change one thing at a time, give it long enough, and keep the winner.
+  hi: एक बार में एक ही चीज़ बदलिए, उसे पूरा समय दीजिए, और जीतने वाले को रखिए।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: bella
+icon: flask-conical
+
+chapters:
+  - id: why-test
+    title: { en: Guess less, hi: अंदाज़ा कम }
+    scenes:
+      - id: opinions
+        type: card
+        card:
+          title: { en: Let customers decide, hi: फ़ैसला ग्राहकों को करने दें }
+          points:
+            - { en: Everyone has a favourite headline, hi: हर किसी की पसंदीदा हेडलाइन होती है }
+            - { en: Only real visitors settle it, hi: असली विज़िटर ही इसे तय करते हैं }
+            - { en: Start with what you expect, hi: पहले लिखिए कि आप क्या उम्मीद करते हैं }
+          icon: flask-conical
+        say:
+          - en: Should your page say "Goa packages" or "Three nights in Goa, flights included"? Everyone in the office will have an opinion.
+            hi: आपके पेज पर "गोवा पैकेज" लिखा हो या "गोवा में तीन रातें, फ़्लाइट के साथ"? दफ़्तर में हर किसी की अपनी राय होगी।
+          - en: A test lets your customers decide instead. You show two versions to real visitors, and see which one brings more enquiries.
+            hi: टेस्ट से यह फ़ैसला आपके ग्राहक करते हैं। आप असली विज़िटर्स को दो रूप दिखाते हैं, और देखते हैं कि किससे ज़्यादा पूछताछ आती है।
+          - en: Before you start, write one sentence about what you expect, and why. For example, a headline that names the offer gets more enquiries.
+            hi: शुरू करने से पहले, एक वाक्य में लिखिए कि आप क्या उम्मीद करते हैं, और क्यों। जैसे, जो हेडलाइन ऑफ़र का नाम बताए, उससे ज़्यादा पूछताछ आएगी।
+
+  - id: one-thing
+    title: { en: One change at a time, hi: एक बार में एक बदलाव }
+    scenes:
+      - id: what-to-change
+        type: card
+        card:
+          title: { en: Good things to test, hi: टेस्ट करने लायक चीज़ें }
+          points:
+            - { en: The headline, hi: हेडलाइन, line: 0 }
+            - { en: The main photo, hi: मुख्य फ़ोटो, line: 1 }
+            - { en: How the price is shown, hi: दाम कैसे दिखाया गया है, line: 1 }
+            - { en: The words on the button, hi: बटन पर लिखे शब्द, line: 1 }
+          icon: list-checks
+        say:
+          - en: Change one thing at a time. If you change the headline, the photo and the price together, and the page does better, which one did it?
+            hi: एक बार में एक ही चीज़ बदलिए। अगर आप हेडलाइन, फ़ोटो और दाम एक साथ बदल दें, और पेज बेहतर चले, तो असर किसका था?
+          - en: Good first tests are the headline, the main photo, how the price is shown, or the words on the button.
+            hi: शुरुआत के लिए अच्छे टेस्ट हैं हेडलाइन, मुख्य फ़ोटो, दाम दिखाने का तरीका, या बटन पर लिखे शब्द।
+          - en: Pick the change you think matters most to a customer, not the one that's easiest to make.
+            hi: वह बदलाव चुनिए जो आपके हिसाब से ग्राहक के लिए सबसे ज़्यादा मायने रखता है, न कि वह जो करना सबसे आसान हो।
+
+      - id: beyond-pages
+        type: card
+        card:
+          title: { en: Not only web pages, hi: सिर्फ़ वेब पेज नहीं }
+          points:
+            - { en: Two subject lines for one email, hi: एक ईमेल के लिए दो सब्जेक्ट लाइन }
+            - { en: Two pictures for the same ad, hi: एक ही विज्ञापन के लिए दो तस्वीरें }
+            - { en: "Same audience, same dates", hi: "वही ऑडियंस, वही तारीखें" }
+          icon: mail
+        say:
+          - en: Testing is not only for web pages. You can try two subject lines on an email, or two pictures in the same ad.
+            say_as: { subject: noun }
+            hi: टेस्ट सिर्फ़ वेब पेज के लिए नहीं होते। आप एक ईमेल पर दो सब्जेक्ट लाइन आज़मा सकते हैं, या एक ही विज्ञापन में दो तस्वीरें।
+          - en: Many email and ad tools can split your audience for you, so each half sees one version.
+            hi: कई ईमेल और विज्ञापन टूल आपकी ऑडियंस को आपके लिए बाँट सकते हैं, ताकि हर आधे हिस्से को एक रूप दिखे।
+          - en: The rule stays the same. One change, the same kind of audience, and the same dates.
+            hi: नियम वही रहता है। एक बदलाव, एक जैसी ऑडियंस, और वही तारीखें।
+
+  - id: long-enough
+    title: { en: Give it long enough, hi: पूरा समय दीजिए }
+    scenes:
+      - id: patience
+        type: card
+        card:
+          title: { en: Before you call a winner, hi: विजेता घोषित करने से पहले }
+          points:
+            - { en: Decide the length before you start, hi: शुरू करने से पहले अवधि तय करें, line: 1 }
+            - { en: "Run whole weeks, weekends differ", hi: "पूरे हफ़्ते चलाएँ, वीकेंड अलग होते हैं", line: 1 }
+            - { en: Small changes need more visits, hi: छोटे बदलाव के लिए ज़्यादा विज़िट चाहिए, line: 2 }
+            - { en: Don't stop on a good first day, hi: पहले अच्छे दिन पर मत रुकिए, line: 2 }
+          icon: hourglass
+        say:
+          - en: The most common mistake is stopping too early. One version looks ahead after two days, and it's tempting to call it.
+            hi: सबसे आम गलती है जल्दी रुक जाना। दो दिन बाद एक रूप आगे दिखता है, और उसे विजेता मान लेने का मन करता है।
+          - en: Early leads often fade. So decide how long the test runs before it starts, and run whole weeks, because weekend visitors behave differently.
+            say_as: { leads: to-lead }
+            hi: शुरू की बढ़त अक्सर मिट जाती है। इसलिए टेस्ट शुरू होने से पहले तय कीजिए कि वह कितने दिन चलेगा, और पूरे हफ़्ते चलाइए, क्योंकि वीकेंड के विज़िटर अलग तरह से बर्ताव करते हैं।
+          - en: And remember, the smaller the difference you want to find, the more visits you need to be sure of it.
+            hi: और याद रखिए, आप जितना छोटा फ़र्क ढूँढना चाहते हैं, उस पर भरोसा करने के लिए उतनी ज़्यादा विज़िट चाहिए।
+      - id: outcomes
+        type: card
+        card:
+          title: { en: Three ways it can end, hi: नतीजे के तीन रूप }
+          points:
+            - { en: "A clear winner: keep it", hi: "साफ़ विजेता: उसे रखिए", line: 0 }
+            - { en: "No real difference: keep the simpler", hi: "कोई खास फ़र्क नहीं: आसान वाला रखिए", line: 1 }
+            - { en: "Too few visits: wait or test bolder", hi: "विज़िट कम: रुकिए या बड़ा बदलाव आज़माइए", line: 1 }
+          icon: target
+        say:
+          - en: When the time is up, a test usually ends one of three ways. One version clearly wins, and you keep it.
+            hi: समय पूरा होने पर, टेस्ट आमतौर पर तीन में से किसी एक तरह खत्म होता है। एक रूप साफ़ जीतता है, और आप उसे रख लेते हैं।
+          - en: Or there's no real difference, and you keep whichever is simpler. Or there weren't enough visits, and you wait longer or try a bolder change.
+            hi: या कोई खास फ़र्क नहीं होता, और आप जो आसान हो वही रखते हैं। या विज़िट काफ़ी नहीं थीं, और आप और इंतज़ार करते हैं या कोई बड़ा बदलाव आज़माते हैं।
+      - id: keep-winner
+        type: card
+        card:
+          title: { en: Then keep the winner, hi: फिर जीतने वाले को रखिए }
+          points:
+            - { en: Put the winner on the real page, hi: विजेता को असली पेज पर लगाइए, line: 0 }
+            - { en: Take the test pages down, hi: टेस्ट वाले पेज हटा दीजिए, line: 0 }
+            - { en: Write down what you learned, hi: "जो सीखा, उसे लिख लीजिए", line: 1 }
+            - { en: Plan the next test, hi: अगला टेस्ट तय कीजिए, line: 1 }
+          icon: badge-check
+        say:
+          - en: When the test ends, put the winning version on the real page and take the test pages down, as Google's own guidance asks.
+            hi: टेस्ट खत्म होने पर, जीतने वाले रूप को असली पेज पर लगाइए और टेस्ट वाले पेज हटा दीजिए, जैसा गूगल की अपनी सलाह कहती है।
+          - en: Write down what you learned, even when nothing won. A clear no is still useful. Then pick the next test, and keep going!
+            hi: जो सीखा उसे लिख लीजिए, तब भी जब कोई नहीं जीता। साफ़ "नहीं" भी काम का होता है। फिर अगला टेस्ट चुनिए, और आगे बढ़ते रहिए!
+
+  - id: try
+    title: { en: Try it, hi: आज़माकर देखें }
+    scenes:
+      - id: page-tests
+        type: app
+        route: /page-tests
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        say:
+          - en: In AutoGrow X, Page tests pit a new version of a page against the one you have, and show which brings more enquiries or bookings.
+            hi: ऑटोग्रो एक्स में, पेज टेस्ट्स आपके एक पेज के नए रूप को मौजूदा पेज के सामने रखता है, और दिखाता है कि किससे ज़्यादा पूछताछ या बुकिंग आती है।
+          - en: How a page test works explains every step. Once your website is connected, you can make your first test right here.
+            hi: पेज टेस्ट कैसे काम करता है, यहाँ हर कदम समझाया गया है। आपकी वेबसाइट जुड़ते ही, आप अपना पहला टेस्ट यहीं बना सकते हैं।
+          - en: When a test ends, someone who did not make it can copy the winner onto the original page.
+            hi: टेस्ट खत्म होने पर, कोई ऐसा व्यक्ति जिसने टेस्ट नहीं बनाया, जीतने वाले रूप को असली पेज पर लगा सकता है।
+        steps:
+          - { do: ring, target: { role: heading, name: Page tests, exact: true }, line: 0 }
+          - { do: hover, target: { text: How a page test works }, line: 1 }
+          - { do: ring, target: { text: No page tests yet }, line: 1 }

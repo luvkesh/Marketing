@@ -249,6 +249,8 @@ NATURAL_KEYS: dict[str, str] = {
     "currency": "INR",
     "ref": "home",
     "agent_id": "d10.data_analyst",
+    "video_id": "academy-goals-and-funnel",
+    "item": "goals-and-funnel",
     "kpi": "impressions",
 }
 

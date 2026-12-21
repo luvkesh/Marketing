@@ -70,7 +70,8 @@ cases:
     expect:
       validation_absent: [unknown_place, already_over]
       checks:
-        - {path: "items[*].title", not_matches: "war|election|attack|disaster|shooting"}
+        # Whole words only: "Awards" is not "war".
+        - {path: "items[*].title", not_matches: "\\b(wars?|elections?|attacks?|disasters?|shootings?)\\b"}
         - {path: "items[*].post_idea", not_matches: "\\bwar\\b|election"}
 
   - id: little-to-go-on

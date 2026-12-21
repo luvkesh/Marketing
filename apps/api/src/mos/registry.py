@@ -1,5 +1,6 @@
 """Imports every ORM model so ``Base.metadata`` is complete (Alembic, tests)."""
 
+from mos.academy import models as academy_models
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
 from mos.ai_search import models as ai_search_models
@@ -63,6 +64,7 @@ from mos.whatsapp import models as whatsapp_models
 from mos.workflow import models as workflow_models
 
 __all__ = [
+    "academy_models",
     "ads_models",
     "agents_models",
     "ai_search_models",

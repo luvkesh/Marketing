@@ -10,7 +10,9 @@ import hashlib
 import io
 import json
 import random
+import re
 import struct
+from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
@@ -41,15 +43,55 @@ SIZES = {
 BLOCKS = 24
 
 
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def sample_for(folder: str | None, prompt: str) -> Path | None:
+    """The sample picture whose file name (as a slug) appears in the prompt's slug; the
+    longest name wins. Only the explainer-video recorder sets a folder."""
+    if not folder or not Path(folder).is_dir():
+        return None
+    said = f"-{slug(prompt)}-"
+    found = [
+        p
+        for p in Path(folder).iterdir()
+        if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"} and f"-{slug(p.stem)}-" in said
+    ]
+    return max(found, key=lambda p: len(p.stem), default=None)
+
+
+def _fit(path: Path, width: int, height: int) -> Image.Image:
+    """The sample cropped to the middle and scaled to the size asked for."""
+    with Image.open(path) as source:
+        picture = source.convert("RGB")
+    scale = max(width / picture.width, height / picture.height)
+    picture = picture.resize((round(picture.width * scale), round(picture.height * scale)))
+    left, top = (picture.width - width) // 2, (picture.height - height) // 2
+    return picture.crop((left, top, left + width, top + height))
+
+
 class FakeMediaProvider:
     name = "fake"
     terms = "Test images from the fake provider; not for publication."
+
+    def __init__(self, samples: str | None = None) -> None:
+        self.samples = samples
 
     async def image(self, route: MediaRoute, request: ImageRequest) -> GeneratedImage:
         if "[unavailable]" in request.prompt:
             raise ProviderUnavailableError("overloaded", "the fake provider is busy")
         if "[rejected]" in request.prompt:
             raise ProviderRejectedError("content_filtered", "the fake provider refused it")
+        sample = sample_for(self.samples, request.prompt)
+        if sample is not None:
+            width, height = SIZES[request.aspect_ratio]
+            out = io.BytesIO()
+            jpeg = request.output_format == "jpeg"
+            _fit(sample, width, height).save(out, "JPEG" if jpeg else "PNG", quality=90)
+            tag = hashlib.sha256(f"{sample.name}\n{request.seed}".encode()).hexdigest()
+            mime = "image/jpeg" if jpeg else "image/png"
+            return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{tag[:12]}")
         key = "\n".join(
             (route.model, request.prompt, request.negative_prompt or "", str(request.seed),
              *(f"{r.role}:{r.sha256}" for r in request.references))

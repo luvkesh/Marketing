@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import { blankPart, parseDates, parseDay, parseEvents, parseTime, scheduleLabel, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
+
+describe("campaign creator text", () => {
+  it("reads dates the Indian way and the ISO way", () => {
+    expect(parseDay("2027-03-28")).toBe("2027-03-28");
+    expect(parseDay("28/03/2027")).toBe("2027-03-28");
+    expect(parseDay("5-4-2027")).toBe("2027-04-05");
+    expect(parseDay("31/02/2027")).toBeNull();
+    expect(parseDay("March 28")).toBeNull();
+  });
+
+  it("reads 24-hour and am/pm times", () => {
+    expect(parseTime("19:30")).toBe("19:30");
+    expect(parseTime("7.30 pm")).toBe("19:30");
+    expect(parseTime("12:05AM")).toBe("00:05");
+    expect(parseTime("25:00")).toBeNull();
+    expect(parseTime("13:00 pm")).toBeNull();
+  });
+
+  it("reads a pasted fixture list and names the lines it cannot read", () => {
+    const { items, problems } = parseEvents("28/03/2027 19:30 Mumbai Indians vs Chennai\n\n2027-04-02 3:30 pm - MI vs RCB\nMI vs KKR soon");
+    expect(items).toEqual([
+      { name: "Mumbai Indians vs Chennai", starts_at: "2027-03-28T19:30:00" },
+      { name: "MI vs RCB", starts_at: "2027-04-02T15:30:00" },
+    ]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^Line 4:/);
+    expect(parseDates("2027-01-01, 08/01/2027\nnope")).toEqual({
+      items: ["2027-01-01", "2027-01-08"],
+      problems: ["“nope” is not a date (use 2027-03-28 or 28/03/2027)."],
+    });
+  });
+
+  it("turns the form into the request", () => {
+    const { part, problems } = toPart(STARTERS[0]!.parts[0]!);
+    expect(problems).toEqual([]);
+    expect(part.schedule).toMatchObject({
+      kind: "weekly",
+      weekdays: [4],
+      count: 8,
+      every: 1,
+      post_time: "12:00",
+    });
+    expect(part.ideas).toEqual([]);
+
+    const ideas = toPart(blankPart({ theme: "Tips", ideas: "\nPaneer tikka\n\n" }));
+    expect(ideas.part.ideas).toEqual(["", "Paneer tikka"]);
+
+    expect(toPart(blankPart({ theme: "", count: "" })).problems).toEqual([
+      "Say how many posts, or the day the series ends.",
+      "Say what the series is about.",
+    ]);
+    expect(toPart(blankPart({ theme: "x", weekdays: [] })).problems).toEqual(["Choose at least one day of the week."]);
+    const events = toPart(
+      blankPart({
+        theme: "Match day",
+        story: "before_events",
+        kind: "events",
+        events: "28/03/2027 19:30 MI vs CSK",
+        lead: "4",
+      }),
+    );
+    expect(events.problems).toEqual([]);
+    expect(events.part.schedule).toMatchObject({
+      events: [{ name: "MI vs CSK", starts_at: "2027-03-28T19:30:00" }],
+      lead_hours: 4,
+    });
+  });
+
+  it("the reveal starter is a build-up then explainers, the second following on", () => {
+    const [one, two] = STARTERS[2]!.parts.map((p) => toPart(p).part);
+    expect([one!.story, two!.story]).toEqual(["build_up", "explainer"]);
+    expect(two!.schedule.start_date).toBeUndefined();
+    expect(two!.schedule).toMatchObject({
+      kind: "every_n_days",
+      every: 2,
+      count: 7,
+    });
+  });
+
+  it("says a saved series' days in plain words", () => {
+    const s = (kind: Series["schedule_kind"], schedule: Record<string, unknown>, post_count = 8) =>
+      ({ schedule_kind: kind, schedule, post_count }) as Series;
+    expect(scheduleLabel(s("weekly", { weekdays: [4] }))).toBe("Fridays · 8 posts");
+    expect(scheduleLabel(s("weekly", { weekdays: [0, 2, 4], every_weeks: 2 }))).toBe("Mondays, Wednesdays and Fridays, every 2 weeks · 8 posts");
+    expect(scheduleLabel(s("events", { lead_hours: 3 }, 1))).toBe("3 hours before each event · 1 post");
+    expect(scheduleLabel(s("every_n_days", { every_days: 2 }))).toBe("Every 2 days · 8 posts");
+    expect(wallClock("2027-03-28T15:30:00")).toBe("Sun, 28 Mar, 3:30 pm");
+    expect(wallClock("2027-03-28T00:05:00")).toBe("Sun, 28 Mar, 12:05 am");
+  });
+});

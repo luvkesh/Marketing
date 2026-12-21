@@ -154,6 +154,9 @@ class Settings(BaseSettings):
     s3_bucket: str = "mos-local"
     s3_region: str = "ap-south-1"
     s3_endpoint_url: str | None = "http://localhost:9000"
+    # The explainer and Academy videos (tools/video, mos.academy): a bucket of their own,
+    # written by the Videos workflow. Unset: the Academy shows its lessons without videos.
+    guide_videos_bucket: str | None = None
     s3_access_key_id: str | None = "mos"
     s3_secret_access_key: SecretStr | None = SecretStr("mos-local-only")
     upload_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)
@@ -268,6 +271,10 @@ class Settings(BaseSettings):
     # CI runs and no provider in staging and production; the fake is refused there.
     media_provider: Literal["none", "fake", "bedrock"] | None = None
     media_bedrock_region: str = "us-west-2"
+    # Recording the explainer videos only (tools/video): the fake provider returns the
+    # picture in this folder whose name, as a slug, is in the prompt's slug, instead of
+    # coloured blocks. Unused by staging and production, which refuse the fake provider.
+    media_fake_samples: str | None = None
     # Where Luma Ray2 writes its videos (s3://bucket/prefix, a bucket in
     # media_bedrock_region); each video is copied into the asset store and deleted here.
     # Without it Bedrock makes images only.

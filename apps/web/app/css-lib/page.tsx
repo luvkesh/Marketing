@@ -124,6 +124,7 @@ const SECTIONS = [
   ["channel-tiles", "Channel tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
+  ["videos", "Videos"],
   ["numbers", "Numbers"],
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
@@ -785,6 +786,46 @@ export default function CssLibrary() {
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
         </Section>
 
+        <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-meter</p>
+              <div className="mos-meter" style={{ "--at": 0.4 } as CSSProperties} role="img" aria-label="4 of 10 finished" />
+              <p className="text-[13px] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-cover</p>
+              <span className="mos-cover">
+                <span className="mos-cover-art">
+                  <Art name="compass" size={64} />
+                </span>
+                <span className="mos-cover-done">Finished</span>
+                <span className="mos-cover-time">4:12</span>
+              </span>
+              <p className="text-[13px] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-chapters</p>
+              <ol className="mos-chapters">
+                <li>
+                  <button type="button" className="mos-chapter">
+                    <span>0:00</span>
+                    <span>Why goals come first</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" className="mos-chapter" aria-current="true">
+                    <span>1:05</span>
+                    <span>The steps to a sale</span>
+                  </button>
+                </li>
+              </ol>
+              <p className="text-[13px] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
+        </Section>
+
         <Section
           id="numbers"
           title="Numbers"
@@ -973,6 +1014,34 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+          <p className="mt-6 text-[13px] font-medium">Campaign creator: starting points and the posts it would plan</p>
+          <div className="camp-starters mt-2">
+            <button type="button" className="camp-starter" aria-pressed="true">
+              <Art name="calendar" size={44} />
+              <span>
+                <span className="camp-starter-name">A weekly theme</span>
+                <span className="camp-starter-hint">camp-starters · camp-starter (aria-pressed)</span>
+              </span>
+            </button>
+            <button type="button" className="camp-starter" aria-pressed="false">
+              <Art name="sparkles" size={44} />
+              <span>
+                <span className="camp-starter-name">Reveal a new product</span>
+                <span className="camp-starter-hint">camp-starter-name · camp-starter-hint</span>
+              </span>
+            </button>
+          </div>
+          <ol className="camp-posts mt-4 max-w-md">
+            <li className="camp-post">
+              <span className="camp-post-number">1</span>
+              <span className="camp-post-when">Fri, 25 Dec, 12:00 pm (camp-post-when)</span>
+              <span className="camp-post-topic">Foodie Friday: 1 of 8 (camp-posts · camp-post · camp-post-topic)</span>
+              <details>
+                <summary>What the AI writer is told</summary>
+                <p>camp-post-number, then details and summary inside camp-post.</p>
+              </details>
+            </li>
+          </ol>
         </Section>
 
         <Section

@@ -1,0 +1,152 @@
+format: 1
+id: academy-which-channel-sold
+kind: academy
+title:
+  en: Which channel made the sale
+  hi: बिक्री किस चैनल से आई
+summary:
+  en: Tracked links, first and last touch, and what attribution can and cannot tell you.
+  hi: ट्रैक होने वाले लिंक, पहला और आख़िरी संपर्क, और एट्रिब्यूशन क्या बता सकता है और क्या नहीं।
+languages: [en, hi]
+fixture: demo-business
+music: calm
+narrator: michael
+icon: binoculars
+
+chapters:
+  - id: the-question
+    title: { en: The question, hi: सवाल }
+    scenes:
+      - id: one-customer
+        type: card
+        card:
+          title: { en: "One customer, many places", hi: "एक ग्राहक, कई जगहें" }
+          points:
+            - { en: Sees a Reel on Instagram, hi: इंस्टाग्राम पर एक रील देखती है, line: 0 }
+            - { en: Searches your name on Google, hi: गूगल पर आपका नाम खोजती है, line: 0 }
+            - { en: Opens your email a week later, hi: एक हफ़्ते बाद आपका ईमेल खोलती है, line: 1 }
+            - { en: Books the holiday, hi: छुट्टी बुक कर लेती है, line: 1 }
+          icon: users
+        say:
+          - en: Picture one customer. She sees your Reel on Instagram, and a few days later she searches your name on Google.
+            hi: एक ग्राहक के बारे में सोचिए। वह इंस्टाग्राम पर आपकी रील देखती है, और कुछ दिन बाद गूगल पर आपका नाम खोजती है।
+          - en: A week after that, she opens your email and books a holiday. So which channel made the sale?
+            hi: उसके एक हफ़्ते बाद, वह आपका ईमेल खोलती है और छुट्टी बुक कर लेती है। तो बिक्री किस चैनल ने कराई?
+          - en: Each one played a part. Attribution is simply the rule you choose for sharing out the credit.
+            hi: हर एक का कुछ हिस्सा था। एट्रिब्यूशन बस वह नियम है जिससे आप तय करते हैं कि श्रेय किसे कितना मिले।
+
+  - id: tracked-links
+    title: { en: Tracked links, hi: ट्रैक होने वाले लिंक }
+    scenes:
+      - id: utm
+        type: card
+        card:
+          title: { en: Tag every link you share, hi: हर शेयर किए लिंक पर टैग लगाएँ }
+          points:
+            - { en: "utm_source: where, like instagram", hi: "utm_source: कहाँ से, जैसे instagram", line: 1 }
+            - { en: "utm_medium: what kind, like email", hi: "utm_medium: किस तरह, जैसे email", line: 1 }
+            - { en: "utm_campaign: which push, like diwali", hi: "utm_campaign: कौन सा अभियान, जैसे diwali", line: 1 }
+            - { en: "Always lower case, always the same", hi: "हमेशा छोटे अक्षर, हमेशा एक जैसे", line: 2 }
+          icon: search
+        say:
+          - en: The first step is tracked links. You add a few short tags to the end of a link, so your analytics knows where each visit came from.
+            hi: पहला कदम है ट्रैक होने वाले लिंक। आप लिंक के आख़िर में कुछ छोटे टैग जोड़ते हैं, ताकि आपके एनालिटिक्स को पता चले कि हर विज़िट कहाँ से आई।
+          - en: Google Analytics calls them UTM tags. Use at least three, the source, the medium and the campaign.
+            say_as: { use: verb }
+            hi: गूगल एनालिटिक्स इन्हें यू टी एम टैग कहता है। कम से कम तीन लगाइए, सोर्स, मीडियम और कैंपेन।
+          - en: The values are case sensitive, so pick one spelling and keep it. Instagram with a capital is a different row from instagram in lower case.
+            say_as: { row: line }
+            hi: इनमें बड़े और छोटे अक्षरों का फ़र्क पड़ता है, इसलिए एक ही वर्तनी चुनिए और उसी पर टिके रहिए। बड़े अक्षर वाला इंस्टाग्राम, छोटे अक्षर वाले इंस्टाग्राम से अलग गिना जाता है।
+
+      - id: where-to-use
+        type: card
+        card:
+          title: { en: Where to use tracked links, hi: ट्रैक होने वाले लिंक कहाँ लगाएँ }
+          points:
+            - { en: The link in your Instagram bio, hi: इंस्टाग्राम बायो का लिंक, line: 0 }
+            - { en: Every email you send, hi: हर ईमेल जो आप भेजते हैं, line: 0 }
+            - { en: Links you share on WhatsApp, hi: व्हाट्सऐप पर भेजे गए लिंक, line: 0 }
+            - { en: A QR code on a poster, hi: पोस्टर पर लगा क्यू आर कोड, line: 1 }
+          icon: plug
+        say:
+          - en: Put a tracked link wherever you share your site. Your Instagram bio, each email, and the links you send on WhatsApp.
+            hi: जहाँ भी आप अपनी साइट शेयर करें, वहाँ ट्रैक होने वाला लिंक लगाइए। आपका इंस्टाग्राम बायो, हर ईमेल, और व्हाट्सऐप पर भेजे गए लिंक।
+          - en: Even a poster at a travel fair can carry a QR code with a tracked link behind it.
+            hi: ट्रैवल फ़ेयर का एक पोस्टर भी क्यू आर कोड के ज़रिए ट्रैक होने वाला लिंक ले जा सकता है।
+          - en: Keep a simple sheet of the links you've made, so the whole team uses the same names.
+            say_as: { uses: verb }
+            hi: अपने बनाए लिंक की एक सीधी सी सूची रखिए, ताकि पूरी टीम एक जैसे नाम इस्तेमाल करे।
+
+  - id: credit
+    title: { en: Sharing the credit, hi: श्रेय बाँटना }
+    scenes:
+      - id: models
+        type: card
+        card:
+          title: { en: Three common rules, hi: तीन आम नियम }
+          points:
+            - { en: "First touch: who introduced you", hi: "पहला संपर्क: किसने पहचान कराई" }
+            - { en: "Last touch: who closed the sale", hi: "आख़िरी संपर्क: किसने बिक्री पक्की की" }
+            - { en: "Shared: every visit gets a part", hi: "बराबर बाँटना: हर विज़िट को हिस्सा" }
+          icon: handshake
+        say:
+          - en: First touch gives all the credit to the first visit. It tells you which channel brings new people to you.
+            hi: पहला संपर्क सारा श्रेय पहली विज़िट को देता है। इससे पता चलता है कि कौन सा चैनल नए लोग लाता है।
+          - en: Last touch gives it all to the visit just before the order, so it shows which channel closes the deal.
+            say_as: { closes: to-close }
+            hi: आख़िरी संपर्क सारा श्रेय ऑर्डर से ठीक पहले वाली विज़िट को देता है, तो यह दिखाता है कि कौन सा चैनल सौदा पक्का करता है।
+          - en: Shared equally splits it between every visit. None of them is the truth, they are three ways of looking at the same sales.
+            hi: बराबर बाँटने में हर विज़िट को बराबर हिस्सा मिलता है। इनमें से कोई भी पूरा सच नहीं है, ये उन्हीं बिक्रियों को देखने के तीन तरीके हैं।
+      - id: which-rule
+        type: card
+        card:
+          title: { en: Which rule to look at, hi: कौन सा नियम देखें }
+          points:
+            - { en: "First visit: who finds new people", hi: "पहली विज़िट: नए लोग कौन लाता है", line: 0 }
+            - { en: "Last visit: who closes the sale", hi: "आख़िरी विज़िट: बिक्री कौन पक्की करता है", line: 0 }
+            - { en: Check both before cutting a channel, hi: चैनल बंद करने से पहले दोनों देखें, line: 1 }
+          icon: compass
+        say:
+          - en: So which rule should you use? Look at both. First visit shows who finds you new customers, and last visit shows who closes.
+            say_as: { use: verb, closes: to-close }
+            hi: तो कौन सा नियम अपनाएँ? दोनों देखिए। पहली विज़िट बताती है कि नए ग्राहक कौन लाता है, और आख़िरी विज़िट बताती है कि सौदा कौन पक्का करता है।
+          - en: Before you cut a channel because last visit gives it little credit, check first visit. It may be the one bringing people in.
+            hi: आख़िरी विज़िट में कम श्रेय देखकर कोई चैनल बंद करने से पहले, पहली विज़िट देखिए। हो सकता है वही लोगों को आप तक ला रहा हो।
+      - id: limits
+        type: card
+        card:
+          title: { en: What it cannot tell you, hi: यह क्या नहीं बता सकता }
+          points:
+            - { en: A friend's tip leaves no link, hi: दोस्त की सलाह का कोई लिंक नहीं होता, line: 0 }
+            - { en: Seeing a post is not a visit, hi: पोस्ट देखना विज़िट नहीं है, line: 0 }
+            - { en: Each ad platform counts its own way, hi: हर विज्ञापन प्लेटफ़ॉर्म अपने तरीके से गिनता है, line: 1 }
+            - { en: Count each sale once, hi: हर बिक्री एक ही बार गिनें, line: 2 }
+          icon: lightbulb
+        say:
+          - en: Attribution only sees tracked visits. A friend's advice, a phone call, or a Reel someone watched and never tapped leave no trace.
+            hi: एट्रिब्यूशन सिर्फ़ ट्रैक हुई विज़िट देखता है। किसी दोस्त की सलाह, एक फ़ोन कॉल, या वह रील जो किसी ने देखी पर दबाई नहीं, इनका कोई निशान नहीं रहता।
+          - en: And each ad platform counts sales by its own rules, so if you add their totals together, one booking can be counted twice.
+            hi: और हर विज्ञापन प्लेटफ़ॉर्म बिक्री अपने ही नियमों से गिनता है, इसलिए अगर आप उनके कुल जोड़ दें, तो एक बुकिंग दो बार गिनी जा सकती है।
+          - en: So count sales once, from your own booking system, and use attribution as a guide, not a verdict. Each week, look at which channels show up most, under both first and last visit.
+            say_as: { use: verb }
+            hi: इसलिए बिक्री एक बार गिनिए, अपने बुकिंग सिस्टम से, और एट्रिब्यूशन को इशारा मानिए, फ़ैसला नहीं। हर हफ़्ते देखिए कि पहली और आख़िरी विज़िट, दोनों में कौन से चैनल सबसे ज़्यादा दिखते हैं।
+
+  - id: try
+    title: { en: Try it, hi: आज़माकर देखें }
+    scenes:
+      - id: sales-page
+        type: app
+        route: /sales
+        caption: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माएँ }
+        say:
+          - en: In AutoGrow X, the Sales page counts each order from your own shop or booking system once.
+            hi: ऑटोग्रो एक्स में, सेल्स पेज आपकी अपनी दुकान या बुकिंग सिस्टम का हर ऑर्डर एक ही बार गिनता है।
+          - en: Where sales came from lets you switch between last visit, first visit and shared equally.
+            hi: बिक्री कहाँ से आई, इस हिस्से में आप आख़िरी विज़िट, पहली विज़िट और बराबर बाँटने के बीच बदल सकते हैं।
+          - en: And what each ad platform reports is kept apart, and never added in.
+            hi: और हर विज्ञापन प्लेटफ़ॉर्म जो बताता है, वह अलग रखा जाता है, और कभी जोड़ा नहीं जाता।
+        steps:
+          - { do: ring, target: { role: heading, name: Sales, exact: true }, line: 0 }
+          - { do: zoom, target: { role: navigation, name: How orders are credited }, scale: 1.5, line: 1 }
+          - { do: zoom, scale: 1, line: 2 }
+          - { do: ring, target: { text: What each ad platform reports }, line: 2 }

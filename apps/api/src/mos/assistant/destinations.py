@@ -129,6 +129,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("audiences", "Audiences: the groups of customers you want to reach."),
         _d(
+            "academy",
+            "Academy: a short video course in digital marketing, channel by channel, and "
+            "videos on using AutoGrow X.",
+        ),
+        _d(
             "how-it-works",
             "How it works: the steps from connecting an account to results for each "
             "channel, and which work live.",

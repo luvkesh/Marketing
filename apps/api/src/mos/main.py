@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from mos.academy.videos import GuideVideos
+from mos.api.academy_routes import router as academy_router
 from mos.api.ad_review_routes import router as ad_review_router
 from mos.api.adaptation_production_routes import router as adaptation_production_router
 from mos.api.adaptation_routes import router as adaptation_router
@@ -193,6 +195,7 @@ def create_app(
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
+    app.state.guide_videos = GuideVideos.from_settings(settings)
     # Image generation (backlog 4.2.4); None while no provider is chosen (OD-16).
     app.state.media = media or build_media_gateway(settings, ledger=app.state.sessionmaker)
     app.state.scanner = scanner or scanner_from_settings(
@@ -313,6 +316,7 @@ def create_app(
     app.include_router(budget_planner_router)
     app.include_router(marketing_review_router)
     app.include_router(language_router)
+    app.include_router(academy_router)
     app.include_router(brand_safety_router)
     app.include_router(video_router)
     app.include_router(format_router)

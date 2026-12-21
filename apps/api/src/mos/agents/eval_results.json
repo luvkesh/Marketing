@@ -87,6 +87,17 @@
     "run_on": "2026-12-14",
     "score": 0.8333
   },
+  "d2.trend_scout@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 5,
+    "cost_nanos": 405895000,
+    "definition_hash": "7c4d0bd098ae49f4d171d38f4a8a4f612ac54f4119520d99915e4aa7155e0b6c",
+    "eval_set_digest": "869b0230faf974ea4f1986cb7674773e2287d3ffbbbd63acd5289672cf75d71e",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-21",
+    "score": 0.8
+  },
   "d3.opportunity_analyst@1": {
     "baseline": null,
     "baseline_score": null,
@@ -129,6 +140,17 @@
     "eval_set_digest": "28f9b0e47064bebce17a65f76cf56d519a0bc17ed91b26568905eaac84da1118",
     "route": "anthropic/claude-opus-5-5 (routing v2)",
     "run_on": "2026-12-14",
+    "score": 1.0
+  },
+  "d4.translator@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 7,
+    "cost_nanos": 211813600,
+    "definition_hash": "5339a6aa3ef95ce743fceca0d10f6ae5a6a3127d52615a12e2f1fbf88b2289ae",
+    "eval_set_digest": "25ee29a2de39389a5c55fbe1041c9e8d499e4d49c75833baedbb074cd56f4fee",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-21",
     "score": 1.0
   },
   "d7.seo_strategist@1": {

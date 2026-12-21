@@ -129,6 +129,7 @@ const SECTIONS = [
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
 
@@ -1013,6 +1014,65 @@ export default function CssLibrary() {
             </div>
           </article>
           <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+          <p className="mt-6 text-[13px] font-medium">Campaign creator: starting points and the posts it would plan</p>
+          <div className="camp-starters mt-2">
+            <button type="button" className="camp-starter" aria-pressed="true">
+              <Art name="calendar" size={44} />
+              <span>
+                <span className="camp-starter-name">A weekly theme</span>
+                <span className="camp-starter-hint">camp-starters · camp-starter (aria-pressed)</span>
+              </span>
+            </button>
+            <button type="button" className="camp-starter" aria-pressed="false">
+              <Art name="sparkles" size={44} />
+              <span>
+                <span className="camp-starter-name">Reveal a new product</span>
+                <span className="camp-starter-hint">camp-starter-name · camp-starter-hint</span>
+              </span>
+            </button>
+          </div>
+          <ol className="camp-posts mt-4 max-w-md">
+            <li className="camp-post">
+              <span className="camp-post-number">1</span>
+              <span className="camp-post-when">Fri, 25 Dec, 12:00 pm (camp-post-when)</span>
+              <span className="camp-post-topic">Foodie Friday: 1 of 8 (camp-posts · camp-post · camp-post-topic)</span>
+              <details>
+                <summary>What the AI writer is told</summary>
+                <p>camp-post-number, then details and summary inside camp-post.</p>
+              </details>
+            </li>
+          </ol>
+        </Section>
+
+        <Section
+          id="studio"
+          title="Studio"
+          intro="The AI-first Studio's parts: a drop zone for inspirations (drag a picture in, or tap to choose one), an inspiration as a small card, and an AI tool with its state said in words."
+        >
+          <div className="mos-drop" data-over="false">
+            <strong>Drop a picture here</strong>
+            <span>mos-drop · data-over=&quot;true&quot; while a file is held over it</span>
+          </div>
+          <ul className="mos-inspos mt-4">
+            <li className="mos-inspo">
+              <span className="mos-inspo-kind">Something trending</span>
+              <span className="mos-inspo-title">A GTA 6 style meme</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+            </li>
+          </ul>
+          <div className="mos-scout mt-4">
+            <span className="mos-inspo-title">What&apos;s coming up</span>
+            <div>mos-scout · the trend scout&apos;s row: art, what it found, the button to ask</div>
+          </div>
+          <ul className="mos-tools mt-4">
+            <li className="mos-tool">
+              <span className="mos-tool-name">Claude Opus 5.5</span>
+              <span>Writes your posts. mos-tools · mos-tool · mos-tool-name</span>
+              <span className="mos-tool-state" data-state="on">
+                On (mos-tool-state, data-state on, practice or off)
+              </span>
+            </li>
+          </ul>
         </Section>
 
         <Section

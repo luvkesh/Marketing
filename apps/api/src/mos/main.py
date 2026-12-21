@@ -53,6 +53,7 @@ from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
 from mos.api.ingest_routes import router as ingest_router
+from mos.api.inspiration_routes import router as inspiration_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.language_routes import router as language_router
@@ -257,6 +258,7 @@ def create_app(
     app.include_router(generated_video_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
+    app.include_router(inspiration_router)
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(draft_note_router)

@@ -12,6 +12,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
 
   // The brief: the writer starts it, the owner approves it.
   await openPage(writer, "Studio");
+  await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();
@@ -26,7 +27,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
 
   // Version 1 states a figure that no claim supports, so QA stops it.
   await writer.reload();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill("Cool hill towns for the monsoon.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
   await writer.getByLabel("Main message").fill("The hills are a short flight away.");

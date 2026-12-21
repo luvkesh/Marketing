@@ -82,7 +82,7 @@ async def test_an_image_is_made_checked_licensed_and_never_paid_for_twice(
         "inputs_hash": key,
         "generation_id": version["generation"]["generation_id"],
         "provider_request_id": version["generation"]["provider_request_id"],
-        "price_version": 3,
+        "price_version": 5,
         "currency": "USD",
     }
     # The upload checks ran after the response.

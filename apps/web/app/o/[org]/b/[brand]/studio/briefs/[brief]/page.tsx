@@ -29,7 +29,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path: { ...path, brief_id: briefId } },
     })
     .then((r) => data(r));
-  const [timeZone, brief, history, allClaims, masters, productions, kpis, me] = await Promise.all([
+  const [timeZone, brief, history, allClaims, masters, productions, kpis, me, inspirations] = await Promise.all([
     brandTimeZone(org, brand),
     loadBrief,
     loadBrief.then((b) =>
@@ -52,6 +52,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path } }).then((r) => data(r)),
   ]);
   // Writers edit and send; approvers decide. Each sees only the controls they can use.
   const role = roleIn(me, org);
@@ -108,6 +109,17 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <p className="text-fg-muted">None: the content states no facts about the business.</p>
               )}
             </section>
+            {brief.inspiration_ids.length ? (
+              <section>
+                <h2 className="text-[13px] font-medium text-fg-muted">Inspirations it must cover</h2>
+                <ul className="list-disc pl-5">
+                  {brief.inspiration_ids.map((id) => {
+                    const i = inspirations.find((x) => x.id === id);
+                    return <li key={id}>{i ? `${i.title} (${i.source_label})${i.note ? `: ${i.note}` : ""}` : "An inspiration since taken off the list"}</li>;
+                  })}
+                </ul>
+              </section>
+            ) : null}
             {brief.cta ? (
               <p>
                 <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {brief.cta}
@@ -192,17 +204,16 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               )}
               {canWrite && brief.status === "approved" && !open && !working ? (
                 <div className="flex flex-wrap items-start gap-3">
-                  <Button asChild>
-                    <Link href={`${base}/briefs/${brief.id}/write${masters[0] ? `?from=${masters[0].id}` : ""}`}>
-                      {masters.length ? "Write a new version" : "Write the main version"}
-                    </Link>
-                  </Button>
                   <ActionForm
                     action={askCopywriter.bind(null, org, brand, brief.id)}
                     submitLabel="Ask the AI writer"
                     pendingLabel="Asking…"
-                    variant="secondary"
                   />
+                  <Button asChild variant="secondary">
+                    <Link href={`${base}/briefs/${brief.id}/write${masters[0] ? `?from=${masters[0].id}` : ""}`}>
+                      {masters.length ? "Write a new version yourself" : "Write it yourself"}
+                    </Link>
+                  </Button>
                 </div>
               ) : null}
               {working ? (

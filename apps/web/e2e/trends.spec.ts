@@ -82,7 +82,7 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await expect(row.getByText("Content being written")).toBeVisible();
   expect(run(writer, "tests.e2e_trends", "stop-writers").stopped).toBe(1);
   await row.getByRole("link", { name: "Brief" }).click();
-  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByRole("link", { name: "Write it yourself" }).click();
   await writer.getByLabel("The idea").fill("Flying to Kedarnath, plainly explained.");
   await writer.getByLabel("Headline").fill("Kedarnath by helicopter");
   await writer.getByLabel("Main message").fill("The flight takes minutes from the valley.");

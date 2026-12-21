@@ -38,9 +38,15 @@ export async function openPage(page: Page, label: string): Promise<void> {
   // A group opens with a short height animation. Until it ends, the page's link is partly
   // clipped while the groups below it still move, so a click then can land on a neighbour
   // (CI once ended on Results after asking for Budgets). Wait for the menu to settle first.
+  // An animation that is cancelled (a re-render can restart it) rejects `finished` with an
+  // AbortError, so wait again until none is left running instead of failing on it.
   await link.evaluate(async (el) => {
     const group = el.closest("[data-state]");
-    await Promise.all((group?.getAnimations({ subtree: true }) ?? []).map((a) => a.finished));
+    for (let round = 0; round < 10; round++) {
+      const running = (group?.getAnimations({ subtree: true }) ?? []).filter((a) => a.playState === "running");
+      if (running.length === 0) return;
+      await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+    }
   });
   await link.click();
   await page.waitForURL((url) => url.pathname.endsWith(`/${item.segment}`));

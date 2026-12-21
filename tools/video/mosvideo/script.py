@@ -13,6 +13,16 @@ FORMAT_VERSION = 1
 LANGUAGES = ("en", "hi", "es", "fr", "it", "pt", "ja", "zh")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
+BRANDS_FILE = Path(__file__).resolve().parents[3] / "apps/web/lib/channel-brands.ts"
+BRAND_PREFIX = "brand:"
+
+
+def brand_keys() -> set[str]:
+    """The channel logos an icon may name as brand:<key> (CHANNEL_BRANDS in channel-brands.ts)."""
+    text = BRANDS_FILE.read_text(encoding="utf-8")
+    body = text[text.index("export const CHANNEL_BRANDS") :]
+    body = body[: body.index("\n} ")] if "\n} " in body else body
+    return set(re.findall(r"^  ([a-z_]+): \{", body, flags=re.MULTILINE))
 
 
 class Strict(BaseModel):
@@ -243,7 +253,10 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
         return [f"{path.name}: {exc}"]
     problems = [f"{path.name}: no {m} text" for m in script.missing()]
     for name in script.icons():
-        if not (ICONS_DIR / f"{name}.webp").exists():
+        if name.startswith(BRAND_PREFIX):
+            if name.removeprefix(BRAND_PREFIX) not in brand_keys():
+                problems.append(f"{path.name}: no channel logo {name!r} in apps/web/lib/channel-brands.ts")
+        elif not (ICONS_DIR / f"{name}.webp").exists():
             problems.append(f"{path.name}: no icon {name!r} in apps/web/public/art/icons")
     no_fixture = fixtures is not None and not (fixtures / f"{script.fixture}.mjs").exists()
     if script.fixture != "none" and no_fixture:

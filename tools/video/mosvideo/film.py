@@ -102,6 +102,10 @@ def _to_screen(p: tuple[float, float], rect: tuple[float, float, float, float]) 
 
 
 def _zoom_rect(box: list[float], scale: float) -> tuple[float, float, float, float]:
+    # Never zoom so far that the target itself is cut: its whole box, with a margin, stays on
+    # screen (owner, 2026-12-21, of a zoomed form: "The screen is not displaying the content").
+    margin = 48
+    scale = max(1.0, min(scale, VW / (box[2] + 2 * margin), VH / (box[3] + 2 * margin)))
     w, h = VW / scale, VH / scale
     cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
     x = min(max(0.0, cx - w / 2), VW - w)

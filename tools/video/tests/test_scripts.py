@@ -1,5 +1,6 @@
 """The scripts, the format checker, the plan and the Academy outline agree."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -83,3 +84,15 @@ def test_hindi_is_polly_with_a_kokoro_fallback_cached_apart(monkeypatch: pytest.
     assert voice.voice_for("hi") == hi
     # A take from one engine is never served for the other.
     assert voice.key("नमस्ते", "hi", hi) != voice.key("नमस्ते", "hi", hi.fallback)
+
+
+def test_an_icon_may_be_a_channels_official_logo(tmp_path: Path) -> None:
+    from mosvideo.script import brand_keys
+
+    assert {"whatsapp", "instagram", "facebook", "google"} <= brand_keys()
+    src = (HERE / "examples" / "smoke.yaml").read_text(encoding="utf-8")
+    good = tmp_path / "smoke.yaml"
+    good.write_text(re.sub(r"(?m)^icon: .*$", 'icon: "brand:whatsapp"', src), encoding="utf-8")
+    assert check(good) == []
+    good.write_text(re.sub(r"(?m)^icon: .*$", 'icon: "brand:nope"', src), encoding="utf-8")
+    assert any("no channel logo" in p for p in check(good))

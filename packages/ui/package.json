@@ -34,7 +34,7 @@
     "@storybook/addon-vitest": "11.0.5",
     "@storybook/react-vite": "11.0.5",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/browser": "^5.1.2",

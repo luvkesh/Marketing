@@ -2368,6 +2368,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Campaign Series
+         * @description A new planned campaign of post series, every post a planned calendar entry with notes
+         *     for the AI writer. Nothing is written, published or sent.
+         */
+        post: operations["create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaign-series/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Campaign Series
+         * @description The days, topics and notes the campaign's posts would get. Plans nothing.
+         */
+        post: operations["preview_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
         parameters: {
             query?: never;
@@ -2422,6 +2463,47 @@ export interface paths {
          *     calendar entries. Nothing is published and no content is copied.
          */
         post: operations["repeat_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Series
+         * @description The campaign's series in order, each with its posts in order.
+         */
+        get: operations["list_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_get"];
+        put?: never;
+        /**
+         * Add Follow Up
+         * @description A further series on the campaign, by default from the day after its last series.
+         */
+        post: operations["add_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/series/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Follow Up */
+        post: operations["preview_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15207,6 +15289,45 @@ export interface components {
             /** Posts Planned */
             posts_planned: number;
         };
+        /** CampaignSeriesIn */
+        CampaignSeriesIn: {
+            /**
+             * Campaign Type
+             * @default other
+             * @enum {string}
+             */
+            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
+            /** Description */
+            description?: string | null;
+            /**
+             * Kpi Key
+             * @description The number that judges every post.
+             */
+            kpi_key: string;
+            /** Name */
+            name: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             * @description The goal every post serves.
+             */
+            objective_id: string;
+            /** Parts */
+            parts: components["schemas"]["SeriesPartIn"][];
+        };
+        /** CampaignSeriesOut */
+        CampaignSeriesOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /**
+             * Left Out
+             * @description Posts that could not be planned, each with why.
+             */
+            left_out: string[];
+            /** Posts Planned */
+            posts_planned: number;
+            /** Series */
+            series: components["schemas"]["mos__api__campaign_routes__SeriesOut"][];
+        };
         /** CampaignSpendOut */
         CampaignSpendOut: {
             /** Brand Id */
@@ -19530,6 +19651,20 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** FollowUpIn */
+        FollowUpIn: {
+            /**
+             * Kpi Key
+             * @description Left out: the campaign's.
+             */
+            kpi_key?: string | null;
+            /**
+             * Objective Id
+             * @description Left out: the campaign's.
+             */
+            objective_id?: string | null;
+            part: components["schemas"]["SeriesPartIn"];
+        };
         /** FollowUpOut */
         FollowUpOut: {
             /** Action Request Id */
@@ -23414,6 +23549,20 @@ export interface components {
             /** Urls */
             urls: string[];
         };
+        /** PartPreviewOut */
+        PartPreviewOut: {
+            /** Left Out */
+            left_out: string[];
+            /** Name */
+            name: string;
+            /** Posts */
+            posts: components["schemas"]["PostPreviewOut"][];
+            /**
+             * Story
+             * @enum {string}
+             */
+            story: "theme" | "build_up" | "explainer" | "before_events";
+        };
         /** PauseIn */
         PauseIn: {
             /** Brand Id */
@@ -24119,6 +24268,23 @@ export interface components {
             source: components["schemas"]["SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
+        };
+        /** PostPreviewOut */
+        PostPreviewOut: {
+            /** Brief */
+            brief: string;
+            /** Event */
+            event: string | null;
+            /** Number */
+            number: number;
+            /**
+             * Planned Local
+             * Format: date-time
+             * @description Wall-clock time in the brand's time zone.
+             */
+            planned_local: string;
+            /** Topic */
+            topic: string;
         };
         /** PostedIn */
         PostedIn: {
@@ -28357,53 +28523,50 @@ export interface components {
              */
             status: "requested" | "analysing" | "answered" | "failed";
         };
-        /**
-         * SeriesOut
-         * @description A KPI per calendar bucket for a trend chart. Points are not stored; store one with
-         *     ``POST …/measurement/calculations`` over its period to inspect its inputs.
-         */
-        SeriesOut: {
+        /** SeriesEventIn */
+        SeriesEventIn: {
+            /**
+             * Name
+             * @example Mumbai Indians vs Chennai
+             */
+            name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             * @description Wall-clock start in the brand's time zone.
+             */
+            starts_at: string;
+        };
+        /** SeriesPartIn */
+        SeriesPartIn: {
             /** Channel */
-            channel: string | null;
-            /** Data Source Id */
-            data_source_id: string | null;
+            channel: string;
+            /** Format */
+            format: string;
             /**
-             * Granularity
-             * @enum {string}
+             * Ideas
+             * @description An idea for post 1, 2 …; empty ones follow the story.
              */
-            granularity: "day" | "week" | "month";
-            /** Kpi */
-            kpi: string;
+            ideas?: string[];
+            /**
+             * Name
+             * @description Left empty: Part 1, Part 2 …
+             * @default
+             */
+            name: string;
             /** Notes */
-            notes: string[];
+            notes?: string | null;
+            schedule: components["schemas"]["SeriesScheduleIn"];
             /**
-             * Period End
-             * Format: date
-             * @description The last bucket's last day.
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date
-             * @description The first bucket's first day.
-             */
-            period_start: string;
-            /** Points */
-            points: components["schemas"]["SeriesPointOut"][];
-            /**
-             * Realm
+             * Story
              * @enum {string}
              */
-            realm: "live" | "demo" | "test";
+            story: "theme" | "build_up" | "explainer" | "before_events";
             /**
-             * Source Ids
-             * @description Sources whose observations the points used.
+             * Theme
+             * @example Foodie Friday
              */
-            source_ids: string[];
-            /** Unit */
-            unit: string;
-            /** Version */
-            version: number;
+            theme: string;
         };
         /** SeriesPointOut */
         SeriesPointOut: {
@@ -28428,6 +28591,89 @@ export interface components {
              */
             period_start: string;
             value: components["schemas"]["MetricValue"];
+        };
+        /** SeriesPostOut */
+        SeriesPostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /** Status */
+            status: string;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
+        };
+        /** SeriesPreviewOut */
+        SeriesPreviewOut: {
+            /** Parts */
+            parts: components["schemas"]["PartPreviewOut"][];
+            /** Post Count */
+            post_count: number;
+            /** Timezone */
+            timezone: string;
+        };
+        /** SeriesScheduleIn */
+        SeriesScheduleIn: {
+            /**
+             * Count
+             * @description How many posts.
+             */
+            count?: number | null;
+            /** Dates */
+            dates?: string[];
+            /**
+             * End Date
+             * @description Included.
+             */
+            end_date?: string | null;
+            /** Events */
+            events?: components["schemas"]["SeriesEventIn"][];
+            /**
+             * Every
+             * @description weekly: every N weeks. every_n_days: every N days.
+             * @default 1
+             */
+            every: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "daily" | "weekly" | "every_n_days" | "dates" | "events";
+            /**
+             * Lead Hours
+             * @description events: hours before each.
+             * @default 3
+             */
+            lead_hours: number;
+            /**
+             * Post Time
+             * Format: time
+             * @description Time of day of each post.
+             * @default 11:00:00
+             */
+            post_time: string;
+            /**
+             * Start Date
+             * @description Repeating schedules: the first day. Left out: the day after the series before it ends (or today).
+             */
+            start_date?: string | null;
+            /**
+             * Weekdays
+             * @description weekly: 0 = Monday … 6 = Sunday.
+             */
+            weekdays?: number[];
         };
         /** SetAsideOut */
         SetAsideOut: {
@@ -32283,6 +32529,58 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** SeriesOut */
+        mos__api__campaign_routes__SeriesOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /** Part */
+            part: number;
+            /** Post Count */
+            post_count: number;
+            /** Posts */
+            posts: components["schemas"]["SeriesPostOut"][];
+            /** Schedule */
+            schedule: {
+                [key: string]: unknown;
+            };
+            /**
+             * Schedule Kind
+             * @enum {string}
+             */
+            schedule_kind: "daily" | "weekly" | "every_n_days" | "dates" | "events";
+            /**
+             * Story
+             * @enum {string}
+             */
+            story: "theme" | "build_up" | "explainer" | "before_events";
+            /** Theme */
+            theme: string;
+        };
         /** ReplyIn */
         mos__api__community_routes__ReplyIn: {
             /** Idempotency Key */
@@ -32676,6 +32974,54 @@ export interface components {
              * @enum {string}
              */
             key: "nothing_posted" | "offer_ending" | "special_day" | "no_new_photo";
+        };
+        /**
+         * SeriesOut
+         * @description A KPI per calendar bucket for a trend chart. Points are not stored; store one with
+         *     ``POST …/measurement/calculations`` over its period to inspect its inputs.
+         */
+        mos__api__measurement_routes__SeriesOut: {
+            /** Channel */
+            channel: string | null;
+            /** Data Source Id */
+            data_source_id: string | null;
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "day" | "week" | "month";
+            /** Kpi */
+            kpi: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * Period End
+             * Format: date
+             * @description The last bucket's last day.
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             * @description The first bucket's first day.
+             */
+            period_start: string;
+            /** Points */
+            points: components["schemas"]["SeriesPointOut"][];
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /**
+             * Source Ids
+             * @description Sources whose observations the points used.
+             */
+            source_ids: string[];
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -38065,6 +38411,78 @@ export interface operations {
             };
         };
     };
+    create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSeriesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSeriesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get: {
         parameters: {
             query?: {
@@ -38229,6 +38647,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignRepeatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__campaign_routes__SeriesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_follow_up_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__series_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesPreviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -44924,7 +45449,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SeriesOut"];
+                    "application/json": components["schemas"]["mos__api__measurement_routes__SeriesOut"];
                 };
             };
             /** @description Validation Error */

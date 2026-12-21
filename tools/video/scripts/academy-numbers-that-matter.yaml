@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: Why likes alone mislead, hi: सिर्फ़ लाइक्स क्यों गुमराह करते हैं }
           points:
-            - { en: A like costs the viewer nothing, hi: लाइक करने में देखने वाले का कुछ नहीं लगता }
-            - { en: Fun posts get likes from anyone, hi: मज़ेदार पोस्ट पर कोई भी लाइक कर देता है }
-            - { en: Buyers often watch and never like, hi: खरीदार अक्सर देखते हैं पर लाइक नहीं करते }
-            - { en: Ask what each number led to, hi: पूछिए कि हर आँकड़े से आगे क्या हुआ }
+            - { en: A like costs the viewer nothing, hi: लाइक करने में देखने वाले का कुछ नहीं लगता, line: 0 }
+            - { en: Fun posts get likes from anyone, hi: मज़ेदार पोस्ट पर कोई भी लाइक कर देता है, line: 0 }
+            - { en: Buyers often watch and never like, hi: खरीदार अक्सर देखते हैं पर लाइक नहीं करते, line: 2 }
+            - { en: Ask what each number led to, hi: पूछिए कि हर आँकड़े से आगे क्या हुआ, line: 2 }
           icon: chart-column
         say:
           - en: A post with hundreds of likes feels like a win. But did anyone book a holiday because of it?
@@ -42,10 +42,10 @@ chapters:
         card:
           title: { en: From seen to sold, hi: दिखने से बिकने तक }
           points:
-            - { en: "Reach: how many people saw it", hi: "पहुँच: कितने लोगों ने देखा" }
-            - { en: "Clicks: how many wanted to know more", hi: "क्लिक: कितनों ने और जानना चाहा" }
-            - { en: "Leads: how many asked or signed up", hi: "लीड: कितनों ने पूछा या नाम दिया" }
-            - { en: "Sales: how many paid you", hi: "बिक्री: कितनों ने पैसे दिए" }
+            - { en: "Reach: how many people saw it", hi: "पहुँच: कितने लोगों ने देखा", line: 0 }
+            - { en: "Clicks: how many wanted to know more", hi: "क्लिक: कितनों ने और जानना चाहा", line: 0 }
+            - { en: "Leads: how many asked or signed up", hi: "लीड: कितनों ने पूछा या नाम दिया", line: 0 }
+            - { en: "Sales: how many paid you", hi: "बिक्री: कितनों ने पैसे दिए", line: 0 }
           icon: trending-up
         say:
           - en: Think of four numbers in a row. Reach is how many people saw you. Clicks are how many wanted to know more.
@@ -79,10 +79,10 @@ chapters:
         card:
           title: { en: Good habits, hi: अच्छी आदतें }
           points:
-            - { en: Pick one main number for each goal, hi: हर लक्ष्य के लिए एक मुख्य आँकड़ा चुनें }
-            - { en: Compare like with like, hi: बराबर की चीज़ों की तुलना करें }
-            - { en: Missing is not the same as zero, hi: न मिलना और शून्य होना अलग बातें हैं }
-            - { en: Know where each number came from, hi: जानिए हर आँकड़ा कहाँ से आया }
+            - { en: Pick one main number for each goal, hi: हर लक्ष्य के लिए एक मुख्य आँकड़ा चुनें, line: 0 }
+            - { en: Compare like with like, hi: बराबर की चीज़ों की तुलना करें, line: 1 }
+            - { en: Missing is not the same as zero, hi: न मिलना और शून्य होना अलग बातें हैं, line: 2 }
+            - { en: Know where each number came from, hi: जानिए हर आँकड़ा कहाँ से आया, line: 2 }
           icon: list-checks
         say:
           - en: Give each goal one main number. For more bookings, that is sales, not followers.

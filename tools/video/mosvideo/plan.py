@@ -165,6 +165,27 @@ def sync_problems(p: Plan) -> list[str]:
     return problems
 
 
+def card_reveals(sp: ScenePlan) -> list[float]:
+    """When each point of a card scene appears: with its line (`line: N`), point i with line
+    i when a card has as many points as lines, and otherwise spread over the lines. Never
+    before the point above it (owner, 2026-12-21: what is said and shown in sync)."""
+    card = sp.scene.card
+    n = len(card.points) if card else 0
+    if not n or card is None:
+        return []
+    span = max(0.6, (sp.lines[-1].start + sp.lines[-1].dur - 0.4) - (sp.start + 0.6)) if sp.lines else 0.6
+    even = [sp.start + 0.6 + span * i / n for i in range(n)]
+    tied = list(card.point_lines) + [None] * (n - len(card.point_lines))
+    if all(x is None for x in tied) and len(sp.lines) == n:
+        tied = list(range(n))
+    out: list[float] = []
+    for i in range(n):
+        line = tied[i]
+        t = sp.lines[line].start + 0.1 if line is not None and line < len(sp.lines) else even[i]
+        out.append(max(t, out[-1] + 0.3) if out else max(t, sp.start + 0.4))
+    return out
+
+
 def plan(
     script: Script, lang: str, durations: dict[str, list[float]], title_dur: float, rec: dict[str, Any] | None
 ) -> Plan:

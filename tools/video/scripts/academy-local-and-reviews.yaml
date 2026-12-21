@@ -57,11 +57,11 @@ chapters:
         card:
           title: { en: Fill in everything, hi: सब कुछ भरिए }
           points:
-            - { en: Verify that the business is yours, hi: पुष्टि कीजिए कि बिज़नेस आपका है }
-            - { en: The right main category, hi: सही मुख्य कैटेगरी }
-            - { en: "Address, phone and website", hi: "पता, फ़ोन और वेबसाइट" }
-            - { en: "Hours, and special hours on holidays", hi: "समय, और छुट्टियों का ख़ास समय" }
-            - { en: Real photos and videos, hi: असली फ़ोटो और वीडियो }
+            - { en: Verify that the business is yours, hi: पुष्टि कीजिए कि बिज़नेस आपका है, line: 0 }
+            - { en: The right main category, hi: सही मुख्य कैटेगरी, line: 0 }
+            - { en: "Address, phone and website", hi: "पता, फ़ोन और वेबसाइट", line: 1 }
+            - { en: "Hours, and special hours on holidays", hi: "समय, और छुट्टियों का ख़ास समय", line: 1 }
+            - { en: Real photos and videos, hi: असली फ़ोटो और वीडियो, line: 2 }
           icon: building
         say:
           - en: Start by verifying your business, so Google knows it's really yours. Then choose the category that best describes what you do.
@@ -76,9 +76,9 @@ chapters:
         card:
           title: { en: Say what you do, hi: बताइए आप क्या करते हैं }
           points:
-            - { en: A short description in plain words, hi: सीधे शब्दों में छोटा विवरण }
-            - { en: The services you offer, hi: आपकी सेवाएँ }
-            - { en: "Attributes, such as parking", hi: "ख़ास बातें, जैसे पार्किंग" }
+            - { en: A short description in plain words, hi: सीधे शब्दों में छोटा विवरण, line: 0 }
+            - { en: The services you offer, hi: आपकी सेवाएँ, line: 0 }
+            - { en: "Attributes, such as parking", hi: "ख़ास बातें, जैसे पार्किंग", line: 1 }
           icon: notebook-pen
         say:
           - en: Write a short description in plain words, and list the services you offer, such as holiday packages, visas or flight bookings.
@@ -94,10 +94,10 @@ chapters:
         card:
           title: { en: Ask every customer, hi: हर ग्राहक से पूछिए }
           points:
-            - { en: Ask after the trip ends, hi: यात्रा ख़त्म होने के बाद पूछिए }
-            - { en: Send a direct link to review, hi: रिव्यू का सीधा लिंक भेजिए }
-            - { en: "Ask everyone, not only happy ones", hi: "सबसे पूछिए, सिर्फ़ ख़ुश ग्राहकों से नहीं" }
-            - { en: No gifts or discounts for reviews, hi: रिव्यू के बदले तोहफ़ा या छूट नहीं }
+            - { en: Ask after the trip ends, hi: यात्रा ख़त्म होने के बाद पूछिए, line: 0 }
+            - { en: Send a direct link to review, hi: रिव्यू का सीधा लिंक भेजिए, line: 0 }
+            - { en: "Ask everyone, not only happy ones", hi: "सबसे पूछिए, सिर्फ़ ख़ुश ग्राहकों से नहीं", line: 1 }
+            - { en: No gifts or discounts for reviews, hi: रिव्यू के बदले तोहफ़ा या छूट नहीं, line: 1 }
           icon: message-quote
         say:
           - en: The best time to ask for a review is right after a good trip. Send a short message with a direct link, so it takes a minute.
@@ -111,10 +111,10 @@ chapters:
         card:
           title: { en: Reply to every review, hi: हर रिव्यू का जवाब दीजिए }
           points:
-            - { en: Thank people by name, hi: नाम लेकर धन्यवाद कहिए }
-            - { en: Answer complaints calmly, hi: शिकायत का शांति से जवाब }
-            - { en: Offer to fix it privately, hi: निजी तौर पर हल करने की पेशकश }
-            - { en: Check for new reviews every week, hi: हर हफ़्ते नए रिव्यू देखिए }
+            - { en: Thank people by name, hi: नाम लेकर धन्यवाद कहिए, line: 0 }
+            - { en: Answer complaints calmly, hi: शिकायत का शांति से जवाब, line: 1 }
+            - { en: Offer to fix it privately, hi: निजी तौर पर हल करने की पेशकश, line: 1 }
+            - { en: Check for new reviews every week, hi: हर हफ़्ते नए रिव्यू देखिए, line: 2 }
           icon: messages-square
         say:
           - en: Reply to every review, the good and the bad. Google says replies show customers that you value what they said.

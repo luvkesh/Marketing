@@ -21,9 +21,9 @@ chapters:
         card:
           title: { en: "What people see first", hi: "लोग सबसे पहले क्या देखते हैं" }
           points:
-            - { en: "The sender name", hi: "भेजने वाले का नाम" }
-            - { en: "The subject line", hi: "सब्जेक्ट लाइन" }
-            - { en: "The preview text after it", hi: "उसके बाद दिखने वाला प्रीव्यू" }
+            - { en: "The sender name", hi: "भेजने वाले का नाम", line: 0 }
+            - { en: "The subject line", hi: "सब्जेक्ट लाइन", line: 1 }
+            - { en: "The preview text after it", hi: "उसके बाद दिखने वाला प्रीव्यू", line: 1 }
           icon: inbox
         say:
           - en: Before anyone reads your email, they decide whether to open it. And they decide in a moment, from three things.
@@ -52,10 +52,10 @@ chapters:
         card:
           title: { en: "A subject worth opening", hi: "खोलने लायक सब्जेक्ट" }
           points:
-            - { en: "Short and specific", hi: "छोटा और साफ़" }
-            - { en: "Say what's inside", hi: "बताएँ कि अंदर क्या है" }
-            - { en: "Important words first", hi: "ज़रूरी शब्द सबसे पहले" }
-            - { en: "No tricks or false urgency", hi: "कोई चालाकी या झूठी जल्दबाज़ी नहीं" }
+            - { en: "Short and specific", hi: "छोटा और साफ़", line: 0 }
+            - { en: "Say what's inside", hi: "बताएँ कि अंदर क्या है", line: 0 }
+            - { en: "Important words first", hi: "ज़रूरी शब्द सबसे पहले", line: 0 }
+            - { en: "No tricks or false urgency", hi: "कोई चालाकी या झूठी जल्दबाज़ी नहीं", line: 2 }
           icon: lightbulb
         say:
           - en: A good subject line is short, specific, and honest about what's inside. Put the important words first, because phones cut long subjects off.
@@ -69,9 +69,9 @@ chapters:
         card:
           title: { en: "Test two subject lines", hi: "दो सब्जेक्ट लाइन आज़माएँ" }
           points:
-            - { en: "Half the list gets each one", hi: "आधी लिस्ट को एक, आधी को दूसरी" }
-            - { en: "Change only the subject", hi: "सिर्फ़ सब्जेक्ट बदलें" }
-            - { en: "Keep what worked for next time", hi: "जो चला, उसे अगली बार अपनाएँ" }
+            - { en: "Half the list gets each one", hi: "आधी लिस्ट को एक, आधी को दूसरी", line: 0 }
+            - { en: "Change only the subject", hi: "सिर्फ़ सब्जेक्ट बदलें", line: 0 }
+            - { en: "Keep what worked for next time", hi: "जो चला, उसे अगली बार अपनाएँ", line: 1 }
           icon: flask-conical
         say:
           - en: Not sure which subject is better? Send one to half your list and the other to the rest, and change nothing else.
@@ -87,10 +87,10 @@ chapters:
         card:
           title: { en: "One message, one button", hi: "एक संदेश, एक बटन" }
           points:
-            - { en: "One idea per email", hi: "हर ईमेल में एक बात" }
-            - { en: "The point in the first lines", hi: "मुख्य बात शुरू की लाइनों में" }
-            - { en: "Short paragraphs that read well on phones", hi: "छोटे पैराग्राफ़ जो फ़ोन पर आसानी से पढ़ें" }
-            - { en: "One clear button, such as See the trip", hi: "एक साफ़ बटन, जैसे ट्रिप देखें" }
+            - { en: "One idea per email", hi: "हर ईमेल में एक बात", line: 0 }
+            - { en: "The point in the first lines", hi: "मुख्य बात शुरू की लाइनों में", line: 0 }
+            - { en: "Short paragraphs that read well on phones", hi: "छोटे पैराग्राफ़ जो फ़ोन पर आसानी से पढ़ें", line: 1 }
+            - { en: "One clear button, such as See the trip", hi: "एक साफ़ बटन, जैसे ट्रिप देखें", line: 1 }
           icon: target
         say:
           - en: Give each email one job. One message, said in the first few lines, and one button that tells people what happens next.
@@ -102,9 +102,9 @@ chapters:
         card:
           title: { en: "Easy to leave", hi: "छोड़ना आसान" }
           points:
-            - { en: "A clear unsubscribe link", hi: "साफ़ दिखने वाला अनसब्सक्राइब लिंक" }
-            - { en: "Send only to people who agreed", hi: "सिर्फ़ उन्हें भेजें जिन्होंने सहमति दी" }
-            - { en: "A steady rhythm they expect", hi: "एक तय रफ़्तार जिसकी उन्हें उम्मीद हो" }
+            - { en: "A clear unsubscribe link", hi: "साफ़ दिखने वाला अनसब्सक्राइब लिंक", line: 0 }
+            - { en: "Send only to people who agreed", hi: "सिर्फ़ उन्हें भेजें जिन्होंने सहमति दी", line: 1 }
+            - { en: "A steady rhythm they expect", hi: "एक तय रफ़्तार जिसकी उन्हें उम्मीद हो", line: 1 }
           icon: shield-check
         say:
           - en: Put a clear unsubscribe link in every email. Someone who leaves easily is far better than someone who marks you as spam.
@@ -120,9 +120,9 @@ chapters:
         card:
           title: { en: "What to look at", hi: "किस पर ध्यान दें" }
           points:
-            - { en: "Clicks and replies", hi: "क्लिक और जवाब" }
-            - { en: "Unsubscribes and spam reports", hi: "अनसब्सक्राइब और स्पैम रिपोर्ट" }
-            - { en: "Opens only as a rough sign", hi: "ओपन को बस एक मोटा संकेत मानें" }
+            - { en: "Clicks and replies", hi: "क्लिक और जवाब", line: 0 }
+            - { en: "Unsubscribes and spam reports", hi: "अनसब्सक्राइब और स्पैम रिपोर्ट", line: 0 }
+            - { en: "Opens only as a rough sign", hi: "ओपन को बस एक मोटा संकेत मानें", line: 0 }
           icon: chart-column
         say:
           - en: After you send, look at clicks and replies first. Opens are only a rough sign, because some mail apps load emails in the background.

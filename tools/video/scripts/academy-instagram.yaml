@@ -21,10 +21,10 @@ chapters:
         card:
           title: { en: Four ways to show up, hi: दिखने के चार तरीके }
           points:
-            - { en: "Reels: short videos for new people", hi: "Reels: नए लोगों के लिए छोटे वीडियो" }
-            - { en: "Carousels: up to 20 photos or videos", hi: "Carousel: 20 तक फ़ोटो या वीडियो" }
-            - { en: "Stories: gone after 24 hours", hi: "Stories: 24 घंटे बाद गायब" }
-            - { en: "Highlights: your best stories, kept", hi: "Highlights: आपकी सबसे अच्छी स्टोरीज़, सहेजी हुई" }
+            - { en: "Reels: short videos for new people", hi: "Reels: नए लोगों के लिए छोटे वीडियो", line: 1 }
+            - { en: "Carousels: up to 20 photos or videos", hi: "Carousel: 20 तक फ़ोटो या वीडियो", line: 1 }
+            - { en: "Stories: gone after 24 hours", hi: "Stories: 24 घंटे बाद गायब", line: 2 }
+            - { en: "Highlights: your best stories, kept", hi: "Highlights: आपकी सबसे अच्छी स्टोरीज़, सहेजी हुई", line: 2 }
           icon: smartphone
         say:
           - en: Instagram gives you four ways to show up, and each one does a different job.
@@ -38,10 +38,10 @@ chapters:
         card:
           title: { en: What Instagram rewards, hi: इंस्टाग्राम किसे आगे बढ़ाता है }
           points:
-            - { en: "Original work, made by you", hi: "ओरिजिनल काम, आपका बनाया हुआ" }
-            - { en: Posts people save and share, hi: ऐसी पोस्ट जिन्हें लोग सेव और शेयर करें }
-            - { en: A clear hook in the first second, hi: पहले ही सेकंड में साफ़ हुक }
-            - { en: Replies to comments and messages, hi: कमेंट और मैसेज के जवाब }
+            - { en: "Original work, made by you", hi: "ओरिजिनल काम, आपका बनाया हुआ", line: 0 }
+            - { en: Posts people save and share, hi: ऐसी पोस्ट जिन्हें लोग सेव और शेयर करें, line: 0 }
+            - { en: A clear hook in the first second, hi: पहले ही सेकंड में साफ़ हुक, line: 1 }
+            - { en: Replies to comments and messages, hi: कमेंट और मैसेज के जवाब, line: 2 }
           icon: sparkles
         say:
           - en: Instagram recommends original posts. Accounts that mostly repost other people's work can stop being recommended at all.
@@ -59,10 +59,10 @@ chapters:
         card:
           title: { en: Your profile in five seconds, hi: पाँच सेकंड में आपकी प्रोफ़ाइल }
           points:
-            - { en: A clear photo or logo, hi: साफ़ फ़ोटो या लोगो }
-            - { en: "One line: what you do, for whom", hi: "एक लाइन: आप क्या करते हैं, किसके लिए" }
-            - { en: One link with a clear next step, hi: "एक लिंक, साफ़ अगले कदम के साथ" }
-            - { en: "Highlights: prices, reviews, visas", hi: "Highlights: दाम, रिव्यू, वीज़ा" }
+            - { en: A clear photo or logo, hi: साफ़ फ़ोटो या लोगो, line: 0 }
+            - { en: "One line: what you do, for whom", hi: "एक लाइन: आप क्या करते हैं, किसके लिए", line: 1 }
+            - { en: One link with a clear next step, hi: "एक लिंक, साफ़ अगले कदम के साथ", line: 2 }
+            - { en: "Highlights: prices, reviews, visas", hi: "Highlights: दाम, रिव्यू, वीज़ा", line: 2 }
           icon: contact
         say:
           - en: When someone taps your name, they decide in a few seconds whether to follow. So let your profile do the work.
@@ -80,10 +80,10 @@ chapters:
         card:
           title: { en: Reels that get watched, hi: ऐसी रील्स जो देखी जाएँ }
           points:
-            - { en: Open with the best moment, hi: सबसे अच्छे पल से शुरुआत }
-            - { en: One idea per Reel, hi: हर Reel में एक ही बात }
-            - { en: Text on screen for mute viewers, hi: बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट }
-            - { en: End with one clear ask, hi: आख़िर में एक साफ़ गुज़ारिश }
+            - { en: Open with the best moment, hi: सबसे अच्छे पल से शुरुआत, line: 0 }
+            - { en: One idea per Reel, hi: हर Reel में एक ही बात, line: 0 }
+            - { en: Text on screen for mute viewers, hi: बिना आवाज़ देखने वालों के लिए स्क्रीन पर टेक्स्ट, line: 1 }
+            - { en: End with one clear ask, hi: आख़िर में एक साफ़ गुज़ारिश, line: 1 }
           icon: clapperboard
         say:
           - en: A good Reel earns the next second, again and again. Open with the most interesting moment, not your logo.
@@ -95,9 +95,9 @@ chapters:
         card:
           title: { en: Carousels and Stories, hi: कैरोसेल और स्टोरीज़ }
           points:
-            - { en: "Carousel: a tip, slide by slide", hi: "Carousel: एक टिप, स्लाइड दर स्लाइड" }
-            - { en: The first slide makes a promise, hi: पहली स्लाइड एक वादा करती है }
-            - { en: "Stories: behind the scenes, polls", hi: "Stories: पर्दे के पीछे की झलक, पोल" }
+            - { en: "Carousel: a tip, slide by slide", hi: "Carousel: एक टिप, स्लाइड दर स्लाइड", line: 0 }
+            - { en: The first slide makes a promise, hi: पहली स्लाइड एक वादा करती है, line: 0 }
+            - { en: "Stories: behind the scenes, polls", hi: "Stories: पर्दे के पीछे की झलक, पोल", line: 1 }
           icon: images
         say:
           - en: Carousels are great for teaching. The first slide makes a promise, and every slide after it keeps that promise.
@@ -109,10 +109,10 @@ chapters:
         card:
           title: { en: Common mistakes, hi: आम गलतियाँ }
           points:
-            - { en: Posting nothing but discounts, hi: सिर्फ़ डिस्काउंट की पोस्ट }
-            - { en: "A wall of hashtags, not a caption", hi: कैप्शन की जगह हैशटैग की दीवार }
-            - { en: Buying followers, hi: फ़ॉलोअर ख़रीदना }
-            - { en: Going quiet for weeks, hi: हफ़्तों तक चुप रहना }
+            - { en: Posting nothing but discounts, hi: सिर्फ़ डिस्काउंट की पोस्ट, line: 0 }
+            - { en: "A wall of hashtags, not a caption", hi: कैप्शन की जगह हैशटैग की दीवार, line: 0 }
+            - { en: Buying followers, hi: फ़ॉलोअर ख़रीदना, line: 0 }
+            - { en: Going quiet for weeks, hi: हफ़्तों तक चुप रहना, line: 1 }
           icon: flame
         say:
           - en: And the mistakes to avoid? Posting nothing but discounts, stuffing captions with hashtags, and buying followers who will never buy from you.
@@ -128,11 +128,11 @@ chapters:
         card:
           title: { en: Your week on Instagram, hi: इंस्टाग्राम पर आपका हफ़्ता }
           points:
-            - { en: "Monday: plan the week's posts", hi: "सोमवार: हफ़्ते की पोस्ट प्लान करें" }
-            - { en: Two or three Reels or carousels, hi: दो या तीन Reels या carousel }
-            - { en: Stories on most days, hi: ज़्यादातर दिन Stories }
-            - { en: Reply to comments every day, hi: हर दिन कमेंट का जवाब }
-            - { en: "Friday: what got saved and shared?", hi: "शुक्रवार: क्या सेव और शेयर हुआ?" }
+            - { en: "Monday: plan the week's posts", hi: "सोमवार: हफ़्ते की पोस्ट प्लान करें", line: 0 }
+            - { en: Two or three Reels or carousels, hi: दो या तीन Reels या carousel, line: 0 }
+            - { en: Stories on most days, hi: ज़्यादातर दिन Stories, line: 0 }
+            - { en: Reply to comments every day, hi: हर दिन कमेंट का जवाब, line: 1 }
+            - { en: "Friday: what got saved and shared?", hi: "शुक्रवार: क्या सेव और शेयर हुआ?", line: 1 }
           icon: calendar
         say:
           - en: Here is a week you can keep. On Monday, plan what goes out. Then post two or three Reels or carousels, and Stories on most days.

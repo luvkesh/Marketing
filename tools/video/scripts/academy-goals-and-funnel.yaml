@@ -21,11 +21,11 @@ chapters:
         card:
           title: { en: "From stranger to customer", hi: "अजनबी से ग्राहक तक" }
           points:
-            - { en: "They find out about you", hi: "उन्हें आपके बारे में पता चलता है" }
-            - { en: "They compare their options", hi: "वे अलग-अलग विकल्पों की तुलना करते हैं" }
-            - { en: "They buy", hi: "वे खरीदते हैं" }
-            - { en: "They come back", hi: "वे दोबारा आते हैं" }
-            - { en: "They recommend you", hi: "वे दूसरों को आपके बारे में बताते हैं" }
+            - { en: "They find out about you", hi: "उन्हें आपके बारे में पता चलता है", line: 1 }
+            - { en: "They compare their options", hi: "वे अलग-अलग विकल्पों की तुलना करते हैं", line: 1 }
+            - { en: "They buy", hi: "वे खरीदते हैं", line: 1 }
+            - { en: "They come back", hi: "वे दोबारा आते हैं", line: 1 }
+            - { en: "They recommend you", hi: "वे दूसरों को आपके बारे में बताते हैं", line: 1 }
           icon: compass
         say:
           - en: Nobody buys from a business they have never heard of. People move through a few steps first, and marketers call that path a funnel.
@@ -39,9 +39,9 @@ chapters:
         card:
           title: { en: "Fewer people at each step", hi: "हर कदम पर कम लोग" }
           points:
-            - { en: "Many hear of you, fewer compare", hi: "सुनते बहुत लोग हैं, तुलना कम करते हैं" }
-            - { en: "Fewer still buy", hi: "खरीदते उससे भी कम हैं" }
-            - { en: "Each step needs its own message", hi: "हर कदम के लिए अलग संदेश चाहिए" }
+            - { en: "Many hear of you, fewer compare", hi: "सुनते बहुत लोग हैं, तुलना कम करते हैं", line: 0 }
+            - { en: "Fewer still buy", hi: "खरीदते उससे भी कम हैं", line: 0 }
+            - { en: "Each step needs its own message", hi: "हर कदम के लिए अलग संदेश चाहिए", line: 0 }
           icon: magnet
         say:
           - en: At every step, fewer people carry on. That is normal, and it is why a funnel is wide at the top and narrow at the bottom.
@@ -57,11 +57,11 @@ chapters:
         card:
           title: { en: "What to count at each step", hi: "हर कदम पर क्या गिनें" }
           points:
-            - { en: "Finding out: new people who see you", hi: "पता चलना: कितने नए लोग आपको देखते हैं" }
-            - { en: "Comparing: visits and enquiries", hi: "तुलना: वेबसाइट विज़िट और पूछताछ" }
-            - { en: "Buying: bookings or sales", hi: "खरीदना: बुकिंग या बिक्री" }
-            - { en: "Coming back: customers who buy again", hi: "दोबारा आना: जो ग्राहक फिर से खरीदें" }
-            - { en: "Recommending: reviews and referrals", hi: "सिफ़ारिश: रिव्यू और रेफ़रल" }
+            - { en: "Finding out: new people who see you", hi: "पता चलना: कितने नए लोग आपको देखते हैं", line: 1 }
+            - { en: "Comparing: visits and enquiries", hi: "तुलना: वेबसाइट विज़िट और पूछताछ", line: 1 }
+            - { en: "Buying: bookings or sales", hi: "खरीदना: बुकिंग या बिक्री", line: 2 }
+            - { en: "Coming back: customers who buy again", hi: "दोबारा आना: जो ग्राहक फिर से खरीदें", line: 2 }
+            - { en: "Recommending: reviews and referrals", hi: "सिफ़ारिश: रिव्यू और रेफ़रल", line: 2 }
           icon: list-checks
         say:
           - en: Each step has its own goal, and its own number that shows whether it is working.
@@ -75,10 +75,10 @@ chapters:
         card:
           title: { en: "What makes a good goal", hi: "अच्छा लक्ष्य कैसा होता है" }
           points:
-            - { en: "One main number that proves it", hi: "एक मुख्य नंबर जो इसे साबित करे" }
-            - { en: "Where that number is today", hi: "आज वह नंबर कहाँ है" }
-            - { en: "A target and a date", hi: "एक टारगेट और एक तारीख" }
-            - { en: "A limit, such as a monthly budget", hi: "एक सीमा, जैसे महीने का बजट" }
+            - { en: "One main number that proves it", hi: "एक मुख्य नंबर जो इसे साबित करे", line: 0 }
+            - { en: "Where that number is today", hi: "आज वह नंबर कहाँ है", line: 0 }
+            - { en: "A target and a date", hi: "एक टारगेट और एक तारीख", line: 1 }
+            - { en: "A limit, such as a monthly budget", hi: "एक सीमा, जैसे महीने का बजट", line: 1 }
           icon: target
         say:
           - en: A good goal is more than a wish. It has one main number, and you know where that number stands today.
@@ -92,9 +92,9 @@ chapters:
         card:
           title: { en: "Goals for Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़ के लक्ष्य" }
           points:
-            - { en: "Be seen by more families", hi: "ज़्यादा परिवारों तक पहुँचना" }
-            - { en: "More enquiries from the website", hi: "वेबसाइट से ज़्यादा पूछताछ" }
-            - { en: "More bookings this season", hi: "इस सीज़न में ज़्यादा बुकिंग" }
+            - { en: "Be seen by more families", hi: "ज़्यादा परिवारों तक पहुँचना", line: 1 }
+            - { en: "More enquiries from the website", hi: "वेबसाइट से ज़्यादा पूछताछ", line: 1 }
+            - { en: "More bookings this season", hi: "इस सीज़न में ज़्यादा बुकिंग", line: 1 }
           icon: compass
         say:
           - en: Here is how that could look for Sunrise Holidays. Their real goal is more bookings this season, so that is the one that matters most.
@@ -110,10 +110,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "Counting likes instead of sales", hi: "बिक्री की जगह लाइक गिनना" }
-            - { en: "Too many goals at once", hi: "एक साथ बहुत सारे लक्ष्य" }
-            - { en: "No starting number", hi: "शुरुआत का कोई नंबर नहीं" }
-            - { en: "Changing goals every week", hi: "हर हफ़्ते लक्ष्य बदलना" }
+            - { en: "Counting likes instead of sales", hi: "बिक्री की जगह लाइक गिनना", line: 0 }
+            - { en: "Too many goals at once", hi: "एक साथ बहुत सारे लक्ष्य", line: 1 }
+            - { en: "No starting number", hi: "शुरुआत का कोई नंबर नहीं", line: 1 }
+            - { en: "Changing goals every week", hi: "हर हफ़्ते लक्ष्य बदलना", line: 1 }
           icon: flame
         say:
           - en: The most common mistake is chasing numbers that feel good, like likes, while bookings stay flat. Likes are fine, but only as a step on the way to a sale.
@@ -125,10 +125,10 @@ chapters:
         card:
           title: { en: "A simple weekly check", hi: "हफ़्ते की आसान जाँच" }
           points:
-            - { en: "Look at each goal's number", hi: "हर लक्ष्य का नंबर देखें" }
-            - { en: "Find the step where people drop off", hi: "वह कदम ढूँढें जहाँ लोग छूट रहे हैं" }
-            - { en: "Change one thing there", hi: "वहाँ एक चीज़ बदलें" }
-            - { en: "Look again next week", hi: "अगले हफ़्ते फिर देखें" }
+            - { en: "Look at each goal's number", hi: "हर लक्ष्य का नंबर देखें", line: 0 }
+            - { en: "Find the step where people drop off", hi: "वह कदम ढूँढें जहाँ लोग छूट रहे हैं", line: 0 }
+            - { en: "Change one thing there", hi: "वहाँ एक चीज़ बदलें", line: 0 }
+            - { en: "Look again next week", hi: "अगले हफ़्ते फिर देखें", line: 1 }
           icon: calendar
         say:
           - en: Once a week, look at the number for each goal. Find the step where most people drop off, and change one thing there.

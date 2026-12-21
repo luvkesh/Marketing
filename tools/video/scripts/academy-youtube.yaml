@@ -21,9 +21,9 @@ chapters:
         card:
           title: { en: "Two ways in", hi: "पहुँचने के दो रास्ते" }
           points:
-            - { en: "Search: people type a question", hi: "सर्च: लोग सवाल टाइप करते हैं" }
-            - { en: "Suggested: YouTube recommends it", hi: "सुझाव: यूट्यूब खुद दिखाता है" }
-            - { en: "Both reward videos people watch", hi: "दोनों में देखे जाने वाले वीडियो आगे" }
+            - { en: "Search: people type a question", hi: "सर्च: लोग सवाल टाइप करते हैं", line: 0 }
+            - { en: "Suggested: YouTube recommends it", hi: "सुझाव: यूट्यूब खुद दिखाता है", line: 0 }
+            - { en: "Both reward videos people watch", hi: "दोनों में देखे जाने वाले वीडियो आगे", line: 1 }
           icon: search
         say:
           - en: People find a YouTube video in two main ways. They search for it, or YouTube suggests it to them.
@@ -52,9 +52,9 @@ chapters:
         card:
           title: { en: "Long videos and Shorts together", hi: "लंबे वीडियो और शॉर्ट्स साथ-साथ" }
           points:
-            - { en: "Long videos answer a question fully", hi: "लंबे वीडियो पूरा जवाब देते हैं" }
-            - { en: "Shorts bring in new viewers", hi: "शॉर्ट्स नए दर्शक लाते हैं" }
-            - { en: "A Short can point to the full video", hi: "शॉर्ट पूरे वीडियो की ओर ले जा सकता है" }
+            - { en: "Long videos answer a question fully", hi: "लंबे वीडियो पूरा जवाब देते हैं", line: 0 }
+            - { en: "Shorts bring in new viewers", hi: "शॉर्ट्स नए दर्शक लाते हैं", line: 1 }
+            - { en: "A Short can point to the full video", hi: "शॉर्ट पूरे वीडियो की ओर ले जा सकता है", line: 1 }
           icon: clapperboard
         say:
           - en: Your channel can hold long videos and Shorts side by side. A long video answers one question properly, from start to finish.
@@ -69,10 +69,10 @@ chapters:
         card:
           title: { en: "A title that makes a promise", hi: "ऐसा टाइटल जो एक वादा करे" }
           points:
-            - { en: "Say what the viewer will get", hi: "बताएँ कि देखने वाले को क्या मिलेगा" }
-            - { en: "Main words near the start", hi: "मुख्य शब्द शुरुआत में" }
-            - { en: "Clear beats clever", hi: "चालाकी से बेहतर है साफ़ बात" }
-            - { en: "Only promise what the video gives", hi: "वही वादा जो वीडियो पूरा करे" }
+            - { en: "Say what the viewer will get", hi: "बताएँ कि देखने वाले को क्या मिलेगा", line: 0 }
+            - { en: "Main words near the start", hi: "मुख्य शब्द शुरुआत में", line: 0 }
+            - { en: "Clear beats clever", hi: "चालाकी से बेहतर है साफ़ बात", line: 1 }
+            - { en: "Only promise what the video gives", hi: "वही वादा जो वीडियो पूरा करे", line: 1 }
           icon: notebook-pen
         say:
           - en: Your title is a promise. Say plainly what the viewer will get, and put the main words near the start.
@@ -84,10 +84,10 @@ chapters:
         card:
           title: { en: "A thumbnail you can read small", hi: "छोटे में भी पढ़ा जाने वाला थंबनेल" }
           points:
-            - { en: "One big, clear picture", hi: "एक बड़ी, साफ़ तस्वीर" }
-            - { en: "A face or the place itself", hi: "एक चेहरा या वही जगह" }
-            - { en: "Three or four words at most", hi: "ज़्यादा से ज़्यादा तीन-चार शब्द" }
-            - { en: "Adds to the title, doesn't repeat it", hi: "टाइटल को दोहराए नहीं, आगे बढ़ाए" }
+            - { en: "One big, clear picture", hi: "एक बड़ी, साफ़ तस्वीर", line: 1 }
+            - { en: "A face or the place itself", hi: "एक चेहरा या वही जगह", line: 1 }
+            - { en: "Three or four words at most", hi: "ज़्यादा से ज़्यादा तीन-चार शब्द", line: 1 }
+            - { en: "Adds to the title, doesn't repeat it", hi: "टाइटल को दोहराए नहीं, आगे बढ़ाए", line: 1 }
           icon: images
         say:
           - en: The thumbnail is the picture people see before they click. Most will see it small, on a phone.
@@ -103,10 +103,10 @@ chapters:
         card:
           title: { en: "Keep the promise, fast", hi: "वादा जल्दी निभाइए" }
           points:
-            - { en: "Show the answer is coming", hi: "दिखाइए कि जवाब आ रहा है" }
-            - { en: "Skip the long welcome", hi: "लंबा स्वागत छोड़िए" }
-            - { en: "Cut pauses and repeats", hi: "रुकावटें और दोहराव काटिए" }
-            - { en: "Change the picture often", hi: "तस्वीर बार-बार बदलिए" }
+            - { en: "Show the answer is coming", hi: "दिखाइए कि जवाब आ रहा है", line: 0 }
+            - { en: "Skip the long welcome", hi: "लंबा स्वागत छोड़िए", line: 1 }
+            - { en: "Cut pauses and repeats", hi: "रुकावटें और दोहराव काटिए", line: 1 }
+            - { en: "Change the picture often", hi: "तस्वीर बार-बार बदलिए", line: 1 }
           icon: hourglass
         say:
           - en: The first thirty seconds decide whether people stay. Show them right away that the answer is coming!
@@ -120,10 +120,10 @@ chapters:
         card:
           title: { en: "Common mistakes", hi: "आम गलतियाँ" }
           points:
-            - { en: "A title that hides the topic", hi: "ऐसा टाइटल जो विषय छिपाए" }
-            - { en: "A thumbnail full of text", hi: "टेक्स्ट से भरा थंबनेल" }
-            - { en: "Posting once, then stopping", hi: "एक बार पोस्ट करके रुक जाना" }
-            - { en: "Ignoring the comments", hi: "कमेंट्स को अनदेखा करना" }
+            - { en: "A title that hides the topic", hi: "ऐसा टाइटल जो विषय छिपाए", line: 0 }
+            - { en: "A thumbnail full of text", hi: "टेक्स्ट से भरा थंबनेल", line: 0 }
+            - { en: "Posting once, then stopping", hi: "एक बार पोस्ट करके रुक जाना", line: 1 }
+            - { en: "Ignoring the comments", hi: "कमेंट्स को अनदेखा करना", line: 1 }
           icon: lightbulb
         say:
           - en: Watch out for titles that hide the topic, and thumbnails crowded with text.
@@ -139,10 +139,10 @@ chapters:
         card:
           title: { en: "One video a week", hi: "हफ़्ते में एक वीडियो" }
           points:
-            - { en: "Pick one customer question", hi: "ग्राहक का एक सवाल चुनें" }
-            - { en: "Write the title and thumbnail first", hi: "पहले टाइटल और थंबनेल तय करें" }
-            - { en: "Film, cut, upload", hi: "शूट, एडिट, अपलोड" }
-            - { en: "Reply to comments, note new questions", hi: "कमेंट्स का जवाब, नए सवाल लिखें" }
+            - { en: "Pick one customer question", hi: "ग्राहक का एक सवाल चुनें", line: 0 }
+            - { en: "Write the title and thumbnail first", hi: "पहले टाइटल और थंबनेल तय करें", line: 0 }
+            - { en: "Film, cut, upload", hi: "शूट, एडिट, अपलोड", line: 1 }
+            - { en: "Reply to comments, note new questions", hi: "कमेंट्स का जवाब, नए सवाल लिखें", line: 1 }
           icon: calendar
         say:
           - en: Here's a week you can keep. Pick one customer question, and write the title and thumbnail before you film.

@@ -195,6 +195,10 @@ class Settings(BaseSettings):
     oauth_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     google_oauth_client_id: str | None = None
     google_oauth_client_secret: SecretStr | None = None
+    # Google Ads sign-in. API access belongs to the Google sign-in client's Cloud project
+    # (developer tokens were sunset on 2026-09-09); turn this on once that project has Explorer
+    # access or more, since Test access is refused on real ad accounts.
+    google_ads_enabled: bool = False
     # Meta (Facebook Login). A Facebook Login for Business configuration, when set, is sent
     # instead of the list of permissions, as Meta recommends for business apps.
     meta_app_id: str | None = None

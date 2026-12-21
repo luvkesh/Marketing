@@ -7,6 +7,7 @@ from mos.connectors.bluesky import BlueskyConnector
 from mos.connectors.discord import DiscordWebhookConnector
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
+from mos.connectors.google_ads.connector import GoogleAdsConnector
 from mos.connectors.instagram import Instagram
 from mos.connectors.line import LineConnector
 from mos.connectors.mastodon import MastodonConnector
@@ -42,6 +43,7 @@ def connectors() -> dict[str, Connector]:
         TelegramConnector(),
         ViberConnector(),
         LineConnector(),
+        GoogleAdsConnector(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

@@ -12,6 +12,10 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Google Ads sign-in" (backlog 7.2.3 part 1, no migration). Owner 2026-12-21: "Also Google AdWords are missing" on the Connected accounts page.
+  - Built: connector `google_ads` (`connectors/google_ads/connector.py`): Google sign-in with the `adwords` scope, lists the ad accounts the person reaches (manager accounts left out), reads each campaign's daily spend, impressions and clicks (`campaign_spend`). Google sunset developer tokens on 2026-09-09: API access now belongs to the Cloud project of our Google sign-in client. Until `MOS_GOOGLE_ADS_ENABLED=true` the platform shows "Sign-in not set up" and a sign-in is refused (`sdk.deployment_ready`).
+  - Verified: `tests/test_google_ads_connector.py` against answers in Google's documented shapes, sign-in, GA4, integrations and connector suites; ruff, mypy, import-linter. Not run against a real Google Ads account (the Cloud project has no Google Ads access yet).
+  - Not done: changing campaigns through the real API, and feeding its spend into the budget ledger (7.2.3 part 2). Owner step: in the Google Cloud console, enable the Google Ads API on the sign-in project, apply for Explorer access (Basic needs brand verification), add the `adwords` scope to the consent screen, then set `MOS_GOOGLE_ADS_ENABLED=true`.
 - PR "Academy redo: premium motion lessons" (no migration). Owner 2026-12-21: the Academy was "boring", "like a PowerPoint", too basic; "only premium videos", motion graphics, real examples, advanced content; redo all of it.
   - Motion scenes in tools/video (`type: motion`; templates kinetic, stat, chart, compare, flow, checklist, quote, phone with reel/short/story/carousel/post/chat/search/inbox), drawn in Chromium frame by frame (motion/motion.js, motion.mjs); the layout fits itself (no overlaps or cut-offs in any language) and a build fails on any that remain. `mosvideo stills` renders the last frame of every scene for review.
   - All 28 lessons rewritten with sourced, advanced tactics (each lesson lists `sources:`, each number names its source); two QA rounds (3 visual reviewers on every frame in both languages, 3 fixer agents re-checking facts on official docs). course.yaml titles follow the scripts.
@@ -2267,7 +2271,7 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
-- P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
+- P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 
 ## Blockers

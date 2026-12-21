@@ -29,7 +29,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
-from mos.creative import formats, media, qa
+from mos.creative import formats, media, own_work, qa
 from mos.creative.models import (
     ADAPTATION_MODES,
     MAX_ADAPTATION_ASSETS,
@@ -315,6 +315,7 @@ async def move(
     target: str,
     note: str | None,
     now: datetime,
+    self_approve: bool = False,
 ) -> ChannelAdaptation:
     row = await session.get(ChannelAdaptation, adaptation_id, with_for_update=True)
     if row is None or row.brand_id != brand_id:
@@ -334,15 +335,20 @@ async def move(
         row.author_user_id,
         row.submitted_by_id,
     }
+    own = False
     if target in {"approved", "rejected"}:
         if ctx.actor_type != "user":
             raise ProblemError(403, "person_required", "only a person can decide on content")
-        if involved:
-            raise ProblemError(
-                403,
-                "creator_cannot_approve",
-                "the person who wrote this version or sent it to QA cannot decide on it",
-            )
+        # The writer does not decide, except a one-person team's self-approval (ADR-030).
+        own = await own_work.check(
+            session,
+            ctx,
+            brand_id,
+            own=involved,
+            target=target,
+            self_approve=self_approve,
+            refusal="the person who wrote this version or sent it to QA cannot decide on it",
+        )
     if target == "rejected" and note is None:
         raise ProblemError(422, "note_required", "say why the adaptation is rejected")
     if target == "draft" and not involved and note is None:
@@ -406,6 +412,7 @@ async def move(
             "version": row.version,
             "from": current,
             "note": note,
+            **({"self_approved": True} if own else {}),
         },
     )
     if target == "in_qa":

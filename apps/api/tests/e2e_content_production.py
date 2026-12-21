@@ -1,14 +1,14 @@
 """Writes the main version an "Ask the AI writer" request asked for, as the content production
 workflow would, for the explainer videos (tools/video) and browser tests. They run without a
 workflow worker or a live model, so a request made on the page stays "requested"; this does
-the workflow's own steps on the brief's open request with a scripted copywriter and Brand
-Guardian, storing their runs the way tests/test_content_production.py does. Test data only;
-not part of the product.
+the workflow's own steps on the brief's open request with a scripted copywriter and QA team
+(Brand Guardian, content critic), storing their runs the way tests/test_content_production.py
+does. Test data only; not part of the product.
 
     uv run python -m tests.e2e_content_production <org id> <brand id> <brief id>
 
 The copywriter's words come from ``COPY`` (a short travel post that states no figures, so
-the checks pass); the guardian passes it. Prints ``<status> <master content id>`` on its
+the checks pass); the QA team passes it. Prints ``<status> <master content id>`` on its
 last line.
 """
 
@@ -23,8 +23,10 @@ import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
 from mos.agents.models import AgentExecution
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.creative import production as svc
+from mos.creative import qa_team
 from mos.creative.models import OPEN_PRODUCTION, ContentProduction
 from mos.workflow import service as workflow
+from tests.doubles import CRITIC_PASS
 
 COPY: dict[str, Any] = {
     "concept": "Swap the city heat for cool hill air",
@@ -41,11 +43,14 @@ COPY: dict[str, Any] = {
     "confidence": "high",
 }
 REVIEW: dict[str, Any] = {"verdict": "pass", "issues": [], "confidence": "high"}
+# What each reviewer of the QA team says when it passes the work.
+PASSES: dict[str, dict[str, Any]] = {"d5.brand_guardian": REVIEW, "d5.content_critic": CRITIC_PASS}
 
 
 # The contracts each scripted agent's run carries: (input, output).
 CONTRACTS: dict[str, tuple[str, str]] = {
     "d5.brand_guardian": ("brand_guardian.request@1", "brand_guardian.review@1"),
+    "d5.content_critic": ("qa.critic_request@1", "qa.critic_review@1"),
     "d4.copywriter": ("creative.copy_request@1", "creative.master_copy@1"),
     "d4.social_writer": ("creative.adaptation_request@1", "creative.adaptations@1"),
 }
@@ -101,8 +106,14 @@ async def write(org: UUID, brand: UUID, brief_id: UUID) -> str:
     async with tenant_session(ctx, maker) as s:
         row = await s.get_one(ContentProduction, production_id)
         status = row.status
-    if status == "reviewing":
-        review = await run_of(ctx, brand, "d5.brand_guardian", REVIEW)
+    for _ in qa_team.TEAM:
+        if row.status != "reviewing" or row.master_content_id is None:
+            break
+        async with tenant_session(ctx, maker) as s:
+            agent = await qa_team.next_reviewer(s, "master_content", row.master_content_id)
+        if agent is None:
+            break
+        review = await run_of(ctx, brand, agent, PASSES[agent])
         async with tenant_session(ctx, maker) as s:
             row = await svc.record_review(s, ctx, production_id, review)
     return f"{row.status} {row.master_content_id}"

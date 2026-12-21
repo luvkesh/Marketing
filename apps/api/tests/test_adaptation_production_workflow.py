@@ -39,6 +39,7 @@ from mos.outbox.relay import relay_batch
 from mos.outbox.stream import stream_key
 from mos.workflow.models import Task, WorkflowInstance
 from tests.conftest import DbHandles
+from tests.doubles import CRITIC_PASS
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_channel_adaptations import approved_master, stored_image
@@ -57,7 +58,7 @@ pytestmark = pytest.mark.temporal
 
 class Scripted:
     """The social writer answers each cycle from a script; the Brand Guardian gives
-    verdicts."""
+    verdicts; the content critic, after it, passes the work."""
 
     name = "scripted"
 
@@ -74,6 +75,8 @@ class Scripted:
         self.inputs.append(given)
         if contract == "creative.adaptation_request@1":
             return done(json.dumps(self.answers.pop(0)))
+        if contract == "qa.critic_request@1":
+            return done(json.dumps(CRITIC_PASS))
         assert contract == "brand_guardian.request@1", contract
         return done(json.dumps(self.verdicts.pop(0)))
 
@@ -230,11 +233,14 @@ async def test_the_relay_starts_it_and_a_failed_format_goes_back_to_the_writer(
     assert provider.seen == [
         "creative.adaptation_request@1",
         "brand_guardian.request@1",
+        "qa.critic_request@1",
         "creative.adaptation_request@1",
         "brand_guardian.request@1",
+        "qa.critic_request@1",
     ]
     assert (report.status, report.cycles, report.reason) == ("ready", 2, None)
-    first, x_review, second, insta_review = provider.inputs
+    first, x_review, x_critique, second, insta_review, _ = provider.inputs
+    assert x_critique["content"] == x_review["channel"]
     assert [(g["channel"], g["format"]) for g in first["targets"]] == [
         ("instagram", "post"),
         ("x", "post"),
@@ -256,7 +262,8 @@ async def test_the_relay_starts_it_and_a_failed_format_goes_back_to_the_writer(
     by_key = {f"{x['channel']}/{x['format']}": x for x in row.targets}
     insta, x = by_key["instagram/post"], by_key["x/post"]
     assert sorted(tasks) == sorted(
-        ["write-1", "write-2", f"review-{x['adaptation_id']}", f"review-{insta['adaptation_id']}"]
+        ["write-1", "write-2"]
+        + [f"{step}-{a['adaptation_id']}" for a in (x, insta) for step in ("review", "critique")]
     )
     assert tasks["write-1"].state == "revision_required"
     assert (tasks["write-1"].state_reason or "").startswith(

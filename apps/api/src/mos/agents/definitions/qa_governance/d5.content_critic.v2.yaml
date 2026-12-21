@@ -1,7 +1,7 @@
 id: d5.content_critic
 version: 2
-# Draft until its live eval passes (eval_results.json): the QA team skips it until then.
-status: draft
+# Active since its live eval of 2026-12-21 (eval_results.json).
+status: active
 department: qa_governance
 role: Reviews a draft as a demanding editor would, after the Brand Guardian, and says plainly what falls short and exactly how to make it better.
 responsibilities:

@@ -107,7 +107,9 @@ async def test_an_approved_brief_becomes_master_content_and_three_adaptations_wi
         "prohibited_terms": [("headline", 'Prohibited term "cheapest"')],
     }
     second = await reviews(t, "master_content", master_id)
+    # The checks, then the QA team: the Brand Guardian and the content critic.
     assert [(r["stage"], r["outcome"]) for r in second] == [
+        ("final", "passed"),
         ("final", "passed"),
         ("draft", "passed"),
     ]
@@ -161,9 +163,10 @@ async def test_an_approved_brief_becomes_master_content_and_three_adaptations_wi
         checks = await reviews(t, "channel_adaptation", a["id"])
         assert [(r["stage"], r["outcome"]) for r in checks] == [
             ("final", "passed"),
+            ("final", "passed"),
             ("draft", "passed"),
         ]
-        assert "text_contrast@1" in checks[1]["check_versions"]
+        assert "text_contrast@1" in checks[2]["check_versions"]
         approved = await move_adaptation(t, "approver", a, "approved")
         assert approved.status_code == 200, approved.text
     by_channel = {a["channel"]: a for a in made_for}
@@ -201,11 +204,14 @@ async def test_an_approved_brief_becomes_master_content_and_three_adaptations_wi
     assert shown(await history(t, card)) == [
         ("instagram", 0, "draft", "passed"),
         ("instagram", 0, "final", "passed"),
+        ("instagram", 0, "final", "passed"),
     ]
     assert shown(await history(t, photo)) == [
         ("linkedin", 1, "draft", "passed"),
         ("linkedin", 1, "final", "passed"),
+        ("linkedin", 1, "final", "passed"),
         ("x", 0, "draft", "passed"),
+        ("x", 0, "final", "passed"),
         ("x", 0, "final", "passed"),
     ]
     assert {h["adaptation_status"] for h in await history(t, hills)} == {"approved"}

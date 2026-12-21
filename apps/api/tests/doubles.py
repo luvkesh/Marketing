@@ -1,5 +1,7 @@
 """Test doubles for external services. Each one is used only by tests and says what it fakes."""
 
+from typing import Any
+
 from mos.core.malware import ScanError, ScanResult
 from mos.knowledge.embeddings import EmbeddingError, LocalHashingEmbedder
 
@@ -32,3 +34,13 @@ class SwitchableEmbedder(LocalHashingEmbedder):
         if self.down:
             raise EmbeddingError("provider unavailable: test")
         return await super().embed_documents(texts)
+
+
+# The content critic's review of work it would publish as it is (strict for the AI team's work).
+CRITIC_PASS: dict[str, Any] = {
+    "verdict": "pass",
+    "score": 94,
+    "strengths": ["Clear and warm"],
+    "issues": [],
+    "confidence": "high",
+}

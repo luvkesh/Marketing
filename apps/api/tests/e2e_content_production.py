@@ -43,8 +43,18 @@ COPY: dict[str, Any] = {
 REVIEW: dict[str, Any] = {"verdict": "pass", "issues": [], "confidence": "high"}
 
 
-async def _run(ctx: OrgContext, brand: UUID, agent: str, output: dict[str, Any]) -> UUID:
+# The contracts each scripted agent's run carries: (input, output).
+CONTRACTS: dict[str, tuple[str, str]] = {
+    "d5.brand_guardian": ("brand_guardian.request@1", "brand_guardian.review@1"),
+    "d4.copywriter": ("creative.copy_request@1", "creative.master_copy@1"),
+    "d4.social_writer": ("creative.adaptation_request@1", "creative.adaptations@1"),
+}
+
+
+async def run_of(ctx: OrgContext, brand: UUID, agent: str, output: dict[str, Any]) -> UUID:
+    """A finished run of a scripted agent, stored as the agent runtime stores one."""
     guardian = agent == "d5.brand_guardian"
+    input_contract, output_contract = CONTRACTS[agent]
     async with tenant_session(ctx, get_sessionmaker()) as s:
         run = AgentExecution(
             organization_id=ctx.org_id,
@@ -54,8 +64,8 @@ async def _run(ctx: OrgContext, brand: UUID, agent: str, output: dict[str, Any])
             definition_hash="0" * 64,
             runtime_template="hybrid" if guardian else "llm_tool_loop",
             runtime_version=1,
-            input_contract="brand_guardian.request@1" if guardian else "creative.copy_request@1",
-            output_contract="brand_guardian.review@1" if guardian else "creative.master_copy@1",
+            input_contract=input_contract,
+            output_contract=output_contract,
             input_hash="1" * 64,
             status="succeeded",
             output=output,
@@ -92,7 +102,7 @@ async def write(org: UUID, brand: UUID, brief_id: UUID) -> str:
         row = await s.get_one(ContentProduction, production_id)
         status = row.status
     if status == "reviewing":
-        review = await _run(ctx, brand, "d5.brand_guardian", REVIEW)
+        review = await run_of(ctx, brand, "d5.brand_guardian", REVIEW)
         async with tenant_session(ctx, maker) as s:
             row = await svc.record_review(s, ctx, production_id, review)
     return f"{row.status} {row.master_content_id}"
@@ -111,7 +121,7 @@ async def _write(ctx: OrgContext, brand: UUID, production_id: UUID) -> None:
             trigger_ref=f"content_production:{production_id}",
         )
         await svc.start(s, ctx, production_id, made.id)
-    run = await _run(ctx, brand, svc.WRITER, COPY)
+    run = await run_of(ctx, brand, svc.WRITER, COPY)
     async with tenant_session(ctx, maker) as s:
         await svc.record_copy(s, ctx, production_id, run)
 

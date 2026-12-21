@@ -1,9 +1,9 @@
 /**
  * The business the content creation explainer starts from: the demo business with a goal,
- * a few posts on the calendar, a marketer (Priya) who writes, two pictures in the Media
- * library, and two posts the AI team wants to publish waiting in Approvals. Everything goes
- * through the app's own screens, apart from the waiting posts, which the e2e helper makes
- * as the AI team would (FORMAT.md, "Fixtures").
+ * a few Instagram posts on the calendar, a marketer (Priya), three pictures in the Media
+ * library, festivals for the Studio to catch, and two posts the AI team wants to publish
+ * waiting in Approvals. Everything goes through the app's own screens, apart from the
+ * waiting posts, which the e2e helper makes as the AI team would (FORMAT.md, "Fixtures").
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";
 
@@ -14,13 +14,13 @@ export const GOAL = "More holiday bookings";
 const ENTRIES = [
   ["Five hill stations for a cool weekend", 3, "Instagram carousel", "Engagement rate by reach"],
   ["Goa in January: what to pack", 5, "Instagram reel", "Engagement rate by reach"],
-  ["Dubai visa in four steps", 8, "Website blog post", "Organic sessions"],
-  ["Weekend getaway deals", 10, "Email newsletter", "Click-through rate"],
+  ["Three days in Munnar", 8, "Instagram carousel", "Engagement rate by reach"],
 ];
 
-/** Pictures made in the Media library before recording (the film makes one more). Each
- * prompt holds its sample picture's name (fixtures/assets/generated/<slug>.jpg). */
+/** Pictures made in the Media library before recording. Each prompt holds its sample
+ * picture's name (fixtures/assets/generated/<slug>.jpg). */
 const PICTURES = [
+  ["Misty hill road at sunrise", "Misty hill road at sunrise, a winding road through green tea hills"],
   ["Chai on a cottage balcony", "Chai on a cottage balcony, misty mountains behind"],
   ["Cottage at dusk", "Cottage at dusk, warm windows among pine trees"],
 ];
@@ -83,6 +83,11 @@ export async function fixture(ctx) {
     await writer.getByRole("button", { name: "Generate" }).click();
     await writer.getByText(`Made "${title}".`, { exact: false }).waitFor({ timeout: 30_000 });
   }
+
+  // Festivals ahead, for "Caught for you".
+  await page.goto(`${base}/festivals`);
+  await page.getByRole("button", { name: /^Add .*\(\d+\)$/ }).first().click();
+  await page.getByText("Starter date").first().waitFor();
 
   for (const text of WAITING) ctx.py("tests/e2e_seed_approval.py", made.org, made.brand, text);
   await page.goto(`${base}/home`);

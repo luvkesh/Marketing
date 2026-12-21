@@ -93,8 +93,9 @@ class FakeMediaProvider:
             mime = "image/jpeg" if jpeg else "image/png"
             return GeneratedImage(out.getvalue(), mime, width, height, f"fake-{tag[:12]}")
         key = "\n".join(
-            (route.model, request.prompt, request.negative_prompt or "", str(request.seed))
-        )
+            (route.model, request.prompt, request.negative_prompt or "", str(request.seed),
+             *(f"{r.role}:{r.sha256}" for r in request.references))
+        )  # fmt: skip
         digest = hashlib.sha256(key.encode()).digest()
         rng = random.Random(digest)  # noqa: S311 (a picture, not a secret)
         width, height = SIZES[request.aspect_ratio]
@@ -127,7 +128,7 @@ class FakeMediaProvider:
         return _job(route, request, token)
 
     async def video_state(self, route: MediaRoute, job: str) -> VideoJobState:
-        if "[fails]" in _facts(job)["p"]:
+        if _facts(job)["f"]:
             return VideoJobState("failed", "video_failed", "the fake video failed")
         return VideoJobState("succeeded")
 
@@ -186,11 +187,13 @@ def tiny_mp4(width: int, height: int, seconds: int, seed: bytes = b"") -> bytes:
 
 def _job(route: MediaRoute, request: VideoRequest, token: str) -> str:
     """The fake keeps no state (the API and the workers are separate processes): its job
-    id carries what the video needs."""
+    id carries what the video needs. The prompt goes in as a digest so the id stays short
+    (a real provider's job id is short too), with ``[fails]`` kept as a flag."""
     facts = {
         "t": token,
         "m": route.model,
-        "p": request.prompt,
+        "p": hashlib.sha256(request.prompt.encode()).hexdigest()[:16],
+        "f": "[fails]" in request.prompt,
         "a": request.aspect_ratio,
         "s": request.seconds,
         "r": request.resolution,

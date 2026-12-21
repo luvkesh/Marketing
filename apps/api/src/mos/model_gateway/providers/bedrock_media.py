@@ -247,6 +247,9 @@ class BedrockMediaProvider:
     async def image(self, route: MediaRoute, request: ImageRequest) -> GeneratedImage:
         if route.model not in IMAGE_MODELS:
             raise ProviderRejectedError("unsupported_model", route.model)
+        if request.references:
+            # Stability's text to image takes no reference pictures: the next route.
+            raise ProviderUnavailableError("references_unsupported", route.model)
         body: dict[str, Any] = {
             "prompt": request.prompt,
             "aspect_ratio": request.aspect_ratio,

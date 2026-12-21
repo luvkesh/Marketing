@@ -66,6 +66,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Scheduled tasks. Routine work that runs itself, such as a results summary every Monday. Pause or remove a task any time.",
   studio:
     "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
+  videos:
+    "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   assets:

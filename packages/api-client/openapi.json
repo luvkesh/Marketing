@@ -2801,6 +2801,55 @@
         "title": "AiCostLineOut",
         "type": "object"
       },
+      "AiPresenterIn": {
+        "additionalProperties": false,
+        "description": "A new person the AI makes from a description (not a real person).",
+        "properties": {
+          "description": {
+            "maxLength": 600,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "const": "ai_made",
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost Minor"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967294.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "description"
+        ],
+        "title": "AiPresenterIn",
+        "type": "object"
+      },
       "AiSearchAdviceOut": {
         "properties": {
           "check_id": {
@@ -17710,6 +17759,65 @@
         "title": "CrmSyncOut",
         "type": "object"
       },
+      "Cues": {
+        "additionalProperties": false,
+        "description": "How the idea is carried besides the words: the look, the type, the colours, the\nmusic's mood and the words' tone.",
+        "properties": {
+          "font": {
+            "default": "clean_sans",
+            "enum": [
+              "elegant_serif",
+              "editorial_serif",
+              "clean_sans",
+              "bold_display"
+            ],
+            "title": "Font",
+            "type": "string"
+          },
+          "look": {
+            "default": "clean",
+            "enum": [
+              "minimal",
+              "clean",
+              "bold"
+            ],
+            "title": "Look",
+            "type": "string"
+          },
+          "music_mood": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Mood"
+          },
+          "palette": {
+            "description": "The words' colour first, then accents.",
+            "items": {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Palette",
+            "type": "array"
+          },
+          "tonality": {
+            "default": "",
+            "description": "How the words sound.",
+            "maxLength": 200,
+            "title": "Tonality",
+            "type": "string"
+          }
+        },
+        "title": "Cues",
+        "type": "object"
+      },
       "CurrencyThresholdOut": {
         "properties": {
           "amount_minor": {
@@ -20774,6 +20882,84 @@
         "title": "EndIn",
         "type": "object"
       },
+      "Ending": {
+        "additionalProperties": false,
+        "properties": {
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "logo_reveal": {
+            "default": true,
+            "title": "Logo Reveal",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "description": "The call to action.",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "On Screen",
+            "type": "string"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "middle",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "anyOf": [
+              {
+                "maxLength": 800,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "on_screen",
+          "seconds"
+        ],
+        "title": "Ending",
+        "type": "object"
+      },
       "EscalationOut": {
         "properties": {
           "on_invalid_output": {
@@ -23710,6 +23896,105 @@
           "reason"
         ],
         "title": "HoldIn",
+        "type": "object"
+      },
+      "Hook": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "default": "static",
+            "enum": [
+              "static",
+              "slow_push_in",
+              "pull_back",
+              "pan",
+              "orbit",
+              "handheld",
+              "top_down"
+            ],
+            "title": "Camera",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "question",
+              "bold_claim",
+              "surprise",
+              "pain_point",
+              "before_after",
+              "curiosity",
+              "pattern_break",
+              "number"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "description": "Words from frame one.",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "On Screen",
+            "type": "string"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "upper",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "description": "What the shot shows.",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Visual",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is said.",
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "kind",
+          "on_screen",
+          "visual",
+          "seconds"
+        ],
+        "title": "Hook",
         "type": "object"
       },
       "HookOut": {
@@ -32275,6 +32560,58 @@
         "title": "OverviewOut",
         "type": "object"
       },
+      "OwnPresenterIn": {
+        "additionalProperties": false,
+        "description": "The brand's own model: their photos and the consent a person confirms.",
+        "properties": {
+          "consent": {
+            "description": "The person agreed to appear in AI-made videos.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "kind": {
+            "const": "own_photos",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Photo Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "photo_version_ids",
+          "consent"
+        ],
+        "title": "OwnPresenterIn",
+        "type": "object"
+      },
       "PaceOut": {
         "description": "A straight-line forecast from what is used so far: never a measured number.",
         "properties": {
@@ -35491,6 +35828,125 @@
           "reply"
         ],
         "title": "PostedOut",
+        "type": "object"
+      },
+      "PresenterMadeOut": {
+        "properties": {
+          "cost_nanos": {
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "presenter": {
+            "$ref": "#/components/schemas/PresenterOut"
+          }
+        },
+        "required": [
+          "presenter",
+          "cost_nanos"
+        ],
+        "title": "PresenterMadeOut",
+        "type": "object"
+      },
+      "PresenterOut": {
+        "properties": {
+          "consent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent At"
+          },
+          "consent_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent By"
+          },
+          "consent_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Text"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "own_photos",
+              "ai_made"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Photo Version Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "description",
+          "photo_version_ids",
+          "consent_by",
+          "consent_at",
+          "consent_text",
+          "created_at"
+        ],
+        "title": "PresenterOut",
         "type": "object"
       },
       "PriceOut": {
@@ -43746,6 +44202,92 @@
         "title": "ScenarioOut",
         "type": "object"
       },
+      "Scene": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "default": "static",
+            "enum": [
+              "static",
+              "slow_push_in",
+              "pull_back",
+              "pan",
+              "orbit",
+              "handheld",
+              "top_down"
+            ],
+            "title": "Camera",
+            "type": "string"
+          },
+          "logo_in_scene": {
+            "default": false,
+            "title": "Logo In Scene",
+            "type": "boolean"
+          },
+          "on_screen": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Screen"
+          },
+          "presenter": {
+            "default": false,
+            "title": "Presenter",
+            "type": "boolean"
+          },
+          "seconds": {
+            "maximum": 15.0,
+            "minimum": 0.5,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "text_place": {
+            "default": "lower",
+            "enum": [
+              "upper",
+              "middle",
+              "lower"
+            ],
+            "title": "Text Place",
+            "type": "string"
+          },
+          "use_product_picture": {
+            "default": false,
+            "title": "Use Product Picture",
+            "type": "boolean"
+          },
+          "visual": {
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Visual",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "visual",
+          "seconds"
+        ],
+        "title": "Scene",
+        "type": "object"
+      },
       "ScheduledTaskDetailOut": {
         "properties": {
           "cadence": {
@@ -48748,6 +49290,82 @@
         "title": "StopIn",
         "type": "object"
       },
+      "Storyboard": {
+        "additionalProperties": false,
+        "properties": {
+          "cues": {
+            "$ref": "#/components/schemas/Cues"
+          },
+          "ending": {
+            "$ref": "#/components/schemas/Ending"
+          },
+          "feeling": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Feeling",
+            "type": "string"
+          },
+          "hook": {
+            "$ref": "#/components/schemas/Hook"
+          },
+          "idea": {
+            "description": "What the viewer should believe or feel after.",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Idea",
+            "type": "string"
+          },
+          "inception": {
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "title": "Inception",
+            "type": "string"
+          },
+          "pace": {
+            "default": "comfortable",
+            "enum": [
+              "slow",
+              "comfortable",
+              "fast"
+            ],
+            "title": "Pace",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/Scene"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Scenes",
+            "type": "array"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The director's note on the choices.",
+            "title": "Why"
+          }
+        },
+        "required": [
+          "idea",
+          "inception",
+          "hook",
+          "scenes",
+          "ending"
+        ],
+        "title": "Storyboard",
+        "type": "object"
+      },
       "StrategyCopyIn": {
         "additionalProperties": false,
         "description": "Starts the next version of a period from an existing version's content.",
@@ -52800,6 +53418,179 @@
         "title": "VersionRef",
         "type": "object"
       },
+      "VideoCutOut": {
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Version Id"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "format": {
+            "enum": [
+              "shorts",
+              "reel",
+              "post",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "format",
+          "status",
+          "asset_id",
+          "asset_version_id",
+          "error_kind",
+          "finished_at"
+        ],
+        "title": "VideoCutOut",
+        "type": "object"
+      },
+      "VideoFindingOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "block",
+              "advice"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "where"
+        ],
+        "title": "VideoFindingOut",
+        "type": "object"
+      },
+      "VideoFontOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "serif": {
+            "title": "Serif",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "serif"
+        ],
+        "title": "VideoFontOut",
+        "type": "object"
+      },
+      "VideoFormatOut": {
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "width",
+          "height",
+          "aspect",
+          "max_seconds"
+        ],
+        "title": "VideoFormatOut",
+        "type": "object"
+      },
       "VideoGenerationIn": {
         "additionalProperties": false,
         "description": "A new version of the video asset ``asset_id``, or the first of a new asset named\n``title``. The same request on the same model returns the version already made (or\nthe job already making it), at no extra cost.",
@@ -53275,6 +54066,153 @@
         "title": "VideoLimits",
         "type": "object"
       },
+      "VideoLookOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_words": {
+            "title": "Max Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "max_words"
+        ],
+        "title": "VideoLookOut",
+        "type": "object"
+      },
+      "VideoMakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most any one clip may cost, in US cents.",
+            "title": "Max Cost Minor"
+          }
+        },
+        "title": "VideoMakeIn",
+        "type": "object"
+      },
+      "VideoOptionsOut": {
+        "properties": {
+          "cameras": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cameras",
+            "type": "array"
+          },
+          "consent_text": {
+            "title": "Consent Text",
+            "type": "string"
+          },
+          "fonts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFontOut"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFormatOut"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "hook_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hook Kinds",
+            "type": "array"
+          },
+          "hook_seconds": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Hook Seconds",
+            "type": "array"
+          },
+          "looks": {
+            "items": {
+              "$ref": "#/components/schemas/VideoLookOut"
+            },
+            "title": "Looks",
+            "type": "array"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "integer"
+          },
+          "paces": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPaceOut"
+            },
+            "title": "Paces",
+            "type": "array"
+          },
+          "starting_cues": {
+            "$ref": "#/components/schemas/Cues",
+            "description": "A starting look for the brand's tier."
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's tier from its brand card, when set.",
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "formats",
+          "paces",
+          "looks",
+          "fonts",
+          "hook_kinds",
+          "cameras",
+          "min_seconds",
+          "max_seconds",
+          "hook_seconds",
+          "tier",
+          "starting_cues",
+          "consent_text"
+        ],
+        "title": "VideoOptionsOut",
+        "type": "object"
+      },
       "VideoOut": {
         "properties": {
           "chapters": {
@@ -53301,6 +54239,39 @@
           "chapters"
         ],
         "title": "VideoOut",
+        "type": "object"
+      },
+      "VideoPaceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_shot": {
+            "title": "Max Shot",
+            "type": "number"
+          },
+          "min_shot": {
+            "title": "Min Shot",
+            "type": "number"
+          },
+          "words_per_second": {
+            "title": "Words Per Second",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "words_per_second",
+          "min_shot",
+          "max_shot"
+        ],
+        "title": "VideoPaceOut",
         "type": "object"
       },
       "VideoPlanOut": {
@@ -53372,6 +54343,480 @@
           "created_at"
         ],
         "title": "VideoPlanOut",
+        "type": "object"
+      },
+      "VideoProjectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "storyboard": {
+            "$ref": "#/components/schemas/Storyboard"
+          },
+          "target_seconds": {
+            "maximum": 60.0,
+            "minimum": 6.0,
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "target_seconds",
+          "formats",
+          "storyboard"
+        ],
+        "title": "VideoProjectIn",
+        "type": "object"
+      },
+      "VideoProjectOut": {
+        "properties": {
+          "cost_nanos": {
+            "description": "What its clips and start pictures cost so far.",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCutOut"
+            },
+            "title": "Cuts",
+            "type": "array"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "estimate_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What making the clips and start pictures is expected to cost (a clip made already costs nothing again); none without a video provider.",
+            "title": "Estimate Nanos"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/VideoFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "make_count": {
+            "title": "Make Count",
+            "type": "integer"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "seconds": {
+            "description": "What the shots add up to.",
+            "title": "Seconds",
+            "type": "number"
+          },
+          "shots": {
+            "description": "Shots that get a clip of their own.",
+            "title": "Shots",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "making",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storyboard": {
+            "$ref": "#/components/schemas/Storyboard"
+          },
+          "target_seconds": {
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "target_seconds",
+          "formats",
+          "storyboard",
+          "presenter_id",
+          "product_version_id",
+          "music_version_id",
+          "make_count",
+          "cost_nanos",
+          "error_kind",
+          "error_detail",
+          "created_at",
+          "made_at",
+          "cuts",
+          "findings",
+          "seconds",
+          "shots",
+          "estimate_nanos",
+          "currency"
+        ],
+        "title": "VideoProjectOut",
+        "type": "object"
+      },
+      "VideoProjectPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "shorts",
+                    "reel",
+                    "post",
+                    "square"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formats"
+          },
+          "music_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Version Id"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
+          },
+          "product_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version Id"
+          },
+          "storyboard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Storyboard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_seconds": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 6.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Seconds"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "VideoProjectPatch",
+        "type": "object"
+      },
+      "VideoProjectSummaryOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "making",
+              "cutting",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_seconds": {
+            "title": "Target Seconds",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "target_seconds",
+          "formats",
+          "created_at",
+          "made_at"
+        ],
+        "title": "VideoProjectSummaryOut",
+        "type": "object"
+      },
+      "VideoSizesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "post",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "formats"
+        ],
+        "title": "VideoSizesIn",
         "type": "object"
       },
       "VideoSummary": {
@@ -92043,6 +93488,228 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters": {
+      "get": {
+        "operationId": "list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresenterOut"
+                  },
+                  "title": "Response List Presenters Api V1 Orgs  Org Id  Brands  Brand Id  Presenters Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Presenters",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "Adds a person to the brand's videos. Own photos need ``consent`` true (422\n``consent_required``) and usable photos (422 ``photo_unusable``); an AI-made person is\na generated portrait (503 ``no_media_provider``, 429 ``quota_exceeded``).",
+        "operationId": "add_presenter_api_v1_orgs__org_id__brands__brand_id__presenters_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "ai_made": "#/components/schemas/AiPresenterIn",
+                    "own_photos": "#/components/schemas/OwnPresenterIn"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AiPresenterIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OwnPresenterIn"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterMadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Presenter",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/archive": {
+      "post": {
+        "operationId": "archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "presenter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Presenter Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Presenter",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
         "operationId": "list_products_api_v1_orgs__org_id__brands__brand_id__products_get",
@@ -104968,6 +106635,65 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options": {
+      "get": {
+        "description": "What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves.",
+        "operationId": "options_api_v1_orgs__org_id__brands__brand_id__video_maker_options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Options",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
       "get": {
         "operationId": "list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get",
@@ -105162,6 +106888,451 @@
         "summary": "Get Plan",
         "tags": [
           "video"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoProjectSummaryOut"
+                  },
+                  "title": "Response List Projects Api V1 Orgs  Org Id  Brands  Brand Id  Video Projects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Projects",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "A planned video, with its checks (``findings``) and expected cost. 422\n``photo_unusable`` (product picture), ``music_unusable``, ``music_unlicensed``; 409\n``presenter_archived``.",
+        "operationId": "create_project_api_v1_orgs__org_id__brands__brand_id__video_projects_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoProjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
+      "get": {
+        "operationId": "get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Project",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "patch": {
+        "description": "Changes the plan or its settings; 409 ``being_made`` while it is made. Send a field\nas null to clear the person, product picture or music.",
+        "operationId": "change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoProjectPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
+      "post": {
+        "description": "Makes the video in every planned size (202). 422 ``plan_not_ready`` with the codes\nof the blocking findings; 503 ``no_video_provider``; 409 ``presenter_archived``.",
+        "operationId": "make_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__make_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoMakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/sizes": {
+      "post": {
+        "description": "Adds sizes; a made video is cut to them from the clips already made, at no cost.",
+        "operationId": "add_sizes_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__sizes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoSizesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Sizes",
+        "tags": [
+          "video maker"
         ]
       }
     },

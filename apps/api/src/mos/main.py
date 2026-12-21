@@ -108,6 +108,7 @@ from mos.api.trend_routes import router as trend_router
 from mos.api.two_step_routes import router as two_step_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
+from mos.api.video_maker_routes import router as video_maker_router
 from mos.api.video_routes import router as video_router
 from mos.api.voc_routes import router as voc_router
 from mos.api.website_routes import router as website_router
@@ -256,6 +257,7 @@ def create_app(
     app.include_router(creative_router)
     app.include_router(stock_router)
     app.include_router(generated_video_router)
+    app.include_router(video_maker_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
     app.include_router(inspiration_router)

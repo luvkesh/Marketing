@@ -212,10 +212,10 @@ film here, adds a scene to the setup step:
   is pressed; the new market "Maharashtra, India" appears under the others, in rupees. The voice
   says "Selling in more places? Add a market, with its own language and currency." and the
   picture "Each post can have its own version, checked and approved by a person. Ads can aim at
-  states and cities." That is what the app does today: a person writes and approves a market's
-  version of a post, and an ad's audience can name Indian states and cities. The app can also
-  draft a version with AI, but that step is not switched on yet, so the film does not show or
-  promise it.
+  states and cities." That is what the app does: a market's version of a post is checked and a
+  person approves it, and an ad's audience can name Indian states and cities. The app's "Draft
+  with AI" for those versions was switched on (PR 485) after the scene was filmed, so the film
+  does not show or promise it; a later cut can film it.
 - **Still under two minutes.** The scene takes five seconds. The levels line became one
   sentence ("Start with suggestions only. Let it ask you first, or run routine work by itself,
   inside your rules."), the result goes straight to the planned month (the "So, what do you

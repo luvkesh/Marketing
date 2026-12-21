@@ -1,7 +1,7 @@
 # Landing page product video
 
 `tour.mp4`, `tour-small.mp4`, `tour.webm` and `tour-poster.webp` are the product video at the
-top of the public landing page: 119.375 seconds, made on 2026-12-20. `tour.mp4` is the sharp file
+top of the public landing page: 119.375 seconds, made on 2026-12-21. `tour.mp4` is the sharp file
 (1920×1200) for wide screens, `tour-small.mp4` a lighter copy (1280×800) for phones, and
 `tour.webm` (1280×800) is for a browser that cannot play the other two. Its words and timings
 are `VIDEO_TOUR` in `apps/web/lib/site.ts`; the player is
@@ -136,7 +136,7 @@ more functional. In video and actually. 10. We can also add a feature to address
 issues when KPIs drop and take a dip directly from reports to action screen. In actual
 product and then the video. 12. Use icons for every option mentioned. In actual product and
 then this video." And, of the calendar: "don't leave out Saturday, Sunday. It important to
-fill that also as we are showing a 24x7x365 team." The fifth pass, which is the film here:
+fill that also as we are showing a 24x7x365 team." The fifth pass:
 
 - **The app's own logo tiles** (1 and 6). The owner had approved the app-style tiles for the
   landing page ("these style of icons are much better"): the mark in white on the brand's
@@ -175,6 +175,31 @@ fill that also as we are showing a 24x7x365 team." The fifth pass, which is the 
 - **The length**: 29 lines and 98.6 seconds of speech in 119.375 (47.75 bars). The longest
   pause between two lines is still 1.1 seconds; the last half second is music under the end
   card.
+
+Of the fifth cut, once it was live (2026-12-20): "Main story: 1. You get the idea voiceover is
+still not having the effect. It's like an excited rhetorical question. 2. Later parts of the
+video are still not replaced with the newer screens. Those have already been approved. 3.
+Replace it on the home-screen." The sixth pass, which is the film here:
+
+- **An excited question** (1). The line ends "You get the idea, right?", and the voice goes up
+  on "right?". The speech model lets a question fall at its end, whatever melody it is given,
+  so "Right?" is spoken on its own with a brighter voice's melody and then raised three
+  semitones across the word (Praat's overlap-add, in `audio/record.py` of the sources).
+  Measured, the pitch climbs through "right?" by 2 to 10 semitones. Four short notes go up
+  under it, and the picture's little cheer lasts through it.
+- **The new screens** (2). Every app scene was recorded again from main with the three app
+  changes the owner approved: the AI permissions page as level tiles (a tile is tapped, then
+  "See what changes" shows the preview, nothing saved), the new calendar (a post dragged to
+  another day, weekends still planned), and an icon on every quality check. The weekly scene
+  now ends on the owner's note ten: on Results a number that fell shows "Fix this drop", it is
+  clicked, and the "Fix a drop" screen opens with its places to start. Its words are "A number
+  dropped? Fix it from here." and "And if a number drops, one click shows where it fell, and
+  what you can do about it." (the app itself says these are places to start, not a found
+  cause, so the film does too).
+- **Nothing cut at the edges.** Each camera framing is moved up or down until its top and
+  bottom edges cut no line of text, no picture and no button (`free()` in `rec.js`).
+- **On the home page** (3). These files replace the fifth cut's on the landing page.
+- **The length** is unchanged: 119.375 seconds, 29 lines.
 
 So this cut is a story in four parts:
 
@@ -255,10 +280,10 @@ the video is on screen, or the visitor presses Play.
 
 | File | Picture | Settings | Size |
 | --- | --- | --- | --- |
-| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.91 MB |
-| `tour-small.mp4` | 1280×800 (Lanczos) | x264 `-preset veryslow -crf 32.5 -g 90 -refs 4`, High profile, level 4.0; AAC 96 kbit/s | 5.92 MB |
-| `tour.webm` | 1280×800 (Lanczos) | VP9 in two passes, `-b:v 0 -crf 49 -g 90 -row-mt 1`; Opus 72 kbit/s | 5.60 MB |
-| `tour-poster.webp` | 1920×1200, the frame at 52.7 seconds (the goals scene, five goals ticked) | `libwebp -quality 86 -compression_level 6` | 87 KB |
+| `tour.mp4` | 1920×1200, 30 frames a second | x264 `-preset veryslow -crf 29.5 -g 90 -refs 4`, High profile, level 5.0; AAC 128 kbit/s | 13.53 MB |
+| `tour-small.mp4` | 1280×800 (Lanczos) | x264 `-preset veryslow -crf 33 -g 90 -refs 4`, High profile, level 4.0; AAC 96 kbit/s | 5.83 MB |
+| `tour.webm` | 1280×800 (Lanczos) | VP9 in two passes, `-b:v 0 -crf 49 -g 90 -row-mt 1`; Opus 72 kbit/s | 5.66 MB |
+| `tour-poster.webp` | 1920×1200, the frame at 52.7 seconds (the goals scene, five goals ticked) | `libwebp -quality 86 -compression_level 6` | 88 KB |
 
 The 36-second tour, which the owner had asked to be sharper, was made at `-crf 26` and
 `-crf 30`. This film moves far more (the backdrop never stands still, windows tilt and
@@ -281,13 +306,18 @@ cards and the logo tiles), and its files are a little heavier: 13.91 MB, 5.92 MB
 5.60 MB. Measured on four frames against the drawn picture, the sharp file is 35.3 to
 38.5 dB PSNR. **The files sit close under the ceilings** (13.91 MB of 14, 5.92 and 5.60 MB
 of 6): a longer or busier cut will need a step lighter again, or a decision to raise them.
-The poster must stay a frame of the goals scene: the page describes that picture to screen
-readers.
+The sixth cut has busier screens (the new calendar, the Fix a drop screen), and at the fifth
+cut's settings it came to 14.19 MB and 6.05 MB, over both ceilings. So the two MP4 files are
+half a step lighter, `-crf 29.5` and `-crf 33`: 13.53 MB and 5.83 MB (the spare stays at
+`-crf 49`, 5.66 MB). Measured on four frames against the drawn picture, the sharp file is
+34.8 to 39.9 dB PSNR; the smallest text of the Fix a drop screen, compared side by side at
+full size, reads the same. The poster must stay a frame of the goals scene: the page
+describes that picture to screen readers.
 
 ## Making it again
 
 The sources are kept with the project's files (`landing-video/source`, the folders
-`v7-story`, `v8-story`, `v9-story`, `v10-story` and `v11-story`, one for each cut, with a README), not here:
+`v7-story`, `v8-story`, `v9-story`, `v10-story`, `v11-story` and `v12-story`, one for each cut, with a README), not here:
 `lines.json` (the words), `story.py` (scenes, beats and timings, from the lengths of the
 recorded lines and clips), `rec.js` and `clips.js` (the recorder and the eight recorded
 clips), `scan_site.py` (the stand-in website for the setup scene), `seed-weekends.js` (the

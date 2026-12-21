@@ -1,0 +1,401 @@
+"""The video maker (backlog 4.2.7): people in the brand's videos, planned videos with their
+checks, making them, and their sizes (``mos.creative.video_maker``)."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
+
+from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
+from mos.api.knowledge_routes import AvScanner, Limits
+from mos.core.db import tenant_session
+from mos.creative import assets, video_maker, video_plan
+from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video maker"])
+Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
+FormatId = Literal["shorts", "reel", "post", "square"]
+
+
+def _nanos(minor: int | None) -> int | None:
+    return None if minor is None else minor * 10**7
+
+
+# --- options ------------------------------------------------------------------------------
+
+
+class FormatOut(BaseModel):
+    id: str
+    label: str
+    width: int
+    height: int
+    aspect: str
+    max_seconds: int
+
+
+class ChoiceOut(BaseModel):
+    id: str
+    label: str
+
+
+class PaceOut(ChoiceOut):
+    words_per_second: float
+    min_shot: float
+    max_shot: float
+
+
+class LookOut(ChoiceOut):
+    max_words: int
+
+
+class FontOut(ChoiceOut):
+    serif: bool
+
+
+class OptionsOut(BaseModel):
+    formats: list[FormatOut]
+    paces: list[PaceOut]
+    looks: list[LookOut]
+    fonts: list[FontOut]
+    hook_kinds: list[str]
+    cameras: list[str]
+    min_seconds: int
+    max_seconds: int
+    hook_seconds: tuple[float, float]
+    tier: str | None = Field(description="The brand's tier from its brand card, when set.")
+    starting_cues: video_plan.Cues = Field(description="A starting look for the brand's tier.")
+    consent_text: str
+
+
+@router.get("/video-maker/options", response_model=OptionsOut)
+async def options(s: Read, maker: Maker) -> OptionsOut:
+    """What a plan may use: sizes, paces, looks, typefaces, hooks and camera moves."""
+    async with tenant_session(s.ctx, maker) as session:
+        tier = await video_maker.brand_tier(session, s.brand_id)
+    return OptionsOut(
+        formats=[
+            FormatOut(
+                id=k,
+                label=f.label,
+                width=f.width,
+                height=f.height,
+                aspect=f.aspect,
+                max_seconds=f.max_seconds,
+            )
+            for k, f in video_plan.FORMATS.items()
+        ],
+        paces=[
+            PaceOut(
+                id=k,
+                label=p.label,
+                words_per_second=p.words_per_second,
+                min_shot=p.min_shot,
+                max_shot=p.max_shot,
+            )
+            for k, p in video_plan.PACES.items()
+        ],
+        looks=[
+            LookOut(id=k, label=v.label, max_words=v.max_words) for k, v in video_plan.LOOKS.items()
+        ],
+        fonts=[FontOut(id=k, label=v.label, serif=v.serif) for k, v in video_plan.FONTS.items()],
+        hook_kinds=list(video_plan.HookKind.__args__),  # type: ignore[attr-defined]
+        cameras=list(video_plan.CAMERA_WORDS),
+        min_seconds=video_plan.MIN_SECONDS,
+        max_seconds=video_plan.MAX_SECONDS,
+        hook_seconds=(video_plan.HOOK_MIN, video_plan.HOOK_MAX),
+        tier=tier,
+        starting_cues=video_plan.defaults_for_tier(tier),
+        consent_text=video_maker.CONSENT_TEXT,
+    )
+
+
+# --- people -------------------------------------------------------------------------------
+
+
+class PresenterOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    name: str
+    kind: Literal["own_photos", "ai_made"]
+    status: Literal["active", "archived"]
+    description: str | None
+    photo_version_ids: list[UUID]
+    consent_by: UUID | None
+    consent_at: datetime | None
+    consent_text: str | None
+    created_at: datetime
+
+
+class OwnPresenterIn(BaseModel):
+    """The brand's own model: their photos and the consent a person confirms."""
+
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["own_photos"]
+    name: str = Field(min_length=1, max_length=80)
+    photo_version_ids: list[UUID] = Field(min_length=1, max_length=MAX_PHOTOS)
+    consent: bool = Field(description="The person agreed to appear in AI-made videos.")
+    description: str | None = Field(default=None, max_length=600)
+
+
+class AiPresenterIn(BaseModel):
+    """A new person the AI makes from a description (not a real person)."""
+
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["ai_made"]
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(min_length=10, max_length=600)
+    seed: int = Field(default=0, ge=0, le=4_294_967_294)
+    max_cost_minor: int | None = Field(default=None, gt=0)
+
+
+class PresenterMadeOut(BaseModel):
+    presenter: PresenterOut
+    cost_nanos: int
+
+
+@router.get("/presenters", response_model=list[PresenterOut])
+async def list_presenters(s: Read, maker: Maker, archived: bool = False) -> list[Presenter]:
+    async with tenant_session(s.ctx, maker) as session:
+        return await video_maker.list_presenters(session, s.brand_id, archived=archived)
+
+
+@router.post("/presenters", response_model=PresenterMadeOut, status_code=201)
+async def add_presenter(
+    body: Annotated[AiPresenterIn | OwnPresenterIn, Field(discriminator="kind")],
+    s: Write,
+    maker: Maker,
+    store: Store,
+    media: Media,
+    scanner: AvScanner,
+    limits: Limits,
+    background: BackgroundTasks,
+) -> PresenterMadeOut:
+    """Adds a person to the brand's videos. Own photos need ``consent`` true (422
+    ``consent_required``) and usable photos (422 ``photo_unusable``); an AI-made person is
+    a generated portrait (503 ``no_media_provider``, 429 ``quota_exceeded``)."""
+    async with tenant_session(s.ctx, maker) as session:
+        if isinstance(body, OwnPresenterIn):
+            row = await video_maker.add_own_presenter(
+                session, s.ctx, s.brand_id, name=body.name,
+                photo_version_ids=body.photo_version_ids, consent=body.consent,
+                description=body.description,
+            )  # fmt: skip
+            return PresenterMadeOut(presenter=PresenterOut.model_validate(row), cost_nanos=0)
+        made = await video_maker.add_ai_presenter(
+            session, s.ctx, media, store, s.brand_id, name=body.name,
+            description=body.description, seed=body.seed,
+            max_cost_nanos=_nanos(body.max_cost_minor),
+        )  # fmt: skip
+        out = PresenterMadeOut(
+            presenter=PresenterOut.model_validate(made.presenter), cost_nanos=made.cost_nanos
+        )
+        portrait = made.portrait
+    if portrait.status == "verifying":
+        background.add_task(
+            assets.verify, maker, s.ctx, store, scanner, limits, s.brand_id, portrait.id
+        )
+    return out
+
+
+@router.post("/presenters/{presenter_id}/archive", response_model=PresenterOut)
+async def archive_presenter(presenter_id: UUID, s: Write, maker: Maker) -> Presenter:
+    async with tenant_session(s.ctx, maker) as session:
+        return await video_maker.archive_presenter(session, s.ctx, s.brand_id, presenter_id)
+
+
+# --- projects -----------------------------------------------------------------------------
+
+
+class FindingOut(BaseModel):
+    code: str
+    severity: Literal["block", "advice"]
+    message: str
+    where: str
+
+
+class CutOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    format: FormatId
+    status: Literal["queued", "cutting", "ready", "failed"]
+    asset_id: UUID
+    asset_version_id: UUID | None
+    error_kind: str | None
+    finished_at: datetime | None
+
+
+class ProjectOut(BaseModel):
+    id: UUID
+    title: str
+    status: Literal["draft", "making", "cutting", "ready", "failed"]
+    target_seconds: int
+    formats: list[FormatId]
+    storyboard: video_plan.Storyboard
+    presenter_id: UUID | None
+    product_version_id: UUID | None
+    music_version_id: UUID | None
+    make_count: int
+    cost_nanos: int = Field(description="What its clips and start pictures cost so far.")
+    error_kind: str | None
+    error_detail: str | None
+    created_at: datetime
+    made_at: datetime | None
+    cuts: list[CutOut]
+    findings: list[FindingOut]
+    seconds: float = Field(description="What the shots add up to.")
+    shots: int = Field(description="Shots that get a clip of their own.")
+    estimate_nanos: int | None = Field(
+        description="What making the clips and start pictures is expected to cost (a clip "
+        "made already costs nothing again); none without a video provider."
+    )
+    currency: str | None
+
+
+class ProjectSummaryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    title: str
+    status: Literal["draft", "making", "cutting", "ready", "failed"]
+    target_seconds: int
+    formats: list[FormatId]
+    created_at: datetime
+    made_at: datetime | None
+
+
+async def _out(session: Any, media: Any, row: VideoProject) -> ProjectOut:
+    found = await video_maker.review(session, media, row)
+    every: list[VideoCut] = await video_maker.cuts(session, row.id)
+    return ProjectOut(
+        id=row.id,
+        title=row.title,
+        status=row.status,
+        target_seconds=row.target_seconds,
+        formats=row.formats,
+        storyboard=video_maker.board_of(row),
+        presenter_id=row.presenter_id,
+        product_version_id=row.product_version_id,
+        music_version_id=row.music_version_id,
+        make_count=row.make_count,
+        cost_nanos=row.cost_nanos,
+        error_kind=row.error_kind,
+        error_detail=row.error_detail,
+        created_at=row.created_at,
+        made_at=row.made_at,
+        cuts=[CutOut.model_validate(c) for c in every],
+        findings=[
+            FindingOut(code=f.code, severity=f.severity, message=f.message, where=f.where)
+            for f in found.findings
+        ],
+        seconds=found.seconds,
+        shots=found.shots,
+        estimate_nanos=found.estimate_nanos,
+        currency=found.currency,
+    )
+
+
+class ProjectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=200)
+    target_seconds: int = Field(ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS)
+    formats: list[FormatId] = Field(min_length=1, max_length=4)
+    storyboard: video_plan.Storyboard
+    presenter_id: UUID | None = None
+    product_version_id: UUID | None = None
+    music_version_id: UUID | None = None
+
+
+class ProjectPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    target_seconds: int | None = Field(
+        default=None, ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS
+    )
+    formats: list[FormatId] | None = Field(default=None, min_length=1, max_length=4)
+    storyboard: video_plan.Storyboard | None = None
+    presenter_id: UUID | None = None
+    product_version_id: UUID | None = None
+    music_version_id: UUID | None = None
+
+
+class MakeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_cost_minor: int | None = Field(
+        default=None, gt=0, description="The most any one clip may cost, in US cents."
+    )
+
+
+class SizesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    formats: list[FormatId] = Field(min_length=1, max_length=4)
+
+
+@router.get("/video-projects", response_model=list[ProjectSummaryOut])
+async def list_projects(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=video_maker.MAX_LIST)] = 50
+) -> list[VideoProject]:
+    """Newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await video_maker.list_projects(session, s.brand_id, limit=limit)
+
+
+@router.post("/video-projects", response_model=ProjectOut, status_code=201)
+async def create_project(body: ProjectIn, s: Write, maker: Maker, media: Media) -> ProjectOut:
+    """A planned video, with its checks (``findings``) and expected cost. 422
+    ``photo_unusable`` (product picture), ``music_unusable``, ``music_unlicensed``; 409
+    ``presenter_archived``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.create_project(
+            session, s.ctx, s.brand_id, title=body.title, target_seconds=body.target_seconds,
+            formats=list(body.formats), storyboard=body.storyboard,
+            presenter_id=body.presenter_id, product_version_id=body.product_version_id,
+            music_version_id=body.music_version_id,
+        )  # fmt: skip
+        return await _out(session, media, row)
+
+
+@router.get("/video-projects/{project_id}", response_model=ProjectOut)
+async def get_project(project_id: UUID, s: Read, maker: Maker, media: Media) -> ProjectOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.get_project(session, s.brand_id, project_id)
+        return await _out(session, media, row)
+
+
+@router.patch("/video-projects/{project_id}", response_model=ProjectOut)
+async def change_project(
+    project_id: UUID, body: ProjectPatch, s: Write, maker: Maker, media: Media
+) -> ProjectOut:
+    """Changes the plan or its settings; 409 ``being_made`` while it is made. Send a field
+    as null to clear the person, product picture or music."""
+    changes = {k: getattr(body, k) for k in body.model_fields_set}
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.update_project(session, s.ctx, s.brand_id, project_id, changes)
+        return await _out(session, media, row)
+
+
+@router.post("/video-projects/{project_id}/make", response_model=ProjectOut, status_code=202)
+async def make_project(
+    project_id: UUID, body: MakeIn, s: Write, maker: Maker, media: Media
+) -> ProjectOut:
+    """Makes the video in every planned size (202). 422 ``plan_not_ready`` with the codes
+    of the blocking findings; 503 ``no_video_provider``; 409 ``presenter_archived``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.make(
+            session, s.ctx, media, s.brand_id, project_id,
+            max_cost_nanos=_nanos(body.max_cost_minor),
+        )  # fmt: skip
+        return await _out(session, media, row)
+
+
+@router.post("/video-projects/{project_id}/sizes", response_model=ProjectOut, status_code=202)
+async def add_sizes(
+    project_id: UUID, body: SizesIn, s: Write, maker: Maker, media: Media
+) -> ProjectOut:
+    """Adds sizes; a made video is cut to them from the clips already made, at no cost."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.add_formats(
+            session, s.ctx, s.brand_id, project_id, list(body.formats)
+        )
+        return await _out(session, media, row)

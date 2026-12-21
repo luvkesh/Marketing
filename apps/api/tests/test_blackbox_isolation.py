@@ -105,6 +105,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "draft-notes/": "draft_note",
     "scheduled-tasks/": "scheduled_task",
     "video-jobs/": "video_job",
+    "video-projects/": "video_project",
+    "presenters/": "presenter",
     "photo-posts/": "photo_post",
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
@@ -606,6 +608,7 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /sites/{site_id}/zones": {"kind": "path", "pattern": "/offers/**"},
     "POST /sites": {"base_url": "https://example.test"},
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
+    "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
 }
 

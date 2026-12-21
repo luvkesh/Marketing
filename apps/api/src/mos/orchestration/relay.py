@@ -40,6 +40,8 @@ turned into Temporal calls:
   each adaptation once (it ends ready or escalated for people, or failed);
 - ``creative.video_requested`` starts ``VideoGeneration``, which has the media provider
   make the requested video and keeps it as an asset version once (or records why not);
+- ``creative.video_project_make_requested`` starts ``VideoMaker`` once per run of a planned
+  video, which makes its clips and cuts it to every size;
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
 - ``assistant.turn_requested`` starts ``AssistantTurn``, which has the assistant answer one
@@ -189,6 +191,7 @@ from mos.orchestration.types import (
     WhatsAppTemplateRequest,
 )
 from mos.orchestration.video import VideoGenerationWorkflow, VideoRunRequest
+from mos.orchestration.video_maker import VideoMakerRequest, VideoMakerWorkflow
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
@@ -277,6 +280,7 @@ class Relay:
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
+            "creative.video_project_make_requested": self._start_video_maker,
             "notices.digest.queued": self._start_approval_digest,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "research.question_asked": self._start_research_question,
@@ -522,6 +526,22 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # made once already
             await self._client.start_workflow(
                 VideoGenerationWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_video_maker(self, event: OutboxEvent) -> None:
+        request = VideoMakerRequest(
+            org_id=event.organization_id,
+            project_id=event.entity_id,
+            run=int((event.data or {}).get("run") or 1),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # this run started already
+            await self._client.start_workflow(
+                VideoMakerWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

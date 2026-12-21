@@ -128,6 +128,21 @@ def test_pace_sets_shot_lengths_and_reading_speed() -> None:
 def test_an_indirect_idea_is_shown_not_said() -> None:
     said = plan(ending={**PLAN["ending"], "on_screen": "Craft for a lifetime"})
     assert "idea_said_outright" in codes(said)
+    # One finding for the whole video, with the words as written and every shot named.
+    twice = plan(
+        idea="Christmas holidays in Europe",
+        scenes=[{**PLAN["scenes"][0], "on_screen": "Europe glows"},
+                {**PLAN["scenes"][1], "on_screen": "Europe at night"}],
+        ending={**PLAN["ending"], "on_screen": "Holidays in Europe"},
+    )  # fmt: skip
+    found = [f for f in check(twice, target_seconds=13, has_logo=True)
+             if f.code == "idea_said_outright"]  # fmt: skip
+    assert len(found) == 1
+    assert found[0].where == "plan"
+    assert '"Europe"' in found[0].message
+    assert '"Holidays"' in found[0].message
+    assert "scene 1, scene 2 and the ending" in found[0].message
+    assert '"europ"' not in found[0].message
     direct = plan(inception="direct")
     assert "idea_never_said" in codes(direct)
     said = plan(inception="direct", ending={**PLAN["ending"], "on_screen": "Craft for a lifetime"})
@@ -177,6 +192,10 @@ def test_people_products_and_logos_must_exist_and_the_length_must_match() -> Non
     assert {"presenter_missing", "product_picture_missing", "logo_missing"} <= found
     assert "logo_reveal_skipped" in found
     assert "length_off" in codes(plan(), target_seconds=30)
+    # Close enough to make, but said: 13 s planned when 11 s was asked for.
+    near = {f.code: f.severity for f in check(plan(), target_seconds=11, has_logo=True)}
+    assert near["length_off"] == "advice"
+    assert "length_off" not in codes(plan(), target_seconds=13)
 
 
 # --- reference pictures ----------------------------------------------------------------------
@@ -632,3 +651,36 @@ async def test_a_video_is_made_once_and_cut_to_every_size_then_a_size_is_added_f
     }
     async with tenant_session(system(t), test_db.app_maker) as s:
         assert len(list(await s.scalars(select(VideoJob.id)))) == jobs
+
+
+@pytest.mark.integration
+@pytest.mark.temporal
+@pytest.mark.usefixtures("workers")
+async def test_a_voice_that_does_not_answer_stops_the_video_before_pictures_or_clips(
+    t: Team, test_db: DbHandles, temporal_client: Client, settings: Settings
+) -> None:
+    board = {
+        **SHORT,
+        "hook": {**SHORT["hook"], "voice": "Silence [unavailable] made by hand."},
+        "scenes": [{**SHORT["scenes"][0], "logo_in_scene": False}],
+    }
+    created = await t.call(
+        "marketer",
+        "POST",
+        "/video-projects",
+        {"title": "Quiet", "target_seconds": 7, "formats": ["reel"], "storyboard": board},
+    )
+    project = created.json()["id"]
+    assert (
+        await t.call("marketer", "POST", f"/video-projects/{project}/make", {})
+    ).status_code == 202
+    assert await run(temporal_client, settings, t, test_db.app_maker, project, 1) == "failed"
+    done = (await t.call("viewer", "GET", f"/video-projects/{project}")).json()
+    assert done["error_kind"] == "speech_unavailable"
+    assert "did not answer" in done["error_detail"]
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        assert list(await s.scalars(select(VideoJob.id))) == []
+        pictures = list(
+            await s.scalars(select(ModelUsage).where(ModelUsage.task_type == "media.image"))
+        )
+    assert pictures == []

@@ -152,3 +152,18 @@ export function costQuery(
   if (problem) return { ...fallback, groupBy, scope, problem: `${problem} Showing this month instead.` };
   return { start: params.start!, end: params.end!, groupBy, scope, problem: null };
 }
+
+/**
+ * An estimate in whole cents (half a cent and up rounds up): 45_320_600_000 USD nanos →
+ * "$45.33". Something below half a cent reads "< $0.01", never "$0.00".
+ */
+export function formatEstimateNanos(nanos: number, currency: string, locale = moneyLocale(currency)): string {
+  const format = (value: string) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      value as unknown as number,
+    );
+  const cents = (BigInt(Math.trunc(nanos)) + 5_000_000n) / 10_000_000n;
+  if (nanos > 0 && cents === 0n) return `< ${format("0.01")}`;
+  const raw = cents.toString().padStart(3, "0");
+  return format(`${raw.slice(0, -2)}.${raw.slice(-2)}`);
+}

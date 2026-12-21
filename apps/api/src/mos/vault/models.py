@@ -42,7 +42,7 @@ class IntegrationCredential(IdMixin, TimestampMixin, Base):
             "subject_hash",
             postgresql_where=text("subject_hash IS NOT NULL"),
         ),
-        CheckConstraint("kind IN ('oauth2')", name="kind_valid"),
+        CheckConstraint("kind IN ('oauth2', 'api_token')", name="kind_valid"),
         CheckConstraint("key_provider IN ('aws_kms', 'local')", name="key_provider_valid"),
         CheckConstraint("octet_length(nonce) = 12", name="nonce_length"),
         CheckConstraint("version >= 1", name="version_positive"),

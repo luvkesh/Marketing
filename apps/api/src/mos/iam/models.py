@@ -168,3 +168,40 @@ class Invitation(IdMixin, TimestampMixin, Base):
     accepted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SecondStepPhone(IdMixin, TimestampMixin, Base):
+    """A person's own number for sign-in codes, one per channel (migration 0355). Kept only
+    once the person has typed back a code sent to it. Row-level security: own rows only."""
+
+    __tablename__ = "user_second_step_phone"
+    __table_args__ = (
+        UniqueConstraint("user_id", "channel"),
+        CheckConstraint("channel IN ('sms', 'whatsapp')", name="channel_valid"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    channel: Mapped[str] = mapped_column(String(10))
+    phone_e164: Mapped[str] = mapped_column(String(16))
+    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SecondStepChallenge(IdMixin, TimestampMixin, Base):
+    """One sign-in code sent (or, for "app", one challenge at the provider)."""
+
+    __tablename__ = "second_step_challenge"
+    __table_args__ = (
+        Index("ix_second_step_challenge_user_id_created_at", "user_id", "created_at"),
+        CheckConstraint("purpose IN ('sign_in', 'enrol')", name="purpose_valid"),
+        CheckConstraint("channel IN ('app', 'sms', 'whatsapp')", name="channel_valid"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    purpose: Mapped[str] = mapped_column(String(10))
+    channel: Mapped[str] = mapped_column(String(10))
+    phone_e164: Mapped[str | None] = mapped_column(String(16))
+    code_hash: Mapped[str | None] = mapped_column(String(64))
+    provider_challenge_id: Mapped[str | None] = mapped_column(String(100))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"), default=0)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

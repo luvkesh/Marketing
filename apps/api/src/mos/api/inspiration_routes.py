@@ -120,6 +120,9 @@ class AutoPostOut(BaseModel):
     headline: str | None = Field(description="The AI's main version, once written.")
     adaptation_id: UUID | None
     adaptation_status: str | None
+    picture_ids: list[UUID] = Field(
+        description="The pictures or videos the channel post shows (asset versions)."
+    )
     needs_picture: bool = Field(
         description="The format shows pictures or video: going on to the post needs them."
     )
@@ -151,6 +154,7 @@ def auto_post_out(p: auto_posts.Progress) -> AutoPostOut:
         headline=of(s.master, "headline"),
         adaptation_id=of(s.post, "id"),
         adaptation_status=of(s.post, "status"),
+        picture_ids=list(s.post.asset_version_ids) if s.post is not None else [],
         needs_picture=p.needs_picture,
         inspirations=[inspiration_out(i) for i in p.inspirations],
         data_realm=p.row.data_realm,

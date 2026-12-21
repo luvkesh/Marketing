@@ -1,4 +1,5 @@
 import { Badge, Disclosure, Field, InlineAlert, Input } from "@mos/ui";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -22,7 +23,9 @@ import {
 import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
-import { decideMonth } from "../actions";
+import { AUTO_STAGE } from "@/lib/inspirations";
+
+import { decideMonth, makeAllPosts } from "../actions";
 
 const weekday = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
@@ -46,6 +49,18 @@ export default async function MonthPlan({
       .then((r) => data(r, returnTo)),
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
+  // Each post the AI team is making, by its calendar entry.
+  const making = new Map(
+    k.status === "applied"
+      ? data(
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
+            params: { path: { org_id: org, brand_id: brand } },
+          }),
+          returnTo,
+        ).map((p) => [p.calendar_entry_id, p])
+      : [],
+  );
+  const studio = `${base}/studio`;
   // Deciding a month plan needs planning.write: approvers and viewers read it.
   const canDecide = can(roleIn(me, org), "planning.write");
   const month = monthLabel(k.month);
@@ -56,6 +71,7 @@ export default async function MonthPlan({
   const posts = [...(k.plan?.items ?? [])].sort((a, b) =>
     `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`),
   );
+  const toMake = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
   const themes = new Map(
     (k.strategy?.pillars ?? []).map((p) => [p.key, p.name]),
   );
@@ -104,6 +120,15 @@ export default async function MonthPlan({
             >
               Open the calendar
             </Link>
+            {toMake.length > 0 && canDecide ? (
+              <ActionForm
+                action={makeAllPosts.bind(null, org, brand, toMake)}
+                submitLabel={`Have your AI team make all ${toMake.length} posts`}
+                pendingLabel="Asking…"
+                className="mp-go mt-3 flex flex-col gap-2"
+                wrapLabel
+              />
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -250,6 +275,9 @@ export default async function MonthPlan({
                       {p.issues.map((i) => i.message).join(" ")}
                     </span>
                   ) : null}
+                  {p.entry_id && making.has(p.entry_id) ? (
+                    <MadeBy post={making.get(p.entry_id)!} studio={studio} assets={`${base}/assets`} />
+                  ) : null}
                 </span>
               </li>
             ))}
@@ -308,5 +336,56 @@ export default async function MonthPlan({
         </section>
       ) : null}
     </>
+  );
+}
+
+type AutoPost = {
+  id: string;
+  stage: string;
+  headline?: string | null;
+  waiting?: string | null;
+  brief_id?: string | null;
+  master_content_id?: string | null;
+  adaptation_id?: string | null;
+  picture_ids: string[];
+};
+
+/** Where your AI team is with one post, with its picture and where to review it: comment,
+ * ask for changes (the AI handles the notes) or reject it to have it written again. */
+function MadeBy({ post, studio, assets }: { post: AutoPost; studio: string; assets: string }) {
+  const stage = AUTO_STAGE[post.stage] ?? { label: post.stage, tone: "neutral" as const, step: 0 };
+  const review = post.adaptation_id
+    ? `${studio}/adaptations/${post.adaptation_id}`
+    : post.master_content_id
+      ? `${studio}/content/${post.master_content_id}`
+      : post.brief_id
+        ? `${studio}/briefs/${post.brief_id}`
+        : null;
+  const picture = post.picture_ids[0];
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-3 text-[13px]" data-testid="made-by-ai">
+      {picture ? (
+        <Image
+          src={`${assets}/versions/${picture}/file`}
+          alt={post.headline ?? "The post's picture"}
+          width={72}
+          height={72}
+          unoptimized
+          className="aspect-square rounded-xl object-cover"
+        />
+      ) : null}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <Badge tone={stage.tone}>{stage.label}</Badge>
+          {post.headline ? <span className="font-medium">{post.headline}</span> : null}
+        </span>
+        {post.waiting ? <span className="text-fg-muted">{post.waiting}</span> : null}
+        {review ? (
+          <Link href={review} className="font-medium text-accent hover:underline">
+            Review it: comment, ask for changes or have it redone
+          </Link>
+        ) : null}
+      </span>
+    </span>
   );
 }

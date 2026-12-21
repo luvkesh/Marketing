@@ -4955,6 +4955,15 @@
             "description": "What going on does now; null while it waits.",
             "title": "Next Step"
           },
+          "picture_ids": {
+            "description": "The pictures or videos the channel post shows (asset versions).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Picture Ids",
+            "type": "array"
+          },
           "planned_local": {
             "anyOf": [
               {
@@ -5037,6 +5046,7 @@
           "headline",
           "adaptation_id",
           "adaptation_status",
+          "picture_ids",
           "needs_picture",
           "inspirations",
           "data_realm"

@@ -13264,6 +13264,11 @@ export interface components {
              * @description What going on does now; null while it waits.
              */
             next_step: string | null;
+            /**
+             * Picture Ids
+             * @description The pictures or videos the channel post shows (asset versions).
+             */
+            picture_ids: string[];
             /** Planned Local */
             planned_local: string | null;
             /**

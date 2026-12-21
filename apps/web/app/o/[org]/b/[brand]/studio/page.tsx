@@ -142,6 +142,16 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                         {p.channel && p.format ? placement({ channel: p.channel, format: p.format }) : ""} · Step{" "}
                         {Math.max(stage.step, 1)} of {AUTO_STEPS}
                       </p>
+                      {p.picture_ids[0] ? (
+                        <Image
+                          src={`${assetsBase}/versions/${p.picture_ids[0]}/file`}
+                          alt={p.headline ?? p.topic ?? "The post's picture"}
+                          width={160}
+                          height={160}
+                          unoptimized
+                          className="aspect-square rounded-xl object-cover"
+                        />
+                      ) : null}
                       {p.headline ? (
                         <p className="text-[15px]">
                           <span className="text-fg-muted">Your AI team wrote: </span>
@@ -162,7 +172,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       <p className="flex flex-wrap gap-3 text-[13px]">
                         {p.adaptation_id ? (
                           <Link className="font-medium text-accent hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
-                            See the post
+                            Review the post: comment, ask for changes or redo
                           </Link>
                         ) : null}
                         {p.master_content_id ? (
@@ -214,7 +224,15 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       ) : p.next_step ? (
                         <ActionForm
                           action={proceedAutoPost.bind(null, org, brand, p.id)}
-                          submitLabel="Carry on"
+                          submitLabel={
+                            p.stage === "content_to_write"
+                              ? p.master_status === "rejected"
+                                ? "Have it written again"
+                                : "Have it written"
+                              : p.stage === "brief_draft"
+                                ? "Send the brief for approval"
+                                : "Make the channel post"
+                          }
                           pendingLabel="Asking…"
                           variant="secondary"
                         />

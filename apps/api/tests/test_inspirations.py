@@ -251,7 +251,7 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
     r = await t.call("marketer", "POST", go, {"asset_version_ids": pictures})
     assert r.status_code == 200, r.text
     now = r.json()
-    assert now["stage"] == "post_writing"
+    assert (now["stage"], now["picture_ids"]) == ("post_writing", [])
     async with tenant_session(system(t), test_db.app_maker) as s:
         asked = await s.scalar(
             select(AdaptationProduction).where(

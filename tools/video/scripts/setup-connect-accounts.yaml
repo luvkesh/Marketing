@@ -88,9 +88,9 @@ chapters:
           - en: Under Connect an account by its ID, choose a simulated platform. Let's take Simulated Instagram.
             hi: “खाते को उसकी ID से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड Instagram” लेते हैं।
             speak: { hi: "“खाते को उसकी आईडी से जोड़ें” में, एक सिम्युलेटेड प्लेटफ़ॉर्म चुनें। चलिए “सिम्युलेटेड इंस्टाग्राम” लेते हैं।" }
-          - en: Give it a name you'll recognise, and an ID.
-            hi: इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक ID।
-            speak: { hi: "इसे ऐसा नाम दें जिसे आप पहचान सकें, और एक आईडी।" }
+          - en: Give it a name you'll recognise, such as Main Instagram. Then give it an ID, such as your handle.
+            hi: इसे ऐसा नाम दें जिसे आप पहचान सकें, जैसे “मेन Instagram”। फिर इसे एक ID दें, जैसे आपका हैंडल।
+            speak: { hi: "इसे ऐसा नाम दें जिसे आप पहचान सकें, जैसे “मेन इंस्टाग्राम”। फिर इसे एक आईडी दें, जैसे आपका हैंडल।" }
           - en: Then press Connect. It's added straight away.
             hi: फिर “जोड़ें” दबाएँ। यह तुरंत जुड़ जाता है।
         steps:

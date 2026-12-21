@@ -197,13 +197,13 @@ chapters:
         card:
           title: { en: Good to know, hi: जानने लायक बातें }
           points:
-            - { en: Whoever writes a post never gives it the final yes, hi: जो पोस्ट लिखता है वह उसे अंतिम मंज़ूरी नहीं देता }
+            - { en: "Someone else gives the final yes", hi: "अंतिम मंज़ूरी कोई और देता है" }
             - { en: Every change is kept in the activity history, hi: हर बदलाव गतिविधि इतिहास में रहता है }
             - { en: A role in use can't be retired, hi: इस्तेमाल में चल रही भूमिका हटाई नहीं जा सकती }
           icon: shield-check
         say:
-          - en: Two more things are worth knowing. Whoever writes a post can never give it the final yes. Someone else always checks it.
-            hi: दो और बातें जानने लायक हैं। जो पोस्ट लिखता है, वह उसे कभी अंतिम मंज़ूरी नहीं दे सकता। हमेशा कोई और उसे जाँचता है।
+          - en: Two more things are worth knowing. Whoever writes a post doesn't give it the final yes. Someone else checks it. Only when nobody else can approve may you approve your own, and it's marked as self-approved.
+            hi: दो और बातें जानने लायक हैं। जो पोस्ट लिखता है, वह उसे अंतिम मंज़ूरी नहीं देता। कोई और उसे जाँचता है। सिर्फ़ तब, जब कोई और मंज़ूरी नहीं दे सकता, आप अपनी पोस्ट खुद मंज़ूर कर सकते हैं, और उस पर “खुद मंज़ूर” लिखा जाता है।
           - en: And every invitation and every change of rights is kept in the activity history, so you can always see who changed what.
             hi: और हर आमंत्रण और अधिकारों का हर बदलाव गतिविधि इतिहास में रहता है, ताकि आप हमेशा देख सकें कि किसने क्या बदला।
           - en: That's it! Your team is set up, and everyone has just the rights they need.

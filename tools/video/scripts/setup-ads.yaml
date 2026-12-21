@@ -47,9 +47,9 @@ chapters:
           - en: To practise, choose Simulated Meta Ads. It behaves like the real thing, but it never spends real money.
             hi: अभ्यास के लिए, “सिम्युलेटेड Meta Ads” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।
             speak: { hi: "अभ्यास के लिए, “सिम्युलेटेड मेटा ऐड्स” चुनें। यह असली की तरह काम करता है, पर कभी असली पैसा ख़र्च नहीं करता।" }
-          - en: Give it a name and an ID.
-            hi: इसे एक नाम और एक ID दें।
-            speak: { hi: "इसे एक नाम और एक आईडी दें।" }
+          - en: Give it a name, such as Meta ads. Then give it an ID, such as your ad account's number.
+            hi: इसे एक नाम दें, जैसे “मेटा ऐड्स”। फिर इसे एक ID दें, जैसे आपके विज्ञापन खाते का नंबर।
+            speak: { hi: "इसे एक नाम दें, जैसे “मेटा ऐड्स”। फिर इसे एक आईडी दें, जैसे आपके विज्ञापन खाते का नंबर।" }
           - en: Then press Connect, and it's added.
             hi: फिर “जोड़ें” दबाएँ, और यह जुड़ जाता है।
         steps:

@@ -46,9 +46,9 @@ chapters:
             speak: { hi: "“जुड़े हुए खाते” खोलें। असली ईमेल के लिए, ऐमज़ॉन एस ई एस चुनें, और उसे अपना क्षेत्र, अपना भेजने वाला डोमेन और उसका कॉन्फ़िगरेशन सेट दें।" }
           - en: To practise first, choose Simulated email. It sends nothing real, and everything it does is marked as demo data.
             hi: पहले अभ्यास के लिए, “सिम्युलेटेड ईमेल” चुनें। यह कुछ भी असली नहीं भेजता, और इसका हर काम डेमो डेटा के रूप में दिखता है।
-          - en: Give it a name and an ID.
-            hi: इसे एक नाम और एक ID दें।
-            speak: { hi: "इसे एक नाम और एक आईडी दें।" }
+          - en: Give it a name, such as Newsletter. Then give it an ID, any short word you like.
+            hi: इसे एक नाम दें, जैसे “न्यूज़लेटर”। फिर इसे एक ID दें, कोई भी छोटा शब्द।
+            speak: { hi: "इसे एक नाम दें, जैसे “न्यूज़लेटर”। फिर इसे एक आईडी दें, कोई भी छोटा शब्द।" }
           - en: Then press Connect, and it's added.
             hi: फिर “जोड़ें” दबाएँ, और यह जुड़ जाता है।
         steps:

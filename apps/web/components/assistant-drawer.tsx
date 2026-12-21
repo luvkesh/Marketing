@@ -34,7 +34,18 @@ function store(key: string, id: string | null) {
  * or ⌘J / Ctrl J, opens a panel from the right with the chat. The conversation stays while
  * the person moves between pages and until the browser closes; "New conversation" starts afresh.
  */
-export function AssistantDrawer({ base, demo }: { base: string; demo: boolean }) {
+export function AssistantDrawer({
+  base,
+  demo,
+  label = "Ask",
+  closeLabel = "Close Ask",
+}: {
+  base: string;
+  demo: boolean;
+  /** The top bar button's words, in the person's language. */
+  label?: string;
+  closeLabel?: string;
+}) {
   const [, , org = "", , brand = ""] = base.split("/");
   const key = `mos.assistant.${brand}`;
   const pathname = usePathname();
@@ -108,7 +119,7 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
       <SheetTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
           <Sparkles aria-hidden="true" />
-          Ask
+          {label}
           <Kbd aria-hidden="true" className="hidden md:inline-flex">
             {shortcut}
           </Kbd>
@@ -116,7 +127,7 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
       </SheetTrigger>
       <SheetContent
         side="right"
-        closeLabel="Close Ask"
+        closeLabel={closeLabel}
         className="gap-0 overflow-hidden p-0 sm:w-[30rem]"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -129,7 +140,7 @@ export function AssistantDrawer({ base, demo }: { base: string; demo: boolean })
       >
         <SheetHeader className="gap-2 border-b border-border pb-4">
           <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle>Ask</SheetTitle>
+            <SheetTitle>{label}</SheetTitle>
             {demo ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
           <SheetDescription>Ask about your marketing in plain words, or say what you need.</SheetDescription>

@@ -7,6 +7,8 @@ const NAMES: Record<string, string> = {
   facebook_pages: "Facebook Pages",
   instagram: "Instagram",
   amazon_ses: "Amazon SES",
+  mastodon: "Mastodon",
+  discord: "Discord",
   simulated_instagram: "Simulated Instagram",
   simulated_facebook: "Simulated Facebook",
   simulated_linkedin: "Simulated LinkedIn",
@@ -39,12 +41,18 @@ export function platformLabel(platform: string): string {
 }
 
 /** Platforms connected by typing an account ID. Those reached with a sign-in are connected
- * from the sign-in page instead, which lists the accounts the sign-in can read, and Core Web
- * Vitals services from the site they read (its domain is the account). */
-export function directlyConnectable<T extends { connectable: boolean; sign_in: string | null; web_vitals?: boolean }>(
-  connectors: T[],
-): T[] {
-  return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals);
+ * from the sign-in page instead, which lists the accounts the sign-in can read; those reached
+ * with a pasted token from the token form (`tokenConnectable`); and Core Web Vitals services
+ * from the site they read (its domain is the account). */
+export function directlyConnectable<
+  T extends { connectable: boolean; sign_in: string | null; web_vitals?: boolean; token_sign_in?: unknown },
+>(connectors: T[]): T[] {
+  return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals && !c.token_sign_in);
+}
+
+/** Platforms a person connects by pasting a token from the platform's own settings. */
+export function tokenConnectable<T extends { connectable: boolean; token_sign_in?: unknown }>(connectors: T[]): T[] {
+  return connectors.filter((c) => c.connectable && Boolean(c.token_sign_in));
 }
 
 // Meta's sign-in is Facebook Login, so people see "Sign in with Facebook".

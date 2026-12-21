@@ -33,6 +33,11 @@ import {
   VOICE_BRIEF,
   VOICE_CHECKS,
   VOICE_SAMPLES,
+  MARKETS,
+  MARKET_ORIGINAL,
+  MARKET_SLIP,
+  checkMarketVersion,
+  type MarketId,
   exampleSpend,
   examplePlan,
   type PlanItem,
@@ -497,6 +502,117 @@ function VoiceDemo() {
             {text}
           </p>
           <Draft key={`${tone}-${format}`} text={text} format={format} animate={touched} />
+        </div>
+      </Window>
+    </div>
+  );
+}
+
+/* ---------- Languages and markets ---------- */
+
+const LANG_CODE: Record<string, string> = { Marathi: "mr", Tamil: "ta", Hindi: "hi", English: "en" };
+
+/**
+ * One approved post, a version for each market: a place (an Indian state or a city, or a
+ * country), its language and its currency. Each version is checked before a person may approve
+ * it, and a visitor can try the slip the checks catch: a rupee price left in a dirham market.
+ */
+export function MarketsDemo() {
+  const [id, setId] = useState<MarketId>("pune");
+  const [slip, setSlip] = useState(false);
+  const [approved, setApproved] = useState<MarketId[]>([]);
+  const market = MARKETS.find((m) => m.id === id) ?? MARKETS[0]!;
+  const text = market.id === "dubai" && slip ? MARKET_SLIP : market.text;
+  const checks = checkMarketVersion(market, text);
+  const passes = checks.every((c) => c.ok);
+  const isApproved = approved.includes(market.id) && passes;
+  return (
+    <div className="sgd">
+      <div className="sgd-controls">
+        <Choice
+          label="Market"
+          options={MARKETS}
+          value={id}
+          onChange={(v) => {
+            setId(v);
+            setSlip(false);
+          }}
+        />
+      </div>
+      <Window title="Languages and markets">
+        <div className="sgd-mk">
+          <div className="sgd-mk-market">
+            <p className="sgd-mk-kicker">Market</p>
+            <p className="sgd-mk-name">{market.label}</p>
+            <dl className="sgd-mk-facts">
+              <div>
+                <dt>Places</dt>
+                <dd className="sgd-mk-places">
+                  {market.places.map((p) => (
+                    <span key={p} className="sg-badge">
+                      {p}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+              <div>
+                <dt>Language</dt>
+                <dd>{market.language}</dd>
+              </div>
+              <div>
+                <dt>Currency</dt>
+                <dd>{market.currency.code}</dd>
+              </div>
+            </dl>
+            <p className="sgd-mk-ad">
+              <ChannelIcon name="Ads" size={24} />
+              <span>
+                <b>Ads reach</b> {market.places.join(", ")}. Picked by name.
+              </span>
+            </p>
+          </div>
+          <div className="sgd-mk-version" aria-live="polite">
+            <p className="sgd-mk-kicker">
+              {market.language} version for {market.label}
+            </p>
+            <p className="sgd-mk-text" lang={LANG_CODE[market.language]}>
+              {text}
+            </p>
+            <p className="sgd-mk-original">
+              <b>Approved original:</b> {MARKET_ORIGINAL}
+            </p>
+            <ul className="sgd-mk-checks">
+              {checks.map((c) => (
+                <li key={c.id} data-ok={c.ok ? "" : undefined}>
+                  <span className="sgd-mk-mark" aria-hidden="true">
+                    {c.ok ? <Check className="size-3.5" /> : "!"}
+                  </span>
+                  <span>
+                    <b>{c.label}</b>
+                    <small>{c.detail}</small>
+                  </span>
+                  <span className="sr-only">{c.ok ? "passed" : "failed"}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="sgd-mk-actions">
+              {isApproved ? (
+                <p className="sgd-mk-done">
+                  <Check className="size-4" aria-hidden="true" /> Approved by you. Ready to go out in {market.label}.
+                </p>
+              ) : (
+                <Button type="button" size="sm" disabled={!passes} onClick={() => setApproved((a) => [...a, market.id])}>
+                  Approve
+                </Button>
+              )}
+              {market.id === "dubai" ? (
+                <Button type="button" size="sm" variant="secondary" aria-pressed={slip} onClick={() => setSlip((v) => !v)}>
+                  {slip ? "Put the AED price back" : "Try a mistake: leave the rupee price"}
+                </Button>
+              ) : null}
+            </div>
+            {passes ? null : <p className="sgd-mk-why">A version can be approved only when every check passes.</p>}
+          </div>
         </div>
       </Window>
     </div>

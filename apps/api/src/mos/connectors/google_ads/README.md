@@ -109,3 +109,12 @@ Audience changes (backlog 7.4.3): the ad group's age and gender criteria and the
 location criteria are replaced (AdGroupCriterionService and CampaignCriterionService
 mutates: remove the old, create the new) and read back. Creative swaps are refused on Google
 until its ads are built.
+
+States and cities (backlog L.1, read 2026-12-20):
+https://developers.google.com/google-ads/api/docs/targeting/location-targeting (a place is
+a geo target constant, `geoTargetConstants/{criterion id}`; `SuggestGeoTargetConstants`
+takes `locale`, `country_code` and `location_names.names` and answers suggestions whose
+`geo_target_constant` has `resource_name`, `name`, `country_code`, `target_type` and
+`status` ENABLED or REMOVAL_PLANNED; `ProximityInfo` is a radius around an address, not
+used here). The live connector finds a state or city by its name and country and takes only
+an ENABLED constant whose country matches; the twin answers with its own ids.

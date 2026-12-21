@@ -233,7 +233,8 @@ class Ads:
     # LEARNING, SUCCESS, FAIL) after a launch or a significant edit. Both twins hold 7.
     learning_days: int = 7
     # What of the product's audience (``mos.connectors.ads.Audience``) the platform's ad
-    # groups take, as its docs describe: locations, ages, genders, languages, interests.
+    # groups take, as its docs describe: locations (countries), local_places (states and
+    # cities, ``mos.core.places``), ages, genders, languages, interests.
     # A field not here is refused, never dropped.
     audience_fields: frozenset[str] = frozenset({"locations", "ages"})
     # Ages the platform targets in ranges: a range starts on one of these and ends the

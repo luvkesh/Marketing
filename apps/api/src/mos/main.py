@@ -89,6 +89,8 @@ from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.season_routes import router as season_router
+from mos.api.second_step_routes import me_router as second_step_me_router
+from mos.api.second_step_routes import sign_in_router as second_step_sign_in_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.stock_routes import keys_from as stock_keys_from
 from mos.api.stock_routes import router as stock_router
@@ -97,6 +99,7 @@ from mos.api.tracked_link_routes import public_router as tracked_link_page_route
 from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
+from mos.api.two_step_routes import router as two_step_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
 from mos.api.video_routes import router as video_router
@@ -123,6 +126,9 @@ from mos.core.observability import (
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.creative.stock import libraries
 from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.iam.code_senders import Channel, CodeSender, build_senders
+from mos.iam.second_step import SecondStep
+from mos.iam.two_step import SecondFactors, build_second_factors
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.outbox.stream import EventStream, reader_client
@@ -148,6 +154,8 @@ def create_app(
     sealer: Sealer | None = None,
     oauth_http: httpx.AsyncClient | None = None,
     media: MediaGateway | None = None,
+    second_factors: SecondFactors | None = None,
+    code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
@@ -204,6 +212,17 @@ def create_app(
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )
+    # Optional two-step sign-in: the person's authenticator factors (mos.iam.two_step).
+    app.state.second_factors = second_factors or build_second_factors(settings)
+    # The second step by app, text or WhatsApp code (mos.iam.second_step). The own sign-in
+    # screens set second_step_done to mark the session once the code is right.
+    app.state.second_step = SecondStep(
+        app.state.sessionmaker,
+        settings,
+        code_senders if code_senders is not None else build_senders(settings),
+        app.state.second_factors,
+    )
+    app.state.second_step_done = None
     # Free stock libraries (backlog 4.3.4): the platform's keys; reads only.
     if settings.stock_twin and stock_libraries is None and stock_http is None:
         from mos.creative.stock_twin import TWIN_KEYS, StockWorld
@@ -302,6 +321,9 @@ def create_app(
     app.include_router(model_router)
     app.include_router(usage_router)
     app.include_router(workflow_router)
+    app.include_router(two_step_router)
+    app.include_router(second_step_me_router)
+    app.include_router(second_step_sign_in_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
     app.include_router(plan_router)

@@ -19,7 +19,9 @@ from mos.core.storage import ObjectStore
 from mos.governance import service as governance
 from mos.governance.autonomy import Proposed
 from mos.iam.auth import TokenVerifier
+from mos.iam.code_senders import Channel, CodeSender
 from mos.iam.models import Membership
+from mos.iam.two_step import SecondFactors
 from mos.knowledge.embeddings import Embedder
 from mos.main import create_app
 from tests.conftest import DbHandles, make_user
@@ -76,6 +78,8 @@ async def make_client(
     settings: Settings | None = None,
     oauth_http: httpx.AsyncClient | None = None,
     platform_maker: async_sessionmaker[AsyncSession] | None = None,
+    second_factors: SecondFactors | None = None,
+    code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
 ) -> AsyncIterator[AsyncClient]:
@@ -96,6 +100,8 @@ async def make_client(
         scanner=scanner,
         embedder=embedder,
         oauth_http=oauth_http,
+        second_factors=second_factors,
+        code_senders=code_senders,
         stock_http=stock_http,
         # No test reaches a real stock library unless it brings its own.
         stock_libraries=stock_libraries if stock_libraries is not None else {},
